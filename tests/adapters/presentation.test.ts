@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import {
   activityLabel,
   bidStatusLabel,
@@ -40,6 +39,7 @@ import { markup, SafeHtml } from "#source/adapters/http/html.ts";
 import { DealChange } from "#source/application/deal.ts";
 import { SettingsPart } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { RowProblem } from "#source/contract/list-problems.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";

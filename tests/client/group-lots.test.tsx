@@ -1,0 +1,170 @@
+import { fireEvent, screen, waitFor } from "@solidjs/testing-library";
+import { expect, test } from "vitest";
+import type { CreatedLot } from "#source/contract/api.ts";
+import { runDailyJob } from "#source/application/board-automation.ts";
+import { importLots } from "#source/application/list-import.ts";
+import { signIn } from "#source/application/people.ts";
+import { markupProblems } from "#tests/client/clean-markup.ts";
+import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
+import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
+import { referenceDeal } from "#tests/support/deal-setup.ts";
+import { sampleLot } from "#tests/support/ports.ts";
+
+const OWNER_EMAIL = "owner@example.test";
+const PRICE_IN_CENTS = 9_000_000;
+const LONG_LIST_COUNT = 52;
+const LOTS_PER_PAGE = 50;
+const RULER_PART_COUNT = 4;
+
+async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  return groupPath.replace("/api/groups/", "");
+}
+
+async function newLot(
+  worker: ReturnType<typeof serveLocalWorker>,
+  groupId: string,
+): Promise<string> {
+  const created = await jsonOf<CreatedLot>(
+    apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
+      address: "Rua A, 1",
+      city: "Aracaju",
+      kind: "house",
+      priceInCents: PRICE_IN_CENTS,
+      saleType: "judicial",
+      state: "se",
+    }),
+  );
+  return created.opportunity.id;
+}
+
+test("starts an empty group with the way to add a lot and an empty feed", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  openApplication(`/app/groups/${groupId}`);
+  await expect(screen.findByRole("heading", { level: 1 })).resolves.toHaveTextContent("Partners");
+  expect(screen.getByText(/Ainda não há lotes/u)).toBeVisible();
+  expect(screen.getByRole("link", { name: "Adicionar um lote à mão" })).toHaveAttribute(
+    "href",
+    `/groups/${groupId}/opportunities/new`,
+  );
+  expect(screen.getByRole("complementary")).toHaveTextContent("O que mudou");
+  expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute(
+    "href",
+    `/app/groups/${groupId}`,
+  );
+  expect(document.title).toBe("Partners · Knockdown");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("lists each lot with its facts, its ruler, and the triage votes", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const opportunityId = await newLot(worker, groupId);
+  openApplication(`/app/groups/${groupId}`);
+  const title = await screen.findByRole("link", { name: "Casa · Rua A, 1" });
+  expect(title).toHaveAttribute("href", `/opportunities/${opportunityId}`);
+  const row = title.closest("li") ?? document.body;
+  expect(row).toHaveTextContent("Aracaju - SE");
+  expect(row).toHaveTextContent("R$ 90.000,00");
+  expect(row).toHaveTextContent("Triagem: Em aberto");
+  const analyze = screen.getByRole("button", { name: "Analisar" });
+  expect(analyze).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(analyze);
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Analisar" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+  expect(worker.requests).toEqual([
+    `GET /api/groups/${groupId}`,
+    `POST /api/opportunities/${opportunityId}/votes`,
+    `GET /api/groups/${groupId}`,
+  ]);
+  expect(screen.getByRole("complementary")).toHaveTextContent("Registrou um voto");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("filters the lots and pages through a long list", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
+    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
+  );
+  await importLots(worker.ports, owner, groupId, lots, "long.csv");
+  openApplication(`/app/groups/${groupId}`);
+  const kind = await screen.findByLabelText("Tipo de imóvel");
+  fireEvent.change(kind, { target: { value: "apartment" } });
+  fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+  await waitFor(() => {
+    expect(window.location.search).toBe("?kind=apartment");
+  });
+  await expect(screen.findByText(/52 de 52/u)).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole("link", { name: "Próxima" }));
+  await expect(screen.findByText("Página 2 de 2")).resolves.toBeVisible();
+  expect(window.location.search).toBe("?kind=apartment&page=2");
+  expect(document.querySelectorAll("li.lot")).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
+  expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
+    "href",
+    `/app/groups/${groupId}?kind=apartment`,
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.change(screen.getByLabelText("Tipo de imóvel"), { target: { value: "house" } });
+  fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+  await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
+});
+
+test("undoes an automatic move from the feed", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const opportunityId = await newLot(worker, groupId);
+  const client = apiClient(worker.ports);
+  await client.post(`/api/opportunities/${opportunityId}/votes`, {
+    choice: "for",
+    subject: "triage",
+  });
+  await client.post(`/api/opportunities/${opportunityId}/documents`, {
+    noticeLink: "https://example.test/notice.pdf",
+    propertyRecordLink: "https://example.test/record.pdf",
+  });
+  await runDailyJob(worker.ports);
+  openApplication(`/app/groups/${groupId}`);
+  const undo = await screen.findByRole("button", { name: "Desfazer" });
+  expect(screen.getByRole("complementary")).toHaveTextContent("Edital, Matrícula");
+  fireEvent.click(undo);
+  await waitFor(() => {
+    expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
+  });
+  const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
+  expect(opportunity?.isHeld).toBe(true);
+});
+
+test("shows the missing page for a group the person cannot see", async () => {
+  serveLocalWorker();
+  openApplication("/app/groups/someone-else");
+  await expect(screen.findByRole("heading", { name: "Não encontrado" })).resolves.toBeVisible();
+});
+
+test("opens the lots of the first group from the start page", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  openApplication("/app/");
+  await expect(screen.findByText(/Ainda não há lotes/u)).resolves.toBeVisible();
+  expect(window.location.pathname).toBe(`/app/groups/${groupId}`);
+});
+
+test("draws the mini ruler of a lot with a complete scenario", async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, "first@example.test");
+  openApplication(`/app/groups/${opportunity.groupId}`);
+  await screen.findByRole("link", { name: /Apartamento · Rua Exemplo/u });
+  const ruler = document.querySelector("svg.ruler-small");
+  expect(ruler?.querySelectorAll("rect")).toHaveLength(RULER_PART_COUNT);
+  expect(ruler?.querySelector('[data-part="segment-profit"]')).toHaveAttribute(
+    "class",
+    "segment-profit",
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});

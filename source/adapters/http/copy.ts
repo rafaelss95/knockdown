@@ -1,12 +1,12 @@
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { MissingInput } from "#source/domain/scenario.ts";
 import type { Task } from "#source/domain/tasks.ts";
-import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import { enumValue } from "#source/adapters/http/forms.ts";
 import { DealChange } from "#source/application/deal.ts";
 import { LinkKind } from "#source/application/opportunities.ts";
 import { SettingsPart } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { RowProblem } from "#source/contract/list-problems.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";

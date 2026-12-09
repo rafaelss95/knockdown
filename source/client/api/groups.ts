@@ -1,4 +1,9 @@
-import type { CreatedGroup, GroupsView, NewGroupRequest } from "#source/contract/api.ts";
+import type {
+  CreatedGroup,
+  GroupLotsView,
+  GroupsView,
+  NewGroupRequest,
+} from "#source/contract/api.ts";
 import { getJson, postJson } from "#source/client/api/transport.ts";
 
 const GROUPS_PATH = "/api/groups";
@@ -9,4 +14,13 @@ export async function loadGroups(): Promise<GroupsView> {
 
 export async function createGroup(request: NewGroupRequest): Promise<CreatedGroup> {
   return postJson<CreatedGroup>(GROUPS_PATH, request);
+}
+
+export async function loadGroupLots(
+  groupId: string,
+  query: URLSearchParams,
+): Promise<GroupLotsView> {
+  const search = query.toString();
+  const path = `${GROUPS_PATH}/${groupId}`;
+  return getJson<GroupLotsView>(search.length === 0 ? path : `${path}?${search}`);
 }

@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { ListProblem, RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import {
   finishedListFrom,
   HEAD_LINE_COUNT,
@@ -7,6 +6,7 @@ import {
   partResult,
 } from "#source/adapters/http/list-parts.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
+import { ListProblem, RowProblem } from "#source/contract/list-problems.ts";
 import { sampleLot } from "#tests/support/ports.ts";
 
 const LATER_LINE_NUMBER = 41;

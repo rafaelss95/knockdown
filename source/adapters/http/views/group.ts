@@ -5,7 +5,6 @@ import type { GroupDetails } from "#source/application/people.ts";
 import type { PurchaseGroup } from "#source/application/ports.ts";
 import type { PilotMetrics } from "#source/domain/pilot-metrics.ts";
 import { caixaHeadings } from "#source/adapters/caixa/caixa-format.ts";
-import { ListProblem } from "#source/adapters/caixa/caixa-list.ts";
 import {
   copy,
   decisionRuleLabel,
@@ -23,6 +22,7 @@ import {
 } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { FinishField, HEAD_LINE_COUNT, PART_LINE_COUNT } from "#source/adapters/http/list-parts.ts";
+import { ListProblem } from "#source/contract/list-problems.ts";
 import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";

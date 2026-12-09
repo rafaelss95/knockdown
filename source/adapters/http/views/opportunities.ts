@@ -22,6 +22,7 @@ import { activityDetail } from "#source/adapters/http/views/activity.ts";
 import { lotFactsText } from "#source/adapters/http/views/lot-summary.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
 import { isFiltering } from "#source/application/list-filter.ts";
+import { listQuery } from "#source/contract/list-query.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
 import { DecisionOutcome, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
@@ -74,21 +75,8 @@ function pageLinks(group: PurchaseGroup, list: FilteredList): SafeHtml {
 }
 
 function pageHref(group: PurchaseGroup, filter: ListFilter, pageNumber: number): string {
-  const query = new URLSearchParams();
-  if (filter.column != null) {
-    query.set("column", filter.column);
-  }
-  if (filter.kind != null) {
-    query.set("kind", filter.kind);
-  }
-  if (filter.city.trim().length > 0) {
-    query.set("city", filter.city);
-  }
-  if (filter.isAwaitingMyVote) {
-    query.set("awaitingMyVote", "true");
-  }
-  query.set("page", String(pageNumber));
-  return `/groups/${group.id}?${query.toString()}`;
+  const query = listQuery(filter, pageNumber).toString();
+  return query.length === 0 ? `/groups/${group.id}` : `/groups/${group.id}?${query}`;
 }
 
 function filterPanel(group: PurchaseGroup, filter: ListFilter): SafeHtml {

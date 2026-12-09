@@ -12,8 +12,21 @@ export function groupsPath(): string {
   return `${APPLICATION_BASE}/groups`;
 }
 
-export function groupLotsPath(groupId: string): string {
-  return `/groups/${groupId}`;
+export function groupLotsPath(
+  groupId: string,
+  query: URLSearchParams = new URLSearchParams(),
+): string {
+  const search = query.toString();
+  const path = `${APPLICATION_BASE}/groups/${groupId}`;
+  return search.length === 0 ? path : `${path}?${search}`;
+}
+
+export function newLotPath(groupId: string): string {
+  return `/groups/${groupId}/opportunities/new`;
+}
+
+export function lotPath(opportunityId: string): string {
+  return `/opportunities/${opportunityId}`;
 }
 
 export function boardPath(groupId: string): string {

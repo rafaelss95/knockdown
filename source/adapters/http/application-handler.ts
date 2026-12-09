@@ -30,7 +30,6 @@ import {
   optionalWholeNumber,
 } from "#source/adapters/http/forms.ts";
 import { finishedListFrom, listPartFrom, partResult } from "#source/adapters/http/list-parts.ts";
-import { listFilterFrom, pageNumberFrom } from "#source/adapters/http/list-query.ts";
 import {
   htmlResponse,
   HttpStatus,
@@ -94,6 +93,7 @@ import {
 } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
+import { listFilterFrom, pageNumberFrom } from "#source/contract/list-query.ts";
 import { BidProblem, BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
@@ -322,12 +322,12 @@ async function opportunities(context: RequestContext): Promise<Response> {
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
   const feed = await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH);
-  const filter = listFilterFrom(context.url);
+  const filter = listFilterFrom(context.url.searchParams);
   const matches = filterOpportunities(items, filter);
   const list = {
     filter,
     matchCount: matches.length,
-    page: pageOf(matches, pageNumberFrom(context.url)),
+    page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
     totalCount: items.length,
   };
   return render(context, groupId, group.name, opportunitiesBody(group, list, feed));

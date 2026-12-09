@@ -5,6 +5,7 @@ import {
   kindFromDescription,
   saleTypeFromText,
 } from "#source/adapters/caixa/caixa-format.ts";
+import { ListProblem, RowProblem } from "#source/contract/list-problems.ts";
 import { LotSource, normalizedPlaceName } from "#source/domain/lot.ts";
 
 const CENTS_PER_REAL = 100;
@@ -14,15 +15,6 @@ const SEPARATOR = ";";
 const FRACTION_DIGIT_COUNT = 2;
 const FIRST_LINE_NUMBER = 1;
 const requiredColumns = Object.values(CaixaColumn);
-
-export enum ListProblem {
-  MISSING_HEADER = "missing-header",
-}
-
-export enum RowProblem {
-  INVALID_STATE = "invalid-state",
-  MISSING_IDENTIFIER = "missing-identifier",
-}
 
 export function decodeListFile(bytes: Uint8Array): string {
   try {

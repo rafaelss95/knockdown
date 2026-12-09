@@ -2,7 +2,6 @@ import type { CaixaList, RejectedRow } from "#source/adapters/caixa/caixa-list.t
 import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
 import type { ImportSummary, ListReport } from "#source/application/list-import.ts";
 import type { ImportPartRequest, ImportPartView } from "#source/contract/api.ts";
-import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import {
   bodyEnum,
   bodyInteger,
@@ -13,6 +12,7 @@ import {
 import { parseWholeNumber } from "#source/adapters/http/format.ts";
 import { enumValue, formText } from "#source/adapters/http/forms.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
+import { RowProblem } from "#source/contract/list-problems.ts";
 
 export const HEAD_LINE_COUNT = 20;
 export const PART_LINE_COUNT = 100;

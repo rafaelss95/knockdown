@@ -103,7 +103,7 @@ The session that started this plan could not install packages, so it built the A
 | ----------------- | ------------------------------------------------------------------------------------------- | ----------- |
 | Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done        |
 | Groups            | `GET` and `POST /api/groups`                                                                | Done        |
-| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Not started |
+| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done        |
 | Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Not started |
 | Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Not started |
 | Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Not started |
@@ -131,6 +131,14 @@ The session that started this plan could not install packages, so it built the A
 - `tests/client/local-worker.tsx` answers the `fetch` calls of the app with the Worker itself over SQLite, so a component test walks the real API. The client project inlines every import in jsdom, so `tests/support/sqlite-database.ts` and `tests/repository-root.ts` load the Node built-ins with `process.getBuiltinModule`.
 - The abbreviation and color checks now read `.tsx` files too.
 - `/app/` sends a person with a group to the lots of the first one, and a person without one to the groups.
+
+### What the lots step added
+
+- `source/contract/list-query.ts` holds the names of the lot list query, its builder, and its reader, and the Worker and the app both use it. A query leaves out the empty filters and the first page.
+- `source/contract/list-problems.ts` holds the problems of a CAIXA list, so the import screen can name them later.
+- `source/contract/shared.ts` passes the app the types and enums it takes from the application layer: the activity kinds, the deal changes, the link kinds, and the settings parts.
+- `source/client/copy.ts` is now a full copy of `source/adapters/http/copy.ts` plus the text of the app, and `source/client/format.ts`, `source/client/activity.ts`, `source/client/lot-summary.ts`, and `source/client/ruler-geometry.ts` copy the formats, the activity details, the lot summary, and the ruler geometry of the pages. `tests/client/parity.test.ts` checks that every label, text, format, and geometry gives the same result as the pages, so the two copies cannot drift before the cutover removes the old ones.
+- The lot list screen votes in the triage and undoes an automatic move from the feed, then asks for the list again. The links to a lot and to a new lot still open the HTML pages.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

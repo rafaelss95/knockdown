@@ -21,12 +21,12 @@ test("shows the missing page inside the shell with the links to the groups", asy
 });
 
 test("links every screen of the group the page belongs to", async () => {
-  open("/app/groups/group-one");
+  open("/app/groups/group-one/nowhere");
   await screen.findByRole("heading", { name: "Não encontrado" });
   const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
   expect(links).toEqual(
     expect.arrayContaining([
-      "/groups/group-one",
+      "/app/groups/group-one",
       "/groups/group-one/board",
       "/groups/group-one/bids",
       "/groups/group-one/import",

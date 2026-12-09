@@ -31,7 +31,6 @@ import {
   listPartFrom,
   partResult,
 } from "#source/adapters/http/list-parts.ts";
-import { listFilterFrom, pageNumberFrom } from "#source/adapters/http/list-query.ts";
 import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
 import { HttpMethod } from "#source/adapters/http/router.ts";
 import { groupBids } from "#source/application/bids.ts";
@@ -49,6 +48,7 @@ import {
 } from "#source/application/people.ts";
 import { groupPilotMetrics } from "#source/application/pilot.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
+import { listFilterFrom, pageNumberFrom } from "#source/contract/list-query.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
@@ -93,7 +93,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, "groupId");
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
-  const filter = listFilterFrom(context.url);
+  const filter = listFilterFrom(context.url.searchParams);
   const matches = filterOpportunities(items, filter);
   const view: GroupLotsView = {
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
@@ -101,7 +101,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
     list: {
       filter,
       matchCount: matches.length,
-      page: pageOf(matches, pageNumberFrom(context.url)),
+      page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
       totalCount: items.length,
     },
   };

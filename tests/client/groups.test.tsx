@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@solidjs/testing-library";
+import { fireEvent, screen } from "@solidjs/testing-library";
 import { expect, test } from "vitest";
 import { createGroup, groupsOf, signIn } from "#source/application/people.ts";
 import { markupProblems } from "#tests/client/clean-markup.ts";
@@ -22,7 +22,7 @@ test("lists the groups of the person with a link to each one", async () => {
   const group = await createGroup(ports, owner, "Sócios de Aracaju");
   openApplication("/app/groups");
   const link = await screen.findByRole("link", { name: "Sócios de Aracaju" });
-  expect(link).toHaveAttribute("href", `/groups/${group.id}`);
+  expect(link).toHaveAttribute("href", `/app/groups/${group.id}`);
   expect(screen.queryByText(/Crie um grupo/u)).toBeNull();
 });
 
@@ -32,13 +32,15 @@ test("creates a group and opens its lots", async () => {
   const field = await screen.findByLabelText("Nome do grupo");
   fireEvent.input(field, { target: { value: "  Sócios  " } });
   fireEvent.click(screen.getByRole("button", { name: "Criar o grupo" }));
+  await expect(screen.findByRole("heading", { name: "Sócios" })).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await waitFor(async () => {
-    await expect(groupsOf(worker.ports, owner)).resolves.toHaveLength(1);
-  });
   const [group] = await groupsOf(worker.ports, owner);
-  expect(group?.name).toBe("Sócios");
-  expect(worker.requests).toEqual(["GET /api/groups", "POST /api/groups"]);
+  expect(window.location.pathname).toBe(`/app/groups/${group?.id ?? ""}`);
+  expect(worker.requests).toEqual([
+    "GET /api/groups",
+    "POST /api/groups",
+    `GET /api/groups/${group?.id ?? ""}`,
+  ]);
 });
 
 test("shows the problem when the name is blank and keeps the form", async () => {
