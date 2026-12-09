@@ -167,6 +167,8 @@ export const copy = {
   latestListMissing: "Fora da última lista",
   limitingMember: "Limita o grupo",
   link: "Link",
+  listAvailable: "A lista pode ser baixada sem upload",
+  listRefused: "A CAIXA recusou o download. Continue enviando o arquivo à mão",
   loading: "Carregando…",
   locationPending: "Localização pendente",
   lotActivity: "Tudo o que foi registrado neste lote",
@@ -439,6 +441,9 @@ export function activityLabel(kind: ActivityKind): string {
     }
     case ActivityKind.DOCUMENTS_CHANGED: {
       return "Alterou os documentos de um lote";
+    }
+    case ActivityKind.LIST_CHECKED: {
+      return "Testou o download automático da lista da CAIXA";
     }
     case ActivityKind.LIST_IMPORTED: {
       return "Importou uma lista";

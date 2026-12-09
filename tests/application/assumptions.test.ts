@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import type {
   DigestMail,
   GroupAssumptions,
+  ListProbe,
   Notifier,
   Person,
   Ports,
@@ -11,7 +12,7 @@ import { runDailyJob, settleTriage } from "#source/application/board-automation.
 import { undoAutomaticMove } from "#source/application/board-moves.ts";
 import { assumptionSource } from "#source/application/cost-template.ts";
 import { importLots } from "#source/application/list-import.ts";
-import { saveAssumptions } from "#source/application/people.ts";
+import { openSearch, saveAssumptions, saveSearch } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { saveScenarioInputs, showLot } from "#source/application/scenario-editing.ts";
@@ -40,6 +41,8 @@ const LOSING_SHARE_IN_BASIS_POINTS = 5000;
 const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
 const PRICE_PER_SQUARE_METER_IN_CENTS = 250_000;
 const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
+const LIST_CHECK_COUNT = 2;
+const OK_STATUS = 200;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
 
 function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
@@ -335,5 +338,24 @@ test("the daily job sends nothing when no lot is worth buying", async () => {
   expect(mails).toEqual([]);
   await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
     { detail: { emailed: 0, worthwhile: 0 } },
+  ]);
+});
+
+test("the daily job checks the CAIXA list of every state in the saved search", async () => {
+  const { groupId, owner, ports } = await importedLot(emptyAssumptions());
+  await saveSearch(ports, owner, groupId, { ...openSearch(), states: ["SE", "AL"] });
+  const checked: string[] = [];
+  const listProbe: ListProbe = {
+    check: async (state) => {
+      checked.push(state);
+      return { isAvailable: state === "SE", status: OK_STATUS };
+    },
+  };
+  await runDailyJob({ ...ports, listProbe });
+  expect(checked).toEqual(["SE", "AL"]);
+  const feed = await ports.activities.feed(groupId, [ActivityKind.LIST_CHECKED], LIST_CHECK_COUNT);
+  expect(feed.map((activity) => activity.detail)).toEqual([
+    { isAvailable: 0, state: "AL", status: OK_STATUS },
+    { isAvailable: 1, state: "SE", status: OK_STATUS },
   ]);
 });

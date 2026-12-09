@@ -1,5 +1,12 @@
 import type { Database } from "#source/adapters/database/database.ts";
-import type { Clock, IdentifierSource, Notifier, Ports } from "#source/application/ports.ts";
+import type {
+  Clock,
+  IdentifierSource,
+  ListProbe,
+  Notifier,
+  Ports,
+} from "#source/application/ports.ts";
+import { unreachableListProbe } from "#source/adapters/caixa/caixa-download.ts";
 import { activityRepository } from "#source/adapters/database/activity-repository.ts";
 import { bidRepository } from "#source/adapters/database/bid-repository.ts";
 import { checklistRepository } from "#source/adapters/database/checklist-repository.ts";
@@ -21,6 +28,7 @@ export function databasePorts(
   clock: Clock,
   identifiers: IdentifierSource,
   notifier: Notifier = silentNotifier(),
+  listProbe: ListProbe = unreachableListProbe(),
 ): Ports {
   return {
     activities: activityRepository(database),
@@ -32,6 +40,7 @@ export function databasePorts(
     groups: groupRepository(database),
     identifiers,
     imports: importRepository(database),
+    listProbe,
     lotFields: lotFieldRepository(database),
     notifier,
     opportunities: opportunityRepository(database),

@@ -24,6 +24,7 @@ export enum ActivityKind {
   DEBT_RECORDED = "debt-recorded",
   DEBT_REMOVED = "debt-removed",
   DOCUMENTS_CHANGED = "documents-changed",
+  LIST_CHECKED = "list-checked",
   LIST_IMPORTED = "list-imported",
   LOT_CHANGED = "lot-changed",
   LOT_CREATED = "lot-created",
@@ -210,11 +211,20 @@ export type ImportRepository = {
   save: (changes: ImportChanges) => Promise<void>;
 };
 
+export type ListCheck = {
+  isAvailable: boolean;
+  status: number;
+};
+
 export type ListingChange = {
   id: string;
   isInLatestList: boolean;
   lot: Lot;
   updatedAt: string;
+};
+
+export type ListProbe = {
+  check: (state: string) => Promise<ListCheck>;
 };
 
 export type LotFieldRepository = {
@@ -299,6 +309,7 @@ export type Ports = {
   groups: GroupRepository;
   identifiers: IdentifierSource;
   imports: ImportRepository;
+  listProbe: ListProbe;
   lotFields: LotFieldRepository;
   notifier: Notifier;
   opportunities: OpportunityRepository;

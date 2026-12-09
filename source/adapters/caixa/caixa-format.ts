@@ -15,6 +15,12 @@ export enum CaixaColumn {
   STATE = "uf",
 }
 
+const listUrlPrefix = "https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_";
+
+export function caixaListUrl(state: string): string {
+  return `${listUrlPrefix}${state}.csv`;
+}
+
 export const caixaHeadings = [
   "N° do imóvel",
   "UF",
