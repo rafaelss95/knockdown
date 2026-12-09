@@ -172,7 +172,11 @@ export type GroupAssumptions = {
   cityPrices: readonly CityPrice[];
   condominiumFeePerMonthInCents: number | null;
   deedAndRegistrationInCents: number | null;
+  documentsInCents: number | null;
+  evictionFeesInCents: number | null;
+  evictionInCents: number | null;
   incomeTaxInBasisPoints: number | null;
+  legalAdvisoryInBasisPoints: number | null;
   monthsToSale: number | null;
   municipalPropertyTaxPerMonthInCents: number | null;
   propertyTransferTaxInBasisPoints: number | null;

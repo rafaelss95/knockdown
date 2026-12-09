@@ -29,7 +29,7 @@ import { CostGroup } from "#source/domain/cost-line.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
-import { emptySaleTerms } from "#source/domain/sale-terms.ts";
+import { emptySaleTerms, Occupancy } from "#source/domain/sale-terms.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
@@ -55,6 +55,11 @@ const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
 const LIST_CHECK_COUNT = 2;
 const OK_STATUS = 200;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
+const LEGAL_ADVISORY_IN_BASIS_POINTS = 500;
+const DOCUMENTS_IN_CENTS = 50_000;
+const EVICTION_IN_CENTS = 300_000;
+const EVICTION_FEES_IN_CENTS = 100_000;
+const OWN_DOCUMENTS_IN_CENTS = 80_000;
 
 function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
   return {
@@ -64,7 +69,11 @@ function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssum
     cityPrices: [],
     condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
     deedAndRegistrationInCents: DEED_IN_CENTS,
+    documentsInCents: 0,
+    evictionFeesInCents: 0,
+    evictionInCents: 0,
     incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
+    legalAdvisoryInBasisPoints: 0,
     monthsToSale: MONTHS_TO_SALE,
     municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
     propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
@@ -497,4 +506,41 @@ test("falls back to the price of the city when the district has none", async () 
   );
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(analysis.scenario).toMatchObject({ salePriceInCents: 11_062_500 });
+});
+
+test("adds the legal advisor, the documents, and the eviction to every new lot", async () => {
+  const { opportunityId, owner, ports } = await importedLot(emptyAssumptions());
+  const amountsOf = async (): Promise<Record<string, number | null>> => {
+    const { analysis } = await showLot(ports, owner, opportunityId, null);
+    const amounts: Record<string, number | null> = {};
+    for (const line of analysis.scenario.costLines) {
+      amounts[line.label] = line.rateInBasisPoints ?? line.amountInCents;
+    }
+    return amounts;
+  };
+  await expect(amountsOf()).resolves.toMatchObject({
+    "Assessoria jurídica": LEGAL_ADVISORY_IN_BASIS_POINTS,
+    "Certidões e documentos": DOCUMENTS_IN_CENTS,
+    "Custas e notificações da desocupação": EVICTION_FEES_IN_CENTS,
+    "Desocupação (acordo ou advogado)": EVICTION_IN_CENTS,
+  });
+  await saveSaleTerms(ports, owner, opportunityId, {
+    ...emptySaleTerms(),
+    occupancy: Occupancy.VACANT,
+    source: "Auction notice",
+  });
+  await expect(amountsOf()).resolves.toMatchObject({
+    "Custas e notificações da desocupação": 0,
+    "Desocupação (acordo ou advogado)": 0,
+  });
+  const { groupId } = (await ports.opportunities.find(opportunityId)) ?? { groupId: "" };
+  await saveAssumptions(ports, owner, groupId, {
+    ...emptyAssumptions(),
+    documentsInCents: OWN_DOCUMENTS_IN_CENTS,
+    legalAdvisoryInBasisPoints: 0,
+  });
+  await expect(amountsOf()).resolves.toMatchObject({
+    "Assessoria jurídica": 0,
+    "Certidões e documentos": OWN_DOCUMENTS_IN_CENTS,
+  });
 });

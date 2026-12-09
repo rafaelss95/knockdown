@@ -418,6 +418,12 @@ The lot page shows an optimistic case (sale 5% higher, 3 months fewer), the like
 
 Why: the analysis guides of the group's legal advisor ask for at least 20% in the likely case and no loss in the pessimistic one, and compare deals by their yearly return. The shifts are the steps the sensitivity table already uses, so the cases stay readable next to it. They are fixed for now and shown under the table.
 
+### D-74 The template covers the legal advisor, the documents, and the eviction
+
+The cost template gains four lines: the legal advisor at 5% of the bid, certificates and documents at R$ 500.00, the eviction by agreement or lawyer at R$ 3,000.00, and the court fees and notices of the eviction at R$ 1,000.00. The two eviction lines count only when the sale terms do not say the property is vacant, and they sit with the carrying costs, so they do not lower the taxable gain. The group can change each one in its assumptions.
+
+Why: the analysis guides of the group's legal advisor charge 5% of the bid, half the first business day after the auction and half after the possession, and put the documents, court fees, and notices on the buyer. The course gives R$ 3,000.00 for an eviction lawyer as its example and leaves the eviction out of the deductible costs. The documents and court fees are starting hypotheses with no source, so they stay marked as system defaults.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

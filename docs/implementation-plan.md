@@ -176,6 +176,7 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30              | Being tried                         |
 | A lot that pays only at a later stage says which stage and the gap at the next one            | FR-30, D-72        | Done                                |
 | The lot page shows three cases and the yearly return, and a pessimistic loss is a risk        | FR-11, FR-30, D-73 | Done                                |
+| The cost template covers the legal advisor, the documents, and the eviction                   | FR-29, D-74        | Done                                |
 
 ## Working rules
 

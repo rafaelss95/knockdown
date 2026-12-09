@@ -271,7 +271,7 @@ When another active lot of the group has an auction stage on the same day at the
 
 ### FR-29 Group assumptions
 
-The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.
+The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28), including the legal advisor, the documents, and the eviction (D-74). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.
 
 - With a share of 100.00% and an appraisal value of R$ 130,930.00, a new lot shows an estimated sale price of R$ 130,930.00 as a hypothesis.
 - With a price of R$ 2,500.00 per square meter for Aracaju, SE, a lot of 44.25 square meters there gets R$ 110,625.00, the lower of that and the share of the appraisal value.

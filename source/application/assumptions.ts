@@ -18,6 +18,7 @@ import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { normalizedPlaceName, PropertyKind } from "#source/domain/lot.ts";
 import { percentageOfAmount, roundedQuotient } from "#source/domain/money.ts";
+import { Occupancy } from "#source/domain/sale-terms.ts";
 
 const AMOUNT_PROBLEM = "amount";
 const CITY_PRICE_PROBLEM = "city-price";
@@ -30,7 +31,11 @@ const systemDefaults: GroupAssumptions = {
   cityPrices: [],
   condominiumFeePerMonthInCents: 30_000,
   deedAndRegistrationInCents: 300_000,
+  documentsInCents: 50_000,
+  evictionFeesInCents: 100_000,
+  evictionInCents: 300_000,
   incomeTaxInBasisPoints: 1500,
+  legalAdvisoryInBasisPoints: 500,
   monthsToSale: 12,
   municipalPropertyTaxPerMonthInCents: 8000,
   propertyTransferTaxInBasisPoints: 300,
@@ -59,7 +64,11 @@ export function emptyAssumptions(): GroupAssumptions {
     cityPrices: [],
     condominiumFeePerMonthInCents: null,
     deedAndRegistrationInCents: null,
+    documentsInCents: null,
+    evictionFeesInCents: null,
+    evictionInCents: null,
     incomeTaxInBasisPoints: null,
+    legalAdvisoryInBasisPoints: null,
     monthsToSale: null,
     municipalPropertyTaxPerMonthInCents: null,
     propertyTransferTaxInBasisPoints: null,
@@ -101,12 +110,14 @@ export function assumedScenario(
   stored: StoredScenario,
   lot: Lot,
   assumptions: GroupAssumptions,
+  occupancy: Occupancy,
 ): StoredScenario {
+  const facts = { lot, occupancy };
   const isSalePriceMissing = stored.salePriceEvidence.evidenceClass === EvidenceClass.MISSING;
   const estimate = isSalePriceMissing ? estimatedSalePriceOf(lot, assumptions) : null;
   return {
     ...stored,
-    costLines: stored.costLines.map((line) => assumedLine(line, lot, assumptions)),
+    costLines: stored.costLines.map((line) => assumedLine(line, facts, assumptions)),
     monthsToSale: stored.monthsToSale ?? assumptions.monthsToSale ?? systemDefaults.monthsToSale,
     salePriceEvidence:
       estimate == null ? stored.salePriceEvidence : assumedEvidence(estimate.isDefault),
@@ -176,7 +187,7 @@ function areaAmount(perSquareMeterInCents: number, lot: Lot): number | null {
 
 function assumedLine(
   line: StoredCostLine,
-  lot: Lot,
+  facts: LineFacts,
   assumptions: GroupAssumptions,
 ): StoredCostLine {
   if (line.evidence.evidenceClass !== EvidenceClass.MISSING) {
@@ -186,8 +197,8 @@ function assumedLine(
   if (item == null) {
     return line;
   }
-  const own = assumedParameter(assumptions, item, lot);
-  const parameter = own == null ? defaultParameter(item, lot) : { isDefault: false, value: own };
+  const own = assumedParameter(assumptions, item, facts);
+  const parameter = own == null ? defaultParameter(item, facts) : { isDefault: false, value: own };
   if (parameter == null) {
     return line;
   }
@@ -197,12 +208,13 @@ function assumedLine(
     : { ...line, amountInCents: parameter.value, evidence };
 }
 
-function defaultParameter(item: TemplateItem, lot: Lot): AssumedValue | null {
-  const value = defaultValue(item, lot);
+function defaultParameter(item: TemplateItem, facts: LineFacts): AssumedValue | null {
+  const value = defaultValue(item, facts);
   return value == null ? null : { isDefault: true, value };
 }
 
-function defaultValue(item: TemplateItem, lot: Lot): number | null {
+function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
+  const { lot } = facts;
   switch (item) {
     case TemplateItem.AUCTIONEER_COMMISSION: {
       return lot.saleType === SaleType.DIRECT_SALE
@@ -221,10 +233,14 @@ function defaultValue(item: TemplateItem, lot: Lot): number | null {
     }
     case TemplateItem.BROKERAGE:
     case TemplateItem.DEED_AND_REGISTRATION:
+    case TemplateItem.DOCUMENTS:
+    case TemplateItem.EVICTION:
+    case TemplateItem.EVICTION_FEES:
     case TemplateItem.INCOME_TAX:
+    case TemplateItem.LEGAL_ADVISORY:
     case TemplateItem.MUNICIPAL_PROPERTY_TAX:
     case TemplateItem.PROPERTY_TRANSFER_TAX: {
-      return assumedParameter(systemDefaults, item, lot);
+      return assumedParameter(systemDefaults, item, facts);
     }
   }
 }
@@ -242,8 +258,9 @@ function templateItemOf(line: StoredCostLine): TemplateItem | null {
 function assumedParameter(
   assumptions: GroupAssumptions,
   item: TemplateItem,
-  lot: Lot,
+  facts: LineFacts,
 ): number | null {
+  const isVacant = facts.occupancy === Occupancy.VACANT;
   switch (item) {
     case TemplateItem.AUCTIONEER_COMMISSION: {
       return assumptions.auctioneerCommissionInBasisPoints;
@@ -257,8 +274,20 @@ function assumedParameter(
     case TemplateItem.DEED_AND_REGISTRATION: {
       return assumptions.deedAndRegistrationInCents;
     }
+    case TemplateItem.DOCUMENTS: {
+      return assumptions.documentsInCents;
+    }
+    case TemplateItem.EVICTION: {
+      return isVacant ? 0 : assumptions.evictionInCents;
+    }
+    case TemplateItem.EVICTION_FEES: {
+      return isVacant ? 0 : assumptions.evictionFeesInCents;
+    }
     case TemplateItem.INCOME_TAX: {
       return assumptions.incomeTaxInBasisPoints;
+    }
+    case TemplateItem.LEGAL_ADVISORY: {
+      return assumptions.legalAdvisoryInBasisPoints;
     }
     case TemplateItem.MUNICIPAL_PROPERTY_TAX: {
       return assumptions.municipalPropertyTaxPerMonthInCents;
@@ -268,7 +297,8 @@ function assumedParameter(
     }
     case TemplateItem.RENOVATION: {
       const perSquareMeterInCents = assumptions.renovationPerSquareMeterInCents;
-      const byArea = perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
+      const byArea =
+        perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, facts.lot);
       return byArea ?? assumptions.renovationInCents;
     }
   }
@@ -284,4 +314,9 @@ function assumedEvidence(isDefault: boolean): Evidence {
 type AssumedValue = {
   isDefault: boolean;
   value: number;
+};
+
+type LineFacts = {
+  lot: Lot;
+  occupancy: Occupancy;
 };

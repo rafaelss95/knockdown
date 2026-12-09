@@ -67,6 +67,12 @@ const assumptionFields: readonly AssumptionField[] = [
   },
   { label: copy.assumedDeed, name: "deedAndRegistrationInCents", unit: AssumptionUnit.MONEY },
   {
+    label: copy.assumedLegalAdvisory,
+    name: "legalAdvisoryInBasisPoints",
+    unit: AssumptionUnit.PERCENT,
+  },
+  { label: copy.assumedDocuments, name: "documentsInCents", unit: AssumptionUnit.MONEY },
+  {
     label: copy.assumedRenovationPerSquareMeter,
     name: "renovationPerSquareMeterInCents",
     unit: AssumptionUnit.MONEY,
@@ -82,6 +88,8 @@ const assumptionFields: readonly AssumptionField[] = [
     name: "municipalPropertyTaxPerMonthInCents",
     unit: AssumptionUnit.MONEY,
   },
+  { label: copy.assumedEviction, name: "evictionInCents", unit: AssumptionUnit.MONEY },
+  { label: copy.assumedEvictionFees, name: "evictionFeesInCents", unit: AssumptionUnit.MONEY },
   { label: copy.assumedBrokerage, name: "brokerageInBasisPoints", unit: AssumptionUnit.PERCENT },
   { label: copy.assumedIncomeTax, name: "incomeTaxInBasisPoints", unit: AssumptionUnit.PERCENT },
 ];

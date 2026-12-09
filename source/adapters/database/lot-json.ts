@@ -35,7 +35,11 @@ export function assumptionsFromJson(text: string): GroupAssumptions {
     cityPrices: cityPricesOf(record["cityPrices"]),
     condominiumFeePerMonthInCents: nullableIntegerColumn(record, "condominiumFeePerMonthInCents"),
     deedAndRegistrationInCents: nullableIntegerColumn(record, "deedAndRegistrationInCents"),
+    documentsInCents: nullableIntegerColumn(record, "documentsInCents"),
+    evictionFeesInCents: nullableIntegerColumn(record, "evictionFeesInCents"),
+    evictionInCents: nullableIntegerColumn(record, "evictionInCents"),
     incomeTaxInBasisPoints: nullableIntegerColumn(record, "incomeTaxInBasisPoints"),
+    legalAdvisoryInBasisPoints: nullableIntegerColumn(record, "legalAdvisoryInBasisPoints"),
     monthsToSale: nullableIntegerColumn(record, "monthsToSale"),
     municipalPropertyTaxPerMonthInCents: nullableIntegerColumn(
       record,

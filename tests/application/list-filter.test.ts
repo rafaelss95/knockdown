@@ -209,10 +209,18 @@ test("lists worthwhile lots first and losses last, then the nearest auction firs
       ),
     ),
   ).toEqual(["land", "house", "apartment"]);
-  expect(identifiers(sortedLots(items, LotOrder.VERDICT))).toEqual(identifiers(items));
+  const tied = [apartment, house, land].map((item) => judged(item, Verdict.INCOMPLETE));
+  expect(identifiers(sortedLots(tied, LotOrder.VERDICT))).toEqual(identifiers(items));
+  const [tiedApartment, tiedHouse, tiedLand] = tied;
+  if (tiedApartment == null || tiedHouse == null || tiedLand == null) {
+    return;
+  }
   expect(
     identifiers(
-      sortedLots([house, dated(land, LATER_DAY_COUNT), dated(apartment, 1)], LotOrder.VERDICT),
+      sortedLots(
+        [tiedHouse, dated(tiedLand, LATER_DAY_COUNT), dated(tiedApartment, 1)],
+        LotOrder.VERDICT,
+      ),
     ),
   ).toEqual(["apartment", "land", "house"]);
 });

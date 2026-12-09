@@ -46,7 +46,7 @@ import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
 import { hasBlockingAlert, recordAlerts, SaleObject } from "#source/domain/record-reading.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
-import { needsFreshCheck, upcomingStages } from "#source/domain/sale-terms.ts";
+import { needsFreshCheck, Occupancy, upcomingStages } from "#source/domain/sale-terms.ts";
 import { scenarioCases } from "#source/domain/scenario-cases.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
@@ -163,10 +163,12 @@ export async function opportunityScenario(
   ports: Ports,
   opportunity: Opportunity,
 ): Promise<PricedScenario> {
+  const saleTerms = await ports.saleTerms.checked(opportunity.id);
   const stored = assumedScenario(
     await storedScenario(ports, opportunity, null),
     opportunity.lot,
     await groupAssumptions(ports, opportunity.groupId),
+    saleTerms?.terms.occupancy ?? Occupancy.UNKNOWN,
   );
   const debts = await ports.debts.forOpportunity(opportunity.id);
   return {
@@ -262,7 +264,12 @@ export function analyzeRecords(
   depth: AnalysisDepth,
 ): LotAnalysis {
   const { answers, assumptions, benchmarks, debts, members, reviews, saleTerms } = records;
-  const stored = assumedScenario(records.stored, opportunity.lot, assumptions);
+  const stored = assumedScenario(
+    records.stored,
+    opportunity.lot,
+    assumptions,
+    saleTerms?.terms.occupancy ?? Occupancy.UNKNOWN,
+  );
   const fields = fieldViews(records.versions, records.fieldRecords);
   const needsSaleTermsCheck =
     saleTerms != null &&
