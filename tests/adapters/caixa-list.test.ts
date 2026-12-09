@@ -1,18 +1,24 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { kindFromDescription, saleTypeFromText } from "#source/adapters/caixa/caixa-format.ts";
+import {
+  caixaHeadings,
+  kindFromDescription,
+  saleTypeFromText,
+} from "#source/adapters/caixa/caixa-format.ts";
 import {
   brazilianAmount,
   decodeListFile,
   ListProblem,
   readCaixaList,
+  RowProblem,
 } from "#source/adapters/caixa/caixa-list.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
 
 const REJECTED_LINE_NUMBER = 8;
+const STATE_LINE_NUMBER = 2;
 
 function fixture(): string {
   return decodeListFile(
@@ -24,7 +30,9 @@ test("reads every lot of the state list and rejects lines without an identifier"
   const list = fixture();
   const result = readCaixaList(list);
   expect(result.problem).toBeNull();
-  expect(result.rejectedLines).toEqual([REJECTED_LINE_NUMBER]);
+  expect(result.rejectedRows).toEqual([
+    { lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
+  ]);
   expect(result.lots.map((lot) => [lot.sourceIdentifier, lot.kind, lot.saleType])).toEqual([
     ["8444411404840", PropertyKind.APARTMENT, SaleType.DIRECT_SALE],
     ["8444405066113", PropertyKind.HOUSE, SaleType.EXTRAJUDICIAL],
@@ -62,8 +70,16 @@ test("rejects a file without the CAIXA header", () => {
   expect(readCaixaList("name;value\nfirst;1\n")).toEqual({
     lots: [],
     problem: ListProblem.MISSING_HEADER,
-    rejectedLines: [],
+    rejectedRows: [],
   });
+});
+
+test("rejects a row whose state is not two letters and says why", () => {
+  const result = readCaixaList(`${caixaHeadings.join(";")}\n123;Sergipe;ARACAJU;;;;;;;;\n`);
+  expect(result.lots).toEqual([]);
+  expect(result.rejectedRows).toEqual([
+    { lineNumber: STATE_LINE_NUMBER, problem: RowProblem.INVALID_STATE },
+  ]);
 });
 
 test("reads Brazilian amounts", () => {

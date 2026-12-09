@@ -94,6 +94,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | Read every lot of a group in a fixed number of queries (D-46)                                                   | Section 8   | Done   |
 | Write a whole import in one transaction and a fixed number of queries (D-47)                                    | Section 8   | Done   |
 | A regression test renders the list, the board, and My bids of 500 lots under 300 ms                             | Section 8   | Done   |
+| The import lists the expected columns of a refused file and the reason for each row it could not read           | FR-02       | Done   |
 
 ## M7 Later requirements
 

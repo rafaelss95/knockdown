@@ -67,7 +67,9 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   const imported = await browser.post(`${groupPath}/import`, upload);
   const importMarkup = await imported.text();
   expect(imported.status).toBe(HttpStatus.OK);
-  expect(importMarkup).toContain("created");
+  expect(importMarkup).toContain("<dt>Rows not read</dt>");
+  expect(importMarkup).toContain("Line 8: The property number is missing");
+  expectCleanMarkup(importMarkup);
   const list = await browser.get(groupPath);
   const listMarkup = await list.text();
   expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
@@ -581,6 +583,9 @@ test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", 
   badList.append("file", new File(["name;value\n"], "wrong.csv"));
   const rejected = await browser.post(`${groupPath}/import`, badList);
   expect(rejected.status).toBe(HttpStatus.BAD_REQUEST);
+  const rejectedMarkup = await rejected.text();
+  expect(rejectedMarkup).toContain("This file is not a CAIXA list");
+  expect(rejectedMarkup).toContain("N° do imóvel, UF, Cidade");
   const withoutFile = await browser.post(`${groupPath}/import`, new FormData());
   expect(withoutFile.status).toBe(HttpStatus.BAD_REQUEST);
   const badState = await browser.post(

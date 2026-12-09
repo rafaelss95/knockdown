@@ -365,7 +365,12 @@ async function rule(context: RequestContext): Promise<Response> {
 async function importPage(context: RequestContext): Promise<Response> {
   const groupId = parameter(context, "groupId");
   const { group } = await showGroup(context.ports, context.actor, groupId);
-  return render(context, groupId, copy.import, importBody(group, null));
+  return render(
+    context,
+    groupId,
+    copy.import,
+    importBody(group, { problem: null, rejectedRows: [], summary: null }),
+  );
 }
 
 async function importList(context: RequestContext): Promise<Response> {
@@ -378,10 +383,21 @@ async function importList(context: RequestContext): Promise<Response> {
   }
   const list = readCaixaList(decodeListFile(new Uint8Array(await file.arrayBuffer())));
   if (list.problem != null) {
-    throw new ValidationError([list.problem]);
+    return render(
+      context,
+      groupId,
+      copy.import,
+      importBody(group, { problem: list.problem, rejectedRows: [], summary: null }),
+      HttpStatus.BAD_REQUEST,
+    );
   }
   const summary = await importLots(context.ports, context.actor, groupId, list.lots, file.name);
-  return render(context, groupId, copy.importResult, importBody(group, summary));
+  return render(
+    context,
+    groupId,
+    copy.importResult,
+    importBody(group, { problem: null, rejectedRows: list.rejectedRows, summary }),
+  );
 }
 
 async function newOpportunity(context: RequestContext): Promise<Response> {
@@ -924,8 +940,12 @@ function render(
   groupId: string | null,
   title: string,
   body: SafeHtml,
+  status: HttpStatus = HttpStatus.OK,
 ): Response {
-  return htmlResponse(page(frame(context.actor, groupId, context.url, context.theme, title), body));
+  return htmlResponse(
+    page(frame(context.actor, groupId, context.url, context.theme, title), body),
+    status,
+  );
 }
 
 function missingPage(url: URL, themeChoice: Theme): Response {

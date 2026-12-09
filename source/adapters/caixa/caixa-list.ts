@@ -18,6 +18,11 @@ export enum ListProblem {
   MISSING_HEADER = "missing-header",
 }
 
+export enum RowProblem {
+  INVALID_STATE = "invalid-state",
+  MISSING_IDENTIFIER = "missing-identifier",
+}
+
 export function decodeListFile(bytes: Uint8Array): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -30,7 +35,7 @@ export function readCaixaList(text: string): CaixaList {
   const lines = text.split(/\r?\n/u);
   const headerIndex = lines.findIndex((line) => isHeader(line));
   if (headerIndex === -1) {
-    return { lots: [], problem: ListProblem.MISSING_HEADER, rejectedLines: [] };
+    return { lots: [], problem: ListProblem.MISSING_HEADER, rejectedRows: [] };
   }
   const header = cells(lines[headerIndex] ?? "").map((cell) =>
     normalizedPlaceName(cell)
@@ -39,19 +44,20 @@ export function readCaixaList(text: string): CaixaList {
   );
   const columnIndexes = new Map(header.map((name, index) => [name, index]));
   const lots: Lot[] = [];
-  const rejectedLines: number[] = [];
+  const rejectedRows: RejectedRow[] = [];
   for (const [index, line] of lines.entries()) {
     if (index <= headerIndex || line.trim().length === 0) {
       continue;
     }
-    const lot = lotFrom(cells(line), columnIndexes);
-    if (lot == null) {
-      rejectedLines.push(index + 1);
+    const row = cells(line);
+    const problem = rowProblem(row, columnIndexes);
+    if (problem != null) {
+      rejectedRows.push({ lineNumber: index + 1, problem });
       continue;
     }
-    lots.push(lot);
+    lots.push(lotFrom(row, columnIndexes));
   }
-  return { lots, problem: null, rejectedLines };
+  return { lots, problem: null, rejectedRows };
 }
 
 function isHeader(line: string): boolean {
@@ -67,13 +73,37 @@ function cells(line: string): string[] {
   return line.split(SEPARATOR).map((cell) => cell.trim());
 }
 
-function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): Lot | null {
-  const read = (column: CaixaColumn): string => row[columns.get(column) ?? -1] ?? "";
-  const identifier = read(CaixaColumn.IDENTIFIER).replaceAll(/\D/gu, "");
-  const state = read(CaixaColumn.STATE).toUpperCase();
-  if (identifier.length === 0 || !/^[A-Z]{2}$/u.test(state)) {
-    return null;
+function rowProblem(
+  row: readonly string[],
+  columns: ReadonlyMap<string, number>,
+): RowProblem | null {
+  if (identifierOf(row, columns).length === 0) {
+    return RowProblem.MISSING_IDENTIFIER;
   }
+  if (!/^[A-Z]{2}$/u.test(stateOf(row, columns))) {
+    return RowProblem.INVALID_STATE;
+  }
+  return null;
+}
+
+function identifierOf(row: readonly string[], columns: ReadonlyMap<string, number>): string {
+  return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(/\D/gu, "");
+}
+
+function stateOf(row: readonly string[], columns: ReadonlyMap<string, number>): string {
+  return cellOf(row, columns, CaixaColumn.STATE).toUpperCase();
+}
+
+function cellOf(
+  row: readonly string[],
+  columns: ReadonlyMap<string, number>,
+  column: CaixaColumn,
+): string {
+  return row[columns.get(column) ?? -1] ?? "";
+}
+
+function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): Lot {
+  const read = (column: CaixaColumn): string => cellOf(row, columns, column);
   const description = read(CaixaColumn.DESCRIPTION);
   const normalizedDescription = normalizedPlaceName(description);
   const city = read(CaixaColumn.CITY);
@@ -92,8 +122,8 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
     privateAreaInSquareDecimeters: area(normalizedDescription, descriptionPatterns.privateArea),
     saleType: saleTypeFromText(normalizedPlaceName(read(CaixaColumn.SALE_TYPE))),
     source: LotSource.CAIXA,
-    sourceIdentifier: identifier,
-    state,
+    sourceIdentifier: identifierOf(row, columns),
+    state: stateOf(row, columns),
     totalAreaInSquareDecimeters: area(normalizedDescription, descriptionPatterns.totalArea),
   };
 }
@@ -136,5 +166,10 @@ function wholeNumber(description: string, pattern: RegExp): number | null {
 export type CaixaList = {
   lots: readonly Lot[];
   problem: ListProblem | null;
-  rejectedLines: readonly number[];
+  rejectedRows: readonly RejectedRow[];
+};
+
+export type RejectedRow = {
+  lineNumber: number;
+  problem: RowProblem;
 };
