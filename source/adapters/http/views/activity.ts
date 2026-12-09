@@ -108,8 +108,11 @@ function detailParts(activity: Activity): string[] {
       return [
         `${copy.lotsCreated}: ${String(countOf(activity, "created"))}`,
         `${copy.lotsChanged}: ${String(countOf(activity, "changed"))}`,
+        `${copy.lotsUnchanged}: ${String(countOf(activity, "unchanged"))}`,
         `${copy.lotsDelisted}: ${String(countOf(activity, "delisted"))}`,
         `${copy.lotsSkipped}: ${String(countOf(activity, "skipped"))}`,
+        `${copy.rejectedRows}: ${String(countOf(activity, "rejected"))}`,
+        textOf(activity, "states"),
         textOf(activity, "origin"),
       ];
     }

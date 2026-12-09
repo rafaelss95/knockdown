@@ -73,7 +73,7 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   const list = await browser.get(groupPath);
   const listMarkup = await list.text();
   expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
-  expect(listMarkup).toContain("Outside the saved search: 0 · list-se.csv");
+  expect(listMarkup).toContain("Outside the saved search: 0 · Rows not read: 1 · SE · list-se.csv");
   expect(listMarkup).toContain('<p class="muted">Location pending - SE · Direct sale</p>');
   expect(listMarkup).toContain("Price pending");
   const listedLots = await ports.opportunities.forGroup(groupPath.replace("/groups/", ""));

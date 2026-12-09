@@ -23,6 +23,7 @@ export async function importLots(
   groupId: string,
   lots: readonly Lot[],
   origin: string,
+  rejectedRowCount = 0,
 ): Promise<ImportSummary> {
   const group = await requireGroup(ports, actor.id, groupId);
   const opportunities = await ports.opportunities.forGroup(groupId);
@@ -49,7 +50,14 @@ export async function importLots(
   work.activities.push({
     createdAt: ports.clock(),
     createdBy: actor.id,
-    detail: { ...work.summary, origin },
+    detail: {
+      ...work.summary,
+      origin,
+      rejected: rejectedRowCount,
+      states: [...new Set(lots.map((lot) => lot.state))]
+        .toSorted((one, other) => one.localeCompare(other))
+        .join(" "),
+    },
     groupId,
     isAutomatic: true,
     kind: ActivityKind.LIST_IMPORTED,

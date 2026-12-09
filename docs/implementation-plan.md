@@ -106,6 +106,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | In the week of an auction, a critical task asks for a fresh check of the sale terms                              | Section 8   | Done   |
 | Each lot value shows its author and date next to its class and source, without opening it                        | FR-05       | Done   |
 | An open decision lists who voted for, who voted against, and who has not voted, on the list and the lot page     | FR-19       | Done   |
+| Each import logs its file, its states, and its counts, including the unchanged lots and the rows not read        | Section 9   | Done   |
 
 ## M7 Later requirements
 

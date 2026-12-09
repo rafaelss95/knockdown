@@ -16,6 +16,7 @@ const FEW_LOT_COUNT = 2;
 const MANY_LOT_COUNT = 7;
 const LONG_DESCRIPTION_LENGTH = 400_000;
 const LONG_LOT_COUNT = 3;
+const REJECTED_ROW_COUNT = 2;
 
 async function setup(database: Database = sqliteDatabase()): Promise<Setup> {
   const ports = testPorts(database);
@@ -96,6 +97,23 @@ test("marks a lot missing from a later list of the same state and restores it wh
   await expect(
     ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier),
   ).resolves.toMatchObject({ isInLatestList: true });
+});
+
+test("logs the file, the states, and the rows the import could not read", async () => {
+  const { group, owner, ports } = await setup();
+  await importLots(
+    ports,
+    owner,
+    group.id,
+    [sampleLot({ sourceIdentifier: "rio", state: "RJ" }), sampleLot()],
+    "lists.csv",
+    REJECTED_ROW_COUNT,
+  );
+  const [latest] = await ports.activities.recent(group.id, 1);
+  expect(latest).toMatchObject({
+    detail: { origin: "lists.csv", rejected: REJECTED_ROW_COUNT, states: "RJ SE" },
+    kind: ActivityKind.LIST_IMPORTED,
+  });
 });
 
 test("keeps one opportunity for a lot listed twice in the same file", async () => {

@@ -399,7 +399,14 @@ async function importList(context: RequestContext): Promise<Response> {
       HttpStatus.BAD_REQUEST,
     );
   }
-  const summary = await importLots(context.ports, context.actor, groupId, list.lots, file.name);
+  const summary = await importLots(
+    context.ports,
+    context.actor,
+    groupId,
+    list.lots,
+    file.name,
+    list.rejectedRows.length,
+  );
   return render(
     context,
     groupId,
