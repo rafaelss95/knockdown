@@ -66,24 +66,26 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 
 A use case is a function that receives its ports and its input and returns a result. Ports are named types of functions. The use cases never import an adapter.
 
-| Use case            | What it does                                                                     |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `importLots`        | Records new lots and versions from a list at once, and logs the activity         |
-| `createOpportunity` | Records a lot typed by a member                                                  |
-| `listOpportunities` | Builds the list and the board for a person, and `filterOpportunities` narrows it |
-| `showLot`           | Evaluates the scenario, the ceiling, the break-even points, and the group plan   |
-| `saveScenario`      | Records the sale price, months, target profit, planned bid, and cost lines       |
-| `manageGroup`       | Creates a group, adds members, and records shares and contributions              |
-| `castVote`          | Records a vote, tallies it, and moves the card when the rule passes              |
-| `recordBid`         | Records a bid with its stage, deposit, payment method, and the ceiling alert     |
-| `groupBids`         | Lists the bids of a group with the bidder and the person's own share             |
-| `recordReview`      | Records a professional review and the assumptions it covers                      |
-| `recordDebt`        | Records a debt line and recalculates the cost of the debts the buyer pays        |
-| `recordLotField`    | Records a new version of a lot value with its evidence class and source          |
-| `saveSaleTerms`     | Records the auction stages and the other sale terms of a lot with their source   |
-| `simulateGroup`     | Computes the group plan for another share mode or set of contributions           |
-| `undoAutomaticMove` | Returns a card to its previous column and holds it there                         |
-| `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                     |
+| Use case                                | What it does                                                                     |
+| --------------------------------------- | -------------------------------------------------------------------------------- |
+| `importLots`                            | Records new lots and versions from a list at once, and logs the activity         |
+| `createOpportunity`                     | Records a lot typed by a member                                                  |
+| `listOpportunities`                     | Builds the list and the board for a person, and `filterOpportunities` narrows it |
+| `showLot`                               | Evaluates the scenario, the ceiling, the break-even points, and the group plan   |
+| `saveScenarioInputs` and `saveCostLine` | Record the sale price, months, target profit, planned bid, and each cost line    |
+| `createGroup` and `addGroupMember`      | Start a group and add its members                                                |
+| `joinDeal` and `updateDealMember`       | Join a deal and record each member's role, typed share, and maximum contribution |
+| `castVote`                              | Records a vote, tallies it, and moves the card when the rule passes              |
+| `recordBid`                             | Records a bid with its stage, deposit, payment method, and the ceiling alert     |
+| `groupBids`                             | Lists the bids of a group with the bidder and the person's own share             |
+| `recordReview`                          | Records a professional review and the assumptions it covers                      |
+| `recordDebt`                            | Records a debt line and recalculates the cost of the debts the buyer pays        |
+| `recordLotField`                        | Records a new version of a lot value with its evidence class and source          |
+| `saveSaleTerms`                         | Records the auction stages and the other sale terms of a lot with their source   |
+| `simulateGroup`                         | Computes the group plan for another share mode or set of contributions           |
+| `undoAutomaticMove`                     | Returns a card to its previous column and holds it there                         |
+| `runDailyJob`                           | Re-evaluates board rules and deadlines and logs what changed                     |
+| `groupPilotMetrics`                     | Measures the pilot from the triage moves, the scenarios, and the bids            |
 
 | Port               | Implemented by                        |
 | ------------------ | ------------------------------------- |

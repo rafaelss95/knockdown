@@ -40,15 +40,15 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 ## M3 Application
 
-| Task                                      | Acceptance                                                       | Status |
-| ----------------------------------------- | ---------------------------------------------------------------- | ------ |
-| `importLots`                              | FR-02 checks, including the second import that creates nothing   | Done   |
-| `createOpportunity` and evidence versions | FR-03 and FR-05 checks                                           | Done   |
-| `saveScenario` and `showLot`              | FR-10 to FR-14 checks through the use case                       | Done   |
-| `manageGroup`                             | FR-16 to FR-18 checks                                            | Done   |
-| `castVote`                                | FR-19 and FR-20 checks, with the automatic move and its activity | Done   |
-| `recordBid`                               | FR-22 checks, including undo                                     | Done   |
-| `runDailyJob`                             | FR-21 and FR-23 checks                                           | Done   |
+| Task                                                    | Acceptance                                                       | Status |
+| ------------------------------------------------------- | ---------------------------------------------------------------- | ------ |
+| `importLots`                                            | FR-02 checks, including the second import that creates nothing   | Done   |
+| `createOpportunity` and evidence versions               | FR-03 and FR-05 checks                                           | Done   |
+| `saveScenarioInputs`, `saveCostLine`, and `showLot`     | FR-10 to FR-14 checks through the use case                       | Done   |
+| `createGroup`, `addGroupMember`, and the deal use cases | FR-16 to FR-18 checks                                            | Done   |
+| `castVote`                                              | FR-19 and FR-20 checks, with the automatic move and its activity | Done   |
+| `recordBid`                                             | FR-22 checks, including undo                                     | Done   |
+| `runDailyJob`                                           | FR-21 and FR-23 checks                                           | Done   |
 
 ## M4 Web
 
