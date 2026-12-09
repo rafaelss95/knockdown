@@ -59,12 +59,15 @@ export function typedShareGap(members: readonly Member[]): number {
 
 export function shareWeights(members: readonly Member[], mode: ShareMode): number[] | null {
   switch (mode) {
-    case ShareMode.EQUAL:
+    case ShareMode.EQUAL: {
       return members.map(() => 1);
-    case ShareMode.PROPORTIONAL:
+    }
+    case ShareMode.PROPORTIONAL: {
       return weightsFrom(members.map((member) => member.maximumContributionInCents));
-    case ShareMode.TYPED:
+    }
+    case ShareMode.TYPED: {
       return weightsFrom(members.map((member) => member.typedShareInBasisPoints));
+    }
   }
 }
 

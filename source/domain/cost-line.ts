@@ -29,12 +29,14 @@ export function isRateKind(kind: CostLineKind): boolean {
   switch (kind) {
     case CostLineKind.AGGREGATE:
     case CostLineKind.FIXED:
-    case CostLineKind.MONTHLY:
+    case CostLineKind.MONTHLY: {
       return false;
+    }
     case CostLineKind.INCOME_TAX:
     case CostLineKind.PERCENTAGE_OF_BID:
-    case CostLineKind.PERCENTAGE_OF_SALE:
+    case CostLineKind.PERCENTAGE_OF_SALE: {
       return true;
+    }
   }
 }
 
@@ -49,16 +51,21 @@ export function lineAmountBeforeTax(line: CostLine, context: LineContext): numbe
   const parameter = lineParameter(line) ?? 0;
   switch (line.kind) {
     case CostLineKind.AGGREGATE:
-    case CostLineKind.FIXED:
+    case CostLineKind.FIXED: {
       return parameter;
-    case CostLineKind.INCOME_TAX:
+    }
+    case CostLineKind.INCOME_TAX: {
       return 0;
-    case CostLineKind.MONTHLY:
+    }
+    case CostLineKind.MONTHLY: {
       return parameter * context.monthsToSale;
-    case CostLineKind.PERCENTAGE_OF_BID:
+    }
+    case CostLineKind.PERCENTAGE_OF_BID: {
       return percentageOfAmount(context.bidInCents, parameter);
-    case CostLineKind.PERCENTAGE_OF_SALE:
+    }
+    case CostLineKind.PERCENTAGE_OF_SALE: {
       return percentageOfAmount(context.salePriceInCents, parameter);
+    }
   }
 }
 

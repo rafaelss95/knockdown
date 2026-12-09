@@ -28,13 +28,16 @@ const MAJORITY_FACTOR = 2;
 export function defaultRule(subject: DecisionSubject): DecisionRule {
   switch (subject) {
     case DecisionSubject.ACCEPT_OFFER:
-    case DecisionSubject.RENOVATION_OVER_BUDGET:
+    case DecisionSubject.RENOVATION_OVER_BUDGET: {
       return DecisionRule.MAJORITY_OF_SHARES;
+    }
     case DecisionSubject.ENTER_AUCTION:
-    case DecisionSubject.SET_CEILING:
+    case DecisionSubject.SET_CEILING: {
       return DecisionRule.EVERYONE;
-    case DecisionSubject.TRIAGE:
+    }
+    case DecisionSubject.TRIAGE: {
       return DecisionRule.MAJORITY_OF_PEOPLE;
+    }
   }
 }
 
@@ -56,14 +59,16 @@ export function tallyVotes(
       continue;
     }
     switch (choice) {
-      case VoteChoice.AGAINST:
+      case VoteChoice.AGAINST: {
         againstCount += 1;
         againstWeight += voter.weight;
         break;
-      case VoteChoice.FOR:
+      }
+      case VoteChoice.FOR: {
         forCount += 1;
         forWeight += voter.weight;
         break;
+      }
     }
   }
   const totalWeight = voters.reduce((accumulator, voter) => accumulator + voter.weight, 0);
@@ -73,18 +78,21 @@ export function tallyVotes(
 
 function outcomeFor(rule: DecisionRule, voterCount: number, counts: Counts): DecisionOutcome {
   switch (rule) {
-    case DecisionRule.EVERYONE:
+    case DecisionRule.EVERYONE: {
       return majorityOutcome(counts.forCount === voterCount, counts.againstCount > 0);
-    case DecisionRule.MAJORITY_OF_PEOPLE:
+    }
+    case DecisionRule.MAJORITY_OF_PEOPLE: {
       return majorityOutcome(
         counts.forCount * MAJORITY_FACTOR > voterCount,
         counts.againstCount * MAJORITY_FACTOR > voterCount,
       );
-    case DecisionRule.MAJORITY_OF_SHARES:
+    }
+    case DecisionRule.MAJORITY_OF_SHARES: {
       return majorityOutcome(
         counts.forWeight * MAJORITY_FACTOR > counts.totalWeight,
         counts.againstWeight * MAJORITY_FACTOR > counts.totalWeight,
       );
+    }
   }
 }
 

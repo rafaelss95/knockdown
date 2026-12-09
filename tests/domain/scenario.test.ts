@@ -5,6 +5,7 @@ import { evaluateScenario, missingInputs, ScenarioInput } from "#source/domain/s
 import {
   aggregateLine,
   costLine,
+  REFERENCE_AGGREGATE_COST_IN_CENTS,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
 } from "#tests/support/reference-example.ts";
@@ -13,6 +14,8 @@ const FIXED_COST_IN_CENTS = 1_000_000;
 const INCOME_TAX_IN_BASIS_POINTS = 1500;
 const BROKERAGE_IN_BASIS_POINTS = 600;
 const MONTHLY_COST_IN_CENTS = 100_000;
+const INCOME_TAX_IN_CENTS = 575_148;
+const BROKERAGE_IN_CENTS = 810_000;
 
 test("reproduces the reference example to the cent", () => {
   expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual({
@@ -22,7 +25,7 @@ test("reproduces the reference example to the cent", () => {
       cashBeforeSaleInCents: 11_213_089,
       costBeforeTaxInCents: 3_357_411,
       incomeTaxInCents: 0,
-      lineAmountsInCents: [3_357_411],
+      lineAmountsInCents: [REFERENCE_AGGREGATE_COST_IN_CENTS],
       profitBeforeTaxInCents: 2_286_911,
       profitInCents: 2_286_911,
       returnOnBidInBasisPoints: 2911,
@@ -53,7 +56,7 @@ test("taxes the gain and keeps costs paid at the sale out of the cash", () => {
     cashBeforeSaleInCents: 8_855_678,
     costBeforeTaxInCents: 1_810_000,
     incomeTaxInCents: 575_148,
-    lineAmountsInCents: [1_000_000, 575_148, 810_000],
+    lineAmountsInCents: [FIXED_COST_IN_CENTS, INCOME_TAX_IN_CENTS, BROKERAGE_IN_CENTS],
     profitBeforeTaxInCents: 3_834_322,
     profitInCents: 3_259_174,
     totalCostInCents: 10_240_826,

@@ -29,6 +29,9 @@ const HALF_SHARE_IN_BASIS_POINTS = 5000;
 const THIRD_OF_TYPED_SHARES_IN_BASIS_POINTS = 3000;
 const FIFTH_SHARE_IN_BASIS_POINTS = 2000;
 const UNREACHABLE_TARGET_IN_CENTS = 20_000_000;
+const LARGER_THIRD_IN_BASIS_POINTS = 3334;
+const SMALLER_THIRD_IN_BASIS_POINTS = 3333;
+const LAST_REFERENCE_MEMBER_INDEX = 2;
 
 test("reproduces the group example of the requirements to the cent", () => {
   expect(
@@ -60,7 +63,11 @@ test("reproduces the group example of the requirements to the cent", () => {
     pocketBidLimitInCents: 5_642_589,
     pocketCeilingInCents: 9_000_000,
     returnCeilingInCents: 10_142_589,
-    sharesInBasisPoints: [3334, 3333, 3333],
+    sharesInBasisPoints: [
+      LARGER_THIRD_IN_BASIS_POINTS,
+      SMALLER_THIRD_IN_BASIS_POINTS,
+      SMALLER_THIRD_IN_BASIS_POINTS,
+    ],
   });
 });
 
@@ -75,7 +82,7 @@ test("raises the pocket ceiling with proportional shares", () => {
   ).toMatchObject({
     bindingLimit: BindingLimit.POCKET,
     groupBidCeilingInCents: 8_642_589,
-    limitingMemberIndexes: [0, 1, 2],
+    limitingMemberIndexes: [0, 1, LAST_REFERENCE_MEMBER_INDEX],
     pocketCeilingInCents: 12_000_000,
   });
 });
@@ -122,14 +129,15 @@ test("says which limit binds the group ceiling", () => {
 });
 
 test("reads typed shares and reports the gap to a whole", () => {
-  const members = referenceMembers().map((member, index) => ({
-    ...member,
-    typedShareInBasisPoints:
-      [
-        HALF_SHARE_IN_BASIS_POINTS,
-        THIRD_OF_TYPED_SHARES_IN_BASIS_POINTS,
-        FIFTH_SHARE_IN_BASIS_POINTS - 1,
-      ][index] ?? null,
+  const typedShares = [
+    HALF_SHARE_IN_BASIS_POINTS,
+    THIRD_OF_TYPED_SHARES_IN_BASIS_POINTS,
+    FIFTH_SHARE_IN_BASIS_POINTS - 1,
+  ];
+  const members = typedShares.map((typedShareInBasisPoints, index) => ({
+    maximumContributionInCents: null,
+    role: index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
+    typedShareInBasisPoints,
   }));
   expect(typedShareGap(members)).toBe(1);
   expect(groupProblems(members, ShareMode.TYPED)).toEqual([GroupProblem.TYPED_SHARES_TOTAL]);

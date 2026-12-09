@@ -69,27 +69,31 @@ const lawyerItems = new Set<ChecklistItem>([
 export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
   switch (saleType) {
     case SaleType.DIRECT_SALE:
-    case SaleType.OPEN_BIDDING:
+    case SaleType.OPEN_BIDDING: {
       return [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES];
-    case SaleType.EXTRAJUDICIAL:
+    }
+    case SaleType.EXTRAJUDICIAL: {
       return [
         ChecklistItem.AUCTION_STAGES,
         ChecklistItem.EVICTION_STEPS,
         ChecklistItem.FORMER_OWNER_PREFERENCE,
       ];
-    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+    }
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT: {
       return [
         ChecklistItem.ASSETS_INCLUDED,
         ChecklistItem.COURT_APPROVAL,
         ChecklistItem.SUCCESSION_RISK,
       ];
-    case SaleType.JUDICIAL:
+    }
+    case SaleType.JUDICIAL: {
       return [
         ChecklistItem.APPEAL_RISK,
         ChecklistItem.COURT_CASE,
         ChecklistItem.DEBT_RESPONSIBILITY,
         ChecklistItem.POSSESSION_ORDER,
       ];
+    }
   }
 }
 
