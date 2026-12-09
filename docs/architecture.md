@@ -116,14 +116,14 @@ sequenceDiagram
   participant Access as Cloudflare Access
   participant Worker
   participant D1
-  Browser->>Access: GET /opportunities
+  Browser->>Access: GET /groups/:groupId
   Access->>Worker: request with Cf-Access-Jwt-Assertion
   Worker->>Worker: verify token, find or create the person
-  Worker->>D1: read opportunities of the person's groups
+  Worker->>D1: read the group's opportunities
   Worker-->>Browser: HTML
 ```
 
-A form post follows the same path, plus the same-origin check, and answers with a redirect to the page it changed. The browser module of the ruler asks `GET /lots/{id}/ruler?bid=` for a JSON table of results and never posts.
+A form post follows the same path, plus the same-origin check, and answers with a redirect to the page it changed. The browser module of the ruler asks `GET /opportunities/{id}/simulation?bid=` for the figures and the ruler geometry as JSON, and never posts.
 
 ## Daily job
 
