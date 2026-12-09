@@ -7,7 +7,7 @@ import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
-import { copy } from "#source/adapters/http/copy.ts";
+import { copy, problemText } from "#source/adapters/http/copy.ts";
 import {
   basisPointsToInput,
   centsToInput,
@@ -264,7 +264,10 @@ export async function handleRequest(
       return htmlResponse(
         page(
           frame(null, null, url, themeChoice, copy.checkTheForm),
-          messageBody(copy.checkTheForm, error.problems),
+          messageBody(
+            copy.checkTheForm,
+            error.problems.map((problem) => problemText(problem)),
+          ),
         ),
         HttpStatus.BAD_REQUEST,
       );

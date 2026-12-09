@@ -74,7 +74,7 @@ export async function undoBid(
   const bids = await ports.bids.forOpportunity(opportunity.id);
   const bid = bids.find((item) => item.id === bidId) ?? null;
   if (bid == null || bid.createdBy !== actor.id) {
-    throw new ValidationError(["bid"]);
+    throw new ValidationError(["bid-owner"]);
   }
   await ports.bids.remove(bid.id);
   await ports.activities.add({

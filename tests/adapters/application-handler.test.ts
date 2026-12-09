@@ -578,6 +578,7 @@ test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", 
   expect(foreign.status).toBe(HttpStatus.MISSING);
   const invalid = await browser.post("/groups", form({ name: " " }));
   expect(invalid.status).toBe(HttpStatus.BAD_REQUEST);
+  await expect(invalid.text()).resolves.toContain("<p>Type a name.</p>");
   const groupPath = await startGroup(ports);
   const badList = new FormData();
   badList.append("file", new File(["name;value\n"], "wrong.csv"));

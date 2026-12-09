@@ -50,6 +50,7 @@ export const copy = {
   cashBeforeSale: "Cash before sale",
   ceiling: "Group ceiling",
   checkTheForm: "Check the form",
+  checkThisPart: "Check this part of the form:",
   checklist: "Diligence checklist",
   cities: "Cities, separated by commas",
   city: "City",
@@ -223,6 +224,59 @@ export const copy = {
   waitingFor: "Waiting for",
   waitingForReview: "Waiting for a review",
 } as const;
+
+export const problemTexts: Readonly<Record<string, string>> = {
+  "acceptance-without-source": "Say where the financing or FGTS answer comes from.",
+  amount: "An amount is negative or is not a valid number.",
+  bid: "Type the bid amount and choose its status.",
+  "bid-owner": "Only the person who recorded this bid can undo it.",
+  checklist: "Choose a checklist item and its status.",
+  "checklist-item": "That checklist item does not apply to the sale type of this lot.",
+  "class-without-value": "Type the value, or mark it as missing.",
+  column: "Choose the column to move the card to.",
+  "confirmation-without-source": "A confirmed value needs its source.",
+  contributions: "Type at least one contribution, each an amount of zero or more.",
+  debt: "Choose the kind of debt, its status, and who pays it.",
+  "debt-amounts":
+    "Type the principal, the fine, and the interest. None can be negative, and the total must be above zero.",
+  "debt-source": "Say where the debt was found.",
+  "debt-year": "Type a valid year for the debt.",
+  duplicate: "This lot is already in the group.",
+  email: "Type a valid e-mail address.",
+  field: "Choose the value to record and how it is known.",
+  file: "Choose the CAIXA list file to import.",
+  "itemized-kind": "The aggregate line cannot be marked as one of its own parts.",
+  label: "Type a label for the cost line.",
+  member: "Choose a member of this deal and type a valid contribution.",
+  "months-to-sale": "Type the months to sale as a whole number of zero or more.",
+  name: "Type a name.",
+  person: "That person is not a member of this group.",
+  profession: "Choose the profession of the reviewer.",
+  "professional-name": "Type the name of the professional.",
+  "reason-required": "Say why the card goes back or leaves the board.",
+  "reference-date": "Type the date the debt amounts refer to.",
+  "registration-number": "Type the registration number of the professional.",
+  "review-date": "Type the date of the review.",
+  rule: "Choose a decision rule for this subject.",
+  "sale-price-source": "A confirmed sale price needs its source.",
+  "sale-terms": "Answer the financing, FGTS, and occupancy questions.",
+  "same-column": "The card is already in that column.",
+  scope: "Describe what the professional reviewed.",
+  "share-mode": "Choose a share mode.",
+  source: "A confirmed cost needs its source.",
+  "stage-date": "Type a valid date for each auction stage.",
+  "stage-order": "List the auction stages in date order.",
+  "stage-price": "The minimum price of a stage cannot be negative.",
+  state: "Type the state as two letters, such as SE.",
+  status: "Choose a bid status that fits this bid.",
+  subjects: "Choose only subjects that this profession covers for this lot.",
+  "target-profit": "Type the target profit as an amount.",
+  undo: "This card has no automatic move to undo.",
+  "value-kind": "That kind of value does not fit this field.",
+  "value-out-of-range": "That value is outside the range this field allows.",
+  "value-without-class": "Choose how the value is known.",
+  vote: "Choose what you vote on and your vote.",
+};
 
 export function acceptanceLabel(acceptance: Acceptance): string {
   switch (acceptance) {
@@ -775,6 +829,10 @@ export function roleLabel(role: MemberRole): string {
       return "Member";
     }
   }
+}
+
+export function problemText(problem: string): string {
+  return problemTexts[problem] ?? `${copy.checkThisPart} ${problem}`;
 }
 
 export function rowProblemLabel(problem: RowProblem): string {

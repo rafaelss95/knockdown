@@ -1,0 +1,56 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { problemText, problemTexts } from "#source/adapters/http/copy.ts";
+import { ManualMoveProblem } from "#source/domain/board.ts";
+import { DebtProblem } from "#source/domain/debt.ts";
+import { EvidenceProblem } from "#source/domain/evidence.ts";
+import { FieldProblem } from "#source/domain/lot-evidence.ts";
+import { ReviewProblem } from "#source/domain/review.ts";
+import { SaleTermsProblem } from "#source/domain/sale-terms.ts";
+import { repositoryRoot } from "#tests/repository-root.ts";
+
+const codePatterns = [
+  /new ValidationError\(\["([a-z-]+)"\]\)/gu,
+  /problems\.push\("([a-z-]+)"\)/gu,
+] as const;
+
+function writtenCodes(): string[] {
+  const folder = join(repositoryRoot(), "source");
+  const codes: string[] = [];
+  for (const name of readdirSync(folder, { encoding: "utf8", recursive: true })) {
+    if (!name.endsWith(".ts")) {
+      continue;
+    }
+    const text = readFileSync(join(folder, name), "utf8");
+    for (const pattern of codePatterns) {
+      for (const [, code] of text.matchAll(pattern)) {
+        codes.push(code ?? "");
+      }
+    }
+  }
+  return codes;
+}
+
+test("explains every problem the domain can report", () => {
+  const problems = [
+    DebtProblem,
+    EvidenceProblem,
+    FieldProblem,
+    ManualMoveProblem,
+    ReviewProblem,
+    SaleTermsProblem,
+  ].flatMap((members) => Object.values(members));
+  expect(problems.filter((problem) => problemTexts[problem] == null)).toEqual([]);
+});
+
+test("explains every problem code written in the source", () => {
+  const codes = writtenCodes();
+  expect(codes).toContain("name");
+  expect(codes.filter((code) => problemTexts[code] == null)).toEqual([]);
+});
+
+test("names the part of the form when a problem has no text", () => {
+  expect(problemText("name")).toBe("Type a name.");
+  expect(problemText("mystery")).toBe("Check this part of the form: mystery");
+});
