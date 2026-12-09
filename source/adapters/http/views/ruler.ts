@@ -68,6 +68,7 @@ export function dealRuler(analysis: LotAnalysis, opportunityId: string): SafeHtm
     >
       ${segments(geometry)}${marks(analysis, result.salePriceInCents)}
     </svg>
+    <p class="muted">${copy.pocketBidLimit} ${formatMoney(analysis.groupPlan?.pocketBidLimitInCents ?? null)} · ${copy.plannedBid} ${formatMoney(analysis.scenario.plannedBidInCents)} · ${copy.bidLimit} ${formatMoney(analysis.breakEven?.bidLimitInCents ?? null)} · ${copy.salePrice} ${formatMoney(result.salePriceInCents)}</p>
     <form action="/opportunities/${opportunityId}" class="hammer-form" method="get">
       <label class="label" for="hammer">${copy.bidAmount}</label>
       <input
