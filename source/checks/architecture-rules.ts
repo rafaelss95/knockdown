@@ -4,7 +4,7 @@ import { isTypeScriptSourceFile, scriptKindForPath } from "#source/checks/file-k
 import { listFiles } from "#source/checks/files.ts";
 import { formatList } from "#source/checks/format-list.ts";
 
-export enum Layer {
+enum Layer {
   ADAPTERS = "adapters",
   APPLICATION = "application",
   CHECKS = "checks",
@@ -35,7 +35,9 @@ export function architectureProblems(root: string): readonly string[] {
     }
     const layer = layerFromName(layerName ?? "");
     if (layer == null) {
-      problems.push(`${relativePath} must live in one of the ${formatList(Object.values(Layer))} layers`);
+      problems.push(
+        `${relativePath} must live in one of the ${formatList(Object.values(Layer))} layers`,
+      );
       continue;
     }
     problems.push(...importProblems(relativePath, layer, readFileSync(filePath, "utf8")));
@@ -43,11 +45,7 @@ export function architectureProblems(root: string): readonly string[] {
   return problems;
 }
 
-export function importProblems(
-  relativePath: string,
-  layer: Layer,
-  text: string,
-): readonly string[] {
+function importProblems(relativePath: string, layer: Layer, text: string): readonly string[] {
   const source = ts.createSourceFile(
     relativePath,
     text,
@@ -65,7 +63,7 @@ export function importProblems(
   return problems;
 }
 
-export function layerFromName(name: string): Layer | null {
+function layerFromName(name: string): Layer | null {
   return Object.values(Layer).find((layer) => layer === name) ?? null;
 }
 

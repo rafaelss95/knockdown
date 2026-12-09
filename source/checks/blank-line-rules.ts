@@ -73,24 +73,6 @@ export function stripBlankLinesInsideFunctions(filePath: string, text: string): 
   return stripSource(text, scriptKindForPath(filePath));
 }
 
-export function blankLineBetweenMemberProblems(filePath: string, text: string): readonly string[] {
-  if (isAstroFile(filePath)) {
-    const problems: string[] = [];
-    const frontmatter = frontmatterSlice(text);
-    if (frontmatter != null) {
-      problems.push(...betweenMemberProblems(filePath, frontmatter.text, ts.ScriptKind.TS));
-    }
-    for (const script of scriptSlices(text)) {
-      problems.push(...betweenMemberProblems(filePath, script.text, script.kind));
-    }
-    return problems;
-  }
-  if (!isScriptFile(filePath)) {
-    return [];
-  }
-  return betweenMemberProblems(filePath, text, scriptKindForPath(filePath));
-}
-
 export function blankLineBetweenMemberProblemsFromSource(
   filePath: string,
   source: ts.SourceFile,
@@ -107,15 +89,6 @@ export function blankLineBetweenMemberProblemsFromSource(
   };
   visit(source);
   return problems;
-}
-
-function betweenMemberProblems(
-  filePath: string,
-  text: string,
-  kind: ts.ScriptKind,
-): readonly string[] {
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, kind);
-  return blankLineBetweenMemberProblemsFromSource(filePath, source);
 }
 
 function siblingMemberGapProblems(

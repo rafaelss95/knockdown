@@ -47,7 +47,7 @@ export function formatterCssProblems(filePath: string, text: string): readonly s
   return [`${filePath} lets the formatter change CSS blank lines`];
 }
 
-export function normalizeCssSpacing(text: string): string {
+function normalizeCssSpacing(text: string): string {
   return normalizeList(text, 0, false).text;
 }
 

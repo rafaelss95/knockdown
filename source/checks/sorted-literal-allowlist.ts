@@ -4,7 +4,7 @@ export type SemanticLiteralOrderBinding = {
   reason: string;
 };
 
-export const SEMANTIC_LITERAL_ORDER_ALLOWLIST = [
+const SEMANTIC_LITERAL_ORDER_ALLOWLIST = [
   {
     binding: "commitLogCommand",
     path: "source/checks/commit-range.ts",

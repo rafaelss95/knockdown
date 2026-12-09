@@ -4,7 +4,7 @@ import { scriptKindForPath } from "#source/checks/file-kinds.ts";
 
 const visibleAttributeNames = new Set(["alt", "aria-label", "placeholder", "title"]);
 
-export function isCopyFile(filePath: string): boolean {
+function isCopyFile(filePath: string): boolean {
   return filePath.endsWith(join("source", "adapters", "http", "copy.ts"));
 }
 

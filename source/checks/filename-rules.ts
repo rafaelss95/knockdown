@@ -9,9 +9,7 @@ export function filenameProblems(root: string): readonly string[] {
     const relativePath = relative(root, filePath).replaceAll("\\", "/");
     const baseName = relativePath.split("/").at(-1) ?? relativePath;
     if (portuguesePrepositionPattern.test(baseName)) {
-      problems.push(
-        `${relativePath} must not include Portuguese prepositions in the file name`,
-      );
+      problems.push(`${relativePath} must not include Portuguese prepositions in the file name`);
     }
   }
   return problems;

@@ -53,9 +53,7 @@ describe("commit range", () => {
         return { status: 0, stdout: "" };
       };
       expect(commitRangeProblems(recording)).toEqual([]);
-      expect(calls).toEqual([
-        ["git", "log", "--no-merges", "--format=%s", "HEAD"],
-      ]);
+      expect(calls).toEqual([["git", "log", "--no-merges", "--format=%s", "HEAD"]]);
     },
     REPOSITORY_GIT_CHECK_TIMEOUT_IN_MILLISECONDS,
   );

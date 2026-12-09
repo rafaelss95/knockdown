@@ -1,7 +1,7 @@
 import ts from "typescript";
 import { isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
 
-export const TIME_CONSTANT_MILLISECONDS_SUFFIX = "_IN_MILLISECONDS";
+const TIME_CONSTANT_MILLISECONDS_SUFFIX = "_IN_MILLISECONDS";
 const timeMeasurePattern =
   /(?:Delay|Duration|Timeout|Interval|Hold|Stagger|Pause|Wait|Vibrate|SampleWindow)/u;
 

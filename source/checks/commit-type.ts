@@ -1,4 +1,4 @@
-export enum CommitType {
+enum CommitType {
   BUILD = "build",
   CONTINUOUS_INTEGRATION = "ci",
   DOCUMENTATION = "docs",
