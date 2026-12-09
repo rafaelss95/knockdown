@@ -74,7 +74,13 @@ test("keeps every text color and the focus ring readable on both grounds of both
   const failures: string[] = [];
   for (const [theme, tokens] of themeBlocks()) {
     const check = (foreground: string, background: string, minimum: number): void => {
-      const ratio = contrast(tokens.get(foreground) ?? "", tokens.get(background) ?? "");
+      const foregroundColor = tokens.get(foreground);
+      const backgroundColor = tokens.get(background);
+      if (foregroundColor == null || backgroundColor == null) {
+        failures.push(`${theme} has no color for ${foreground} or ${background}`);
+        return;
+      }
+      const ratio = contrast(foregroundColor, backgroundColor);
       if (ratio < minimum) {
         failures.push(
           `${theme} ${foreground} on ${background}: ${ratio.toFixed(RATIO_DIGIT_COUNT)}`,
