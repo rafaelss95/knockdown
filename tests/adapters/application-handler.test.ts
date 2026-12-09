@@ -233,6 +233,12 @@ test("runs the group decisions through forms", async () => {
     form({ back: groupPath, choice: "for", subject: "triage" }),
   );
   expect(voted.headers.get("Location")).toBe(groupPath);
+  const votedList = await browser.get(groupPath);
+  const votedMarkup = await votedList.text();
+  expect(votedMarkup).toMatch(/aria-pressed="true"\s+name="choice"\s+type="submit"\s+value="for"/u);
+  expect(votedMarkup).toMatch(
+    /aria-pressed="false"\s+name="choice"\s+type="submit"\s+value="against"/u,
+  );
   await browser.post(
     `${lotPath}/documents`,
     form({

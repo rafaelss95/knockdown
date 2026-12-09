@@ -191,7 +191,7 @@ function lotRow(item: OpportunityListItem): SafeHtml {
         <input name="subject" type="hidden" value="${DecisionSubject.TRIAGE}" />
         <button
           class="button"
-          data-selected="${item.myTriageChoice === VoteChoice.FOR}"
+          aria-pressed="${String(item.myTriageChoice === VoteChoice.FOR)}"
           name="choice"
           type="submit"
           value="${VoteChoice.FOR}"
@@ -200,7 +200,7 @@ function lotRow(item: OpportunityListItem): SafeHtml {
         </button>
         <button
           class="button button-quiet"
-          data-selected="${item.myTriageChoice === VoteChoice.AGAINST}"
+          aria-pressed="${String(item.myTriageChoice === VoteChoice.AGAINST)}"
           name="choice"
           type="submit"
           value="${VoteChoice.AGAINST}"
