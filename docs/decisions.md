@@ -348,6 +348,12 @@ The first visit follows the device theme. A manual choice is stored in a cookie.
 
 Why: the choice should survive a visit without an account setting.
 
+### D-64 The screens become a Solid 2.0 app, and the Worker answers JSON
+
+The owner chose to build the screens with components instead of HTML assembled in the Worker, and chose Solid 2.0 over React and Svelte. The screens become a single-page app served as static files, and the Worker answers JSON under `/api`. The domain, the use cases, and the database stay as they are. [solid-migration.md](solid-migration.md) has the plan and its progress. Until the cutover, the HTML pages of D-44 keep working. In progress.
+
+Why: components with typed props are easier to grow than template strings. Solid writes components in TSX, which is plain TypeScript, so oxlint, the compiler, and the checks of this repository keep working, while Svelte files would sit outside them. Solid 2.0 has been stable since November 2026, and static files cost no Worker CPU time on the Free plan.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

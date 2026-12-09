@@ -1,0 +1,101 @@
+# Solid migration plan
+
+The owner chose to build the screens with Solid 2.0 instead of HTML assembled in the Worker (D-64). This plan is the handoff for that work. It lists the target, the order of the steps, and the rules that keep the repository's guardrails green on every step. Update it in the same commit that finishes a step.
+
+## Target
+
+The screens become a Solid 2.0 single-page app served as static files. The Worker keeps the domain, the use cases, the D1 repositories, the Access check, the import of list parts, and the daily job, and it answers JSON under `/api`.
+
+```text
+source/
+  domain/          unchanged
+  application/     unchanged
+  contract/        the JSON shapes and enums that the API and the app share
+  adapters/
+    access/        unchanged
+    caixa/         unchanged, the Worker still reads list parts
+    database/      unchanged
+    http/          the JSON routes under /api, without views or copy
+  infrastructure/  Worker entry and composition root
+  client/          the Solid app: routes, screens, components, copy, formats, API calls
+  checks/          unchanged guardrails, extended to .tsx files
+```
+
+The dependency rule changes in two places. The client may import `client`, `contract`, `domain`, and the Solid packages. The adapters may import `contract`. Nothing else changes.
+
+## Packages
+
+Pin every package to an exact version, as the coding standards require, and commit the lockfile. Check the latest compatible versions when you install them.
+
+| Package                     | Kind        | Notes                                                               |
+| --------------------------- | ----------- | ------------------------------------------------------------------- |
+| `solid-js`                  | runtime     | 2.0.5 or later on the 2.0 line                                      |
+| `@solidjs/web`              | runtime     | Same version as `solid-js`. It owns `render` and the JSX types      |
+| `@solidjs/router`           | runtime     | The 2.x line, which is the one for Solid 2. Links no longer preload |
+| `vite`                      | development | The version that `@solidjs/vite-plugin` 3 expects                   |
+| `@solidjs/vite-plugin`      | development | 3.x, with the Rust compiler on top of OXC                           |
+| `@solidjs/testing-library`  | development | The `next` tag. The `latest` tag is still the Solid 1 line          |
+| `@testing-library/jest-dom` | development | Matchers for component tests                                        |
+| `jsdom`                     | development | The test environment for components, as in the Solid testing guide  |
+
+`tsconfig.json` sets `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`. Solid 2 removed `createResource`, `batch`, `startTransition`, `on`, `produce`, `createComputed`, and `createMutable`, and moved `solid-js/web` to `@solidjs/web`. Code examples written for Solid 1 do not apply.
+
+## Serving
+
+- `vite build` writes the app to `dist`. The Worker build stays with Wrangler.
+- `wrangler.json` serves `dist` with `"not_found_handling": "single-page-application"` and `"run_worker_first": ["/api/*"]`.
+- Cloudflare Access protects the whole host, so the static files never reach a person outside the policy. The Worker still verifies the Access token on every API request (D-51).
+- A static file request never runs the Worker, so it costs no CPU time and does not count against the Free plan limits.
+- An API call that answers 401 reloads the page, which sends the person through Access again.
+
+During the migration the Worker also serves the app under `/app/` through the `ASSETS` binding, while the HTML routes keep working. The cutover moves the app to `/` and removes the HTML routes.
+
+## API
+
+Each screen has one `GET` that returns its view model, and each action has one call with a JSON body. The paths mirror the routes of today under `/api`.
+
+| Today                                                 | API                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /groups`, `POST /groups`                         | `GET /api/groups`, `POST /api/groups`                                    |
+| `GET /groups/:groupId`                                | `GET /api/groups/:groupId?filters` with the lots, the page, and the feed |
+| `GET /groups/:groupId/board`                          | `GET /api/groups/:groupId/board`                                         |
+| `GET /groups/:groupId/bids`                           | `GET /api/groups/:groupId/bids`                                          |
+| `GET /groups/:groupId/settings` and its three posts   | `GET /api/groups/:groupId/settings`, then members, search, and rules     |
+| Import page, upload, parts, and finish                | `POST /api/groups/:groupId/import/parts` and `/import/finish` as JSON    |
+| `GET /groups/:groupId/opportunities/new` and its post | `POST /api/groups/:groupId/opportunities`                                |
+| `GET /opportunities/:opportunityId`                   | `GET /api/opportunities/:opportunityId` with every section of the lot    |
+| Simulation, group simulation, and dossier             | `GET /api/opportunities/:opportunityId/...` as JSON                      |
+| `GET /opportunities/:opportunityId/costs.csv`         | `GET /api/opportunities/:opportunityId/costs.csv`, unchanged             |
+| The 22 lot actions, from the scenario to the bid undo | The same paths under `/api` with JSON bodies                             |
+| `POST /theme`                                         | Removed. The app keeps the choice in the browser and sets `data-theme`   |
+
+Amounts travel as integer cents and rates as integer basis points. The app parses what a person types and formats what it shows, so `format.ts` and `copy.ts` move to `source/client`. The language check then allows Portuguese in `source/client/copy.ts` instead of `source/adapters/http/copy.ts`. Every mutation keeps the same-origin check (D-54).
+
+## Order
+
+Each step is a vertical slice: the API calls with router tests that read JSON, the screen with component tests, and a browser check of the journey on the local server. Every step ends with `npm run check` green on `main`.
+
+1. Tooling: the packages, `tsconfig.json`, Vite, the `/app/` route, the architecture rule, the language rule, knip entries, and oxlint on `.tsx` files. The app shell has the layout, the navigation, and the theme.
+2. Groups: the list of groups and a new group.
+3. Lots of a group: filters, pages, the mini ruler, triage votes, and "O que mudou".
+4. Lot, first part: the summary, the scenario, the cost sheet, the ruler, and the results.
+5. Lot, second part: the checklist, debts, reviews, sale terms, documents, and the evidence of each value.
+6. Lot, third part: the deal and shares, bids, decision votes, board moves, and the history.
+7. Board and My bids.
+8. Members: members, decision rules, the saved search, and the pilot metrics.
+9. Import: the parts protocol of D-49 moves into the screen, and the end of an import becomes a JSON call.
+10. New lot.
+11. Dossier, with the print style sheet.
+12. Cutover: the app moves to `/`, the HTML routes, views, and the markup tests go away, and the docs change with them (D-44, D-49, D-61, FR-15, the architecture, and the operations guide).
+
+## Tests
+
+- The domain and application tests stay as they are.
+- The router tests read JSON instead of HTML.
+- Component tests render each screen with `@solidjs/testing-library` in jsdom and run the label, id, class, and href checks on the rendered markup, which today run on the pages the Worker renders.
+- Coverage covers `source/client` once the component tests exist, with the same thresholds.
+- A browser check with Playwright walks the main journeys before the cutover: import a list, triage, fill a lot, vote, bid, and print the dossier.
+
+## Plan limits
+
+The Worker stops rendering HTML, so a request spends its CPU time on the use cases and on JSON. The analysis of every lot still runs in the Worker, so a group that follows a few hundred lots can still pass the 10 milliseconds of the Free plan (D-40). The ruler can later run the scenario in the browser, because the domain is plain TypeScript that the app may import.
