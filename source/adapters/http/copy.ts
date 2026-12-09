@@ -243,7 +243,8 @@ export const copy = {
   sharesMissing: "Faltam:",
   sharesOver: "Sobram:",
   shortfall: "Falta",
-  signInHelp: "Entre pelo Cloudflare Access para usar o Knockdown.",
+  signInHelp:
+    "Entre com a sua conta do Google para usar o Knockdown. Se esta página continuar aparecendo, o login deste endereço ainda não foi configurado.",
   signInTitle: "Entrar",
   signOut: "Sair",
   simulate: "Testar este lance",

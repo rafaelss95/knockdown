@@ -888,6 +888,7 @@ test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", 
     ports,
   });
   expect(refused.status).toBe(HttpStatus.UNAUTHORIZED);
+  await expect(refused.text()).resolves.toContain("Entre com a sua conta do Google");
   const remote = await handleRequest(new Request("https://knockdown.example.test/groups"), {
     authenticate: developmentAuthentication(OWNER_EMAIL),
     ports,
