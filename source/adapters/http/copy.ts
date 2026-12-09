@@ -51,6 +51,7 @@ export const copy = {
   bidder: "Bidder",
   bidderPending: "No bidder yet",
   bids: "My bids",
+  bidsAboveCeiling: "Bids above the group ceiling",
   blankChoice: "Not set",
   board: "Board",
   boardColumn: "Board column",
@@ -71,6 +72,7 @@ export const copy = {
   clearFilters: "Clear",
   commissionRule: "Commission rule",
   confirmBid: "Record the placed bid",
+  confirmedInputs: "Confirmed scenario inputs on lots the group chose to bid on",
   costRise: "Costs can rise",
   costSheet: "Cost sheet",
   coveredAssumptions: "Assumptions covered",
@@ -143,6 +145,7 @@ export const copy = {
   lotsUnchanged: "Unchanged",
   maximumContribution: "Maximum contribution",
   maximumPrice: "Maximum price",
+  medianDecision: "Median time from import to a triage decision",
   member: "Member",
   members: "Members",
   metric: "Metric",
@@ -163,6 +166,7 @@ export const copy = {
   partOfAggregate: "Part of the aggregate to itemize",
   paymentMethod: "Payment method",
   paymentRules: "Payment rules",
+  pilotMetrics: "Pilot metrics",
   plannedBid: "Planned bid",
   pocketBidLimit: "Pocket bid limit",
   pocketCeiling: "Pocket ceiling",
@@ -179,6 +183,7 @@ export const copy = {
     "No city connector exists yet. Look up the property on the city hall portal, then record each year with its principal, fine, and interest.",
   purchaseStructure: "Purchase structure",
   purchaseStructurePending: "Pending until a lawyer reviews it",
+  quickTriage: "Lots triaged within two days of import",
   rate: "Rate",
   reason: "Reason",
   record: "Record",
@@ -252,6 +257,7 @@ export const copy = {
   voteFor: "For",
   waitingFor: "Waiting for",
   waitingForReview: "Waiting for a review",
+  weeklyTriage: "Lots triaged per week, by the Monday that starts the week",
 } as const;
 
 export const problemTexts: Readonly<Record<string, string>> = {
@@ -747,6 +753,10 @@ export function evidenceLabel(evidenceClass: EvidenceClass): string {
 
 export function filteredCountText(shownCount: number, totalCount: number): string {
   return `Showing ${String(shownCount)} of ${String(totalCount)} lots`;
+}
+
+export function hoursText(hourCount: number | null): string {
+  return hourCount == null ? "" : `${String(hourCount)} hours`;
 }
 
 export function groupProblemLabel(problem: GroupProblem): string {

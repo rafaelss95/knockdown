@@ -1,0 +1,106 @@
+import type { Evidence } from "#source/domain/evidence.ts";
+import { isAboveCeiling } from "#source/domain/bid.ts";
+import { calendarDateOf, shiftedDate } from "#source/domain/calendar.ts";
+import { EvidenceClass } from "#source/domain/evidence.ts";
+import { ratioInBasisPoints } from "#source/domain/money.ts";
+
+const TRIAGE_WINDOW_IN_MILLISECONDS = 172_800_000;
+const MILLISECONDS_PER_HOUR = 3_600_000;
+const WEEK_DAY_COUNT = 7;
+const SHOWN_WEEK_COUNT = 4;
+const MONDAY_ALIGNMENT = 6;
+const PAIR_COUNT = 2;
+
+export function pilotMetrics(input: PilotInput): PilotMetrics {
+  const createdAt = new Map(input.creations.map((event) => [event.opportunityId, event.at]));
+  const waitsInMilliseconds: number[] = [];
+  for (const decision of input.triageDecisions) {
+    const created = createdAt.get(decision.opportunityId);
+    if (created == null) {
+      continue;
+    }
+    waitsInMilliseconds.push(Date.parse(decision.at) - Date.parse(created));
+  }
+  const quickCount = waitsInMilliseconds.filter(
+    (wait) => wait <= TRIAGE_WINDOW_IN_MILLISECONDS,
+  ).length;
+  const confirmedCount = input.decidedEvidence.filter(
+    (evidence) => evidence.evidenceClass === EvidenceClass.CONFIRMED,
+  ).length;
+  return {
+    bidsAboveCeilingCount: input.bids.filter((bid) =>
+      isAboveCeiling(bid.amountInCents, bid.ceilingInCents),
+    ).length,
+    confirmedInputShareInBasisPoints: ratioInBasisPoints(
+      confirmedCount,
+      input.decidedEvidence.length,
+    ),
+    medianDecisionHours: medianHours(waitsInMilliseconds),
+    quickTriageShareInBasisPoints: ratioInBasisPoints(quickCount, waitsInMilliseconds.length),
+    weeklyTriageCounts: weeklyCounts(input.triageDecisions, calendarDateOf(input.now)),
+  };
+}
+
+function medianHours(durationsInMilliseconds: readonly number[]): number | null {
+  if (durationsInMilliseconds.length === 0) {
+    return null;
+  }
+  const sorted = durationsInMilliseconds.toSorted((one, other) => one - other);
+  const middle = Math.floor(sorted.length / PAIR_COUNT);
+  const median =
+    sorted.length % PAIR_COUNT === 1
+      ? (sorted[middle] ?? 0)
+      : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / PAIR_COUNT;
+  return Math.round(median / MILLISECONDS_PER_HOUR);
+}
+
+function weeklyCounts(decisions: readonly TimedEvent[], today: string): WeekCount[] {
+  const currentWeekStart = weekStartOf(today);
+  const weeks: WeekCount[] = [];
+  for (let index = SHOWN_WEEK_COUNT - 1; index >= 0; index -= 1) {
+    const weekStart = shiftedDate(currentWeekStart, -index * WEEK_DAY_COUNT);
+    const weekEnd = shiftedDate(weekStart, WEEK_DAY_COUNT);
+    const count = decisions.filter((decision) => {
+      const day = calendarDateOf(decision.at);
+      return day >= weekStart && day < weekEnd;
+    }).length;
+    weeks.push({ count, weekStart });
+  }
+  return weeks;
+}
+
+function weekStartOf(day: string): string {
+  const weekday = new Date(`${day}T00:00:00.000Z`).getUTCDay();
+  return shiftedDate(day, -((weekday + MONDAY_ALIGNMENT) % WEEK_DAY_COUNT));
+}
+
+type PilotInput = {
+  bids: readonly PilotBid[];
+  creations: readonly TimedEvent[];
+  decidedEvidence: readonly Evidence[];
+  now: string;
+  triageDecisions: readonly TimedEvent[];
+};
+
+export type PilotMetrics = {
+  bidsAboveCeilingCount: number;
+  confirmedInputShareInBasisPoints: number | null;
+  medianDecisionHours: number | null;
+  quickTriageShareInBasisPoints: number | null;
+  weeklyTriageCounts: readonly WeekCount[];
+};
+
+type PilotBid = {
+  amountInCents: number;
+  ceilingInCents: number | null;
+};
+
+type TimedEvent = {
+  at: string;
+  opportunityId: string;
+};
+
+type WeekCount = {
+  count: number;
+  weekStart: string;
+};

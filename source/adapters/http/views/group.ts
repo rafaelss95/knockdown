@@ -1,18 +1,26 @@
 import type { RejectedRow } from "#source/adapters/caixa/caixa-list.ts";
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { ImportSummary } from "#source/application/list-import.ts";
-import type { GroupRule, Person, PurchaseGroup } from "#source/application/ports.ts";
+import type { GroupDetails } from "#source/application/people.ts";
+import type { PurchaseGroup } from "#source/application/ports.ts";
+import type { PilotMetrics } from "#source/domain/pilot-metrics.ts";
 import { caixaHeadings } from "#source/adapters/caixa/caixa-format.ts";
 import { ListProblem } from "#source/adapters/caixa/caixa-list.ts";
 import {
   copy,
   decisionRuleLabel,
   decisionSubjectLabel,
+  hoursText,
   propertyKindLabel,
   rowProblemLabel,
   saleTypeLabel,
 } from "#source/adapters/http/copy.ts";
-import { centsToInput, basisPointsToInput } from "#source/adapters/http/format.ts";
+import {
+  basisPointsToInput,
+  centsToInput,
+  formatCalendarDate,
+  formatPercent,
+} from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
@@ -39,11 +47,8 @@ export function groupsBody(groups: readonly PurchaseGroup[]): SafeHtml {
     </div>`;
 }
 
-export function settingsBody(
-  group: PurchaseGroup,
-  members: readonly Person[],
-  rules: readonly GroupRule[],
-): SafeHtml {
+export function settingsBody(details: GroupDetails, metrics: PilotMetrics): SafeHtml {
+  const { group, members, rules } = details;
   const search = group.savedSearch;
   return markup`<h1>${group.name}</h1>
     <div class="stack">
@@ -119,7 +124,35 @@ export function settingsBody(
           <button class="button" type="submit">${copy.save}</button>
         </form>
       </section>
+      ${pilotPanel(metrics)}
     </div>`;
+}
+
+function pilotPanel(metrics: PilotMetrics): SafeHtml {
+  const figures = [
+    { label: copy.quickTriage, value: formatPercent(metrics.quickTriageShareInBasisPoints) },
+    { label: copy.medianDecision, value: hoursText(metrics.medianDecisionHours) },
+    { label: copy.confirmedInputs, value: formatPercent(metrics.confirmedInputShareInBasisPoints) },
+    { label: copy.bidsAboveCeiling, value: String(metrics.bidsAboveCeilingCount) },
+  ];
+  return markup`<section aria-labelledby="pilot-title" class="panel">
+    <h2 id="pilot-title">${copy.pilotMetrics}</h2>
+    <dl class="figures">
+      ${figures.map(
+        (figure) =>
+          markup`<div class="figure-item">
+            <dt>${figure.label}</dt>
+            <dd>${figure.value.length === 0 ? copy.calculationPending : figure.value}</dd>
+          </div>`,
+      )}
+    </dl>
+    <p class="muted">
+      ${copy.weeklyTriage}:
+      ${metrics.weeklyTriageCounts
+        .map((week) => `${formatCalendarDate(week.weekStart)}: ${String(week.count)}`)
+        .join(" · ")}
+    </p>
+  </section>`;
 }
 
 export function importBody(group: PurchaseGroup, report: ImportReport): SafeHtml {

@@ -106,7 +106,10 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   );
   expect(ruleRejected.status).toBe(HttpStatus.BAD_REQUEST);
   const settingsPage = await browser.get(`${groupPath}/settings`);
-  expectCleanMarkup(await settingsPage.text());
+  const settingsMarkup = await settingsPage.text();
+  expect(settingsMarkup).toContain("Pilot metrics");
+  expect(settingsMarkup).toContain("<dt>Bids above the group ceiling</dt>");
+  expectCleanMarkup(settingsMarkup);
   const importPage = await browser.get(`${groupPath}/import`);
   expect(importPage.status).toBe(HttpStatus.OK);
 });

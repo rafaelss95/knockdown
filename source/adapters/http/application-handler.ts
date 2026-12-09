@@ -82,6 +82,7 @@ import {
   showGroup,
   signIn,
 } from "#source/application/people.ts";
+import { groupPilotMetrics } from "#source/application/pilot.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import {
   removeCostLine,
@@ -329,12 +330,8 @@ async function bids(context: RequestContext): Promise<Response> {
 async function settings(context: RequestContext): Promise<Response> {
   const groupId = parameter(context, "groupId");
   const details = await showGroup(context.ports, context.actor, groupId);
-  return render(
-    context,
-    groupId,
-    copy.members,
-    settingsBody(details.group, details.members, details.rules),
-  );
+  const metrics = await groupPilotMetrics(context.ports, context.actor, groupId);
+  return render(context, groupId, copy.members, settingsBody(details, metrics));
 }
 
 async function newMember(context: RequestContext): Promise<Response> {

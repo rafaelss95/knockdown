@@ -3,6 +3,7 @@ import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts
 import { runDailyJob } from "#source/application/board-automation.ts";
 import { listOpportunities, updateDocuments } from "#source/application/opportunities.ts";
 import { ruleFor, saveDecisionRule } from "#source/application/people.ts";
+import { groupPilotMetrics } from "#source/application/pilot.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
@@ -23,6 +24,8 @@ const RECORD_LINK = "https://example.test/record.pdf";
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
 const RECENT_ACTIVITY_COUNT = 50;
 const AUTOMATIC_MOVE_COUNT = 5;
+const WHOLE_IN_BASIS_POINTS = 10_000;
+const DOUBLE = 2;
 
 test("walks a lot from triage to won with automatic moves", async () => {
   const { opportunity, people, ports } = await referenceDeal();
@@ -200,4 +203,22 @@ test("lists who voted and who has not voted yet while a decision is open", async
   ]);
   const [item] = await listOpportunities(ports, second, opportunity.groupId);
   expect(item?.waitingNames).toEqual([second.displayName, third.displayName]);
+});
+
+test("measures the pilot from the triage moves, the scenarios, and the bids", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  for (const person of people) {
+    await castVote(ports, person, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+  }
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  await recordBid(ports, first, opportunity.id, POCKET_LIMIT_IN_CENTS * DOUBLE, BidStatus.PLANNED);
+  const metrics = await groupPilotMetrics(ports, first, opportunity.groupId);
+  expect(metrics).toMatchObject({
+    bidsAboveCeilingCount: 1,
+    medianDecisionHours: 0,
+    quickTriageShareInBasisPoints: WHOLE_IN_BASIS_POINTS,
+  });
 });
