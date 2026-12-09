@@ -379,7 +379,7 @@ type OpportunityRecords = {
   versions: readonly LotVersion[];
 };
 
-export type StageJudgment = {
+type StageJudgment = {
   judgment: Judgment;
   startsOn: string;
 };
