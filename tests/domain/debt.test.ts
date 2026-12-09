@@ -15,6 +15,7 @@ import {
 const PRINCIPAL_IN_CENTS = 120_000;
 const FINE_IN_CENTS = 2400;
 const INTEREST_IN_CENTS = 3600;
+const PROPERTY_TAX_TOTAL_IN_CENTS = 126_000;
 const CONDOMINIUM_IN_CENTS = 450_000;
 const TAX_YEAR = 2024;
 const FAR_PAST_YEAR = 1850;
@@ -44,8 +45,8 @@ test("adds principal, fine, and interest, and counts only what the buyer pays", 
     principalInCents: CONDOMINIUM_IN_CENTS,
     year: null,
   });
-  expect(debtTotalInCents(propertyTax())).toBe(126_000);
-  expect(buyerDebtInCents([propertyTax(), condominium])).toBe(126_000);
+  expect(debtTotalInCents(propertyTax())).toBe(PROPERTY_TAX_TOTAL_IN_CENTS);
+  expect(buyerDebtInCents([propertyTax(), condominium])).toBe(PROPERTY_TAX_TOTAL_IN_CENTS);
   expect(buyerDebtInCents([])).toBe(0);
   expect([hasPropertyTaxDebt([condominium]), hasPropertyTaxDebt([propertyTax()])]).toEqual([
     false,
