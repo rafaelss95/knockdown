@@ -121,7 +121,7 @@ export async function settleTriage(ports: Ports, actor: Person, groupId: string)
   return run.movedCount;
 }
 
-export async function settleGroup(
+async function settleGroup(
   ports: Ports,
   groupId: string,
   columns: ReadonlySet<BoardColumn> | null,
@@ -266,7 +266,7 @@ type CardRecords = {
   triageVotes: readonly StoredVote[];
 };
 
-export type GroupRun = {
+type GroupRun = {
   checkedCount: number;
   criticalTaskCount: number;
   entries: readonly DigestEntry[];
