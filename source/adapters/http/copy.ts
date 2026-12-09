@@ -1,3 +1,6 @@
+import type { ReviewSubject } from "#source/domain/review.ts";
+import type { Task } from "#source/domain/tasks.ts";
+import { enumValue } from "#source/adapters/http/forms.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
@@ -13,6 +16,7 @@ import {
   ShareMode,
 } from "#source/domain/group.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
+import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
@@ -24,6 +28,7 @@ export const copy = {
   aggregateNote: "One aggregate line still to itemize",
   amount: "Amount",
   appraisal: "Appraisal",
+  author: "Recorded by",
   bidAboveCeiling: "This bid is above the group ceiling.",
   bidAmount: "Bid",
   bidLimit: "Bid limit",
@@ -42,6 +47,7 @@ export const copy = {
   confirmBid: "Record the placed bid",
   costRise: "Costs can rise",
   costSheet: "Cost sheet",
+  coveredAssumptions: "Assumptions covered",
   createGroup: "Create the group",
   crossOriginRefused: "Cross-origin requests cannot change data.",
   dealTerms: "Purchase structure and exit rule",
@@ -57,6 +63,7 @@ export const copy = {
   emptyBids: "No bids recorded yet.",
   emptyGroups: "Start a group to track lots with your partners.",
   emptyOpportunities: "No lots yet. Import the CAIXA list of a state or add a lot by hand.",
+  emptyReviews: "No review recorded yet.",
   evidence: "Evidence",
   exitRule: "Rule for leaving before the sale",
   formula: "Formula",
@@ -86,6 +93,7 @@ export const copy = {
   missingPageTitle: "Not here",
   monthsToSale: "Months to sale",
   move: "Move",
+  neededReviews: "Reviews the group still needs",
   needsLawyer: "Needs a lawyer",
   note: "Note",
   noticeLink: "Auction notice link",
@@ -94,6 +102,9 @@ export const copy = {
   pocketBidLimit: "Pocket bid limit",
   pocketCeiling: "Pocket ceiling",
   price: "Price",
+  profession: "Profession",
+  professionalName: "Professional name",
+  professionalReviews: "Professional reviews",
   profit: "Profit",
   profitShare: "Profit share",
   propertyRecordLink: "Property record link",
@@ -102,11 +113,16 @@ export const copy = {
   rate: "Rate",
   reason: "Reason",
   record: "Record",
+  recordReview: "Record the review",
+  registrationNumber: "Registration number",
   remove: "Remove",
   result: "Result",
   returnCeiling: "Return ceiling",
   returnOnBid: "Return on bid",
   returnOnTotalCost: "Return on total cost",
+  reviewed: "Reviewed",
+  reviewedByLawyer: "Reviewed by a lawyer",
+  reviewedOn: "Review date",
   role: "Role",
   ruler: "Deal ruler",
   rulerHelp: "Drag the hammer or use the arrow keys to try a bid.",
@@ -116,6 +132,7 @@ export const copy = {
   save: "Save",
   savedSearch: "Saved search",
   scenario: "Scenario",
+  scope: "Scope and conclusion",
   sensitivity: "Sensitivity",
   shareMode: "Shares",
   shortfall: "Missing",
@@ -138,6 +155,7 @@ export const copy = {
   voteAgainst: "Against",
   voteFor: "For",
   waitingFor: "Waiting for",
+  waitingForReview: "Waiting for a review",
 } as const;
 
 export function activityLabel(kind: ActivityKind): string {
@@ -392,6 +410,20 @@ export function costKindLabel(kind: CostLineKind): string {
   }
 }
 
+export function dealAssumptionLabel(assumption: DealAssumption): string {
+  switch (assumption) {
+    case DealAssumption.INCOME_TAX_RATE: {
+      return "Income tax rate on the gain";
+    }
+    case DealAssumption.PURCHASE_STRUCTURE: {
+      return "Purchase structure of the group";
+    }
+    case DealAssumption.RENOVATION_COST: {
+      return "Renovation cost and building condition";
+    }
+  }
+}
+
 export function decisionRuleLabel(rule: DecisionRule): string {
   switch (rule) {
     case DecisionRule.EVERYONE: {
@@ -497,6 +529,20 @@ export function outcomeLabel(outcome: DecisionOutcome): string {
   }
 }
 
+export function professionLabel(profession: Profession): string {
+  switch (profession) {
+    case Profession.ACCOUNTANT: {
+      return "Accountant";
+    }
+    case Profession.ENGINEER: {
+      return "Engineer";
+    }
+    case Profession.LAWYER: {
+      return "Lawyer";
+    }
+  }
+}
+
 export function propertyKindLabel(kind: PropertyKind): string {
   switch (kind) {
     case PropertyKind.APARTMENT: {
@@ -529,6 +575,10 @@ export function purchaseStructureLabel(structure: PurchaseStructure): string {
       return "One holder with a contract between the members";
     }
   }
+}
+
+export function reviewSubjectLabel(subject: ReviewSubject): string {
+  return isDealAssumption(subject) ? dealAssumptionLabel(subject) : checklistLabel(subject);
 }
 
 export function roleLabel(role: MemberRole): string {
@@ -599,10 +649,18 @@ export function taskLabel(kind: TaskKind): string {
     case TaskKind.FIX_PURCHASE_GROUP: {
       return "Fix the purchase group";
     }
+    case TaskKind.REQUEST_REVIEW: {
+      return "Get a professional review";
+    }
     case TaskKind.RESOLVE_CONCERN: {
-      return "Resolve the concern about";
+      return "Resolve the concern";
     }
   }
+}
+
+export function taskText(task: Task): string {
+  const subject = taskSubjectLabel(task);
+  return subject.length === 0 ? taskLabel(task.kind) : `${taskLabel(task.kind)}: ${subject}`;
 }
 
 export function timingLabel(timing: CostTiming): string {
@@ -612,6 +670,31 @@ export function timingLabel(timing: CostTiming): string {
     }
     case CostTiming.BEFORE_SALE: {
       return "Before the sale";
+    }
+  }
+}
+
+function taskSubjectLabel(task: Task): string {
+  switch (task.kind) {
+    case TaskKind.ADD_NOTICE_LINK:
+    case TaskKind.ADD_PROPERTY_RECORD_LINK:
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
+    case TaskKind.FILL_COST_LINE:
+    case TaskKind.FILL_MONTHS_TO_SALE:
+    case TaskKind.FILL_SALE_PRICE: {
+      return task.subject;
+    }
+    case TaskKind.FIX_PURCHASE_GROUP: {
+      const problem = enumValue(Object.values(GroupProblem), task.subject);
+      return problem == null ? task.subject : groupProblemLabel(problem);
+    }
+    case TaskKind.REQUEST_REVIEW: {
+      const profession = enumValue(Object.values(Profession), task.subject);
+      return profession == null ? task.subject : professionLabel(profession);
+    }
+    case TaskKind.RESOLVE_CONCERN: {
+      const item = enumValue(Object.values(ChecklistItem), task.subject);
+      return item == null ? task.subject : checklistLabel(item);
     }
   }
 }

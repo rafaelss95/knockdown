@@ -1,5 +1,6 @@
 import type { ChecklistItem } from "#source/domain/diligence.ts";
 import type { GroupProblem } from "#source/domain/group.ts";
+import type { Profession } from "#source/domain/review.ts";
 import type { MissingInput } from "#source/domain/scenario.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
 
@@ -11,6 +12,7 @@ export enum TaskKind {
   FILL_MONTHS_TO_SALE = "fill-months-to-sale",
   FILL_SALE_PRICE = "fill-sale-price",
   FIX_PURCHASE_GROUP = "fix-purchase-group",
+  REQUEST_REVIEW = "request-review",
   RESOLVE_CONCERN = "resolve-concern",
 }
 
@@ -30,6 +32,9 @@ export function derivedTasks(facts: TaskFacts): Task[] {
   }
   if (facts.needsPurchaseStructure) {
     tasks.push({ isCritical: false, kind: TaskKind.CHOOSE_PURCHASE_STRUCTURE, subject: "" });
+  }
+  for (const profession of facts.professionsToAsk) {
+    tasks.push({ isCritical: false, kind: TaskKind.REQUEST_REVIEW, subject: profession });
   }
   for (const problem of facts.groupProblems) {
     tasks.push({ isCritical: false, kind: TaskKind.FIX_PURCHASE_GROUP, subject: problem });
@@ -68,4 +73,5 @@ export type TaskFacts = {
   hasPropertyRecordLink: boolean;
   missingInputs: readonly MissingInput[];
   needsPurchaseStructure: boolean;
+  professionsToAsk: readonly Profession[];
 };

@@ -54,6 +54,7 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 | `decision.ts`    | Decision rules and vote tallies                                                       |
 | `board.ts`       | Board columns, entry rules, automatic moves, and manual move checks                   |
 | `diligence.ts`   | Sale types and the checklist for each one                                             |
+| `review.ts`      | Professions, the assumptions each one reviews, and the reviews a lot still needs      |
 | `lot.ts`         | Lot fields, saved search matching, and the comparison between two versions of a lot   |
 | `bid.ts`         | Bid statuses, allowed status changes, and the ceiling alert                           |
 
@@ -71,6 +72,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `manageGroup`       | Creates a group, adds members, and records shares and contributions            |
 | `castVote`          | Records a vote, tallies it, and moves the card when the rule passes            |
 | `recordBid`         | Records a bid with the scenario snapshot and the ceiling alert                 |
+| `recordReview`      | Records a professional review and the assumptions it covers                    |
 | `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                   |
 
 | Port               | Implemented by                        |
@@ -117,21 +119,22 @@ The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job loads every open
 
 The schema lives in `migrations`. Every table has an integer primary key or a text identifier, and every change table has `created_at` and `created_by`.
 
-| Table               | Purpose                                                                  |
-| ------------------- | ------------------------------------------------------------------------ |
-| `people`            | People seen through Access                                               |
-| `purchase_groups`   | Standing groups of partners with their saved search                      |
-| `memberships`       | Who belongs to each group, in join order                                 |
-| `decision_rules`    | The rule each group chose for a decision subject                         |
-| `opportunities`     | Lots with their fields, links, share mode, deal terms, and board column  |
-| `lot_versions`      | Every version of a lot with the changed fields and the file it came from |
-| `scenarios`         | Sale price with its evidence, months, target profit, and planned bid     |
-| `cost_lines`        | The lines of each scenario with their evidence                           |
-| `checklist_answers` | The status, note, and source of each diligence item of a lot             |
-| `deal_members`      | The members of each deal with role, maximum contribution, and share      |
-| `votes`             | Every vote with the rule in force                                        |
-| `bids`              | Bids with the ceiling and the profit at the time they were recorded      |
-| `activities`        | The "Done on its own" feed, the import results, and the audit trail      |
+| Table                  | Purpose                                                                  |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `people`               | People seen through Access                                               |
+| `purchase_groups`      | Standing groups of partners with their saved search                      |
+| `memberships`          | Who belongs to each group, in join order                                 |
+| `decision_rules`       | The rule each group chose for a decision subject                         |
+| `opportunities`        | Lots with their fields, links, share mode, deal terms, and board column  |
+| `lot_versions`         | Every version of a lot with the changed fields and the file it came from |
+| `scenarios`            | Sale price with its evidence, months, target profit, and planned bid     |
+| `cost_lines`           | The lines of each scenario with their evidence                           |
+| `checklist_answers`    | The status, note, and source of each diligence item of a lot             |
+| `professional_reviews` | Reviews with the professional, registration, date, scope, and subjects   |
+| `deal_members`         | The members of each deal with role, maximum contribution, and share      |
+| `votes`                | Every vote with the rule in force                                        |
+| `bids`                 | Bids with the ceiling and the profit at the time they were recorded      |
+| `activities`           | The "Done on its own" feed, the import results, and the audit trail      |
 
 Tasks are not stored. They are derived from the data on every read, so they can never go stale.
 

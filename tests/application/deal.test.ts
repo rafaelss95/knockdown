@@ -7,12 +7,13 @@ import {
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
-import { answerChecklistItem } from "#source/application/diligence.ts";
+import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import { signIn } from "#source/application/people.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { ChecklistItem, ChecklistStatus } from "#source/domain/diligence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
+import { DealAssumption, Profession, ReviewProblem } from "#source/domain/review.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 
@@ -142,4 +143,62 @@ test("turns a checklist concern into a critical task until it is cleared", async
       status: ChecklistStatus.CLEAR,
     }),
   ).rejects.toThrow(ValidationError);
+});
+
+test("asks for a professional review until a member records one for every subject", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  const before = await showLot(ports, first, opportunity.id, null);
+  expect(before.analysis.tasks).toContainEqual({
+    isCritical: false,
+    kind: TaskKind.REQUEST_REVIEW,
+    subject: Profession.LAWYER,
+  });
+  const stored = await recordReview(ports, first, opportunity.id, {
+    profession: Profession.LAWYER,
+    professionalName: " Ana Souza ",
+    registrationNumber: "OAB/SE 1234",
+    reviewedOn: "2026-12-08",
+    scope: "Read the notice and the property record.",
+    subjects: [
+      ChecklistItem.LIENS,
+      ChecklistItem.EVICTION_STEPS,
+      ChecklistItem.FORMER_OWNER_PREFERENCE,
+      ChecklistItem.LIENS,
+    ],
+  });
+  expect(stored).toMatchObject({
+    authorName: first.displayName,
+    review: {
+      professionalName: "Ana Souza",
+      subjects: [
+        ChecklistItem.LIENS,
+        ChecklistItem.EVICTION_STEPS,
+        ChecklistItem.FORMER_OWNER_PREFERENCE,
+      ],
+    },
+  });
+  const reviewed = await showLot(ports, first, opportunity.id, null);
+  expect(reviewed.analysis.reviews).toEqual([stored]);
+  expect(reviewed.analysis.uncoveredReviews).toEqual([]);
+  expect(reviewed.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.REQUEST_REVIEW);
+  await setDealTerms(ports, first, opportunity.id, {
+    exitRule: "",
+    purchaseStructure: PurchaseStructure.COMPANY,
+  });
+  const structured = await showLot(ports, first, opportunity.id, null);
+  expect(structured.analysis.uncoveredReviews).toEqual([DealAssumption.PURCHASE_STRUCTURE]);
+  await expect(
+    recordReview(ports, first, opportunity.id, {
+      profession: Profession.ACCOUNTANT,
+      professionalName: "",
+      registrationNumber: "CRC/SE 99",
+      reviewedOn: "2026-12-08",
+      scope: "Structure",
+      subjects: [DealAssumption.PURCHASE_STRUCTURE],
+    }),
+  ).rejects.toThrow(new ValidationError([ReviewProblem.PROFESSIONAL_NAME, ReviewProblem.SUBJECTS]));
 });

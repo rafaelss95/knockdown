@@ -49,6 +49,7 @@ test("opens a new lot with the cost template and a task for every missing input"
       { length: view.analysis.scenario.costLines.length },
       () => TaskKind.FILL_COST_LINE,
     ),
+    TaskKind.REQUEST_REVIEW,
   ]);
   expect(view.versions).toHaveLength(1);
   const again = await showLot(ports, owner, opportunity?.id ?? "", null);

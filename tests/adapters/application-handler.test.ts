@@ -208,6 +208,28 @@ test("runs the group decisions through forms", async () => {
     form({ item: "x", status: "clear" }),
   );
   expect(unanswered.status).toBe(HttpStatus.BAD_REQUEST);
+  const review = new FormData();
+  for (const [name, item] of [
+    ["profession", "lawyer"],
+    ["professionalName", "Ana Souza"],
+    ["registrationNumber", "OAB/SE 1234"],
+    ["reviewedOn", "2026-12-08"],
+    ["scope", "Company structure fits the notice"],
+    ["subjects", "purchase-structure"],
+    ["subjects", "liens"],
+  ]) {
+    review.append(name ?? "", item ?? "");
+  }
+  const reviewed = await browser.post(`${lotPath}/reviews`, review);
+  expect(reviewed.status).toBe(HttpStatus.SEE_OTHER);
+  const reviewPosts = await Promise.all([
+    browser.post(`${lotPath}/reviews`, form({ profession: "astrologer" })),
+    browser.post(`${lotPath}/reviews`, form({ profession: "lawyer", subjects: "weather" })),
+  ]);
+  expect(reviewPosts.map((response) => response.status)).toEqual([
+    HttpStatus.BAD_REQUEST,
+    HttpStatus.BAD_REQUEST,
+  ]);
   const confirmation = await browser.post(
     `${lotPath}/bids`,
     form({ amount: "40000.00", status: "placed" }),
@@ -229,7 +251,12 @@ test("runs the group decisions through forms", async () => {
   await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/undo`, new FormData());
   await expect(ports.bids.forOpportunity(opportunity?.id ?? "")).resolves.toEqual([]);
   const lotPage = await browser.get(lotPath);
-  expectCleanMarkup(await lotPage.text());
+  const lotMarkup = await lotPage.text();
+  expect(lotMarkup).toContain("Reviewed by a lawyer");
+  expect(lotMarkup).toContain("Ana Souza (OAB/SE 1234)");
+  expectCleanMarkup(lotMarkup);
+  const dossierPage = await browser.get(`${lotPath}/dossier`);
+  await expect(dossierPage.text()).resolves.toContain("Professional reviews");
 });
 
 test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {

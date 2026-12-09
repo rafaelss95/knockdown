@@ -3,6 +3,7 @@ import type { PageFrame } from "#source/adapters/http/views/layout.ts";
 import type { Person, Ports } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Lot } from "#source/domain/lot.ts";
+import type { ReviewSubject } from "#source/domain/review.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import { copy } from "#source/adapters/http/copy.ts";
 import { centsToInput, parseCents } from "#source/adapters/http/format.ts";
@@ -43,7 +44,7 @@ import {
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
-import { answerChecklistItem } from "#source/application/diligence.ts";
+import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import {
   createOpportunity,
   importLots,
@@ -76,6 +77,7 @@ import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligen
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+import { allReviewSubjects, Profession, ReviewProblem } from "#source/domain/review.ts";
 
 const THEME_COOKIE_NAME = "theme";
 const THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS = 31_536_000;
@@ -133,6 +135,11 @@ const routes = [
     handler: checklistAnswer,
     method: HttpMethod.POST,
     pattern: "/opportunities/:opportunityId/checklist",
+  },
+  {
+    handler: professionalReview,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/reviews",
   },
   { handler: vote, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/votes" },
   { handler: move, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/move" },
@@ -514,6 +521,36 @@ async function checklistAnswer(context: RequestContext): Promise<Response> {
     status,
   });
   return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function professionalReview(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  const profession = enumValue(Object.values(Profession), formText(form, "profession"));
+  if (profession == null) {
+    throw new ValidationError(["profession"]);
+  }
+  await recordReview(context.ports, context.actor, opportunityId, {
+    profession,
+    professionalName: formText(form, "professionalName"),
+    registrationNumber: formText(form, "registrationNumber"),
+    reviewedOn: formText(form, "reviewedOn"),
+    scope: formText(form, "scope"),
+    subjects: reviewSubjectsFrom(form),
+  });
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+function reviewSubjectsFrom(form: FormData): ReviewSubject[] {
+  const subjects: ReviewSubject[] = [];
+  for (const text of formTexts(form, "subjects")) {
+    const subject = enumValue(allReviewSubjects(), text);
+    if (subject == null) {
+      throw new ValidationError([ReviewProblem.SUBJECTS]);
+    }
+    subjects.push(subject);
+  }
+  return subjects;
 }
 
 async function vote(context: RequestContext): Promise<Response> {

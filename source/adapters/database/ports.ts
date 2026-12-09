@@ -7,6 +7,7 @@ import { dealRepository } from "#source/adapters/database/deal-repository.ts";
 import { groupRepository } from "#source/adapters/database/group-repository.ts";
 import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
 import { peopleRepository } from "#source/adapters/database/people-repository.ts";
+import { reviewRepository } from "#source/adapters/database/review-repository.ts";
 import { scenarioRepository } from "#source/adapters/database/scenario-repository.ts";
 import { voteRepository } from "#source/adapters/database/vote-repository.ts";
 
@@ -25,6 +26,7 @@ export function databasePorts(
     identifiers,
     opportunities: opportunityRepository(database),
     people: peopleRepository(database),
+    reviews: reviewRepository(database),
     scenarios: scenarioRepository(database),
     votes: voteRepository(database),
   };

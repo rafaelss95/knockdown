@@ -6,6 +6,7 @@ import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import type { Lot, LotField, LotSource, SavedSearch } from "#source/domain/lot.ts";
+import type { ProfessionalReview } from "#source/domain/review.ts";
 
 export enum ActivityKind {
   BID_RECORDED = "bid-recorded",
@@ -163,6 +164,7 @@ export type Ports = {
   identifiers: IdentifierSource;
   opportunities: OpportunityRepository;
   people: PeopleRepository;
+  reviews: ReviewRepository;
   scenarios: ScenarioRepository;
   votes: VoteRepository;
 };
@@ -171,6 +173,11 @@ export type PurchaseGroup = {
   id: string;
   name: string;
   savedSearch: SavedSearch;
+};
+
+export type ReviewRepository = {
+  add: (opportunityId: string, review: StoredReview) => Promise<void>;
+  forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
 };
 
 export type ScenarioRepository = {
@@ -184,6 +191,14 @@ export type ScenarioRepository = {
 };
 
 export type StoredCostLine = CostLine & Identified;
+
+export type StoredReview = {
+  authorName: string;
+  createdAt: string;
+  createdBy: string;
+  id: string;
+  review: ProfessionalReview;
+};
 
 export type StoredScenario = {
   costLines: readonly StoredCostLine[];

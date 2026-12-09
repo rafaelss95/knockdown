@@ -79,7 +79,7 @@ These parts of the requirements are not built yet. Each one is a task of its own
 | Edit the decision rule of each subject per group                                                                                         | FR-19       | Done   |
 | Record evidence for each lot field, not only for scenario inputs and cost lines                                                          | FR-05       |        |
 | IPTU and other debt lines with years, amounts, and status. Until then, record each debt as a fixed cost line in the regularization group | FR-09       |        |
-| Professional reviews with name, registration, and scope. Checklist answers with a status, a note, and a source are done                  | FR-07       |        |
+| Checklist answers with a status, a note, and a source, and professional reviews with the assumptions they cover                          | FR-07       | Done   |
 | Purchase structure and exit rule of each deal                                                                                            | FR-16       | Done   |
 | A "My bids" page across every opportunity of the person                                                                                  | FR-22       | Done   |
 | Undo the last automatic move from the activity feed                                                                                      | FR-21       |        |

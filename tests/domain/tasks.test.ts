@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { ChecklistItem } from "#source/domain/diligence.ts";
 import { GroupProblem } from "#source/domain/group.ts";
+import { Profession } from "#source/domain/review.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
 import { criticalTaskCount, derivedTasks, TaskKind } from "#source/domain/tasks.ts";
 
@@ -16,6 +17,7 @@ test("turns every gap into a task and counts the critical ones", () => {
       { input: ScenarioInput.COST_LINE, label: "Renovation" },
     ],
     needsPurchaseStructure: true,
+    professionsToAsk: [Profession.LAWYER],
   });
   expect(tasks).toEqual([
     { isCritical: true, kind: TaskKind.ADD_NOTICE_LINK, subject: "" },
@@ -25,6 +27,7 @@ test("turns every gap into a task and counts the critical ones", () => {
     { isCritical: true, kind: TaskKind.FILL_COST_LINE, subject: "Renovation" },
     { isCritical: true, kind: TaskKind.RESOLVE_CONCERN, subject: ChecklistItem.LIENS },
     { isCritical: false, kind: TaskKind.CHOOSE_PURCHASE_STRUCTURE, subject: "" },
+    { isCritical: false, kind: TaskKind.REQUEST_REVIEW, subject: Profession.LAWYER },
     { isCritical: false, kind: TaskKind.FIX_PURCHASE_GROUP, subject: GroupProblem.BIDDER_COUNT },
   ]);
   expect({ critical: criticalTaskCount(tasks) }).toEqual({ critical: 6 });
@@ -39,6 +42,7 @@ test("opens no task when nothing is missing", () => {
       hasPropertyRecordLink: true,
       missingInputs: [],
       needsPurchaseStructure: false,
+      professionsToAsk: [],
     }),
   ).toEqual([]);
 });

@@ -84,6 +84,12 @@ The IPTU debt has typed fields for the year, principal, fine, interest, referenc
 
 Why: the query needs personal data of a third party, and that needs a legal basis first.
 
+### D-16 A review covers the assumptions of its own profession
+
+A review lists the assumptions it covers. A lawyer covers the checklist items that need a lawyer and the purchase structure. An accountant covers the income tax rate. An engineer covers the renovation cost and the building. Each assumption that needs a review and has none opens a "Get a professional review" task for that profession. The task does not block "Ready to bid", because the group decides when to pay a professional. The dossier lists the reviews still needed.
+
+Why: the risk table asks for a review per assumption and a task until then.
+
 ## Calculations
 
 ### D-20 Money is an integer number of cents
@@ -178,6 +184,12 @@ The group records its choice between all members on the property record, a compa
 
 Why: each structure changes registration, sale, and tax.
 
+### D-37 Leaving before the sale is a written group rule
+
+Selling a share before the property is sold is out of the first release. The group records its rule as text, agreed with the lawyer. (Q22)
+
+Why: the price of an exiting share is a negotiation, not a formula.
+
 ### D-38 A standing group triages lots, and each lot has its own deal
 
 A group is the standing set of partners who share a saved search, the import inbox, and triage. Each opportunity has its own deal members, who join that deal and set their maximum contribution, share, and role. Not every partner has to join every deal.
@@ -189,12 +201,6 @@ Why: the partners look at many lots together but fund each purchase with a diffe
 Open tasks come from the data on every read: missing links, missing inputs, and deal problems. Nothing has to remember to close them.
 
 Why: a stored task can go stale, a derived one cannot.
-
-### D-37 Leaving before the sale is a written group rule
-
-Selling a share before the property is sold is out of the first release. The group records its rule as text, agreed with the lawyer. (Q22)
-
-Why: the price of an exiting share is a negotiation, not a formula.
 
 ## Platform
 
@@ -314,3 +320,4 @@ Why: the numbers are the product.
 4. Confirm D-61, interface text in English.
 5. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
 6. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
+7. Confirm D-16, or say which missing professional review should block "Ready to bid".

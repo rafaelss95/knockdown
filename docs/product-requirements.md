@@ -100,6 +100,7 @@ A new version of a price, a date, a payment rule, or the auction notice creates 
 Each opportunity gets a checklist for its sale type: judicial, extrajudicial under a fiduciary lien, direct or online sale, or isolated productive unit (UPI). The checklist always covers the auction notice, the property record and its liens, occupancy, IPTU, condominium debts, commission, payment rules, financing, area and regularization, and registration costs. Items that need a lawyer say so. No item reaches a legal conclusion on its own.
 
 - Switching the sale type of an opportunity replaces the type-specific items and keeps the answers to the shared items.
+- A member records a professional review with the profession, name, registration number, date, scope, and the assumptions it covers (D-12, D-16). Until a review covers each assumption that needs one, the lot has a task for that profession.
 
 ### FR-08 Tasks
 

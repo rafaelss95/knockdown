@@ -1,7 +1,14 @@
-import type { DealMember, Opportunity, Ports, StoredScenario } from "#source/application/ports.ts";
+import type {
+  DealMember,
+  Opportunity,
+  Ports,
+  StoredReview,
+  StoredScenario,
+} from "#source/application/ports.ts";
 import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
+import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
@@ -10,6 +17,7 @@ import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts
 import { concernsOf } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems } from "#source/domain/group.ts";
+import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
@@ -130,11 +138,12 @@ export async function analyzeOpportunity(
   const stored = await storedScenario(ports, opportunity, actorId);
   const members = await ports.deals.members(opportunity.id);
   const answers = await ports.checklists.answers(opportunity.id);
-  return analyze({ answers, members, opportunity, stored }, requestedBidInCents);
+  const reviews = await ports.reviews.forOpportunity(opportunity.id);
+  return analyze({ answers, members, opportunity, reviews, stored }, requestedBidInCents);
 }
 
 function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): LotAnalysis {
-  const { answers, members, opportunity, stored } = inputs;
+  const { answers, members, opportunity, reviews, stored } = inputs;
   const scenario = toScenario(stored);
   const bidInCents =
     requestedBidInCents ?? stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0;
@@ -145,6 +154,17 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     : null;
   const problems = hasDeal ? groupProblems(domainMembers, opportunity.shareMode) : [];
   const returnLimit = returnCeiling(scenario);
+  const needed = neededReviews({
+    hasGroupStructure: members.length > 1 && opportunity.purchaseStructure != null,
+    hasIncomeTaxRate: stored.costLines.some(
+      (line) => line.kind === CostLineKind.INCOME_TAX && line.rateInBasisPoints != null,
+    ),
+    saleType: opportunity.lot.saleType,
+  });
+  const uncovered = uncoveredSubjects(
+    needed,
+    reviews.map((entry) => entry.review),
+  );
   return {
     bidInCents,
     breakEven: breakEvenPoints(scenario, bidInCents),
@@ -155,7 +175,9 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     groupProblems: problems,
     members,
     monthsRows: monthsSensitivity(scenario, bidInCents),
+    neededReviews: needed,
     returnCeilingInCents: returnLimit,
+    reviews,
     salePriceRows: salePriceSensitivity(scenario, bidInCents),
     scenario: stored,
     tasks: derivedTasks({
@@ -165,7 +187,9 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
       missingInputs: missingInputs(scenario),
       needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
+      professionsToAsk: professionsToAsk(uncovered),
     }),
+    uncoveredReviews: uncovered,
   };
 }
 
@@ -180,6 +204,7 @@ type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   members: readonly DealMember[];
   opportunity: Opportunity;
+  reviews: readonly StoredReview[];
   stored: StoredScenario;
 };
 
@@ -193,8 +218,11 @@ export type LotAnalysis = {
   groupProblems: readonly GroupProblem[];
   members: readonly DealMember[];
   monthsRows: readonly SensitivityRow[];
+  neededReviews: readonly ReviewSubject[];
   returnCeilingInCents: number | null;
+  reviews: readonly StoredReview[];
   salePriceRows: readonly SensitivityRow[];
   scenario: StoredScenario;
   tasks: readonly Task[];
+  uncoveredReviews: readonly ReviewSubject[];
 };

@@ -12,12 +12,14 @@ import {
   costKindLabel,
   evidenceLabel,
   groupProblemLabel,
+  professionLabel,
   propertyKindLabel,
   purchaseStructureLabel,
+  reviewSubjectLabel,
   roleLabel,
   saleTypeLabel,
   shareModeLabel,
-  taskLabel,
+  taskText,
   timingLabel,
 } from "#source/adapters/http/copy.ts";
 import {
@@ -37,6 +39,12 @@ import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { checklist, ChecklistStatus } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
+import {
+  DealAssumption,
+  Profession,
+  professionFor,
+  reviewSubjects,
+} from "#source/domain/review.ts";
 
 export function lotBody(view: LotView): SafeHtml {
   const { lot } = view.opportunity;
@@ -67,7 +75,8 @@ export function lotBody(view: LotView): SafeHtml {
       </div>
       <div class="stack">
         ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
-        ${documentsPanel(view, base)} ${checklistPanel(view, base)} ${movePanel(view, base)}
+        ${documentsPanel(view, base)} ${checklistPanel(view, base)} ${reviewsPanel(view, base)}
+        ${movePanel(view, base)}
         ${historyPanel(view)}
       </div>
     </div>`;
@@ -327,7 +336,7 @@ function tasksPanel(view: LotView): SafeHtml {
       ${tasks.map(
         (task) =>
           markup`<li data-critical="${task.isCritical}">
-            ${taskLabel(task.kind)}${task.subject.length > 0 ? `: ${task.subject}` : ""}
+            ${taskText(task)}
           </li>`,
       )}
     </ul>
@@ -433,6 +442,9 @@ function dealPanel(view: LotView, base: string): SafeHtml {
 
 function dealTermsPanel(view: LotView, base: string): SafeHtml {
   const current = view.opportunity.purchaseStructure;
+  const isReviewed = view.analysis.reviews.some((entry) =>
+    entry.review.subjects.includes(DealAssumption.PURCHASE_STRUCTURE),
+  );
   return markup`<section aria-labelledby="terms-title" class="panel">
     <h2 id="terms-title">${copy.dealTerms}</h2>
     <form action="${base}/deal/terms" class="form" method="post">
@@ -444,7 +456,7 @@ function dealTermsPanel(view: LotView, base: string): SafeHtml {
             markup`<option${current === structure ? " selected" : ""} value="${structure}">${purchaseStructureLabel(structure)}</option>`,
         )}
       </select>
-      <p class="muted">${copy.purchaseStructurePending}</p>
+      <p class="muted">${isReviewed ? copy.reviewedByLawyer : copy.purchaseStructurePending}</p>
       <label for="exit-rule">${copy.exitRule}</label>
       <textarea id="exit-rule" name="exitRule">${view.opportunity.exitRule}</textarea>
       <button class="button" type="submit">${copy.save}</button>
@@ -571,6 +583,61 @@ function checklistPanel(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
+function reviewsPanel(view: LotView, base: string): SafeHtml {
+  return markup`<section aria-labelledby="reviews-title" class="panel">
+    <h2 id="reviews-title">${copy.professionalReviews}</h2>
+    ${reviewsSummary(view)}
+    <form action="${base}/reviews" class="form" method="post">
+      <label for="review-profession">${copy.profession}</label>
+      <select id="review-profession" name="profession">
+        ${Object.values(Profession).map(
+          (profession) =>
+            markup`<option value="${profession}">${professionLabel(profession)}</option>`,
+        )}
+      </select>
+      <label for="review-name">${copy.professionalName}</label>
+      <input id="review-name" name="professionalName" required type="text" />
+      <label for="review-registration">${copy.registrationNumber}</label>
+      <input id="review-registration" name="registrationNumber" required type="text" />
+      <label for="review-date">${copy.reviewedOn}</label>
+      <input id="review-date" name="reviewedOn" required type="date" />
+      <label for="review-scope">${copy.scope}</label>
+      <textarea id="review-scope" name="scope" required></textarea>
+      <fieldset class="choices">
+        <legend>${copy.coveredAssumptions}</legend>
+        ${reviewSubjects(view.opportunity.lot.saleType).map(
+          (subject) =>
+            markup`<label><input name="subjects" type="checkbox" value="${subject}"> ${reviewSubjectLabel(subject)} (${professionLabel(professionFor(subject))})</label>`,
+        )}
+      </fieldset>
+      <button class="button" type="submit">${copy.recordReview}</button>
+    </form>
+  </section>`;
+}
+
+function reviewsSummary(view: LotView): SafeHtml {
+  const { neededReviews, reviews, uncoveredReviews } = view.analysis;
+  return markup`<h3>${copy.neededReviews}</h3>
+    <ul class="stack">
+      ${neededReviews.map(
+        (subject) =>
+          markup`<li>${reviewSubjectLabel(subject)} (${professionLabel(professionFor(subject))}) · ${uncoveredReviews.includes(subject) ? copy.waitingForReview : copy.reviewed}</li>`,
+      )}
+    </ul>
+    ${reviews.length === 0 ? markup`<p class="muted">${copy.emptyReviews}</p>` : ""}
+    <ol class="activity">
+      ${reviews.map(
+        (entry) =>
+          markup`<li>
+            ${entry.review.reviewedOn} · ${professionLabel(entry.review.profession)} ·
+            ${entry.review.professionalName} (${entry.review.registrationNumber}) ·
+            ${entry.review.scope} · ${entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(", ")}
+            · ${copy.author} ${entry.authorName}
+          </li>`,
+      )}
+    </ol>`;
+}
+
 function movePanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="move-title" class="panel">
     <h2 id="move-title">${copy.move}</h2>
@@ -616,6 +683,7 @@ ${resultsPanel(view)}
 <section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}</tbody></table></section>
 ${tasksPanel(view)}
 ${checklistPanel(view, `/opportunities/${view.opportunity.id}`)}
+<section class="panel"><h2>${copy.professionalReviews}</h2>${reviewsSummary(view)}</section>
 ${historyPanel(view)}
 </article>`;
 }

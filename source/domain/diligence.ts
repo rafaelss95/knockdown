@@ -112,9 +112,14 @@ export function checklist(saleType: SaleType): ChecklistEntry[] {
 }
 
 export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[] {
-  return answers
-    .filter((answer) => answer.status === ChecklistStatus.CONCERN)
-    .map((answer) => answer.item);
+  const concerns: ChecklistItem[] = [];
+  for (const answer of answers) {
+    if (answer.status !== ChecklistStatus.CONCERN) {
+      continue;
+    }
+    concerns.push(answer.item);
+  }
+  return concerns;
 }
 
 export type ChecklistAnswer = {
