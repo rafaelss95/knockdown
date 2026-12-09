@@ -11,9 +11,9 @@ test("accepts imports that follow the dependency rule", () => {
     "source/checks/rule.ts":
       'import { readFileSync } from "node:fs";\nimport ts from "typescript";\nexport const rule = [readFileSync, ts];\n',
     "source/domain/money.ts": "export const money = 1;\n",
+    "source/infrastructure/setup.ts": "export const setup = 1;\n",
     "source/infrastructure/worker.ts":
       'export { value } from "#source/adapters/repository.ts";\nimport "#source/infrastructure/setup.ts";\n',
-    "source/infrastructure/setup.ts": "export const setup = 1;\n",
     "tests/money.test.ts": 'import { money } from "#source/domain/money.ts";\n',
   });
   expect(architectureProblems(root)).toEqual([]);

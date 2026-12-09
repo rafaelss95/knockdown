@@ -1,0 +1,168 @@
+# Architecture
+
+Knockdown is one Cloudflare Worker with a D1 database, built with Clean Architecture. This document describes the layers, the modules, the data, the request flows, security, testing, and deployment. The reasons behind each choice are in [decisions.md](decisions.md).
+
+## Overview
+
+```mermaid
+flowchart LR
+  person[Member on a phone or laptop] --> access[Cloudflare Access]
+  access --> worker[Knockdown Worker]
+  worker --> database[(D1)]
+  cron[Daily cron trigger] --> worker
+  github[GitHub Actions] -->|deploy and migrate| worker
+```
+
+Cloudflare Access stands in front of the Worker and signs people in. The Worker verifies the Access token again, renders pages, answers form posts, and runs the daily job. D1 stores everything.
+
+## Layers
+
+```text
+source/
+  domain/          pure rules: money, scenarios, ceilings, groups, votes, board, diligence
+  application/     use cases and the ports they need
+  adapters/        D1 repositories, Access identity, HTTP routes, views, CAIXA list reader
+  infrastructure/  Worker entry, composition root, Cloudflare binding types
+  client/          the browser module for the deal ruler
+  checks/          repository guardrails, never shipped
+```
+
+The dependency rule points inward. `source/checks/architecture-rules.ts` fails the build when a file imports a layer it may not depend on.
+
+| Layer          | Depends on                        | Knows about                                  |
+| -------------- | --------------------------------- | -------------------------------------------- |
+| domain         | nothing                           | Business rules and their data types          |
+| application    | domain                            | What the product does, through ports         |
+| adapters       | application and domain            | SQL, HTTP, HTML, the Access token, CSV files |
+| infrastructure | adapters, application, and domain | The Worker runtime and its bindings          |
+| client         | nothing in the server code        | The browser DOM                              |
+
+## Domain
+
+Every domain module is a set of pure functions over named types. Nothing in the domain reads the clock, the network, or a random source.
+
+| Module           | Responsibility                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `money.ts`       | Cents and basis points, half-up percentages, ratios, and the largest remainder split  |
+| `bisection.ts`   | The largest integer that satisfies a monotonic condition                              |
+| `evidence.ts`    | Evidence classes and evidenced values                                                 |
+| `cost-line.ts`   | Cost line kinds, groups, timing, and the amount of a line for a bid and a sale price  |
+| `scenario.ts`    | Scenario drafts, missing inputs, and the evaluation of a complete scenario            |
+| `ceiling.ts`     | The return ceiling and the break-even points                                          |
+| `sensitivity.ts` | Results across sale prices and months                                                 |
+| `group.ts`       | Share weights, splits, cash before sale, shortfalls, the pocket ceiling and bid limit |
+| `decision.ts`    | Decision rules and vote tallies                                                       |
+| `board.ts`       | Board columns, entry rules, automatic moves, and manual move checks                   |
+| `diligence.ts`   | Sale types and the checklist for each one                                             |
+| `lot.ts`         | Lot fields, saved search matching, and the comparison between two versions of a lot   |
+| `bid.ts`         | Bid statuses, allowed status changes, and the ceiling alert                           |
+
+## Application
+
+A use case is a function that receives its ports and its input and returns a result. Ports are named types of functions. The use cases never import an adapter.
+
+| Use case            | What it does                                                                   |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `importLots`        | Records new lots and versions from a list, opens triage, and logs the activity |
+| `createOpportunity` | Records a lot typed by a member                                                |
+| `listOpportunities` | Builds the list and the board for a person                                     |
+| `showLot`           | Evaluates the scenario, the ceiling, the break-even points, and the group plan |
+| `saveScenario`      | Records the sale price, months, target profit, planned bid, and cost lines     |
+| `manageGroup`       | Creates a group, adds members, and records shares and contributions            |
+| `castVote`          | Records a vote, tallies it, and moves the card when the rule passes            |
+| `recordBid`         | Records a bid with the scenario snapshot and the ceiling alert                 |
+| `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                   |
+
+| Port               | Implemented by                        |
+| ------------------ | ------------------------------------- |
+| Repositories       | `source/adapters/database/*.ts` on D1 |
+| `Clock`            | `source/infrastructure/worker.ts`     |
+| `IdentifierSource` | `crypto.randomUUID` in the Worker     |
+| `ActivityLog`      | A D1 repository                       |
+
+## Adapters
+
+- `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite.
+- `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
+- `adapters/http`: the router, one handler per route, form parsing, the same-origin check, and responses.
+- `adapters/http/views`: functions that return HTML strings, escaping every value. All visible text comes from `adapters/http/copy.ts`.
+- `adapters/caixa`: reads the CAIXA state list into lots. The column names of that external format live in `caixa-format.ts`.
+
+## Infrastructure
+
+`source/infrastructure/worker.ts` is the Worker entry. It exports `fetch` and `scheduled`, builds the ports from the bindings in the composition root, and passes them to the adapters. `source/infrastructure/cloudflare.ts` declares the small part of the Cloudflare runtime types the Worker uses, so the Worker has no type dependency.
+
+## Requests
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant Access as Cloudflare Access
+  participant Worker
+  participant D1
+  Browser->>Access: GET /opportunities
+  Access->>Worker: request with Cf-Access-Jwt-Assertion
+  Worker->>Worker: verify token, find or create the person
+  Worker->>D1: read opportunities of the person's groups
+  Worker-->>Browser: HTML
+```
+
+A form post follows the same path, plus the same-origin check, and answers with a redirect to the page it changed. The browser module of the ruler asks `GET /lots/{id}/ruler?bid=` for a JSON table of results and never posts.
+
+## Daily job
+
+The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job loads every open opportunity, applies the board entry rules, moves the cards whose rule passed, opens tasks for deadlines within seven days, and writes one activity per move plus one summary.
+
+## Data
+
+The schema lives in `migrations`. Every table has an integer primary key or a text identifier, and every change table has `created_at` and `created_by`.
+
+| Table             | Purpose                                                     |
+| ----------------- | ----------------------------------------------------------- |
+| `people`          | People seen through Access                                  |
+| `purchase_groups` | Groups, share mode, structure, exit rule                    |
+| `memberships`     | Members with weight, maximum contribution, role, join order |
+| `decision_rules`  | The rule for each decision subject of a group               |
+| `opportunities`   | Lots with their current fields and board column             |
+| `value_versions`  | Every version of every evidenced field                      |
+| `saved_searches`  | Filters per group                                           |
+| `imports`         | Each list upload with its counts                            |
+| `scenarios`       | Sale price, months, target profit, and planned bid          |
+| `cost_lines`      | The lines of each scenario                                  |
+| `tasks`           | Gaps and their status                                       |
+| `votes`           | Every vote with the rule in force                           |
+| `bids`            | My bids with the scenario snapshot                          |
+| `activities`      | The "Done on its own" feed and the audit trail              |
+
+## Security
+
+- Access signs people in. The Worker verifies the token signature with RS256 and the team's JSON web key set, the audience tag, the issuer, and the expiry. The key set is cached for one hour.
+- A person only reaches the opportunities of the groups they belong to. Every repository query that returns group data takes the person as a parameter.
+- A request that changes data must carry an `Origin` equal to the Worker's origin.
+- Pages send `Content-Security-Policy: default-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, and `X-Frame-Options: DENY`.
+- Every value placed in HTML is escaped. SQL uses bound parameters only.
+
+## Testing
+
+| Level          | Where               | How                                                                   |
+| -------------- | ------------------- | --------------------------------------------------------------------- |
+| Domain         | `tests/domain`      | Pure functions with the PRD examples reproduced to the cent           |
+| Application    | `tests/application` | Use cases with in-memory ports                                        |
+| Database       | `tests/adapters`    | Repositories on `node:sqlite` behind the D1 shaped `Database` type    |
+| HTTP and views | `tests/adapters`    | Requests through the router, and rendered pages through markup checks |
+| Guardrails     | `tests/checks`      | Every source check, including the layer rule                          |
+
+Vitest fails under 90% coverage of `source`.
+
+## Deployment
+
+```mermaid
+flowchart LR
+  push[Push to main] --> ci[CI workflow]
+  ci -->|success| deploy[Deploy workflow]
+  deploy --> provision[Create missing D1 database]
+  provision --> migrate[Apply migrations]
+  migrate --> publish[wrangler deploy]
+```
+
+`scripts/deploy.ts` runs in the deploy workflow. It skips with a notice when the Cloudflare secrets are missing. Otherwise it finds or creates the `knockdown` D1 database, writes `wrangler.deploy.json` with the database identifier and the Access variables, applies the migrations, and deploys. The steps for the owner are in [operations.md](operations.md).

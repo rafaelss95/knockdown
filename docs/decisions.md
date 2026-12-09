@@ -1,0 +1,304 @@
+# Decisions
+
+This file records every product and technical decision behind Knockdown. Each entry says what was decided and why. An entry marked "Confirm" is a default chosen so the work can continue. The owner can change it without touching the rest. The open questions of the earlier Portuguese PRD (questions 1 to 22) are answered here and referenced as Q1 to Q22.
+
+## Product scope
+
+### D-01 The first release is a private tool for one invited group
+
+The first release covers opportunities entered by hand or imported from the CAIXA state list, an evidence class on every number, the cost sheet, scenarios with the bid ceiling and break-even points, the deal ruler, the group purchase with shares, maximum contributions and the pocket ceiling, group triage votes, the board with automatic moves, My bids, and the activity feed.
+
+Why: these are the parts the group uses every week, and none of them depends on a source that blocks automation.
+
+### D-02 Work that waits for a later release
+
+Page capture from CAIXA, the MSB aggregator, the IPTU connector, PDF extraction, document uploads, the e-mail digest, the auction clock, the pre-mortem, shadow bids, and the dossier PDF move to later milestones. Each one has a milestone in [implementation-plan.md](implementation-plan.md).
+
+Why: each depends on an external source, a paid platform feature, or a legal review that is not in place yet.
+
+### D-03 No city is built in
+
+A saved search filters by state and city. There is no default city. A lot without a reliable city shows "location pending" and is never placed in a city by guessing. (Q1)
+
+Why: the group may look anywhere, and a silent default would hide lots.
+
+### D-04 CAIXA first, MSB later
+
+The first source is CAIXA. MSB stays out until its terms of use are reviewed, and when it arrives it is always marked as a secondary source. (Q2)
+
+Why: CAIXA is the primary source for its own lots, and MSB only repeats data from other sources.
+
+### D-05 CAIXA lots arrive as the state list file
+
+Knockdown never requests CAIXA pages. A member downloads the state list file from the CAIXA site and uploads it. Knockdown reads the file, matches lots by the CAIXA property number, records every price or discount change as a new version, applies the saved searches, and opens a triage card for each new match.
+
+Why: the CAIXA site blocks automated requests, and the product must not get around access controls. Everything after the download is automatic.
+
+### D-06 Any other lot can be entered by hand
+
+A member can create an opportunity from any auctioneer by typing the fields and the source link. The source is recorded as typed by a member.
+
+Why: auctions happen on many sites, and the group should not wait for a connector.
+
+### D-07 A daily job keeps the board current
+
+A scheduled job runs every day at 06:00 Brazil time (09:00 UTC). It re-checks deadlines, evidence age, and board rules, and records what it did in the activity feed. Imports happen when a member uploads a list. The suggested rhythm is one upload per week. (Q4)
+
+Why: auction dates move slowly, and a daily pass costs nothing on the free plan.
+
+## Data and evidence
+
+### D-10 Every number has an evidence class
+
+The classes are confirmed, reported, hypothesis, and missing. A missing value is never treated as zero. A calculation that needs it shows "not calculated" and names the missing input.
+
+Why: the group must see which numbers are facts before deciding.
+
+### D-11 Any member can confirm a value
+
+A member confirms a value by citing its source, a link or a document reference. The record keeps the author and the time. (Q5)
+
+Why: the group is small and every member does diligence.
+
+### D-12 Professional reviews are recorded by members
+
+A lawyer, accountant, or engineer review is recorded by a member with the professional's name, registration number, date, and scope. Professionals do not need an account. (Q6)
+
+Why: the professionals work outside the tool, and the group needs to know which assumption they approved.
+
+### D-13 History is append-only
+
+A correction adds a new version. Earlier values stay readable with their source and author.
+
+Why: the group must be able to explain any past decision with the data it had at the time.
+
+### D-14 No personal documents are stored in the first release
+
+The first release stores links and typed values, not files. It never stores an owner's tax identification number. Deleting an opportunity deletes everything recorded under it. (Q10)
+
+Why: storing files needs a retention policy and object storage, and links are enough for the documents the group already keeps.
+
+### D-15 IPTU debt is a guided manual task
+
+The IPTU debt has typed fields for the year, principal, fine, interest, reference date, status, and source. There is no automated query. An Aracaju connector waits for the group's lawyer to define a lawful basis for using the owner's tax identification number, which the city portal asks for. (Q3, Q15)
+
+Why: the query needs personal data of a third party, and that needs a legal basis first.
+
+## Calculations
+
+### D-20 Money is an integer number of cents
+
+Every amount is stored and computed as an integer number of cents. Rates are integer basis points, so 5% is 500. A percentage of an amount rounds half up to the cent. Splits between people use the largest remainder method, so the parts always add up to the total.
+
+Why: floating point money drifts, and the group compares results to the cent.
+
+### D-21 A scenario is a sale price, a timeline, and cost lines
+
+A scenario has the estimated sale price, the months until the sale, and cost lines. A cost line is fixed, a percentage of the bid, a percentage of the sale price, a monthly amount multiplied by the months, or an aggregate still to itemize. Income tax is a rate on the gain. Profit is the sale price minus the bid and every cost. The return on total cost and the return on the bid are shown only when their denominator is positive.
+
+Why: these line kinds cover the group's current spreadsheet and every cost in the PRD.
+
+### D-22 The bid ceiling comes from bisection
+
+The bid ceiling is the largest bid, in cents, whose profit is at least the target profit. With a target of zero it is the break-even bid. The search is a bisection over integer cents.
+
+Why: bisection works for any cost line, including the tax on the gain, while a closed formula breaks as soon as a cost is not proportional to the bid.
+
+### D-23 Three break-even points are always shown
+
+The decision view shows how far the sale price can fall, how far the costs other than the bid can rise, and how high the bid can go before the profit reaches zero. Each limit is found by bisection over cents, and a percentage is rounded half up to two decimals. For the reference example these are 16.94%, 68.12%, and R$ 101,425.89.
+
+Why: limits help a group decide better than a single forecast.
+
+### D-24 Income tax is a hypothesis until an accountant approves it
+
+The first release supports individual buyers only. The income tax line uses a rate the group types, labeled as a hypothesis until a professional review is recorded. There is no default rate. (Q7)
+
+Why: the right treatment depends on the buyer and the structure, and a default would look like advice.
+
+### D-25 The sale price is typed with its evidence
+
+The estimated sale price is typed with its evidence class and source. The sensitivity table shows the result at 80%, 90%, 100%, and 110% of that price. (Q8)
+
+Why: there is no reliable public source of comparable sales for these cities.
+
+### D-26 One property, no financing
+
+A scenario models one property bought with the group's money. Financing and the cost of capital are out of the first release. (Q9)
+
+Why: the group buys with its own money today.
+
+### D-27 The group's aggregate cost stays as one line until it is itemized
+
+The R$ 33,574.11 of the group's spreadsheet is one cost line marked "to itemize" until the group provides the breakdown. The reference example with that line is the first regression test. (Q13)
+
+Why: the breakdown is unknown, and inventing one would fake precision.
+
+## Group purchase
+
+### D-30 Members are invited, never public
+
+A group has no public page and no open invitation. Members are added by e-mail by someone already in the group.
+
+Why: offering shares of a deal to the public can be a collective investment offer regulated by CVM.
+
+### D-31 Three ways to set shares, stored as exact weights
+
+Shares are equal, proportional to each maximum contribution, or typed percentages. Each member has an integer weight: one per member for equal shares, the maximum contribution in cents for proportional shares, and basis points for typed percentages, which must add up to 10,000. A member's share is the weight divided by the sum of the weights. Limits compare weights and amounts as integers, so a third is exactly a third.
+
+Why: these are the arrangements the group discussed, and basis points cannot hold a third exactly. With 3,333 basis points the pocket bid limit of the reference example would be R$ 9.00 too high.
+
+### D-32 The group ceiling is the lower of two limits
+
+The pocket ceiling is the largest deal the maximum contributions can fund. The pocket bid limit is the largest bid whose cash needs, split by share, fit every maximum contribution. The group bid ceiling is the lower of the return ceiling and the pocket bid limit, and the screen says which one binds.
+
+Why: a deal can be profitable and still not fit the group's pockets.
+
+### D-33 Every member sees every value of the group
+
+Members see each other's maximum contribution, share, votes, and bids, including deposits. (Q14, Q18)
+
+Why: the group is small and trusted, and the pocket ceiling already shows who limits it.
+
+### D-34 Default decision rules
+
+Triage needs a majority of people. Entering an auction and setting or changing the ceiling need everyone. Spending over the renovation budget and accepting a purchase offer need a majority of shares. A group can change any rule. A tie leaves the decision open and names who has not voted. (Q20) Confirm.
+
+Why: money commitments need everyone, while operational choices follow the money.
+
+### D-35 One member is the bidder and Knockdown never holds money
+
+One member registers with the auctioneer and places the bid. Knockdown records who paid what, and the money stays in the account the group chooses. (Q21)
+
+Why: holding or moving money would make the product a financial service.
+
+### D-36 The purchase structure is recorded and waits for the lawyer
+
+The group records its choice between all members on the property record, a company, or one holder with a contract. The choice stays pending until a lawyer review is recorded, and Knockdown opens a task to check what the auction notice requires from group buyers. (Q19)
+
+Why: each structure changes registration, sale, and tax.
+
+### D-37 Leaving before the sale is a written group rule
+
+Selling a share before the property is sold is out of the first release. The group records its rule as text, agreed with the lawyer. (Q22)
+
+Why: the price of an exiting share is a negotiation, not a formula.
+
+## Platform
+
+### D-40 One Cloudflare Worker
+
+One Worker serves pages, JSON endpoints, static files, and the daily job. There is no server framework.
+
+Why: one deployable unit is the simplest thing that runs on the free plan.
+
+### D-41 D1 with SQL migrations
+
+The data lives in Cloudflare D1. The schema changes only through numbered SQL migrations in `migrations`. Repositories write plain SQL with bound parameters.
+
+Why: D1 is SQLite, which the tests can run locally, and plain SQL keeps the adapters small.
+
+### D-42 No Queues and no R2 in the first release
+
+Background work runs inside the daily job and the request that triggers it. Files are links.
+
+Why: both are paid or need billing details, and the first release does not need them.
+
+### D-43 No runtime dependencies
+
+The Worker ships only this repository's code. Development dependencies are pinned to exact versions with a committed lockfile.
+
+Why: fewer dependencies mean fewer updates and a smaller attack surface.
+
+### D-44 Server-rendered pages with progressive enhancement
+
+Pages are HTML rendered by the Worker. A small browser module adds the draggable hammer and live updates. Without it, the ruler still works through a form.
+
+Why: the pages stay fast on a phone and every action works without the browser module.
+
+### D-45 GitHub Actions deploys main
+
+A push to `main` runs the checks. When they pass, the deploy workflow creates any missing Cloudflare resource, applies the migrations, and deploys the Worker. Without the Cloudflare secrets, the deploy step reports that it skipped and succeeds.
+
+Why: the owner only has to add two secrets, and nothing is deployed by hand.
+
+## Security
+
+### D-50 Cloudflare Access signs people in
+
+People sign in with Google or with a one-time code sent by e-mail, through Cloudflare Access. Only the e-mail addresses in the Access policy can sign in. Knockdown stores no password. (Q16)
+
+Why: Access gives Google sign-in, e-mail codes, revocable sessions, and second factors through the identity provider without auth code in the Worker. It replaces the password sign-in of the earlier PRD.
+
+### D-51 The Worker verifies the Access token on every request
+
+The Worker checks the signature, audience, issuer, and expiry of the Access token on every request and refuses the request when any check fails.
+
+Why: the Worker must not trust a request just because it arrived.
+
+### D-52 A person record is created on the first visit
+
+The first signed-in visit creates a person record from the Access e-mail. Group membership is separate and is granted per group.
+
+Why: Access already decides who may sign in, so the product only decides who sees which group.
+
+### D-53 Development sign-in works only on localhost
+
+When `AUTHENTICATION_MODE` is `development` and the request comes to `localhost`, the Worker uses the e-mail from the `DEVELOPMENT_EMAIL` variable. The deploy script always sets the mode to `access`.
+
+Why: local work needs a person, and production must never accept one without Access.
+
+### D-54 Changes need a same-origin request
+
+A request that changes data must carry an `Origin` header equal to the application's origin. Pages send a strict content security policy with no inline script.
+
+Why: this blocks cross-site form posts that would ride the Access cookie.
+
+## Interface
+
+### D-60 The sober direction everywhere
+
+Every screen follows direction 3, sober, with the deal ruler as the only expressive element. (Q17)
+
+Why: the owner rejected direction 2, the auction floor look, as childish.
+
+### D-61 Interface text in English, kept in one module
+
+Every visible text lives in `source/adapters/http/copy.ts`. The first release ships in English, and a Brazilian Portuguese copy can be added later in the same module. Confirm.
+
+Why: the owner asked for everything in English, and one module keeps a translation cheap.
+
+### D-62 Mobile first
+
+Every screen works from 360 pixels wide, with a tab bar on phones and a top bar on wider screens. Touch targets are at least 2.75rem.
+
+Why: the group checks lots on their phones.
+
+### D-63 The theme follows the device
+
+The first visit follows the device theme. A manual choice is stored in a cookie.
+
+Why: the choice should survive a visit without an account setting.
+
+## Process
+
+### D-70 The atelier guardrails apply here
+
+The lint, format, sort, source, and commit checks from the atelier repository apply to Knockdown, plus a check for the Clean Architecture dependency rule. See [coding-standards.md](coding-standards.md).
+
+Why: the owner asked for the same guardrails.
+
+### D-71 Regression tests reproduce every PRD number
+
+Every worked example in [product-requirements.md](product-requirements.md) has a test that reproduces it to the cent.
+
+Why: the numbers are the product.
+
+## Inputs needed from the owner
+
+1. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets to the GitHub repository. See [operations.md](operations.md).
+2. Turn on Cloudflare Access for the Worker and add the group's e-mail addresses, then add the `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN` repository variables.
+3. Confirm D-34, the default decision rules.
+4. Confirm D-61, interface text in English.
+5. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
+6. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
