@@ -527,7 +527,9 @@ test("answers every invalid form with the problem instead of a change", async ()
   const browser = client(ports);
   const groupPath = await startGroup(ports);
   const emptyBids = await browser.get(`${groupPath}/bids`);
-  await expect(emptyBids.text()).resolves.toContain("No bids recorded yet.");
+  const emptyBidsMarkup = await emptyBids.text();
+  expect(emptyBidsMarkup).toContain("No bids recorded yet.");
+  expect(emptyBidsMarkup).toContain(`href="${groupPath}/bids"`);
   const newPage = await browser.get(`${groupPath}/opportunities/new`);
   expectCleanMarkup(await newPage.text());
   const created = await browser.post(

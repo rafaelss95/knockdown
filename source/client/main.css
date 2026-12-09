@@ -151,6 +151,12 @@
   width: 2.75rem;
 }
 
+.theme-icon {
+  height: 1.125rem;
+  vertical-align: middle;
+  width: 1.125rem;
+}
+
 .content {
   margin: 0 auto;
   max-width: 80rem;
@@ -534,7 +540,9 @@
   }
 
   .links a {
+    font-size: 0.875rem;
     justify-content: center;
+    padding: 0 0.25rem;
   }
 
   .content {

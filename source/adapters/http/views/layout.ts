@@ -26,7 +26,12 @@ export function page(frame: PageFrame, body: SafeHtml): string {
           ${navigation(frame)}
           <form action="/theme" class="theme-form" method="post">
             <input name="back" type="hidden" value="${frame.path}" />
-            <button aria-label="${copy.theme}" class="icon-button" type="submit">◐</button>
+            <button aria-label="${copy.theme}" class="icon-button" type="submit">
+              <svg aria-hidden="true" class="theme-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="2" />
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+              </svg>
+            </button>
           </form>
         </header>
         <main class="content" id="content">${body}</main>
@@ -42,8 +47,9 @@ function navigation(frame: PageFrame): SafeHtml {
   }
   const base = `/groups/${frame.groupId}`;
   return markup`<nav class="links">
-    <a href="${base}">${copy.opportunities}</a>
+    <a href="${base}">${copy.lots}</a>
     <a href="${base}/board">${copy.board}</a>
+    <a href="${base}/bids">${copy.bids}</a>
     <a href="${base}/import">${copy.import}</a>
     <a href="${base}/settings">${copy.members}</a>
   </nav>`;
