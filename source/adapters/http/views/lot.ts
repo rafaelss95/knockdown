@@ -537,7 +537,7 @@ function dealPanel(view: LotView, base: string): SafeHtml {
                 type="text"
                 value="${centsToInput(member.maximumContributionInCents)}"
               />
-              <label for="typed-share-${member.personId}">%</label
+              <label for="typed-share-${member.personId}">${copy.typedShare}</label
               ><input
                 id="typed-share-${member.personId}"
                 inputmode="decimal"

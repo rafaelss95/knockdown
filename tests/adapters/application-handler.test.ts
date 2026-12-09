@@ -549,6 +549,7 @@ test("shows the group plan of the reference deal on the lot page", async () => {
   expect(markup).toMatch(/<dt>Pocket ceiling<\/dt>\s*<dd>R\$90,000\.00<\/dd>/u);
   expect(markup).toMatch(/<dt>Pocket bid limit<\/dt>\s*<dd>R\$56,425\.89<\/dd>/u);
   expect(markup).toContain("The pocket binds");
+  expect(markup).toMatch(/<label for="typed-share-[^"]+">Typed share \(%\)<\/label/u);
   expect(markup).toMatch(
     /Bid R\$26,185\.60 ·\s+Cash before sale R\$37,376\.97 ·\s+Profit share R\$7,623\.04 ·\s+Missing R\$0\.00/u,
   );

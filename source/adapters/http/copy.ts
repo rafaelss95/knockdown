@@ -256,7 +256,7 @@ export const copy = {
   triage: "Triage",
   triageAnalyze: "Analyze",
   triageDiscard: "Discard",
-  typedShare: "Typed share",
+  typedShare: "Typed share (%)",
   undo: "Undo",
   value: "Value",
   vote: "Vote",
