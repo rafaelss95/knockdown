@@ -162,6 +162,7 @@ export const copy = {
   simulate: "Try this bid",
   skipLink: "Skip to content",
   source: "Source",
+  sourceLink: "Source link",
   states: "States, separated by commas",
   targetProfit: "Target profit",
   tasks: "Open tasks",
@@ -711,6 +712,9 @@ export function taskLabel(kind: TaskKind): string {
     case TaskKind.ADD_PROPERTY_RECORD_LINK: {
       return "Add the property record";
     }
+    case TaskKind.ADD_SOURCE_LINK: {
+      return "Add the link to the source of this lot";
+    }
     case TaskKind.CHECK_PROPERTY_TAX: {
       return "Check the municipal property tax debt";
     }
@@ -758,6 +762,7 @@ function taskSubjectLabel(task: Task): string {
   switch (task.kind) {
     case TaskKind.ADD_NOTICE_LINK:
     case TaskKind.ADD_PROPERTY_RECORD_LINK:
+    case TaskKind.ADD_SOURCE_LINK:
     case TaskKind.CHECK_PROPERTY_TAX:
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
     case TaskKind.FILL_COST_LINE:

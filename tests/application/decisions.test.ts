@@ -45,6 +45,7 @@ test("walks a lot from triage to won with automatic moves", async () => {
   const documented = await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
+    sourceLink: "",
   });
   expect(documented.boardColumn).toBe(BoardColumn.DILIGENCE);
   for (const person of people) {

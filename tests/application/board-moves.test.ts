@@ -33,6 +33,7 @@ async function cardInDiligence(): Promise<CardSetup> {
   const opportunity = await updateDocuments(ports, owner, imported.id, {
     noticeLink: "https://example.test/notice.pdf",
     propertyRecordLink: "https://example.test/record.pdf",
+    sourceLink: sampleLot().link,
   });
   return { groupId: group.id, opportunity, owner, ports };
 }

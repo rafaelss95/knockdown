@@ -11,6 +11,7 @@ test("turns every gap into a task and counts the critical ones", () => {
     groupProblems: [GroupProblem.BIDDER_COUNT],
     hasNoticeLink: false,
     hasPropertyRecordLink: false,
+    hasSourceLink: false,
     missingInputs: [
       { input: ScenarioInput.SALE_PRICE, label: "" },
       { input: ScenarioInput.MONTHS_TO_SALE, label: "" },
@@ -27,6 +28,7 @@ test("turns every gap into a task and counts the critical ones", () => {
     { isCritical: true, kind: TaskKind.FILL_MONTHS_TO_SALE, subject: "" },
     { isCritical: true, kind: TaskKind.FILL_COST_LINE, subject: "Renovation" },
     { isCritical: true, kind: TaskKind.RESOLVE_CONCERN, subject: ChecklistItem.LIENS },
+    { isCritical: false, kind: TaskKind.ADD_SOURCE_LINK, subject: "" },
     { isCritical: false, kind: TaskKind.CHECK_PROPERTY_TAX, subject: "" },
     { isCritical: false, kind: TaskKind.CHOOSE_PURCHASE_STRUCTURE, subject: "" },
     { isCritical: false, kind: TaskKind.REQUEST_REVIEW, subject: Profession.LAWYER },
@@ -42,6 +44,7 @@ test("opens no task when nothing is missing", () => {
       groupProblems: [],
       hasNoticeLink: true,
       hasPropertyRecordLink: true,
+      hasSourceLink: true,
       missingInputs: [],
       needsPropertyTaxCheck: false,
       needsPurchaseStructure: false,

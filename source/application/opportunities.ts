@@ -87,11 +87,12 @@ export async function updateDocuments(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  links: DocumentLinks,
+  links: LinkUpdate,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const updated = {
     ...opportunity,
+    lot: { ...opportunity.lot, link: links.sourceLink.trim() },
     noticeLink: links.noticeLink.trim(),
     propertyRecordLink: links.propertyRecordLink.trim(),
     updatedAt: ports.clock(),
@@ -240,6 +241,12 @@ export type ImportSummary = {
   delisted: number;
   skipped: number;
   unchanged: number;
+};
+
+export type LinkUpdate = {
+  noticeLink: string;
+  propertyRecordLink: string;
+  sourceLink: string;
 };
 
 export type OpportunityListItem = {

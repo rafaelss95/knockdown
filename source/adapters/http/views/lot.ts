@@ -652,6 +652,13 @@ function documentsPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="documents-title" class="panel">
     <h2 id="documents-title">${copy.documents}</h2>
     <form action="${base}/documents" class="form" method="post">
+      <label for="source-link">${copy.sourceLink}</label
+      ><input
+        id="source-link"
+        name="sourceLink"
+        type="url"
+        value="${view.opportunity.lot.link}"
+      />
       <label for="notice-link">${copy.noticeLink}</label
       ><input
         id="notice-link"

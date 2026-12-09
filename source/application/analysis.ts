@@ -225,6 +225,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       groupProblems: problems,
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
+      hasSourceLink: opportunity.lot.link.length > 0,
       missingInputs: missingInputs(scenario),
       needsPropertyTaxCheck: !isPropertyTaxChecked(debts, answers),
       needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,

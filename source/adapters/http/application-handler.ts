@@ -536,6 +536,7 @@ async function documents(context: RequestContext): Promise<Response> {
   await updateDocuments(context.ports, context.actor, opportunityId, {
     noticeLink: formText(form, "noticeLink"),
     propertyRecordLink: formText(form, "propertyRecordLink"),
+    sourceLink: formText(form, "sourceLink"),
   });
   return redirect(`/opportunities/${opportunityId}`);
 }

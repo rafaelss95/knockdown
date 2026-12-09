@@ -129,8 +129,10 @@ test("records the document links and moves an analyzed card to diligence", async
   const updated = await updateDocuments(ports, owner, id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
+    sourceLink: " https://example.test/lot ",
   });
   expect(updated.boardColumn).toBe(BoardColumn.DILIGENCE);
+  expect(updated.lot.link).toBe("https://example.test/lot");
 });
 
 type Setup = {
