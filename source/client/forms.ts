@@ -1,3 +1,5 @@
+import { parseBasisPoints, parseCents, parseWholeNumber } from "#source/client/format.ts";
+
 export function submittedForm(event: SubmitEvent): FormData {
   event.preventDefault();
   const form = event.currentTarget;
@@ -17,4 +19,19 @@ export function formQuery(form: FormData): URLSearchParams {
     }
   }
   return query;
+}
+
+export function optionalCents(form: FormData, name: string): number | null {
+  const text = formText(form, name);
+  return text.length === 0 ? null : parseCents(text);
+}
+
+export function optionalBasisPoints(form: FormData, name: string): number | null {
+  const text = formText(form, name);
+  return text.length === 0 ? null : parseBasisPoints(text);
+}
+
+export function optionalWholeNumber(form: FormData, name: string): number | null {
+  const text = formText(form, name);
+  return text.length === 0 ? null : parseWholeNumber(text);
 }

@@ -44,3 +44,7 @@ export function importPath(groupId: string): string {
 export function membersPath(groupId: string): string {
   return `/groups/${groupId}/settings`;
 }
+
+export function dossierPath(opportunityId: string): string {
+  return `/opportunities/${opportunityId}/dossier`;
+}

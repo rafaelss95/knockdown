@@ -140,6 +140,13 @@ The session that started this plan could not install packages, so it built the A
 - `source/client/copy.ts` is now a full copy of `source/adapters/http/copy.ts` plus the text of the app, and `source/client/format.ts`, `source/client/activity.ts`, `source/client/lot-summary.ts`, and `source/client/ruler-geometry.ts` copy the formats, the activity details, the lot summary, and the ruler geometry of the pages. `tests/client/parity.test.ts` checks that every label, text, format, and geometry gives the same result as the pages, so the two copies cannot drift before the cutover removes the old ones.
 - The lot list screen votes in the triage and undoes an automatic move from the feed, then asks for the list again. The links to a lot and to a new lot still open the HTML pages.
 
+### What the first lot step added
+
+- `/app/opportunities/:opportunityId` shows the summary, the deal ruler, the results with the break-even points and the sensitivity table, the cost sheet, and the scenario form. Every action answers the new lot view, and the screen shows it without a second request.
+- The hammer of the ruler asks `GET .../simulation?bid=` in cents after a short pause and shows only the answer to the last request. PageUp and PageDown move it by R$ 1.000,00, as on the page.
+- `source/client/current-group.ts` lets a screen that is not under `/groups/:groupId` name its group, so the navigation shows the links of that group.
+- The lot screen is not complete until the third lot step, so `lotPath` in `source/client/paths.ts` still opens the HTML page. Switch it to the app when the lot screen has every section.
+
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 
 ## Tests

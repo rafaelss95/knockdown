@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { useMatch } from "@solidjs/router";
 import { Errored, Loading, Show } from "solid-js";
 import { copy } from "#source/client/copy.ts";
+import { currentGroupId } from "#source/client/current-group.ts";
 import { FailurePanel } from "#source/client/parts/failure-panel.tsx";
 import {
   applicationBase,
@@ -40,9 +41,13 @@ export function Shell(props: ShellProps): JSX.Element {
 
 function Navigation(): JSX.Element {
   const match = useMatch(() => `${applicationBase()}/groups/:groupId/*rest`);
+  const screenGroupId = currentGroupId();
   return (
     <nav class="links">
-      <Show fallback={<a href={groupsPath()}>{copy.groups}</a>} when={match()?.params.groupId}>
+      <Show
+        fallback={<a href={groupsPath()}>{copy.groups}</a>}
+        when={match()?.params.groupId ?? screenGroupId()}
+      >
         {(groupId) => <GroupLinks groupId={groupId()} />}
       </Show>
     </nav>

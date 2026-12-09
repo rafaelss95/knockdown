@@ -4,6 +4,7 @@ const RULER_WIDTH_IN_PIXELS = 1000;
 const RULER_HEIGHT_IN_PIXELS = 24;
 const HAMMER_WIDTH_IN_PIXELS = 6;
 const HAMMER_HALF_WIDTH_IN_PIXELS = 3;
+const TICK_WIDTH_IN_PIXELS = 2;
 
 export function rulerWidth(): number {
   return RULER_WIDTH_IN_PIXELS;
@@ -15,6 +16,30 @@ export function rulerHeight(): number {
 
 export function hammerWidth(): number {
   return HAMMER_WIDTH_IN_PIXELS;
+}
+
+export function tickWidth(): number {
+  return TICK_WIDTH_IN_PIXELS;
+}
+
+export function tickPositions(analysis: LotAnalysis): readonly number[] {
+  const result = analysis.evaluation.result;
+  if (result == null) {
+    return [];
+  }
+  const scale = Math.max(result.salePriceInCents, 1);
+  const amounts = [
+    analysis.groupPlan?.pocketBidLimitInCents ?? null,
+    analysis.scenario.plannedBidInCents,
+    analysis.breakEven?.bidLimitInCents ?? null,
+  ];
+  const positions: number[] = [];
+  for (const amount of amounts) {
+    if (amount != null) {
+      positions.push(Math.round((amount / scale) * RULER_WIDTH_IN_PIXELS));
+    }
+  }
+  return positions;
 }
 
 export function hammerPosition(geometry: RulerGeometry): number {
