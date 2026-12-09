@@ -6,8 +6,9 @@ import type { Lot } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import { copy } from "#source/adapters/http/copy.ts";
-import { centsToInput, parseCents } from "#source/adapters/http/format.ts";
+import { centsToInput, parseCents, parseWholeNumber } from "#source/adapters/http/format.ts";
 import {
+  centsOrZero,
   enumValue,
   formList,
   formText,
@@ -50,6 +51,7 @@ import {
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
+import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import {
   createOpportunity,
@@ -77,6 +79,7 @@ import { castVote } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
+import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from "#source/domain/debt.ts";
 import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -140,6 +143,12 @@ const routes = [
     handler: checklistAnswer,
     method: HttpMethod.POST,
     pattern: "/opportunities/:opportunityId/checklist",
+  },
+  { handler: debt, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/debts" },
+  {
+    handler: debtRemoval,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/debts/:debtId/remove",
   },
   {
     handler: professionalReview,
@@ -436,21 +445,28 @@ async function costsCsv(context: RequestContext): Promise<Response> {
   );
   const amounts = view.analysis.evaluation.result?.lineAmountsInCents ?? [];
   const rows = [
-    ["label", "group", "kind", "timing", "evidence", "source", "amount"],
-    ...view.analysis.scenario.costLines.map((line, index) => [
-      line.label,
-      line.group,
-      line.kind,
-      line.timing,
-      line.evidence.evidenceClass,
-      line.evidence.source,
-      centsToInput(amounts[index] ?? null),
-    ]),
-  ];
+    [["label", "group", "kind", "timing", "evidence", "source", "amount"]],
+    view.analysis.scenario.costLines.map((line, index) => csvLine(line, amounts[index] ?? null)),
+    view.analysis.debtLine == null
+      ? []
+      : [csvLine(view.analysis.debtLine, view.analysis.debtLine.amountInCents)],
+  ].flat();
   return csvResponse(
     rows.map((row) => row.map((cell) => csvCell(cell)).join(",")).join("\n"),
     `costs-${view.opportunity.id}.csv`,
   );
+}
+
+function csvLine(line: CostLine, amountInCents: number | null): string[] {
+  return [
+    line.label,
+    line.group,
+    line.kind,
+    line.timing,
+    line.evidence.evidenceClass,
+    line.evidence.source,
+    centsToInput(amountInCents),
+  ];
 }
 
 async function scenario(context: RequestContext): Promise<Response> {
@@ -535,6 +551,47 @@ async function checklistAnswer(context: RequestContext): Promise<Response> {
     source: formText(form, "source"),
     status,
   });
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function debt(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  const kind = enumValue(Object.values(DebtKind), formText(form, "kind"));
+  const status = enumValue(Object.values(DebtStatus), formText(form, "status"));
+  const payer = enumValue(Object.values(DebtPayer), formText(form, "payer"));
+  if (kind == null || status == null || payer == null) {
+    throw new ValidationError(["debt"]);
+  }
+  const principalInCents = optionalCents(form, "principal");
+  const fineInCents = centsOrZero(form, "fine");
+  const interestInCents = centsOrZero(form, "interest");
+  if (principalInCents == null || fineInCents == null || interestInCents == null) {
+    throw new ValidationError([DebtProblem.AMOUNTS]);
+  }
+  const yearText = formText(form, "year");
+  const year = yearText.length === 0 ? null : parseWholeNumber(yearText);
+  if (yearText.length > 0 && year == null) {
+    throw new ValidationError([DebtProblem.YEAR]);
+  }
+  await recordDebt(context.ports, context.actor, opportunityId, {
+    description: formText(form, "description"),
+    fineInCents,
+    interestInCents,
+    kind,
+    payer,
+    principalInCents,
+    referenceDate: formText(form, "referenceDate"),
+    source: formText(form, "source"),
+    status,
+    year,
+  });
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function debtRemoval(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  await removeDebt(context.ports, context.actor, opportunityId, parameter(context, "debtId"));
   return redirect(`/opportunities/${opportunityId}`);
 }
 

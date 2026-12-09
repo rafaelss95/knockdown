@@ -1,6 +1,7 @@
 import type { BidStatus } from "#source/domain/bid.ts";
 import type { BoardColumn } from "#source/domain/board.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
+import type { Debt } from "#source/domain/debt.ts";
 import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
@@ -83,6 +84,12 @@ export type DealRepository = {
   save: (opportunityId: string, member: DealMember) => Promise<void>;
 };
 
+export type DebtRepository = {
+  add: (opportunityId: string, debt: StoredDebt) => Promise<void>;
+  forOpportunity: (opportunityId: string) => Promise<readonly StoredDebt[]>;
+  remove: (opportunityId: string, debtId: string) => Promise<void>;
+};
+
 export type GroupRepository = {
   addMember: (groupId: string, personId: string, createdAt: string) => Promise<void>;
   all: () => Promise<readonly PurchaseGroup[]>;
@@ -162,6 +169,7 @@ export type Ports = {
   checklists: ChecklistRepository;
   clock: Clock;
   deals: DealRepository;
+  debts: DebtRepository;
   groups: GroupRepository;
   identifiers: IdentifierSource;
   opportunities: OpportunityRepository;
@@ -193,6 +201,13 @@ export type ScenarioRepository = {
 };
 
 export type StoredCostLine = CostLine & Identified;
+
+export type StoredDebt = {
+  createdAt: string;
+  createdBy: string;
+  debt: Debt;
+  id: string;
+};
 
 export type StoredReview = {
   authorName: string;

@@ -295,6 +295,53 @@ test("undoes an automatic move from the feed and resumes it from the lot page", 
   expect(opportunity?.boardColumn).toBe("diligence");
 });
 
+test("records a debt, adds it to the cost sheet, and removes it", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua E, 5", kind: "house", saleType: "judicial", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  const debtFields = {
+    description: "Unpaid tax",
+    fine: "",
+    interest: "60.00",
+    kind: "municipal-property-tax",
+    payer: "buyer",
+    principal: "1200.00",
+    referenceDate: "2026-12-08",
+    source: "City hall portal",
+    status: "open",
+    year: "2025",
+  };
+  const recorded = await browser.post(`${lotPath}/debts`, form(debtFields));
+  expect(recorded.status).toBe(HttpStatus.SEE_OTHER);
+  const lotPage = await browser.get(lotPath);
+  const lotMarkup = await lotPage.text();
+  expect(lotMarkup).toContain("Debts the buyer pays");
+  expect(lotMarkup).toContain("R$1,260.00");
+  expectCleanMarkup(lotMarkup);
+  const csv = await browser.get(`${lotPath}/costs.csv`);
+  await expect(csv.text()).resolves.toContain("Debts the buyer pays");
+  const dossier = await browser.get(`${lotPath}/dossier`);
+  await expect(dossier.text()).resolves.toContain("Unpaid tax");
+  const invalid = await Promise.all([
+    browser.post(`${lotPath}/debts`, form({ ...debtFields, kind: "parking-ticket" })),
+    browser.post(`${lotPath}/debts`, form({ ...debtFields, principal: "a lot" })),
+    browser.post(`${lotPath}/debts`, form({ ...debtFields, year: "last year" })),
+    browser.post(`${lotPath}/debts`, form({ ...debtFields, source: "" })),
+  ]);
+  expect(invalid.map((response) => response.status)).toEqual(
+    invalid.map(() => HttpStatus.BAD_REQUEST),
+  );
+  const [opportunity] = await ports.opportunities.forGroup(groupPath.split("/").at(-1) ?? "");
+  const [stored] = await ports.debts.forOpportunity(opportunity?.id ?? "");
+  await browser.post(`${lotPath}/debts/${stored?.id ?? ""}/remove`, new FormData());
+  await expect(ports.debts.forOpportunity(opportunity?.id ?? "")).resolves.toEqual([]);
+});
+
 test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {
   const ports = testPorts();
   const browser = client(ports);

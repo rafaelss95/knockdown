@@ -55,6 +55,8 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 | `board.ts`       | Board columns, entry rules, automatic moves, and manual move checks                   |
 | `diligence.ts`   | Sale types and the checklist for each one                                             |
 | `review.ts`      | Professions, the assumptions each one reviews, and the reviews a lot still needs      |
+| `debt.ts`        | Debt lines, their totals, the payer hypothesis, and the debts the buyer pays          |
+| `calendar.ts`    | Calendar date checks                                                                  |
 | `lot.ts`         | Lot fields, saved search matching, and the comparison between two versions of a lot   |
 | `bid.ts`         | Bid statuses, allowed status changes, and the ceiling alert                           |
 
@@ -73,6 +75,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `castVote`          | Records a vote, tallies it, and moves the card when the rule passes            |
 | `recordBid`         | Records a bid with the scenario snapshot and the ceiling alert                 |
 | `recordReview`      | Records a professional review and the assumptions it covers                    |
+| `recordDebt`        | Records a debt line and recalculates the cost of the debts the buyer pays      |
 | `undoAutomaticMove` | Returns a card to its previous column and holds it there                       |
 | `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                   |
 
@@ -131,6 +134,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `scenarios`            | Sale price with its evidence, months, target profit, and planned bid     |
 | `cost_lines`           | The lines of each scenario with their evidence                           |
 | `checklist_answers`    | The status, note, and source of each diligence item of a lot             |
+| `debts`                | Debt lines with the year, amounts, status, payer hypothesis, and source  |
 | `professional_reviews` | Reviews with the professional, registration, date, scope, and subjects   |
 | `deal_members`         | The members of each deal with role, maximum contribution, and share      |
 | `votes`                | Every vote with the rule in force                                        |

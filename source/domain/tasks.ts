@@ -7,6 +7,7 @@ import { ScenarioInput } from "#source/domain/scenario.ts";
 export enum TaskKind {
   ADD_NOTICE_LINK = "add-notice-link",
   ADD_PROPERTY_RECORD_LINK = "add-property-record-link",
+  CHECK_PROPERTY_TAX = "check-property-tax",
   CHOOSE_PURCHASE_STRUCTURE = "choose-purchase-structure",
   FILL_COST_LINE = "fill-cost-line",
   FILL_MONTHS_TO_SALE = "fill-months-to-sale",
@@ -29,6 +30,9 @@ export function derivedTasks(facts: TaskFacts): Task[] {
   }
   for (const concern of facts.concerns) {
     tasks.push({ isCritical: true, kind: TaskKind.RESOLVE_CONCERN, subject: concern });
+  }
+  if (facts.needsPropertyTaxCheck) {
+    tasks.push({ isCritical: false, kind: TaskKind.CHECK_PROPERTY_TAX, subject: "" });
   }
   if (facts.needsPurchaseStructure) {
     tasks.push({ isCritical: false, kind: TaskKind.CHOOSE_PURCHASE_STRUCTURE, subject: "" });
@@ -72,6 +76,7 @@ export type TaskFacts = {
   hasNoticeLink: boolean;
   hasPropertyRecordLink: boolean;
   missingInputs: readonly MissingInput[];
+  needsPropertyTaxCheck: boolean;
   needsPurchaseStructure: boolean;
   professionsToAsk: readonly Profession[];
 };

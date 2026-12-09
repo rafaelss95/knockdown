@@ -10,6 +10,9 @@ import {
   copy,
   costGroupLabel,
   costKindLabel,
+  debtKindLabel,
+  debtPayerLabel,
+  debtStatusLabel,
   evidenceLabel,
   groupProblemLabel,
   professionLabel,
@@ -35,6 +38,7 @@ import { dealRuler } from "#source/adapters/http/views/ruler.ts";
 import { BidStatus, nextStatuses } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
+import { DebtKind, DebtPayer, DebtStatus, debtTotalInCents } from "#source/domain/debt.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { checklist, ChecklistStatus } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -83,7 +87,8 @@ export function lotBody(view: LotView): SafeHtml {
       </div>
       <div class="stack">
         ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
-        ${documentsPanel(view, base)} ${checklistPanel(view, base)} ${reviewsPanel(view, base)}
+        ${documentsPanel(view, base)} ${checklistPanel(view, base)} ${debtsPanel(view, base)}
+        ${reviewsPanel(view, base)}
         ${movePanel(view, base)}
         ${historyPanel(view)}
       </div>
@@ -201,6 +206,7 @@ function costSheet(view: LotView, base: string): SafeHtml {
       ${view.analysis.scenario.costLines.map((line, index) =>
         costLineForm(line, amounts[index] ?? null, base),
       )}
+      ${debtCostLine(view)}
     </ul>
     <h3>${copy.addCostLine}</h3>
     ${costLineFields(null, base)}
@@ -223,6 +229,22 @@ function costLineForm(line: StoredCostLine, amountInCents: number | null, base: 
     <form action="${base}/cost-lines/${line.id}/remove" method="post">
       <button class="button button-quiet" type="submit">${copy.remove}</button>
     </form>
+  </li>`;
+}
+
+function debtCostLine(view: LotView): SafeHtml {
+  const line = view.analysis.debtLine;
+  if (line == null) {
+    return markup``;
+  }
+  return markup`<li class="cost-line" data-evidence="${line.evidence.evidenceClass}">
+    <p>
+      <strong>${copy.buyerDebts}</strong>
+      <span class="muted"
+        >${costGroupLabel(line.group)} · ${evidenceLabel(line.evidence.evidenceClass)}</span
+      >
+      <span class="number">${formatMoney(line.amountInCents)}</span>
+    </p>
   </li>`;
 }
 
@@ -591,6 +613,82 @@ function checklistPanel(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
+function debtsPanel(view: LotView, base: string): SafeHtml {
+  return markup`<section aria-labelledby="debts-title" class="panel">
+    <h2 id="debts-title">${copy.debtList}</h2>
+    <p class="muted">${copy.propertyTaxSteps}</p>
+    ${debtsSummary(view, base)}
+    <form action="${base}/debts" class="form form-inline" method="post">
+      <label for="debt-kind">${copy.debtKind}</label>
+      <select id="debt-kind" name="kind">
+        ${Object.values(DebtKind).map(
+          (kind) => markup`<option value="${kind}">${debtKindLabel(kind)}</option>`,
+        )}
+      </select>
+      <label for="debt-year">${copy.debtYear}</label>
+      <input id="debt-year" inputmode="numeric" name="year" type="text" />
+      <label for="debt-description">${copy.description}</label>
+      <input id="debt-description" name="description" type="text" />
+      <label for="debt-principal">${copy.principal}</label>
+      <input id="debt-principal" inputmode="decimal" name="principal" required type="text" />
+      <label for="debt-fine">${copy.fine}</label>
+      <input id="debt-fine" inputmode="decimal" name="fine" type="text" />
+      <label for="debt-interest">${copy.interest}</label>
+      <input id="debt-interest" inputmode="decimal" name="interest" type="text" />
+      <label for="debt-reference-date">${copy.referenceDate}</label>
+      <input id="debt-reference-date" name="referenceDate" required type="date" />
+      <label for="debt-status">${copy.debtStatus}</label>
+      <select id="debt-status" name="status">
+        ${Object.values(DebtStatus).map(
+          (status) => markup`<option value="${status}">${debtStatusLabel(status)}</option>`,
+        )}
+      </select>
+      <label for="debt-payer">${copy.debtPayer}</label>
+      <select id="debt-payer" name="payer">
+        ${Object.values(DebtPayer).map(
+          (payer) => markup`<option value="${payer}">${debtPayerLabel(payer)}</option>`,
+        )}
+      </select>
+      <label for="debt-source">${copy.source}</label>
+      <input id="debt-source" name="source" required type="text" />
+      <button class="button" type="submit">${copy.recordDebt}</button>
+    </form>
+  </section>`;
+}
+
+function debtsSummary(view: LotView, base: string | null): SafeHtml {
+  const { debtLine, debts } = view.analysis;
+  if (debts.length === 0) {
+    return markup`<p class="muted">${copy.emptyDebts}</p>`;
+  }
+  return markup`<ul class="stack">
+      ${debts.map(
+        ({ debt, id }) =>
+          markup`<li>
+            <p>
+              <strong>${debtKindLabel(debt.kind)} ${debt.year == null ? "" : String(debt.year)}</strong>
+              ${debt.description}
+              <span class="number">${formatMoney(debtTotalInCents(debt))}</span>
+            </p>
+            <p class="muted">
+              ${copy.principal} ${formatMoney(debt.principalInCents)} · ${copy.fine}
+              ${formatMoney(debt.fineInCents)} · ${copy.interest} ${formatMoney(debt.interestInCents)} ·
+              ${debtStatusLabel(debt.status)} · ${copy.debtPayer}: ${debtPayerLabel(debt.payer)} ·
+              ${copy.referenceDate} ${debt.referenceDate} · ${copy.source}: ${debt.source}
+            </p>
+            ${
+              base == null
+                ? ""
+                : markup`<form action="${base}/debts/${id}/remove" method="post">
+                    <button class="button button-quiet" type="submit">${copy.remove}</button>
+                  </form>`
+            }
+          </li>`,
+      )}
+    </ul>
+    <p>${copy.buyerDebts}: ${formatMoney(debtLine?.amountInCents ?? 0)}</p>`;
+}
+
 function reviewsPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="reviews-title" class="panel">
     <h2 id="reviews-title">${copy.professionalReviews}</h2>
@@ -688,9 +786,10 @@ export function dossierBody(view: LotView, generatedAt: string): SafeHtml {
 <p class="muted">${formatDateTime(generatedAt)} · ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state}</p>
 <p class="muted">${copy.breakEvenNote}</p>
 ${resultsPanel(view)}
-<section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}</tbody></table></section>
+<section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}${view.analysis.debtLine == null ? "" : markup`<tr><th scope="row">${copy.buyerDebts}</th><td>${costKindLabel(view.analysis.debtLine.kind)}</td><td>${evidenceLabel(view.analysis.debtLine.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.debtLine.amountInCents)}</td></tr>`}</tbody></table></section>
 ${tasksPanel(view)}
 ${checklistPanel(view, `/opportunities/${view.opportunity.id}`)}
+<section class="panel"><h2>${copy.debtList}</h2>${debtsSummary(view, null)}</section>
 <section class="panel"><h2>${copy.professionalReviews}</h2>${reviewsSummary(view)}</section>
 ${historyPanel(view)}
 </article>`;

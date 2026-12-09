@@ -4,6 +4,7 @@ import { activityRepository } from "#source/adapters/database/activity-repositor
 import { bidRepository } from "#source/adapters/database/bid-repository.ts";
 import { checklistRepository } from "#source/adapters/database/checklist-repository.ts";
 import { dealRepository } from "#source/adapters/database/deal-repository.ts";
+import { debtRepository } from "#source/adapters/database/debt-repository.ts";
 import { groupRepository } from "#source/adapters/database/group-repository.ts";
 import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
 import { peopleRepository } from "#source/adapters/database/people-repository.ts";
@@ -22,6 +23,7 @@ export function databasePorts(
     checklists: checklistRepository(database),
     clock,
     deals: dealRepository(database),
+    debts: debtRepository(database),
     groups: groupRepository(database),
     identifiers,
     opportunities: opportunityRepository(database),

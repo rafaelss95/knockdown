@@ -2,10 +2,12 @@ import type {
   DealMember,
   Opportunity,
   Ports,
+  StoredDebt,
   StoredReview,
   StoredScenario,
 } from "#source/application/ports.ts";
 import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
+import type { CostLine } from "#source/domain/cost-line.ts";
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
@@ -14,7 +16,8 @@ import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { concernsOf } from "#source/domain/diligence.ts";
+import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
+import { ChecklistItem, ChecklistStatus, concernsOf } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems } from "#source/domain/group.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
@@ -23,6 +26,8 @@ import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitiv
 import { derivedTasks } from "#source/domain/tasks.ts";
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
+const DEBT_LINE_LABEL = "Debts the buyer pays";
+const DEBT_LINE_SOURCE = "Recorded debt lines";
 const templateLines: readonly TemplateLine[] = [
   {
     group: CostGroup.ACQUISITION,
@@ -94,15 +99,45 @@ function defaultScenario(opportunity: Opportunity, identifiers: () => string): S
   };
 }
 
-function toScenario(stored: StoredScenario): Scenario {
+function toScenario(stored: StoredScenario, debtLine: CostLine | null): Scenario {
   const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
   return {
-    costLines: stored.costLines,
+    costLines: debtLine == null ? stored.costLines : [...stored.costLines, debtLine],
     monthsToSale: stored.monthsToSale,
     plannedBidInCents: stored.plannedBidInCents,
     salePriceInCents: isPriceKnown ? stored.salePriceInCents : null,
     targetProfitInCents: stored.targetProfitInCents,
   };
+}
+
+function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
+  const amountInCents = buyerDebtInCents(debts.map((entry) => entry.debt));
+  if (amountInCents === 0) {
+    return null;
+  }
+  return {
+    amountInCents,
+    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: DEBT_LINE_SOURCE },
+    group: CostGroup.REGULARIZATION,
+    kind: CostLineKind.FIXED,
+    label: DEBT_LINE_LABEL,
+    rateInBasisPoints: null,
+    timing: CostTiming.BEFORE_SALE,
+  };
+}
+
+function isPropertyTaxChecked(
+  debts: readonly StoredDebt[],
+  answers: readonly ChecklistAnswer[],
+): boolean {
+  return (
+    hasPropertyTaxDebt(debts.map((entry) => entry.debt)) ||
+    answers.some(
+      (answer) =>
+        answer.item === ChecklistItem.MUNICIPAL_PROPERTY_TAX &&
+        answer.status !== ChecklistStatus.OPEN,
+    )
+  );
 }
 
 function toMembers(members: readonly DealMember[]): Member[] {
@@ -139,12 +174,14 @@ export async function analyzeOpportunity(
   const members = await ports.deals.members(opportunity.id);
   const answers = await ports.checklists.answers(opportunity.id);
   const reviews = await ports.reviews.forOpportunity(opportunity.id);
-  return analyze({ answers, members, opportunity, reviews, stored }, requestedBidInCents);
+  const debts = await ports.debts.forOpportunity(opportunity.id);
+  return analyze({ answers, debts, members, opportunity, reviews, stored }, requestedBidInCents);
 }
 
 function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): LotAnalysis {
-  const { answers, members, opportunity, reviews, stored } = inputs;
-  const scenario = toScenario(stored);
+  const { answers, debts, members, opportunity, reviews, stored } = inputs;
+  const debtLine = buyerDebtLine(debts);
+  const scenario = toScenario(stored, debtLine);
   const bidInCents =
     requestedBidInCents ?? stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0;
   const domainMembers = toMembers(members);
@@ -155,6 +192,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
   const problems = hasDeal ? groupProblems(domainMembers, opportunity.shareMode) : [];
   const returnLimit = returnCeiling(scenario);
   const needed = neededReviews({
+    hasDebts: debts.length > 0,
     hasGroupStructure: members.length > 1 && opportunity.purchaseStructure != null,
     hasIncomeTaxRate: stored.costLines.some(
       (line) => line.kind === CostLineKind.INCOME_TAX && line.rateInBasisPoints != null,
@@ -170,6 +208,8 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     breakEven: breakEvenPoints(scenario, bidInCents),
     ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
     checklistAnswers: answers,
+    debtLine,
+    debts,
     evaluation: evaluateScenario(scenario, bidInCents),
     groupPlan: plan,
     groupProblems: problems,
@@ -186,6 +226,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
       missingInputs: missingInputs(scenario),
+      needsPropertyTaxCheck: !isPropertyTaxChecked(debts, answers),
       needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
       professionsToAsk: professionsToAsk(uncovered),
     }),
@@ -202,6 +243,7 @@ type TemplateLine = {
 
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
+  debts: readonly StoredDebt[];
   members: readonly DealMember[];
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
@@ -213,6 +255,8 @@ export type LotAnalysis = {
   breakEven: BreakEvenPoints | null;
   ceilingInCents: number | null;
   checklistAnswers: readonly ChecklistAnswer[];
+  debtLine: CostLine | null;
+  debts: readonly StoredDebt[];
   evaluation: ScenarioEvaluation;
   groupPlan: GroupPlan | null;
   groupProblems: readonly GroupProblem[];

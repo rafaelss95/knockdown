@@ -21,6 +21,11 @@ export function optionalCents(form: FormData, name: string): number | null {
   return text.length === 0 ? null : parseCents(text);
 }
 
+export function centsOrZero(form: FormData, name: string): number | null {
+  const text = formText(form, name);
+  return text.length === 0 ? 0 : parseCents(text);
+}
+
 export function optionalBasisPoints(form: FormData, name: string): number | null {
   const text = formText(form, name);
   return text.length === 0 ? null : parseBasisPoints(text);

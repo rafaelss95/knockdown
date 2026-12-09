@@ -1,7 +1,9 @@
 import type { SaleType } from "#source/domain/diligence.ts";
+import { isCalendarDate } from "#source/domain/calendar.ts";
 import { checklist, ChecklistItem } from "#source/domain/diligence.ts";
 
 export enum DealAssumption {
+  DEBT_PAYER = "debt-payer",
   INCOME_TAX_RATE = "income-tax-rate",
   PURCHASE_STRUCTURE = "purchase-structure",
   RENOVATION_COST = "renovation-cost",
@@ -21,8 +23,6 @@ export enum ReviewProblem {
   SUBJECTS = "subjects",
 }
 
-const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/u;
-
 export function allReviewSubjects(): ReviewSubject[] {
   return [Object.values(ChecklistItem), Object.values(DealAssumption)].flat();
 }
@@ -36,6 +36,9 @@ export function professionFor(subject: ReviewSubject): Profession {
     return Profession.LAWYER;
   }
   switch (subject) {
+    case DealAssumption.DEBT_PAYER: {
+      return Profession.LAWYER;
+    }
     case DealAssumption.INCOME_TAX_RATE: {
       return Profession.ACCOUNTANT;
     }
@@ -54,6 +57,9 @@ export function reviewSubjects(saleType: SaleType | null): ReviewSubject[] {
 
 export function neededReviews(facts: ReviewFacts): ReviewSubject[] {
   const subjects: ReviewSubject[] = lawyerItems(facts.saleType);
+  if (facts.hasDebts) {
+    subjects.push(DealAssumption.DEBT_PAYER);
+  }
   if (facts.hasGroupStructure) {
     subjects.push(DealAssumption.PURCHASE_STRUCTURE);
   }
@@ -113,14 +119,6 @@ function lawyerItems(saleType: SaleType | null): ReviewSubject[] {
   return items;
 }
 
-function isCalendarDate(text: string): boolean {
-  if (!calendarDatePattern.test(text)) {
-    return false;
-  }
-  const date = new Date(`${text}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
-}
-
 export type ProfessionalReview = {
   profession: Profession;
   professionalName: string;
@@ -131,6 +129,7 @@ export type ProfessionalReview = {
 };
 
 export type ReviewFacts = {
+  hasDebts: boolean;
   hasGroupStructure: boolean;
   hasIncomeTaxRate: boolean;
   saleType: SaleType | null;

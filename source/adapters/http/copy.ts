@@ -5,6 +5,7 @@ import { ActivityKind } from "#source/application/ports.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
+import { DebtKind, DebtPayer, DebtStatus } from "#source/domain/debt.ts";
 import { DecisionOutcome, DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -37,6 +38,7 @@ export const copy = {
   board: "Board",
   breakEvenNote: "Calculations on hypotheses. They are limits, not advice.",
   breakEvenTitle: "Break-even points",
+  buyerDebts: "Debts the buyer pays",
   calculationPending: "Not calculated",
   cashBeforeSale: "Cash before sale",
   ceiling: "Group ceiling",
@@ -51,6 +53,11 @@ export const copy = {
   createGroup: "Create the group",
   crossOriginRefused: "Cross-origin requests cannot change data.",
   dealTerms: "Purchase structure and exit rule",
+  debtKind: "Kind of debt",
+  debtList: "Debts",
+  debtPayer: "Who pays, a hypothesis until a lawyer reviews it",
+  debtStatus: "Status",
+  debtYear: "Year",
   decisionRules: "Decision rules",
   description: "Description",
   discount: "Discount",
@@ -61,11 +68,13 @@ export const copy = {
   email: "E-mail",
   emptyActivity: "Nothing happened on its own yet.",
   emptyBids: "No bids recorded yet.",
+  emptyDebts: "No debt recorded yet.",
   emptyGroups: "Start a group to track lots with your partners.",
   emptyOpportunities: "No lots yet. Import the CAIXA list of a state or add a lot by hand.",
   emptyReviews: "No review recorded yet.",
   evidence: "Evidence",
   exitRule: "Rule for leaving before the sale",
+  fine: "Fine",
   formula: "Formula",
   groupName: "Group name",
   groups: "Groups",
@@ -77,6 +86,7 @@ export const copy = {
   importHelp:
     "Download the list of a state on the CAIXA site, then upload the file here. Knockdown never visits the CAIXA site itself.",
   importResult: "Import result",
+  interest: "Interest",
   join: "Join this deal",
   kinds: "Property kinds",
   label: "Label",
@@ -104,18 +114,23 @@ export const copy = {
   pocketBidLimit: "Pocket bid limit",
   pocketCeiling: "Pocket ceiling",
   price: "Price",
+  principal: "Principal",
   profession: "Profession",
   professionalName: "Professional name",
   professionalReviews: "Professional reviews",
   profit: "Profit",
   profitShare: "Profit share",
   propertyRecordLink: "Property record link",
+  propertyTaxSteps:
+    "No city connector exists yet. Look up the property on the city hall portal, then record each year with its principal, fine, and interest.",
   purchaseStructure: "Purchase structure",
   purchaseStructurePending: "Pending until a lawyer reviews it",
   rate: "Rate",
   reason: "Reason",
   record: "Record",
+  recordDebt: "Record the debt",
   recordReview: "Record the review",
+  referenceDate: "Reference date",
   registrationNumber: "Registration number",
   remove: "Remove",
   result: "Result",
@@ -150,6 +165,7 @@ export const copy = {
   tasks: "Open tasks",
   theme: "Theme",
   timing: "Paid",
+  total: "Total",
   totalCost: "Total cost",
   triage: "Triage",
   triageAnalyze: "Analyze",
@@ -414,6 +430,48 @@ export function costKindLabel(kind: CostLineKind): string {
   }
 }
 
+export function debtKindLabel(kind: DebtKind): string {
+  switch (kind) {
+    case DebtKind.CONDOMINIUM: {
+      return "Condominium";
+    }
+    case DebtKind.MUNICIPAL_PROPERTY_TAX: {
+      return "Municipal property tax";
+    }
+    case DebtKind.OTHER: {
+      return "Other debt";
+    }
+  }
+}
+
+export function debtPayerLabel(payer: DebtPayer): string {
+  switch (payer) {
+    case DebtPayer.BUYER: {
+      return "The buyer";
+    }
+    case DebtPayer.SALE_PROCEEDS: {
+      return "The sale price";
+    }
+    case DebtPayer.SELLER: {
+      return "The seller";
+    }
+  }
+}
+
+export function debtStatusLabel(status: DebtStatus): string {
+  switch (status) {
+    case DebtStatus.ACTIVE_DEBT: {
+      return "In active debt";
+    }
+    case DebtStatus.INSTALLMENTS: {
+      return "In installments";
+    }
+    case DebtStatus.OPEN: {
+      return "Open";
+    }
+  }
+}
+
 export function decisionRuleLabel(rule: DecisionRule): string {
   switch (rule) {
     case DecisionRule.EVERYONE: {
@@ -627,6 +685,9 @@ export function taskLabel(kind: TaskKind): string {
     case TaskKind.ADD_PROPERTY_RECORD_LINK: {
       return "Add the property record";
     }
+    case TaskKind.CHECK_PROPERTY_TAX: {
+      return "Check the municipal property tax debt";
+    }
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
       return "Choose the purchase structure with the lawyer";
     }
@@ -671,6 +732,7 @@ function taskSubjectLabel(task: Task): string {
   switch (task.kind) {
     case TaskKind.ADD_NOTICE_LINK:
     case TaskKind.ADD_PROPERTY_RECORD_LINK:
+    case TaskKind.CHECK_PROPERTY_TAX:
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
     case TaskKind.FILL_COST_LINE:
     case TaskKind.FILL_MONTHS_TO_SALE:
@@ -694,6 +756,9 @@ function taskSubjectLabel(task: Task): string {
 
 function dealAssumptionLabel(assumption: DealAssumption): string {
   switch (assumption) {
+    case DealAssumption.DEBT_PAYER: {
+      return "Who pays the recorded debts";
+    }
     case DealAssumption.INCOME_TAX_RATE: {
       return "Income tax rate on the gain";
     }

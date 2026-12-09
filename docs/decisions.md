@@ -96,6 +96,12 @@ A review lists the assumptions it covers. A lawyer covers the checklist items th
 
 Why: the risk table asks for a review per assumption and a task until then.
 
+### D-17 Debts the buyer pays become one cost line
+
+Each debt line records who pays it as a hypothesis: the buyer, the seller, or the sale price. The lines the buyer pays add up to one cost line in the regularization group, paid before the sale and marked as a hypothesis. Removing a debt line removes its amount from that line. Debts before and after the acquisition date are shown apart once the auction dates of FR-04 exist.
+
+Why: a debt the buyer inherits is a cost like any other, and the group must see it in the ceiling without typing it twice.
+
 ## Calculations
 
 ### D-20 Money is an integer number of cents

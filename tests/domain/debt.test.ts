@@ -1,0 +1,82 @@
+import { expect, test } from "vitest";
+import type { Debt } from "#source/domain/debt.ts";
+import { isCalendarDate } from "#source/domain/calendar.ts";
+import {
+  buyerDebtInCents,
+  DebtKind,
+  DebtPayer,
+  DebtProblem,
+  debtProblems,
+  DebtStatus,
+  debtTotalInCents,
+  hasPropertyTaxDebt,
+} from "#source/domain/debt.ts";
+
+const PRINCIPAL_IN_CENTS = 120_000;
+const FINE_IN_CENTS = 2400;
+const INTEREST_IN_CENTS = 3600;
+const CONDOMINIUM_IN_CENTS = 450_000;
+const TAX_YEAR = 2024;
+const FAR_PAST_YEAR = 1850;
+
+function propertyTax(overrides: Partial<Debt> = {}): Debt {
+  return {
+    description: "",
+    fineInCents: FINE_IN_CENTS,
+    interestInCents: INTEREST_IN_CENTS,
+    kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
+    payer: DebtPayer.BUYER,
+    principalInCents: PRINCIPAL_IN_CENTS,
+    referenceDate: "2026-12-08",
+    source: "City hall portal",
+    status: DebtStatus.ACTIVE_DEBT,
+    year: TAX_YEAR,
+    ...overrides,
+  };
+}
+
+test("adds principal, fine, and interest, and counts only what the buyer pays", () => {
+  const condominium = propertyTax({
+    fineInCents: 0,
+    interestInCents: 0,
+    kind: DebtKind.CONDOMINIUM,
+    payer: DebtPayer.SELLER,
+    principalInCents: CONDOMINIUM_IN_CENTS,
+    year: null,
+  });
+  expect(debtTotalInCents(propertyTax())).toBe(126_000);
+  expect(buyerDebtInCents([propertyTax(), condominium])).toBe(126_000);
+  expect(buyerDebtInCents([])).toBe(0);
+  expect([hasPropertyTaxDebt([condominium]), hasPropertyTaxDebt([propertyTax()])]).toEqual([
+    false,
+    true,
+  ]);
+});
+
+test("names every gap of a debt line", () => {
+  expect(debtProblems(propertyTax())).toEqual([]);
+  expect(
+    debtProblems(
+      propertyTax({
+        fineInCents: 0,
+        interestInCents: 0,
+        principalInCents: 0,
+        referenceDate: "2026-13-01",
+        source: " ",
+        year: FAR_PAST_YEAR,
+      }),
+    ),
+  ).toEqual([
+    DebtProblem.AMOUNTS,
+    DebtProblem.REFERENCE_DATE,
+    DebtProblem.SOURCE,
+    DebtProblem.YEAR,
+  ]);
+  expect(debtProblems(propertyTax({ fineInCents: -1 }))).toEqual([DebtProblem.AMOUNTS]);
+});
+
+test("reads only real calendar dates", () => {
+  expect(["2028-02-29", "2026-02-29", "2026-1-01", ""].map((text) => isCalendarDate(text))).toEqual(
+    [true, false, false, false],
+  );
+});

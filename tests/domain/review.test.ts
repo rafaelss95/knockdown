@@ -30,6 +30,7 @@ function lawyerReview(overrides: Partial<ProfessionalReview> = {}): Professional
 test("asks a lawyer for every legal item, the structure, and an accountant for the tax", () => {
   expect(
     neededReviews({
+      hasDebts: true,
       hasGroupStructure: true,
       hasIncomeTaxRate: true,
       saleType: SaleType.JUDICIAL,
@@ -40,11 +41,17 @@ test("asks a lawyer for every legal item, the structure, and an accountant for t
     ChecklistItem.COURT_CASE,
     ChecklistItem.DEBT_RESPONSIBILITY,
     ChecklistItem.POSSESSION_ORDER,
+    DealAssumption.DEBT_PAYER,
     DealAssumption.PURCHASE_STRUCTURE,
     DealAssumption.INCOME_TAX_RATE,
   ]);
   expect(
-    neededReviews({ hasGroupStructure: false, hasIncomeTaxRate: false, saleType: null }),
+    neededReviews({
+      hasDebts: false,
+      hasGroupStructure: false,
+      hasIncomeTaxRate: false,
+      saleType: null,
+    }),
   ).toEqual([]);
 });
 
@@ -53,6 +60,7 @@ test("offers the legal items of the sale type and every deal assumption", () => 
     ChecklistItem.LIENS,
     ChecklistItem.EVICTION_STEPS,
     ChecklistItem.FORMER_OWNER_PREFERENCE,
+    DealAssumption.DEBT_PAYER,
     DealAssumption.INCOME_TAX_RATE,
     DealAssumption.PURCHASE_STRUCTURE,
     DealAssumption.RENOVATION_COST,
@@ -70,11 +78,18 @@ test("names the profession that reviews each subject", () => {
   expect(
     [
       ChecklistItem.LIENS,
+      DealAssumption.DEBT_PAYER,
       DealAssumption.INCOME_TAX_RATE,
       DealAssumption.PURCHASE_STRUCTURE,
       DealAssumption.RENOVATION_COST,
     ].map((subject) => professionFor(subject)),
-  ).toEqual([Profession.LAWYER, Profession.ACCOUNTANT, Profession.LAWYER, Profession.ENGINEER]);
+  ).toEqual([
+    Profession.LAWYER,
+    Profession.LAWYER,
+    Profession.ACCOUNTANT,
+    Profession.LAWYER,
+    Profession.ENGINEER,
+  ]);
 });
 
 test("keeps only the subjects no review covers and the professions to ask", () => {

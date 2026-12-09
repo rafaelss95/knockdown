@@ -112,7 +112,9 @@ Every gap becomes a task with a reason, the evidence it needs, a suggested perso
 
 A member records the IPTU debt per year with principal, fine, interest, reference date, status (open, in installments, or in active debt), and source (D-15). Condominium and other debts have their own lines. Debts before and after the acquisition date are shown apart when the dates are known. Who pays them is always a hypothesis that a lawyer must review.
 
-- An opportunity in a city without a connector shows the IPTU task with the manual steps.
+- An opportunity in a city without a connector shows the IPTU task with the manual steps, until a member records an IPTU line or answers the IPTU checklist item.
+- The debts whose payer hypothesis is the buyer add up to one cost line, "Debts the buyer pays", in the regularization group, marked as a hypothesis (D-17).
+- Recording any debt asks for a lawyer review of who pays (D-16).
 
 ### FR-10 Cost sheet
 
