@@ -73,6 +73,8 @@ function detailParts(activity: Activity): string[] {
         `${copy.lotsChecked}: ${String(countOf(activity, "checked"))}`,
         `${copy.cardsMoved}: ${String(countOf(activity, "moved"))}`,
         `${copy.criticalTasksOpen}: ${String(countOf(activity, "criticalTasks"))}`,
+        `${copy.lotsWorthwhile}: ${String(countOf(activity, "worthwhile"))}`,
+        `${copy.digestsEmailed}: ${String(countOf(activity, "emailed"))}`,
       ];
     }
     case ActivityKind.DEAL_CHANGED: {

@@ -62,3 +62,32 @@ test("runs the daily job from the cron trigger", async () => {
   );
   await expect(Promise.all(waited)).resolves.toEqual([0]);
 });
+
+test("e-mails the summary only when the binding and the sender exist", async () => {
+  const sent: string[] = [];
+  const binding = {
+    send: async (message: EmailRecipient): Promise<null> => {
+      sent.push(message.to);
+      return null;
+    },
+  };
+  const mail = {
+    digest: { auctions: [], belowTargetCount: 0, worthwhile: [] },
+    groupName: "Partners",
+    recipients: ["owner@example.test"],
+  };
+  const unsigned = dependencies({ DATABASE: sqliteDatabase(), DIGEST_EMAIL: binding });
+  await expect(unsigned.ports.notifier.sendDigest(mail)).resolves.toBe(0);
+  const configured = dependencies({
+    APPLICATION_URL: "https://knockdown.example.test",
+    DATABASE: sqliteDatabase(),
+    DIGEST_EMAIL: binding,
+    DIGEST_SENDER: "knockdown@example.test",
+  });
+  await expect(configured.ports.notifier.sendDigest(mail)).resolves.toBe(1);
+  expect(sent).toEqual(["owner@example.test"]);
+});
+
+type EmailRecipient = {
+  to: string;
+};

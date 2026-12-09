@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import type { GroupAssumptions, Person, Ports } from "#source/application/ports.ts";
+import type {
+  DigestMail,
+  GroupAssumptions,
+  Notifier,
+  Person,
+  Ports,
+} from "#source/application/ports.ts";
 import { emptyAssumptions } from "#source/application/assumptions.ts";
 import { runDailyJob, settleTriage } from "#source/application/board-automation.ts";
 import { undoAutomaticMove } from "#source/application/board-moves.ts";
@@ -279,4 +285,55 @@ test("refuses a city price without a two-letter state", async () => {
       }),
     ),
   ).rejects.toThrow(ValidationError);
+});
+
+test("the daily job counts the worthwhile lots and e-mails the summary to every member", async () => {
+  const { groupId, opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
+  );
+  await saveSaleTerms(ports, owner, opportunityId, {
+    ...emptySaleTerms(),
+    source: "Auction notice",
+    stages: [{ minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-12" }],
+  });
+  const mails: DigestMail[] = [];
+  const notifier: Notifier = {
+    sendDigest: async (mail) => {
+      mails.push(mail);
+      return mail.recipients.length;
+    },
+  };
+  await runDailyJob({ ...ports, notifier });
+  await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
+    { detail: { emailed: 1, worthwhile: 1 }, kind: ActivityKind.DAILY_RUN },
+  ]);
+  expect(mails).toMatchObject([
+    {
+      digest: {
+        auctions: [{ opportunityId, startsOn: "2026-12-12", verdict: Verdict.WORTHWHILE }],
+        belowTargetCount: 0,
+        worthwhile: [{ opportunityId }],
+      },
+      groupName: "Partners",
+      recipients: ["owner@example.test"],
+    },
+  ]);
+});
+
+test("the daily job sends nothing when no lot is worth buying", async () => {
+  const { groupId, ports } = await importedLot(emptyAssumptions());
+  const mails: DigestMail[] = [];
+  await runDailyJob({
+    ...ports,
+    notifier: {
+      sendDigest: async (mail) => {
+        mails.push(mail);
+        return 1;
+      },
+    },
+  });
+  expect(mails).toEqual([]);
+  await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
+    { detail: { emailed: 0, worthwhile: 0 } },
+  ]);
 });

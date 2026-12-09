@@ -8,6 +8,7 @@ import type { ImportSummary } from "#source/application/list-import.ts";
 import type { LinkUpdate, OpportunityListItem } from "#source/application/opportunities.ts";
 import type { GroupDetails } from "#source/application/people.ts";
 import type {
+  Digest,
   GroupAssumptions,
   GroupRule,
   Opportunity,
@@ -94,6 +95,7 @@ export type FieldRequest = {
 };
 
 export type GroupLotsView = {
+  digest: Digest;
   feed: readonly FeedEntry[];
   group: PurchaseGroup;
   list: LotListView;

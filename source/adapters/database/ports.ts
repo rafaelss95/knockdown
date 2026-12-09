@@ -1,5 +1,5 @@
 import type { Database } from "#source/adapters/database/database.ts";
-import type { Clock, IdentifierSource, Ports } from "#source/application/ports.ts";
+import type { Clock, IdentifierSource, Notifier, Ports } from "#source/application/ports.ts";
 import { activityRepository } from "#source/adapters/database/activity-repository.ts";
 import { bidRepository } from "#source/adapters/database/bid-repository.ts";
 import { checklistRepository } from "#source/adapters/database/checklist-repository.ts";
@@ -14,11 +14,13 @@ import { reviewRepository } from "#source/adapters/database/review-repository.ts
 import { saleTermsRepository } from "#source/adapters/database/sale-terms-repository.ts";
 import { scenarioRepository } from "#source/adapters/database/scenario-repository.ts";
 import { voteRepository } from "#source/adapters/database/vote-repository.ts";
+import { silentNotifier } from "#source/adapters/email/notifier.ts";
 
 export function databasePorts(
   database: Database,
   clock: Clock,
   identifiers: IdentifierSource,
+  notifier: Notifier = silentNotifier(),
 ): Ports {
   return {
     activities: activityRepository(database),
@@ -31,6 +33,7 @@ export function databasePorts(
     identifiers,
     imports: importRepository(database),
     lotFields: lotFieldRepository(database),
+    notifier,
     opportunities: opportunityRepository(database),
     people: peopleRepository(database),
     reviews: reviewRepository(database),

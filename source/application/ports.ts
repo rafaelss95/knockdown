@@ -10,6 +10,7 @@ import type { FieldVersion } from "#source/domain/lot-evidence.ts";
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from "#source/domain/lot.ts";
 import type { ProfessionalReview } from "#source/domain/review.ts";
 import type { SaleTerms } from "#source/domain/sale-terms.ts";
+import type { Verdict } from "#source/domain/verdict.ts";
 
 export enum ActivityKind {
   BID_RECORDED = "bid-recorded",
@@ -129,6 +130,35 @@ export type DebtRepository = {
   remove: (opportunityId: string, debtId: string) => Promise<void>;
 };
 
+export type Digest = {
+  auctions: readonly DigestAuction[];
+  belowTargetCount: number;
+  worthwhile: readonly DigestLot[];
+};
+
+export type DigestAuction = {
+  address: string;
+  bidInCents: number | null;
+  opportunityId: string;
+  startsOn: string;
+  verdict: Verdict;
+};
+
+export type DigestLot = {
+  address: string;
+  bidInCents: number | null;
+  city: string | null;
+  maximumBidInCents: number | null;
+  opportunityId: string;
+  returnOnTotalCostInBasisPoints: number | null;
+};
+
+export type DigestMail = {
+  digest: Digest;
+  groupName: string;
+  recipients: readonly string[];
+};
+
 export type GroupAssumptions = {
   appraisalShareInBasisPoints: number | null;
   auctioneerCommissionInBasisPoints: number | null;
@@ -205,6 +235,10 @@ export type LotVersion = {
   origin: string;
 };
 
+export type Notifier = {
+  sendDigest: (mail: DigestMail) => Promise<number>;
+};
+
 export type Opportunity = {
   boardColumn: BoardColumn;
   createdAt: string;
@@ -266,6 +300,7 @@ export type Ports = {
   identifiers: IdentifierSource;
   imports: ImportRepository;
   lotFields: LotFieldRepository;
+  notifier: Notifier;
   opportunities: OpportunityRepository;
   people: PeopleRepository;
   reviews: ReviewRepository;

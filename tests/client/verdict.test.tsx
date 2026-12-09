@@ -112,6 +112,45 @@ test("lists the verdict of each upcoming auction stage", async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
+test("sums up the lots worth buying at the top of the list", async () => {
+  const worker = serveLocalWorker();
+  const { groupId } = await judgedLotFor(worker, WHOLE_APPRAISAL_IN_BASIS_POINTS);
+  const created = await jsonOf<CreatedLot>(
+    apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
+      address: "Rua B, 2",
+      appraisalValueInCents: APPRAISAL_IN_CENTS,
+      city: "Aracaju",
+      kind: "house",
+      priceInCents: SECOND_STAGE_PRICE_IN_CENTS,
+      saleType: "judicial",
+      state: "se",
+    }),
+  );
+  await apiClient(worker.ports).post(`/api/opportunities/${created.opportunity.id}/sale-terms`, {
+    auctioneer: "",
+    commissionRule: "",
+    declaredDebts: "",
+    fgtsAcceptance: "pending",
+    financingAcceptance: "pending",
+    occupancy: "unknown",
+    paymentRules: "",
+    source: "Edital",
+    stages: [{ minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-12" }],
+  });
+  openApplication(`/groups/${groupId}`);
+  await screen.findByRole("heading", { level: 2, name: "Resumo de hoje" });
+  expect(
+    screen.getByRole("heading", { level: 3, name: "Praças nos próximos 7 dias" }),
+  ).toBeVisible();
+  const digest = section("Resumo de hoje");
+  expect(digest).toHaveTextContent("1 valem a pena · 1 abaixo da meta");
+  expect(within(digest).getAllByRole("link", { name: "Rua B, 2" })[0]).toHaveAttribute(
+    "href",
+    `/opportunities/${created.opportunity.id}`,
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
 test("marks a lot that loses money in the list", async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}`);
