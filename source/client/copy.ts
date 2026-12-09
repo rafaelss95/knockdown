@@ -232,6 +232,7 @@ export const copy = {
   medianDecision: "Tempo mediano da importação à decisão da triagem",
   member: "Membro",
   members: "Membros",
+  menu: "Menu",
   metric: "Item",
   minimumDiscount: "Desconto mínimo",
   missingInput: "Não calculado, falta",

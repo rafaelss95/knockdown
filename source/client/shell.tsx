@@ -19,6 +19,7 @@ import { isSignedOut } from "#source/client/session.ts";
 import { nextTheme, saveTheme, showTheme, shownTheme } from "#source/client/theme.ts";
 
 export function Shell(props: ShellProps): JSX.Element {
+  const [isMenuOpen, setMenuOpen] = createSignal(false);
   return (
     <>
       <a class="skip-link" href="#content">
@@ -30,7 +31,19 @@ export function Shell(props: ShellProps): JSX.Element {
           {copy.productName}
         </a>
         <Show when={!isSignedOut()}>
-          <Navigation />
+          <button
+            aria-controls="main-navigation"
+            aria-expanded={isMenuOpen() ? "true" : "false"}
+            aria-label={copy.menu}
+            class="icon-button menu-button"
+            onClick={() => setMenuOpen(!isMenuOpen())}
+            type="button"
+          >
+            <svg aria-hidden="true" class="menu-icon" viewBox="0 0 24 24">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <Navigation isOpen={isMenuOpen()} onNavigate={() => setMenuOpen(false)} />
         </Show>
         <ThemeButton />
       </header>
@@ -43,12 +56,22 @@ export function Shell(props: ShellProps): JSX.Element {
   );
 }
 
-function Navigation(): JSX.Element {
+function Navigation(props: NavigationProps): JSX.Element {
   const match = useMatch(() => `${applicationBase()}/groups/:groupId/*rest`);
   const screenGroupId = currentGroupId();
   const groupId = (): string | null => match()?.params.groupId ?? screenGroupId() ?? null;
   return (
-    <nav aria-label={copy.navigation} class="links">
+    <nav
+      aria-label={copy.navigation}
+      class="links"
+      data-open={props.isOpen ? "true" : undefined}
+      id="main-navigation"
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a") != null) {
+          props.onNavigate();
+        }
+      }}
+    >
       <GroupMenu groupId={groupId()} />
       <Show when={groupId()}>{(id) => <GroupLinks groupId={id()} />}</Show>
     </nav>
@@ -171,6 +194,11 @@ function ThemeButton(): JSX.Element {
     </button>
   );
 }
+
+type NavigationProps = {
+  isOpen: boolean;
+  onNavigate: () => void;
+};
 
 type GroupMenuItemsProps = {
   groupId: string | null;

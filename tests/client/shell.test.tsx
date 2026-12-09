@@ -71,3 +71,23 @@ test("marks the lots link on the list, filtered or not, and on a lot", async () 
     "aria-current",
   );
 });
+
+test("opens the navigation from the menu button and closes it on a link", async () => {
+  open("/groups/group-one/board");
+  const button = await screen.findByRole("button", { name: "Menu" });
+  const navigation = screen.getByRole("navigation");
+  expect(button).toHaveAttribute("aria-expanded", "false");
+  expect(navigation).not.toHaveAttribute("data-open");
+  fireEvent.click(button);
+  await waitFor(() => {
+    expect(navigation).toHaveAttribute("data-open", "true");
+  });
+  expect(button).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(navigation);
+  expect(navigation).toHaveAttribute("data-open", "true");
+  fireEvent.click(within(navigation).getByRole("link", { name: "Meus lances" }));
+  await waitFor(() => {
+    expect(navigation).not.toHaveAttribute("data-open");
+  });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});

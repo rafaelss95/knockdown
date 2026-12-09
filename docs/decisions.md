@@ -360,7 +360,7 @@ Why: the partners read Portuguese, and the owner asked for the code and the docs
 
 ### D-62 Mobile first
 
-Every screen works from 360 pixels wide, with a tab bar on phones and a top bar on wider screens. Touch targets are at least 2.75rem.
+Every screen works from 360 pixels wide, with a menu button that opens the navigation on phones and a top bar on wider screens. Touch targets are at least 2.75rem. Until December 2026 phones had a tab bar, which ran out of room once the groups menu joined it.
 
 Why: the group checks lots on their phones.
 
