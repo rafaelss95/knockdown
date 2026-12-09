@@ -10,10 +10,10 @@ import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import { decodeListFile, readCaixaList, readCaixaRows } from "#source/adapters/caixa/caixa-list.ts";
 import { handleApiRequest, isApiPath } from "#source/adapters/http/api/api-handler.ts";
 import { copy, problemText } from "#source/adapters/http/copy.ts";
+import { costsCsvResponse } from "#source/adapters/http/costs-csv.ts";
 import {
   basisPointsToField,
   centsToField,
-  centsToInput,
   parseBasisPoints,
   parseCents,
   parseWholeNumber,
@@ -32,7 +32,6 @@ import {
 import { finishedListFrom, listPartFrom, partResult } from "#source/adapters/http/list-parts.ts";
 import { listFilterFrom, pageNumberFrom } from "#source/adapters/http/list-query.ts";
 import {
-  csvResponse,
   htmlResponse,
   HttpStatus,
   jsonResponse,
@@ -114,7 +113,6 @@ const THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS = 31_536_000;
 const ACTIVITY_FEED_LENGTH = 20;
 const STATE_CODE_LENGTH = 2;
 const EXTRA_SIMULATION_ROW_COUNT = 2;
-const formulaStarts = ["\t", "\r", "+", "-", "=", "@"] as const;
 const routes = [
   { handler: home, method: HttpMethod.GET, pattern: "/" },
   { handler: groups, method: HttpMethod.GET, pattern: "/groups" },
@@ -611,34 +609,7 @@ async function costsCsv(context: RequestContext): Promise<Response> {
     parameter(context, "opportunityId"),
     null,
   );
-  const amounts = view.analysis.evaluation.result?.lineAmountsInCents ?? [];
-  const rows = [
-    [["label", "group", "kind", "timing", "evidence", "source", "amount"]],
-    view.analysis.scenario.costLines.map((line, index) => csvLine(line, amounts[index] ?? null)),
-    view.analysis.debtLine == null
-      ? []
-      : [csvLine(view.analysis.debtLine, view.analysis.debtLine.amountInCents)],
-  ].flat();
-  return csvResponse(
-    rows.map((row) => row.map((cell) => csvCell(cell)).join(",")).join("\n"),
-    `costs-${view.opportunity.id}.csv`,
-  );
-}
-
-function csvLine(line: CostLine, amountInCents: number | null): string[] {
-  return [
-    inertText(line.label),
-    line.group,
-    line.kind,
-    line.timing,
-    line.evidence.evidenceClass,
-    inertText(line.evidence.source),
-    centsToInput(amountInCents),
-  ];
-}
-
-function inertText(text: string): string {
-  return formulaStarts.some((start) => text.startsWith(start)) ? `'${text}` : text;
+  return costsCsvResponse(view);
 }
 
 async function scenario(context: RequestContext): Promise<Response> {
@@ -1100,10 +1071,6 @@ function enumList<T extends string>(members: readonly T[], texts: readonly strin
     }
   }
   return items;
-}
-
-function csvCell(text: string): string {
-  return /[",\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export type Dependencies = {

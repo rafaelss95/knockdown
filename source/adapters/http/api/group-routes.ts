@@ -5,14 +5,18 @@ import type {
   BidsView,
   BoardView,
   CreatedGroup,
+  CreatedLot,
   GroupLotsView,
   GroupsView,
+  ImportResultView,
   MemberRequest,
   NewGroupRequest,
+  NewLotRequest,
   RuleRequest,
   SearchRequest,
   SettingsView,
 } from "#source/contract/api.ts";
+import { readCaixaRows } from "#source/adapters/caixa/caixa-list.ts";
 import { parameter } from "#source/adapters/http/api/api-context.ts";
 import {
   bodyEnum,
@@ -22,13 +26,19 @@ import {
   bodyTexts,
   jsonBody,
 } from "#source/adapters/http/api/json-body.ts";
+import {
+  finishedListFromJson,
+  listPartFrom,
+  partResult,
+} from "#source/adapters/http/list-parts.ts";
 import { listFilterFrom, pageNumberFrom } from "#source/adapters/http/list-query.ts";
 import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
 import { HttpMethod } from "#source/adapters/http/router.ts";
 import { groupBids } from "#source/application/bids.ts";
 import { activityFeed } from "#source/application/board-moves.ts";
 import { filterOpportunities, pageOf } from "#source/application/list-filter.ts";
-import { listOpportunities } from "#source/application/opportunities.ts";
+import { finishListImport, importListPart } from "#source/application/list-import.ts";
+import { createOpportunity, listOpportunities } from "#source/application/opportunities.ts";
 import {
   addGroupMember,
   createGroup,
@@ -41,7 +51,7 @@ import { groupPilotMetrics } from "#source/application/pilot.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
+import { LotSource, PropertyKind } from "#source/domain/lot.ts";
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
@@ -54,6 +64,9 @@ const routes: readonly Route<ApiHandler>[] = [
   { handler: newMember, method: HttpMethod.POST, pattern: "/api/groups/:groupId/members" },
   { handler: search, method: HttpMethod.POST, pattern: "/api/groups/:groupId/search" },
   { handler: rule, method: HttpMethod.POST, pattern: "/api/groups/:groupId/rules" },
+  { handler: newLot, method: HttpMethod.POST, pattern: "/api/groups/:groupId/opportunities" },
+  { handler: importPart, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/parts" },
+  { handler: finishImport, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/finish" },
 ];
 
 export function groupRoutes(): readonly Route<ApiHandler>[] {
@@ -134,6 +147,65 @@ async function rule(context: ApiContext): Promise<Response> {
   return jsonResponse(await settingsView(context));
 }
 
+async function newLot(context: ApiContext): Promise<Response> {
+  const request = newLotFrom(await jsonBody(context.request));
+  const view: CreatedLot = {
+    opportunity: await createOpportunity(
+      context.ports,
+      context.actor,
+      parameter(context, "groupId"),
+      {
+        address: request.address,
+        appraisalValueInCents: request.appraisalValueInCents,
+        bedroomCount: null,
+        city: request.city.length === 0 ? null : request.city,
+        description: request.description,
+        discountInBasisPoints: null,
+        district: request.district,
+        kind: request.kind ?? PropertyKind.OTHER,
+        link: request.link,
+        parkingSpaceCount: null,
+        priceInCents: request.priceInCents,
+        privateAreaInSquareDecimeters: null,
+        saleType: request.saleType,
+        source: LotSource.MANUAL,
+        sourceIdentifier: context.ports.identifiers(),
+        state: request.state,
+        totalAreaInSquareDecimeters: null,
+      },
+      { noticeLink: "", propertyRecordLink: "" },
+    ),
+  };
+  return jsonResponse(view, HttpStatus.CREATED);
+}
+
+async function importPart(context: ApiContext): Promise<Response> {
+  const part = listPartFrom(await context.request.text());
+  const list = readCaixaRows(part.head, part.lines, part.firstLineNumber);
+  const summary = await importListPart(
+    context.ports,
+    context.actor,
+    parameter(context, "groupId"),
+    list.lots,
+    part.origin,
+  );
+  return jsonResponse(partResult(list, summary));
+}
+
+async function finishImport(context: ApiContext): Promise<Response> {
+  const { rejectedRows, report } = finishedListFromJson(await jsonBody(context.request));
+  const view: ImportResultView = {
+    rejectedRows,
+    summary: await finishListImport(
+      context.ports,
+      context.actor,
+      parameter(context, "groupId"),
+      report,
+    ),
+  };
+  return jsonResponse(view);
+}
+
 async function settingsView(context: ApiContext): Promise<SettingsView> {
   const groupId = parameter(context, "groupId");
   return {
@@ -160,6 +232,25 @@ function searchFrom(body: JsonBody): SearchRequest {
     states: bodyTexts(body, "states").flatMap((state) =>
       state.length === 0 ? [] : [state.toUpperCase()],
     ),
+  };
+}
+
+function newLotFrom(body: JsonBody): NewLotRequest {
+  const state = bodyText(body, "state").toUpperCase();
+  if (!/^[A-Z]{2}$/u.test(state)) {
+    throw new ValidationError(["state"]);
+  }
+  return {
+    address: bodyText(body, "address"),
+    appraisalValueInCents: bodyInteger(body, "appraisalValueInCents"),
+    city: bodyText(body, "city"),
+    description: bodyText(body, "description"),
+    district: bodyText(body, "district"),
+    kind: bodyEnum(body, "kind", Object.values(PropertyKind)),
+    link: bodyText(body, "link"),
+    priceInCents: bodyInteger(body, "priceInCents"),
+    saleType: bodyEnum(body, "saleType", Object.values(SaleType)),
+    state,
   };
 }
 

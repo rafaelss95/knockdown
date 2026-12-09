@@ -294,9 +294,9 @@ Why: the Free plan allows 10 milliseconds of CPU time per request. Measured on N
 
 ### D-50 Cloudflare Access signs people in
 
-People sign in with Google or with a one-time code sent by e-mail, through Cloudflare Access. Only the e-mail addresses in the Access policy can sign in. Knockdown stores no password. (Q16)
+People sign in with Google only, through Cloudflare Access. The owner turned the one-time code by e-mail off. Only the e-mail addresses in the Access policy can sign in. Knockdown stores no password. (Q16)
 
-Why: Access gives Google sign-in, e-mail codes, revocable sessions, and second factors through the identity provider without auth code in the Worker. It replaces the password sign-in of the earlier PRD.
+Why: Access gives Google sign-in, revocable sessions, and second factors through the identity provider without auth code in the Worker. It replaces the password sign-in of the earlier PRD. The owner found the Cloudflare code screen confusing, and the partners already have Google accounts.
 
 ### D-51 The Worker verifies the Access token on every request
 

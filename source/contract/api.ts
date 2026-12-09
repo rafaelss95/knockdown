@@ -1,11 +1,26 @@
+import type { LotAnalysis } from "#source/application/analysis.ts";
 import type { GroupBid } from "#source/application/bids.ts";
 import type { FeedEntry } from "#source/application/board-moves.ts";
+import type { DealMemberUpdate, DealTerms } from "#source/application/deal.ts";
+import type { SimulatedGroup } from "#source/application/group-simulation.ts";
 import type { ListFilter, ListPage } from "#source/application/list-filter.ts";
-import type { OpportunityListItem } from "#source/application/opportunities.ts";
+import type { ImportSummary } from "#source/application/list-import.ts";
+import type { LinkUpdate, OpportunityListItem } from "#source/application/opportunities.ts";
 import type { GroupDetails } from "#source/application/people.ts";
-import type { GroupRule, Person, PurchaseGroup } from "#source/application/ports.ts";
-import type { SavedSearch } from "#source/domain/lot.ts";
+import type { GroupRule, Opportunity, Person, PurchaseGroup } from "#source/application/ports.ts";
+import type { LotView, ScenarioInputs } from "#source/application/scenario-editing.ts";
+import type { BidStatus, BidTerms } from "#source/domain/bid.ts";
+import type { BoardColumn } from "#source/domain/board.ts";
+import type { CostLine } from "#source/domain/cost-line.ts";
+import type { Debt } from "#source/domain/debt.ts";
+import type { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import type { ChecklistAnswer, SaleType } from "#source/domain/diligence.ts";
+import type { Evidence } from "#source/domain/evidence.ts";
+import type { ShareMode } from "#source/domain/group.ts";
+import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from "#source/domain/lot.ts";
 import type { PilotMetrics } from "#source/domain/pilot-metrics.ts";
+import type { ProfessionalReview } from "#source/domain/review.ts";
+import type { SaleTerms } from "#source/domain/sale-terms.ts";
 
 export enum ApiProblem {
   CROSS_ORIGIN = "cross-origin",
@@ -18,6 +33,17 @@ export type ApiError = {
   problems: readonly string[];
 };
 
+export type BidRequest = {
+  amountInCents: number;
+  isConfirmed: boolean;
+  status: BidStatus;
+  terms: BidTerms;
+};
+
+export type BidStatusRequest = {
+  status: BidStatus;
+};
+
 export type BidsView = {
   bids: readonly GroupBid[];
 };
@@ -27,8 +53,36 @@ export type BoardView = {
   items: readonly OpportunityListItem[];
 };
 
+export type ChecklistRequest = ChecklistAnswer;
+
+export type CostLineRequest = CostLine;
+
 export type CreatedGroup = {
   group: PurchaseGroup;
+};
+
+export type CreatedLot = {
+  opportunity: Opportunity;
+};
+
+export type DealMemberRequest = Omit<DealMemberUpdate, "personId">;
+
+export type DealTermsRequest = DealTerms;
+
+export type DebtRequest = Debt;
+
+export type DocumentsRequest = LinkUpdate;
+
+export type DossierView = {
+  generatedAt: string;
+  generatedBy: string;
+  lot: LotView;
+};
+
+export type FieldRequest = {
+  evidence: Evidence;
+  field: LotField;
+  value: LotFieldValue;
 };
 
 export type GroupLotsView = {
@@ -37,9 +91,51 @@ export type GroupLotsView = {
   list: LotListView;
 };
 
+export type GroupSimulationRequest = {
+  contributionsInCents: readonly number[];
+  shareMode: ShareMode;
+  typedSharesInBasisPoints: readonly (number | null)[];
+};
+
+export type GroupSimulationView = SimulatedGroup;
+
 export type GroupsView = {
   groups: readonly PurchaseGroup[];
   person: Person;
+};
+
+export type ImportFinishRequest = {
+  changed: number;
+  created: number;
+  listedIdentifiers: readonly string[];
+  origin: string;
+  rejectedRows: readonly RejectedLine[];
+  skipped: number;
+  states: readonly string[];
+  unchanged: number;
+};
+
+export type ImportPartRequest = {
+  firstLineNumber: number;
+  head: readonly string[];
+  lines: readonly string[];
+  origin: string;
+};
+
+export type ImportPartView = {
+  changed: number;
+  created: number;
+  listedIdentifiers: readonly string[];
+  problem: string | null;
+  rejectedRows: readonly RejectedLine[];
+  skipped: number;
+  states: readonly string[];
+  unchanged: number;
+};
+
+export type ImportResultView = {
+  rejectedRows: readonly RejectedLine[];
+  summary: ImportSummary;
 };
 
 type LotListView = {
@@ -49,19 +145,63 @@ type LotListView = {
   totalCount: number;
 };
 
+export type LotPageView = LotView;
+
 export type MemberRequest = {
   email: string;
+};
+
+export type MoveRequest = {
+  reason: string;
+  to: BoardColumn;
 };
 
 export type NewGroupRequest = {
   name: string;
 };
 
+export type NewLotRequest = {
+  address: string;
+  appraisalValueInCents: number | null;
+  city: string;
+  description: string;
+  district: string;
+  kind: PropertyKind | null;
+  link: string;
+  priceInCents: number | null;
+  saleType: SaleType | null;
+  state: string;
+};
+
+type RejectedLine = {
+  lineNumber: number;
+  problem: string;
+};
+
+export type ReviewRequest = ProfessionalReview;
+
 export type RuleRequest = GroupRule;
+
+export type SaleTermsRequest = SaleTerms;
+
+export type ScenarioRequest = ScenarioInputs;
 
 export type SearchRequest = SavedSearch;
 
 export type SettingsView = {
   details: GroupDetails;
   metrics: PilotMetrics;
+};
+
+export type ShareModeRequest = {
+  shareMode: ShareMode;
+};
+
+export type SimulationView = {
+  analysis: LotAnalysis;
+};
+
+export type VoteRequest = {
+  choice: VoteChoice;
+  subject: DecisionSubject;
 };

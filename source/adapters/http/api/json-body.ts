@@ -9,10 +9,7 @@ export async function jsonBody(request: Request): Promise<JsonBody> {
   } catch {
     throw new ValidationError([BODY_PROBLEM]);
   }
-  if (typeof parsed !== "object" || parsed == null || Array.isArray(parsed)) {
-    throw new ValidationError([BODY_PROBLEM]);
-  }
-  return new Map(Object.entries(parsed));
+  return objectFrom(parsed);
 }
 
 export function bodyText(body: JsonBody, name: string): string {
@@ -49,6 +46,41 @@ export function bodyInteger(body: JsonBody, name: string): number | null {
   return value;
 }
 
+export function bodyIntegers(body: JsonBody, name: string): (number | null)[] {
+  const value = body.get(name) ?? [];
+  if (!Array.isArray(value)) {
+    throw new ValidationError([BODY_PROBLEM]);
+  }
+  const numbers: (number | null)[] = [];
+  for (const item of value) {
+    if (item != null && (typeof item !== "number" || !Number.isSafeInteger(item))) {
+      throw new ValidationError([BODY_PROBLEM]);
+    }
+    numbers.push(item ?? null);
+  }
+  return numbers;
+}
+
+export function bodyBoolean(body: JsonBody, name: string): boolean {
+  const value = body.get(name) ?? false;
+  if (typeof value !== "boolean") {
+    throw new ValidationError([BODY_PROBLEM]);
+  }
+  return value;
+}
+
+export function bodyObject(body: JsonBody, name: string): JsonBody {
+  return objectFrom(body.get(name) ?? {});
+}
+
+export function bodyObjects(body: JsonBody, name: string): JsonBody[] {
+  const value = body.get(name) ?? [];
+  if (!Array.isArray(value)) {
+    throw new ValidationError([BODY_PROBLEM]);
+  }
+  return value.map((item: unknown) => objectFrom(item));
+}
+
 export function bodyEnum<T extends string>(
   body: JsonBody,
   name: string,
@@ -72,6 +104,13 @@ export function bodyEnums<T extends string>(
     values.push(member);
   }
   return values;
+}
+
+function objectFrom(value: unknown): JsonBody {
+  if (typeof value !== "object" || value == null || Array.isArray(value)) {
+    throw new ValidationError([BODY_PROBLEM]);
+  }
+  return new Map(Object.entries(value));
 }
 
 export type JsonBody = ReadonlyMap<string, unknown>;

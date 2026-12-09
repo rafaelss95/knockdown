@@ -3,6 +3,7 @@ import type { Route } from "#source/adapters/http/router.ts";
 import type { Ports } from "#source/application/ports.ts";
 import type { ApiError } from "#source/contract/api.ts";
 import { groupRoutes } from "#source/adapters/http/api/group-routes.ts";
+import { lotRoutes } from "#source/adapters/http/api/lot-routes.ts";
 import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
 import { HttpMethod, matchRoute } from "#source/adapters/http/router.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
@@ -11,7 +12,7 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { ApiProblem } from "#source/contract/api.ts";
 
 const API_PREFIX = "/api/";
-const routes: readonly Route<ApiHandler>[] = [groupRoutes()].flat();
+const routes: readonly Route<ApiHandler>[] = [groupRoutes(), lotRoutes()].flat();
 
 export function isApiPath(pathname: string): boolean {
   return pathname.startsWith(API_PREFIX);

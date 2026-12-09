@@ -44,7 +44,7 @@ Until this step is done, the deployed Worker refuses every request with status 4
 2. Turn on Cloudflare Access for the `workers.dev` route. Cloudflare creates an Access application for it.
 3. Open Zero Trust, then Access, then Applications, and edit that application.
 4. In the policy, allow only the e-mail addresses of the group.
-5. Under Authentication, allow the one-time PIN. It works with any e-mail address, Gmail included, by sending a code. A Google sign-in button also needs Google under Zero Trust, then Integrations, then Identity providers, with an OAuth client created in Google Cloud first. Cloudflare's [Google guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) lists the steps.
+5. Sign-in is with Google only (D-50). In Google Cloud, create an OAuth client of the Web application type, with the team domain as the JavaScript origin and `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as the redirect URI. Add the partners as test users of the consent screen, or publish the app. In Zero Trust, add Google under Integrations, then Identity providers, with that client's ID and secret. In the application's login methods, keep only Google and turn on Instant Auth, so the sign-in goes straight to Google. Cloudflare's [Google guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) has the details.
 6. Copy the Application Audience (AUD) tag from the application overview.
 7. Copy the team domain, which looks like `https://<team>.cloudflareaccess.com`, from Zero Trust settings.
 

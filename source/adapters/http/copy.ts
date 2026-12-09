@@ -287,6 +287,8 @@ export const problemTexts: Readonly<Record<string, string>> = {
   "acceptance-without-source": "Diga de onde vem a resposta sobre financiamento ou FGTS.",
   amount: "Um valor está negativo ou não é um número válido.",
   bid: "Digite o valor do lance e escolha a situação.",
+  "bid-confirmation":
+    "Confirme o lance dado antes de registrá-lo. Confira o teto e o lucro com esse valor.",
   "bid-deposit": "A caução precisa ser um valor de zero ou mais.",
   "bid-owner": "Só quem registrou este lance pode desfazê-lo.",
   "bid-stage": "Escolha uma praça válida.",

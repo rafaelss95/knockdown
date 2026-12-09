@@ -1,6 +1,15 @@
-import type { CaixaList, ListProblem, RejectedRow } from "#source/adapters/caixa/caixa-list.ts";
+import type { CaixaList, RejectedRow } from "#source/adapters/caixa/caixa-list.ts";
+import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
 import type { ImportSummary, ListReport } from "#source/application/list-import.ts";
+import type { ImportPartRequest, ImportPartView } from "#source/contract/api.ts";
 import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
+import {
+  bodyEnum,
+  bodyInteger,
+  bodyObjects,
+  bodyText,
+  bodyTexts,
+} from "#source/adapters/http/api/json-body.ts";
 import { parseWholeNumber } from "#source/adapters/http/format.ts";
 import { enumValue, formText } from "#source/adapters/http/forms.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
@@ -25,7 +34,7 @@ export enum FinishField {
   UNCHANGED = "unchanged",
 }
 
-export function listPartFrom(body: string): ListPart {
+export function listPartFrom(body: string): ImportPartRequest {
   if (body.length > MAXIMUM_PART_BODY_LENGTH) {
     throw new ValidationError([PART_PROBLEM]);
   }
@@ -47,7 +56,7 @@ export function listPartFrom(body: string): ListPart {
   return { firstLineNumber, head, lines, origin };
 }
 
-export function partResult(list: CaixaList, summary: ImportSummary): PartResult {
+export function partResult(list: CaixaList, summary: ImportSummary): ImportPartView {
   return {
     changed: summary.changed,
     created: summary.created,
@@ -61,41 +70,66 @@ export function partResult(list: CaixaList, summary: ImportSummary): PartResult 
 }
 
 export function finishedListFrom(form: FormData): FinishedList {
-  const origin = originFrom(formText(form, FinishField.ORIGIN));
-  const listedIdentifiers = tokens(form, FinishField.LISTED);
-  const states = tokens(form, FinishField.STATES);
-  const rejectedRows = tokens(form, FinishField.REJECTED).map((token) => rejectedRowFrom(token));
-  const summary = {
-    changed: parseWholeNumber(formText(form, FinishField.CHANGED)),
-    created: parseWholeNumber(formText(form, FinishField.CREATED)),
-    skipped: parseWholeNumber(formText(form, FinishField.SKIPPED)),
-    unchanged: parseWholeNumber(formText(form, FinishField.UNCHANGED)),
-  };
+  return checkedList({
+    counts: {
+      changed: parseWholeNumber(formText(form, FinishField.CHANGED)),
+      created: parseWholeNumber(formText(form, FinishField.CREATED)),
+      skipped: parseWholeNumber(formText(form, FinishField.SKIPPED)),
+      unchanged: parseWholeNumber(formText(form, FinishField.UNCHANGED)),
+    },
+    listedIdentifiers: tokens(form, FinishField.LISTED),
+    origin: originFrom(formText(form, FinishField.ORIGIN)),
+    rejectedRows: tokens(form, FinishField.REJECTED).map((token) => rejectedRowFrom(token)),
+    states: tokens(form, FinishField.STATES),
+  });
+}
+
+export function finishedListFromJson(body: JsonBody): FinishedList {
+  const rejectedRows: RejectedRow[] = [];
+  for (const row of bodyObjects(body, "rejectedRows")) {
+    const lineNumber = bodyInteger(row, "lineNumber");
+    const problem = bodyEnum(row, "problem", Object.values(RowProblem));
+    if (lineNumber == null || lineNumber < 1 || problem == null) {
+      throw new ValidationError([REPORT_PROBLEM]);
+    }
+    rejectedRows.push({ lineNumber, problem });
+  }
+  return checkedList({
+    counts: {
+      changed: bodyInteger(body, "changed"),
+      created: bodyInteger(body, "created"),
+      skipped: bodyInteger(body, "skipped"),
+      unchanged: bodyInteger(body, "unchanged"),
+    },
+    listedIdentifiers: bodyTexts(body, "listedIdentifiers"),
+    origin: originFrom(bodyText(body, "origin")),
+    rejectedRows,
+    states: bodyTexts(body, "states"),
+  });
+}
+
+function checkedList(list: SubmittedList): FinishedList {
+  const { changed, created, skipped, unchanged } = list.counts;
   if (
-    origin == null ||
-    !listedIdentifiers.every((identifier) => /^\d{1,40}$/u.test(identifier)) ||
-    !states.every((state) => /^[A-Z]{2}$/u.test(state)) ||
-    summary.changed == null ||
-    summary.created == null ||
-    summary.skipped == null ||
-    summary.unchanged == null
+    list.origin == null ||
+    !list.listedIdentifiers.every((identifier) => /^\d{1,40}$/u.test(identifier)) ||
+    !list.states.every((state) => /^[A-Z]{2}$/u.test(state)) ||
+    changed == null ||
+    created == null ||
+    skipped == null ||
+    unchanged == null ||
+    Math.min(changed, created, skipped, unchanged) < 0
   ) {
     throw new ValidationError([REPORT_PROBLEM]);
   }
   const report: ListReport = {
-    listedIdentifiers,
-    origin,
-    rejectedRowCount: rejectedRows.length,
-    states,
-    summary: {
-      changed: summary.changed,
-      created: summary.created,
-      delisted: 0,
-      skipped: summary.skipped,
-      unchanged: summary.unchanged,
-    },
+    listedIdentifiers: list.listedIdentifiers,
+    origin: list.origin,
+    rejectedRowCount: list.rejectedRows.length,
+    states: list.states,
+    summary: { changed, created, delisted: 0, skipped, unchanged },
   };
-  return { rejectedRows, report };
+  return { rejectedRows: list.rejectedRows, report };
 }
 
 function parsedObject(body: string): object {
@@ -158,20 +192,17 @@ type FinishedList = {
   report: ListReport;
 };
 
-type ListPart = {
-  firstLineNumber: number;
-  head: readonly string[];
-  lines: readonly string[];
-  origin: string;
+type PartCounts = {
+  changed: number | null;
+  created: number | null;
+  skipped: number | null;
+  unchanged: number | null;
 };
 
-type PartResult = {
-  changed: number;
-  created: number;
+type SubmittedList = {
+  counts: PartCounts;
   listedIdentifiers: readonly string[];
-  problem: ListProblem | null;
+  origin: string | null;
   rejectedRows: readonly RejectedRow[];
-  skipped: number;
   states: readonly string[];
-  unchanged: number;
 };

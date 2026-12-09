@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import type { Ports } from "#source/application/ports.ts";
 import type {
   ApiError,
   BidsView,
@@ -9,54 +8,19 @@ import type {
   GroupsView,
   SettingsView,
 } from "#source/contract/api.ts";
-import {
-  developmentAuthentication,
-  refuseEveryone,
-} from "#source/adapters/access/authentication.ts";
-import { handleRequest } from "#source/adapters/http/application-handler.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
+import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
 import { sampleLot, testPorts } from "#tests/support/ports.ts";
 
-const ORIGIN = "http://localhost";
 const OWNER_EMAIL = "owner@example.test";
 const MAXIMUM_PRICE_IN_CENTS = 15_000_000;
 const MINIMUM_DISCOUNT_IN_BASIS_POINTS = 3000;
 const LOT_COUNT = 3;
 const FEED_ENTRY_COUNT = 4;
-
-function apiClient(ports: Ports, email: string | null = OWNER_EMAIL): ApiClient {
-  const dependencies = {
-    authenticate: email == null ? refuseEveryone() : developmentAuthentication(email),
-    ports,
-  };
-  return {
-    get: async (path) => handleRequest(new Request(`${ORIGIN}${path}`), dependencies),
-    post: async (path, body, origin = ORIGIN) =>
-      handleRequest(
-        new Request(`${ORIGIN}${path}`, {
-          body: typeof body === "string" ? body : JSON.stringify(body),
-          headers: { "Content-Type": "application/json", Origin: origin },
-          method: "POST",
-        }),
-        dependencies,
-      ),
-  };
-}
-
-async function jsonOf<T>(pending: Promise<Response>): Promise<T> {
-  const response = await pending;
-  const body: T = await response.json();
-  return body;
-}
-
-async function newGroupPath(client: ApiClient): Promise<string> {
-  const created = await jsonOf<CreatedGroup>(client.post("/api/groups", { name: "Partners" }));
-  return `/api/groups/${created.group.id}`;
-}
 
 test("answers every refused API request with JSON problems", async () => {
   const ports = testPorts();
@@ -87,7 +51,7 @@ test("creates a group and lists it with the person who asked", async () => {
   const client = apiClient(testPorts());
   const created = await client.post("/api/groups", { name: " Partners " });
   expect(created.status).toBe(HttpStatus.CREATED);
-  const { group }: CreatedGroup = await created.json();
+  const { group } = await jsonOf<CreatedGroup>(Promise.resolve(created));
   expect(group.name).toBe("Partners");
   const listed = await jsonOf<GroupsView>(client.get("/api/groups"));
   expect(listed.groups.map((item) => item.id)).toEqual([group.id]);
@@ -187,8 +151,3 @@ test("changes the members, the saved search, and a decision rule", async () => {
   const badCity = await client.post(`${groupPath}/search`, { cities: [1] });
   await expect(badCity.json()).resolves.toEqual({ problems: ["request-body"] });
 });
-
-type ApiClient = {
-  get: (path: string) => Promise<Response>;
-  post: (path: string, body: unknown, origin?: string) => Promise<Response>;
-};
