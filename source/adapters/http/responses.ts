@@ -1,5 +1,6 @@
 export enum HttpStatus {
   BAD_REQUEST = 400,
+  CREATED = 201,
   FORBIDDEN = 403,
   MISSING = 404,
   OK = 200,
@@ -36,8 +37,8 @@ export function redirect(location: string, cookie: string | null = null): Respon
   return new Response(null, { headers, status: HttpStatus.SEE_OTHER });
 }
 
-export function jsonResponse(value: unknown): Response {
-  return Response.json(value, { headers: securityHeaders, status: HttpStatus.OK });
+export function jsonResponse(value: unknown, status: HttpStatus = HttpStatus.OK): Response {
+  return Response.json(value, { headers: securityHeaders, status });
 }
 
 export function csvResponse(text: string, fileName: string): Response {

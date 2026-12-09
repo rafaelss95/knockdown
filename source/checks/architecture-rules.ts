@@ -9,6 +9,7 @@ enum Layer {
   APPLICATION = "application",
   CHECKS = "checks",
   CLIENT = "client",
+  CONTRACT = "contract",
   DOMAIN = "domain",
   INFRASTRUCTURE = "infrastructure",
 }
@@ -17,10 +18,11 @@ const SOURCE_FOLDER_NAME = "source";
 const SOURCE_IMPORT_PREFIX = "#source/";
 const BUILTIN_IMPORT_PREFIX = "node:";
 const allowedLayersByLayer: LayerRules = {
-  [Layer.ADAPTERS]: [Layer.ADAPTERS, Layer.APPLICATION, Layer.DOMAIN],
+  [Layer.ADAPTERS]: [Layer.ADAPTERS, Layer.APPLICATION, Layer.CONTRACT, Layer.DOMAIN],
   [Layer.APPLICATION]: [Layer.APPLICATION, Layer.DOMAIN],
   [Layer.CHECKS]: [Layer.CHECKS],
-  [Layer.CLIENT]: [Layer.CLIENT],
+  [Layer.CLIENT]: [Layer.CLIENT, Layer.CONTRACT, Layer.DOMAIN],
+  [Layer.CONTRACT]: [Layer.APPLICATION, Layer.CONTRACT, Layer.DOMAIN],
   [Layer.DOMAIN]: [Layer.DOMAIN],
   [Layer.INFRASTRUCTURE]: [Layer.ADAPTERS, Layer.APPLICATION, Layer.DOMAIN, Layer.INFRASTRUCTURE],
 };

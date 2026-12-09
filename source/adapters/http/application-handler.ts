@@ -1,7 +1,6 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { PageFrame } from "#source/adapters/http/views/layout.ts";
 import type { SimulationRow } from "#source/adapters/http/views/simulation.ts";
-import type { ListFilter } from "#source/application/list-filter.ts";
 import type { DealMember, Person, Ports } from "#source/application/ports.ts";
 import type { BidTerms } from "#source/domain/bid.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
@@ -9,6 +8,7 @@ import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import { decodeListFile, readCaixaList, readCaixaRows } from "#source/adapters/caixa/caixa-list.ts";
+import { handleApiRequest, isApiPath } from "#source/adapters/http/api/api-handler.ts";
 import { copy, problemText } from "#source/adapters/http/copy.ts";
 import {
   basisPointsToField,
@@ -30,6 +30,7 @@ import {
   optionalWholeNumber,
 } from "#source/adapters/http/forms.ts";
 import { finishedListFrom, listPartFrom, partResult } from "#source/adapters/http/list-parts.ts";
+import { listFilterFrom, pageNumberFrom } from "#source/adapters/http/list-query.ts";
 import {
   csvResponse,
   htmlResponse,
@@ -242,6 +243,9 @@ export async function handleRequest(
     return changeTheme(request, url, themeChoice);
   }
   const email = await dependencies.authenticate(request);
+  if (isApiPath(url.pathname)) {
+    return handleApiRequest(request, url, email, dependencies.ports);
+  }
   if (email == null) {
     return htmlResponse(
       page(
@@ -325,7 +329,7 @@ async function opportunities(context: RequestContext): Promise<Response> {
   const list = {
     filter,
     matchCount: matches.length,
-    page: pageOf(matches, Number(context.url.searchParams.get("page") ?? "1") || 1),
+    page: pageOf(matches, pageNumberFrom(context.url)),
     totalCount: items.length,
   };
   return render(context, groupId, group.name, opportunitiesBody(group, list, feed));
@@ -1059,16 +1063,6 @@ function bidTermsFrom(form: FormData): BidTerms {
     depositInCents,
     paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, "paymentMethod")),
     stageNumber,
-  };
-}
-
-function listFilterFrom(url: URL): ListFilter {
-  const query = url.searchParams;
-  return {
-    city: query.get("city") ?? "",
-    column: enumValue(Object.values(BoardColumn), query.get("column") ?? ""),
-    isAwaitingMyVote: query.get("awaitingMyVote") === "true",
-    kind: enumValue(Object.values(PropertyKind), query.get("kind") ?? ""),
   };
 }
 

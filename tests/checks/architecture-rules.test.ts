@@ -37,7 +37,7 @@ test("rejects packages, built-ins, unknown layers, and other roots outside the c
     "source/adapters/clock.ts":
       'import { setTimeout } from "node:timers";\nexport const wait = setTimeout;\n',
     "source/client/ruler.ts":
-      'import { money } from "#source/domain/money.ts";\nexport const ruler = money;\n',
+      'import { open } from "#source/application/open.ts";\nexport const ruler = open;\n',
     "source/domain/money.ts":
       'import { helper } from "#tests/helper.ts";\nexport const money = helper;\n',
     "source/helpers.ts": "export const helper = 1;\n",
@@ -46,10 +46,10 @@ test("rejects packages, built-ins, unknown layers, and other roots outside the c
   });
   expect(architectureProblems(root)).toEqual([
     "source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins",
-    "source/client/ruler.ts imports #source/domain/money.ts, but the client layer may only depend on client",
+    "source/client/ruler.ts imports #source/application/open.ts, but the client layer may only depend on client, contract, or domain",
     "source/domain/money.ts imports #tests/helper.ts, but only the checks layer may use packages or other import roots",
-    "source/helpers.ts must live in one of the adapters, application, checks, client, domain, or infrastructure layers",
+    "source/helpers.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers",
     "source/infrastructure/worker.ts imports library, but only the checks layer may use packages or other import roots",
-    "source/views/page.ts must live in one of the adapters, application, checks, client, domain, or infrastructure layers",
+    "source/views/page.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers",
   ]);
 });

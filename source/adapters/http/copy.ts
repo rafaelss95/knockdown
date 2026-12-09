@@ -320,6 +320,8 @@ export const problemTexts: Readonly<Record<string, string>> = {
   "reason-required": "Diga por que o card volta ou sai do quadro.",
   "reference-date": "Digite a data a que os valores da dívida se referem.",
   "registration-number": "Digite o número de registro do profissional.",
+  "request-body":
+    "O navegador enviou dados que o Knockdown não entendeu. Recarregue a página e tente de novo.",
   "review-date": "Digite a data da revisão.",
   rule: "Escolha uma regra de decisão para este assunto.",
   "sale-price-source": "Um preço de venda confirmado precisa da fonte.",

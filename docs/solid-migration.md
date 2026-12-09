@@ -88,6 +88,20 @@ Each step is a vertical slice: the API calls with router tests that read JSON, t
 11. Dossier, with the print style sheet.
 12. Cutover: the app moves to `/`, the HTML routes, views, and the markup tests go away, and the docs change with them (D-44, D-49, D-61, FR-15, the architecture, and the operations guide).
 
+## Progress
+
+The session that started this plan could not install packages, so it built the API of each step first. The screens follow in a session that can install them.
+
+| Step              | API                                                                       | Screen      |
+| ----------------- | ------------------------------------------------------------------------- | ----------- |
+| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer | Not started |
+| Groups            | `GET` and `POST /api/groups`                                              | Not started |
+| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed              | Not started |
+| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                              | Not started |
+| Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules      | Not started |
+
+An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, so the screen needs no second request.
+
 ## Tests
 
 - The domain and application tests stay as they are.

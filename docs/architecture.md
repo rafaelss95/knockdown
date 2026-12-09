@@ -21,9 +21,10 @@ Cloudflare Access stands in front of the Worker and signs people in. The Worker 
 source/
   domain/          pure rules: money, scenarios, ceilings, groups, votes, board, diligence
   application/     use cases and the ports they need
-  adapters/        D1 repositories, Access identity, HTTP routes, views, CAIXA list reader
+  adapters/        D1 repositories, Access identity, HTTP routes, views, JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
   client/          the browser modules for the deal ruler and the list import
+  contract/        the JSON shapes that the API and the coming Solid app share
   checks/          repository guardrails, never shipped
 ```
 
@@ -33,9 +34,10 @@ The dependency rule points inward. `source/checks/architecture-rules.ts` fails t
 | -------------- | --------------------------------- | -------------------------------------------- |
 | domain         | nothing                           | Business rules and their data types          |
 | application    | domain                            | What the product does, through ports         |
-| adapters       | application and domain            | SQL, HTTP, HTML, the Access token, CSV files |
+| adapters       | application, contract, and domain | SQL, HTTP, HTML, JSON, the Access token, CSV |
 | infrastructure | adapters, application, and domain | The Worker runtime and its bindings          |
-| client         | nothing in the server code        | The browser DOM                              |
+| client         | contract and domain               | The browser DOM                              |
+| contract       | application and domain            | The JSON shapes of the API                   |
 
 ## Domain
 
@@ -104,6 +106,7 @@ Every use case that changes data a member typed also adds an activity through `m
 - `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
 - `adapters/http`: the router, one handler per route, form parsing, the same-origin check, and responses.
 - `adapters/http/views`: functions that return HTML strings, escaping every value. All visible text comes from `adapters/http/copy.ts`, in Brazilian Portuguese (D-61).
+- `adapters/http/api`: the JSON API under `/api` for the coming Solid app (D-64). It calls the same use cases as the HTML routes, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with the same problem codes as the forms. Its shapes live in `source/contract`.
 - `adapters/caixa`: reads the CAIXA state list into lots. The column names of that external format live in `caixa-format.ts`.
 
 ## Infrastructure

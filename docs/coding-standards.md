@@ -22,9 +22,10 @@ The application follows Clean Architecture. Each layer is a folder under `source
 | ---------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
 | `domain`         | `domain`                                                  | Money, costs, scenarios, bid ceilings, groups, votes, board   |
 | `application`    | `domain` and `application`                                | Use cases and the ports they need                             |
-| `adapters`       | `domain`, `application`, and `adapters`                   | D1 repositories, Access identity, HTTP routes and views       |
+| `adapters`       | `domain`, `application`, `contract`, and `adapters`       | D1 repositories, Access identity, HTTP routes, views, and API |
 | `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure` | The Worker entry, the composition root, and platform bindings |
-| `client`         | `client`                                                  | Browser code for progressive enhancement                      |
+| `client`         | `client`, `contract`, and `domain`                        | Browser code                                                  |
+| `contract`       | `domain`, `application`, and `contract`                   | The JSON shapes that the API and the app share                |
 | `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps         |
 
 Only the checks layer imports Node built-ins or packages. The Worker has no runtime dependency.
