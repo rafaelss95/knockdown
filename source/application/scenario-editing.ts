@@ -5,6 +5,7 @@ import type {
   Opportunity,
   Person,
   Ports,
+  SaleTermsVersion,
   StoredCostLine,
 } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
@@ -41,6 +42,7 @@ export async function showLot(
     opportunity,
     people: await ports.groups.members(opportunity.groupId),
     saleTerms,
+    saleTermsHistory: await ports.saleTerms.history(opportunity.id),
     upcomingStage: nextStage(saleTerms, ports.clock().slice(0, ISO_DATE_LENGTH)),
     versions: await ports.opportunities.versions(opportunity.id),
   };
@@ -148,6 +150,7 @@ export type LotView = {
   opportunity: Opportunity;
   people: readonly Person[];
   saleTerms: SaleTerms;
+  saleTermsHistory: readonly SaleTermsVersion[];
   upcomingStage: AuctionStage | null;
   versions: readonly LotVersion[];
 };

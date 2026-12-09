@@ -140,6 +140,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `lot_versions`         | Every version of a lot with the changed fields and the file it came from                 |
 | `lot_field_records`    | Each version of a lot value a member recorded, with its evidence                         |
 | `sale_terms`           | The auction stages and the other sale terms of each lot with their source                |
+| `sale_terms_versions`  | Every version of the sale terms with its author and time                                 |
 | `scenarios`            | Sale price with its evidence, months, target profit, and planned bid                     |
 | `cost_lines`           | The lines of each scenario with their evidence                                           |
 | `checklist_answers`    | The status, note, and source of each diligence item of a lot                             |

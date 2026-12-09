@@ -101,6 +101,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | Typed shares that do not add up to 100.00% show the amount missing or over                                      | FR-16       | Done   |
 | My bids shows the bidder's name and the person's own share of each group bid                                    | FR-22       | Done   |
 | A bid keeps its auction stage, deposit, and payment method                                                      | FR-22       | Done   |
+| The sale terms keep every version with its source, author, and time, and the lot page lists them                | FR-06       | Done   |
 
 ## M7 Later requirements
 

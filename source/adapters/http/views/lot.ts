@@ -1,9 +1,15 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
-import type { DealMember, StoredCostLine, StoredDebt } from "#source/application/ports.ts";
+import type {
+  DealMember,
+  SaleTermsVersion,
+  StoredCostLine,
+  StoredDebt,
+} from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
 import type { BidTerms } from "#source/domain/bid.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
+import type { SaleTerms } from "#source/domain/sale-terms.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import {
   acceptanceLabel,
@@ -29,6 +35,7 @@ import {
   purchaseStructureLabel,
   reviewSubjectLabel,
   roleLabel,
+  saleTermsPartLabel,
   saleTypeLabel,
   shareModeLabel,
   stageLabel,
@@ -77,7 +84,12 @@ import {
   professionFor,
   reviewSubjects,
 } from "#source/domain/review.ts";
-import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
+import {
+  Acceptance,
+  emptySaleTerms,
+  Occupancy,
+  saleTermsChanges,
+} from "#source/domain/sale-terms.ts";
 import { taskEffects } from "#source/domain/tasks.ts";
 
 const STAGE_ROW_COUNT = 3;
@@ -842,7 +854,46 @@ function saleTermsPanel(view: LotView, base: string): SafeHtml {
       <input id="sale-source" name="source" type="text" value="${terms.source}" />
       <button class="button" type="submit">${copy.save}</button>
     </form>
+    ${view.saleTermsHistory.length === 0 ? "" : saleTermsHistoryList(view.saleTermsHistory)}
   </section>`;
+}
+
+function saleTermsHistoryList(history: readonly SaleTermsVersion[]): SafeHtml {
+  const entries: SafeHtml[] = [];
+  let previous = emptySaleTerms();
+  for (const version of history) {
+    const parts = saleTermsChanges(previous, version.terms).map((part) => saleTermsPartLabel(part));
+    entries.push(markup`<li>
+      <p>
+        ${formatDateTime(version.createdAt)} · ${version.authorName} ·
+        ${version.terms.source.length === 0 ? copy.sourcePending : version.terms.source}
+      </p>
+      <p class="muted">${stagesText(version.terms)}</p>
+      <p class="muted">${copy.changedParts}: ${parts.join(", ")}</p>
+    </li>`);
+    previous = version.terms;
+  }
+  return markup`<details>
+    <summary>${copy.saleTermsHistory}</summary>
+    <ol class="stack">
+      ${entries.toReversed()}
+    </ol>
+  </details>`;
+}
+
+function stagesText(terms: SaleTerms): string {
+  if (terms.stages.length === 0) {
+    return copy.stagesPending;
+  }
+  return terms.stages
+    .map((stage, index) => {
+      const price =
+        stage.minimumPriceInCents == null
+          ? copy.pricePending
+          : formatMoney(stage.minimumPriceInCents);
+      return `${stageLabel(index + 1)}: ${formatCalendarDate(stage.startsOn)}, ${price}`;
+    })
+    .join(" · ");
 }
 
 function saleTermsSummary(view: LotView): SafeHtml {

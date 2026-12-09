@@ -234,12 +234,19 @@ export type ReviewRepository = {
 
 export type SaleTermsRepository = {
   find: (opportunityId: string) => Promise<SaleTerms | null>;
+  history: (opportunityId: string) => Promise<readonly SaleTermsVersion[]>;
   save: (
     opportunityId: string,
     terms: SaleTerms,
     updatedBy: string,
     updatedAt: string,
   ) => Promise<void>;
+};
+
+export type SaleTermsVersion = {
+  authorName: string;
+  createdAt: string;
+  terms: SaleTerms;
 };
 
 export type ScenarioRepository = {
