@@ -110,6 +110,7 @@ const THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS = 31_536_000;
 const ACTIVITY_FEED_LENGTH = 20;
 const STATE_CODE_LENGTH = 2;
 const EXTRA_SIMULATION_ROW_COUNT = 2;
+const formulaStarts = ["\t", "\r", "+", "-", "=", "@"] as const;
 const routes = [
   { handler: home, method: HttpMethod.GET, pattern: "/" },
   { handler: groups, method: HttpMethod.GET, pattern: "/groups" },
@@ -588,14 +589,18 @@ async function costsCsv(context: RequestContext): Promise<Response> {
 
 function csvLine(line: CostLine, amountInCents: number | null): string[] {
   return [
-    line.label,
+    inertText(line.label),
     line.group,
     line.kind,
     line.timing,
     line.evidence.evidenceClass,
-    line.evidence.source,
+    inertText(line.evidence.source),
     centsToInput(amountInCents),
   ];
+}
+
+function inertText(text: string): string {
+  return formulaStarts.some((start) => text.startsWith(start)) ? `'${text}` : text;
 }
 
 async function scenario(context: RequestContext): Promise<Response> {

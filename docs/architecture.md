@@ -165,6 +165,7 @@ Tasks are not stored. They are derived from the data on every read, so they can 
 - A request that changes data must carry an `Origin` equal to the Worker's origin.
 - Pages send `Content-Security-Policy: default-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, and `X-Frame-Options: DENY`.
 - Every value placed in HTML is escaped. SQL uses bound parameters only.
+- The cost sheet file puts an apostrophe before a typed label or source that starts with `=`, `+`, `-`, `@`, a tab, or a carriage return, so a spreadsheet shows it as text instead of running it as a formula.
 
 ## Testing
 

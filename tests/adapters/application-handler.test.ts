@@ -213,6 +213,28 @@ test("edits a lot until it reproduces the reference example", async () => {
   expectCleanMarkup(itemizedMarkup);
 });
 
+test("keeps a typed formula inert in the cost sheet file", async () => {
+  const { opportunity, ports } = await referenceDeal();
+  const browser = client(ports, "first@example.test");
+  const lotPath = `/opportunities/${opportunity.id}`;
+  await browser.post(
+    `${lotPath}/cost-lines`,
+    form({
+      evidence: "reported",
+      group: "acquisition",
+      kind: "fixed",
+      label: "=1+1",
+      parameter: "10.00",
+      source: "@notice",
+      timing: "before-sale",
+    }),
+  );
+  const csv = await browser.get(`${lotPath}/costs.csv`);
+  await expect(csv.text()).resolves.toContain(
+    "'=1+1,acquisition,fixed,before-sale,reported,'@notice,10.00",
+  );
+});
+
 test("runs the group decisions through forms", async () => {
   const ports = testPorts();
   const browser = client(ports);
