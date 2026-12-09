@@ -46,6 +46,7 @@ export const copy = {
   downloadCosts: "Download the cost sheet",
   email: "E-mail",
   emptyActivity: "Nothing happened on its own yet.",
+  emptyBids: "No bids recorded yet.",
   emptyGroups: "Start a group to track lots with your partners.",
   emptyOpportunities: "No lots yet. Import the CAIXA list of a state or add a lot by hand.",
   evidence: "Evidence",

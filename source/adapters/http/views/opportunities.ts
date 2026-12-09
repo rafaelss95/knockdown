@@ -1,8 +1,10 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
+import type { GroupBid } from "#source/application/bids.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import type { Activity, PurchaseGroup } from "#source/application/ports.ts";
 import {
   activityLabel,
+  bidStatusLabel,
   boardColumnLabel,
   boardRuleLabel,
   copy,
@@ -21,6 +23,7 @@ import {
 import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
+import { isAboveCeiling } from "#source/domain/bid.ts";
 import { boardColumns, MoveReason } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
@@ -179,4 +182,33 @@ function activityDetail(activity: Activity): string {
     return moveReasonLabel(reason);
   }
   return subject == null ? "" : decisionSubjectLabel(subject);
+}
+
+export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
+  if (bids.length === 0) {
+    return markup`<h1>${copy.bids}</h1><p class="empty">${copy.emptyBids}</p>`;
+  }
+  return markup`<h1>${copy.bids}</h1>
+    <table class="sheet">
+      <thead>
+        <tr>
+          <th scope="col">${copy.lotPage}</th>
+          <th class="number" scope="col">${copy.bidAmount}</th>
+          <th scope="col">${copy.bidStatus}</th>
+          <th class="number" scope="col">${copy.ceiling}</th>
+          <th class="number" scope="col">${copy.profit}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${bids.map(
+          (item) => markup`<tr>
+            <th scope="row"><a href="/opportunities/${item.opportunity.id}">${item.opportunity.lot.address}</a></th>
+            <td class="number">${formatMoney(item.bid.amountInCents)}</td>
+            <td>${bidStatusLabel(item.bid.status)}${isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents) ? markup` <span class="badge">${copy.bidAboveCeiling}</span>` : ""}</td>
+            <td class="number">${formatMoney(item.bid.ceilingInCents)}</td>
+            <td class="number">${formatMoney(item.bid.profitInCents)}</td>
+          </tr>`,
+        )}
+      </tbody>
+    </table>`;
 }

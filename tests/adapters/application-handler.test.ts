@@ -190,6 +190,10 @@ test("runs the group decisions through forms", async () => {
     form({ amount: "40000.00", confirmed: "yes", status: "placed" }),
   );
   const [opportunity] = await ports.opportunities.forGroup(groupId);
+  const bidsPage = await browser.get(`${groupPath}/bids`);
+  const bidsMarkup = await bidsPage.text();
+  expect(bidsMarkup).toContain("R$40,000.00");
+  expectCleanMarkup(bidsMarkup);
   const [placed] = await ports.bids.forOpportunity(opportunity?.id ?? "");
   await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/status`, form({ status: "outbid" }));
   await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/undo`, new FormData());
@@ -258,6 +262,8 @@ test("answers every invalid form with the problem instead of a change", async ()
   const ports = testPorts();
   const browser = client(ports);
   const groupPath = await startGroup(ports);
+  const emptyBids = await browser.get(`${groupPath}/bids`);
+  await expect(emptyBids.text()).resolves.toContain("No bids recorded yet.");
   const newPage = await browser.get(`${groupPath}/opportunities/new`);
   expectCleanMarkup(await newPage.text());
   const created = await browser.post(

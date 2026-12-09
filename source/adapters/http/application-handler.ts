@@ -29,13 +29,14 @@ import { groupsBody, importBody, settingsBody } from "#source/adapters/http/view
 import { messageBody, page, Theme } from "#source/adapters/http/views/layout.ts";
 import { confirmBidBody, dossierBody, lotBody } from "#source/adapters/http/views/lot.ts";
 import {
+  bidsBody,
   boardBody,
   newOpportunityBody,
   opportunitiesBody,
 } from "#source/adapters/http/views/opportunities.ts";
 import { figures, rulerGeometry } from "#source/adapters/http/views/ruler.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
+import { changeBidStatus, groupBids, recordBid, undoBid } from "#source/application/bids.ts";
 import { joinDeal, setShareMode, updateDealMember } from "#source/application/deal.ts";
 import {
   createOpportunity,
@@ -79,6 +80,7 @@ const routes = [
   { handler: newGroup, method: HttpMethod.POST, pattern: "/groups" },
   { handler: opportunities, method: HttpMethod.GET, pattern: "/groups/:groupId" },
   { handler: board, method: HttpMethod.GET, pattern: "/groups/:groupId/board" },
+  { handler: bids, method: HttpMethod.GET, pattern: "/groups/:groupId/bids" },
   { handler: settings, method: HttpMethod.GET, pattern: "/groups/:groupId/settings" },
   { handler: newMember, method: HttpMethod.POST, pattern: "/groups/:groupId/members" },
   { handler: search, method: HttpMethod.POST, pattern: "/groups/:groupId/search" },
@@ -229,6 +231,16 @@ async function board(context: RequestContext): Promise<Response> {
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
   return render(context, groupId, copy.board, boardBody(group, items));
+}
+
+async function bids(context: RequestContext): Promise<Response> {
+  const groupId = parameter(context, "groupId");
+  return render(
+    context,
+    groupId,
+    copy.bids,
+    bidsBody(await groupBids(context.ports, context.actor, groupId)),
+  );
 }
 
 async function settings(context: RequestContext): Promise<Response> {

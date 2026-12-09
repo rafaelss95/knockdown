@@ -1,5 +1,5 @@
-import type { Bid, Person, Ports } from "#source/application/ports.ts";
-import { requireOpportunity } from "#source/application/access.ts";
+import type { Bid, Opportunity, Person, Ports } from "#source/application/ports.ts";
+import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ActivityKind } from "#source/application/ports.ts";
@@ -88,7 +88,23 @@ export async function undoBid(
   });
 }
 
+export async function groupBids(ports: Ports, actor: Person, groupId: string): Promise<GroupBid[]> {
+  await requireGroup(ports, actor.id, groupId);
+  const bids: GroupBid[] = [];
+  for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+    for (const bid of await ports.bids.forOpportunity(opportunity.id)) {
+      bids.push({ bid, opportunity });
+    }
+  }
+  return bids.toSorted((one, other) => other.bid.createdAt.localeCompare(one.bid.createdAt));
+}
+
 export type BidRecord = {
   bid: Bid;
   isAboveCeiling: boolean;
+};
+
+export type GroupBid = {
+  bid: Bid;
+  opportunity: Opportunity;
 };
