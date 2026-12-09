@@ -359,3 +359,4 @@ Why: the numbers are the product.
 7. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
 8. Confirm D-16, or say which missing professional review should block "Ready to bid".
 9. Import a real CAIXA state list once, to confirm the file format the importer expects.
+10. Approve darker colors for two graphic elements that sit below a contrast of 3 to 1: the outline of the chosen vote in the light theme (1.5 to 1) and the border of form fields in both themes (1.3 to 1). The proposal is `#b07a00` for the outline, and `#80869e` in the light theme and `#6e7593` in the dark theme for the border.
