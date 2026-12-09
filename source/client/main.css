@@ -424,6 +424,11 @@ a {
   color: var(--color-text-muted);
 }
 
+.step-title {
+  font-weight: 600;
+  margin: 0;
+}
+
 .deadline {
   font-size: 0.875rem;
   margin: 0;

@@ -10,10 +10,11 @@ import type {
   StoredCostLine,
 } from "#source/application/ports.ts";
 import type { DecisionView } from "#source/application/votes.ts";
+import type { AfterAuctionEntry } from "#source/domain/after-auction.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
-import type { SaleTerms } from "#source/domain/sale-terms.ts";
+import type { SaleTerms, UpcomingStage } from "#source/domain/sale-terms.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
 import { memberActivity } from "#source/application/audit.ts";
@@ -21,9 +22,12 @@ import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { decisionViews } from "#source/application/votes.ts";
+import { afterAuctionSteps } from "#source/domain/after-auction.ts";
 import { BidStatus } from "#source/domain/bid.ts";
+import { isActiveColumn } from "#source/domain/board.ts";
 import { canItemize } from "#source/domain/cost-line.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
+import { RecordFlag } from "#source/domain/record-reading.ts";
 import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 
 export async function showLot(
@@ -41,8 +45,18 @@ export async function showLot(
   return {
     acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
     activities: await ports.activities.forOpportunity(opportunity.id),
+    afterAuction:
+      won == null
+        ? null
+        : afterAuctionSteps({
+            hasLease: opportunity.recordReading.flags.includes(RecordFlag.LEASE),
+            occupancy: saleTerms.occupancy,
+            saleType: opportunity.lot.saleType,
+            wonAt: won.updatedAt,
+          }),
     analysis,
     bids,
+    clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     decisions: await decisionViews(ports, opportunity, people),
     fields: analysis.fields,
     opportunity,
@@ -51,6 +65,29 @@ export async function showLot(
     saleTermsHistory: await ports.saleTerms.history(opportunity.id),
     versions: await ports.opportunities.versions(opportunity.id),
   };
+}
+
+async function clashingLots(
+  ports: Ports,
+  opportunity: Opportunity,
+  upcoming: UpcomingStage | null,
+): Promise<ClashingLot[]> {
+  if (upcoming?.startsAt == null) {
+    return [];
+  }
+  const terms = await ports.saleTerms.checkedForGroup(opportunity.groupId);
+  const clashing: ClashingLot[] = [];
+  for (const other of await ports.opportunities.forGroup(opportunity.groupId)) {
+    const stages = terms.get(other.id)?.terms.stages ?? [];
+    const isSameTime = stages.some(
+      (stage) => stage.startsOn === upcoming.startsOn && stage.startsAt === upcoming.startsAt,
+    );
+    if (other.id === opportunity.id || !isActiveColumn(other.boardColumn) || !isSameTime) {
+      continue;
+    }
+    clashing.push({ address: other.lot.address, opportunityId: other.id });
+  }
+  return clashing;
 }
 
 export async function saveScenarioInputs(
@@ -186,11 +223,18 @@ function isWholeOrNull(amount: number | null): boolean {
   return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
+type ClashingLot = {
+  address: string;
+  opportunityId: string;
+};
+
 export type LotView = {
   acquisitionYear: number | null;
   activities: readonly Activity[];
+  afterAuction: readonly AfterAuctionEntry[] | null;
   analysis: LotAnalysis;
   bids: readonly Bid[];
+  clashingLots: readonly ClashingLot[];
   decisions: readonly DecisionView[];
   fields: readonly FieldView[];
   opportunity: Opportunity;

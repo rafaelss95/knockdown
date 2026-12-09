@@ -6,6 +6,7 @@ import { loadLot } from "#source/client/api/lots.ts";
 import { useCurrentGroup } from "#source/client/current-group.ts";
 import { lotTitle } from "#source/client/lot-summary.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { AfterAuctionPanel } from "#source/client/parts/after-auction-panel.tsx";
 import { BidsPanel } from "#source/client/parts/bids-panel.tsx";
 import { ChecklistPanel } from "#source/client/parts/checklist-panel.tsx";
 import { CostSheet } from "#source/client/parts/cost-sheet.tsx";
@@ -63,6 +64,7 @@ export function LotScreen(): JSX.Element {
           <DealTermsPanel onView={show} view={view()} />
           <DecisionPanel onView={show} view={view()} />
           <BidsPanel onView={show} view={view()} />
+          <AfterAuctionPanel view={view()} />
           <DocumentsPanel onView={show} view={view()} />
           <MovePanel onView={show} view={view()} />
           <HistoryPanel view={view()} />

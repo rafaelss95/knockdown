@@ -172,6 +172,7 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | Import the CAIXA list on its own, in parts that fit the Free plan                             | FR-32       | Waits for the list check to succeed |
 | A sale price per square meter for each district, with the city as the fallback                | FR-29       | Done                                |
 | The verdict panel compares the appraisal per square meter of a lot with its district          | FR-33, D-28 | Done                                |
+| The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35       | Done                                |
 
 ## Working rules
 

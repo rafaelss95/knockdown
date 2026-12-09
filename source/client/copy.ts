@@ -5,6 +5,7 @@ import { enumValue } from "#source/client/enums.ts";
 import { RowProblem } from "#source/contract/list-import.ts";
 import { LotOrder } from "#source/contract/list-query.ts";
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contract/shared.ts";
+import { AfterAuctionStep, ResaleDocument } from "#source/domain/after-auction.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
@@ -36,6 +37,9 @@ export const copy = {
   addOpportunity: "Adicionar um lote à mão",
   addReview: "Registrar uma revisão profissional",
   address: "Endereço",
+  afterAuction: "Depois do arremate",
+  afterAuctionNote:
+    "Os prazos são os que o curso ensina. Confira cada um no edital e com o advogado. Os dias úteis não descontam feriados.",
   aggregateItemized: "Detalhado",
   aggregateLeft: "Falta detalhar",
   aggregateTotal: "A detalhar",
@@ -101,6 +105,7 @@ export const copy = {
   checklist: "Checklist de diligência",
   cities: "Cidades, separadas por vírgula",
   city: "Cidade",
+  clashingLots: "Mesmo horário de leilão que",
   clearFilters: "Limpar",
   commissionRule: "Regra da comissão",
   confirmBid: "Registrar o lance dado",
@@ -141,6 +146,7 @@ export const copy = {
   dossier: "Dossiê",
   downloadCosts: "Baixar a planilha de custos",
   dropHere: "Soltar aqui",
+  dueOn: "até",
   editCostLine: "Editar ou remover esta linha",
   email: "E-mail",
   emptyActivity: "Nada aconteceu sozinho ainda.",
@@ -299,6 +305,7 @@ export const copy = {
   rejectedRowsHelp:
     "O Knockdown nunca adivinha uma linha que não consegue ler. Corrija a linha no arquivo e importe de novo, ou adicione o lote à mão.",
   remove: "Remover",
+  resaleChecklist: "Para revender: documentos que o comprador vai pedir",
   result: "Resultado",
   resumeMoves: "Retomar os movimentos automáticos",
   returnCeiling: "Teto pelo retorno",
@@ -1455,6 +1462,84 @@ export function attachmentPatterns(): AttachmentPatterns {
     canceled: /cancelamento d[ae] penhora|penhora[^.]{0,60}cancelad/gu,
     mentioned: /\bpenhora\b/gu,
   };
+}
+
+export function afterAuctionStepLabel(step: AfterAuctionStep): string {
+  switch (step) {
+    case AfterAuctionStep.END_LEASE: {
+      return "Decidir sobre a locação";
+    }
+    case AfterAuctionStep.EVICT: {
+      return "Desocupar o imóvel";
+    }
+    case AfterAuctionStep.PAY_BID: {
+      return "Pagar o lance";
+    }
+    case AfterAuctionStep.PAY_COMMISSION: {
+      return "Pagar a comissão do leiloeiro";
+    }
+    case AfterAuctionStep.PAY_TRANSFER_TAX: {
+      return "Pagar o ITBI";
+    }
+    case AfterAuctionStep.REGISTER: {
+      return "Registrar no cartório";
+    }
+    case AfterAuctionStep.REQUEST_TITLE: {
+      return "Pedir a carta de arrematação ou assinar a escritura";
+    }
+    case AfterAuctionStep.WAIT_CHALLENGE: {
+      return "Esperar o prazo para alegação de vício";
+    }
+  }
+}
+
+export function afterAuctionStepText(step: AfterAuctionStep): string {
+  switch (step) {
+    case AfterAuctionStep.END_LEASE: {
+      return "Para encerrar a locação, avise o inquilino em até 90 dias do registro. Ele tem 90 dias para sair, e o aluguel continua até lá.";
+    }
+    case AfterAuctionStep.EVICT: {
+      return "No leilão judicial, peça a imissão na posse no mesmo processo. No extrajudicial, a ação de imissão na posse prevê liminar com 60 dias para sair.";
+    }
+    case AfterAuctionStep.PAY_BID: {
+      return "Em geral em 24 horas, pela guia do edital. Confira o valor e o favorecido antes de pagar.";
+    }
+    case AfterAuctionStep.PAY_COMMISSION: {
+      return "Em geral 5% do lance. Pague só na conta que o edital ou o site do leiloeiro indica.";
+    }
+    case AfterAuctionStep.PAY_TRANSFER_TAX: {
+      return "O cartório só registra com o ITBI pago. Em leilão a base costuma ser o valor da arrematação. Confirme com a prefeitura.";
+    }
+    case AfterAuctionStep.REGISTER: {
+      return "Leve o título e o ITBI pago ao cartório de registro de imóveis.";
+    }
+    case AfterAuctionStep.REQUEST_TITLE: {
+      return "No leilão judicial, peça ao juiz a carta de arrematação e o mandado de imissão na posse. Nas outras vendas, assine a escritura ou o contrato.";
+    }
+    case AfterAuctionStep.WAIT_CHALLENGE: {
+      return "No leilão judicial, o executado tem 10 dias úteis para alegar vício, como preço vil ou falta de intimação.";
+    }
+  }
+}
+
+export function resaleDocumentLabel(document: ResaleDocument): string {
+  switch (document) {
+    case ResaleDocument.CONDOMINIUM_CERTIFICATE: {
+      return "Declaração de quitação do condomínio";
+    }
+    case ResaleDocument.COURT_CERTIFICATES: {
+      return "Certidões cíveis, trabalhistas, federais e criminais dos vendedores, que podem levar de 2 a 5 dias";
+    }
+    case ResaleDocument.MUNICIPAL_TAX_CERTIFICATE: {
+      return "Certidão negativa de IPTU";
+    }
+    case ResaleDocument.PERSONAL_DOCUMENTS: {
+      return "Documentos dos vendedores e a certidão de nascimento ou de casamento";
+    }
+    case ResaleDocument.PROPERTY_RECORD: {
+      return "Matrícula atualizada, sem ônus nem gravame";
+    }
+  }
 }
 
 export function momentText(dateText: string, time: string | null): string {

@@ -1,0 +1,91 @@
+import { auctionDateOf, shiftedDate } from "#source/domain/calendar.ts";
+import { SaleType } from "#source/domain/diligence.ts";
+import { Occupancy } from "#source/domain/sale-terms.ts";
+
+const PAYMENT_DAY_COUNT = 1;
+const CHALLENGE_BUSINESS_DAY_COUNT = 10;
+const SATURDAY = 6;
+const SUNDAY = 0;
+
+export enum AfterAuctionStep {
+  END_LEASE = "end-lease",
+  EVICT = "evict",
+  PAY_BID = "pay-bid",
+  PAY_COMMISSION = "pay-commission",
+  PAY_TRANSFER_TAX = "pay-transfer-tax",
+  REGISTER = "register",
+  REQUEST_TITLE = "request-title",
+  WAIT_CHALLENGE = "wait-challenge",
+}
+
+export enum ResaleDocument {
+  CONDOMINIUM_CERTIFICATE = "condominium-certificate",
+  COURT_CERTIFICATES = "court-certificates",
+  MUNICIPAL_TAX_CERTIFICATE = "municipal-tax-certificate",
+  PERSONAL_DOCUMENTS = "personal-documents",
+  PROPERTY_RECORD = "property-record",
+}
+
+const resaleDocuments = [
+  ResaleDocument.PROPERTY_RECORD,
+  ResaleDocument.MUNICIPAL_TAX_CERTIFICATE,
+  ResaleDocument.CONDOMINIUM_CERTIFICATE,
+  ResaleDocument.PERSONAL_DOCUMENTS,
+  ResaleDocument.COURT_CERTIFICATES,
+] as const;
+
+export function resaleChecklist(): readonly ResaleDocument[] {
+  return resaleDocuments;
+}
+
+export function afterAuctionSteps(facts: AfterAuctionFacts): AfterAuctionEntry[] {
+  const wonOn = auctionDateOf(facts.wonAt);
+  const paymentDue = shiftedDate(wonOn, PAYMENT_DAY_COUNT);
+  const isJudicial = facts.saleType === SaleType.JUDICIAL;
+  const challengeEnd = isJudicial ? businessDayAfter(wonOn, CHALLENGE_BUSINESS_DAY_COUNT) : null;
+  const steps: AfterAuctionEntry[] = [{ dueOn: paymentDue, step: AfterAuctionStep.PAY_BID }];
+  if (facts.saleType !== SaleType.DIRECT_SALE) {
+    steps.push({ dueOn: paymentDue, step: AfterAuctionStep.PAY_COMMISSION });
+  }
+  if (challengeEnd != null) {
+    steps.push({ dueOn: challengeEnd, step: AfterAuctionStep.WAIT_CHALLENGE });
+  }
+  steps.push(
+    { dueOn: challengeEnd, step: AfterAuctionStep.REQUEST_TITLE },
+    { dueOn: null, step: AfterAuctionStep.PAY_TRANSFER_TAX },
+    { dueOn: null, step: AfterAuctionStep.REGISTER },
+  );
+  if (facts.hasLease) {
+    steps.push({ dueOn: null, step: AfterAuctionStep.END_LEASE });
+  }
+  if (facts.occupancy !== Occupancy.VACANT) {
+    steps.push({ dueOn: null, step: AfterAuctionStep.EVICT });
+  }
+  return steps;
+}
+
+export function businessDayAfter(date: string, businessDayCount: number): string {
+  let current = date;
+  let counted = 0;
+  while (counted < businessDayCount) {
+    current = shiftedDate(current, 1);
+    const weekDay = new Date(`${current}T12:00:00.000Z`).getUTCDay();
+    if (weekDay === SATURDAY || weekDay === SUNDAY) {
+      continue;
+    }
+    counted += 1;
+  }
+  return current;
+}
+
+export type AfterAuctionEntry = {
+  dueOn: string | null;
+  step: AfterAuctionStep;
+};
+
+export type AfterAuctionFacts = {
+  hasLease: boolean;
+  occupancy: Occupancy;
+  saleType: SaleType | null;
+  wonAt: string;
+};

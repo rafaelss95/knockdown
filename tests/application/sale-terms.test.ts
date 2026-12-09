@@ -139,3 +139,41 @@ test("asks for a fresh check of the sale terms in the week of the auction", asyn
   const [latest] = await ports.activities.forOpportunity(id);
   expect(latest?.kind).toBe(ActivityKind.SALE_TERMS_CHECKED);
 });
+
+test("warns about the other lots auctioned at the same time", async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await importLots(
+    ports,
+    owner,
+    group.id,
+    [
+      sampleLot({ address: "Rua A, 1", sourceIdentifier: "lot-a" }),
+      sampleLot({ address: "Rua B, 2", sourceIdentifier: "lot-b" }),
+      sampleLot({ address: "Rua C, 3", sourceIdentifier: "lot-c" }),
+    ],
+    "list.csv",
+  );
+  const [first, second, third] = await ports.opportunities.forGroup(group.id);
+  if (first == null || second == null || third == null) {
+    return;
+  }
+  const stage = {
+    minimumPriceInCents: STAGE_PRICE_IN_CENTS,
+    startsAt: "10:00",
+    startsOn: "2026-12-30",
+  };
+  await expect(showLot(ports, owner, first.id, null)).resolves.toMatchObject({ clashingLots: [] });
+  await saveSaleTerms(ports, owner, first.id, { ...emptySaleTerms(), stages: [stage] });
+  await saveSaleTerms(ports, owner, second.id, { ...emptySaleTerms(), stages: [stage] });
+  await saveSaleTerms(ports, owner, third.id, {
+    ...emptySaleTerms(),
+    stages: [{ ...stage, startsAt: "14:00" }],
+  });
+  const view = await showLot(ports, owner, first.id, null);
+  expect(view.clashingLots).toEqual([{ address: second.lot.address, opportunityId: second.id }]);
+});

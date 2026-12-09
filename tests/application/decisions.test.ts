@@ -8,6 +8,7 @@ import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
+import { AfterAuctionStep } from "#source/domain/after-auction.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import {
@@ -73,10 +74,15 @@ test("walks a lot from triage to won with automatic moves", async () => {
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     boardColumn: BoardColumn.BID_PLACED,
   });
+  await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
+    afterAuction: null,
+  });
   await changeBidStatus(ports, first, opportunity.id, recorded.bid.id, BidStatus.WON);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     boardColumn: BoardColumn.WON,
   });
+  const won = await showLot(ports, first, opportunity.id, null);
+  expect(won.afterAuction?.map((entry) => entry.step)).toContain(AfterAuctionStep.PAY_BID);
   const activities = await ports.activities.recent(opportunity.groupId, RECENT_ACTIVITY_COUNT);
   expect(activities.filter((activity) => activity.kind === ActivityKind.CARD_MOVED)).toHaveLength(
     AUTOMATIC_MOVE_COUNT,

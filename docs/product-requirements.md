@@ -262,6 +262,12 @@ A member records what the property record and the notice say: what goes to aucti
 
 Each finding becomes an alert. Rights, an ideal fraction, bare ownership, a mortgage without a confirmed notice to its creditor, and adverse possession block the verdict: a lot that would be worthwhile or below the target shows "risk to weigh" instead and moves no card. The balance of a contract enters the costs. In a judicial sale, an appraisal older than a year and a bid under half of the appraisal raise a warning. The alerts repeat the rules the course teaches and are not legal advice.
 
+### FR-35 Steps after winning and auctions at the same time
+
+Once a bid is won, the lot page lists the steps that follow, with a date where the course gives one: pay the bid and the commission by the next day (no commission in a direct sale), wait 10 business days for the challenge of a judicial sale, request the title or sign the deed, pay the ITBI, and register. A recorded lease adds the choice to end it within 90 days of the registration, and a home that is not vacant adds the eviction. The business days skip weekends but not holidays. The page also lists the documents a resale buyer asks for: the updated property record without liens, the IPTU clearance, the condominium clearance, the sellers' documents, and the court certificates. The deadlines repeat what the course teaches and ask the member to check the notice.
+
+When another active lot of the group has an auction stage on the same day at the same time as the next stage of this lot, the lot page names it with a link, so the group does not plan two bids it cannot follow at once.
+
 ### FR-29 Group assumptions
 
 The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.
