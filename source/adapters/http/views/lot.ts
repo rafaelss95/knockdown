@@ -63,6 +63,7 @@ import { lotFactsText, lotPricesText } from "#source/adapters/http/views/lot-sum
 import { dealRuler } from "#source/adapters/http/views/ruler.ts";
 import { BidStatus, nextStatuses, PaymentMethod } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
+import { calendarDateOf } from "#source/domain/calendar.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import {
   DebtKind,
@@ -730,6 +731,7 @@ function factItem(entry: FieldView, base: string): SafeHtml {
       <summary>
         ${lotFieldLabel(entry.field)}: ${fieldValueText(entry.field, value)} ·
         ${evidenceLabel(evidence.evidenceClass)}${evidence.source.length > 0 ? ` · ${evidence.source}` : ""}
+        ${entry.current == null ? "" : markup`<span class="muted">· ${entry.current.authorName}, ${formatCalendarDate(calendarDateOf(entry.current.createdAt))}</span>`}
       </summary>
       <form action="${base}/fields" class="form form-inline" method="post">
         <input name="field" type="hidden" value="${entry.field}" />

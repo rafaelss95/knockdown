@@ -490,6 +490,7 @@ test("records the sale terms and shows the next auction stage", async () => {
   const lotMarkup = await lotPage.text();
   expect(lotMarkup).toContain("Next auction stage: Dec 30, 2026");
   expect(lotMarkup).toContain("Stage 1: Dec 30, 2026, R$78,556.78");
+  expect(lotMarkup).toContain('<span class="muted">· owner, Dec 9, 2026</span>');
   expectCleanMarkup(lotMarkup);
   const feed = await browser.get(groupPath);
   const feedMarkup = await feed.text();
