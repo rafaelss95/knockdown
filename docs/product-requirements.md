@@ -397,7 +397,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 - Accessibility: full keyboard use, visible focus, readable contrast, and labels that do not rely on color.
 - Performance: the API answers each screen in under 300 milliseconds of Worker time for a group with 500 lots.
 - Money: integer cents, largest remainder splits, and parts that always add up to the total.
-- Motion: no animation longer than half a second, and none with reduced motion on.
+- Motion: no animation longer than half a second, and none with reduced motion on. Buttons and navigation links answer a press at once, and a vote shows the chosen option before the server answers.
 
 ## 9. Data
 

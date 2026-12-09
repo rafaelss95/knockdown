@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 import { expect, test } from "vitest";
 import type { CreatedLot } from "#source/contract/api.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
@@ -68,17 +69,22 @@ test("lists each lot with its facts, its ruler, and the triage votes", async () 
   const analyze = screen.getByRole("button", { name: "Analisar" });
   expect(analyze).toHaveAttribute("aria-pressed", "false");
   fireEvent.click(analyze);
+  flush();
+  expect(analyze).toHaveAttribute("aria-pressed", "true");
+  expect(analyze).toHaveAttribute("aria-busy", "true");
+  await waitFor(() => {
+    expect(worker.requests).toEqual([
+      `GET /api/groups/${groupId}`,
+      `POST /api/opportunities/${opportunityId}/votes`,
+      `GET /api/groups/${groupId}`,
+    ]);
+  });
   await waitFor(() => {
     expect(screen.getByRole("button", { name: "Analisar" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
   });
-  expect(worker.requests).toEqual([
-    `GET /api/groups/${groupId}`,
-    `POST /api/opportunities/${opportunityId}/votes`,
-    `GET /api/groups/${groupId}`,
-  ]);
   expect(screen.getByRole("complementary")).toHaveTextContent("Registrou um voto");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
