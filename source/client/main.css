@@ -7,12 +7,14 @@
 :root {
   --color-background: #f4f5f8;
   --color-brand: #3340e0;
-  --color-control-border: var(--color-line);
+  --color-chosen: #b07a00;
+  --color-control-border: var(--color-line-strong);
   --color-cost: #8a90a8;
   --color-focus: #3340e0;
   --color-hammer: #ffc83d;
   --color-hypothesis: #6544bd;
   --color-line: #dfe2ea;
+  --color-line-strong: #80869e;
   --color-loss: #c02e26;
   --color-neutral-100: #eceef3;
   --color-on-brand: #ffffff;
@@ -30,10 +32,12 @@
 :root[data-theme="dark"] {
   --color-background: #0f1222;
   --color-brand: #8e97ff;
+  --color-chosen: #ffc83d;
   --color-cost: #6e7593;
   --color-focus: #ffc83d;
   --color-hypothesis: #bba0ff;
   --color-line: #2a2f4a;
+  --color-line-strong: #6e7593;
   --color-loss: #ff7066;
   --color-neutral-100: #1e2238;
   --color-on-brand: #0f1222;
@@ -49,10 +53,12 @@
   :root[data-theme="system"] {
     --color-background: #0f1222;
     --color-brand: #8e97ff;
+    --color-chosen: #ffc83d;
     --color-cost: #6e7593;
     --color-focus: #ffc83d;
     --color-hypothesis: #bba0ff;
     --color-line: #2a2f4a;
+    --color-line-strong: #6e7593;
     --color-loss: #ff7066;
     --color-neutral-100: #1e2238;
     --color-on-brand: #0f1222;
@@ -265,7 +271,7 @@ a {
 }
 
 .button[aria-pressed="true"] {
-  outline: 0.1875rem solid var(--color-hammer);
+  outline: 0.1875rem solid var(--color-chosen);
 }
 
 .button:disabled,
