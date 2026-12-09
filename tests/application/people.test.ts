@@ -57,3 +57,12 @@ test("saves the group search", async () => {
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({ savedSearch: search });
   await expect(ports.groups.find("missing")).resolves.toBeNull();
 });
+
+test("signs in the same new person once when two requests arrive together", async () => {
+  const ports = testPorts();
+  const [one, other] = await Promise.all([
+    signIn(ports, "together@example.test"),
+    signIn(ports, "together@example.test"),
+  ]);
+  expect(one.id).toBe(other.id);
+});

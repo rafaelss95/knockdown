@@ -21,7 +21,7 @@ export function peopleRepository(database: Database): PeopleRepository {
     save: async (person, createdAt) => {
       await database
         .prepare(
-          "INSERT INTO people (id, email, display_name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET display_name = excluded.display_name",
+          "INSERT INTO people (id, email, display_name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET display_name = excluded.display_name ON CONFLICT (email) DO NOTHING",
         )
         .bind(person.id, person.email, person.displayName, createdAt)
         .run();

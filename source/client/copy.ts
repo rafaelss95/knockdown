@@ -37,6 +37,7 @@ export const copy = {
   aggregateItemized: "Detalhado",
   aggregateLeft: "Falta detalhar",
   aggregateTotal: "A detalhar",
+  allGroups: "Todos os grupos",
   amount: "Valor",
   anyColumn: "Qualquer coluna",
   anyKind: "Qualquer tipo",
@@ -157,6 +158,7 @@ export const copy = {
   formula: "Fórmula",
   generatedBy: "Gerado por",
   groupName: "Nome do grupo",
+  groupSettings: "Membros e premissas",
   groups: "Grupos",
   heldNote:
     "Os movimentos automáticos deste card estão parados até um membro avançá-lo ou retomá-los.",
@@ -208,6 +210,7 @@ export const copy = {
   move: "Mover",
   moveTo: "Mover para",
   myShare: "Minha cota",
+  navigation: "Navegação",
   neededReviews: "Revisões que este lote precisa",
   needsLawyer: "Precisa de advogado",
   nextAuction: "Próximo leilão",

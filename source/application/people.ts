@@ -39,7 +39,7 @@ export async function signIn(ports: Ports, email: string): Promise<Person> {
     id: ports.identifiers(),
   };
   await ports.people.save(person, ports.clock());
-  return person;
+  return (await ports.people.findByEmail(normalized)) ?? person;
 }
 
 export function openSearch(): SavedSearch {

@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { useMatch } from "@solidjs/router";
-import { Errored, Loading, Show } from "solid-js";
+import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
+import { loadGroups } from "#source/client/api/groups.ts";
 import { copy } from "#source/client/copy.ts";
 import { currentGroupId } from "#source/client/current-group.ts";
 import { FailurePanel } from "#source/client/parts/failure-panel.tsx";
@@ -45,15 +46,76 @@ export function Shell(props: ShellProps): JSX.Element {
 function Navigation(): JSX.Element {
   const match = useMatch(() => `${applicationBase()}/groups/:groupId/*rest`);
   const screenGroupId = currentGroupId();
+  const groupId = (): string | null => match()?.params.groupId ?? screenGroupId() ?? null;
   return (
-    <nav class="links">
-      <Show
-        fallback={<a href={groupsPath()}>{copy.groups}</a>}
-        when={match()?.params.groupId ?? screenGroupId()}
-      >
-        {(groupId) => <GroupLinks groupId={groupId()} />}
-      </Show>
+    <nav aria-label={copy.navigation} class="links">
+      <GroupMenu groupId={groupId()} />
+      <Show when={groupId()}>{(id) => <GroupLinks groupId={id()} />}</Show>
     </nav>
+  );
+}
+
+function GroupMenu(props: GroupMenuProps): JSX.Element {
+  const [isOpen, setOpen] = createSignal(false);
+  let menu: HTMLDetailsElement | null = null;
+  const close = (): void => {
+    menu?.removeAttribute("open");
+  };
+  return (
+    <details
+      class="group-menu"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      ref={(element) => {
+        menu = element;
+      }}
+    >
+      <summary>{copy.groups}</summary>
+      <ul class="menu-list">
+        <Show when={isOpen()}>
+          <Loading fallback={<li class="muted">{copy.loading}</li>}>
+            <GroupMenuItems groupId={props.groupId} onChoose={close} />
+          </Loading>
+        </Show>
+        <Show when={props.groupId}>
+          {(groupId) => (
+            <li class="menu-divider">
+              <a href={membersPath(groupId())} onClick={close}>
+                {copy.groupSettings}
+              </a>
+            </li>
+          )}
+        </Show>
+        <li>
+          <a href={groupsPath()} onClick={close}>
+            {copy.allGroups}
+          </a>
+        </li>
+      </ul>
+    </details>
+  );
+}
+
+function GroupMenuItems(props: GroupMenuItemsProps): JSX.Element {
+  const groups = createMemo(async () =>
+    loadGroups().then(
+      (view) => view.groups,
+      () => [],
+    ),
+  );
+  return (
+    <For each={groups()}>
+      {(group) => (
+        <li>
+          <a
+            aria-current={group.id === props.groupId ? "true" : undefined}
+            href={groupLotsPath(group.id)}
+            onClick={props.onChoose}
+          >
+            {group.name}
+          </a>
+        </li>
+      )}
+    </For>
   );
 }
 
@@ -69,7 +131,6 @@ function GroupLinks(props: GroupLinksProps): JSX.Element {
       <a href={boardPath(props.groupId)}>{copy.board}</a>
       <a href={bidsPath(props.groupId)}>{copy.bids}</a>
       <a href={importPath(props.groupId)}>{copy.import}</a>
-      <a href={membersPath(props.groupId)}>{copy.members}</a>
     </>
   );
 }
@@ -94,6 +155,15 @@ function ThemeButton(): JSX.Element {
     </button>
   );
 }
+
+type GroupMenuItemsProps = {
+  groupId: string | null;
+  onChoose: () => void;
+};
+
+type GroupMenuProps = {
+  groupId: string | null;
+};
 
 type GroupLinksProps = {
   groupId: string;

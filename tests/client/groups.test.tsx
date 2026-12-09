@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@solidjs/testing-library";
+import { fireEvent, screen, within } from "@solidjs/testing-library";
 import { expect, test } from "vitest";
 import { createGroup, groupsOf, signIn } from "#source/application/people.ts";
 import { markupProblems } from "#tests/client/clean-markup.ts";
@@ -59,4 +59,30 @@ test("opens the groups from the start page when the person has none", async () =
   openApplication("/");
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(window.location.pathname).toBe("/groups");
+});
+
+test("opens the groups menu first in the navigation with every group of the person", async () => {
+  const worker = serveLocalWorker();
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  const first = await createGroup(worker.ports, owner, "Sócios de Aracaju");
+  await createGroup(worker.ports, owner, "Família");
+  openApplication(`/groups/${first.id}/board`);
+  const navigation = await screen.findByRole("navigation", { name: "Navegação" });
+  const menu = navigation.querySelector("details") ?? navigation;
+  expect(navigation.firstElementChild).toBe(menu);
+  expect(within(navigation).queryByRole("link", { name: "Família" })).toBeNull();
+  menu.setAttribute("open", "");
+  fireEvent(menu, new Event("toggle"));
+  const current = await within(navigation).findByRole("link", { name: "Sócios de Aracaju" });
+  expect(current).toHaveAttribute("aria-current", "true");
+  expect(within(navigation).getByRole("link", { name: "Família" })).not.toHaveAttribute(
+    "aria-current",
+  );
+  expect(within(navigation).getByRole("link", { name: "Membros e premissas" })).toHaveAttribute(
+    "href",
+    `/groups/${first.id}/settings`,
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(navigation).getByRole("link", { name: "Todos os grupos" }));
+  expect(menu).not.toHaveAttribute("open");
 });
