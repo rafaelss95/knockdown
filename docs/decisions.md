@@ -264,6 +264,12 @@ The lot list, My bids, and the daily job read each table once for the whole grou
 
 Why: D1 allows 50 queries per request on the Free plan and 1,000 on the paid plan. One query per table and lot passed the paid limit at a few dozen lots, far from the 500 lots of the performance requirement.
 
+### D-47 An import writes everything or nothing
+
+An import reads the group once, works out every new lot, version, list flag, and activity in memory, and writes them in one D1 batch. Each statement carries many rows as one JSON value, split so that no value passes 1 MB. A batch is a transaction, so a failed import writes nothing.
+
+Why: the requirements say that a failed import never fills data in, and a state list can hold thousands of lots, more than the queries D1 allows in one request when each lot needs statements of its own.
+
 ## Security
 
 ### D-50 Cloudflare Access signs people in

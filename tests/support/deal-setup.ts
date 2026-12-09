@@ -1,6 +1,6 @@
 import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
 import { joinDeal, updateDealMember } from "#source/application/deal.ts";
-import { importLots } from "#source/application/opportunities.ts";
+import { importLots } from "#source/application/list-import.ts";
 import {
   removeCostLine,
   saveCostLine,

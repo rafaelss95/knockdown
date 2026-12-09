@@ -8,7 +8,8 @@ import {
   resumeAutomaticMoves,
   undoAutomaticMove,
 } from "#source/application/board-moves.ts";
-import { importLots, updateDocuments } from "#source/application/opportunities.ts";
+import { importLots } from "#source/application/list-import.ts";
+import { updateDocuments } from "#source/application/opportunities.ts";
 import { signIn } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";

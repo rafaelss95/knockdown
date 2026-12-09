@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { importLots } from "#source/application/opportunities.ts";
+import { importLots } from "#source/application/list-import.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { showLot } from "#source/application/scenario-editing.ts";

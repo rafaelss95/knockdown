@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { importLots } from "#source/application/opportunities.ts";
+import { importLots } from "#source/application/list-import.ts";
 import { signIn } from "#source/application/people.ts";
 import {
   removeCostLine,

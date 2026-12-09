@@ -6,6 +6,7 @@ import { checklistRepository } from "#source/adapters/database/checklist-reposit
 import { dealRepository } from "#source/adapters/database/deal-repository.ts";
 import { debtRepository } from "#source/adapters/database/debt-repository.ts";
 import { groupRepository } from "#source/adapters/database/group-repository.ts";
+import { importRepository } from "#source/adapters/database/import-repository.ts";
 import { lotFieldRepository } from "#source/adapters/database/lot-field-repository.ts";
 import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
 import { peopleRepository } from "#source/adapters/database/people-repository.ts";
@@ -28,6 +29,7 @@ export function databasePorts(
     debts: debtRepository(database),
     groups: groupRepository(database),
     identifiers,
+    imports: importRepository(database),
     lotFields: lotFieldRepository(database),
     opportunities: opportunityRepository(database),
     people: peopleRepository(database),

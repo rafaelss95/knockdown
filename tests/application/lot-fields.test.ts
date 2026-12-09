@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
+import { importLots } from "#source/application/list-import.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
-import { importLots } from "#source/application/opportunities.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";

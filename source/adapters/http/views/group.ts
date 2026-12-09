@@ -1,5 +1,5 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
-import type { ImportSummary } from "#source/application/opportunities.ts";
+import type { ImportSummary } from "#source/application/list-import.ts";
 import type { GroupRule, Person, PurchaseGroup } from "#source/application/ports.ts";
 import {
   copy,

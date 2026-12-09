@@ -68,7 +68,7 @@ A use case is a function that receives its ports and its input and returns a res
 
 | Use case            | What it does                                                                   |
 | ------------------- | ------------------------------------------------------------------------------ |
-| `importLots`        | Records new lots and versions from a list, opens triage, and logs the activity |
+| `importLots`        | Records new lots and versions from a list at once, and logs the activity       |
 | `createOpportunity` | Records a lot typed by a member                                                |
 | `listOpportunities` | Builds the list and the board for a person                                     |
 | `showLot`           | Evaluates the scenario, the ceiling, the break-even points, and the group plan |
@@ -95,7 +95,7 @@ The lot list, My bids, and the daily job call `groupRecords`, which reads each t
 
 ## Adapters
 
-- `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite.
+- `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite. `import-repository.ts` writes a whole import in one batch and passes the rows of each table as one JSON value to `json_each` (D-47).
 - `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
 - `adapters/http`: the router, one handler per route, form parsing, the same-origin check, and responses.
 - `adapters/http/views`: functions that return HTML strings, escaping every value. All visible text comes from `adapters/http/copy.ts`.

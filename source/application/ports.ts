@@ -121,6 +121,24 @@ type Identified = {
 
 export type IdentifierSource = () => string;
 
+export type ImportChanges = {
+  activities: readonly Activity[];
+  createdOpportunities: readonly Opportunity[];
+  listingChanges: readonly ListingChange[];
+  versions: readonly VersionRecord[];
+};
+
+export type ImportRepository = {
+  save: (changes: ImportChanges) => Promise<void>;
+};
+
+export type ListingChange = {
+  id: string;
+  isInLatestList: boolean;
+  lot: Lot;
+  updatedAt: string;
+};
+
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
@@ -189,6 +207,7 @@ export type Ports = {
   debts: DebtRepository;
   groups: GroupRepository;
   identifiers: IdentifierSource;
+  imports: ImportRepository;
   lotFields: LotFieldRepository;
   opportunities: OpportunityRepository;
   people: PeopleRepository;
@@ -271,6 +290,11 @@ export type StoredVote = {
   personId: string;
   rule: DecisionRule;
   subject: DecisionSubject;
+};
+
+export type VersionRecord = {
+  opportunityId: string;
+  version: LotVersion;
 };
 
 export type VoteRepository = {

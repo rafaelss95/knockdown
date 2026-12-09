@@ -63,10 +63,10 @@ import {
 import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import { simulateGroup } from "#source/application/group-simulation.ts";
+import { importLots } from "#source/application/list-import.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
 import {
   createOpportunity,
-  importLots,
   listOpportunities,
   updateDocuments,
 } from "#source/application/opportunities.ts";
