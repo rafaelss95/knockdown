@@ -1,0 +1,77 @@
+import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
+import type { SavedSearch } from "#source/domain/lot.ts";
+import { requireGroup } from "#source/application/access.ts";
+import { ValidationError } from "#source/application/errors.ts";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+
+export async function signIn(ports: Ports, email: string): Promise<Person> {
+  const normalized = email.trim().toLowerCase();
+  if (!emailPattern.test(normalized)) {
+    throw new ValidationError(["email"]);
+  }
+  const existing = await ports.people.findByEmail(normalized);
+  if (existing != null) {
+    return existing;
+  }
+  const [localPart] = normalized.split("@");
+  const person = {
+    displayName: localPart ?? normalized,
+    email: normalized,
+    id: ports.identifiers(),
+  };
+  await ports.people.save(person, ports.clock());
+  return person;
+}
+
+export function openSearch(): SavedSearch {
+  return {
+    cities: [],
+    kinds: [],
+    maximumPriceInCents: null,
+    minimumDiscountInBasisPoints: null,
+    saleTypes: [],
+    states: [],
+  };
+}
+
+export async function createGroup(
+  ports: Ports,
+  actor: Person,
+  name: string,
+): Promise<PurchaseGroup> {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) {
+    throw new ValidationError(["name"]);
+  }
+  const group = { id: ports.identifiers(), name: trimmed, savedSearch: openSearch() };
+  const now = ports.clock();
+  await ports.groups.create(group, actor.id, now);
+  await ports.groups.addMember(group.id, actor.id, now);
+  return group;
+}
+
+export async function addGroupMember(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  email: string,
+): Promise<Person> {
+  await requireGroup(ports, actor.id, groupId);
+  const person = await signIn(ports, email);
+  const members = await ports.groups.members(groupId);
+  if (!members.some((member) => member.id === person.id)) {
+    await ports.groups.addMember(groupId, person.id, ports.clock());
+  }
+  return person;
+}
+
+export async function saveSearch(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  search: SavedSearch,
+): Promise<void> {
+  await requireGroup(ports, actor.id, groupId);
+  await ports.groups.saveSearch(groupId, search);
+}

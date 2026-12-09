@@ -1,0 +1,76 @@
+import type { Row } from "#source/adapters/database/database.ts";
+
+export function textColumn(row: Row, column: string): string {
+  const value = row[column];
+  if (typeof value !== "string") {
+    throw new TypeError(`${column} is not text`);
+  }
+  return value;
+}
+
+export function integerColumn(row: Row, column: string): number {
+  const value = row[column];
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) {
+    throw new TypeError(`${column} is not an integer`);
+  }
+  return value;
+}
+
+export function nullableIntegerColumn(row: Row, column: string): number | null {
+  return row[column] == null ? null : integerColumn(row, column);
+}
+
+export function nullableTextColumn(row: Row, column: string): string | null {
+  return row[column] == null ? null : textColumn(row, column);
+}
+
+export function booleanColumn(row: Row, column: string): boolean {
+  return integerColumn(row, column) === 1;
+}
+
+export function enumMember<T extends string>(members: readonly T[], raw: string): T {
+  const member = members.find((item) => item === raw) ?? null;
+  if (member == null) {
+    throw new TypeError(`${raw} is not one of ${members.join(", ")}`);
+  }
+  return member;
+}
+
+export function nullableEnumColumn<T extends string>(
+  members: readonly T[],
+  row: Row,
+  column: string,
+): T | null {
+  const raw = nullableTextColumn(row, column);
+  return raw == null ? null : enumMember(members, raw);
+}
+
+export function parseObject(text: string): Row {
+  const parsed: unknown = JSON.parse(text);
+  if (typeof parsed !== "object" || parsed == null || Array.isArray(parsed)) {
+    throw new TypeError("the stored value is not an object");
+  }
+  return Object.fromEntries(Object.entries(parsed));
+}
+
+export function textArray(row: Row, column: string): string[] {
+  const value = row[column];
+  if (!Array.isArray(value)) {
+    throw new TypeError(`${column} is not a list`);
+  }
+  return value.map((item: unknown) => {
+    if (typeof item !== "string") {
+      throw new TypeError(`${column} holds a value that is not text`);
+    }
+    return item;
+  });
+}
+
+export function enumArray<T extends string>(members: readonly T[], row: Row, column: string): T[] {
+  return textArray(row, column).map((item) => enumMember(members, item));
+}
+
+export function parseTextArray(text: string): string[] {
+  const parsed: unknown = JSON.parse(text);
+  return textArray({ items: parsed }, "items");
+}

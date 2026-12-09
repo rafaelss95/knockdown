@@ -1,0 +1,37 @@
+import { expect, test } from "vitest";
+import { GroupProblem } from "#source/domain/group.ts";
+import { ScenarioInput } from "#source/domain/scenario.ts";
+import { criticalTaskCount, derivedTasks, TaskKind } from "#source/domain/tasks.ts";
+
+test("turns every gap into a task and counts the critical ones", () => {
+  const tasks = derivedTasks({
+    groupProblems: [GroupProblem.BIDDER_COUNT],
+    hasNoticeLink: false,
+    hasPropertyRecordLink: false,
+    missingInputs: [
+      { input: ScenarioInput.SALE_PRICE, label: "" },
+      { input: ScenarioInput.MONTHS_TO_SALE, label: "" },
+      { input: ScenarioInput.COST_LINE, label: "Renovation" },
+    ],
+  });
+  expect(tasks).toEqual([
+    { isCritical: true, kind: TaskKind.ADD_NOTICE_LINK, subject: "" },
+    { isCritical: true, kind: TaskKind.ADD_PROPERTY_RECORD_LINK, subject: "" },
+    { isCritical: true, kind: TaskKind.FILL_SALE_PRICE, subject: "" },
+    { isCritical: true, kind: TaskKind.FILL_MONTHS_TO_SALE, subject: "" },
+    { isCritical: true, kind: TaskKind.FILL_COST_LINE, subject: "Renovation" },
+    { isCritical: false, kind: TaskKind.FIX_PURCHASE_GROUP, subject: GroupProblem.BIDDER_COUNT },
+  ]);
+  expect({ critical: criticalTaskCount(tasks) }).toEqual({ critical: 5 });
+});
+
+test("opens no task when nothing is missing", () => {
+  expect(
+    derivedTasks({
+      groupProblems: [],
+      hasNoticeLink: true,
+      hasPropertyRecordLink: true,
+      missingInputs: [],
+    }),
+  ).toEqual([]);
+});

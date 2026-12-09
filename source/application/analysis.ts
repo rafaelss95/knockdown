@@ -1,0 +1,190 @@
+import type { DealMember, Opportunity, Ports, StoredScenario } from "#source/application/ports.ts";
+import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
+import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
+import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
+import type { SensitivityRow } from "#source/domain/sensitivity.ts";
+import type { Task } from "#source/domain/tasks.ts";
+import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
+import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
+import { EvidenceClass } from "#source/domain/evidence.ts";
+import { groupPlan, groupProblems } from "#source/domain/group.ts";
+import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
+import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
+import { derivedTasks } from "#source/domain/tasks.ts";
+
+const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
+const templateLines: readonly TemplateLine[] = [
+  {
+    group: CostGroup.ACQUISITION,
+    kind: CostLineKind.PERCENTAGE_OF_BID,
+    label: "Auctioneer commission",
+    timing: CostTiming.BEFORE_SALE,
+  },
+  {
+    group: CostGroup.ACQUISITION,
+    kind: CostLineKind.PERCENTAGE_OF_BID,
+    label: "Property transfer tax",
+    timing: CostTiming.BEFORE_SALE,
+  },
+  {
+    group: CostGroup.ACQUISITION,
+    kind: CostLineKind.FIXED,
+    label: "Deed and registry",
+    timing: CostTiming.BEFORE_SALE,
+  },
+  {
+    group: CostGroup.RENOVATION,
+    kind: CostLineKind.FIXED,
+    label: "Renovation",
+    timing: CostTiming.BEFORE_SALE,
+  },
+  {
+    group: CostGroup.CARRYING,
+    kind: CostLineKind.MONTHLY,
+    label: "Condominium fee",
+    timing: CostTiming.BEFORE_SALE,
+  },
+  {
+    group: CostGroup.CARRYING,
+    kind: CostLineKind.MONTHLY,
+    label: "Municipal property tax",
+    timing: CostTiming.BEFORE_SALE,
+  },
+  {
+    group: CostGroup.EXIT,
+    kind: CostLineKind.PERCENTAGE_OF_SALE,
+    label: "Brokerage",
+    timing: CostTiming.AT_SALE,
+  },
+  {
+    group: CostGroup.TAX,
+    kind: CostLineKind.INCOME_TAX,
+    label: "Income tax on the gain",
+    timing: CostTiming.AT_SALE,
+  },
+];
+
+export function defaultScenario(
+  opportunity: Opportunity,
+  identifiers: () => string,
+): StoredScenario {
+  return {
+    costLines: templateLines.map((line) => ({
+      ...line,
+      amountInCents: null,
+      evidence: missingEvidence,
+      id: identifiers(),
+      rateInBasisPoints: null,
+    })),
+    monthsToSale: null,
+    plannedBidInCents: opportunity.lot.priceInCents,
+    salePriceEvidence: missingEvidence,
+    salePriceInCents: null,
+    targetProfitInCents: 0,
+  };
+}
+
+export function toScenario(stored: StoredScenario): Scenario {
+  const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
+  return {
+    costLines: stored.costLines,
+    monthsToSale: stored.monthsToSale,
+    plannedBidInCents: stored.plannedBidInCents,
+    salePriceInCents: isPriceKnown ? stored.salePriceInCents : null,
+    targetProfitInCents: stored.targetProfitInCents,
+  };
+}
+
+export function toMembers(members: readonly DealMember[]): Member[] {
+  return members.map((member) => ({
+    maximumContributionInCents: member.maximumContributionInCents,
+    role: member.role,
+    typedShareInBasisPoints: member.typedShareInBasisPoints,
+  }));
+}
+
+export async function storedScenario(
+  ports: Ports,
+  opportunity: Opportunity,
+  actorId: string | null,
+): Promise<StoredScenario> {
+  const stored = await ports.scenarios.find(opportunity.id);
+  if (stored != null) {
+    return stored;
+  }
+  const created = defaultScenario(opportunity, ports.identifiers);
+  if (actorId != null) {
+    await ports.scenarios.save(opportunity.id, created, actorId, ports.clock());
+  }
+  return created;
+}
+
+export async function analyzeOpportunity(
+  ports: Ports,
+  opportunity: Opportunity,
+  actorId: string | null,
+  requestedBidInCents: number | null,
+): Promise<LotAnalysis> {
+  const stored = await storedScenario(ports, opportunity, actorId);
+  const members = await ports.deals.members(opportunity.id);
+  return analyze(opportunity, stored, members, requestedBidInCents);
+}
+
+export function analyze(
+  opportunity: Opportunity,
+  stored: StoredScenario,
+  members: readonly DealMember[],
+  requestedBidInCents: number | null,
+): LotAnalysis {
+  const scenario = toScenario(stored);
+  const bidInCents =
+    requestedBidInCents ?? stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0;
+  const domainMembers = toMembers(members);
+  const hasDeal = members.length > 0;
+  const plan = hasDeal
+    ? groupPlan(scenario, bidInCents, domainMembers, opportunity.shareMode)
+    : null;
+  const problems = hasDeal ? groupProblems(domainMembers, opportunity.shareMode) : [];
+  const returnLimit = returnCeiling(scenario);
+  return {
+    bidInCents,
+    breakEven: breakEvenPoints(scenario, bidInCents),
+    ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
+    evaluation: evaluateScenario(scenario, bidInCents),
+    groupPlan: plan,
+    groupProblems: problems,
+    members,
+    monthsRows: monthsSensitivity(scenario, bidInCents),
+    returnCeilingInCents: returnLimit,
+    salePriceRows: salePriceSensitivity(scenario, bidInCents),
+    scenario: stored,
+    tasks: derivedTasks({
+      groupProblems: problems,
+      hasNoticeLink: opportunity.noticeLink.length > 0,
+      hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
+      missingInputs: missingInputs(scenario),
+    }),
+  };
+}
+
+type TemplateLine = {
+  group: CostGroup;
+  kind: CostLineKind;
+  label: string;
+  timing: CostTiming;
+};
+
+export type LotAnalysis = {
+  bidInCents: number;
+  breakEven: BreakEvenPoints | null;
+  ceilingInCents: number | null;
+  evaluation: ScenarioEvaluation;
+  groupPlan: GroupPlan | null;
+  groupProblems: readonly GroupProblem[];
+  members: readonly DealMember[];
+  monthsRows: readonly SensitivityRow[];
+  returnCeilingInCents: number | null;
+  salePriceRows: readonly SensitivityRow[];
+  scenario: StoredScenario;
+  tasks: readonly Task[];
+};

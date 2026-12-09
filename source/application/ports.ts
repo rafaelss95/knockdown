@@ -1,0 +1,187 @@
+import type { BidStatus } from "#source/domain/bid.ts";
+import type { BoardColumn } from "#source/domain/board.ts";
+import type { CostLine } from "#source/domain/cost-line.ts";
+import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import type { Evidence } from "#source/domain/evidence.ts";
+import type { MemberRole, ShareMode } from "#source/domain/group.ts";
+import type { Lot, LotField, LotSource, SavedSearch } from "#source/domain/lot.ts";
+
+export enum ActivityKind {
+  BID_RECORDED = "bid-recorded",
+  BID_UNDONE = "bid-undone",
+  CARD_MOVED = "card-moved",
+  DAILY_RUN = "daily-run",
+  LIST_IMPORTED = "list-imported",
+  LOT_CHANGED = "lot-changed",
+  LOT_CREATED = "lot-created",
+  VOTE_CAST = "vote-cast",
+}
+
+export type Activity = {
+  createdAt: string;
+  createdBy: string | null;
+  detail: ActivityDetail;
+  groupId: string;
+  isAutomatic: boolean;
+  kind: ActivityKind;
+  opportunityId: string | null;
+};
+
+export type ActivityDetail = Readonly<Record<string, number | string>>;
+
+export type ActivityRepository = {
+  add: (activity: Activity) => Promise<void>;
+  recent: (groupId: string, limit: number) => Promise<readonly Activity[]>;
+};
+
+export type Bid = {
+  amountInCents: number;
+  ceilingInCents: number | null;
+  createdAt: string;
+  createdBy: string;
+  id: string;
+  opportunityId: string;
+  profitInCents: number | null;
+  status: BidStatus;
+  updatedAt: string;
+};
+
+export type BidRepository = {
+  add: (bid: Bid) => Promise<void>;
+  forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
+  remove: (bidId: string) => Promise<void>;
+  updateStatus: (bidId: string, status: BidStatus, updatedAt: string) => Promise<void>;
+};
+
+export type Clock = () => string;
+
+export type DealMember = {
+  displayName: string;
+  joinOrder: number;
+  maximumContributionInCents: number | null;
+  personId: string;
+  role: MemberRole;
+  typedShareInBasisPoints: number | null;
+};
+
+export type DealRepository = {
+  members: (opportunityId: string) => Promise<readonly DealMember[]>;
+  remove: (opportunityId: string, personId: string) => Promise<void>;
+  save: (opportunityId: string, member: DealMember) => Promise<void>;
+};
+
+export type GroupRepository = {
+  addMember: (groupId: string, personId: string, createdAt: string) => Promise<void>;
+  all: () => Promise<readonly PurchaseGroup[]>;
+  create: (group: PurchaseGroup, createdBy: string, createdAt: string) => Promise<void>;
+  find: (groupId: string) => Promise<PurchaseGroup | null>;
+  forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
+  members: (groupId: string) => Promise<readonly Person[]>;
+  saveSearch: (groupId: string, search: SavedSearch) => Promise<void>;
+};
+
+export type Identified = {
+  id: string;
+};
+
+export type IdentifierSource = () => string;
+
+export type LotVersion = {
+  changedFields: readonly LotField[];
+  createdAt: string;
+  createdBy: string;
+  lot: Lot;
+  origin: string;
+};
+
+export type Opportunity = {
+  boardColumn: BoardColumn;
+  createdAt: string;
+  groupId: string;
+  id: string;
+  isInLatestList: boolean;
+  lot: Lot;
+  noticeLink: string;
+  propertyRecordLink: string;
+  shareMode: ShareMode;
+  updatedAt: string;
+};
+
+export type OpportunityRepository = {
+  addVersion: (opportunityId: string, version: LotVersion) => Promise<void>;
+  create: (opportunity: Opportunity, createdBy: string) => Promise<void>;
+  find: (opportunityId: string) => Promise<Opportunity | null>;
+  findBySource: (
+    groupId: string,
+    source: LotSource,
+    sourceIdentifier: string,
+  ) => Promise<Opportunity | null>;
+  forGroup: (groupId: string) => Promise<readonly Opportunity[]>;
+  update: (opportunity: Opportunity) => Promise<void>;
+  versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
+};
+
+export type PeopleRepository = {
+  find: (personId: string) => Promise<Person | null>;
+  findByEmail: (email: string) => Promise<Person | null>;
+  save: (person: Person, createdAt: string) => Promise<void>;
+};
+
+export type Person = {
+  displayName: string;
+  email: string;
+  id: string;
+};
+
+export type Ports = {
+  activities: ActivityRepository;
+  bids: BidRepository;
+  clock: Clock;
+  deals: DealRepository;
+  groups: GroupRepository;
+  identifiers: IdentifierSource;
+  opportunities: OpportunityRepository;
+  people: PeopleRepository;
+  scenarios: ScenarioRepository;
+  votes: VoteRepository;
+};
+
+export type PurchaseGroup = {
+  id: string;
+  name: string;
+  savedSearch: SavedSearch;
+};
+
+export type ScenarioRepository = {
+  find: (opportunityId: string) => Promise<StoredScenario | null>;
+  save: (
+    opportunityId: string,
+    scenario: StoredScenario,
+    updatedBy: string,
+    updatedAt: string,
+  ) => Promise<void>;
+};
+
+export type StoredCostLine = CostLine & Identified;
+
+export type StoredScenario = {
+  costLines: readonly StoredCostLine[];
+  monthsToSale: number | null;
+  plannedBidInCents: number | null;
+  salePriceEvidence: Evidence;
+  salePriceInCents: number | null;
+  targetProfitInCents: number;
+};
+
+export type StoredVote = {
+  choice: VoteChoice;
+  createdAt: string;
+  personId: string;
+  rule: DecisionRule;
+  subject: DecisionSubject;
+};
+
+export type VoteRepository = {
+  add: (opportunityId: string, vote: StoredVote) => Promise<void>;
+  latest: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
+};

@@ -1,0 +1,60 @@
+import type { GroupProblem } from "#source/domain/group.ts";
+import type { MissingInput } from "#source/domain/scenario.ts";
+import { ScenarioInput } from "#source/domain/scenario.ts";
+
+export enum TaskKind {
+  ADD_NOTICE_LINK = "add-notice-link",
+  ADD_PROPERTY_RECORD_LINK = "add-property-record-link",
+  FILL_COST_LINE = "fill-cost-line",
+  FILL_MONTHS_TO_SALE = "fill-months-to-sale",
+  FILL_SALE_PRICE = "fill-sale-price",
+  FIX_PURCHASE_GROUP = "fix-purchase-group",
+}
+
+export function derivedTasks(facts: TaskFacts): Task[] {
+  const tasks: Task[] = [];
+  if (!facts.hasNoticeLink) {
+    tasks.push({ isCritical: true, kind: TaskKind.ADD_NOTICE_LINK, subject: "" });
+  }
+  if (!facts.hasPropertyRecordLink) {
+    tasks.push({ isCritical: true, kind: TaskKind.ADD_PROPERTY_RECORD_LINK, subject: "" });
+  }
+  for (const missing of facts.missingInputs) {
+    tasks.push({ isCritical: true, kind: taskKindFor(missing.input), subject: missing.label });
+  }
+  for (const problem of facts.groupProblems) {
+    tasks.push({ isCritical: false, kind: TaskKind.FIX_PURCHASE_GROUP, subject: problem });
+  }
+  return tasks;
+}
+
+export function criticalTaskCount(tasks: readonly Task[]): number {
+  return tasks.filter((task) => task.isCritical).length;
+}
+
+function taskKindFor(input: ScenarioInput): TaskKind {
+  switch (input) {
+    case ScenarioInput.COST_LINE: {
+      return TaskKind.FILL_COST_LINE;
+    }
+    case ScenarioInput.MONTHS_TO_SALE: {
+      return TaskKind.FILL_MONTHS_TO_SALE;
+    }
+    case ScenarioInput.SALE_PRICE: {
+      return TaskKind.FILL_SALE_PRICE;
+    }
+  }
+}
+
+export type Task = {
+  isCritical: boolean;
+  kind: TaskKind;
+  subject: string;
+};
+
+export type TaskFacts = {
+  groupProblems: readonly GroupProblem[];
+  hasNoticeLink: boolean;
+  hasPropertyRecordLink: boolean;
+  missingInputs: readonly MissingInput[];
+};

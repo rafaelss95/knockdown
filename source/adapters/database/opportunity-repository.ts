@@ -1,0 +1,128 @@
+import type { Database, Row } from "#source/adapters/database/database.ts";
+import type { LotVersion, Opportunity, OpportunityRepository } from "#source/application/ports.ts";
+import { lotFromJson } from "#source/adapters/database/lot-json.ts";
+import {
+  booleanColumn,
+  enumMember,
+  parseTextArray,
+  textColumn,
+} from "#source/adapters/database/rows.ts";
+import { BoardColumn } from "#source/domain/board.ts";
+import { ShareMode } from "#source/domain/group.ts";
+import { LotField } from "#source/domain/lot.ts";
+
+export function opportunityRepository(database: Database): OpportunityRepository {
+  return {
+    addVersion: async (opportunityId, version) => {
+      await database
+        .prepare(
+          "INSERT INTO lot_versions (opportunity_id, lot, changed_fields, origin, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .bind(
+          opportunityId,
+          JSON.stringify(version.lot),
+          JSON.stringify(version.changedFields),
+          version.origin,
+          version.createdAt,
+          version.createdBy,
+        )
+        .run();
+    },
+    create: async (opportunity, createdBy) => {
+      await database
+        .prepare(
+          "INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(
+          opportunity.id,
+          opportunity.groupId,
+          opportunity.lot.source,
+          opportunity.lot.sourceIdentifier,
+          JSON.stringify(opportunity.lot),
+          opportunity.boardColumn,
+          opportunity.shareMode,
+          opportunity.noticeLink,
+          opportunity.propertyRecordLink,
+          opportunity.isInLatestList ? 1 : 0,
+          opportunity.createdAt,
+          createdBy,
+          opportunity.updatedAt,
+        )
+        .run();
+    },
+    find: async (opportunityId) => {
+      const row = await database
+        .prepare("SELECT * FROM opportunities WHERE id = ?")
+        .bind(opportunityId)
+        .first();
+      return row == null ? null : opportunityFrom(row);
+    },
+    findBySource: async (groupId, source, sourceIdentifier) => {
+      const row = await database
+        .prepare(
+          "SELECT * FROM opportunities WHERE group_id = ? AND source = ? AND source_identifier = ?",
+        )
+        .bind(groupId, source, sourceIdentifier)
+        .first();
+      return row == null ? null : opportunityFrom(row);
+    },
+    forGroup: async (groupId) => {
+      const { results } = await database
+        .prepare("SELECT * FROM opportunities WHERE group_id = ? ORDER BY created_at, id")
+        .bind(groupId)
+        .all();
+      return results.map((row) => opportunityFrom(row));
+    },
+    update: async (opportunity) => {
+      await database
+        .prepare(
+          "UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ? WHERE id = ?",
+        )
+        .bind(
+          JSON.stringify(opportunity.lot),
+          opportunity.boardColumn,
+          opportunity.shareMode,
+          opportunity.noticeLink,
+          opportunity.propertyRecordLink,
+          opportunity.isInLatestList ? 1 : 0,
+          opportunity.updatedAt,
+          opportunity.id,
+        )
+        .run();
+    },
+    versions: async (opportunityId) => {
+      const { results } = await database
+        .prepare("SELECT * FROM lot_versions WHERE opportunity_id = ? ORDER BY id")
+        .bind(opportunityId)
+        .all();
+      return results.map((row) => versionFrom(row));
+    },
+  };
+}
+
+function opportunityFrom(row: Row): Opportunity {
+  return {
+    boardColumn: enumMember(Object.values(BoardColumn), textColumn(row, "board_column")),
+    createdAt: textColumn(row, "created_at"),
+    groupId: textColumn(row, "group_id"),
+    id: textColumn(row, "id"),
+    isInLatestList: booleanColumn(row, "is_in_latest_list"),
+    lot: lotFromJson(textColumn(row, "lot")),
+    noticeLink: textColumn(row, "notice_link"),
+    propertyRecordLink: textColumn(row, "property_record_link"),
+    shareMode: enumMember(Object.values(ShareMode), textColumn(row, "share_mode")),
+    updatedAt: textColumn(row, "updated_at"),
+  };
+}
+
+function versionFrom(row: Row): LotVersion {
+  return {
+    changedFields: parseTextArray(textColumn(row, "changed_fields")).map((field) =>
+      enumMember(Object.values(LotField), field),
+    ),
+    createdAt: textColumn(row, "created_at"),
+    createdBy: textColumn(row, "created_by"),
+    lot: lotFromJson(textColumn(row, "lot")),
+    origin: textColumn(row, "origin"),
+  };
+}

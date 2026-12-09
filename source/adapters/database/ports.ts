@@ -1,0 +1,29 @@
+import type { Database } from "#source/adapters/database/database.ts";
+import type { Clock, IdentifierSource, Ports } from "#source/application/ports.ts";
+import { activityRepository } from "#source/adapters/database/activity-repository.ts";
+import { bidRepository } from "#source/adapters/database/bid-repository.ts";
+import { dealRepository } from "#source/adapters/database/deal-repository.ts";
+import { groupRepository } from "#source/adapters/database/group-repository.ts";
+import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
+import { peopleRepository } from "#source/adapters/database/people-repository.ts";
+import { scenarioRepository } from "#source/adapters/database/scenario-repository.ts";
+import { voteRepository } from "#source/adapters/database/vote-repository.ts";
+
+export function databasePorts(
+  database: Database,
+  clock: Clock,
+  identifiers: IdentifierSource,
+): Ports {
+  return {
+    activities: activityRepository(database),
+    bids: bidRepository(database),
+    clock,
+    deals: dealRepository(database),
+    groups: groupRepository(database),
+    identifiers,
+    opportunities: opportunityRepository(database),
+    people: peopleRepository(database),
+    scenarios: scenarioRepository(database),
+    votes: voteRepository(database),
+  };
+}

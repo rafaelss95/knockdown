@@ -1,0 +1,139 @@
+import { expect, test } from "vitest";
+import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
+import { runDailyJob } from "#source/application/board-automation.ts";
+import { ValidationError } from "#source/application/errors.ts";
+import { updateDocuments } from "#source/application/opportunities.ts";
+import { ActivityKind } from "#source/application/ports.ts";
+import { castVote } from "#source/application/votes.ts";
+import { BidStatus } from "#source/domain/bid.ts";
+import { BoardColumn } from "#source/domain/board.ts";
+import {
+  DecisionOutcome,
+  DecisionSubject,
+  defaultRule,
+  VoteChoice,
+} from "#source/domain/decision.ts";
+import { referenceDeal } from "#tests/support/deal-setup.ts";
+
+const NOTICE_LINK = "https://example.test/notice.pdf";
+const RECORD_LINK = "https://example.test/record.pdf";
+const POCKET_LIMIT_IN_CENTS = 5_642_589;
+const RECENT_ACTIVITY_COUNT = 50;
+
+test("walks a lot from triage to won with automatic moves", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second, third] = people;
+  if (first == null || second == null || third == null) {
+    return;
+  }
+  const open = await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+  expect(open.tally).toEqual({
+    outcome: DecisionOutcome.OPEN,
+    pendingPersonIds: [second.id, third.id],
+  });
+  const approved = await castVote(
+    ports,
+    second,
+    opportunity.id,
+    DecisionSubject.TRIAGE,
+    VoteChoice.FOR,
+  );
+  expect(approved.opportunity.boardColumn).toBe(BoardColumn.IN_ANALYSIS);
+  const documented = await updateDocuments(ports, first, opportunity.id, {
+    noticeLink: NOTICE_LINK,
+    propertyRecordLink: RECORD_LINK,
+  });
+  expect(documented.boardColumn).toBe(BoardColumn.DILIGENCE);
+  for (const person of people) {
+    await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
+  }
+  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(
+    BoardColumn.READY_TO_BID,
+  );
+  const recorded = await recordBid(
+    ports,
+    first,
+    opportunity.id,
+    POCKET_LIMIT_IN_CENTS + 1,
+    BidStatus.PLACED,
+  );
+  expect(recorded.isAboveCeiling).toBe(true);
+  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(
+    BoardColumn.BID_PLACED,
+  );
+  await changeBidStatus(ports, first, opportunity.id, recorded.bid.id, BidStatus.WON);
+  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(BoardColumn.WON);
+  const kinds = (await ports.activities.recent(opportunity.groupId, RECENT_ACTIVITY_COUNT)).map(
+    (activity) => activity.kind,
+  );
+  expect(kinds.filter((kind) => kind === ActivityKind.CARD_MOVED)).toHaveLength(5);
+});
+
+test("rejects a lot when most people discard it", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second] = people;
+  if (first == null || second == null) {
+    return;
+  }
+  await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.AGAINST);
+  const result = await castVote(
+    ports,
+    second,
+    opportunity.id,
+    DecisionSubject.TRIAGE,
+    VoteChoice.AGAINST,
+  );
+  expect(result.opportunity.boardColumn).toBe(BoardColumn.DISCARDED);
+});
+
+test("records, refuses, and undoes bids", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second] = people;
+  if (first == null || second == null) {
+    return;
+  }
+  const planned = await recordBid(
+    ports,
+    first,
+    opportunity.id,
+    POCKET_LIMIT_IN_CENTS,
+    BidStatus.PLANNED,
+  );
+  expect(planned).toMatchObject({
+    bid: { ceilingInCents: POCKET_LIMIT_IN_CENTS },
+    isAboveCeiling: false,
+  });
+  await expect(recordBid(ports, first, opportunity.id, 0, BidStatus.PLANNED)).rejects.toThrow(
+    ValidationError,
+  );
+  await expect(recordBid(ports, first, opportunity.id, 1, BidStatus.WON)).rejects.toThrow(
+    ValidationError,
+  );
+  await expect(
+    changeBidStatus(ports, first, opportunity.id, planned.bid.id, BidStatus.WON),
+  ).rejects.toThrow(ValidationError);
+  await expect(undoBid(ports, second, opportunity.id, planned.bid.id)).rejects.toThrow(
+    ValidationError,
+  );
+  await undoBid(ports, first, opportunity.id, planned.bid.id);
+  expect(await ports.bids.forOpportunity(opportunity.id)).toEqual([]);
+});
+
+test("settles every card in the daily job and logs the run", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  for (const person of people) {
+    await ports.votes.add(opportunity.id, {
+      choice: VoteChoice.FOR,
+      createdAt: ports.clock(),
+      personId: person.id,
+      rule: defaultRule(DecisionSubject.TRIAGE),
+      subject: DecisionSubject.TRIAGE,
+    });
+  }
+  expect(await runDailyJob(ports)).toBe(1);
+  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(
+    BoardColumn.IN_ANALYSIS,
+  );
+  const [latest] = await ports.activities.recent(opportunity.groupId, 1);
+  expect(latest).toMatchObject({ detail: { checked: 1, moved: 1 }, kind: ActivityKind.DAILY_RUN });
+});

@@ -1,0 +1,137 @@
+import type { LotAnalysis } from "#source/application/analysis.ts";
+import type {
+  Bid,
+  LotVersion,
+  Opportunity,
+  Person,
+  Ports,
+  StoredCostLine,
+} from "#source/application/ports.ts";
+import type { CostLine } from "#source/domain/cost-line.ts";
+import type { Evidence } from "#source/domain/evidence.ts";
+import { requireOpportunity } from "#source/application/access.ts";
+import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
+import { settleOpportunity } from "#source/application/board-automation.ts";
+import { ValidationError } from "#source/application/errors.ts";
+import { evidenceProblem } from "#source/domain/evidence.ts";
+
+export async function showLot(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  requestedBidInCents: number | null,
+): Promise<LotView> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  return {
+    analysis: await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
+    bids: await ports.bids.forOpportunity(opportunity.id),
+    opportunity,
+    versions: await ports.opportunities.versions(opportunity.id),
+  };
+}
+
+export async function saveScenarioInputs(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  inputs: ScenarioInputs,
+): Promise<Opportunity> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const problems = inputProblems(inputs);
+  if (problems.length > 0) {
+    throw new ValidationError(problems);
+  }
+  const stored = await storedScenario(ports, opportunity, actor.id);
+  await ports.scenarios.save(
+    opportunity.id,
+    { ...stored, ...inputs, costLines: stored.costLines },
+    actor.id,
+    ports.clock(),
+  );
+  return settleOpportunity(ports, opportunity);
+}
+
+export async function saveCostLine(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  line: CostLine,
+  costLineId: string | null,
+): Promise<Opportunity> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const problems = costLineProblems(line);
+  if (problems.length > 0) {
+    throw new ValidationError(problems);
+  }
+  const stored = await storedScenario(ports, opportunity, actor.id);
+  const saved: StoredCostLine = { ...line, id: costLineId ?? ports.identifiers() };
+  const costLines =
+    costLineId == null
+      ? [...stored.costLines, saved]
+      : stored.costLines.map((existing) => (existing.id === costLineId ? saved : existing));
+  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, ports.clock());
+  return settleOpportunity(ports, opportunity);
+}
+
+export async function removeCostLine(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  costLineId: string,
+): Promise<Opportunity> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const stored = await storedScenario(ports, opportunity, actor.id);
+  const costLines = stored.costLines.filter((line) => line.id !== costLineId);
+  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, ports.clock());
+  return settleOpportunity(ports, opportunity);
+}
+
+function inputProblems(inputs: ScenarioInputs): string[] {
+  const problems: string[] = [];
+  if (evidenceProblem(inputs.salePriceEvidence) != null) {
+    problems.push("sale-price-source");
+  }
+  if (!isWholeOrNull(inputs.salePriceInCents) || !isWholeOrNull(inputs.plannedBidInCents)) {
+    problems.push("amount");
+  }
+  if (!isWholeOrNull(inputs.monthsToSale)) {
+    problems.push("months-to-sale");
+  }
+  if (!Number.isSafeInteger(inputs.targetProfitInCents)) {
+    problems.push("target-profit");
+  }
+  return problems;
+}
+
+function costLineProblems(line: CostLine): string[] {
+  const problems: string[] = [];
+  if (line.label.trim().length === 0) {
+    problems.push("label");
+  }
+  if (evidenceProblem(line.evidence) != null) {
+    problems.push("source");
+  }
+  if (!isWholeOrNull(line.amountInCents) || !isWholeOrNull(line.rateInBasisPoints)) {
+    problems.push("amount");
+  }
+  return problems;
+}
+
+function isWholeOrNull(amount: number | null): boolean {
+  return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
+}
+
+export type LotView = {
+  analysis: LotAnalysis;
+  bids: readonly Bid[];
+  opportunity: Opportunity;
+  versions: readonly LotVersion[];
+};
+
+export type ScenarioInputs = {
+  monthsToSale: number | null;
+  plannedBidInCents: number | null;
+  salePriceEvidence: Evidence;
+  salePriceInCents: number | null;
+  targetProfitInCents: number;
+};
