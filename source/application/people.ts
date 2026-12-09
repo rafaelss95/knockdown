@@ -1,11 +1,11 @@
 import type { GroupRule, Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
-import type { DecisionRule } from "#source/domain/decision.ts";
+import type { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import type { SavedSearch } from "#source/domain/lot.ts";
 import { requireGroup } from "#source/application/access.ts";
 import { groupActivity } from "#source/application/audit.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { decisionSubjects, DecisionSubject, defaultRule } from "#source/domain/decision.ts";
+import { decisionSubjects, defaultRule } from "#source/domain/decision.ts";
 
 export enum SettingsPart {
   MEMBER = "member",
