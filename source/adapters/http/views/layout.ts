@@ -1,5 +1,5 @@
-import type { Person } from "#source/application/ports.ts";
 import type { SafeHtml } from "#source/adapters/http/html.ts";
+import type { Person } from "#source/application/ports.ts";
 import { copy } from "#source/adapters/http/copy.ts";
 import { markup } from "#source/adapters/http/html.ts";
 

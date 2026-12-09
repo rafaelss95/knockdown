@@ -1,11 +1,13 @@
+import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import type { Activity, PurchaseGroup } from "#source/application/ports.ts";
-import type { SafeHtml } from "#source/adapters/http/html.ts";
 import {
   activityLabel,
   boardColumnLabel,
   boardRuleLabel,
   copy,
+  decisionSubjectLabel,
+  moveReasonLabel,
   outcomeLabel,
   propertyKindLabel,
   saleTypeLabel,
@@ -16,9 +18,10 @@ import {
   formatMoney,
   formatPercent,
 } from "#source/adapters/http/format.ts";
+import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
-import { boardColumns } from "#source/domain/board.ts";
+import { boardColumns, MoveReason } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
@@ -142,6 +145,7 @@ function activityList(activities: readonly Activity[]): SafeHtml {
       (activity) =>
         markup`<li>
           <span>${activityLabel(activity.kind)}</span>
+          <span>${activityDetail(activity)}</span>
           <span class="muted">${formatDateTime(activity.createdAt)}</span>
         </li>`,
     )}
@@ -163,4 +167,16 @@ export function newOpportunityBody(group: PurchaseGroup): SafeHtml {
 <label for="lot-description">${copy.description}</label><textarea id="lot-description" name="description"></textarea>
 <button class="button" type="submit">${copy.save}</button>
 </form>`;
+}
+
+function activityDetail(activity: Activity): string {
+  const reason = enumValue(Object.values(MoveReason), String(activity.detail["reason"] ?? ""));
+  const subject = enumValue(
+    Object.values(DecisionSubject),
+    String(activity.detail["subject"] ?? ""),
+  );
+  if (reason != null) {
+    return moveReasonLabel(reason);
+  }
+  return subject == null ? "" : decisionSubjectLabel(subject);
 }

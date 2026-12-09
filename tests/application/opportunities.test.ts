@@ -1,7 +1,6 @@
-import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
 import { expect, test } from "vitest";
+import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
 import {
   createOpportunity,
   importLots,
@@ -11,6 +10,7 @@ import {
 } from "#source/application/opportunities.ts";
 import { openSearch, saveSearch } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { LotField, LotSource } from "#source/domain/lot.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";

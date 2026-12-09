@@ -1,5 +1,5 @@
-import type { Lot, SavedSearch } from "#source/domain/lot.ts";
 import { expect, test } from "vitest";
+import type { Lot, SavedSearch } from "#source/domain/lot.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import {
   LotField,

@@ -1,6 +1,6 @@
-import type { LotView } from "#source/application/scenario-editing.ts";
-import type { StoredCostLine } from "#source/application/ports.ts";
 import type { SafeHtml } from "#source/adapters/http/html.ts";
+import type { StoredCostLine } from "#source/application/ports.ts";
+import type { LotView } from "#source/application/scenario-editing.ts";
 import {
   bidStatusLabel,
   bindingLabel,
@@ -71,7 +71,7 @@ export function lotBody(view: LotView): SafeHtml {
     </div>`;
 }
 
-export function resultsPanel(view: LotView): SafeHtml {
+function resultsPanel(view: LotView): SafeHtml {
   const { analysis } = view;
   const result = analysis.evaluation.result;
   if (result == null) {
@@ -174,7 +174,7 @@ export function resultsPanel(view: LotView): SafeHtml {
   </section>`;
 }
 
-export function costSheet(view: LotView, base: string): SafeHtml {
+function costSheet(view: LotView, base: string): SafeHtml {
   const amounts = view.analysis.evaluation.result?.lineAmountsInCents ?? [];
   return markup`<section aria-labelledby="costs-title" class="panel">
     <h2 id="costs-title">${copy.costSheet}</h2>

@@ -1,5 +1,5 @@
-import type { Lot } from "#source/domain/lot.ts";
 import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
+import type { Lot } from "#source/domain/lot.ts";
 import { databasePorts } from "#source/adapters/database/ports.ts";
 import { createGroup, signIn } from "#source/application/people.ts";
 import { SaleType } from "#source/domain/diligence.ts";

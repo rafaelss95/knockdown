@@ -64,10 +64,7 @@ const templateLines: readonly TemplateLine[] = [
   },
 ];
 
-export function defaultScenario(
-  opportunity: Opportunity,
-  identifiers: () => string,
-): StoredScenario {
+function defaultScenario(opportunity: Opportunity, identifiers: () => string): StoredScenario {
   return {
     costLines: templateLines.map((line) => ({
       amountInCents: null,
@@ -87,7 +84,7 @@ export function defaultScenario(
   };
 }
 
-export function toScenario(stored: StoredScenario): Scenario {
+function toScenario(stored: StoredScenario): Scenario {
   const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
   return {
     costLines: stored.costLines,
@@ -98,7 +95,7 @@ export function toScenario(stored: StoredScenario): Scenario {
   };
 }
 
-export function toMembers(members: readonly DealMember[]): Member[] {
+function toMembers(members: readonly DealMember[]): Member[] {
   return members.map((member) => ({
     maximumContributionInCents: member.maximumContributionInCents,
     role: member.role,
@@ -133,7 +130,7 @@ export async function analyzeOpportunity(
   return analyze(opportunity, stored, members, requestedBidInCents);
 }
 
-export function analyze(
+function analyze(
   opportunity: Opportunity,
   stored: StoredScenario,
   members: readonly DealMember[],

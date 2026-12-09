@@ -18,7 +18,7 @@ export class SafeHtml {
   }
 }
 
-export function escapeHtml(text: string): string {
+function escapeHtml(text: string): string {
   return text.replaceAll(/["&'<>]/gu, (character) => escapes[character] ?? character);
 }
 
@@ -28,10 +28,6 @@ export function markup(strings: TemplateStringsArray, ...values: readonly HtmlVa
     text += render(item) + (strings[index + 1] ?? "");
   }
   return new SafeHtml(text);
-}
-
-export function join(items: readonly SafeHtml[]): SafeHtml {
-  return new SafeHtml(items.map((item) => item.text).join(""));
 }
 
 function render(item: HtmlValue): string {

@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
 import { updateDocuments } from "#source/application/opportunities.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";

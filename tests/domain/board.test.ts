@@ -1,5 +1,5 @@
-import type { CardFacts } from "#source/domain/board.ts";
 import { expect, test } from "vitest";
+import type { CardFacts } from "#source/domain/board.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import {
   automaticMove,

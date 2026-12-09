@@ -1,6 +1,6 @@
+import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { ImportSummary } from "#source/application/opportunities.ts";
 import type { Person, PurchaseGroup } from "#source/application/ports.ts";
-import type { SafeHtml } from "#source/adapters/http/html.ts";
 import { copy, propertyKindLabel, saleTypeLabel } from "#source/adapters/http/copy.ts";
 import { centsToInput, basisPointsToInput } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";

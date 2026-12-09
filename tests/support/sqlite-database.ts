@@ -1,12 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import type {
   BoundValue,
   Database,
   PreparedStatement,
   Row,
 } from "#source/adapters/database/database.ts";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { repositoryRoot } from "#tests/repository-root.ts";
 
 export function sqliteDatabase(): Database {

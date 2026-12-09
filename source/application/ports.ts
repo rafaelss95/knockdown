@@ -80,7 +80,7 @@ export type GroupRepository = {
   saveSearch: (groupId: string, search: SavedSearch) => Promise<void>;
 };
 
-export type Identified = {
+type Identified = {
   id: string;
 };
 

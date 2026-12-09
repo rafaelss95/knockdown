@@ -1,7 +1,7 @@
-import type { LotAnalysis } from "#source/application/analysis.ts";
 import type { SafeHtml } from "#source/adapters/http/html.ts";
-import { centsToInput, formatMoney, formatPercent } from "#source/adapters/http/format.ts";
+import type { LotAnalysis } from "#source/application/analysis.ts";
 import { copy } from "#source/adapters/http/copy.ts";
+import { centsToInput, formatMoney, formatPercent } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
 
 const RULER_WIDTH_IN_PIXELS = 1000;

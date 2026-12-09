@@ -6,9 +6,9 @@ import {
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
 import { signIn } from "#source/application/people.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { MemberRole, ShareMode } from "#source/domain/group.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 

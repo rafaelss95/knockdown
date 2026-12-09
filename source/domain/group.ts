@@ -71,7 +71,7 @@ export function shareWeights(members: readonly Member[], mode: ShareMode): numbe
   }
 }
 
-export function sharesInBasisPoints(weights: readonly number[]): number[] {
+function sharesInBasisPoints(weights: readonly number[]): number[] {
   return splitByWeights(wholeInBasisPoints(), weights);
 }
 
@@ -260,7 +260,7 @@ export type Member = {
   typedShareInBasisPoints: number | null;
 };
 
-export type MemberPlan = {
+type MemberPlan = {
   bidShareInCents: number;
   cashBeforeSaleInCents: number;
   profitShareInCents: number;

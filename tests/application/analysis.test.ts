@@ -1,20 +1,20 @@
 import { expect, test } from "vitest";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
+import { importLots } from "#source/application/opportunities.ts";
+import { signIn } from "#source/application/people.ts";
 import {
   removeCostLine,
   saveCostLine,
   saveScenarioInputs,
   showLot,
 } from "#source/application/scenario-editing.ts";
-import { BindingLimit } from "#source/domain/group.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
+import { BindingLimit } from "#source/domain/group.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
-import { costLine, REFERENCE_BID_IN_CENTS } from "#tests/support/reference-example.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
-import { importLots } from "#source/application/opportunities.ts";
-import { signIn } from "#source/application/people.ts";
+import { costLine, REFERENCE_BID_IN_CENTS } from "#tests/support/reference-example.ts";
 
 const FIXED_COST_IN_CENTS = 100_000;
 const PLAN_BID_IN_CENTS = 5_642_589;

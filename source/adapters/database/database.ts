@@ -12,7 +12,7 @@ export type PreparedStatement = {
   run: () => Promise<unknown>;
 };
 
-export type QueryResult = {
+type QueryResult = {
   results: readonly Row[];
 };
 

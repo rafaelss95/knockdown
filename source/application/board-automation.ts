@@ -11,7 +11,7 @@ import {
 } from "#source/domain/decision.ts";
 import { criticalTaskCount } from "#source/domain/tasks.ts";
 
-export async function cardFacts(ports: Ports, opportunity: Opportunity): Promise<CardFacts> {
+async function cardFacts(ports: Ports, opportunity: Opportunity): Promise<CardFacts> {
   const analysis = await analyzeOpportunity(ports, opportunity, null, null);
   const people = await ports.groups.members(opportunity.groupId);
   const voters = people.map((person) => ({ personId: person.id, weight: 1 }));

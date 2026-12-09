@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
 import {
   addGroupMember,
   createGroup,
@@ -8,6 +7,7 @@ import {
   saveSearch,
   signIn,
 } from "#source/application/people.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { groupWithPeople, testPorts } from "#tests/support/ports.ts";
 
 test("creates a person on the first sign-in and finds the same person later", async () => {

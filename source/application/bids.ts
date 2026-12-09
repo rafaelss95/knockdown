@@ -2,8 +2,8 @@ import type { Bid, Person, Ports } from "#source/application/ports.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { BidStatus, canChangeStatus, isAboveCeiling } from "#source/domain/bid.ts";
 
 export async function recordBid(
