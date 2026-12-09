@@ -8,6 +8,8 @@ import {
   noticeKindLabel,
   recordAlertText,
   recordFlagLabel,
+  riskLevelLabel,
+  riskLevelReason,
   saleObjectLabel,
 } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
@@ -27,6 +29,8 @@ import {
   NoticeKind,
   RecordFlag,
   recordFlags,
+  recordRiskLevel,
+  RiskLevel,
   SaleObject,
 } from "#source/domain/record-reading.ts";
 
@@ -58,6 +62,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
   return (
     <section aria-labelledby="record-title" class="panel">
       <h2 id="record-title">{copy.recordReading}</h2>
+      <RiskSummary alerts={props.view.analysis.recordAlerts} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <details>
         <summary>{copy.changeRecordReading}</summary>
@@ -121,6 +126,16 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
               )}
             </For>
           </fieldset>
+          <AnswerField
+            answer={reading().isDebtorNotified}
+            id="record-debtor-notified"
+            label={copy.debtorNotified}
+          />
+          <AnswerField
+            answer={reading().isDebtorToldOfDates}
+            id="record-dates-notified"
+            label={copy.debtorToldOfDates}
+          />
           <label for="record-notified">{copy.mortgageCreditorNotified}</label>
           <select id="record-notified" name="notified">
             <option selected={reading().isMortgageCreditorNotified == null} value="">
@@ -158,6 +173,56 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
       </details>
     </section>
   );
+}
+
+function AnswerField(props: AnswerFieldProps): JSX.Element {
+  return (
+    <>
+      <label for={props.id}>{props.label}</label>
+      <select id={props.id} name={props.id}>
+        <option selected={props.answer == null} value="">
+          {copy.unknownAnswer}
+        </option>
+        <option selected={props.answer === true} value={NOTIFIED}>
+          {copy.answerFor}
+        </option>
+        <option selected={props.answer === false} value={UNNOTIFIED}>
+          {copy.answerAgainst}
+        </option>
+      </select>
+    </>
+  );
+}
+
+function RiskSummary(props: RiskSummaryProps): JSX.Element {
+  const level = (): RiskLevel => recordRiskLevel(props.alerts);
+  return (
+    <p class="record-risk" data-tone={riskTone(level())}>
+      <strong>
+        {copy.recordRisk}: {riskLevelLabel(level())}.
+      </strong>{" "}
+      {riskLevelReason(level())}
+    </p>
+  );
+}
+
+function riskTone(level: RiskLevel): string {
+  switch (level) {
+    case RiskLevel.HIGH: {
+      return "loss";
+    }
+    case RiskLevel.LOW: {
+      return "profit";
+    }
+    case RiskLevel.MEDIUM: {
+      return "warning";
+    }
+  }
+}
+
+function answerOf(form: FormData, name: string): boolean | null {
+  const text = formText(form, name);
+  return text.length === 0 ? null : text === NOTIFIED;
 }
 
 function AlertList(props: AlertListProps): JSX.Element {
@@ -205,14 +270,15 @@ function readingFrom(form: FormData): RecordReadingRequest {
     }
     flags.push(flag);
   }
-  const notified = formText(form, "notified");
   const appraisalDate = formText(form, "appraisalDate");
   return {
     appraisalDate: appraisalDate.length === 0 ? null : appraisalDate,
     attachmentCount,
     contractBalanceInCents: optionalCents(form, "contractBalance"),
     flags,
-    isMortgageCreditorNotified: notified.length === 0 ? null : notified === NOTIFIED,
+    isDebtorNotified: answerOf(form, "record-debtor-notified"),
+    isDebtorToldOfDates: answerOf(form, "record-dates-notified"),
+    isMortgageCreditorNotified: answerOf(form, "notified"),
     noticeKind: enumValue(Object.values(NoticeKind), formText(form, "noticeKind")),
     saleObject,
     source: formText(form, "source"),
@@ -223,7 +289,17 @@ type AlertListProps = {
   alerts: readonly AlertEntry[];
 };
 
+type AnswerFieldProps = {
+  answer: boolean | null;
+  id: string;
+  label: string;
+};
+
 type RecordReadingPanelProps = {
   onView: (view: LotPageView) => void;
   view: LotPageView;
+};
+
+type RiskSummaryProps = {
+  alerts: readonly AlertEntry[];
 };

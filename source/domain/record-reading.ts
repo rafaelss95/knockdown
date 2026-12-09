@@ -15,6 +15,7 @@ export enum SaleObject {
 export enum RecordFlag {
   ADVERSE_POSSESSION = "adverse-possession",
   FIDUCIARY_LIEN = "fiduciary-lien",
+  FOREIRO = "foreiro",
   INALIENABILITY = "inalienability",
   LEASE = "lease",
   MORTGAGE = "mortgage",
@@ -36,7 +37,11 @@ export enum RecordAlert {
   ATTACHMENTS = "attachments",
   BARE_OWNERSHIP = "bare-ownership",
   CREDITORS_RANKING = "creditors-ranking",
+  DATES_UNNOTIFIED = "dates-unnotified",
+  DEBTOR_NOTICES_UNKNOWN = "debtor-notices-unknown",
+  DEBTOR_UNNOTIFIED = "debtor-unnotified",
   FIDUCIARY_LIEN = "fiduciary-lien",
+  FOREIRO = "foreiro",
   IDEAL_FRACTION = "ideal-fraction",
   INALIENABILITY = "inalienability",
   LEASE = "lease",
@@ -58,6 +63,12 @@ export enum AlertWeight {
   WARNING = "warning",
 }
 
+export enum RiskLevel {
+  HIGH = "high",
+  LOW = "low",
+  MEDIUM = "medium",
+}
+
 export enum RecordProblem {
   APPRAISAL_DATE = "appraisal-date",
   ATTACHMENT_COUNT = "attachment-count",
@@ -74,6 +85,7 @@ const flagOrder = [
   RecordFlag.SETTLEMENT_IN_KIND,
   RecordFlag.LEASE,
   RecordFlag.SEPARATE_PARKING,
+  RecordFlag.FOREIRO,
 ] as const;
 
 export function recordFlags(): readonly RecordFlag[] {
@@ -86,6 +98,8 @@ export function emptyRecordReading(): RecordReading {
     attachmentCount: 0,
     contractBalanceInCents: null,
     flags: [],
+    isDebtorNotified: null,
+    isDebtorToldOfDates: null,
     isMortgageCreditorNotified: null,
     noticeKind: null,
     saleObject: SaleObject.FULL_OWNERSHIP,
@@ -140,11 +154,39 @@ export function recordAlerts(reading: RecordReading, context: AlertContext): Ale
   if (noticeAlert != null) {
     add(noticeAlert, AlertWeight.WARNING);
   }
+  if (context.saleType === SaleType.EXTRAJUDICIAL) {
+    for (const entry of debtorNoticeAlerts(reading)) {
+      add(entry.alert, entry.weight);
+    }
+  }
   if (context.saleType === SaleType.JUDICIAL && isStale(reading.appraisalDate, context.now)) {
     add(RecordAlert.STALE_APPRAISAL, AlertWeight.WARNING);
   }
   if (context.saleType === SaleType.JUDICIAL && isLowPrice(context)) {
     add(RecordAlert.LOW_PRICE, AlertWeight.WARNING);
+  }
+  return alerts;
+}
+
+export function recordRiskLevel(alerts: readonly AlertEntry[]): RiskLevel {
+  if (hasBlockingAlert(alerts)) {
+    return RiskLevel.HIGH;
+  }
+  return alerts.some((entry) => entry.weight === AlertWeight.WARNING)
+    ? RiskLevel.MEDIUM
+    : RiskLevel.LOW;
+}
+
+function debtorNoticeAlerts(reading: RecordReading): AlertEntry[] {
+  const alerts: AlertEntry[] = [];
+  if (reading.isDebtorNotified === false) {
+    alerts.push({ alert: RecordAlert.DEBTOR_UNNOTIFIED, weight: AlertWeight.BLOCKING });
+  }
+  if (reading.isDebtorToldOfDates === false) {
+    alerts.push({ alert: RecordAlert.DATES_UNNOTIFIED, weight: AlertWeight.WARNING });
+  }
+  if (reading.isDebtorNotified == null || reading.isDebtorToldOfDates == null) {
+    alerts.push({ alert: RecordAlert.DEBTOR_NOTICES_UNKNOWN, weight: AlertWeight.NOTE });
   }
   return alerts;
 }
@@ -178,6 +220,9 @@ function flagAlertOf(flag: RecordFlag): AlertEntry | null {
     }
     case RecordFlag.FIDUCIARY_LIEN: {
       return { alert: RecordAlert.FIDUCIARY_LIEN, weight: AlertWeight.WARNING };
+    }
+    case RecordFlag.FOREIRO: {
+      return { alert: RecordAlert.FOREIRO, weight: AlertWeight.WARNING };
     }
     case RecordFlag.INALIENABILITY: {
       return { alert: RecordAlert.INALIENABILITY, weight: AlertWeight.NOTE };
@@ -250,6 +295,8 @@ export type RecordReading = {
   attachmentCount: number;
   contractBalanceInCents: number | null;
   flags: readonly RecordFlag[];
+  isDebtorNotified: boolean | null;
+  isDebtorToldOfDates: boolean | null;
   isMortgageCreditorNotified: boolean | null;
   noticeKind: NoticeKind | null;
   saleObject: SaleObject;

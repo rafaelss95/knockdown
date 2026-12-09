@@ -424,6 +424,12 @@ The cost template gains four lines: the legal advisor at 5% of the bid, certific
 
 Why: the analysis guides of the group's legal advisor charge 5% of the bid, half the first business day after the auction and half after the possession, and put the documents, court fees, and notices on the buyer. The course gives R$ 3,000.00 for an eviction lawyer as its example and leaves the eviction out of the deductible costs. The documents and court fees are starting hypotheses with no source, so they stay marked as system defaults.
 
+### D-75 Debts carry a chance, the record a risk level, and the extrajudicial notices are checked
+
+Each debt shows how likely it is to fall on the buyer and why: high when the notice puts it on the buyer, low when the bid pays it, medium for a condominium debt or a laudemium the seller should pay, because the first follows the property and the registry may ask for the second, low for the property tax of a judicial sale, which the bid covers, and low for the rest. The reading of the record sums its alerts in one risk level: high with a blocking alert, medium with a warning, low otherwise. In an extrajudicial sale a missing notice to purge the default blocks the verdict, a missing notice of the auction dates warns, and an unanswered one leaves a note. A foreiro property warns about the laudemium and the yearly fee, and debts gain the fire fee, the social security of a construction, and the laudemium.
+
+Why: the analysis guides of the group's legal advisor rate each debt as low, medium, or high and close the reading of the notice and the record with one risk level. The course names the two notices of Law 9,514 as the points a debtor uses to annul the auction. Aracaju has many plots on navy land, which pay a laudemium on every transfer. The rules repeat what the course and the guides teach and stay points for a lawyer.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

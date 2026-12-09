@@ -10,7 +10,14 @@ import { AfterAuctionStep, ResaleDocument } from "#source/domain/after-auction.t
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from "#source/domain/debt.ts";
+import {
+  DebtKind,
+  DebtLikelihood,
+  DebtPayer,
+  DebtPeriod,
+  DebtStatus,
+  LikelihoodReason,
+} from "#source/domain/debt.ts";
 import { DecisionOutcome, DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -22,7 +29,13 @@ import {
   ShareMode,
 } from "#source/domain/group.ts";
 import { LotField, LotSource, PropertyKind } from "#source/domain/lot.ts";
-import { NoticeKind, RecordAlert, RecordFlag, SaleObject } from "#source/domain/record-reading.ts";
+import {
+  NoticeKind,
+  RecordAlert,
+  RecordFlag,
+  RiskLevel,
+  SaleObject,
+} from "#source/domain/record-reading.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
 import { ScenarioCase } from "#source/domain/scenario-cases.ts";
@@ -131,10 +144,13 @@ export const copy = {
   crossOriginRefused: "Pedidos de outro site não podem alterar dados.",
   dealTerms: "Estrutura da compra e regra de saída",
   debtKind: "Tipo de dívida",
+  debtLikelihood: "Chance de ficar com o comprador",
   debtList: "Dívidas",
   debtPayer: "Quem paga, uma hipótese até um advogado revisar",
   debtStatus: "Situação",
   debtYear: "Ano",
+  debtorNotified: "Extrajudicial: o devedor foi intimado para purgar a mora?",
+  debtorToldOfDates: "Extrajudicial: o devedor foi avisado das datas do leilão?",
   decisionRules: "Regras de decisão",
   declaredDebts: "Dívidas que o edital declara",
   defaultsNotice:
@@ -326,6 +342,8 @@ export const copy = {
   recordFlags: "Também aparece na matrícula",
   recordReading: "Matrícula e edital",
   recordReview: "Registrar a revisão",
+  recordRisk: "Risco geral",
+  recordRiskPill: "Matrícula",
   recordText: "Texto da matrícula",
   recordTextHelp:
     "Cole o texto da matrícula e toque em Marcar pelo texto. As marcações são sugestões: confira antes de salvar.",
@@ -841,6 +859,15 @@ export function debtKindLabel(kind: DebtKind): string {
   switch (kind) {
     case DebtKind.CONDOMINIUM: {
       return "Condomínio";
+    }
+    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY: {
+      return "INSS de obra";
+    }
+    case DebtKind.FIRE_SAFETY_FEE: {
+      return "Taxa de bombeiros";
+    }
+    case DebtKind.LAUDEMIUM: {
+      return "Foro e laudêmio";
     }
     case DebtKind.MUNICIPAL_PROPERTY_TAX: {
       return "IPTU";
@@ -1393,6 +1420,71 @@ function basisPointsText(basisPoints: number): string {
   return `${String(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
 }
 
+export function riskLevelLabel(level: RiskLevel): string {
+  switch (level) {
+    case RiskLevel.HIGH: {
+      return "Alto";
+    }
+    case RiskLevel.LOW: {
+      return "Baixo";
+    }
+    case RiskLevel.MEDIUM: {
+      return "Médio";
+    }
+  }
+}
+
+export function riskLevelReason(level: RiskLevel): string {
+  switch (level) {
+    case RiskLevel.HIGH: {
+      return "Há um alerta que pode anular a compra ou tirar a posse; só siga com o advogado.";
+    }
+    case RiskLevel.LOW: {
+      return "Nada do que foi registrado pede cuidado especial; confira os originais antes do lance.";
+    }
+    case RiskLevel.MEDIUM: {
+      return "Há pontos de atenção que mudam custo ou prazo; confira cada alerta antes do lance.";
+    }
+  }
+}
+
+export function debtLikelihoodLabel(likelihood: DebtLikelihood): string {
+  switch (likelihood) {
+    case DebtLikelihood.HIGH: {
+      return "alta";
+    }
+    case DebtLikelihood.LOW: {
+      return "baixa";
+    }
+    case DebtLikelihood.MEDIUM: {
+      return "média";
+    }
+  }
+}
+
+export function likelihoodReasonText(reason: LikelihoodReason): string {
+  switch (reason) {
+    case LikelihoodReason.FOLLOWS_PROPERTY: {
+      return "a dívida acompanha o imóvel, e o credor pode cobrar do novo dono se o antigo não pagar";
+    }
+    case LikelihoodReason.NOTICE_NAMES_BUYER: {
+      return "o edital põe a dívida no comprador";
+    }
+    case LikelihoodReason.PAID_FROM_PRICE: {
+      return "a dívida sai do valor do lance";
+    }
+    case LikelihoodReason.SELLER_PAYS: {
+      return "o edital põe a dívida no vendedor";
+    }
+    case LikelihoodReason.TAX_IN_PRICE: {
+      return "no leilão judicial o IPTU anterior sai do valor do lance (art. 130 do CTN)";
+    }
+    case LikelihoodReason.TRANSFER_NEEDS_IT: {
+      return "o cartório pode exigir o laudêmio quitado para registrar";
+    }
+  }
+}
+
 export function rangeText(minimum: string | null, maximum: string | null): string {
   if (minimum == null) {
     return `até ${maximum ?? ""}`;
@@ -1479,6 +1571,9 @@ export function recordFlagLabel(flag: RecordFlag): string {
     case RecordFlag.FIDUCIARY_LIEN: {
       return "Alienação fiduciária";
     }
+    case RecordFlag.FOREIRO: {
+      return "Imóvel foreiro (aforamento ou terreno de marinha)";
+    }
     case RecordFlag.INALIENABILITY: {
       return "Inalienabilidade";
     }
@@ -1533,6 +1628,18 @@ export function recordAlertText(alert: RecordAlert): string {
     }
     case RecordAlert.CREDITORS_RANKING: {
       return "O edital não diz quem paga a dívida que o lance não cobrir: monte o concurso de credores.";
+    }
+    case RecordAlert.DATES_UNNOTIFIED: {
+      return "O devedor não foi avisado das datas do leilão (art. 27, § 2º-A, da Lei 9.514). Se isso anula o leilão é tema para o advogado.";
+    }
+    case RecordAlert.DEBTOR_NOTICES_UNKNOWN: {
+      return "Leilão extrajudicial: confira se a intimação para purgar a mora foi registrada e se o devedor foi avisado das datas do leilão.";
+    }
+    case RecordAlert.DEBTOR_UNNOTIFIED: {
+      return "O devedor não foi intimado para purgar a mora: a falta dessa intimação pode anular a consolidação e o leilão (art. 26 e art. 30 da Lei 9.514).";
+    }
+    case RecordAlert.FOREIRO: {
+      return "Imóvel foreiro: a transferência paga laudêmio e o imóvel paga foro todo ano. Confira os valores com a SPU ou com o senhorio antes do lance.";
     }
     case RecordAlert.FIDUCIARY_LIEN: {
       return "Alienação fiduciária: no leilão judicial vai só o direito do devedor, e o saldo pode ficar com você.";
@@ -1589,6 +1696,10 @@ export function recordFlagPatterns(): readonly RecordFlagPattern[] {
     { flag: RecordFlag.ADVERSE_POSSESSION, pattern: /\busucapiao/u },
     { flag: RecordFlag.SETTLEMENT_IN_KIND, pattern: /dacao em pagamento/u },
     { flag: RecordFlag.LEASE, pattern: /\blocacao\b/u },
+    {
+      flag: RecordFlag.FOREIRO,
+      pattern: /\bforeir|\baforamento|\benfiteuse|terreno de marinha|\blaudemio/u,
+    },
   ];
 }
 

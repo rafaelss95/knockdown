@@ -116,7 +116,7 @@ Every gap becomes a task with a reason, the evidence it needs, a suggested perso
 
 ### FR-09 IPTU and other debts
 
-A member records the IPTU debt per year with principal, fine, interest, reference date, status (open, in installments, or in active debt), and source (D-15). Condominium and other debts have their own lines. Debts before and after the acquisition date are shown apart when the dates are known. Who pays them is always a hypothesis that a lawyer must review.
+A member records the IPTU debt per year with principal, fine, interest, reference date, status (open, in installments, or in active debt), and source (D-15). Condominium, fire fee, construction social security, laudemium, and other debts have their own lines. Each debt shows how likely it is to fall on the buyer and why (D-75). Debts before and after the acquisition date are shown apart when the dates are known. Who pays them is always a hypothesis that a lawyer must review.
 
 - An opportunity in a city without a connector shows the IPTU task with the manual steps, until a member records an IPTU line or answers the IPTU checklist item.
 - The debts whose payer hypothesis is the buyer add up to one cost line, "Debts the buyer pays", in the regularization group, marked as a hypothesis (D-17).
@@ -261,7 +261,7 @@ Each opportunity has a printable dossier page with the lot, sale type, evidence,
 
 A member records what the property record and the notice say: what goes to auction (full ownership, the rights of a debtor or buyer, an ideal fraction, or bare ownership), the balance of the contract when rights go to auction, the kind of notice by who pays the debts the bid does not cover, the count of attachments, the other entries (mortgage, fiduciary lien, unavailability, inalienability, usufruct, adverse possession, settlement in kind, a recorded lease, a parking space with its own record), whether the mortgage creditor was notified, the date of the appraisal report, and the source (D-68). A member may paste the text of the record, and the browser marks the entries it finds and counts the attachments that were not canceled, as a suggestion to check before saving.
 
-Each finding becomes an alert. Rights, an ideal fraction, bare ownership, a mortgage without a confirmed notice to its creditor, and adverse possession block the verdict: a lot that would be worthwhile or below the target shows "risk to weigh" instead and moves no card. The balance of a contract enters the costs. In a judicial sale, an appraisal older than a year and a bid under half of the appraisal raise a warning. The alerts repeat the rules the course teaches and are not legal advice.
+Each finding becomes an alert. Rights, an ideal fraction, bare ownership, a mortgage without a confirmed notice to its creditor, and adverse possession block the verdict: a lot that would be worthwhile or below the target shows "risk to weigh" instead and moves no card. The balance of a contract enters the costs. In a judicial sale, an appraisal older than a year and a bid under half of the appraisal raise a warning. The reading sums its alerts in one risk level, checks the two notices to the debtor in an extrajudicial sale, and warns about a foreiro property (D-75). The alerts repeat the rules the course teaches and are not legal advice.
 
 ### FR-35 Steps after winning and auctions at the same time
 

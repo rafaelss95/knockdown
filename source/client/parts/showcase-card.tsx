@@ -11,6 +11,7 @@ import {
   floorWithElevatorText,
   lotSourceLabel,
   parkingCountText,
+  riskLevelLabel,
   saleTypeLabel,
   stageLabel,
   verdictLabel,
@@ -24,6 +25,7 @@ import { createTriageVote } from "#source/client/parts/triage-vote.ts";
 import { lotPath } from "#source/client/paths.ts";
 import { stageWaitSummary, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 import { VoteChoice } from "#source/domain/decision.ts";
+import { recordRiskLevel, RiskLevel } from "#source/domain/record-reading.ts";
 import { annualizedReturn } from "#source/domain/scenario-cases.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
@@ -123,6 +125,18 @@ function StatusPills(props: StatusPillsProps): JSX.Element {
       <li class="pill" data-tone="brand">
         {boardColumnLabel(props.item.opportunity.boardColumn)}
       </li>
+      <Show when={recordRiskLevel(props.item.analysis.recordAlerts) !== RiskLevel.LOW}>
+        <li
+          class="pill"
+          data-tone={
+            recordRiskLevel(props.item.analysis.recordAlerts) === RiskLevel.HIGH
+              ? "live"
+              : "warning"
+          }
+        >
+          {copy.recordRiskPill}: {riskLevelLabel(recordRiskLevel(props.item.analysis.recordAlerts))}
+        </li>
+      </Show>
       <Show when={!props.item.opportunity.isInLatestList}>
         <li class="pill" data-tone="warning">
           {copy.latestListMissing}

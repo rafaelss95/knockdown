@@ -165,6 +165,9 @@ test("records a debt the buyer pays and removes it", async () => {
   await waitFor(() => {
     expect(section("Dívidas")).toHaveTextContent("Dívidas que o comprador paga: R$ 1.000,00");
   });
+  expect(section("Dívidas")).toHaveTextContent(
+    "Chance de ficar com o comprador: alta, o edital põe a dívida no comprador.",
+  );
   expect(within(section("Dívidas")).getByLabelText("Principal")).toHaveValue("");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(section("Dívidas")).getByRole("button", { name: "Remover" }));
@@ -193,16 +196,24 @@ test("reads the record text, saves the reading, and lists its alerts", async () 
   await openNewLot();
   const panel = section("Matrícula e edital");
   expect(panel).toHaveTextContent("Nenhum alerta com o que foi registrado");
+  expect(panel).toHaveTextContent("Risco geral: Baixo.");
   fireEvent.input(within(panel).getByLabelText("Texto da matrícula"), {
     target: {
       value:
-        "R.2 Hipoteca em favor do banco. Av.3 Penhora do imóvel. Av.4 Penhora do imóvel. Av.5 Cancelamento da penhora da Av.3. R.6 Usufruto vitalício.",
+        "R.2 Hipoteca em favor do banco. Av.3 Penhora do imóvel. Av.4 Penhora do imóvel. Av.5 Cancelamento da penhora da Av.3. R.6 Usufruto vitalício. Imóvel foreiro à União.",
     },
   });
   fireEvent.click(within(panel).getByRole("button", { name: "Marcar pelo texto" }));
   expect(within(panel).getByLabelText("Hipoteca")).toBeChecked();
   expect(within(panel).getByLabelText("Usufruto")).toBeChecked();
   expect(within(panel).getByLabelText("Usucapião")).not.toBeChecked();
+  expect(
+    within(panel).getByLabelText("Imóvel foreiro (aforamento ou terreno de marinha)"),
+  ).toBeChecked();
+  fireEvent.change(
+    within(panel).getByLabelText("Extrajudicial: o devedor foi intimado para purgar a mora?"),
+    { target: { value: "true" } },
+  );
   expect(within(panel).getByLabelText("Penhoras na matrícula")).toHaveValue("1");
   fireEvent.change(within(panel).getByLabelText("O que vai a leilão"), {
     target: { value: "ideal-fraction" },
@@ -219,6 +230,11 @@ test("reads the record text, saves the reading, and lists its alerts", async () 
   expect(saved).toHaveTextContent("Hipoteca sem a intimação do credor confirmada");
   expect(saved).toHaveTextContent("Usufruto: quem tem o direito");
   expect(saved.querySelector('[data-tone="loss"]')).not.toBeNull();
+  expect(saved).toHaveTextContent("Risco geral: Alto.");
+  expect(saved).toHaveTextContent("Imóvel foreiro: a transferência paga laudêmio");
+  expect(
+    within(saved).getByLabelText("Extrajudicial: o devedor foi intimado para purgar a mora?"),
+  ).toHaveValue("true");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type(within(saved).getByLabelText("Penhoras na matrícula"), "duas");
   fireEvent.click(within(saved).getByRole("button", { name: "Salvar" }));

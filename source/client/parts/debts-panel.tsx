@@ -2,13 +2,17 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { DebtRequest, LotPageView } from "#source/contract/api.ts";
 import type { StoredDebt } from "#source/contract/shared.ts";
+import type { LikelihoodEntry } from "#source/domain/debt.ts";
+import type { SaleType } from "#source/domain/diligence.ts";
 import { recordDebt, removeDebt } from "#source/client/api/lots.ts";
 import {
   copy,
   debtKindLabel,
+  debtLikelihoodLabel,
   debtPayerLabel,
   debtPeriodLabel,
   debtStatusLabel,
+  likelihoodReasonText,
 } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
 import { formatCalendarDate, formatMoney, parseWholeNumber } from "#source/client/format.ts";
@@ -24,6 +28,8 @@ import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { createViewAction } from "#source/client/parts/view-action.ts";
 import {
   DebtKind,
+  DebtLikelihood,
+  debtLikelihood,
   DebtPayer,
   DebtPeriod,
   debtPeriod,
@@ -125,7 +131,13 @@ export function DebtsSummary(props: DebtsSummaryProps): JSX.Element {
             <Show when={group.period}>{(period) => <h3>{debtPeriodLabel(period())}</h3>}</Show>
             <ul class="stack">
               <For each={group.debts}>
-                {(entry) => <DebtItem entry={entry} onRemove={props.onRemove} />}
+                {(entry) => (
+                  <DebtItem
+                    entry={entry}
+                    onRemove={props.onRemove}
+                    saleType={props.view.opportunity.lot.saleType}
+                  />
+                )}
               </For>
             </ul>
           </>
@@ -139,6 +151,7 @@ export function DebtsSummary(props: DebtsSummaryProps): JSX.Element {
 }
 
 function DebtItem(props: DebtItemProps): JSX.Element {
+  const likelihood = (): LikelihoodEntry => debtLikelihood(props.entry.debt, props.saleType);
   return (
     <li>
       <p>
@@ -157,6 +170,10 @@ function DebtItem(props: DebtItemProps): JSX.Element {
         {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{" "}
         {props.entry.debt.source}
       </p>
+      <p class="debt-likelihood" data-tone={likelihoodTone(likelihood().likelihood)}>
+        {copy.debtLikelihood}: <strong>{debtLikelihoodLabel(likelihood().likelihood)}</strong>,{" "}
+        {likelihoodReasonText(likelihood().reason)}.
+      </p>
       <Show when={props.onRemove}>
         {(remove) => (
           <button
@@ -170,6 +187,20 @@ function DebtItem(props: DebtItemProps): JSX.Element {
       </Show>
     </li>
   );
+}
+
+function likelihoodTone(likelihood: DebtLikelihood): string {
+  switch (likelihood) {
+    case DebtLikelihood.HIGH: {
+      return "loss";
+    }
+    case DebtLikelihood.LOW: {
+      return "quiet";
+    }
+    case DebtLikelihood.MEDIUM: {
+      return "warning";
+    }
+  }
 }
 
 function debtGroups(debts: readonly StoredDebt[], acquisitionYear: number | null): DebtGroup[] {
@@ -227,6 +258,7 @@ type DebtGroup = {
 type DebtItemProps = {
   entry: StoredDebt;
   onRemove: ((debtId: string) => Promise<boolean>) | null;
+  saleType: SaleType | null;
 };
 
 type DebtsPanelProps = {

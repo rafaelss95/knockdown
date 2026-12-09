@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { AlertEntry, RecordReading } from "#source/domain/record-reading.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import {
   AlertWeight,
@@ -9,6 +10,8 @@ import {
   recordAlerts,
   RecordFlag,
   recordProblems,
+  recordRiskLevel,
+  RiskLevel,
   SaleObject,
 } from "#source/domain/record-reading.ts";
 import { Verdict, withRisk } from "#source/domain/verdict.ts";
@@ -60,6 +63,7 @@ test("warns and notes the other findings of the record and the notice", () => {
   expect(alerts.map((entry) => entry.alert)).toEqual([
     RecordAlert.ATTACHMENTS,
     RecordAlert.FIDUCIARY_LIEN,
+    RecordAlert.FOREIRO,
     RecordAlert.INALIENABILITY,
     RecordAlert.LEASE,
     RecordAlert.SEPARATE_PARKING,
@@ -85,7 +89,12 @@ test("warns and notes the other findings of the record and the notice", () => {
   ).toEqual([[RecordAlert.CREDITORS_RANKING], [RecordAlert.PAID_FROM_PRICE], []]);
   expect(
     recordAlerts(
-      { ...emptyRecordReading(), appraisalDate: "2020-01-01" },
+      {
+        ...emptyRecordReading(),
+        appraisalDate: "2020-01-01",
+        isDebtorNotified: true,
+        isDebtorToldOfDates: true,
+      },
       { ...judicial, appraisalValueInCents: null, saleType: SaleType.EXTRAJUDICIAL },
     ),
   ).toEqual([]);
@@ -115,4 +124,35 @@ test("turns a profitable verdict into a risk to weigh and leaves the others", ()
   expect(withRisk(judgment, true).verdict).toBe(Verdict.AT_RISK);
   expect(withRisk({ ...judgment, verdict: Verdict.LOSS }, true).verdict).toBe(Verdict.LOSS);
   expect(withRisk(judgment, false).verdict).toBe(Verdict.WORTHWHILE);
+});
+
+test("checks the notices to the debtor in an extrajudicial sale", () => {
+  const extrajudicial = { ...judicial, saleType: SaleType.EXTRAJUDICIAL };
+  const alertsOf = (reading: Partial<RecordReading>): AlertEntry[] =>
+    recordAlerts({ ...emptyRecordReading(), ...reading }, extrajudicial);
+  expect(alertsOf({})).toEqual([
+    { alert: RecordAlert.DEBTOR_NOTICES_UNKNOWN, weight: AlertWeight.NOTE },
+  ]);
+  expect(alertsOf({ isDebtorNotified: false, isDebtorToldOfDates: false })).toEqual([
+    { alert: RecordAlert.DEBTOR_UNNOTIFIED, weight: AlertWeight.BLOCKING },
+    { alert: RecordAlert.DATES_UNNOTIFIED, weight: AlertWeight.WARNING },
+  ]);
+  expect(alertsOf({ isDebtorNotified: true, isDebtorToldOfDates: true })).toEqual([]);
+  expect(recordAlerts(emptyRecordReading(), judicial)).toEqual([]);
+});
+
+test("sums up the alerts in one risk level", () => {
+  expect(recordRiskLevel([])).toBe(RiskLevel.LOW);
+  expect(recordRiskLevel([{ alert: RecordAlert.LEASE, weight: AlertWeight.NOTE }])).toBe(
+    RiskLevel.LOW,
+  );
+  expect(recordRiskLevel([{ alert: RecordAlert.LEASE, weight: AlertWeight.WARNING }])).toBe(
+    RiskLevel.MEDIUM,
+  );
+  expect(
+    recordRiskLevel([
+      { alert: RecordAlert.LEASE, weight: AlertWeight.WARNING },
+      { alert: RecordAlert.RIGHTS, weight: AlertWeight.BLOCKING },
+    ]),
+  ).toBe(RiskLevel.HIGH);
 });

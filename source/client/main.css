@@ -448,6 +448,41 @@ a {
   color: var(--color-text-muted);
 }
 
+.record-risk {
+  border-left: 0.25rem solid var(--color-line-strong);
+  margin: 0;
+  padding-left: 0.75rem;
+}
+
+.record-risk[data-tone="loss"] {
+  border-left-color: var(--color-loss);
+}
+
+.record-risk[data-tone="profit"] {
+  border-left-color: var(--color-profit);
+}
+
+.record-risk[data-tone="warning"] {
+  border-left-color: var(--color-warning);
+}
+
+.debt-likelihood {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.debt-likelihood[data-tone="loss"] {
+  color: var(--color-loss);
+}
+
+.debt-likelihood[data-tone="quiet"] {
+  color: var(--color-text-muted);
+}
+
+.debt-likelihood[data-tone="warning"] {
+  color: var(--color-warning);
+}
+
 .step-title {
   font-weight: 600;
   margin: 0;

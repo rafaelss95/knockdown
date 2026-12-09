@@ -1,9 +1,28 @@
 import { isCalendarDate } from "#source/domain/calendar.ts";
+import { SaleType } from "#source/domain/diligence.ts";
 
 export enum DebtKind {
   CONDOMINIUM = "condominium",
+  CONSTRUCTION_SOCIAL_SECURITY = "construction-social-security",
+  FIRE_SAFETY_FEE = "fire-safety-fee",
+  LAUDEMIUM = "laudemium",
   MUNICIPAL_PROPERTY_TAX = "municipal-property-tax",
   OTHER = "other",
+}
+
+export enum DebtLikelihood {
+  HIGH = "high",
+  LOW = "low",
+  MEDIUM = "medium",
+}
+
+export enum LikelihoodReason {
+  FOLLOWS_PROPERTY = "follows-property",
+  NOTICE_NAMES_BUYER = "notice-names-buyer",
+  PAID_FROM_PRICE = "paid-from-price",
+  SELLER_PAYS = "seller-pays",
+  TAX_IN_PRICE = "tax-in-price",
+  TRANSFER_NEEDS_IT = "transfer-needs-it",
 }
 
 export enum DebtPeriod {
@@ -45,6 +64,41 @@ export function buyerDebtInCents(debts: readonly Debt[]): number {
       debt.payer === DebtPayer.BUYER ? accumulator + debtTotalInCents(debt) : accumulator,
     0,
   );
+}
+
+export function debtLikelihood(debt: Debt, saleType: SaleType | null): LikelihoodEntry {
+  switch (debt.payer) {
+    case DebtPayer.BUYER: {
+      return { likelihood: DebtLikelihood.HIGH, reason: LikelihoodReason.NOTICE_NAMES_BUYER };
+    }
+    case DebtPayer.SALE_PROCEEDS: {
+      return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.PAID_FROM_PRICE };
+    }
+    case DebtPayer.SELLER: {
+      return sellerDebtLikelihood(debt.kind, saleType);
+    }
+  }
+}
+
+function sellerDebtLikelihood(kind: DebtKind, saleType: SaleType | null): LikelihoodEntry {
+  switch (kind) {
+    case DebtKind.CONDOMINIUM: {
+      return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };
+    }
+    case DebtKind.LAUDEMIUM: {
+      return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.TRANSFER_NEEDS_IT };
+    }
+    case DebtKind.MUNICIPAL_PROPERTY_TAX: {
+      return saleType === SaleType.JUDICIAL
+        ? { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.TAX_IN_PRICE }
+        : { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };
+    }
+    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY:
+    case DebtKind.FIRE_SAFETY_FEE:
+    case DebtKind.OTHER: {
+      return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.SELLER_PAYS };
+    }
+  }
 }
 
 export function hasPropertyTaxDebt(debts: readonly Debt[]): boolean {
@@ -90,4 +144,9 @@ export type Debt = {
   source: string;
   status: DebtStatus;
   year: number | null;
+};
+
+export type LikelihoodEntry = {
+  likelihood: DebtLikelihood;
+  reason: LikelihoodReason;
 };

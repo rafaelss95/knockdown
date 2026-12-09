@@ -472,8 +472,14 @@ function fieldValueFrom(lotField: LotField, value: unknown): LotFieldValue {
 function recordReadingFrom(body: JsonBody): RecordReadingRequest {
   const saleObject = bodyEnum(body, "saleObject", Object.values(SaleObject));
   const notified = body.get("isMortgageCreditorNotified") ?? null;
+  const debtorNotified = body.get("isDebtorNotified") ?? null;
+  const datesNotified = body.get("isDebtorToldOfDates") ?? null;
   const appraisalDate = bodyText(body, "appraisalDate");
-  if (saleObject == null || (notified != null && typeof notified !== "boolean")) {
+  const answers = [notified, debtorNotified, datesNotified];
+  if (
+    saleObject == null ||
+    answers.some((answer) => answer != null && typeof answer !== "boolean")
+  ) {
     throw new ValidationError(["record-reading"]);
   }
   return {
@@ -481,7 +487,9 @@ function recordReadingFrom(body: JsonBody): RecordReadingRequest {
     attachmentCount: bodyInteger(body, "attachmentCount") ?? 0,
     contractBalanceInCents: bodyInteger(body, "contractBalanceInCents"),
     flags: bodyEnums(body, "flags", Object.values(RecordFlag)),
-    isMortgageCreditorNotified: notified,
+    isDebtorNotified: typeof debtorNotified === "boolean" ? debtorNotified : null,
+    isDebtorToldOfDates: typeof datesNotified === "boolean" ? datesNotified : null,
+    isMortgageCreditorNotified: typeof notified === "boolean" ? notified : null,
     noticeKind: bodyEnum(body, "noticeKind", Object.values(NoticeKind)),
     saleObject,
     source: bodyText(body, "source"),

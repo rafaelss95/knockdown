@@ -129,6 +129,8 @@ export function recordReadingFromJson(text: string): RecordReading {
   const record: Row = parseObject(text);
   const empty = emptyRecordReading();
   const notified = record["isMortgageCreditorNotified"];
+  const debtorNotified = record["isDebtorNotified"];
+  const datesNotified = record["isDebtorToldOfDates"];
   return {
     appraisalDate: nullableTextColumn(record, "appraisalDate"),
     attachmentCount: nullableIntegerColumn(record, "attachmentCount") ?? empty.attachmentCount,
@@ -136,6 +138,8 @@ export function recordReadingFromJson(text: string): RecordReading {
     flags: Array.isArray(record["flags"])
       ? enumArray(Object.values(RecordFlag), record, "flags")
       : empty.flags,
+    isDebtorNotified: typeof debtorNotified === "boolean" ? debtorNotified : null,
+    isDebtorToldOfDates: typeof datesNotified === "boolean" ? datesNotified : null,
     isMortgageCreditorNotified: typeof notified === "boolean" ? notified : null,
     noticeKind: nullableEnumColumn(Object.values(NoticeKind), record, "noticeKind"),
     saleObject:

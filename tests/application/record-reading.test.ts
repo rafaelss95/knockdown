@@ -7,7 +7,12 @@ import { ActivityKind } from "#source/application/ports.ts";
 import { saveRecordReading } from "#source/application/record-reading.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { emptyRecordReading, RecordAlert, SaleObject } from "#source/domain/record-reading.ts";
+import {
+  AlertWeight,
+  emptyRecordReading,
+  RecordAlert,
+  SaleObject,
+} from "#source/domain/record-reading.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
@@ -37,7 +42,9 @@ test("saves the reading, flags the risk, and adds the contract balance as a cost
   const id = opportunity?.id ?? "";
   const before = await showLot(ports, owner, id, null);
   expect(before.analysis.judgment.verdict).toBe(Verdict.WORTHWHILE);
-  expect(before.analysis.recordAlerts).toEqual([]);
+  expect(before.analysis.recordAlerts.map((entry) => entry.weight)).not.toContain(
+    AlertWeight.BLOCKING,
+  );
   await saveRecordReading(ports, owner, id, {
     ...emptyRecordReading(),
     contractBalanceInCents: BALANCE_IN_CENTS,
@@ -50,7 +57,10 @@ test("saves the reading, flags the risk, and adds the contract balance as a cost
     source: "Edital",
   });
   expect(after.analysis.judgment.verdict).toBe(Verdict.AT_RISK);
-  expect(after.analysis.recordAlerts.map((entry) => entry.alert)).toEqual([RecordAlert.RIGHTS]);
+  expect(after.analysis.recordAlerts.map((entry) => entry.alert)).toEqual([
+    RecordAlert.RIGHTS,
+    RecordAlert.DEBTOR_NOTICES_UNKNOWN,
+  ]);
   expect(after.analysis.evaluation.result?.lineAmountsInCents).toContain(BALANCE_IN_CENTS);
   expect(after.analysis.scenario.costLines.map((line) => line.label)).not.toContain(
     contractLineText().label,
