@@ -9,6 +9,7 @@ import type {
   SaleTermsVersion,
   StoredCostLine,
 } from "#source/application/ports.ts";
+import type { DecisionView } from "#source/application/votes.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
@@ -19,6 +20,7 @@ import { memberActivity } from "#source/application/audit.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
+import { decisionViews } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { canItemize } from "#source/domain/cost-line.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
@@ -37,14 +39,16 @@ export async function showLot(
   const bids = await ports.bids.forOpportunity(opportunity.id);
   const won = bids.findLast((bid) => bid.status === BidStatus.WON) ?? null;
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
+  const people = await ports.groups.members(opportunity.groupId);
   return {
     acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
     activities: await ports.activities.forOpportunity(opportunity.id),
     analysis,
     bids,
+    decisions: await decisionViews(ports, opportunity, people),
     fields: analysis.fields,
     opportunity,
-    people: await ports.groups.members(opportunity.groupId),
+    people,
     saleTerms,
     saleTermsHistory: await ports.saleTerms.history(opportunity.id),
     upcomingStage: nextStage(saleTerms, ports.clock().slice(0, ISO_DATE_LENGTH)),
@@ -190,6 +194,7 @@ export type LotView = {
   activities: readonly Activity[];
   analysis: LotAnalysis;
   bids: readonly Bid[];
+  decisions: readonly DecisionView[];
   fields: readonly FieldView[];
   opportunity: Opportunity;
   people: readonly Person[];

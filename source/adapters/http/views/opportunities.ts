@@ -23,7 +23,7 @@ import { miniRuler } from "#source/adapters/http/views/ruler.ts";
 import { isFiltering } from "#source/application/list-filter.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
-import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import { DecisionOutcome, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
 
@@ -153,6 +153,11 @@ function lotRow(item: OpportunityListItem): SafeHtml {
         ${copy.triage}: ${outcomeLabel(item.triage.outcome)} ·
         ${boardColumnLabel(item.opportunity.boardColumn)}
       </p>
+      ${
+        item.triage.outcome === DecisionOutcome.OPEN && item.waitingNames.length > 0
+          ? markup`<p class="label">${copy.waitingFor}: ${item.waitingNames.join(", ")}</p>`
+          : ""
+      }
       <form action="${action}" class="vote-form" method="post">
         <input name="subject" type="hidden" value="${DecisionSubject.TRIAGE}" />
         <button

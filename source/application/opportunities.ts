@@ -97,14 +97,17 @@ export async function listOpportunities(
   const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
   const records = await groupRecords(ports, groupId);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
+  const names = new Map(people.map((person) => [person.id, person.displayName]));
   const items: OpportunityListItem[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
     const votes = triageVotes.get(opportunity.id) ?? [];
+    const triage = tallyVotes(triageRule, voters, votes);
     items.push({
       analysis: analyzeRecords(opportunity, records.recordsOf(opportunity), null),
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
-      triage: tallyVotes(triageRule, voters, votes),
+      triage,
+      waitingNames: triage.pendingPersonIds.map((personId) => names.get(personId) ?? ""),
     });
   }
   return items;
@@ -165,4 +168,5 @@ export type OpportunityListItem = {
   myTriageChoice: VoteChoice | null;
   opportunity: Opportunity;
   triage: Tally;
+  waitingNames: readonly string[];
 };

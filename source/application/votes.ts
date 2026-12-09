@@ -1,10 +1,10 @@
-import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { DecisionSubject, Tally, VoteChoice } from "#source/domain/decision.ts";
+import type { Opportunity, Person, Ports, StoredVote } from "#source/application/ports.ts";
+import type { DecisionOutcome, DecisionRule, Tally } from "#source/domain/decision.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
-import { tallyVotes } from "#source/domain/decision.ts";
+import { DecisionSubject, defaultRule, tallyVotes, VoteChoice } from "#source/domain/decision.ts";
 
 export async function castVote(
   ports: Ports,
@@ -37,6 +37,52 @@ export async function castVote(
   const tally = tallyVotes(rule, voters, await ports.votes.latest(opportunity.id, subject));
   return { opportunity: await settleOpportunity(ports, opportunity), tally };
 }
+
+export async function decisionViews(
+  ports: Ports,
+  opportunity: Opportunity,
+  people: readonly Person[],
+): Promise<DecisionView[]> {
+  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const names = new Map(people.map((person) => [person.id, person.displayName]));
+  const nameOf = (personId: string): string => names.get(personId) ?? "";
+  const rules = await ports.groups.rules(opportunity.groupId);
+  const views: DecisionView[] = [];
+  for (const subject of [DecisionSubject.TRIAGE, DecisionSubject.ENTER_AUCTION]) {
+    const votes = await ports.votes.latest(opportunity.id, subject);
+    const rule = rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
+    const tally = tallyVotes(rule, voters, votes);
+    views.push({
+      againstNames: votersOf(votes, VoteChoice.AGAINST).map((personId) => nameOf(personId)),
+      forNames: votersOf(votes, VoteChoice.FOR).map((personId) => nameOf(personId)),
+      outcome: tally.outcome,
+      rule,
+      subject,
+      waitingNames: tally.pendingPersonIds.map((personId) => nameOf(personId)),
+    });
+  }
+  return views;
+}
+
+function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
+  const personIds: string[] = [];
+  for (const vote of votes) {
+    if (vote.choice !== choice) {
+      continue;
+    }
+    personIds.push(vote.personId);
+  }
+  return personIds;
+}
+
+export type DecisionView = {
+  againstNames: readonly string[];
+  forNames: readonly string[];
+  outcome: DecisionOutcome;
+  rule: DecisionRule;
+  subject: DecisionSubject;
+  waitingNames: readonly string[];
+};
 
 export type VoteResult = {
   opportunity: Opportunity;

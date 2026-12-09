@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
-import { updateDocuments } from "#source/application/opportunities.ts";
+import { listOpportunities, updateDocuments } from "#source/application/opportunities.ts";
 import { ruleFor, saveDecisionRule } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
@@ -169,4 +170,34 @@ test("follows a group rule that needs everyone in triage", async () => {
   await expect(ruleFor(ports, opportunity.groupId, DecisionSubject.ENTER_AUCTION)).resolves.toBe(
     DecisionRule.EVERYONE,
   );
+});
+
+test("lists who voted and who has not voted yet while a decision is open", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second, third] = people;
+  if (first == null || second == null || third == null) {
+    return;
+  }
+  await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+  const view = await showLot(ports, first, opportunity.id, null);
+  expect(view.decisions).toEqual([
+    {
+      againstNames: [],
+      forNames: [first.displayName],
+      outcome: DecisionOutcome.OPEN,
+      rule: defaultRule(DecisionSubject.TRIAGE),
+      subject: DecisionSubject.TRIAGE,
+      waitingNames: [second.displayName, third.displayName],
+    },
+    {
+      againstNames: [],
+      forNames: [],
+      outcome: DecisionOutcome.OPEN,
+      rule: defaultRule(DecisionSubject.ENTER_AUCTION),
+      subject: DecisionSubject.ENTER_AUCTION,
+      waitingNames: [first.displayName, second.displayName, third.displayName],
+    },
+  ]);
+  const [item] = await listOpportunities(ports, second, opportunity.groupId);
+  expect(item?.waitingNames).toEqual([second.displayName, third.displayName]);
 });

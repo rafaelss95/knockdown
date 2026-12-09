@@ -7,6 +7,7 @@ import type {
   StoredDebt,
 } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
+import type { DecisionView } from "#source/application/votes.ts";
 import type { BidTerms } from "#source/domain/bid.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
@@ -27,11 +28,14 @@ import {
   debtPayerLabel,
   debtPeriodLabel,
   debtStatusLabel,
+  decisionRuleLabel,
+  decisionSubjectLabel,
   entryCountText,
   evidenceLabel,
   groupProblemLabel,
   lotFieldLabel,
   occupancyLabel,
+  outcomeLabel,
   paymentMethodLabel,
   professionLabel,
   propertyKindLabel,
@@ -145,7 +149,7 @@ export function lotBody(view: LotView): SafeHtml {
         ${reviewsPanel(view, base)}
       </div>
       <div class="stack">
-        ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)}
+        ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(view, base)}
         ${bidsPanel(view, base)} ${documentsPanel(view, base)} ${movePanel(view, base)}
         ${historyPanel(view)} ${activityPanel(view)}
       </div>
@@ -601,10 +605,25 @@ function dealTermsPanel(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
-function decisionPanel(base: string): SafeHtml {
+function decisionPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="decision-title" class="panel">
     <h2 id="decision-title">${copy.vote}</h2>
-    <form action="${base}/votes" class="vote-form" method="post">
+    ${view.decisions.map(
+      (decision) =>
+        markup`<div>
+          <p>
+            ${decisionSubjectLabel(decision.subject)}: ${outcomeLabel(decision.outcome)} ·
+            ${decisionRuleLabel(decision.rule)}
+          </p>
+          <p class="muted">${votersText(decision)}</p>
+        </div>`,
+    )}
+    <form
+      action="${base}/votes"
+      aria-label="${decisionSubjectLabel(DecisionSubject.ENTER_AUCTION)}"
+      class="vote-form"
+      method="post"
+    >
       <input name="subject" type="hidden" value="${DecisionSubject.ENTER_AUCTION}" />
       <button class="button" name="choice" type="submit" value="${VoteChoice.FOR}">
         ${copy.voteFor}
@@ -614,6 +633,20 @@ function decisionPanel(base: string): SafeHtml {
       </button>
     </form>
   </section>`;
+}
+
+function votersText(decision: DecisionView): string {
+  return [
+    namedGroup(copy.voteFor, decision.forNames),
+    namedGroup(copy.voteAgainst, decision.againstNames),
+    namedGroup(copy.waitingFor, decision.waitingNames),
+  ]
+    .filter((part) => part.length > 0)
+    .join(" · ");
+}
+
+function namedGroup(label: string, names: readonly string[]): string {
+  return names.length === 0 ? "" : `${label}: ${names.join(", ")}`;
 }
 
 function bidsPanel(view: LotView, base: string): SafeHtml {

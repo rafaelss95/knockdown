@@ -82,6 +82,8 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   const landMarkup = await landPage.text();
   expect(landMarkup).toContain('<p class="muted">Location pending - SE · Direct sale</p>');
   expect(landMarkup).not.toContain("Price  ·");
+  expect(landMarkup).toContain("Waiting for: owner");
+  expect(listMarkup).toContain('<p class="label">Waiting for: owner</p>');
   expectCleanMarkup(listMarkup);
   const filtered = await browser.get(`${groupPath}?kind=house&city=socorro`);
   const filteredMarkup = await filtered.text();

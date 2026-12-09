@@ -105,6 +105,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | Every change to a lot, a deal, or the group settings is logged with its author, and the lot page lists it (D-19) | FR-27       | Done   |
 | In the week of an auction, a critical task asks for a fresh check of the sale terms                              | Section 8   | Done   |
 | Each lot value shows its author and date next to its class and source, without opening it                        | FR-05       | Done   |
+| An open decision lists who voted for, who voted against, and who has not voted, on the list and the lot page     | FR-19       | Done   |
 
 ## M7 Later requirements
 
