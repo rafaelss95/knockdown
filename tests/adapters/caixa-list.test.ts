@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { kindFromDescription, saleTypeFromText } from "#source/adapters/caixa/caixa-format.ts";
 import {
   brazilianAmount,
   decodeListFile,
@@ -71,4 +72,11 @@ test("reads Brazilian amounts", () => {
     plain: brazilianAmount("1234,50"),
     wrong: brazilianAmount("12.34"),
   }).toEqual({ large: 123_456_789, plain: 123_450, wrong: null });
+});
+
+test("falls back to other kinds and leaves an unknown sale type empty", () => {
+  expect({
+    kind: kindFromDescription("fazenda, 10.00 de area total"),
+    saleType: saleTypeFromText("permuta"),
+  }).toEqual({ kind: PropertyKind.OTHER, saleType: null });
 });

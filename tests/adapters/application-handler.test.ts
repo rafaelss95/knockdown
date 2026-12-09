@@ -253,3 +253,45 @@ type Client = {
   get: (path: string) => Promise<Response>;
   post: (path: string, body: FormData) => Promise<Response>;
 };
+
+test("answers every invalid form with the problem instead of a change", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const newPage = await browser.get(`${groupPath}/opportunities/new`);
+  expectCleanMarkup(await newPage.text());
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua C, 3", city: "", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  const invalidPosts = [
+    browser.post(`${lotPath}/votes`, form({ choice: "maybe", subject: "triage" })),
+    browser.post(`${lotPath}/move`, form({ reason: "", to: "nowhere" })),
+    browser.post(`${lotPath}/deal/share-mode`, form({ shareMode: "random" })),
+    browser.post(`${lotPath}/bids`, form({ amount: "lots", status: "planned" })),
+    browser.post(`${lotPath}/bids/unknown/status`, form({ status: "sideways" })),
+    browser.post(`${lotPath}/move`, form({ reason: " ", to: "discarded" })),
+  ];
+  const statuses = (await Promise.all(invalidPosts)).map((response) => response.status);
+  expect(statuses.every((status) => status === HttpStatus.BAD_REQUEST)).toBe(true);
+  const planned = await browser.post(
+    `${lotPath}/bids`,
+    form({ amount: "1000.00", status: "planned" }),
+  );
+  expect(planned.headers.get("Location")).toBe(lotPath);
+  const auctionVote = await browser.post(
+    `${lotPath}/votes`,
+    form({ choice: "against", subject: "enter-auction" }),
+  );
+  expect(auctionVote.headers.get("Location")).toBe(lotPath);
+  const lotPage = await browser.get(lotPath);
+  const markup = await lotPage.text();
+  expect(markup).toContain("Location pending");
+  expectCleanMarkup(markup);
+  const groupId = groupPath.split("/").at(-1) ?? "";
+  const list = await browser.get(groupPath);
+  expectCleanMarkup(await list.text());
+  await expect(ports.people.find("missing")).resolves.toBeNull();
+  await expect(ports.groups.find(groupId)).resolves.toMatchObject({ name: "Partners" });
+});
