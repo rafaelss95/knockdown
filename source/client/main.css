@@ -541,8 +541,57 @@ a {
   border-radius: var(--radius-panel);
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "main verdict"
+    "main side";
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
   padding: 1rem 1.25rem;
+}
+
+.lot-main {
+  grid-area: main;
+}
+
+.lot-side {
+  grid-area: side;
+}
+
+.lot-verdict {
+  align-self: start;
+  background: var(--color-neutral-100);
+  border-left: 0.3125rem solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  display: grid;
+  gap: 0.25rem;
+  grid-area: verdict;
+  padding: 0.75rem 1rem;
+}
+
+.lot-verdict[data-tone="loss"] {
+  background: color-mix(in srgb, var(--color-loss) 10%, var(--color-surface));
+  border-left-color: var(--color-loss);
+}
+
+.lot-verdict[data-tone="profit"] {
+  background: color-mix(in srgb, var(--color-profit) 10%, var(--color-surface));
+  border-left-color: var(--color-profit);
+}
+
+.lot-verdict[data-tone="warning"] {
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+  border-left-color: var(--color-warning);
+}
+
+.lot-verdict .verdict-label {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.lot-verdict-reason {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
 }
 
 .lot-title {
@@ -824,6 +873,10 @@ a {
 
 @media (--small-screen) {
   .lot {
+    grid-template-areas:
+      "verdict"
+      "main"
+      "side";
     grid-template-columns: minmax(0, 1fr);
   }
 

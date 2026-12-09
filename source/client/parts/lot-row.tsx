@@ -45,13 +45,13 @@ export function LotRow(props: LotRowProps): JSX.Element {
           showsPrice={false}
           stage={props.item.analysis.upcomingStage}
         />
-        <p class="verdict-line">
-          <span class="badge" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
-            {verdictLabel(props.item.analysis.judgment.verdict)}
-          </span>{" "}
-          <span class="muted">{verdictReason(props.item.analysis.judgment)}</span>
-        </p>
         <MiniRuler analysis={props.item.analysis} />
+      </div>
+      <div class="lot-verdict" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
+        <p class="verdict-label" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
+          {verdictLabel(props.item.analysis.judgment.verdict)}
+        </p>
+        <p class="lot-verdict-reason">{verdictReason(props.item.analysis.judgment)}</p>
       </div>
       <div class="lot-side">
         <p class="label">
