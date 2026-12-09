@@ -1,13 +1,19 @@
 import type {
+  BidRequest,
+  BidStatusRequest,
   ChecklistRequest,
   CostLineRequest,
+  DealMemberRequest,
+  DealTermsRequest,
   DebtRequest,
   DocumentsRequest,
   FieldRequest,
   LotPageView,
+  MoveRequest,
   ReviewRequest,
   SaleTermsRequest,
   ScenarioRequest,
+  ShareModeRequest,
   SimulationView,
   VoteRequest,
 } from "#source/contract/api.ts";
@@ -110,4 +116,57 @@ export async function recordReview(
   request: ReviewRequest,
 ): Promise<LotPageView> {
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/reviews`, request);
+}
+
+export async function loadLotAtBid(
+  opportunityId: string,
+  bidInCents: number,
+): Promise<LotPageView> {
+  return getJson<LotPageView>(`${lotApiPath(opportunityId)}?bid=${String(bidInCents)}`);
+}
+
+export async function joinDeal(opportunityId: string): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/join`, {});
+}
+
+export async function updateDealMember(
+  opportunityId: string,
+  personId: string,
+  request: DealMemberRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/members/${personId}`, request);
+}
+
+export async function chooseShareMode(
+  opportunityId: string,
+  request: ShareModeRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/share-mode`, request);
+}
+
+export async function saveDealTerms(
+  opportunityId: string,
+  request: DealTermsRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/terms`, request);
+}
+
+export async function placeBid(opportunityId: string, request: BidRequest): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids`, request);
+}
+
+export async function changeBidStatus(
+  opportunityId: string,
+  bidId: string,
+  request: BidStatusRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}/status`, request);
+}
+
+export async function undoBid(opportunityId: string, bidId: string): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}/undo`, {});
+}
+
+export async function moveCard(opportunityId: string, request: MoveRequest): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/move`, request);
 }

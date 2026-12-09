@@ -19,10 +19,24 @@ export function createLotAction(show: (view: LotPageView) => void): LotAction {
       setSaving(false);
     }
   };
-  return { isSaving, problems, run };
+  const attempt = async (work: () => Promise<void>): Promise<boolean> => {
+    setSaving(true);
+    try {
+      await work();
+      setProblems([]);
+      return true;
+    } catch (error) {
+      setProblems(problemsOf(error));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+  return { attempt, isSaving, problems, run };
 }
 
 export type LotAction = {
+  attempt: (work: () => Promise<void>) => Promise<boolean>;
   isSaving: () => boolean;
   problems: () => readonly string[];
   run: (call: () => Promise<LotPageView>) => Promise<boolean>;

@@ -60,6 +60,7 @@ export const copy = {
   breakEvenTitle: "Pontos de equilíbrio",
   buyerDebts: "Dívidas que o comprador paga",
   calculationPending: "Não calculado",
+  cancelBid: "Voltar sem registrar",
   cardsMoved: "Cards movidos",
   cashBeforeSale: "Dinheiro antes da venda",
   ceiling: "Teto do grupo",

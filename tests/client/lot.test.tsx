@@ -166,7 +166,7 @@ test("resumes the automatic moves of a held lot and waits for a scenario", async
   await waitFor(() => {
     expect(screen.queryByRole("button", { name: "Retomar os movimentos automáticos" })).toBeNull();
   });
-  expect(screen.getByText("Diligência")).toBeVisible();
+  expect(document.querySelector("header.lot-header .label")).toHaveTextContent("Diligência");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

@@ -26,7 +26,7 @@ export function newLotPath(groupId: string): string {
 }
 
 export function lotPath(opportunityId: string): string {
-  return `/opportunities/${opportunityId}`;
+  return `${APPLICATION_BASE}/opportunities/${opportunityId}`;
 }
 
 export function boardPath(groupId: string): string {
@@ -47,4 +47,8 @@ export function membersPath(groupId: string): string {
 
 export function dossierPath(opportunityId: string): string {
   return `/opportunities/${opportunityId}/dossier`;
+}
+
+export function groupSimulationPath(opportunityId: string): string {
+  return `/opportunities/${opportunityId}/group-simulation`;
 }

@@ -6,17 +6,24 @@ import { loadLot } from "#source/client/api/lots.ts";
 import { useCurrentGroup } from "#source/client/current-group.ts";
 import { lotTitle } from "#source/client/lot-summary.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { BidsPanel } from "#source/client/parts/bids-panel.tsx";
 import { ChecklistPanel } from "#source/client/parts/checklist-panel.tsx";
 import { CostSheet } from "#source/client/parts/cost-sheet.tsx";
+import { DealPanel } from "#source/client/parts/deal-panel.tsx";
 import { DealRuler } from "#source/client/parts/deal-ruler.tsx";
+import { DealTermsPanel } from "#source/client/parts/deal-terms-panel.tsx";
 import { DebtsPanel } from "#source/client/parts/debts-panel.tsx";
+import { DecisionPanel } from "#source/client/parts/decision-panel.tsx";
 import { DocumentsPanel } from "#source/client/parts/documents-panel.tsx";
 import { LotFacts } from "#source/client/parts/lot-facts.tsx";
 import { LotHeader } from "#source/client/parts/lot-header.tsx";
+import { HistoryPanel, LotActivityPanel } from "#source/client/parts/lot-records.tsx";
+import { MovePanel } from "#source/client/parts/move-panel.tsx";
 import { ResultsPanel } from "#source/client/parts/results-panel.tsx";
 import { ReviewsPanel } from "#source/client/parts/reviews-panel.tsx";
 import { SaleTermsPanel } from "#source/client/parts/sale-terms-panel.tsx";
 import { ScenarioForm } from "#source/client/parts/scenario-form.tsx";
+import { TasksPanel } from "#source/client/parts/tasks-panel.tsx";
 
 export function LotScreen(): JSX.Element {
   const params = useParams();
@@ -47,7 +54,15 @@ export function LotScreen(): JSX.Element {
           <ReviewsPanel onView={show} view={view()} />
         </div>
         <div class="stack">
+          <TasksPanel view={view()} />
+          <DealPanel onView={show} view={view()} />
+          <DealTermsPanel onView={show} view={view()} />
+          <DecisionPanel onView={show} view={view()} />
+          <BidsPanel onView={show} view={view()} />
           <DocumentsPanel onView={show} view={view()} />
+          <MovePanel onView={show} view={view()} />
+          <HistoryPanel view={view()} />
+          <LotActivityPanel view={view()} />
         </div>
       </div>
     </>

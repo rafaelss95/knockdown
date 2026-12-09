@@ -63,7 +63,7 @@ test("lists each lot with its facts, its ruler, and the triage votes", async () 
   const opportunityId = await newLot(worker, groupId);
   openApplication(`/app/groups/${groupId}`);
   const title = await screen.findByRole("link", { name: "Casa · Rua A, 1" });
-  expect(title).toHaveAttribute("href", `/opportunities/${opportunityId}`);
+  expect(title).toHaveAttribute("href", `/app/opportunities/${opportunityId}`);
   const row = title.closest("li") ?? document.body;
   expect(row).toHaveTextContent("Aracaju - SE");
   expect(row).toHaveTextContent("R$ 90.000,00");

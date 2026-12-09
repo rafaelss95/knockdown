@@ -106,7 +106,7 @@ The session that started this plan could not install packages, so it built the A
 | Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done        |
 | Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Not started |
 | Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Not started |
-| Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Not started |
+| Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done        |
 | Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Not started |
 | Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Not started |
 | New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Not started |
@@ -152,6 +152,12 @@ The session that started this plan could not install packages, so it built the A
 - The lot screen has the values of the lot with their evidence and history, the sale terms with their versions, the checklist of the sale type, the debts grouped by the acquisition year, the professional reviews, and the document links.
 - A form checks what the page form checked before the call and shows the same problem codes, through `FormError` in `source/client/forms.ts`. The API checks the rest.
 - After a new debt, line, or review is saved, the form clears its typed fields and keeps its choices. Solid sets `selected` as a property, so `form.reset()` would send every select back to its first option.
+
+### What the third lot step added
+
+- The lot screen has the open tasks, the deal with its members, shares, and pocket limits, the purchase structure and exit rule, the vote to enter the auction, the bids, the manual move, the version history, and every activity of the lot.
+- A placed bid first asks `GET /api/opportunities/:opportunityId?bid=` for the lot at that value and shows the bid, the profit, the pocket bid limit, and the ceiling. Only the confirmation sends `isConfirmed: true`. "Voltar sem registrar" goes back to the form.
+- The lot screen now has every section, so `lotPath` opens it in the app, from the lot list and from the feed. The dossier and the group simulation still open their HTML pages.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 
