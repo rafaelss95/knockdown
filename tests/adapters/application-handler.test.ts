@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import type { RejectedRow } from "#source/adapters/caixa/caixa-list.ts";
 import type { Ports } from "#source/application/ports.ts";
 import {
   developmentAuthentication,
   refuseEveryone,
 } from "#source/adapters/access/authentication.ts";
+import { decodeListFile } from "#source/adapters/caixa/caixa-list.ts";
 import { handleRequest } from "#source/adapters/http/application-handler.ts";
+import { HEAD_LINE_COUNT } from "#source/adapters/http/list-parts.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
 import { importLots } from "#source/application/list-import.ts";
@@ -24,6 +27,7 @@ const LONG_LIST_COUNT = 60;
 const LOTS_PER_PAGE = 50;
 const LOWER_PRICE_IN_CENTS = 7_000_000;
 const COMMISSION_IN_BASIS_POINTS = 500;
+const TEST_PART_LINE_COUNT = 3;
 
 function client(ports: Ports, email: string = OWNER_EMAIL): Client {
   const dependencies = { authenticate: developmentAuthentication(email), ports };
@@ -127,6 +131,106 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   expectCleanMarkup(settingsMarkup);
   const importPage = await browser.get(`${groupPath}/import`);
   expect(importPage.status).toBe(HttpStatus.OK);
+});
+
+async function sendListInParts(
+  browser: Client,
+  groupPath: string,
+  lines: readonly string[],
+): Promise<FormData> {
+  const head = lines.slice(0, HEAD_LINE_COUNT);
+  const totals = { changed: 0, created: 0, skipped: 0, unchanged: 0 };
+  const listed: string[] = [];
+  const states = new Set<string>();
+  const rejected: string[] = [];
+  for (let start = 0; start < lines.length; start += TEST_PART_LINE_COUNT) {
+    const response = await browser.post(
+      `${groupPath}/import/parts`,
+      JSON.stringify({
+        firstLineNumber: start + 1,
+        head,
+        lines: lines.slice(start, start + TEST_PART_LINE_COUNT),
+        origin: "list-se.csv",
+      }),
+    );
+    expect(response.status).toBe(HttpStatus.OK);
+    const part: PartResponse = await response.json();
+    totals.changed += part.changed;
+    totals.created += part.created;
+    totals.skipped += part.skipped;
+    totals.unchanged += part.unchanged;
+    listed.push(...part.listedIdentifiers);
+    rejected.push(...part.rejectedRows.map((row) => `${String(row.lineNumber)}:${row.problem}`));
+    for (const state of part.states) {
+      states.add(state);
+    }
+  }
+  return form({
+    changed: String(totals.changed),
+    created: String(totals.created),
+    listed: listed.join(" "),
+    origin: "list-se.csv",
+    rejected: rejected.join(" "),
+    skipped: String(totals.skipped),
+    states: [...states].join(" "),
+    unchanged: String(totals.unchanged),
+  });
+}
+
+test("imports the CAIXA list in parts and ends on the same result page", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const importPage = await browser.get(`${groupPath}/import`);
+  const importMarkup = await importPage.text();
+  expect(importMarkup).toContain(`data-parts-path="${groupPath}/import/parts"`);
+  expect(importMarkup).toContain(`action="${groupPath}/import/finish"`);
+  expect(importMarkup).toMatch(/data-problem="missing-header"\s+hidden/u);
+  expectCleanMarkup(importMarkup);
+  const file = readFileSync(join(repositoryRoot(), "tests", "fixtures", "caixa-list-se.csv"));
+  const lines = decodeListFile(file).split(/\r?\n/u);
+  const finished = await browser.post(
+    `${groupPath}/import/finish`,
+    await sendListInParts(browser, groupPath, lines),
+  );
+  const finishedMarkup = await finished.text();
+  expect(finished.status).toBe(HttpStatus.OK);
+  expect(finishedMarkup).toContain("<dt>Novos</dt>");
+  expect(finishedMarkup).toContain("Linha 8: Falta o número do imóvel");
+  expectCleanMarkup(finishedMarkup);
+  const list = await browser.get(groupPath);
+  const listMarkup = await list.text();
+  expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
+  expect(listMarkup).toContain("Fora da busca salva: 0 · Linhas não lidas: 1 · SE · list-se.csv");
+});
+
+test("answers a part without the CAIXA header and refuses broken parts and summaries", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const foreign = await browser.post(
+    `${groupPath}/import/parts`,
+    JSON.stringify({ firstLineNumber: 1, head: ["name;value"], lines: ["a;1"], origin: "x.csv" }),
+  );
+  expect(foreign.status).toBe(HttpStatus.OK);
+  await expect(foreign.json()).resolves.toMatchObject({
+    created: 0,
+    problem: "missing-header",
+  });
+  const broken = await browser.post(`${groupPath}/import/parts`, "not json");
+  expect(broken.status).toBe(HttpStatus.BAD_REQUEST);
+  await expect(broken.text()).resolves.toContain("Recarregue a página e envie o arquivo de novo.");
+  const brokenSummary = await browser.post(
+    `${groupPath}/import/finish`,
+    form({ origin: "x.csv", states: "Sergipe" }),
+  );
+  expect(brokenSummary.status).toBe(HttpStatus.BAD_REQUEST);
+  const stranger = client(ports, "stranger@example.test");
+  const foreignGroup = await stranger.post(
+    `${groupPath}/import/parts`,
+    JSON.stringify({ firstLineNumber: 1, head: ["name;value"], lines: ["a;1"], origin: "x.csv" }),
+  );
+  expect(foreignGroup.status).toBe(HttpStatus.MISSING);
 });
 
 test("edits a lot until it reproduces the reference example", async () => {
@@ -855,7 +959,18 @@ test("cycles the theme and keeps the visitor on the same page", async () => {
 
 type Client = {
   get: (path: string) => Promise<Response>;
-  post: (path: string, body: FormData) => Promise<Response>;
+  post: (path: string, body: FormData | string) => Promise<Response>;
+};
+
+type PartResponse = {
+  changed: number;
+  created: number;
+  listedIdentifiers: readonly string[];
+  problem: string | null;
+  rejectedRows: readonly RejectedRow[];
+  skipped: number;
+  states: readonly string[];
+  unchanged: number;
 };
 
 test("answers every invalid form with the problem instead of a change", async () => {

@@ -10,7 +10,9 @@ writeFileSync(
   join(output, "styles", "main.css"),
   expandCustomMedia(readFileSync(join(root, "source", "client", "main.css"), "utf8")),
 );
-writeFileSync(
-  join(output, "client", "ruler.js"),
-  transpileClient(readFileSync(join(root, "source", "client", "ruler.ts"), "utf8")),
-);
+for (const name of ["list-import", "ruler"]) {
+  writeFileSync(
+    join(output, "client", `${name}.js`),
+    transpileClient(readFileSync(join(root, "source", "client", `${name}.ts`), "utf8")),
+  );
+}

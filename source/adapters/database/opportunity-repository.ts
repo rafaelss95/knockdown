@@ -79,6 +79,24 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .all();
       return results.map((row) => opportunityFrom(row));
     },
+    forSourceIdentifiers: async (groupId, sourceIdentifiers) => {
+      const { results } = await database
+        .prepare(
+          "SELECT * FROM opportunities WHERE group_id = ? AND source_identifier IN (SELECT value FROM json_each(?)) ORDER BY created_at, id",
+        )
+        .bind(groupId, JSON.stringify(sourceIdentifiers))
+        .all();
+      return results.map((row) => opportunityFrom(row));
+    },
+    latestVersions: async (opportunityIds) => {
+      const { results } = await database
+        .prepare(
+          "SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE lot_versions.id IN (SELECT MAX(id) FROM lot_versions WHERE opportunity_id IN (SELECT value FROM json_each(?)) GROUP BY opportunity_id)",
+        )
+        .bind(JSON.stringify(opportunityIds))
+        .all();
+      return new Map(results.map((row) => [textColumn(row, "opportunity_id"), versionFrom(row)]));
+    },
     update: async (opportunity) => {
       await database
         .prepare(

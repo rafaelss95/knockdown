@@ -1,0 +1,150 @@
+import { expect, test } from "vitest";
+import { ListProblem, RowProblem } from "#source/adapters/caixa/caixa-list.ts";
+import {
+  finishedListFrom,
+  HEAD_LINE_COUNT,
+  listPartFrom,
+  partResult,
+} from "#source/adapters/http/list-parts.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
+import { sampleLot } from "#tests/support/ports.ts";
+
+const LATER_LINE_NUMBER = 41;
+const REJECTED_LINE_NUMBER = 8;
+const TOO_MANY_LINE_COUNT = 201;
+const TOO_LONG_LINE_LENGTH = 5001;
+const TOO_LONG_BODY_LENGTH = 1_200_001;
+const TOO_LONG_ORIGIN_LENGTH = 256;
+const CREATED_COUNT = 3;
+const UNCHANGED_COUNT = 2;
+
+function partBody(overrides: Readonly<Record<string, unknown>> = {}): string {
+  return JSON.stringify({
+    firstLineNumber: LATER_LINE_NUMBER,
+    head: ["header"],
+    lines: ["row"],
+    origin: " list.csv ",
+    ...overrides,
+  });
+}
+
+function finishForm(overrides: Readonly<Record<string, string>> = {}): FormData {
+  const fields = {
+    changed: "1",
+    created: String(CREATED_COUNT),
+    listed: " 8444411404840  8444405066113 ",
+    origin: "list.csv",
+    rejected: `${String(REJECTED_LINE_NUMBER)}:missing-identifier`,
+    skipped: "0",
+    states: "SE",
+    unchanged: String(UNCHANGED_COUNT),
+    ...overrides,
+  };
+  const form = new FormData();
+  for (const [name, value] of Object.entries(fields)) {
+    form.append(name, value);
+  }
+  return form;
+}
+
+test("reads a part sent by the browser module", () => {
+  expect(listPartFrom(partBody())).toEqual({
+    firstLineNumber: LATER_LINE_NUMBER,
+    head: ["header"],
+    lines: ["row"],
+    origin: "list.csv",
+  });
+});
+
+test("refuses a part that the browser module would never send", () => {
+  const bodies = [
+    "not json",
+    "[]",
+    "null",
+    partBody({ firstLineNumber: 0 }),
+    partBody({ firstLineNumber: 1.5 }),
+    partBody({ firstLineNumber: "1" }),
+    partBody({ head: [] }),
+    partBody({ head: Array.from({ length: HEAD_LINE_COUNT + 1 }, () => "line") }),
+    partBody({ lines: Array.from({ length: TOO_MANY_LINE_COUNT }, () => "line") }),
+    partBody({ lines: ["a".repeat(TOO_LONG_LINE_LENGTH)] }),
+    partBody({ lines: [1] }),
+    partBody({ lines: "row" }),
+    partBody({ origin: " " }),
+    partBody({ origin: "a".repeat(TOO_LONG_ORIGIN_LENGTH) }),
+    partBody({ origin: null }),
+    " ".repeat(TOO_LONG_BODY_LENGTH),
+  ];
+  for (const body of bodies) {
+    expect(() => listPartFrom(body)).toThrow(ValidationError);
+  }
+});
+
+test("answers a part with its counts, identifiers, states, and rejected rows", () => {
+  const rejectedRows = [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.INVALID_STATE }];
+  const list = {
+    lots: [
+      sampleLot(),
+      sampleLot({ sourceIdentifier: "8444400000002", state: "AL" }),
+      sampleLot({ sourceIdentifier: "8444400000003" }),
+    ],
+    problem: null,
+    rejectedRows,
+  };
+  const summary = { changed: 0, created: CREATED_COUNT, delisted: 0, skipped: 0, unchanged: 0 };
+  expect(partResult(list, summary)).toEqual({
+    changed: 0,
+    created: CREATED_COUNT,
+    listedIdentifiers: ["8444411404840", "8444400000002", "8444400000003"],
+    problem: null,
+    rejectedRows,
+    skipped: 0,
+    states: ["SE", "AL"],
+    unchanged: 0,
+  });
+  const foreign = { lots: [], problem: ListProblem.MISSING_HEADER, rejectedRows: [] };
+  expect(partResult(foreign, { ...summary, created: 0 })).toMatchObject({
+    listedIdentifiers: [],
+    problem: ListProblem.MISSING_HEADER,
+  });
+});
+
+test("reads the summary the browser module sends at the end of an import", () => {
+  expect(finishedListFrom(finishForm())).toEqual({
+    rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER }],
+    report: {
+      listedIdentifiers: ["8444411404840", "8444405066113"],
+      origin: "list.csv",
+      rejectedRowCount: 1,
+      states: ["SE"],
+      summary: {
+        changed: 1,
+        created: CREATED_COUNT,
+        delisted: 0,
+        skipped: 0,
+        unchanged: UNCHANGED_COUNT,
+      },
+    },
+  });
+  expect(
+    finishedListFrom(finishForm({ listed: "", rejected: "", states: "" })).report,
+  ).toMatchObject({ listedIdentifiers: [], rejectedRowCount: 0, states: [] });
+});
+
+test("refuses a summary that the browser module would never send", () => {
+  const overrides = [
+    { origin: "" },
+    { listed: "84444a" },
+    { states: "Sergipe" },
+    { rejected: "8:unknown" },
+    { rejected: "eight:missing-identifier" },
+    { rejected: "0:missing-identifier" },
+    { created: "" },
+    { changed: "-1" },
+    { skipped: "x" },
+    { unchanged: "1.5" },
+  ];
+  for (const override of overrides) {
+    expect(() => finishedListFrom(finishForm(override))).toThrow(ValidationError);
+  }
+});

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import type { CaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import {
   caixaHeadings,
   kindFromDescription,
@@ -11,6 +12,7 @@ import {
   decodeListFile,
   ListProblem,
   readCaixaList,
+  readCaixaRows,
   RowProblem,
 } from "#source/adapters/caixa/caixa-list.ts";
 import { SaleType } from "#source/domain/diligence.ts";
@@ -19,6 +21,9 @@ import { repositoryRoot } from "#tests/repository-root.ts";
 
 const REJECTED_LINE_NUMBER = 8;
 const STATE_LINE_NUMBER = 2;
+const HEAD_LINE_COUNT = 20;
+const PART_LINE_COUNT = 2;
+const LATER_LINE_NUMBER = 40;
 
 function fixture(): string {
   return decodeListFile(
@@ -64,6 +69,37 @@ test("reads a list saved as UTF-8 as well", () => {
   expect(readCaixaList(decodeListFile(utf8)).lots).toHaveLength(
     readCaixaList(fixture()).lots.length,
   );
+});
+
+test("reads the list in parts with the same lots and line numbers as the whole file", () => {
+  const lines = fixture().split(/\r?\n/u);
+  const head = lines.slice(0, HEAD_LINE_COUNT);
+  const parts: CaixaList[] = [];
+  for (let start = 0; start < lines.length; start += PART_LINE_COUNT) {
+    parts.push(readCaixaRows(head, lines.slice(start, start + PART_LINE_COUNT), start + 1));
+  }
+  expect(parts.every((part) => part.problem == null)).toBe(true);
+  expect({
+    lots: parts.flatMap((part) => part.lots),
+    problem: null,
+    rejectedRows: parts.flatMap((part) => part.rejectedRows),
+  }).toEqual(readCaixaList(fixture()));
+});
+
+test("numbers the rows of a later part from its first line", () => {
+  const head = [caixaHeadings.join(";")];
+  const result = readCaixaRows(head, [";SE;ARACAJU;;;;;;;;"], LATER_LINE_NUMBER);
+  expect(result.rejectedRows).toEqual([
+    { lineNumber: LATER_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
+  ]);
+});
+
+test("rejects a part whose head has no CAIXA header", () => {
+  expect(readCaixaRows(["name;value"], ["first;1"], LATER_LINE_NUMBER)).toEqual({
+    lots: [],
+    problem: ListProblem.MISSING_HEADER,
+    rejectedRows: [],
+  });
 });
 
 test("rejects a file without the CAIXA header", () => {

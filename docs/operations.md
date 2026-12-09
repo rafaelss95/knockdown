@@ -14,9 +14,9 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 
 ## One-time Cloudflare setup
 
-### 1. Turn on the Workers Paid plan
+### 1. Start on the Workers Free plan
 
-In the dashboard, open Workers and Pages, then Plans, and choose the paid plan (US$ 5 per month). The Free plan stops a request after 10 milliseconds of CPU time, which is too little to import a state list. See [Plan limits](#plan-limits).
+There is nothing to turn on. Knockdown starts on the Free plan, and the import sends a state list in parts to stay inside its CPU limit (D-49). [Plan limits](#plan-limits) says when to move to Workers Paid.
 
 ### 2. Create the API token
 
@@ -76,7 +76,7 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 ## Day-to-day care
 
 - Add a member: add the e-mail to the Access policy, then add the same e-mail in Knockdown under Members.
-- Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The result lists every row Knockdown could not read, with the reason, and an import that fails saves nothing.
+- Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The browser sends the list in parts of 100 lines, and the result lists every row Knockdown could not read, with the reason. If an import stops, the parts already sent stay saved, and sending the same file again finishes it without repeating lots.
 - Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.
 - Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "What changed".
@@ -85,11 +85,11 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 
 ## Plan limits
 
-Knockdown needs the Workers Paid plan (US$ 5 per month), turned on in step 1 of the setup. The Free plan allows 10 milliseconds of CPU time per request, and importing a state list or analyzing a few hundred lots can take longer than that.
+Knockdown starts on the Workers Free plan, which allows 10 milliseconds of CPU time and 50 D1 queries per request. The import fits because the browser sends a state list in parts of 100 lines (D-49). The lot list, My bids, and the daily job analyze every lot of the group on each run, so a group that follows a few hundred lots can pass the CPU limit.
 
-The number of D1 queries never depends on the number of lots (D-46, D-47). Measured with about 1,000 lots: an import of 1,000 new lots needs 9 queries, the lot list 14, My bids 4, the daily job 18, and a lot page 30.
+The number of D1 queries never depends on the number of lots (D-46, D-47). Measured with about 1,000 lots: an import of 1,000 new lots in one request needs 9 queries, a part of an import 7, the end of an import 4, the lot list 14, My bids 4, the daily job 18, and a lot page 30.
 
-The paid plan allows 1,000 D1 queries per request and 30 seconds of CPU time. Errors from these limits appear under the Worker's Metrics and Logs.
+When a page answers with Cloudflare error 1102, or the Worker's Logs report that it exceeded the CPU limit, turn on Workers Paid (US$ 5 per month) in the dashboard under Workers and Pages, then Plans. The paid plan allows 30 seconds of CPU time and 1,000 D1 queries per request. Nothing else changes.
 
 ## Lockfile
 

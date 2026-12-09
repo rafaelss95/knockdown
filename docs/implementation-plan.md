@@ -117,6 +117,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | No page is wider than the screen at 360, 768, 1024, 1280, and 1600 pixels                                                                     | FR-26       | Done   |
 | A printed dossier keeps each section whole on its page                                                                                        | FR-28       | Done   |
 | The interface reads in Brazilian Portuguese, with Brazilian money, date, and number formats                                                   | D-61        | Done   |
+| A state list goes up in parts of 100 lines, so an import fits the CPU limit of the Workers Free plan                                          | FR-02, D-49 | Done   |
 
 ## M7 Later requirements
 

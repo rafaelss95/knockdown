@@ -23,7 +23,7 @@ source/
   application/     use cases and the ports they need
   adapters/        D1 repositories, Access identity, HTTP routes, views, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
-  client/          the browser module for the deal ruler
+  client/          the browser modules for the deal ruler and the list import
   checks/          repository guardrails, never shipped
 ```
 
@@ -125,7 +125,7 @@ sequenceDiagram
   Worker-->>Browser: HTML
 ```
 
-A form post follows the same path, plus the same-origin check, and answers with a redirect to the page it changed. The browser module of the ruler asks `GET /opportunities/{id}/simulation?bid=` for the figures and the ruler geometry as JSON, and never posts.
+A form post follows the same path, plus the same-origin check, and answers with a redirect to the page it changed. The browser module of the ruler asks `GET /opportunities/{id}/simulation?bid=` for the figures and the ruler geometry as JSON, and never posts. The import module posts each part of a state list as JSON to `POST /groups/{id}/import/parts` and ends with a form post to `POST /groups/{id}/import/finish`, which answers with the result page (D-49).
 
 ## Daily job
 

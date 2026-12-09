@@ -8,7 +8,7 @@ import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { AuctionStage } from "#source/domain/sale-terms.ts";
-import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
+import { decodeListFile, readCaixaList, readCaixaRows } from "#source/adapters/caixa/caixa-list.ts";
 import { copy, problemText } from "#source/adapters/http/copy.ts";
 import {
   basisPointsToField,
@@ -29,6 +29,7 @@ import {
   optionalCents,
   optionalWholeNumber,
 } from "#source/adapters/http/forms.ts";
+import { finishedListFrom, listPartFrom, partResult } from "#source/adapters/http/list-parts.ts";
 import {
   csvResponse,
   htmlResponse,
@@ -67,7 +68,7 @@ import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import { simulateGroup } from "#source/application/group-simulation.ts";
 import { filterOpportunities, pageOf } from "#source/application/list-filter.ts";
-import { importLots } from "#source/application/list-import.ts";
+import { finishListImport, importListPart, importLots } from "#source/application/list-import.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
 import {
   createOpportunity,
@@ -125,6 +126,8 @@ const routes = [
   { handler: rule, method: HttpMethod.POST, pattern: "/groups/:groupId/rules" },
   { handler: importPage, method: HttpMethod.GET, pattern: "/groups/:groupId/import" },
   { handler: importList, method: HttpMethod.POST, pattern: "/groups/:groupId/import" },
+  { handler: importPart, method: HttpMethod.POST, pattern: "/groups/:groupId/import/parts" },
+  { handler: finishImport, method: HttpMethod.POST, pattern: "/groups/:groupId/import/finish" },
   {
     handler: newOpportunity,
     method: HttpMethod.GET,
@@ -424,6 +427,33 @@ async function importList(context: RequestContext): Promise<Response> {
     groupId,
     copy.importResult,
     importBody(group, { problem: null, rejectedRows: list.rejectedRows, summary }),
+  );
+}
+
+async function importPart(context: RequestContext): Promise<Response> {
+  const groupId = parameter(context, "groupId");
+  const part = listPartFrom(await context.request.text());
+  const list = readCaixaRows(part.head, part.lines, part.firstLineNumber);
+  const summary = await importListPart(
+    context.ports,
+    context.actor,
+    groupId,
+    list.lots,
+    part.origin,
+  );
+  return jsonResponse(partResult(list, summary));
+}
+
+async function finishImport(context: RequestContext): Promise<Response> {
+  const groupId = parameter(context, "groupId");
+  const { group } = await showGroup(context.ports, context.actor, groupId);
+  const { rejectedRows, report } = finishedListFrom(await context.request.formData());
+  const summary = await finishListImport(context.ports, context.actor, groupId, report);
+  return render(
+    context,
+    groupId,
+    copy.importResult,
+    importBody(group, { problem: null, rejectedRows, summary }),
   );
 }
 
