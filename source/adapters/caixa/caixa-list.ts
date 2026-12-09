@@ -24,6 +24,10 @@ export function decodeListFile(bytes: Uint8Array): string {
   }
 }
 
+export function hasCaixaHeader(text: string): boolean {
+  return text.split(/\r?\n/u).some((line) => isHeader(line));
+}
+
 export function readCaixaList(text: string): CaixaList {
   const lines = text.split(/\r?\n/u);
   return readCaixaRows(lines, lines, FIRST_LINE_NUMBER);

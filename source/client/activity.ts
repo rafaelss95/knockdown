@@ -103,6 +103,14 @@ function detailParts(activity: Activity): string[] {
         textOf(activity, "source"),
       ];
     }
+    case ActivityKind.LIST_CHECKED: {
+      return [
+        textOf(activity, "state"),
+        countOf(activity, "isAvailable") === 1
+          ? copy.listAvailable
+          : `${copy.listRefused} (${String(countOf(activity, "status"))})`,
+      ];
+    }
     case ActivityKind.LIST_IMPORTED: {
       return [
         `${copy.lotsCreated}: ${String(countOf(activity, "created"))}`,

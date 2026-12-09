@@ -13,6 +13,7 @@ import { sampleLot } from "#tests/support/ports.ts";
 
 const OWNER_EMAIL = "owner@example.test";
 const PRICE_IN_CENTS = 9_000_000;
+const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
 const LOTS_PER_PAGE = 50;
 const RULER_PART_COUNT = 4;
@@ -170,4 +171,25 @@ test("draws the mini ruler of a lot with a complete scenario", async () => {
     "segment-profit",
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("shows in the feed whether the CAIXA list could be downloaded", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ["SE", "AL"] });
+  await runDailyJob({
+    ...worker.ports,
+    listProbe: {
+      check: async (state) => ({ isAvailable: state === "SE", status: REFUSED_STATUS }),
+    },
+  });
+  openApplication(`/groups/${groupId}`);
+  const feed = await screen.findByRole("complementary");
+  await waitFor(() => {
+    expect(feed).toHaveTextContent("Testou o download automático da lista da CAIXA");
+  });
+  expect(feed).toHaveTextContent("A lista pode ser baixada sem upload");
+  expect(feed).toHaveTextContent(
+    "A CAIXA recusou o download. Continue enviando o arquivo à mão (403)",
+  );
 });

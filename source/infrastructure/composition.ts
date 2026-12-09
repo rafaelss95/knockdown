@@ -9,6 +9,7 @@ import {
   developmentAuthentication,
   refuseEveryone,
 } from "#source/adapters/access/authentication.ts";
+import { caixaListProbe } from "#source/adapters/caixa/caixa-download.ts";
 import { databasePorts } from "#source/adapters/database/ports.ts";
 import { parseObject } from "#source/adapters/database/rows.ts";
 import { emailNotifier, silentNotifier } from "#source/adapters/email/notifier.ts";
@@ -23,6 +24,7 @@ export function dependencies(environment: Environment): Dependencies {
       () => new Date().toISOString(),
       () => crypto.randomUUID(),
       notifier(environment),
+      caixaListProbe(fetch),
     ),
   };
 }

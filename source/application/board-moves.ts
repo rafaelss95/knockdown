@@ -17,6 +17,7 @@ const feedKinds = [
   ActivityKind.CARD_MOVED,
   ActivityKind.DAILY_RUN,
   ActivityKind.DOCUMENTS_CHANGED,
+  ActivityKind.LIST_CHECKED,
   ActivityKind.LIST_IMPORTED,
   ActivityKind.LOT_CHANGED,
   ActivityKind.LOT_CREATED,

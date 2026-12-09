@@ -70,6 +70,7 @@ export async function runDailyJob(ports: Ports): Promise<number> {
     const run = await settleGroup(ports, group.id, null);
     const digest = buildDigest(run.entries, calendarDateOf(ports.clock()));
     const emailedCount = hasNews(digest) ? await sendDigest(ports, group, digest) : 0;
+    await checkLists(ports, group);
     await ports.activities.add({
       createdAt: ports.clock(),
       createdBy: null,
@@ -88,6 +89,21 @@ export async function runDailyJob(ports: Ports): Promise<number> {
     movedCount += run.movedCount;
   }
   return movedCount;
+}
+
+async function checkLists(ports: Ports, group: PurchaseGroup): Promise<void> {
+  for (const state of group.savedSearch.states) {
+    const check = await ports.listProbe.check(state);
+    await ports.activities.add({
+      createdAt: ports.clock(),
+      createdBy: null,
+      detail: { isAvailable: check.isAvailable ? 1 : 0, state, status: check.status },
+      groupId: group.id,
+      isAutomatic: true,
+      kind: ActivityKind.LIST_CHECKED,
+      opportunityId: null,
+    });
+  }
 }
 
 async function sendDigest(ports: Ports, group: PurchaseGroup, digest: Digest): Promise<number> {
