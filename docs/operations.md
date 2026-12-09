@@ -79,9 +79,21 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 - Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The browser sends the list in parts of 100 lines, and the result lists every row Knockdown could not read, with the reason. If an import stops, the parts already sent stay saved, and sending the same file again finishes it without repeating lots.
 - Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.
-- Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "What changed".
+- Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "What changed": the cards it checked and moved, the worthwhile lots, the e-mails sent, and one entry per state that says whether the CAIXA list could be downloaded without an upload.
+- Assumptions: the Members page holds the group assumptions. Each lot uses them for every input nobody typed, and the verdict follows them.
 - Backups: D1 keeps a point-in-time history. Restore with `npx wrangler d1 time-travel restore knockdown --timestamp=<time>`.
 - Logs: Workers observability is on. Open the Worker in the dashboard, then Logs.
+
+## Daily summary by e-mail
+
+The daily summary is always on the lot list. To also receive it by e-mail, on the Free plan:
+
+1. Add a domain you own to Cloudflare, with Cloudflare DNS, and turn on Email Routing for it.
+2. Under Email Routing, then Destination addresses, add the e-mail of every member and have each one open the verification e-mail.
+3. Add a `send_email` binding named `DIGEST_EMAIL` to `wrangler.json`, with `allowed_destination_addresses` listing those addresses.
+4. Add the variables `DIGEST_SENDER`, an address on that domain such as `knockdown@example.com`, and `APPLICATION_URL`, the address of the Worker, to `vars` in `wrangler.json`.
+
+Sending to verified addresses costs nothing on any plan. A member whose address is not verified is skipped, and the daily job entry counts the e-mails sent.
 
 ## Plan limits
 

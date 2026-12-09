@@ -46,7 +46,7 @@ Every repetitive and reversible step runs on its own when the source allows it: 
 
 ## 4. Release scope
 
-The first release (v1) contains the requirements FR-01 to FR-30. The later requirements LR-01 to LR-10 are planned in [implementation-plan.md](implementation-plan.md) and wait for the conditions written next to them (D-02).
+The first release (v1) contains the requirements FR-01 to FR-32. The later requirements LR-01 to LR-10 are planned in [implementation-plan.md](implementation-plan.md) and wait for the conditions written next to them (D-02).
 
 ## 5. Functional requirements
 
@@ -206,8 +206,8 @@ The board has the columns Discovered, In analysis, Diligence, Ready to bid, Bid 
 
 | Column       | Entry rule                                                                      |
 | ------------ | ------------------------------------------------------------------------------- |
-| Discovered   | A lot was imported or typed and matches a saved search                          |
-| In analysis  | The triage rule passed                                                          |
+| Discovered   | A lot matches a saved search, or the verdict of a card it discarded improved    |
+| In analysis  | The triage rule passed, or the verdict is worthwhile while the triage is open   |
 | Diligence    | The auction notice and the property record links are recorded                   |
 | Ready to bid | No critical task is open, the ceiling is calculated, and the group voted to bid |
 | Bid placed   | A bid was recorded as placed                                                    |
@@ -261,17 +261,34 @@ Each opportunity has a printable dossier page with the lot, sale type, evidence,
 The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28). Each assumption may be empty. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions". A value a member recorded on the lot always wins.
 
 - With a share of 100.00% and an appraisal value of R$ 130,930.00, a new lot shows an estimated sale price of R$ 130,930.00 as a hypothesis.
-- A negative assumption is refused.
+- With a price of R$ 2,500.00 per square meter for Aracaju, SE, a lot of 44.25 square meters there gets R$ 110,625.00, the lower of that and the share of the appraisal value.
+- With a renovation of R$ 300.00 per square meter, the same lot gets a renovation of R$ 13,275.00. A lot without an area keeps the fixed renovation.
+- A negative assumption, or a city price without a two-letter state, is refused.
 - Changing an assumption changes every lot that still relies on it, without touching the values members recorded.
 
 ### FR-30 Verdict
 
-Each lot shows a verdict at its minimum price against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict also shows the return at the minimum price, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last.
+Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last.
 
 - With a target of 20.00%, the reference example is worthwhile, and the largest bid for the target is R$ 78,930.57.
 - With a target of 25.00%, the reference example is below the target, and the largest bid for the target is R$ 74,430.21.
 - A lot that loses money at its minimum price is a loss even when the group has no target.
-- While the triage is open, the daily job discards a card whose verdict is a loss and logs the reason. The feed can undo it, and the undo holds the card (D-09).
+- While the triage is open, a card whose verdict is a loss is discarded, and a card whose verdict is worthwhile moves to "In analysis", each with the reason in the feed. The feed can undo either move, and the undo holds the card (D-09).
+- A card the verdict discarded comes back to triage when a new price or new assumptions make it stop losing money, unless the triage votes rejected it.
+- The board settles the triage columns right after an import and after the assumptions change, and again in the daily job.
+
+### FR-31 Daily summary
+
+The lot list opens with a summary: the lots that are worthwhile with their return and largest bid for the target, the count of lots below the target, and the auction stages of the next seven days that are not a loss. The daily job logs how many lots are worthwhile. When the owner connects an e-mail binding (D-66), it sends the same summary to every member on a day with a worthwhile lot or an auction coming.
+
+- A day with no worthwhile lot and no auction coming sends nothing.
+- A member whose address the binding refuses is skipped, and the feed counts the e-mails sent.
+
+### FR-32 CAIXA list check
+
+Every day, the daily job requests the CAIXA list of each state in the saved search once, reads only its first bytes, and logs whether the list header came back (D-05). It never retries another way, and it imports nothing.
+
+- A refusal, a page that is not the list, or a network failure is logged with its status, and the upload stays the way to bring lots in.
 
 ## 6. Later requirements
 
@@ -286,7 +303,7 @@ Each lot shows a verdict at its minimum price against the group's rule (D-29): w
 | LR-07 | PDF reading of the auction notice with page references                              | Document uploads                             |
 | LR-08 | IPTU connector for Aracaju                                                          | A lawful basis defined by the group's lawyer |
 | LR-09 | MSB listings as a secondary source                                                  | A review of the MSB terms of use             |
-| LR-10 | E-mail digest of the activity feed                                                  | An e-mail sending service                    |
+| LR-10 | E-mail of the whole activity feed, beyond the daily summary of FR-31                | A request from the group                     |
 
 ## 7. Calculation rules
 
@@ -375,7 +392,8 @@ With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares
 ### 7.7 Verdict
 
 ```text
-B0 = the minimum price of the lot, or the planned bid when the lot has no price
+B0 = the cheapest minimum price among the upcoming auction stages, or else the price of the lot,
+     or else the planned bid
 loss when profit(B0) < 0
 worthwhile when return on total cost(B0) >= target return
 below the target when return on total cost(B0) < target return

@@ -30,9 +30,9 @@ Why: CAIXA is the primary source for its own lots, and MSB only repeats data fro
 
 ### D-05 CAIXA lots arrive as the state list file
 
-Knockdown never requests CAIXA pages. A member downloads the state list file from the CAIXA site and uploads it. Knockdown reads the file, matches lots by the CAIXA property number, records every price or discount change as a new version, applies the saved searches, and opens a triage card for each new match.
+A member downloads the state list file from the CAIXA site and uploads it. Knockdown reads the file, matches lots by the CAIXA property number, records every price or discount change as a new version, applies the saved searches, and opens a triage card for each new match. Once a day, the daily job requests the list of each state in the saved search with one plain request, reads only its first bytes, and logs whether the list header came back. It never requests other CAIXA pages, never retries a refusal another way, and imports nothing on its own yet.
 
-Why: the CAIXA site blocks automated requests, and the product must not get around access controls. Everything after the download is automatic.
+Why: the CAIXA site has refused automated requests, and the product must not get around access controls. Everything after the download is automatic. The owner asked for the download to be automatic too, and a test from outside the Worker got an error, so the daily check shows from the Worker itself whether a plain download works before an automatic import is built.
 
 ### D-06 Any other lot can be entered by hand
 
@@ -42,7 +42,7 @@ Why: auctions happen on many sites, and the group should not wait for a connecto
 
 ### D-07 A daily job keeps the board current
 
-A scheduled job runs every day at 06:00 Brazil time (09:00 UTC). It re-checks deadlines, evidence age, and board rules, and records what it did in the activity feed. Imports happen when a member uploads a list. The suggested rhythm is one upload per week. (Q4)
+A scheduled job runs every day at 06:00 Brazil time (09:00 UTC). It re-checks deadlines, evidence age, and board rules, sends the daily summary (D-66), checks the CAIXA list (D-05), and records what it did in the activity feed. Imports happen when a member uploads a list. The suggested rhythm is one upload per week. (Q4)
 
 Why: auction dates move slowly, and one pass a day reads each group in a fixed number of queries (D-46).
 
@@ -52,11 +52,11 @@ A card that a member moved back, discarded, or returned with an undo stays in th
 
 Why: an automatic rule must never overturn a decision a member just made and explained.
 
-### D-09 A loss at the minimum price discards a card in triage
+### D-09 The verdict moves cards in triage both ways
 
-While the triage of a card is open, the daily job discards it when its verdict is a loss (D-29), and logs the reason in the feed. A triage vote that passed wins over the verdict. The undo in the feed brings the card back and holds it (D-08). A card that a member moved forward is never discarded by the verdict.
+While the triage of a card is open, the board discards it when its verdict is a loss (D-29) and moves it to "In analysis" when its verdict is worthwhile, and logs the reason in the feed. A triage vote that passed or failed wins over the verdict. A card the verdict discarded comes back to triage once a new price or new assumptions stop it from losing money, unless the votes rejected it. The undo in the feed brings a card back and holds it (D-08). A card that a member moved forward is never moved by the verdict. The browser asks the Worker to settle the triage columns right after an import and after the assumptions change, and the daily job settles every column.
 
-Why: the owner asked for Knockdown to say on its own which lots are not worth buying. A lot that loses money even at its minimum price, with the group's own assumptions, needs no vote to leave triage, and the undo keeps the decision reversible.
+Why: the owner asked for Knockdown to do everything on its own except the bid. A lot that loses money even at its lowest minimum price needs no vote to leave triage, a lot that reaches the target needs no vote to be analyzed, and the undo keeps every move reversible.
 
 ## Data and evidence
 
@@ -176,11 +176,13 @@ The group records its assumptions once on the members page: a target return on t
 
 Why: a new lot used to show "not calculated" until someone filled ten inputs by hand, so nothing was automatic after the import. Values the group types keep the numbers theirs, while values built into the product would look like advice (D-24).
 
+The group may also type a sale price per square meter for each city and a renovation cost per square meter. For a lot with a known area, the estimated sale price is the lower of the city estimate and the share of the appraisal value, and the renovation is the cost per square meter times the area. A lot without an area keeps the fixed renovation. The lower estimate keeps the verdict on the safe side when the two sources disagree.
+
 ### D-29 The verdict checks the group's own rule
 
-Each lot gets a verdict at its minimum price: worthwhile when the return on total cost reaches the group's target, below the target when there is profit under it, a loss when the profit is negative, and incomplete when an input or the target is missing. The verdict shows the largest bid that still reaches the target. Its text names the group's assumptions and says it is a calculation on hypotheses, not a recommendation. The lot list puts worthwhile lots first.
+Each lot gets a verdict at the cheapest minimum price among the auction stages still to come, or at its price when no stage is recorded: worthwhile when the return on total cost reaches the group's target, below the target when there is profit under it, a loss when the profit is negative, and incomplete when an input or the target is missing. The verdict shows the largest bid that still reaches the target. Its text names the group's assumptions and says it is a calculation on hypotheses, not a recommendation. The lot list puts worthwhile lots first.
 
-Why: the owner asked for Knockdown to say when a lot is worth buying. Judging at the minimum price makes a loss mean that no bid works, and the target comes from the group, so the verdict applies the group's rule instead of giving advice.
+Why: the owner asked for Knockdown to say when a lot is worth buying. Judging at the cheapest minimum price still to come makes a loss mean that no bid works, a second auction included, and the target comes from the group, so the verdict applies the group's rule instead of giving advice.
 
 ## Group purchase
 
@@ -284,7 +286,7 @@ Why: the owner only has to add two secrets, and nothing is deployed by hand.
 
 ### D-46 A request reads a whole group in a fixed number of queries
 
-The lot list, My bids, and the daily job read each table once for the whole group and then analyze every lot in memory. Only the lot page reads a single lot. The number of queries of a request never grows with the number of lots.
+The lot list, My bids, and the daily job read each table once for the whole group and then analyze every lot in memory. Only the lot page reads a single lot. The automatic moves of a run, and their feed entries, are written in one batch, which D1 counts as one query. The number of queries of a request never grows with the number of lots.
 
 Why: D1 allows 50 queries per request on the Free plan and 1,000 on the paid plan. One query per table and lot passed the paid limit at a few dozen lots, far from the 500 lots of the performance requirement.
 
@@ -378,6 +380,12 @@ Buttons lighten on hover, shrink slightly while pressed, and fade while a reques
 
 Why: the owner found the clicks unresponsive, because nothing on the screen changed until the server answered.
 
+### D-66 A daily summary on the list and by e-mail
+
+The lot list opens with the lots worth buying, the count below the target, and the auction stages of the next seven days. The daily job builds the same summary. When the Worker has a `send_email` binding named `DIGEST_EMAIL` and a `DIGEST_SENDER` address, it e-mails the summary to every member on a day with a worthwhile lot or an auction coming. The e-mail text lives in `source/adapters/email/digest-email.ts`, the only interface text outside `copy.ts`, because the Worker cannot import the client.
+
+Why: the owner wanted to hear about good lots without opening the app. Cloudflare sends to addresses verified in Email Routing at no cost on the Free plan, but it needs a domain on Cloudflare, so the e-mail stays off until the owner sets it up.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here
@@ -402,3 +410,6 @@ Why: the numbers are the product.
 6. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
 7. Confirm D-16, or say which missing professional review should block "Ready to bid".
 8. Import a real CAIXA state list once, to confirm the file format the importer expects.
+9. Fill in the group assumptions on the members page. Until then, every verdict is "incomplete".
+10. To receive the daily summary by e-mail, follow [operations.md](operations.md#daily-summary-by-e-mail).
+11. After the first daily run, read the CAIXA list check in "What changed" and say whether the download worked, so the automatic import can be built or dropped.
