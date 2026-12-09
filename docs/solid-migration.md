@@ -71,6 +71,13 @@ Each screen has one `GET` that returns its view model, and each action has one c
 
 Amounts travel as integer cents and rates as integer basis points. The app parses what a person types and formats what it shows, so `format.ts` and `copy.ts` move to `source/client`. The language check then allows Portuguese in `source/client/copy.ts` instead of `source/adapters/http/copy.ts`. Every mutation keeps the same-origin check (D-54).
 
+### Calls from the app
+
+- The client may not import `application`, so a type that a call takes from there goes through the contract, as the views already do. `GET /api/groups/:groupId` takes the list filter and the page number, for example.
+- `pageHref` in `views/opportunities.ts` builds the query of the lot list, and `list-query.ts` reads it. Move the names of the query and its builder into the contract, so the Worker and the app share them.
+- Send every call with `redirect: "manual"`. When a session ends, Access may answer with a redirect to its sign-in page, which the browser hands over as an opaque redirect. Treat it like a 401 and reload the page.
+- `vitest.config.ts` leaves `source/client/**` out of coverage because the two browser modules have no unit tests. Narrow that to the two modules when the first tested file of the app arrives.
+
 ## Order
 
 Each step is a vertical slice: the API calls with router tests that read JSON, the screen with component tests, and a browser check of the journey on the local server. Every step ends with `npm run check` green on `main`.
