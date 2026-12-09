@@ -14,6 +14,7 @@ import {
   importPath,
   membersPath,
 } from "#source/client/paths.ts";
+import { isSignedOut } from "#source/client/session.ts";
 import { nextTheme, saveTheme, showTheme, shownTheme } from "#source/client/theme.ts";
 
 export function Shell(props: ShellProps): JSX.Element {
@@ -27,7 +28,9 @@ export function Shell(props: ShellProps): JSX.Element {
           <span class="logo-mark" />
           {copy.productName}
         </a>
-        <Navigation />
+        <Show when={!isSignedOut()}>
+          <Navigation />
+        </Show>
         <ThemeButton />
       </header>
       <main class="content" id="content">

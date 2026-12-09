@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@solidjs/testing-library";
+import { cleanup, fireEvent, screen } from "@solidjs/testing-library";
 import { expect, test, vi } from "vitest";
 import { markupProblems } from "#tests/client/clean-markup.ts";
 import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
@@ -11,6 +11,7 @@ test("shows the failure and tries the call again when the person asks", async ()
   });
   openApplication("/groups");
   await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Este pedido não terminou");
+  expect(screen.getByRole("navigation")).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   vi.stubGlobal("fetch", working);
   fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
@@ -29,6 +30,22 @@ test.each(["/", "/groups"])(
     openApplication(path);
     await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
     expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+    expect(screen.queryByRole("navigation")).toBeNull();
     expect(markupProblems(document.body.innerHTML)).toEqual([]);
   },
 );
+
+test("shows the navigation again once a call reaches the Worker with a session", async () => {
+  serveLocalWorker();
+  const working = fetch;
+  window.sessionStorage.setItem("signInReloadAt", String(Date.now()));
+  vi.stubGlobal("fetch", async () => Response.json({ problems: ["signed-out"] }, { status: 401 }));
+  openApplication("/groups");
+  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
+  expect(screen.queryByRole("navigation")).toBeNull();
+  cleanup();
+  vi.stubGlobal("fetch", working);
+  openApplication("/groups");
+  await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
+  expect(screen.getByRole("navigation")).toBeVisible();
+});

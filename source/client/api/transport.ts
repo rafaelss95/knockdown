@@ -1,4 +1,5 @@
 import { FormError } from "#source/client/forms.ts";
+import { markSignedIn, markSignedOut } from "#source/client/session.ts";
 import { ApiProblem } from "#source/contract/api.ts";
 
 const UNAUTHORIZED_STATUS = 401;
@@ -46,9 +47,11 @@ async function send(path: string, options: RequestInit): Promise<Response> {
 
 async function readResponse<T>(response: Response): Promise<T> {
   if (response.type === "opaqueredirect" || response.status === UNAUTHORIZED_STATUS) {
+    markSignedOut();
     reloadForSignIn();
     throw new ApiCallError([ApiProblem.SIGNED_OUT]);
   }
+  markSignedIn();
   if (!response.ok) {
     throw new ApiCallError(problemsFrom(await bodyOf(response)));
   }
