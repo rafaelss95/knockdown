@@ -12,7 +12,7 @@ Do not abbreviate names. Write `configuration`, not `config`. The allowed abbrev
 
 Do not use an em dash in prose. Do not use a semicolon in prose. Use a period or a comma and start a new sentence when you need a break.
 
-Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/client/copy.ts`. The default names of a new cost sheet live in `source/application/cost-template.ts`. The tests in `tests/client` check rendered screens, so they may quote that text. The language check allows Portuguese only in these places.
+Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/client/copy.ts`, and the text of the daily e-mail lives in `source/adapters/email/digest-email.ts`. The default names of a new cost sheet live in `source/application/cost-template.ts`. The tests in `tests/client` check rendered screens, so they may quote that text. The language check allows Portuguese only in these places.
 
 ## Architecture
 

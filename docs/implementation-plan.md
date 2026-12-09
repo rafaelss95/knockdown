@@ -155,6 +155,21 @@ The owner asked for Knockdown to say on its own when a lot is worth buying, and 
 | The daily job discards a triage card whose verdict is a loss, and the feed can undo it | FR-30, D-09 | Done   |
 | Buttons and links answer a press at once, and a vote shows the choice before the reply | Section 8   | Done   |
 
+## M10 Automation
+
+The owner asked for Knockdown to do everything on its own except the bid (D-05, D-09, D-28, D-29, D-66).
+
+| Task                                                                                          | Requirement | Status                              |
+| --------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- |
+| A worthwhile triage card moves to analysis, and a card the verdict discarded comes back       | FR-30, D-09 | Done                                |
+| Every automatic move of a run is written in one batch                                         | D-46        | Done                                |
+| The board settles the triage columns after an import and after the assumptions change         | FR-30       | Done                                |
+| The verdict judges every upcoming auction stage and heads with the cheapest                   | FR-30       | Done                                |
+| A sale price per square meter for each city and a renovation per square meter                 | FR-29       | Done                                |
+| The lot list opens with the daily summary, and the daily job e-mails it when a binding exists | FR-31, D-66 | Done                                |
+| The daily job checks whether the CAIXA list downloads with a plain request                    | FR-32, D-05 | Done                                |
+| Import the CAIXA list on its own, in parts that fit the Free plan                             | FR-32       | Waits for the list check to succeed |
+
 ## Working rules
 
 - One task per commit, with a Conventional Commit subject.
