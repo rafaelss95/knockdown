@@ -866,10 +866,12 @@ test("answers every invalid form with the problem instead of a change", async ()
     browser.post(`${lotPath}/bids`, form({ amount: "lots", status: "planned" })),
     browser.post(`${lotPath}/bids/unknown/status`, form({ status: "sideways" })),
     browser.post(`${lotPath}/move`, form({ reason: " ", to: "discarded" })),
+    browser.post(`${lotPath}/bids`, form({ amount: "1000.00", stage: "first", status: "planned" })),
   ];
   const responses = await Promise.all(invalidPosts);
   const statuses = responses.map((response) => response.status);
   expect(statuses.every((status) => status === HttpStatus.BAD_REQUEST)).toBe(true);
+  await expect(responses.at(-1)?.text()).resolves.toContain("Choose a valid auction stage.");
   const planned = await browser.post(
     `${lotPath}/bids`,
     form({ amount: "1000.00", status: "planned" }),
