@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { databasePorts } from "#source/adapters/database/ports.ts";
 import { importLots } from "#source/application/list-import.ts";
+import { listOpportunities } from "#source/application/opportunities.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
@@ -123,6 +124,8 @@ test("asks for a fresh check of the sale terms in the week of the auction", asyn
   await expect(recheckKinds()).resolves.toEqual([]);
   clock.now = "2026-12-09T12:00:00.000Z";
   await expect(recheckKinds()).resolves.toEqual([TaskKind.RECHECK_SALE_TERMS]);
+  const [listed] = await listOpportunities(ports, owner, group.id);
+  expect(listed?.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.RECHECK_SALE_TERMS);
   await saveSaleTerms(ports, owner, id, terms);
   await expect(recheckKinds()).resolves.toEqual([]);
   const [latest] = await ports.activities.forOpportunity(id);
