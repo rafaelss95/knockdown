@@ -1,5 +1,6 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type {
+  Activity,
   DealMember,
   SaleTermsVersion,
   StoredCostLine,
@@ -13,6 +14,7 @@ import type { SaleTerms } from "#source/domain/sale-terms.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import {
   acceptanceLabel,
+  activityLabel,
   bidStatusLabel,
   bindingLabel,
   boardColumnLabel,
@@ -25,6 +27,7 @@ import {
   debtPayerLabel,
   debtPeriodLabel,
   debtStatusLabel,
+  entryCountText,
   evidenceLabel,
   groupProblemLabel,
   lotFieldLabel,
@@ -55,6 +58,7 @@ import {
   formatPercent,
 } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
+import { activityDetail } from "#source/adapters/http/views/activity.ts";
 import { dealRuler } from "#source/adapters/http/views/ruler.ts";
 import { BidStatus, nextStatuses, PaymentMethod } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
@@ -149,7 +153,7 @@ export function lotBody(view: LotView): SafeHtml {
       <div class="stack">
         ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)}
         ${bidsPanel(view, base)} ${documentsPanel(view, base)} ${movePanel(view, base)}
-        ${historyPanel(view)}
+        ${historyPanel(view)} ${activityPanel(view)}
       </div>
     </div>`;
 }
@@ -1168,12 +1172,49 @@ function historyPanel(view: LotView): SafeHtml {
           markup`<li>
             ${formatDateTime(version.createdAt)} · ${version.origin} ·
             ${formatMoney(version.lot.priceInCents)}${
-              version.changedFields.length > 0 ? ` · ${version.changedFields.join(", ")}` : ""
+              version.changedFields.length > 0
+                ? ` · ${version.changedFields.map((field) => lotFieldLabel(field)).join(", ")}`
+                : ""
             }
           </li>`,
       )}
     </ol>
   </section>`;
+}
+
+function activityPanel(view: LotView): SafeHtml {
+  if (view.activities.length === 0) {
+    return markup``;
+  }
+  const names = new Map(view.people.map((person) => [person.id, person.displayName]));
+  return markup`<section aria-labelledby="lot-activity-title" class="panel">
+    <h2 id="lot-activity-title">${copy.lotActivity}</h2>
+    <details>
+      <summary>${entryCountText(view.activities.length)}</summary>
+      <ol class="activity">
+        ${view.activities.map(
+          (activity) =>
+            markup`<li>
+              <p>${activityText(activity)}</p>
+              <p class="muted">${activityAuthor(activity, names)} · ${formatDateTime(activity.createdAt)}</p>
+            </li>`,
+        )}
+      </ol>
+    </details>
+  </section>`;
+}
+
+function activityText(activity: Activity): string {
+  const detail = activityDetail(activity);
+  const label = activityLabel(activity.kind);
+  return detail.length === 0 ? label : `${label}: ${detail}`;
+}
+
+function activityAuthor(activity: Activity, names: ReadonlyMap<string, string>): string {
+  if (activity.createdBy == null) {
+    return copy.automaticAuthor;
+  }
+  return names.get(activity.createdBy) ?? "";
 }
 
 export function dossierBody(view: LotView, generatedAt: string, authorName: string): SafeHtml {

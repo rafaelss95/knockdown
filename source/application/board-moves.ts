@@ -11,6 +11,20 @@ import {
   MoveReason,
 } from "#source/domain/board.ts";
 
+const feedKinds = [
+  ActivityKind.BID_RECORDED,
+  ActivityKind.BID_UNDONE,
+  ActivityKind.CARD_MOVED,
+  ActivityKind.DAILY_RUN,
+  ActivityKind.DOCUMENTS_CHANGED,
+  ActivityKind.LIST_IMPORTED,
+  ActivityKind.LOT_CHANGED,
+  ActivityKind.LOT_CREATED,
+  ActivityKind.SALE_TERMS_CHANGED,
+  ActivityKind.SETTINGS_CHANGED,
+  ActivityKind.VOTE_CAST,
+] as const;
+
 export async function moveCard(
   ports: Ports,
   actor: Person,
@@ -66,7 +80,7 @@ export async function activityFeed(
   );
   const movedIds = new Set<string>();
   const entries: FeedEntry[] = [];
-  for (const activity of await ports.activities.recent(groupId, limit)) {
+  for (const activity of await ports.activities.feed(groupId, feedKinds, limit)) {
     const opportunity = opportunities.get(activity.opportunityId ?? "") ?? null;
     const isLatestMove =
       activity.kind === ActivityKind.CARD_MOVED &&

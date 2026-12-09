@@ -1,5 +1,6 @@
 import type { LotAnalysis } from "#source/application/analysis.ts";
 import type {
+  Activity,
   Bid,
   LotVersion,
   Opportunity,
@@ -14,7 +15,9 @@ import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { AuctionStage, SaleTerms } from "#source/domain/sale-terms.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
+import { memberActivity } from "#source/application/audit.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
+import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { canItemize } from "#source/domain/cost-line.ts";
@@ -36,6 +39,7 @@ export async function showLot(
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
   return {
     acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
+    activities: await ports.activities.forOpportunity(opportunity.id),
     analysis,
     bids,
     fields: analysis.fields,
@@ -60,11 +64,22 @@ export async function saveScenarioInputs(
     throw new ValidationError(problems);
   }
   const stored = await storedScenario(ports, opportunity, actor.id);
+  const now = ports.clock();
   await ports.scenarios.save(
     opportunity.id,
     { ...stored, ...inputs, costLines: stored.costLines },
     actor.id,
-    ports.clock(),
+    now,
+  );
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.SCENARIO_CHANGED, now, {
+      monthsToSale: inputs.monthsToSale,
+      plannedBidInCents: inputs.plannedBidInCents,
+      salePriceEvidence: inputs.salePriceEvidence.evidenceClass,
+      salePriceInCents: inputs.salePriceInCents,
+      salePriceSource: inputs.salePriceEvidence.source,
+      targetProfitInCents: inputs.targetProfitInCents,
+    }),
   );
   return settleOpportunity(ports, opportunity);
 }
@@ -87,7 +102,11 @@ export async function saveCostLine(
     costLineId == null
       ? [...stored.costLines, saved]
       : stored.costLines.map((existing) => (existing.id === costLineId ? saved : existing));
-  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, ports.clock());
+  const now = ports.clock();
+  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, now);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.COST_LINE_SAVED, now, costLineEntries(saved)),
+  );
   return settleOpportunity(ports, opportunity);
 }
 
@@ -99,9 +118,33 @@ export async function removeCostLine(
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const stored = await storedScenario(ports, opportunity, actor.id);
+  const removed = stored.costLines.find((line) => line.id === costLineId) ?? null;
+  if (removed == null) {
+    return opportunity;
+  }
   const costLines = stored.costLines.filter((line) => line.id !== costLineId);
-  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, ports.clock());
+  const now = ports.clock();
+  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, now);
+  await ports.activities.add(
+    memberActivity(
+      actor,
+      opportunity,
+      ActivityKind.COST_LINE_REMOVED,
+      now,
+      costLineEntries(removed),
+    ),
+  );
   return settleOpportunity(ports, opportunity);
+}
+
+function costLineEntries(line: CostLine): CostLineEntries {
+  return {
+    amountInCents: line.amountInCents,
+    evidence: line.evidence.evidenceClass,
+    label: line.label,
+    rateInBasisPoints: line.rateInBasisPoints,
+    source: line.evidence.source,
+  };
 }
 
 function inputProblems(inputs: ScenarioInputs): string[] {
@@ -144,6 +187,7 @@ function isWholeOrNull(amount: number | null): boolean {
 
 export type LotView = {
   acquisitionYear: number | null;
+  activities: readonly Activity[];
   analysis: LotAnalysis;
   bids: readonly Bid[];
   fields: readonly FieldView[];
@@ -162,3 +206,5 @@ export type ScenarioInputs = {
   salePriceInCents: number | null;
   targetProfitInCents: number;
 };
+
+type CostLineEntries = Readonly<Record<string, number | string | null>>;

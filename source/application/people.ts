@@ -2,8 +2,16 @@ import type { GroupRule, Person, Ports, PurchaseGroup } from "#source/applicatio
 import type { DecisionRule } from "#source/domain/decision.ts";
 import type { SavedSearch } from "#source/domain/lot.ts";
 import { requireGroup } from "#source/application/access.ts";
+import { groupActivity } from "#source/application/audit.ts";
+import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { DecisionSubject, defaultRule } from "#source/domain/decision.ts";
+
+export enum SettingsPart {
+  MEMBER = "member",
+  RULE = "rule",
+  SEARCH = "search",
+}
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
@@ -62,9 +70,17 @@ export async function addGroupMember(
   await requireGroup(ports, actor.id, groupId);
   const person = await signIn(ports, email);
   const members = await ports.groups.members(groupId);
-  if (!members.some((member) => member.id === person.id)) {
-    await ports.groups.addMember(groupId, person.id, ports.clock());
+  if (members.some((member) => member.id === person.id)) {
+    return person;
   }
+  const now = ports.clock();
+  await ports.groups.addMember(groupId, person.id, now);
+  await ports.activities.add(
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, now, {
+      part: SettingsPart.MEMBER,
+      person: person.displayName,
+    }),
+  );
   return person;
 }
 
@@ -102,6 +118,13 @@ export async function saveDecisionRule(
 ): Promise<void> {
   await requireGroup(ports, actor.id, groupId);
   await ports.groups.saveRule(groupId, rule);
+  await ports.activities.add(
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+      part: SettingsPart.RULE,
+      rule: rule.rule,
+      subject: rule.subject,
+    }),
+  );
 }
 
 export async function saveSearch(
@@ -112,6 +135,11 @@ export async function saveSearch(
 ): Promise<void> {
   await requireGroup(ports, actor.id, groupId);
   await ports.groups.saveSearch(groupId, search);
+  await ports.activities.add(
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+      part: SettingsPart.SEARCH,
+    }),
+  );
 }
 
 export type GroupDetails = {

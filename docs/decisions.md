@@ -108,6 +108,12 @@ Each import compares the new list with the previous list, not with the values me
 
 Why: the source changing a value is news the group must see, while a value a member confirmed with a source changes only by a person's decision.
 
+### D-19 Every change names its author, and nothing removed is lost
+
+Each change a member makes to a lot, a deal, or the group settings adds an entry to the activity log with the author, the time, and the values it recorded or removed. The sale terms also keep every version. The lot page lists every entry of the lot, and the group feed keeps to the automatic work, the votes, the bids, the lot changes, and the group settings.
+
+Why: FR-27 asks that every change names who made it and when, and D-13 asks that a removed cost line or debt stays readable with its source and author.
+
 ## Calculations
 
 ### D-20 Money is an integer number of cents

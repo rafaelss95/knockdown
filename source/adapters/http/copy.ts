@@ -2,7 +2,9 @@ import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import { enumValue } from "#source/adapters/http/forms.ts";
+import { DealChange } from "#source/application/deal.ts";
 import { LinkKind } from "#source/application/opportunities.ts";
+import { SettingsPart } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
@@ -40,6 +42,7 @@ export const copy = {
   auctionStage: "Auction stage",
   auctioneer: "Auctioneer",
   author: "Recorded by",
+  automaticAuthor: "Knockdown",
   awaitingMyVote: "Only lots waiting for my vote",
   bidAboveCeiling: "This bid is above the group ceiling.",
   bidAmount: "Bid",
@@ -127,6 +130,7 @@ export const copy = {
   limitingMember: "Limits the group",
   link: "Link",
   locationPending: "Location pending",
+  lotActivity: "Everything recorded on this lot",
   lotFacts: "Lot values and their evidence",
   lotPage: "Lot",
   lots: "Lots",
@@ -329,8 +333,26 @@ export function activityLabel(kind: ActivityKind): string {
     case ActivityKind.CARD_MOVED: {
       return "Moved a card";
     }
+    case ActivityKind.CHECKLIST_ANSWERED: {
+      return "Answered a checklist item";
+    }
+    case ActivityKind.COST_LINE_REMOVED: {
+      return "Removed a cost line";
+    }
+    case ActivityKind.COST_LINE_SAVED: {
+      return "Saved a cost line";
+    }
     case ActivityKind.DAILY_RUN: {
       return "Checked every card";
+    }
+    case ActivityKind.DEAL_CHANGED: {
+      return "Changed the deal";
+    }
+    case ActivityKind.DEBT_RECORDED: {
+      return "Recorded a debt";
+    }
+    case ActivityKind.DEBT_REMOVED: {
+      return "Removed a debt";
     }
     case ActivityKind.DOCUMENTS_CHANGED: {
       return "Changed the documents of a lot";
@@ -344,8 +366,17 @@ export function activityLabel(kind: ActivityKind): string {
     case ActivityKind.LOT_CREATED: {
       return "Added a lot";
     }
+    case ActivityKind.REVIEW_RECORDED: {
+      return "Recorded a professional review";
+    }
     case ActivityKind.SALE_TERMS_CHANGED: {
       return "Changed the sale terms of a lot";
+    }
+    case ActivityKind.SCENARIO_CHANGED: {
+      return "Changed the scenario";
+    }
+    case ActivityKind.SETTINGS_CHANGED: {
+      return "Changed the group settings";
     }
     case ActivityKind.VOTE_CAST: {
       return "Recorded a vote";
@@ -576,6 +607,26 @@ export function costKindLabel(kind: CostLineKind): string {
   }
 }
 
+export function dealChangeLabel(change: DealChange): string {
+  switch (change) {
+    case DealChange.JOINED: {
+      return "Joined the deal";
+    }
+    case DealChange.LEFT: {
+      return "Left the deal";
+    }
+    case DealChange.MEMBER_UPDATED: {
+      return "Changed a member";
+    }
+    case DealChange.SHARE_MODE: {
+      return "Changed the share mode";
+    }
+    case DealChange.TERMS: {
+      return "Changed the purchase structure or the exit rule";
+    }
+  }
+}
+
 export function debtKindLabel(kind: DebtKind): string {
   switch (kind) {
     case DebtKind.CONDOMINIUM: {
@@ -667,6 +718,10 @@ export function decisionSubjectLabel(subject: DecisionSubject): string {
       return "Triage";
     }
   }
+}
+
+export function entryCountText(entryCount: number): string {
+  return `Show all ${String(entryCount)} entries`;
 }
 
 export function evidenceLabel(evidenceClass: EvidenceClass): string {
@@ -938,6 +993,20 @@ export function saleTypeLabel(saleType: SaleType): string {
     }
     case SaleType.OPEN_BIDDING: {
       return "Open bidding";
+    }
+  }
+}
+
+export function settingsPartLabel(part: SettingsPart): string {
+  switch (part) {
+    case SettingsPart.MEMBER: {
+      return "Added a member";
+    }
+    case SettingsPart.RULE: {
+      return "Changed a decision rule";
+    }
+    case SettingsPart.SEARCH: {
+      return "Changed the saved search";
     }
   }
 }

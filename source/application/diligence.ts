@@ -2,7 +2,9 @@ import type { Opportunity, Person, Ports, StoredReview } from "#source/applicati
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { ProfessionalReview } from "#source/domain/review.ts";
 import { requireOpportunity } from "#source/application/access.ts";
+import { memberActivity } from "#source/application/audit.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
+import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { checklist } from "#source/domain/diligence.ts";
 import { reviewProblems, reviewSubjects } from "#source/domain/review.ts";
@@ -18,11 +20,16 @@ export async function answerChecklistItem(
   if (saleType == null || !checklist(saleType).some((entry) => entry.item === answer.item)) {
     throw new ValidationError(["checklist-item"]);
   }
-  await ports.checklists.save(
-    opportunity.id,
-    { ...answer, note: answer.note.trim(), source: answer.source.trim() },
-    actor.id,
-    ports.clock(),
+  const cleaned = { ...answer, note: answer.note.trim(), source: answer.source.trim() };
+  const now = ports.clock();
+  await ports.checklists.save(opportunity.id, cleaned, actor.id, now);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.CHECKLIST_ANSWERED, now, {
+      item: cleaned.item,
+      note: cleaned.note,
+      source: cleaned.source,
+      status: cleaned.status,
+    }),
   );
   return settleOpportunity(ports, opportunity);
 }
@@ -54,5 +61,12 @@ export async function recordReview(
     review: cleaned,
   };
   await ports.reviews.add(opportunity.id, stored);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.REVIEW_RECORDED, stored.createdAt, {
+      profession: cleaned.profession,
+      professionalName: cleaned.professionalName,
+      reviewedOn: cleaned.reviewedOn,
+    }),
+  );
   return stored;
 }

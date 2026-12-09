@@ -288,7 +288,11 @@ test("runs the group decisions through forms", async () => {
     form({ amount: "40000.00", confirmed: "yes", status: "placed", ...bidTerms }),
   );
   const lotWithBid = await browser.get(lotPath);
-  await expect(lotWithBid.text()).resolves.toContain("Stage 1 · Deposit R$5,000.00 · Cash");
+  const lotWithBidMarkup = await lotWithBid.text();
+  expect(lotWithBidMarkup).toContain("Stage 1 · Deposit R$5,000.00 · Cash");
+  expect(lotWithBidMarkup).toContain("Everything recorded on this lot");
+  expect(lotWithBidMarkup).toContain("Answered a checklist item");
+  expectCleanMarkup(lotWithBidMarkup);
   const [opportunity] = await ports.opportunities.forGroup(groupId);
   const bidsPage = await browser.get(`${groupPath}/bids`);
   const bidsMarkup = await bidsPage.text();

@@ -27,6 +27,22 @@ export function activityRepository(database: Database): ActivityRepository {
         )
         .run();
     },
+    feed: async (groupId, kinds, limit) => {
+      const { results } = await database
+        .prepare(
+          "SELECT * FROM activities WHERE group_id = ? AND kind IN (SELECT value FROM json_each(?)) ORDER BY -id LIMIT ?",
+        )
+        .bind(groupId, JSON.stringify(kinds), limit)
+        .all();
+      return results.map((row) => activityFrom(row));
+    },
+    forOpportunity: async (opportunityId) => {
+      const { results } = await database
+        .prepare("SELECT * FROM activities WHERE opportunity_id = ? ORDER BY -id")
+        .bind(opportunityId)
+        .all();
+      return results.map((row) => activityFrom(row));
+    },
     latest: async (opportunityId, kind) => {
       const row = await database
         .prepare(

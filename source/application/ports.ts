@@ -15,12 +15,21 @@ export enum ActivityKind {
   BID_RECORDED = "bid-recorded",
   BID_UNDONE = "bid-undone",
   CARD_MOVED = "card-moved",
+  CHECKLIST_ANSWERED = "checklist-answered",
+  COST_LINE_REMOVED = "cost-line-removed",
+  COST_LINE_SAVED = "cost-line-saved",
   DAILY_RUN = "daily-run",
+  DEAL_CHANGED = "deal-changed",
+  DEBT_RECORDED = "debt-recorded",
+  DEBT_REMOVED = "debt-removed",
   DOCUMENTS_CHANGED = "documents-changed",
   LIST_IMPORTED = "list-imported",
   LOT_CHANGED = "lot-changed",
   LOT_CREATED = "lot-created",
+  REVIEW_RECORDED = "review-recorded",
   SALE_TERMS_CHANGED = "sale-terms-changed",
+  SCENARIO_CHANGED = "scenario-changed",
+  SETTINGS_CHANGED = "settings-changed",
   VOTE_CAST = "vote-cast",
 }
 
@@ -38,6 +47,12 @@ export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type ActivityRepository = {
   add: (activity: Activity) => Promise<void>;
+  feed: (
+    groupId: string,
+    kinds: readonly ActivityKind[],
+    limit: number,
+  ) => Promise<readonly Activity[]>;
+  forOpportunity: (opportunityId: string) => Promise<readonly Activity[]>;
   latest: (opportunityId: string, kind: ActivityKind) => Promise<Activity | null>;
   recent: (groupId: string, limit: number) => Promise<readonly Activity[]>;
 };

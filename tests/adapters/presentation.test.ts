@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import {
   activityLabel,
   bidStatusLabel,
@@ -8,14 +9,18 @@ import {
   checklistLabel,
   costGroupLabel,
   costKindLabel,
+  dealChangeLabel,
   decisionSubjectLabel,
   evidenceLabel,
   groupProblemLabel,
   moveReasonLabel,
   outcomeLabel,
+  paymentMethodLabel,
   propertyKindLabel,
   roleLabel,
+  rowProblemLabel,
   saleTypeLabel,
+  settingsPartLabel,
   shareModeLabel,
   taskLabel,
   timingLabel,
@@ -32,8 +37,10 @@ import {
   parseWholeNumber,
 } from "#source/adapters/http/format.ts";
 import { markup, SafeHtml } from "#source/adapters/http/html.ts";
+import { DealChange } from "#source/application/deal.ts";
+import { SettingsPart } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
-import { BidStatus } from "#source/domain/bid.ts";
+import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { DecisionOutcome, DecisionSubject } from "#source/domain/decision.ts";
@@ -62,14 +69,18 @@ test("names every member of every enum shown in the interface", () => {
     ...labelsOf(Object.values(ChecklistItem), checklistLabel),
     ...labelsOf(Object.values(CostGroup), costGroupLabel),
     ...labelsOf(Object.values(CostLineKind), costKindLabel),
+    ...labelsOf(Object.values(DealChange), dealChangeLabel),
     ...labelsOf(Object.values(DecisionSubject), decisionSubjectLabel),
     ...labelsOf(Object.values(EvidenceClass), evidenceLabel),
     ...labelsOf(Object.values(GroupProblem), groupProblemLabel),
     ...labelsOf(Object.values(MoveReason), moveReasonLabel),
     ...labelsOf(Object.values(DecisionOutcome), outcomeLabel),
+    ...labelsOf(Object.values(PaymentMethod), paymentMethodLabel),
     ...labelsOf(Object.values(PropertyKind), propertyKindLabel),
     ...labelsOf(Object.values(MemberRole), roleLabel),
+    ...labelsOf(Object.values(RowProblem), rowProblemLabel),
     ...labelsOf(Object.values(SaleType), saleTypeLabel),
+    ...labelsOf(Object.values(SettingsPart), settingsPartLabel),
     ...labelsOf(Object.values(ShareMode), shareModeLabel),
     ...labelsOf(Object.values(TaskKind), taskLabel),
     ...labelsOf(Object.values(CostTiming), timingLabel),

@@ -1,24 +1,23 @@
 import type { DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
 import type { PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
+import { memberActivity } from "#source/application/audit.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
+import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { MemberRole } from "#source/domain/group.ts";
 
+export enum DealChange {
+  JOINED = "joined",
+  LEFT = "left",
+  MEMBER_UPDATED = "member-updated",
+  SHARE_MODE = "share-mode",
+  TERMS = "terms",
+}
+
 export async function joinDeal(ports: Ports, actor: Person, opportunityId: string): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const members = await ports.deals.members(opportunity.id);
-  if (members.some((member) => member.personId === actor.id)) {
-    return;
-  }
-  await ports.deals.save(opportunity.id, {
-    displayName: actor.displayName,
-    joinOrder: members.length + 1,
-    maximumContributionInCents: null,
-    personId: actor.id,
-    role: members.length === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
-    typedShareInBasisPoints: null,
-  });
+  await addToDeal(ports, actor, opportunity, actor);
 }
 
 export async function addDealMember(
@@ -33,7 +32,7 @@ export async function addDealMember(
   if (person == null) {
     throw new ValidationError(["person"]);
   }
-  await joinDeal(ports, person, opportunityId);
+  await addToDeal(ports, actor, opportunity, person);
 }
 
 export async function updateDealMember(
@@ -60,6 +59,15 @@ export async function updateDealMember(
     typedShareInBasisPoints: update.typedShareInBasisPoints,
   };
   await ports.deals.save(opportunity.id, updated);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, ports.clock(), {
+      change: DealChange.MEMBER_UPDATED,
+      maximumContributionInCents: updated.maximumContributionInCents,
+      person: updated.displayName,
+      role: updated.role,
+      typedShareInBasisPoints: updated.typedShareInBasisPoints,
+    }),
+  );
   return settleOpportunity(ports, opportunity);
 }
 
@@ -71,7 +79,18 @@ export async function leaveDeal(
 ): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   await requireGroup(ports, actor.id, opportunity.groupId);
+  const members = await ports.deals.members(opportunity.id);
+  const leaving = members.find((member) => member.personId === personId) ?? null;
+  if (leaving == null) {
+    return;
+  }
   await ports.deals.remove(opportunity.id, personId);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, ports.clock(), {
+      change: DealChange.LEFT,
+      person: leaving.displayName,
+    }),
+  );
 }
 
 export async function setShareMode(
@@ -83,6 +102,12 @@ export async function setShareMode(
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const updated = { ...opportunity, shareMode, updatedAt: ports.clock() };
   await ports.opportunities.update(updated);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, updated.updatedAt, {
+      change: DealChange.SHARE_MODE,
+      shareMode,
+    }),
+  );
   return settleOpportunity(ports, updated);
 }
 
@@ -100,7 +125,40 @@ export async function setDealTerms(
     updatedAt: ports.clock(),
   };
   await ports.opportunities.update(updated);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, updated.updatedAt, {
+      change: DealChange.TERMS,
+      exitRule: updated.exitRule,
+      purchaseStructure: updated.purchaseStructure,
+    }),
+  );
   return updated;
+}
+
+async function addToDeal(
+  ports: Ports,
+  actor: Person,
+  opportunity: Opportunity,
+  person: Person,
+): Promise<void> {
+  const members = await ports.deals.members(opportunity.id);
+  if (members.some((member) => member.personId === person.id)) {
+    return;
+  }
+  await ports.deals.save(opportunity.id, {
+    displayName: person.displayName,
+    joinOrder: members.length + 1,
+    maximumContributionInCents: null,
+    personId: person.id,
+    role: members.length === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
+    typedShareInBasisPoints: null,
+  });
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, ports.clock(), {
+      change: DealChange.JOINED,
+      person: person.displayName,
+    }),
+  );
 }
 
 function isAmountOrNull(amount: number | null): boolean {

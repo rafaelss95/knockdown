@@ -3,7 +3,7 @@ import type { GroupBid } from "#source/application/bids.ts";
 import type { FeedEntry } from "#source/application/board-moves.ts";
 import type { ListFilter } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
-import type { Activity, PurchaseGroup } from "#source/application/ports.ts";
+import type { PurchaseGroup } from "#source/application/ports.ts";
 import type { Lot } from "#source/domain/lot.ts";
 import {
   activityLabel,
@@ -11,14 +11,9 @@ import {
   boardColumnLabel,
   boardRuleLabel,
   copy,
-  decisionSubjectLabel,
   filteredCountText,
-  linkKindLabel,
-  lotFieldLabel,
-  moveReasonLabel,
   outcomeLabel,
   propertyKindLabel,
-  saleTermsPartLabel,
   saleTypeLabel,
 } from "#source/adapters/http/copy.ts";
 import {
@@ -27,18 +22,15 @@ import {
   formatMoney,
   formatPercent,
 } from "#source/adapters/http/format.ts";
-import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
+import { activityDetail } from "#source/adapters/http/views/activity.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
 import { isFiltering } from "#source/application/list-filter.ts";
-import { LinkKind } from "#source/application/opportunities.ts";
-import { ActivityKind } from "#source/application/ports.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
-import { boardColumnNamed, boardColumns, MoveReason } from "#source/domain/board.ts";
+import { boardColumns } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
-import { LotField, PropertyKind } from "#source/domain/lot.ts";
-import { SaleTermsPart } from "#source/domain/sale-terms.ts";
+import { PropertyKind } from "#source/domain/lot.ts";
 
 export function opportunitiesBody(
   group: PurchaseGroup,
@@ -249,84 +241,6 @@ export function newOpportunityBody(group: PurchaseGroup): SafeHtml {
 <label for="lot-description">${copy.description}</label><textarea id="lot-description" name="description"></textarea>
 <button class="button" type="submit">${copy.save}</button>
 </form>`;
-}
-
-function activityDetail(activity: Activity): string {
-  const reasonText = String(activity.detail["reason"] ?? "");
-  const reason = enumValue(Object.values(MoveReason), reasonText);
-  const destination = boardColumnNamed(String(activity.detail["to"] ?? ""));
-  const subject = enumValue(
-    Object.values(DecisionSubject),
-    String(activity.detail["subject"] ?? ""),
-  );
-  const parts = [
-    destination == null ? "" : boardColumnLabel(destination),
-    reason == null ? reasonText : moveReasonLabel(reason),
-    subject == null ? "" : decisionSubjectLabel(subject),
-    listedLabels(String(activity.detail["fields"] ?? ""), Object.values(LotField), lotFieldLabel),
-    listedLabels(
-      String(activity.detail["parts"] ?? ""),
-      Object.values(SaleTermsPart),
-      saleTermsPartLabel,
-    ),
-    listedLabels(
-      String(activity.detail["documents"] ?? ""),
-      Object.values(LinkKind),
-      linkKindLabel,
-    ),
-  ];
-  return [parts, [countsText(activity)]]
-    .flat()
-    .filter((part) => part.length > 0)
-    .join(" · ");
-}
-
-function countsText(activity: Activity): string {
-  const count = (key: string): number => Number(activity.detail[key] ?? 0);
-  switch (activity.kind) {
-    case ActivityKind.BID_RECORDED:
-    case ActivityKind.BID_UNDONE:
-    case ActivityKind.CARD_MOVED:
-    case ActivityKind.DOCUMENTS_CHANGED:
-    case ActivityKind.LOT_CHANGED:
-    case ActivityKind.LOT_CREATED:
-    case ActivityKind.SALE_TERMS_CHANGED:
-    case ActivityKind.VOTE_CAST: {
-      return "";
-    }
-    case ActivityKind.DAILY_RUN: {
-      return [
-        `${copy.lotsChecked}: ${String(count("checked"))}`,
-        `${copy.cardsMoved}: ${String(count("moved"))}`,
-        `${copy.criticalTasksOpen}: ${String(count("criticalTasks"))}`,
-      ].join(" · ");
-    }
-    case ActivityKind.LIST_IMPORTED: {
-      return [
-        `${copy.lotsCreated}: ${String(count("created"))}`,
-        `${copy.lotsChanged}: ${String(count("changed"))}`,
-        `${copy.lotsDelisted}: ${String(count("delisted"))}`,
-        `${copy.lotsSkipped}: ${String(count("skipped"))}`,
-        String(activity.detail["origin"] ?? ""),
-      ].join(" · ");
-    }
-  }
-}
-
-function listedLabels<T extends string>(
-  text: string,
-  members: readonly T[],
-  label: (member: T) => string,
-): string {
-  const names: string[] = [];
-  for (const word of text.split(" ")) {
-    const member = enumValue(members, word);
-    if (member == null) {
-      continue;
-    }
-    names.push(label(member));
-  }
-  return names.join(", ");
 }
 
 export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
