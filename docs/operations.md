@@ -14,25 +14,29 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 
 ## One-time Cloudflare setup
 
-### 1. Create the API token
+### 1. Turn on the Workers Paid plan
+
+In the dashboard, open Workers and Pages, then Plans, and choose the paid plan (US$ 5 per month). The Free plan stops a request after 10 milliseconds of CPU time, which is too little to import a state list. See [Plan limits](#plan-limits).
+
+### 2. Create the API token
 
 1. Open the Cloudflare dashboard, then My Profile, then API Tokens, then Create Token.
 2. Start from the "Edit Cloudflare Workers" template.
 3. Add the permission Account, D1, Edit.
 4. Limit the token to your account and create it.
 
-### 2. Add the GitHub secrets
+### 3. Add the GitHub secrets
 
 In the GitHub repository, open Settings, then Secrets and variables, then Actions, and add two repository secrets:
 
 | Secret                  | Value                                                          |
 | ----------------------- | -------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`  | The token from step 1                                          |
+| `CLOUDFLARE_API_TOKEN`  | The token from step 2                                          |
 | `CLOUDFLARE_ACCOUNT_ID` | The account identifier shown on the Workers and Pages overview |
 
 The next push to `main`, or a manual run of the Deploy workflow, creates the `knockdown` D1 database if it does not exist, applies the migrations, and deploys the Worker to `knockdown.<your-subdomain>.workers.dev`.
 
-### 3. Protect the Worker with Cloudflare Access
+### 4. Protect the Worker with Cloudflare Access
 
 Until this step is done, the deployed Worker refuses every request with status 401. That is on purpose.
 
@@ -44,14 +48,14 @@ Until this step is done, the deployed Worker refuses every request with status 4
 6. Copy the Application Audience (AUD) tag from the application overview.
 7. Copy the team domain, which looks like `https://<team>.cloudflareaccess.com`, from Zero Trust settings.
 
-### 4. Add the GitHub variables
+### 5. Add the GitHub variables
 
 In Settings, then Secrets and variables, then Actions, open the Variables tab and add:
 
 | Variable             | Value                                        |
 | -------------------- | -------------------------------------------- |
-| `ACCESS_AUDIENCE`    | The AUD tag from step 3                      |
-| `ACCESS_TEAM_DOMAIN` | The team domain from step 3, with `https://` |
+| `ACCESS_AUDIENCE`    | The AUD tag from step 4                      |
+| `ACCESS_TEAM_DOMAIN` | The team domain from step 4, with `https://` |
 
 Run the Deploy workflow again. From then on, only the people in the Access policy can open Knockdown.
 
@@ -77,7 +81,7 @@ A failed migration stops the deploy before the Worker changes.
 
 ## Plan limits
 
-Knockdown needs the Workers Paid plan (US$ 5 per month). The Free plan allows 10 milliseconds of CPU time per request, and importing a state list or analyzing a few hundred lots can take longer than that. Turn the paid plan on in the dashboard under Workers and Pages, then Plans.
+Knockdown needs the Workers Paid plan (US$ 5 per month), turned on in step 1 of the setup. The Free plan allows 10 milliseconds of CPU time per request, and importing a state list or analyzing a few hundred lots can take longer than that.
 
 The number of D1 queries never depends on the number of lots (D-46, D-47). Measured with about 1,000 lots: an import of 1,000 new lots needs 9 queries, the lot list 13, My bids 3, the daily job 17, and a lot page 24.
 

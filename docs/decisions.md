@@ -344,10 +344,12 @@ Why: the numbers are the product.
 
 ## Inputs needed from the owner
 
-1. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets to the GitHub repository. See [operations.md](operations.md).
-2. Turn on Cloudflare Access for the Worker and add the group's e-mail addresses, then add the `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN` repository variables.
-3. Confirm D-34, the default decision rules.
-4. Confirm D-61, interface text in English.
-5. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
-6. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
-7. Confirm D-16, or say which missing professional review should block "Ready to bid".
+1. Turn on the Workers Paid plan, which an import of a state list needs. See [operations.md](operations.md).
+2. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets to the GitHub repository.
+3. Turn on Cloudflare Access for the Worker and add the group's e-mail addresses, then add the `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN` repository variables.
+4. Confirm D-34, the default decision rules.
+5. Confirm D-61, interface text in English.
+6. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
+7. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
+8. Confirm D-16, or say which missing professional review should block "Ready to bid".
+9. Import a real CAIXA state list once, to confirm the file format the importer expects.
