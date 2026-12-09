@@ -10,7 +10,6 @@ type StyleSource = {
 const declarationPattern = /(--[a-z0-9-]+)\s*:/giu;
 const usagePattern = /var\(\s*(--[a-z0-9-]+)/giu;
 const runtimePropertyPattern = /setProperty\(\s*["'](--[a-z0-9-]+)/giu;
-const externalPropertyNames = new Set<string>([]);
 
 export function cssVariableProblems(root: string): readonly string[] {
   const sources = styleSources(root);
@@ -30,7 +29,7 @@ export function cssVariableProblems(root: string): readonly string[] {
   for (const source of sources) {
     for (const match of source.text.matchAll(usagePattern)) {
       const name = (match[1] ?? "").toLowerCase();
-      if (declared.has(name) || externalPropertyNames.has(name)) {
+      if (declared.has(name)) {
         continue;
       }
       const line = source.text.slice(0, match.index ?? 0).split("\n").length;

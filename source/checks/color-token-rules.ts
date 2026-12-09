@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { isCssFile, isTsFile } from "#source/checks/file-kinds.ts";
+import { isTsFile } from "#source/checks/file-kinds.ts";
 import { listFiles } from "#source/checks/files.ts";
 
 const stylePath = join("public", "styles", "main.css");
@@ -65,7 +65,7 @@ function sourceHexColorProblems(root: string): readonly string[] {
     }
     const text = readFileSync(filePath, "utf8");
     for (const [index, line] of text.split("\n").entries()) {
-      if (!HEX_COLOR_PATTERN.test(line) || isAllowedHexLine(relativePath, line)) {
+      if (!HEX_COLOR_PATTERN.test(line)) {
         continue;
       }
       problems.push(
@@ -77,18 +77,8 @@ function sourceHexColorProblems(root: string): readonly string[] {
 }
 
 function isHexCheckedSource(relativePath: string): boolean {
-  if (isCssFile(relativePath)) {
+  if (relativePath === "source/checks/color-token-rules.ts") {
     return false;
   }
-  if (relativePath.startsWith("source/") && isTsFile(relativePath)) {
-    return true;
-  }
-  return false;
-}
-
-function isAllowedHexLine(relativePath: string, line: string): boolean {
-  if (relativePath === "source/checks/color-token-rules.ts") {
-    return true;
-  }
-  return false;
+  return relativePath.startsWith("source/") && isTsFile(relativePath);
 }
