@@ -72,7 +72,7 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 ## M6 Gaps in the first release
 
-These parts of the requirements were still missing after M5. Each one is a task of its own. The last rows came from a second pass over every acceptance criterion.
+These parts of the requirements were still missing after M5. Each one is a task of its own. Later rows came from a second pass over every acceptance criterion, and the last five from a check of accessibility, layout, and printing in a browser.
 
 | Task                                                                                                                                          | Requirement | Status |
 | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------ |
@@ -111,6 +111,11 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | A regression test keeps every text color at a contrast of 4.5 to 1 in both themes                                                             | FR-25       | Done   |
 | An unexpected failure answers with a page that says what happened and what to do, and logs the error                                          | Section 8   | Done   |
 | The lot list shows fifty lots per page, and the page links keep the filters                                                                   | Section 8   | Done   |
+| Every form field on a rendered page has a label, and every id is the target of a label or an aria reference                                   | Section 8   | Done   |
+| The triage buttons tell assistive technology which choice is the person's vote                                                                | Section 8   | Done   |
+| The focus ring keeps a contrast of 3 to 1 on both grounds of both themes                                                                      | Section 8   | Done   |
+| No page is wider than the screen at 360, 768, 1024, 1280, and 1600 pixels                                                                     | FR-26       | Done   |
+| A printed dossier keeps each section whole on its page                                                                                        | FR-28       | Done   |
 
 ## M7 Later requirements
 
