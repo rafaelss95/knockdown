@@ -76,6 +76,7 @@ export const copy = {
   breakEvenTitle: "Pontos de equilíbrio",
   buyerDebts: "Dívidas que o comprador paga",
   calculationPending: "Não calculado",
+  cancel: "Cancelar",
   cancelBid: "Voltar sem registrar",
   cardsMoved: "Cards movidos",
   cashBeforeSale: "Dinheiro antes da venda",
@@ -124,6 +125,7 @@ export const copy = {
   documents: "Documentos",
   dossier: "Dossiê",
   downloadCosts: "Baixar a planilha de custos",
+  dropHere: "Soltar aqui",
   editCostLine: "Editar ou remover esta linha",
   email: "E-mail",
   emptyActivity: "Nada aconteceu sozinho ainda.",
@@ -200,6 +202,7 @@ export const copy = {
   missingPageTitle: "Não encontrado",
   monthsToSale: "Meses até a venda",
   move: "Mover",
+  moveTo: "Mover para",
   myShare: "Minha cota",
   neededReviews: "Revisões que este lote precisa",
   needsLawyer: "Precisa de advogado",
@@ -933,6 +936,18 @@ export function moveReasonLabel(reason: MoveReason): string {
       return "Pelas premissas do grupo, vale a pena";
     }
   }
+}
+
+export function moveCardLabel(title: string): string {
+  return `Mover ${title}`;
+}
+
+export function moveReasonQuestion(column: BoardColumn): string {
+  return `Por que mover para ${boardColumnLabel(column)}?`;
+}
+
+export function movedText(title: string, column: BoardColumn): string {
+  return `${title} foi para ${boardColumnLabel(column)}.`;
 }
 
 export function missingInputLabel(missing: MissingInput): string {

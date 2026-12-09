@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@solidjs/testing-library";
+import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
 import { expect, test } from "vitest";
 import { markupProblems } from "#tests/client/clean-markup.ts";
 import { openApplication as open } from "#tests/client/local-worker.tsx";
@@ -46,4 +46,28 @@ test("cycles the theme and keeps the choice in the browser", async () => {
   fireEvent.click(button);
   expect(document.documentElement).toHaveAttribute("data-theme", "light");
   expect(window.localStorage.getItem("theme")).toBe("light");
+});
+
+test("marks the link of the screen the page shows", async () => {
+  open("/groups/group-one/board");
+  const navigation = await screen.findByRole("navigation");
+  const board = within(navigation).getByRole("link", { name: "Quadro" });
+  await waitFor(() => {
+    expect(board).toHaveAttribute("aria-current", "page");
+  });
+  expect(within(navigation).getByRole("link", { name: "Lotes" })).not.toHaveAttribute(
+    "aria-current",
+  );
+});
+
+test("marks the lots link on the list, filtered or not, and on a lot", async () => {
+  open("/groups/group-one?verdict=worthwhile");
+  const navigation = await screen.findByRole("navigation");
+  expect(within(navigation).getByRole("link", { name: "Lotes" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(within(navigation).getByRole("link", { name: "Quadro" })).not.toHaveAttribute(
+    "aria-current",
+  );
 });

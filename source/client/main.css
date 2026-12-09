@@ -155,6 +155,14 @@ a {
   transform: scale(0.96);
 }
 
+.links a[aria-current="page"] {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand);
+  text-decoration-thickness: 0.1875rem;
+  text-underline-offset: 0.5rem;
+}
+
 .theme-form {
   margin-left: auto;
 }
@@ -474,6 +482,97 @@ a {
   display: grid;
   gap: 0.5rem;
   padding: 0.75rem;
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.15s ease-out;
+}
+
+.card[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+.card[data-arrived="true"] {
+  animation: card-arrive 0.25s ease-out;
+}
+
+.card[data-dragging="true"] {
+  border-style: dashed;
+  opacity: 0.5;
+  transform: scale(0.97);
+}
+
+.card-top {
+  align-items: start;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.card-handle {
+  cursor: grab;
+  flex: none;
+  touch-action: none;
+}
+
+.board[data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.board[data-dragging="true"] .card-handle {
+  cursor: grabbing;
+}
+
+.grip-icon {
+  fill: currentColor;
+  height: 1.25rem;
+  width: 1.25rem;
+}
+
+.card-slot {
+  border: 0.125rem dashed var(--color-brand);
+  border-radius: var(--radius-control);
+  color: var(--color-brand);
+  font-weight: 600;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.board-column[data-drop-target="true"] {
+  background: color-mix(in srgb, var(--color-brand) 12%, var(--color-neutral-100));
+  outline: 0.125rem solid var(--color-brand);
+}
+
+.card-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.visually-hidden {
+  block-size: 0.0625rem;
+  clip-path: inset(50%);
+  inline-size: 0.0625rem;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+@keyframes card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .ruler {
@@ -676,8 +775,13 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hammer-mark {
+  .hammer-mark,
+  .card[data-arrived="true"] {
     animation: none;
+  }
+
+  .card {
+    transition: none;
   }
 
   .button,

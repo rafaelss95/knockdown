@@ -58,9 +58,14 @@ function Navigation(): JSX.Element {
 }
 
 function GroupLinks(props: GroupLinksProps): JSX.Element {
+  const listMatch = useMatch(() => `${applicationBase()}/groups/:groupId`);
+  const lotMatch = useMatch(() => `${applicationBase()}/opportunities/*rest`);
+  const isOnLots = (): boolean => listMatch() != null || lotMatch() != null;
   return (
     <>
-      <a href={groupLotsPath(props.groupId)}>{copy.lots}</a>
+      <a aria-current={isOnLots() ? "page" : undefined} href={groupLotsPath(props.groupId)}>
+        {copy.lots}
+      </a>
       <a href={boardPath(props.groupId)}>{copy.board}</a>
       <a href={bidsPath(props.groupId)}>{copy.bids}</a>
       <a href={importPath(props.groupId)}>{copy.import}</a>

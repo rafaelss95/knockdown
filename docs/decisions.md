@@ -276,7 +276,7 @@ Why: fewer dependencies mean fewer updates and a smaller attack surface.
 
 ### D-44 Static screens and a JSON API
 
-The screens are a Solid app built into static files (D-64). Cloudflare serves the files without running the Worker, and the Worker answers only under `/api`, with one view per screen and one call per action. The draggable hammer, the live figures, and the import of a state list in parts run in the app. Until December 2026 the Worker rendered HTML pages with small browser modules and form fallbacks.
+The screens are a Solid app built into static files (D-64). Cloudflare serves the files without running the Worker, and the Worker answers only under `/api`, with one view per screen and one call per action. The draggable hammer, the dragged board cards, the live figures, and the import of a state list in parts run in the app. Until December 2026 the Worker rendered HTML pages with small browser modules and form fallbacks.
 
 Why: a static file costs no Worker CPU time, and each screen needs one API call, so a screen stays fast on a phone.
 
