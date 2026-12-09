@@ -5,7 +5,7 @@ import { repositoryRoot } from "#tests/repository-root.ts";
 
 const TEXT_CONTRAST = 4.5;
 const GRAPHIC_CONTRAST = 3;
-const LINEAR_THRESHOLD = 0.039_28;
+const LINEAR_THRESHOLD = 0.0393;
 const LINEAR_DIVISOR = 12.92;
 const GAMMA_ADDEND = 0.055;
 const GAMMA_DIVISOR = 1.055;
