@@ -1,0 +1,78 @@
+import { isCalendarDate } from "#source/domain/calendar.ts";
+
+export enum Acceptance {
+  ACCEPTED = "accepted",
+  PENDING = "pending",
+  REFUSED = "refused",
+}
+
+export enum Occupancy {
+  OCCUPIED = "occupied",
+  UNKNOWN = "unknown",
+  VACANT = "vacant",
+}
+
+export enum SaleTermsProblem {
+  ACCEPTANCE_WITHOUT_SOURCE = "acceptance-without-source",
+  STAGE_DATE = "stage-date",
+  STAGE_ORDER = "stage-order",
+  STAGE_PRICE = "stage-price",
+}
+
+export function emptySaleTerms(): SaleTerms {
+  return {
+    auctioneer: "",
+    commissionRule: "",
+    declaredDebts: "",
+    fgtsAcceptance: Acceptance.PENDING,
+    financingAcceptance: Acceptance.PENDING,
+    occupancy: Occupancy.UNKNOWN,
+    paymentRules: "",
+    source: "",
+    stages: [],
+  };
+}
+
+export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
+  const problems: SaleTermsProblem[] = [];
+  const isAcceptanceKnown = [terms.financingAcceptance, terms.fgtsAcceptance].some(
+    (acceptance) => acceptance !== Acceptance.PENDING,
+  );
+  if (isAcceptanceKnown && terms.source.trim().length === 0) {
+    problems.push(SaleTermsProblem.ACCEPTANCE_WITHOUT_SOURCE);
+  }
+  if (!terms.stages.every((stage) => isCalendarDate(stage.startsOn))) {
+    problems.push(SaleTermsProblem.STAGE_DATE);
+  }
+  const isInOrder = terms.stages.every(
+    (stage, index) => index === 0 || (terms.stages[index - 1]?.startsOn ?? "") < stage.startsOn,
+  );
+  if (!isInOrder) {
+    problems.push(SaleTermsProblem.STAGE_ORDER);
+  }
+  if (terms.stages.some((stage) => (stage.minimumPriceInCents ?? 0) < 0)) {
+    problems.push(SaleTermsProblem.STAGE_PRICE);
+  }
+  return problems;
+}
+
+export function nextStage(terms: SaleTerms, today: string): AuctionStage | null {
+  return terms.stages.find((stage) => stage.startsOn >= today) ?? null;
+}
+
+export type AuctionStage = {
+  minimumPriceInCents: number | null;
+  startsOn: string;
+};
+
+export type SaleTerms = {
+  auctioneer: string;
+  commissionRule: string;
+  declaredDebts: string;
+  fgtsAcceptance: Acceptance;
+  financingAcceptance: Acceptance;
+  occupancy: Occupancy;
+  paymentRules: string;
+  source: string;
+  stages: readonly AuctionStage[];
+};

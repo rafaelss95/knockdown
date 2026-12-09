@@ -18,6 +18,7 @@ import {
 } from "#source/domain/group.ts";
 import { LotField, PropertyKind } from "#source/domain/lot.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
+import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
@@ -29,6 +30,7 @@ export const copy = {
   aggregateNote: "One aggregate line still to itemize",
   amount: "Amount",
   appraisal: "Appraisal",
+  auctioneer: "Auctioneer",
   author: "Recorded by",
   bidAboveCeiling: "This bid is above the group ceiling.",
   bidAmount: "Bid",
@@ -46,6 +48,7 @@ export const copy = {
   checklist: "Diligence checklist",
   cities: "Cities, separated by commas",
   city: "City",
+  commissionRule: "Commission rule",
   confirmBid: "Record the placed bid",
   costRise: "Costs can rise",
   costSheet: "Cost sheet",
@@ -59,6 +62,7 @@ export const copy = {
   debtStatus: "Status",
   debtYear: "Year",
   decisionRules: "Decision rules",
+  declaredDebts: "Debts the notice declares",
   description: "Description",
   discount: "Discount",
   district: "District",
@@ -74,7 +78,9 @@ export const copy = {
   emptyReviews: "No review recorded yet.",
   evidence: "Evidence",
   exitRule: "Rule for leaving before the sale",
+  fgtsAcceptance: "FGTS",
   fieldHistory: "Every version of this value",
+  financingAcceptance: "Financing",
   fine: "Fine",
   formula: "Formula",
   groupName: "Group name",
@@ -109,9 +115,12 @@ export const copy = {
   move: "Move",
   neededReviews: "Reviews the group still needs",
   needsLawyer: "Needs a lawyer",
+  nextStage: "Next auction stage",
   note: "Note",
   noticeLink: "Auction notice link",
+  occupancy: "Declared occupancy",
   opportunities: "Opportunities",
+  paymentRules: "Payment rules",
   plannedBid: "Planned bid",
   pocketBidLimit: "Pocket bid limit",
   pocketCeiling: "Pocket ceiling",
@@ -148,6 +157,7 @@ export const copy = {
   rulerHelp: "Drag the hammer or use the arrow keys to try a bid.",
   saleDrop: "Sale price can fall",
   salePrice: "Sale price",
+  saleTerms: "Sale terms",
   saleTypes: "Sale types",
   save: "Save",
   savedSearch: "Saved search",
@@ -163,6 +173,8 @@ export const copy = {
   skipLink: "Skip to content",
   source: "Source",
   sourceLink: "Source link",
+  stageDate: "Date of stage",
+  stagePrice: "Minimum price",
   states: "States, separated by commas",
   targetProfit: "Target profit",
   tasks: "Open tasks",
@@ -181,6 +193,20 @@ export const copy = {
   waitingFor: "Waiting for",
   waitingForReview: "Waiting for a review",
 } as const;
+
+export function acceptanceLabel(acceptance: Acceptance): string {
+  switch (acceptance) {
+    case Acceptance.ACCEPTED: {
+      return "Accepted for this lot";
+    }
+    case Acceptance.PENDING: {
+      return "Not confirmed";
+    }
+    case Acceptance.REFUSED: {
+      return "Not accepted for this lot";
+    }
+  }
+}
 
 export function activityLabel(kind: ActivityKind): string {
   switch (kind) {
@@ -589,6 +615,20 @@ export function moveReasonLabel(reason: MoveReason): string {
     }
     case MoveReason.UNDONE: {
       return "A member undid the automatic move";
+    }
+  }
+}
+
+export function occupancyLabel(occupancy: Occupancy): string {
+  switch (occupancy) {
+    case Occupancy.OCCUPIED: {
+      return "Occupied";
+    }
+    case Occupancy.UNKNOWN: {
+      return "Not declared";
+    }
+    case Occupancy.VACANT: {
+      return "Vacant";
     }
   }
 }

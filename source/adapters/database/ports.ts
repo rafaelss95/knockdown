@@ -10,6 +10,7 @@ import { lotFieldRepository } from "#source/adapters/database/lot-field-reposito
 import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
 import { peopleRepository } from "#source/adapters/database/people-repository.ts";
 import { reviewRepository } from "#source/adapters/database/review-repository.ts";
+import { saleTermsRepository } from "#source/adapters/database/sale-terms-repository.ts";
 import { scenarioRepository } from "#source/adapters/database/scenario-repository.ts";
 import { voteRepository } from "#source/adapters/database/vote-repository.ts";
 
@@ -31,6 +32,7 @@ export function databasePorts(
     opportunities: opportunityRepository(database),
     people: peopleRepository(database),
     reviews: reviewRepository(database),
+    saleTerms: saleTermsRepository(database),
     scenarios: scenarioRepository(database),
     votes: voteRepository(database),
   };

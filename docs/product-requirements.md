@@ -79,6 +79,7 @@ A member creates an opportunity from any source by typing the fields of FR-04 an
 An opportunity holds the source and its identifier, the address, district, city, state, property kind, private and total areas, bedrooms, parking spaces, sale type, auctioneer, auction dates and stages, the appraisal value, the minimum price per stage, the discount, the commission rule, payment rules, financing and FGTS acceptance, declared occupancy, declared debts, and the links to the auction notice and the property record.
 
 - Financing and FGTS acceptance stay "not confirmed" unless a source for that specific lot says otherwise.
+- A member records the sale terms with their source: the auctioneer, the date and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. The lot page shows the next auction stage, and the dossier lists the terms.
 - The original address text is kept next to any normalized city.
 
 ### FR-05 Evidence on every value

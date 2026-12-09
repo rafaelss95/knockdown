@@ -4,6 +4,7 @@ import type { Person, Ports } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
+import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import { copy } from "#source/adapters/http/copy.ts";
 import { centsToInput, parseCents, parseWholeNumber } from "#source/adapters/http/format.ts";
@@ -69,6 +70,7 @@ import {
   showGroup,
   signIn,
 } from "#source/application/people.ts";
+import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import {
   removeCostLine,
   saveCostLine,
@@ -88,6 +90,7 @@ import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.t
 import { FieldProblem } from "#source/domain/lot-evidence.ts";
 import { LotField, LotSource, PropertyKind } from "#source/domain/lot.ts";
 import { allReviewSubjects, Profession, ReviewProblem } from "#source/domain/review.ts";
+import { Acceptance, Occupancy, SaleTermsProblem } from "#source/domain/sale-terms.ts";
 
 const THEME_COOKIE_NAME = "theme";
 const THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS = 31_536_000;
@@ -148,6 +151,11 @@ const routes = [
   },
   { handler: debt, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/debts" },
   { handler: lotField, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/fields" },
+  {
+    handler: saleTerms,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/sale-terms",
+  },
   {
     handler: debtRemoval,
     method: HttpMethod.POST,
@@ -575,6 +583,46 @@ async function lotField(context: RequestContext): Promise<Response> {
     { evidenceClass, source: formText(form, "source") },
   );
   return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function saleTerms(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  const financingAcceptance = enumValue(Object.values(Acceptance), formText(form, "financing"));
+  const fgtsAcceptance = enumValue(Object.values(Acceptance), formText(form, "fgts"));
+  const occupancy = enumValue(Object.values(Occupancy), formText(form, "occupancy"));
+  if (financingAcceptance == null || fgtsAcceptance == null || occupancy == null) {
+    throw new ValidationError(["sale-terms"]);
+  }
+  await saveSaleTerms(context.ports, context.actor, opportunityId, {
+    auctioneer: formText(form, "auctioneer"),
+    commissionRule: formText(form, "commissionRule"),
+    declaredDebts: formText(form, "declaredDebts"),
+    fgtsAcceptance,
+    financingAcceptance,
+    occupancy,
+    paymentRules: formText(form, "paymentRules"),
+    source: formText(form, "source"),
+    stages: stagesFrom(form),
+  });
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+function stagesFrom(form: FormData): AuctionStage[] {
+  const prices = formTexts(form, "stagePrice");
+  const stages: AuctionStage[] = [];
+  for (const [index, date] of formTexts(form, "stageDate").entries()) {
+    if (date.trim().length === 0) {
+      continue;
+    }
+    const priceText = (prices[index] ?? "").trim();
+    const minimumPriceInCents = priceText.length === 0 ? null : parseCents(priceText);
+    if (priceText.length > 0 && minimumPriceInCents == null) {
+      throw new ValidationError([SaleTermsProblem.STAGE_PRICE]);
+    }
+    stages.push({ minimumPriceInCents, startsOn: date.trim() });
+  }
+  return stages;
 }
 
 function fieldValueFrom(field: LotField, text: string): LotFieldValue {

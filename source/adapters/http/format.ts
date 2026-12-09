@@ -7,6 +7,10 @@ const decimalFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: FRACTION_DIGIT_COUNT,
   minimumFractionDigits: FRACTION_DIGIT_COUNT,
 });
+const calendarDateFormat = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -32,6 +36,10 @@ export function formatArea(squareDecimeters: number | null): string {
 
 export function formatDateTime(isoText: string): string {
   return dateFormat.format(new Date(isoText));
+}
+
+export function formatCalendarDate(isoDate: string): string {
+  return calendarDateFormat.format(new Date(`${isoDate}T00:00:00.000Z`));
 }
 
 export function centsToInput(amountInCents: number | null): string {

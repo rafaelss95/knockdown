@@ -10,12 +10,16 @@ import type {
 } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
+import type { AuctionStage, SaleTerms } from "#source/domain/sale-terms.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { lotFieldViews } from "#source/application/lot-fields.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
+import { emptySaleTerms, nextStage } from "#source/domain/sale-terms.ts";
+
+const ISO_DATE_LENGTH = 10;
 
 export async function showLot(
   ports: Ports,
@@ -24,11 +28,14 @@ export async function showLot(
   requestedBidInCents: number | null,
 ): Promise<LotView> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const saleTerms = (await ports.saleTerms.find(opportunity.id)) ?? emptySaleTerms();
   return {
     analysis: await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
     bids: await ports.bids.forOpportunity(opportunity.id),
     fields: await lotFieldViews(ports, opportunity),
     opportunity,
+    saleTerms,
+    upcomingStage: nextStage(saleTerms, ports.clock().slice(0, ISO_DATE_LENGTH)),
     versions: await ports.opportunities.versions(opportunity.id),
   };
 }
@@ -129,6 +136,8 @@ export type LotView = {
   bids: readonly Bid[];
   fields: readonly LotFieldView[];
   opportunity: Opportunity;
+  saleTerms: SaleTerms;
+  upcomingStage: AuctionStage | null;
   versions: readonly LotVersion[];
 };
 

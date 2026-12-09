@@ -9,6 +9,7 @@ import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/gr
 import type { FieldVersion } from "#source/domain/lot-evidence.ts";
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from "#source/domain/lot.ts";
 import type { ProfessionalReview } from "#source/domain/review.ts";
+import type { SaleTerms } from "#source/domain/sale-terms.ts";
 
 export enum ActivityKind {
   BID_RECORDED = "bid-recorded",
@@ -183,6 +184,7 @@ export type Ports = {
   opportunities: OpportunityRepository;
   people: PeopleRepository;
   reviews: ReviewRepository;
+  saleTerms: SaleTermsRepository;
   scenarios: ScenarioRepository;
   votes: VoteRepository;
 };
@@ -196,6 +198,16 @@ export type PurchaseGroup = {
 export type ReviewRepository = {
   add: (opportunityId: string, review: StoredReview) => Promise<void>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
+};
+
+export type SaleTermsRepository = {
+  find: (opportunityId: string) => Promise<SaleTerms | null>;
+  save: (
+    opportunityId: string,
+    terms: SaleTerms,
+    updatedBy: string,
+    updatedAt: string,
+  ) => Promise<void>;
 };
 
 export type ScenarioRepository = {

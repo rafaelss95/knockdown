@@ -384,6 +384,59 @@ test("confirms a lot value with its source and refuses a value without evidence"
   );
 });
 
+test("records the sale terms and shows the next auction stage", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua G, 7", kind: "house", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  const terms = new FormData();
+  for (const [name, item] of [
+    ["auctioneer", "Licensed auctioneer"],
+    ["stageDate", "2026-12-30"],
+    ["stagePrice", "78556.78"],
+    ["stageDate", ""],
+    ["stagePrice", ""],
+    ["commissionRule", "5% of the bid"],
+    ["paymentRules", "Cash in 24 hours"],
+    ["financing", "refused"],
+    ["fgts", "pending"],
+    ["occupancy", "occupied"],
+    ["declaredDebts", "Condominium debts are the buyer's"],
+    ["source", "Auction notice"],
+  ]) {
+    terms.append(name ?? "", item ?? "");
+  }
+  const saved = await browser.post(`${lotPath}/sale-terms`, terms);
+  expect(saved.status).toBe(HttpStatus.SEE_OTHER);
+  const lotPage = await browser.get(lotPath);
+  const lotMarkup = await lotPage.text();
+  expect(lotMarkup).toContain("Next auction stage: Dec 30, 2026");
+  expectCleanMarkup(lotMarkup);
+  const dossier = await browser.get(`${lotPath}/dossier`);
+  await expect(dossier.text()).resolves.toContain("Not accepted for this lot");
+  const invalid = await Promise.all([
+    browser.post(`${lotPath}/sale-terms`, form({ fgts: "maybe", financing: "pending" })),
+    browser.post(
+      `${lotPath}/sale-terms`,
+      form({
+        fgts: "pending",
+        financing: "pending",
+        occupancy: "vacant",
+        stageDate: "2026-12-30",
+        stagePrice: "cheap",
+      }),
+    ),
+  ]);
+  expect(invalid.map((response) => response.status)).toEqual([
+    HttpStatus.BAD_REQUEST,
+    HttpStatus.BAD_REQUEST,
+  ]);
+});
+
 test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {
   const ports = testPorts();
   const browser = client(ports);

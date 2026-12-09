@@ -4,6 +4,7 @@ import type { StoredCostLine } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
 import {
+  acceptanceLabel,
   bidStatusLabel,
   bindingLabel,
   boardColumnLabel,
@@ -18,6 +19,7 @@ import {
   evidenceLabel,
   groupProblemLabel,
   lotFieldLabel,
+  occupancyLabel,
   professionLabel,
   propertyKindLabel,
   purchaseStructureLabel,
@@ -32,6 +34,7 @@ import {
   basisPointsToInput,
   centsToInput,
   formatArea,
+  formatCalendarDate,
   formatDateTime,
   formatMoney,
   formatPercent,
@@ -53,6 +56,9 @@ import {
   professionFor,
   reviewSubjects,
 } from "#source/domain/review.ts";
+import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
+
+const STAGE_ROW_COUNT = 3;
 
 export function lotBody(view: LotView): SafeHtml {
   const { lot } = view.opportunity;
@@ -78,6 +84,14 @@ export function lotBody(view: LotView): SafeHtml {
         ${formatMoney(lot.appraisalValueInCents)} · ${copy.discount}
         ${formatPercent(lot.discountInBasisPoints)}
       </p>
+      ${
+        view.upcomingStage == null
+          ? ""
+          : markup`<p>
+              ${copy.nextStage}: ${formatCalendarDate(view.upcomingStage.startsOn)} ·
+              ${formatMoney(view.upcomingStage.minimumPriceInCents)}
+            </p>`
+      }
       <p>
         ${lot.link.length > 0 ? markup`<a href="${lot.link}" rel="noreferrer" target="_blank">${copy.source}</a> ·` : ""}
         <a href="${base}/dossier">${copy.dossier}</a> ·
@@ -91,7 +105,8 @@ export function lotBody(view: LotView): SafeHtml {
       </div>
       <div class="stack">
         ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
-        ${factsPanel(view, base)} ${documentsPanel(view, base)} ${checklistPanel(view, base)}
+        ${factsPanel(view, base)} ${saleTermsPanel(view, base)} ${documentsPanel(view, base)}
+        ${checklistPanel(view, base)}
         ${debtsPanel(view, base)}
         ${reviewsPanel(view, base)}
         ${movePanel(view, base)}
@@ -648,6 +663,89 @@ function fieldValueText(field: LotField, value: LotFieldValue): string {
   }
 }
 
+function saleTermsPanel(view: LotView, base: string): SafeHtml {
+  const terms = view.saleTerms;
+  const stages = Array.from({ length: STAGE_ROW_COUNT }, (_, index) => terms.stages[index] ?? null);
+  return markup`<section aria-labelledby="sale-terms-title" class="panel">
+    <h2 id="sale-terms-title">${copy.saleTerms}</h2>
+    <form action="${base}/sale-terms" class="form" method="post">
+      <label for="sale-auctioneer">${copy.auctioneer}</label>
+      <input id="sale-auctioneer" name="auctioneer" type="text" value="${terms.auctioneer}" />
+      ${stages.map(
+        (stage, index) =>
+          markup`<label for="stage-date-${index}">${copy.stageDate} ${index + 1}</label>
+            <input id="stage-date-${index}" name="stageDate" type="date" value="${stage?.startsOn ?? ""}" />
+            <label for="stage-price-${index}">${copy.stagePrice}</label>
+            <input
+              id="stage-price-${index}"
+              inputmode="decimal"
+              name="stagePrice"
+              type="text"
+              value="${centsToInput(stage?.minimumPriceInCents ?? null)}"
+            />`,
+      )}
+      <label for="sale-commission">${copy.commissionRule}</label>
+      <input id="sale-commission" name="commissionRule" type="text" value="${terms.commissionRule}" />
+      <label for="sale-payment">${copy.paymentRules}</label>
+      <textarea id="sale-payment" name="paymentRules">${terms.paymentRules}</textarea>
+      <label for="sale-financing">${copy.financingAcceptance}</label>
+      <select id="sale-financing" name="financing">
+        ${Object.values(Acceptance).map(
+          (acceptance) =>
+            markup`<option${terms.financingAcceptance === acceptance ? " selected" : ""} value="${acceptance}">${acceptanceLabel(acceptance)}</option>`,
+        )}
+      </select>
+      <label for="sale-fgts">${copy.fgtsAcceptance}</label>
+      <select id="sale-fgts" name="fgts">
+        ${Object.values(Acceptance).map(
+          (acceptance) =>
+            markup`<option${terms.fgtsAcceptance === acceptance ? " selected" : ""} value="${acceptance}">${acceptanceLabel(acceptance)}</option>`,
+        )}
+      </select>
+      <label for="sale-occupancy">${copy.occupancy}</label>
+      <select id="sale-occupancy" name="occupancy">
+        ${Object.values(Occupancy).map(
+          (occupancy) =>
+            markup`<option${terms.occupancy === occupancy ? " selected" : ""} value="${occupancy}">${occupancyLabel(occupancy)}</option>`,
+        )}
+      </select>
+      <label for="sale-debts">${copy.declaredDebts}</label>
+      <textarea id="sale-debts" name="declaredDebts">${terms.declaredDebts}</textarea>
+      <label for="sale-source">${copy.source}</label>
+      <input id="sale-source" name="source" type="text" value="${terms.source}" />
+      <button class="button" type="submit">${copy.save}</button>
+    </form>
+  </section>`;
+}
+
+function saleTermsSummary(view: LotView): SafeHtml {
+  const terms = view.saleTerms;
+  return markup`<section class="panel">
+    <h2>${copy.saleTerms}</h2>
+    <dl class="figures">
+      <div class="figure-item"><dt>${copy.auctioneer}</dt><dd>${terms.auctioneer}</dd></div>
+      ${terms.stages.map(
+        (stage, index) =>
+          markup`<div class="figure-item">
+            <dt>${copy.stageDate} ${index + 1}</dt>
+            <dd>${formatCalendarDate(stage.startsOn)} · ${formatMoney(stage.minimumPriceInCents)}</dd>
+          </div>`,
+      )}
+      <div class="figure-item"><dt>${copy.commissionRule}</dt><dd>${terms.commissionRule}</dd></div>
+      <div class="figure-item"><dt>${copy.paymentRules}</dt><dd>${terms.paymentRules}</dd></div>
+      <div class="figure-item">
+        <dt>${copy.financingAcceptance}</dt><dd>${acceptanceLabel(terms.financingAcceptance)}</dd>
+      </div>
+      <div class="figure-item">
+        <dt>${copy.fgtsAcceptance}</dt><dd>${acceptanceLabel(terms.fgtsAcceptance)}</dd>
+      </div>
+      <div class="figure-item"><dt>${copy.occupancy}</dt><dd>${occupancyLabel(terms.occupancy)}</dd></div>
+      <div class="figure-item"><dt>${copy.declaredDebts}</dt><dd>${terms.declaredDebts}</dd></div>
+      <div class="figure-item"><dt>${copy.source}</dt><dd>${terms.source}</dd></div>
+    </dl>
+  </section>`;
+}
+
 function documentsPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="documents-title" class="panel">
     <h2 id="documents-title">${copy.documents}</h2>
@@ -886,6 +984,7 @@ export function dossierBody(view: LotView, generatedAt: string): SafeHtml {
 <p class="muted">${copy.breakEvenNote}</p>
 ${resultsPanel(view)}
 <section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}${view.analysis.debtLine == null ? "" : markup`<tr><th scope="row">${copy.buyerDebts}</th><td>${costKindLabel(view.analysis.debtLine.kind)}</td><td>${evidenceLabel(view.analysis.debtLine.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.debtLine.amountInCents)}</td></tr>`}</tbody></table></section>
+${saleTermsSummary(view)}
 <section class="panel"><h2>${copy.lotFacts}</h2><table class="sheet"><thead><tr><th scope="col">${copy.label}</th><th scope="col">${copy.value}</th><th scope="col">${copy.evidence}</th><th scope="col">${copy.source}</th></tr></thead><tbody>${view.fields.map((entry) => markup`<tr><th scope="row">${lotFieldLabel(entry.field)}</th><td>${fieldValueText(entry.field, entry.current?.value ?? null)}</td><td>${evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}</td><td>${entry.current?.evidence.source ?? ""}</td></tr>`)}</tbody></table></section>
 ${tasksPanel(view)}
 ${checklistPanel(view, `/opportunities/${view.opportunity.id}`)}
