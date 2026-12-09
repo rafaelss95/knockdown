@@ -1,0 +1,89 @@
+import { expect, test } from "vitest";
+import { CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
+import { EvidenceClass } from "#source/domain/evidence.ts";
+import { evaluateScenario, missingInputs, ScenarioInput } from "#source/domain/scenario.ts";
+import {
+  aggregateLine,
+  costLine,
+  REFERENCE_BID_IN_CENTS,
+  referenceScenario,
+} from "#tests/support/reference-example.ts";
+
+const FIXED_COST_IN_CENTS = 1_000_000;
+const INCOME_TAX_IN_BASIS_POINTS = 1500;
+const BROKERAGE_IN_BASIS_POINTS = 600;
+const MONTHLY_COST_IN_CENTS = 100_000;
+
+test("reproduces the reference example to the cent", () => {
+  expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual({
+    missingInputs: [],
+    result: {
+      bidInCents: 7_855_678,
+      cashBeforeSaleInCents: 11_213_089,
+      costBeforeTaxInCents: 3_357_411,
+      incomeTaxInCents: 0,
+      lineAmountsInCents: [3_357_411],
+      profitBeforeTaxInCents: 2_286_911,
+      profitInCents: 2_286_911,
+      returnOnBidInBasisPoints: 2911,
+      returnOnTotalCostInBasisPoints: 2040,
+      salePriceInCents: 13_500_000,
+      totalCostInCents: 11_213_089,
+    },
+  });
+});
+
+test("taxes the gain and keeps costs paid at the sale out of the cash", () => {
+  const scenario = referenceScenario({
+    costLines: [
+      costLine({ amountInCents: FIXED_COST_IN_CENTS }),
+      costLine({
+        kind: CostLineKind.INCOME_TAX,
+        rateInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
+        timing: CostTiming.AT_SALE,
+      }),
+      costLine({
+        kind: CostLineKind.PERCENTAGE_OF_SALE,
+        rateInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
+        timing: CostTiming.AT_SALE,
+      }),
+    ],
+  });
+  expect(evaluateScenario(scenario, REFERENCE_BID_IN_CENTS).result).toMatchObject({
+    cashBeforeSaleInCents: 8_855_678,
+    costBeforeTaxInCents: 1_810_000,
+    incomeTaxInCents: 575_148,
+    lineAmountsInCents: [1_000_000, 575_148, 810_000],
+    profitBeforeTaxInCents: 3_834_322,
+    profitInCents: 3_259_174,
+    totalCostInCents: 10_240_826,
+  });
+});
+
+test("names every missing input instead of using zero", () => {
+  const scenario = referenceScenario({
+    costLines: [
+      aggregateLine(),
+      costLine({ amountInCents: MONTHLY_COST_IN_CENTS, kind: CostLineKind.MONTHLY }),
+      costLine({
+        evidence: { evidenceClass: EvidenceClass.MISSING, source: "" },
+        label: "Renovation",
+      }),
+    ],
+    monthsToSale: null,
+    salePriceInCents: null,
+  });
+  expect(missingInputs(scenario)).toEqual([
+    { input: ScenarioInput.SALE_PRICE, label: "" },
+    { input: ScenarioInput.MONTHS_TO_SALE, label: "" },
+    { input: ScenarioInput.COST_LINE, label: "Renovation" },
+  ]);
+  expect(evaluateScenario(scenario, REFERENCE_BID_IN_CENTS).result).toBeNull();
+});
+
+test("does not compute a return on a bid of zero", () => {
+  expect(evaluateScenario(referenceScenario(), 0).result).toMatchObject({
+    returnOnBidInBasisPoints: null,
+    returnOnTotalCostInBasisPoints: 30_210,
+  });
+});

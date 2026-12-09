@@ -1,0 +1,108 @@
+export enum ChecklistItem {
+  APPEAL_RISK = "appeal-risk",
+  AREA_AND_REGULARIZATION = "area-and-regularization",
+  ASSETS_INCLUDED = "assets-included",
+  AUCTION_NOTICE = "auction-notice",
+  AUCTION_STAGES = "auction-stages",
+  COMMISSION = "commission",
+  CONDOMINIUM_DEBTS = "condominium-debts",
+  COURT_APPROVAL = "court-approval",
+  COURT_CASE = "court-case",
+  DEBT_RESPONSIBILITY = "debt-responsibility",
+  DEPOSIT_RULES = "deposit-rules",
+  EVICTION_STEPS = "eviction-steps",
+  FINANCING = "financing",
+  FORMER_OWNER_PREFERENCE = "former-owner-preference",
+  LIENS = "liens",
+  MUNICIPAL_PROPERTY_TAX = "municipal-property-tax",
+  OCCUPANCY = "occupancy",
+  PAYMENT_RULES = "payment-rules",
+  POSSESSION_ORDER = "possession-order",
+  PROPERTY_RECORD = "property-record",
+  PROPOSAL_RULES = "proposal-rules",
+  REGISTRATION_COSTS = "registration-costs",
+  SUCCESSION_RISK = "succession-risk",
+}
+
+export enum SaleType {
+  DIRECT_SALE = "direct-sale",
+  EXTRAJUDICIAL = "extrajudicial",
+  ISOLATED_PRODUCTIVE_UNIT = "isolated-productive-unit",
+  JUDICIAL = "judicial",
+  OPEN_BIDDING = "open-bidding",
+}
+
+const sharedItems = [
+  ChecklistItem.AREA_AND_REGULARIZATION,
+  ChecklistItem.AUCTION_NOTICE,
+  ChecklistItem.COMMISSION,
+  ChecklistItem.CONDOMINIUM_DEBTS,
+  ChecklistItem.FINANCING,
+  ChecklistItem.LIENS,
+  ChecklistItem.MUNICIPAL_PROPERTY_TAX,
+  ChecklistItem.OCCUPANCY,
+  ChecklistItem.PAYMENT_RULES,
+  ChecklistItem.PROPERTY_RECORD,
+  ChecklistItem.REGISTRATION_COSTS,
+] as const;
+const criticalItems = new Set<ChecklistItem>([
+  ChecklistItem.AUCTION_NOTICE,
+  ChecklistItem.COURT_CASE,
+  ChecklistItem.DEBT_RESPONSIBILITY,
+  ChecklistItem.LIENS,
+  ChecklistItem.OCCUPANCY,
+  ChecklistItem.PROPERTY_RECORD,
+  ChecklistItem.SUCCESSION_RISK,
+]);
+const lawyerItems = new Set<ChecklistItem>([
+  ChecklistItem.APPEAL_RISK,
+  ChecklistItem.COURT_APPROVAL,
+  ChecklistItem.COURT_CASE,
+  ChecklistItem.DEBT_RESPONSIBILITY,
+  ChecklistItem.EVICTION_STEPS,
+  ChecklistItem.FORMER_OWNER_PREFERENCE,
+  ChecklistItem.LIENS,
+  ChecklistItem.POSSESSION_ORDER,
+  ChecklistItem.SUCCESSION_RISK,
+]);
+
+export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
+  switch (saleType) {
+    case SaleType.DIRECT_SALE:
+    case SaleType.OPEN_BIDDING:
+      return [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES];
+    case SaleType.EXTRAJUDICIAL:
+      return [
+        ChecklistItem.AUCTION_STAGES,
+        ChecklistItem.EVICTION_STEPS,
+        ChecklistItem.FORMER_OWNER_PREFERENCE,
+      ];
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+      return [
+        ChecklistItem.ASSETS_INCLUDED,
+        ChecklistItem.COURT_APPROVAL,
+        ChecklistItem.SUCCESSION_RISK,
+      ];
+    case SaleType.JUDICIAL:
+      return [
+        ChecklistItem.APPEAL_RISK,
+        ChecklistItem.COURT_CASE,
+        ChecklistItem.DEBT_RESPONSIBILITY,
+        ChecklistItem.POSSESSION_ORDER,
+      ];
+  }
+}
+
+export function checklist(saleType: SaleType): ChecklistEntry[] {
+  return [...sharedItems, ...specificItems(saleType)].map((item) => ({
+    isCritical: criticalItems.has(item),
+    item,
+    needsLawyer: lawyerItems.has(item),
+  }));
+}
+
+export type ChecklistEntry = {
+  isCritical: boolean;
+  item: ChecklistItem;
+  needsLawyer: boolean;
+};

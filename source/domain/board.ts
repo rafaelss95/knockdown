@@ -1,0 +1,128 @@
+import { BidStatus } from "#source/domain/bid.ts";
+import { DecisionOutcome } from "#source/domain/decision.ts";
+
+export enum BoardColumn {
+  BID_PLACED = "bid-placed",
+  DILIGENCE = "diligence",
+  DISCARDED = "discarded",
+  DISCOVERED = "discovered",
+  IN_ANALYSIS = "in-analysis",
+  READY_TO_BID = "ready-to-bid",
+  WON = "won",
+}
+
+export enum ManualMoveProblem {
+  REASON_REQUIRED = "reason-required",
+  SAME_COLUMN = "same-column",
+}
+
+export enum MoveReason {
+  BID_PLACED = "bid-placed",
+  BID_WON = "bid-won",
+  DOCUMENTS_RECORDED = "documents-recorded",
+  READY_FOR_BID = "ready-for-bid",
+  TRIAGE_APPROVED = "triage-approved",
+  TRIAGE_REJECTED = "triage-rejected",
+}
+
+const columnOrder = [
+  BoardColumn.DISCOVERED,
+  BoardColumn.IN_ANALYSIS,
+  BoardColumn.DILIGENCE,
+  BoardColumn.READY_TO_BID,
+  BoardColumn.BID_PLACED,
+  BoardColumn.WON,
+  BoardColumn.DISCARDED,
+] as const;
+
+export function boardColumns(): readonly BoardColumn[] {
+  return columnOrder;
+}
+
+export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove | null {
+  switch (column) {
+    case BoardColumn.BID_PLACED:
+      return facts.bidStatus === BidStatus.WON
+        ? { reason: MoveReason.BID_WON, to: BoardColumn.WON }
+        : null;
+    case BoardColumn.DILIGENCE:
+      return isReadyForBid(facts)
+        ? { reason: MoveReason.READY_FOR_BID, to: BoardColumn.READY_TO_BID }
+        : null;
+    case BoardColumn.DISCARDED:
+    case BoardColumn.WON:
+      return null;
+    case BoardColumn.DISCOVERED:
+      return triageMove(facts.triageOutcome);
+    case BoardColumn.IN_ANALYSIS:
+      return facts.hasNoticeLink && facts.hasPropertyRecordLink
+        ? { reason: MoveReason.DOCUMENTS_RECORDED, to: BoardColumn.DILIGENCE }
+        : null;
+    case BoardColumn.READY_TO_BID:
+      return facts.bidStatus === BidStatus.PLACED
+        ? { reason: MoveReason.BID_PLACED, to: BoardColumn.BID_PLACED }
+        : null;
+  }
+}
+
+export function settleColumn(column: BoardColumn, facts: CardFacts): Settlement {
+  const moves: BoardMove[] = [];
+  let current = column;
+  let move = automaticMove(current, facts);
+  while (move != null) {
+    moves.push(move);
+    current = move.to;
+    move = automaticMove(current, facts);
+  }
+  return { column: current, moves };
+}
+
+export function manualMoveProblem(
+  from: BoardColumn,
+  to: BoardColumn,
+  reason: string,
+): ManualMoveProblem | null {
+  if (from === to) {
+    return ManualMoveProblem.SAME_COLUMN;
+  }
+  const isBackward = columnOrder.indexOf(to) < columnOrder.indexOf(from);
+  if ((isBackward || to === BoardColumn.DISCARDED) && reason.trim().length === 0) {
+    return ManualMoveProblem.REASON_REQUIRED;
+  }
+  return null;
+}
+
+function isReadyForBid(facts: CardFacts): boolean {
+  return facts.criticalTaskCount === 0 && facts.hasCeiling && facts.hasBidDecision;
+}
+
+function triageMove(outcome: DecisionOutcome): BoardMove | null {
+  switch (outcome) {
+    case DecisionOutcome.APPROVED:
+      return { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS };
+    case DecisionOutcome.OPEN:
+      return null;
+    case DecisionOutcome.REJECTED:
+      return { reason: MoveReason.TRIAGE_REJECTED, to: BoardColumn.DISCARDED };
+  }
+}
+
+export type BoardMove = {
+  reason: MoveReason;
+  to: BoardColumn;
+};
+
+export type CardFacts = {
+  bidStatus: BidStatus | null;
+  criticalTaskCount: number;
+  hasBidDecision: boolean;
+  hasCeiling: boolean;
+  hasNoticeLink: boolean;
+  hasPropertyRecordLink: boolean;
+  triageOutcome: DecisionOutcome;
+};
+
+export type Settlement = {
+  column: BoardColumn;
+  moves: readonly BoardMove[];
+};

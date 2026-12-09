@@ -1,0 +1,71 @@
+const WHOLE_IN_BASIS_POINTS = 10_000;
+const ROUNDING_FACTOR = 2n;
+const ZERO_CENTS = 0n;
+const ONE_CENT = 1n;
+
+export function wholeInBasisPoints(): number {
+  return WHOLE_IN_BASIS_POINTS;
+}
+
+export function percentageOfAmount(amountInCents: number, rateInBasisPoints: number): number {
+  return roundedQuotient(
+    BigInt(amountInCents) * BigInt(rateInBasisPoints),
+    BigInt(WHOLE_IN_BASIS_POINTS),
+  );
+}
+
+export function ratioInBasisPoints(numerator: number, denominator: number): number | null {
+  if (denominator <= 0) {
+    return null;
+  }
+  return roundedQuotient(BigInt(numerator) * BigInt(WHOLE_IN_BASIS_POINTS), BigInt(denominator));
+}
+
+export function roundedQuotient(numerator: bigint, denominator: bigint): number {
+  const magnitude = numerator < ZERO_CENTS ? -numerator : numerator;
+  const rounded = (magnitude * ROUNDING_FACTOR + denominator) / (denominator * ROUNDING_FACTOR);
+  return Number(numerator < ZERO_CENTS ? -rounded : rounded);
+}
+
+export function flooredQuotient(numerator: bigint, denominator: bigint): bigint {
+  const quotient = numerator / denominator;
+  if (numerator % denominator < ZERO_CENTS) {
+    return quotient - ONE_CENT;
+  }
+  return quotient;
+}
+
+export function splitByWeights(amountInCents: number, weights: readonly number[]): number[] {
+  const total = weights.reduce((accumulator, weight) => accumulator + BigInt(weight), ZERO_CENTS);
+  if (weights.length === 0 || total <= ZERO_CENTS || weights.some((weight) => weight < 0)) {
+    throw new RangeError("weights must be non-negative and add up to more than zero");
+  }
+  const amount = BigInt(amountInCents);
+  const parts: SplitPart[] = weights.map((weight, index) => {
+    const product = amount * BigInt(weight);
+    const floor = flooredQuotient(product, total);
+    return { floor, index, remainder: product - floor * total };
+  });
+  const assigned = parts.reduce((accumulator, part) => accumulator + part.floor, ZERO_CENTS);
+  const leftoverCount = Number(amount - assigned);
+  const receivers = new Set(
+    parts
+      .toSorted((one, other) => compareRemainders(one, other))
+      .slice(0, leftoverCount)
+      .map((part) => part.index),
+  );
+  return parts.map((part) => Number(part.floor) + (receivers.has(part.index) ? 1 : 0));
+}
+
+function compareRemainders(one: SplitPart, other: SplitPart): number {
+  if (one.remainder === other.remainder) {
+    return one.index - other.index;
+  }
+  return one.remainder > other.remainder ? -1 : 1;
+}
+
+type SplitPart = {
+  floor: bigint;
+  index: number;
+  remainder: bigint;
+};

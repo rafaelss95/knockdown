@@ -1,0 +1,116 @@
+import type { CardFacts } from "#source/domain/board.ts";
+import { expect, test } from "vitest";
+import { BidStatus } from "#source/domain/bid.ts";
+import {
+  automaticMove,
+  BoardColumn,
+  boardColumns,
+  ManualMoveProblem,
+  manualMoveProblem,
+  MoveReason,
+  settleColumn,
+} from "#source/domain/board.ts";
+import { DecisionOutcome } from "#source/domain/decision.ts";
+
+const quiet: CardFacts = {
+  bidStatus: null,
+  criticalTaskCount: 0,
+  hasBidDecision: false,
+  hasCeiling: false,
+  hasNoticeLink: false,
+  hasPropertyRecordLink: false,
+  triageOutcome: DecisionOutcome.OPEN,
+};
+const ready: CardFacts = {
+  ...quiet,
+  hasBidDecision: true,
+  hasCeiling: true,
+  hasNoticeLink: true,
+  hasPropertyRecordLink: true,
+  triageOutcome: DecisionOutcome.APPROVED,
+};
+
+test("lists the columns in board order", () => {
+  expect(boardColumns()).toEqual([
+    BoardColumn.DISCOVERED,
+    BoardColumn.IN_ANALYSIS,
+    BoardColumn.DILIGENCE,
+    BoardColumn.READY_TO_BID,
+    BoardColumn.BID_PLACED,
+    BoardColumn.WON,
+    BoardColumn.DISCARDED,
+  ]);
+});
+
+test("moves a card forward when the entry rule of the next column passes", () => {
+  expect({
+    approved: automaticMove(BoardColumn.DISCOVERED, ready),
+    bidPlaced: automaticMove(BoardColumn.READY_TO_BID, { ...ready, bidStatus: BidStatus.PLACED }),
+    bidWon: automaticMove(BoardColumn.BID_PLACED, { ...ready, bidStatus: BidStatus.WON }),
+    documents: automaticMove(BoardColumn.IN_ANALYSIS, ready),
+    readyForBid: automaticMove(BoardColumn.DILIGENCE, ready),
+    rejected: automaticMove(BoardColumn.DISCOVERED, {
+      ...quiet,
+      triageOutcome: DecisionOutcome.REJECTED,
+    }),
+  }).toEqual({
+    approved: { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS },
+    bidPlaced: { reason: MoveReason.BID_PLACED, to: BoardColumn.BID_PLACED },
+    bidWon: { reason: MoveReason.BID_WON, to: BoardColumn.WON },
+    documents: { reason: MoveReason.DOCUMENTS_RECORDED, to: BoardColumn.DILIGENCE },
+    readyForBid: { reason: MoveReason.READY_FOR_BID, to: BoardColumn.READY_TO_BID },
+    rejected: { reason: MoveReason.TRIAGE_REJECTED, to: BoardColumn.DISCARDED },
+  });
+});
+
+test("keeps a card in place while its next rule fails", () => {
+  expect(
+    [
+      automaticMove(BoardColumn.DISCOVERED, quiet),
+      automaticMove(BoardColumn.IN_ANALYSIS, { ...ready, hasPropertyRecordLink: false }),
+      automaticMove(BoardColumn.DILIGENCE, { ...ready, criticalTaskCount: 1 }),
+      automaticMove(BoardColumn.READY_TO_BID, ready),
+      automaticMove(BoardColumn.BID_PLACED, { ...ready, bidStatus: BidStatus.PLACED }),
+      automaticMove(BoardColumn.WON, ready),
+      automaticMove(BoardColumn.DISCARDED, ready),
+    ].every((move) => move == null),
+  ).toBe(true);
+});
+
+test("settles a card through every rule that passes", () => {
+  expect(settleColumn(BoardColumn.DISCOVERED, { ...ready, bidStatus: BidStatus.PLACED })).toEqual({
+    column: BoardColumn.BID_PLACED,
+    moves: [
+      { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS },
+      { reason: MoveReason.DOCUMENTS_RECORDED, to: BoardColumn.DILIGENCE },
+      { reason: MoveReason.READY_FOR_BID, to: BoardColumn.READY_TO_BID },
+      { reason: MoveReason.BID_PLACED, to: BoardColumn.BID_PLACED },
+    ],
+  });
+  expect(settleColumn(BoardColumn.DISCOVERED, quiet)).toEqual({
+    column: BoardColumn.DISCOVERED,
+    moves: [],
+  });
+});
+
+test("asks for a reason to move back or to discard", () => {
+  expect({
+    back: manualMoveProblem(BoardColumn.DILIGENCE, BoardColumn.IN_ANALYSIS, " "),
+    backWithReason: manualMoveProblem(
+      BoardColumn.DILIGENCE,
+      BoardColumn.IN_ANALYSIS,
+      "Notice changed",
+    ),
+    discard: manualMoveProblem(BoardColumn.DISCOVERED, BoardColumn.DISCARDED, ""),
+    forward: manualMoveProblem(BoardColumn.DISCOVERED, BoardColumn.DILIGENCE, ""),
+    restore: manualMoveProblem(BoardColumn.DISCARDED, BoardColumn.IN_ANALYSIS, ""),
+    same: manualMoveProblem(BoardColumn.WON, BoardColumn.WON, "Again"),
+  }).toEqual({
+    back: ManualMoveProblem.REASON_REQUIRED,
+    backWithReason: null,
+    discard: ManualMoveProblem.REASON_REQUIRED,
+    forward: null,
+    restore: ManualMoveProblem.REASON_REQUIRED,
+    same: ManualMoveProblem.SAME_COLUMN,
+  });
+});

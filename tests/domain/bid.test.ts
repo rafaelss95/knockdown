@@ -1,0 +1,25 @@
+import { expect, test } from "vitest";
+import { BidStatus, canChangeStatus, isAboveCeiling, nextStatuses } from "#source/domain/bid.ts";
+
+const CEILING_IN_CENTS = 5_642_589;
+
+test("allows only the status changes of a real auction", () => {
+  expect(Object.values(BidStatus).map((status) => [status, nextStatuses(status)])).toEqual([
+    [BidStatus.LOST, []],
+    [BidStatus.OUTBID, [BidStatus.LOST, BidStatus.PLACED]],
+    [BidStatus.PLACED, [BidStatus.LOST, BidStatus.OUTBID, BidStatus.WITHDRAWN, BidStatus.WON]],
+    [BidStatus.PLANNED, [BidStatus.PLACED, BidStatus.WITHDRAWN]],
+    [BidStatus.WITHDRAWN, []],
+    [BidStatus.WON, []],
+  ]);
+  expect(canChangeStatus(BidStatus.PLANNED, BidStatus.PLACED)).toBe(true);
+  expect(canChangeStatus(BidStatus.PLANNED, BidStatus.WON)).toBe(false);
+});
+
+test("alerts a bid above the group ceiling", () => {
+  expect({
+    above: isAboveCeiling(CEILING_IN_CENTS + 1, CEILING_IN_CENTS),
+    at: isAboveCeiling(CEILING_IN_CENTS, CEILING_IN_CENTS),
+    unknown: isAboveCeiling(CEILING_IN_CENTS, null),
+  }).toEqual({ above: true, at: false, unknown: false });
+});

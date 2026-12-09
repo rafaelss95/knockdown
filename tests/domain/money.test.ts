@@ -1,0 +1,107 @@
+import { expect, test } from "vitest";
+import {
+  flooredQuotient,
+  percentageOfAmount,
+  ratioInBasisPoints,
+  roundedQuotient,
+  splitByWeights,
+  wholeInBasisPoints,
+} from "#source/domain/money.ts";
+import {
+  REFERENCE_AGGREGATE_COST_IN_CENTS,
+  REFERENCE_BID_IN_CENTS,
+} from "#tests/support/reference-example.ts";
+
+const COMMISSION_IN_BASIS_POINTS = 500;
+const HALF_IN_BASIS_POINTS = 5000;
+const PROFIT_IN_CENTS = 2_286_911;
+const TOTAL_COST_IN_CENTS = 11_213_089;
+const LARGER_BID_SHARE_IN_CENTS = 2_618_560;
+const SMALLER_BID_SHARE_IN_CENTS = 2_618_559;
+const LARGER_PROFIT_QUARTER_IN_CENTS = 571_728;
+const SMALLER_PROFIT_QUARTER_IN_CENTS = 571_727;
+const LOSS_IN_CENTS = -100;
+const LOSS_SHARE_IN_CENTS = -33;
+const LARGER_LOSS_SHARE_IN_CENTS = -34;
+const DIVIDEND = 7n;
+const DIVISOR = 2n;
+const RANDOM_CASE_COUNT = 200;
+const RANDOM_SEED = 17;
+const RANDOM_MULTIPLIER = 1_103_515_245;
+const RANDOM_INCREMENT = 12_345;
+const RANDOM_MODULUS = 2_147_483_648;
+const MAXIMUM_RANDOM_WEIGHT = 9;
+const MAXIMUM_RANDOM_AMOUNT_IN_CENTS = 99_999_999;
+
+test("rounds a percentage of an amount half away from zero", () => {
+  expect({
+    commission: percentageOfAmount(REFERENCE_BID_IN_CENTS, COMMISSION_IN_BASIS_POINTS),
+    half: percentageOfAmount(1, HALF_IN_BASIS_POINTS),
+    negativeHalf: percentageOfAmount(-1, HALF_IN_BASIS_POINTS),
+    whole: wholeInBasisPoints(),
+  }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1, whole: 10_000 });
+});
+
+test("rounds ratios to basis points and refuses an empty denominator", () => {
+  expect({
+    loss: ratioInBasisPoints(-PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
+    profit: ratioInBasisPoints(PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
+    zero: ratioInBasisPoints(1, 0),
+  }).toEqual({ loss: -2040, profit: 2040, zero: null });
+});
+
+test("floors and rounds big integer quotients", () => {
+  expect({
+    floorNegative: flooredQuotient(-DIVIDEND, DIVISOR),
+    floorPositive: flooredQuotient(DIVIDEND, DIVISOR),
+    roundNegative: roundedQuotient(-DIVIDEND, DIVISOR),
+    roundPositive: roundedQuotient(DIVIDEND, DIVISOR),
+  }).toEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
+});
+
+test("splits the reference bid and profit with the largest remainder method", () => {
+  expect(splitByWeights(REFERENCE_BID_IN_CENTS, [1, 1, 1])).toEqual([
+    LARGER_BID_SHARE_IN_CENTS,
+    SMALLER_BID_SHARE_IN_CENTS,
+    SMALLER_BID_SHARE_IN_CENTS,
+  ]);
+  expect(splitByWeights(PROFIT_IN_CENTS, [1, 1, 1, 1])).toEqual([
+    LARGER_PROFIT_QUARTER_IN_CENTS,
+    LARGER_PROFIT_QUARTER_IN_CENTS,
+    LARGER_PROFIT_QUARTER_IN_CENTS,
+    SMALLER_PROFIT_QUARTER_IN_CENTS,
+  ]);
+  expect(splitByWeights(LOSS_IN_CENTS, [1, 1, 1])).toEqual([
+    LOSS_SHARE_IN_CENTS,
+    LOSS_SHARE_IN_CENTS,
+    LARGER_LOSS_SHARE_IN_CENTS,
+  ]);
+  expect(splitByWeights(REFERENCE_AGGREGATE_COST_IN_CENTS, [0, 1])).toEqual([
+    0,
+    REFERENCE_AGGREGATE_COST_IN_CENTS,
+  ]);
+});
+
+test("rejects weights that cannot split an amount", () => {
+  expect(() => splitByWeights(1, [])).toThrow(RangeError);
+  expect(() => splitByWeights(1, [0, 0])).toThrow(RangeError);
+  expect(() => splitByWeights(1, [-1, 1, 1])).toThrow(RangeError);
+});
+
+test("keeps every split equal to its total", () => {
+  let seed = RANDOM_SEED;
+  const next = (limit: number): number => {
+    seed = (seed * RANDOM_MULTIPLIER + RANDOM_INCREMENT) % RANDOM_MODULUS;
+    return seed % (limit + 1);
+  };
+  for (let index = 0; index < RANDOM_CASE_COUNT; index += 1) {
+    const amount = next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS) - next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS);
+    const weights = [
+      next(MAXIMUM_RANDOM_WEIGHT) + 1,
+      next(MAXIMUM_RANDOM_WEIGHT),
+      next(MAXIMUM_RANDOM_WEIGHT),
+    ];
+    const parts = splitByWeights(amount, weights);
+    expect(parts.reduce((accumulator, part) => accumulator + part, 0)).toBe(amount);
+  }
+});

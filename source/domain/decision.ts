@@ -1,0 +1,119 @@
+export enum DecisionOutcome {
+  APPROVED = "approved",
+  OPEN = "open",
+  REJECTED = "rejected",
+}
+
+export enum DecisionRule {
+  EVERYONE = "everyone",
+  MAJORITY_OF_PEOPLE = "majority-of-people",
+  MAJORITY_OF_SHARES = "majority-of-shares",
+}
+
+export enum DecisionSubject {
+  ACCEPT_OFFER = "accept-offer",
+  ENTER_AUCTION = "enter-auction",
+  RENOVATION_OVER_BUDGET = "renovation-over-budget",
+  SET_CEILING = "set-ceiling",
+  TRIAGE = "triage",
+}
+
+export enum VoteChoice {
+  AGAINST = "against",
+  FOR = "for",
+}
+
+const MAJORITY_FACTOR = 2;
+
+export function defaultRule(subject: DecisionSubject): DecisionRule {
+  switch (subject) {
+    case DecisionSubject.ACCEPT_OFFER:
+    case DecisionSubject.RENOVATION_OVER_BUDGET:
+      return DecisionRule.MAJORITY_OF_SHARES;
+    case DecisionSubject.ENTER_AUCTION:
+    case DecisionSubject.SET_CEILING:
+      return DecisionRule.EVERYONE;
+    case DecisionSubject.TRIAGE:
+      return DecisionRule.MAJORITY_OF_PEOPLE;
+  }
+}
+
+export function tallyVotes(
+  rule: DecisionRule,
+  voters: readonly Voter[],
+  votes: readonly Vote[],
+): Tally {
+  const choices = new Map(votes.map((vote) => [vote.personId, vote.choice]));
+  const pendingPersonIds: string[] = [];
+  let forCount = 0;
+  let againstCount = 0;
+  let forWeight = 0;
+  let againstWeight = 0;
+  for (const voter of voters) {
+    const choice = choices.get(voter.personId) ?? null;
+    if (choice == null) {
+      pendingPersonIds.push(voter.personId);
+      continue;
+    }
+    switch (choice) {
+      case VoteChoice.AGAINST:
+        againstCount += 1;
+        againstWeight += voter.weight;
+        break;
+      case VoteChoice.FOR:
+        forCount += 1;
+        forWeight += voter.weight;
+        break;
+    }
+  }
+  const totalWeight = voters.reduce((accumulator, voter) => accumulator + voter.weight, 0);
+  const counts = { againstCount, againstWeight, forCount, forWeight, totalWeight };
+  return { outcome: outcomeFor(rule, voters.length, counts), pendingPersonIds };
+}
+
+function outcomeFor(rule: DecisionRule, voterCount: number, counts: Counts): DecisionOutcome {
+  switch (rule) {
+    case DecisionRule.EVERYONE:
+      return majorityOutcome(counts.forCount === voterCount, counts.againstCount > 0);
+    case DecisionRule.MAJORITY_OF_PEOPLE:
+      return majorityOutcome(
+        counts.forCount * MAJORITY_FACTOR > voterCount,
+        counts.againstCount * MAJORITY_FACTOR > voterCount,
+      );
+    case DecisionRule.MAJORITY_OF_SHARES:
+      return majorityOutcome(
+        counts.forWeight * MAJORITY_FACTOR > counts.totalWeight,
+        counts.againstWeight * MAJORITY_FACTOR > counts.totalWeight,
+      );
+  }
+}
+
+function majorityOutcome(isApproved: boolean, isRejected: boolean): DecisionOutcome {
+  if (isApproved) {
+    return DecisionOutcome.APPROVED;
+  }
+  return isRejected ? DecisionOutcome.REJECTED : DecisionOutcome.OPEN;
+}
+
+type Counts = {
+  againstCount: number;
+  againstWeight: number;
+  forCount: number;
+  forWeight: number;
+  totalWeight: number;
+};
+
+export type Tally = {
+  outcome: DecisionOutcome;
+  pendingPersonIds: readonly string[];
+};
+
+export type Vote = {
+  choice: VoteChoice;
+  personId: string;
+};
+
+export type Voter = {
+  personId: string;
+  weight: number;
+};
