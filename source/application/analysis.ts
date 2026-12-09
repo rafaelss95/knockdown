@@ -12,6 +12,7 @@ import type {
 import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
+import type { DistrictBenchmarks, DistrictComparison } from "#source/domain/district.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
 import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
@@ -32,6 +33,7 @@ import {
   ChecklistStatus,
   concernsOf,
 } from "#source/domain/diligence.ts";
+import { compareWithDistrict, districtBenchmarks } from "#source/domain/district.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
@@ -156,6 +158,7 @@ export async function analyzeOpportunity(
   const records: OpportunityRecords = {
     answers: await ports.checklists.answers(opportunity.id),
     assumptions: await groupAssumptions(ports, opportunity.groupId),
+    benchmarks: await groupBenchmarks(ports, opportunity.groupId),
     debts: await ports.debts.forOpportunity(opportunity.id),
     fieldRecords: await ports.lotFields.forOpportunity(opportunity.id),
     members: await ports.deals.members(opportunity.id),
@@ -168,6 +171,11 @@ export async function analyzeOpportunity(
   return analyzeRecords(opportunity, records, requestedBidInCents);
 }
 
+async function groupBenchmarks(ports: Ports, groupId: string): Promise<DistrictBenchmarks> {
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  return districtBenchmarks(opportunities.map((opportunity) => opportunity.lot));
+}
+
 async function groupAssumptions(ports: Ports, groupId: string): Promise<GroupAssumptions> {
   const group = await ports.groups.find(groupId);
   return group?.assumptions ?? emptyAssumptions();
@@ -176,6 +184,7 @@ async function groupAssumptions(ports: Ports, groupId: string): Promise<GroupAss
 export async function groupRecords(ports: Ports, groupId: string): Promise<GroupRecords> {
   const answers = await ports.checklists.answersForGroup(groupId);
   const assumptions = await groupAssumptions(ports, groupId);
+  const benchmarks = await groupBenchmarks(ports, groupId);
   const debts = await ports.debts.forGroup(groupId);
   const fieldRecords = await ports.lotFields.forGroup(groupId);
   const members = await ports.deals.membersForGroup(groupId);
@@ -188,6 +197,7 @@ export async function groupRecords(ports: Ports, groupId: string): Promise<Group
     recordsOf: (opportunity) => ({
       answers: answers.get(opportunity.id) ?? [],
       assumptions,
+      benchmarks,
       debts: debts.get(opportunity.id) ?? [],
       fieldRecords: fieldRecords.get(opportunity.id) ?? [],
       members: members.get(opportunity.id) ?? [],
@@ -205,7 +215,7 @@ export function analyzeRecords(
   records: OpportunityRecords,
   requestedBidInCents: number | null,
 ): LotAnalysis {
-  const { answers, assumptions, debts, members, reviews, saleTerms } = records;
+  const { answers, assumptions, benchmarks, debts, members, reviews, saleTerms } = records;
   const stored = assumedScenario(records.stored, opportunity.lot, assumptions);
   const fields = fieldViews(records.versions, records.fieldRecords);
   const needsSaleTermsCheck =
@@ -216,6 +226,7 @@ export function analyzeRecords(
     {
       answers,
       debts,
+      districtComparison: compareWithDistrict(opportunity.lot, benchmarks),
       fields,
       members,
       needsSaleTermsCheck,
@@ -263,6 +274,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     checklistAnswers: answers,
     debtLine,
     debts,
+    districtComparison: inputs.districtComparison,
     evaluation: evaluateScenario(scenario, bidInCents),
     fields,
     groupPlan: plan,
@@ -328,6 +340,7 @@ function headlineJudgment(stageJudgments: readonly StageJudgment[]): Judgment | 
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
+  districtComparison: DistrictComparison | null;
   fields: readonly FieldView[];
   members: readonly DealMember[];
   needsSaleTermsCheck: boolean;
@@ -349,6 +362,7 @@ export type LotAnalysis = {
   checklistAnswers: readonly ChecklistAnswer[];
   debtLine: CostLine | null;
   debts: readonly StoredDebt[];
+  districtComparison: DistrictComparison | null;
   evaluation: ScenarioEvaluation;
   fields: readonly FieldView[];
   groupPlan: GroupPlan | null;
@@ -369,6 +383,7 @@ export type LotAnalysis = {
 type OpportunityRecords = {
   answers: readonly ChecklistAnswer[];
   assumptions: GroupAssumptions;
+  benchmarks: DistrictBenchmarks;
   debts: readonly StoredDebt[];
   fieldRecords: readonly FieldVersion[];
   members: readonly DealMember[];

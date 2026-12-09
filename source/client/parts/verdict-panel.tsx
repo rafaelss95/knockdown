@@ -3,7 +3,8 @@ import { For, Show } from "solid-js";
 import type { LotAnalysis } from "#source/contract/shared.ts";
 import { copy, verdictLabel } from "#source/client/copy.ts";
 import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
-import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
+import { signedPercent, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
+import { isWellAboveDistrict } from "#source/domain/district.ts";
 
 export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
   const judgment = (): LotAnalysis["judgment"] => props.analysis.judgment;
@@ -19,6 +20,21 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
           <p>
             {copy.verdictMaximumBid}: <strong>{formatMoney(maximumBidInCents())}</strong>
           </p>
+        )}
+      </Show>
+      <Show when={props.analysis.districtComparison}>
+        {(comparison) => (
+          <>
+            <p class="muted">
+              {copy.districtAppraisal} {formatMoney(comparison().lotPerSquareMeterInCents)}
+              {copy.perSquareMeter} · {copy.districtMedian} ({String(comparison().lotCount)}{" "}
+              {copy.districtLots}) {formatMoney(comparison().medianPerSquareMeterInCents)}
+              {copy.perSquareMeter} ({signedPercent(comparison().differenceInBasisPoints)})
+            </p>
+            <Show when={isWellAboveDistrict(comparison())}>
+              <p class="warning">{copy.districtAboveWarning}</p>
+            </Show>
+          </>
         )}
       </Show>
       <Show when={props.analysis.stageJudgments.length > 1}>

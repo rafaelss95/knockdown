@@ -42,6 +42,11 @@ export function verdictReason(judgment: Judgment): string {
   }
 }
 
+export function signedPercent(basisPoints: number | null): string {
+  const text = formatPercent(basisPoints);
+  return basisPoints != null && basisPoints > 0 ? `+${text}` : text;
+}
+
 function incompleteReason(judgment: Judgment): string {
   if (judgment.bidInCents == null) {
     return copy.verdictNeedsPrice;
