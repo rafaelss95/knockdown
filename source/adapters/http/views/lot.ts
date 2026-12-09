@@ -654,7 +654,7 @@ function namedGroup(label: string, names: readonly string[]): string {
 
 function bidsPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="bids-title" class="panel">
-    <h2 id="bids-title">${copy.bids}</h2>
+    <h2 id="bids-title">${copy.lotBids}</h2>
     <form action="${base}/bids" class="form form-inline" method="post">
       <label for="bid-amount">${copy.bidAmount}</label
       ><input
@@ -687,7 +687,7 @@ function bidsPanel(view: LotView, base: string): SafeHtml {
           (method) => markup`<option value="${method}">${paymentMethodLabel(method)}</option>`,
         )}
       </select>
-      <button class="button" type="submit">${copy.record}</button>
+      <button class="button" type="submit">${copy.recordBid}</button>
     </form>
     <ul class="stack">
       ${view.bids.map(

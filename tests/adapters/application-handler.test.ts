@@ -577,6 +577,7 @@ test("marks a bid above the ceiling and names the fields a new list changed", as
   );
   const page = await browser.get(lotPath);
   const markup = await page.text();
+  expect(markup).toContain('<h2 id="bids-title">Bids on this lot</h2>');
   expect(markup).toContain("This bid is above the group ceiling.");
   expect(markup).toMatch(/list-2\.csv ·\s+R\$70,000\.00 · Price/u);
   expectCleanMarkup(markup);
