@@ -60,11 +60,9 @@ export async function activityFeed(
   limit: number,
 ): Promise<FeedEntry[]> {
   await requireGroup(ports, actor.id, groupId);
+  const groupOpportunities = await ports.opportunities.forGroup(groupId);
   const opportunities = new Map(
-    (await ports.opportunities.forGroup(groupId)).map((opportunity) => [
-      opportunity.id,
-      opportunity,
-    ]),
+    groupOpportunities.map((opportunity) => [opportunity.id, opportunity]),
   );
   const movedIds = new Set<string>();
   const entries: FeedEntry[] = [];
