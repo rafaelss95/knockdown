@@ -372,6 +372,12 @@ The owner chose to build the screens with components instead of HTML assembled i
 
 Why: components with typed props are easier to grow than template strings. Solid writes components in TSX, which is plain TypeScript, so oxlint, the compiler, and the checks of this repository keep working, while Svelte files would sit outside them. Solid 2.0 has been stable since November 2026, and static files cost no Worker CPU time on the Free plan.
 
+### D-65 Every press answers at once
+
+Buttons lighten on hover, shrink slightly while pressed, and fade while a request runs. Navigation links do the same. A triage vote shows the chosen option and a busy state before the server answers, and returns to the previous choice if the server refuses it. Every transition lasts at most 0.15 seconds, and reduced motion removes them.
+
+Why: the owner found the clicks unresponsive, because nothing on the screen changed until the server answered.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

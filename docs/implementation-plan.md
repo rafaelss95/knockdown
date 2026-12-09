@@ -144,7 +144,7 @@ The steps and their rules are in [solid-migration.md](solid-migration.md) (D-64)
 
 ## M9 Verdict
 
-The owner asked for Knockdown to say on its own when a lot is worth buying (D-09, D-28, D-29).
+The owner asked for Knockdown to say on its own when a lot is worth buying, and for clicks that answer at once (D-09, D-28, D-29, D-65).
 
 | Task                                                                                   | Requirement | Status |
 | -------------------------------------------------------------------------------------- | ----------- | ------ |
@@ -153,6 +153,7 @@ The owner asked for Knockdown to say on its own when a lot is worth buying (D-09
 | The members page edits the assumptions, and the API refuses a negative one             | FR-29       | Done   |
 | The lot page shows the verdict, and the list shows it on every row, worthwhile first   | FR-30       | Done   |
 | The daily job discards a triage card whose verdict is a loss, and the feed can undo it | FR-30, D-09 | Done   |
+| Buttons and links answer a press at once, and a vote shows the choice before the reply | Section 8   | Done   |
 
 ## Working rules
 

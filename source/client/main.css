@@ -140,11 +140,19 @@ a {
   min-height: 2.75rem;
   padding: 0 0.75rem;
   text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    transform 0.1s ease-out;
 }
 
 .links a:hover {
   background: var(--color-neutral-100);
   color: var(--color-text);
+}
+
+.links a:active {
+  transform: scale(0.96);
 }
 
 .theme-form {
@@ -271,6 +279,20 @@ a {
   min-height: 2.75rem;
   padding: 0 1.125rem;
   text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    filter 0.15s ease-out,
+    opacity 0.15s ease-out,
+    transform 0.1s ease-out;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .button-quiet {
@@ -574,6 +596,17 @@ a {
   }
 }
 
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+
+  .button-quiet:hover:not(:disabled) {
+    background: var(--color-neutral-100);
+    filter: none;
+  }
+}
+
 @media (--medium-screen) {
   .split {
     grid-template-columns: minmax(0, 1fr);
@@ -645,6 +678,16 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .hammer-mark {
     animation: none;
+  }
+
+  .button,
+  .links a {
+    transition: none;
+  }
+
+  .button:active:not(:disabled),
+  .links a:active {
+    transform: none;
   }
 }
 

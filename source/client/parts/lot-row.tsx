@@ -14,13 +14,21 @@ import { DecisionOutcome, DecisionSubject, VoteChoice } from "#source/domain/dec
 
 export function LotRow(props: LotRowProps): JSX.Element {
   const [problems, setProblems] = createSignal<readonly string[]>([]);
+  const [chosen, setChosen] = createSignal<VoteChoice | null>(null);
+  const [sending, setSending] = createSignal<VoteChoice | null>(null);
+  const shownChoice = (): VoteChoice | null => chosen() ?? props.item.myTriageChoice;
   const vote = async (choice: VoteChoice): Promise<void> => {
+    setChosen(choice);
+    setSending(choice);
     try {
       await castVote(props.item.opportunity.id, { choice, subject: DecisionSubject.TRIAGE });
       setProblems([]);
       props.onChanged();
     } catch (error) {
+      setChosen(null);
       setProblems(problemsOf(error));
+    } finally {
+      setSending(null);
     }
   };
   return (
@@ -55,7 +63,8 @@ export function LotRow(props: LotRowProps): JSX.Element {
         </Show>
         <div class="vote-form">
           <button
-            aria-pressed={props.item.myTriageChoice === VoteChoice.FOR ? "true" : "false"}
+            aria-busy={sending() === VoteChoice.FOR ? "true" : "false"}
+            aria-pressed={shownChoice() === VoteChoice.FOR ? "true" : "false"}
             class="button"
             onClick={() => vote(VoteChoice.FOR)}
             type="button"
@@ -63,7 +72,8 @@ export function LotRow(props: LotRowProps): JSX.Element {
             {copy.triageAnalyze}
           </button>
           <button
-            aria-pressed={props.item.myTriageChoice === VoteChoice.AGAINST ? "true" : "false"}
+            aria-busy={sending() === VoteChoice.AGAINST ? "true" : "false"}
+            aria-pressed={shownChoice() === VoteChoice.AGAINST ? "true" : "false"}
             class="button button-quiet"
             onClick={() => vote(VoteChoice.AGAINST)}
             type="button"
