@@ -16,7 +16,6 @@ import { enumValue } from "#source/client/enums.ts";
 import { formatArea, formatPercent, formatWholeMoney } from "#source/client/format.ts";
 import { formQuery, submittedForm } from "#source/client/forms.ts";
 import { useOutsideClick } from "#source/client/outside-click.ts";
-import { groupLotsPath } from "#source/client/paths.ts";
 import {
   isFiltering,
   listFilterFrom,
@@ -51,116 +50,70 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
   const submit = (event: SubmitEvent): void => {
     const filter = listFilterFrom(formQuery(submittedForm(event)));
     navigate(
-      groupLotsPath(
-        props.groupId,
-        listQuery({ ...filter, order: props.filter.order }, FIRST_PAGE_NUMBER),
-      ),
+      props.listPath(listQuery({ ...filter, order: props.filter.order }, FIRST_PAGE_NUMBER)),
     );
   };
-  return (
-    <details class="panel" open={isFiltering(props.filter)}>
-      <summary>{copy.filterLots}</summary>
-      <form class="form filter-form" onSubmit={submit}>
-        <div class="form-inline">
-          <ChoiceGroup
-            chosen={props.filter.verdicts}
-            label={verdictLabel}
-            legend={copy.verdict}
-            name={ListQueryName.VERDICT}
-            options={verdicts}
-          />
-          <ChoiceGroup
-            chosen={props.filter.columns}
-            label={boardColumnLabel}
-            legend={copy.boardColumn}
-            name={ListQueryName.COLUMN}
-            options={boardColumns()}
-          />
-          <ChoiceGroup
-            chosen={props.filter.kinds}
-            label={propertyKindLabel}
-            legend={copy.kind}
-            name={ListQueryName.KIND}
-            onChoose={setKinds}
-            options={Object.values(PropertyKind)}
-          />
-          <ChoiceGroup
-            chosen={props.filter.saleTypes}
-            label={saleTypeLabel}
-            legend={copy.saleType}
-            name={ListQueryName.SALE_TYPE}
-            options={Object.values(SaleType)}
-          />
-        </div>
-        <div class="form-inline">
-          <TextField
-            label={copy.city}
-            name={ListQueryName.CITY}
-            isNumeric={false}
-            value={props.filter.city}
-          />
-          <TextField
-            label={copy.district}
-            name={ListQueryName.DISTRICT}
-            isNumeric={false}
-            value={props.filter.district}
-          />
-          <TextField
-            label={copy.filterAuctionDays}
-            name={ListQueryName.AUCTION_DAYS}
-            isNumeric
-            value={inUnits(props.filter.auctionDayCount, 1)}
-          />
-          <CountField
-            chosen={props.filter.minimumBedroomCount}
-            label={copy.filterBedrooms}
-            name={ListQueryName.BEDROOMS}
-          />
-          <CountField
-            chosen={props.filter.minimumBathroomCount}
-            label={copy.filterBathrooms}
-            name={ListQueryName.BATHROOMS}
-          />
-        </div>
-        <div class="form-inline">
-          <RangeField
-            bounds={props.ranges.priceInCents}
-            chosen={{
-              maximum: props.filter.maximumPriceInCents,
-              minimum: props.filter.minimumPriceInCents,
-            }}
-            format={formatWholeMoney}
-            label={copy.filterPrice}
-            maximumLabel={copy.filterMaximumPrice}
-            maximumName={ListQueryName.MAXIMUM_PRICE}
-            minimumLabel={copy.filterMinimumPrice}
-            minimumName={ListQueryName.MINIMUM_PRICE}
-            step={PRICE_STEP_IN_CENTS}
-            unit={CENTS_PER_REAL}
-          />
-          <RangeField
-            bounds={props.ranges.areaInSquareDecimeters}
-            chosen={{
-              maximum: props.filter.maximumAreaInSquareDecimeters,
-              minimum: props.filter.minimumAreaInSquareDecimeters,
-            }}
-            format={formatArea}
-            label={copy.filterArea}
-            maximumLabel={copy.filterMaximumArea}
-            maximumName={ListQueryName.MAXIMUM_AREA}
-            minimumLabel={copy.filterMinimumArea}
-            minimumName={ListQueryName.MINIMUM_AREA}
-            step={AREA_STEP_IN_SQUARE_DECIMETERS}
-            unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
-          />
-          <SliderField
-            chosen={props.filter.minimumDiscountInBasisPoints}
-            highest={props.ranges.discountInBasisPoints.maximum}
-            label={copy.filterMinimumDiscount}
-            name={ListQueryName.MINIMUM_DISCOUNT}
-            step={BASIS_POINTS_PER_PERCENT}
-          />
-        </div>
+  const form = (): JSX.Element => (
+    <form
+      class="form filter-form"
+      data-layout={props.isSidebar ? "sidebar" : undefined}
+      onSubmit={submit}
+    >
+      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupVerdict}>
+        <ChoiceGroup
+          chosen={props.filter.verdicts}
+          label={verdictLabel}
+          legend={copy.verdict}
+          name={ListQueryName.VERDICT}
+          options={verdicts}
+        />
+        <ChoiceGroup
+          chosen={props.filter.columns}
+          label={boardColumnLabel}
+          legend={copy.boardColumn}
+          name={ListQueryName.COLUMN}
+          options={boardColumns()}
+        />
+        <CheckField
+          isChecked={props.filter.isAwaitingMyVote}
+          label={copy.awaitingMyVote}
+          name={ListQueryName.AWAITING_MY_VOTE}
+        />
+      </FilterGroup>
+      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupProperty}>
+        <ChoiceGroup
+          chosen={props.filter.kinds}
+          label={propertyKindLabel}
+          legend={copy.kind}
+          name={ListQueryName.KIND}
+          onChoose={setKinds}
+          options={Object.values(PropertyKind)}
+        />
+        <CountField
+          chosen={props.filter.minimumBedroomCount}
+          label={copy.filterBedrooms}
+          name={ListQueryName.BEDROOMS}
+        />
+        <CountField
+          chosen={props.filter.minimumBathroomCount}
+          label={copy.filterBathrooms}
+          name={ListQueryName.BATHROOMS}
+        />
+        <RangeField
+          bounds={props.ranges.areaInSquareDecimeters}
+          chosen={{
+            maximum: props.filter.maximumAreaInSquareDecimeters,
+            minimum: props.filter.minimumAreaInSquareDecimeters,
+          }}
+          format={formatArea}
+          label={copy.filterArea}
+          maximumLabel={copy.filterMaximumArea}
+          maximumName={ListQueryName.MAXIMUM_AREA}
+          minimumLabel={copy.filterMinimumArea}
+          minimumName={ListQueryName.MINIMUM_AREA}
+          step={AREA_STEP_IN_SQUARE_DECIMETERS}
+          unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
+        />
         <Show when={kinds().includes(PropertyKind.APARTMENT)}>
           <fieldset class="choices">
             <legend>{copy.filterApartment}</legend>
@@ -176,29 +129,99 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
             />
           </fieldset>
         </Show>
-        <div class="field">
-          <CheckField
-            isChecked={props.filter.isUnknownKept}
-            label={copy.filterKeepUnknown}
-            name={ListQueryName.UNKNOWN_KEPT}
-          />
-          <p class="muted">{copy.filterKeepUnknownHelp}</p>
-        </div>
-        <CheckField
-          isChecked={props.filter.isAwaitingMyVote}
-          label={copy.awaitingMyVote}
-          name={ListQueryName.AWAITING_MY_VOTE}
+      </FilterGroup>
+      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupValues}>
+        <RangeField
+          bounds={props.ranges.priceInCents}
+          chosen={{
+            maximum: props.filter.maximumPriceInCents,
+            minimum: props.filter.minimumPriceInCents,
+          }}
+          format={formatWholeMoney}
+          label={copy.filterPrice}
+          maximumLabel={copy.filterMaximumPrice}
+          maximumName={ListQueryName.MAXIMUM_PRICE}
+          minimumLabel={copy.filterMinimumPrice}
+          minimumName={ListQueryName.MINIMUM_PRICE}
+          step={PRICE_STEP_IN_CENTS}
+          unit={CENTS_PER_REAL}
         />
-        <div class="heading-row">
-          <button class="button" type="submit">
-            {copy.applyFilters}
-          </button>
-          <a class="button button-quiet" href={groupLotsPath(props.groupId)}>
-            {copy.clearFilters}
-          </a>
-        </div>
-      </form>
-    </details>
+        <SliderField
+          chosen={props.filter.minimumDiscountInBasisPoints}
+          highest={props.ranges.discountInBasisPoints.maximum}
+          label={copy.filterMinimumDiscount}
+          name={ListQueryName.MINIMUM_DISCOUNT}
+          step={BASIS_POINTS_PER_PERCENT}
+        />
+      </FilterGroup>
+      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupAuction}>
+        <TextField
+          label={copy.city}
+          name={ListQueryName.CITY}
+          isNumeric={false}
+          value={props.filter.city}
+        />
+        <TextField
+          label={copy.district}
+          name={ListQueryName.DISTRICT}
+          isNumeric={false}
+          value={props.filter.district}
+        />
+        <ChoiceGroup
+          chosen={props.filter.saleTypes}
+          label={saleTypeLabel}
+          legend={copy.saleType}
+          name={ListQueryName.SALE_TYPE}
+          options={Object.values(SaleType)}
+        />
+        <TextField
+          label={copy.filterAuctionDays}
+          name={ListQueryName.AUCTION_DAYS}
+          isNumeric
+          value={inUnits(props.filter.auctionDayCount, 1)}
+        />
+      </FilterGroup>
+      <div class="field">
+        <CheckField
+          isChecked={props.filter.isUnknownKept}
+          label={copy.filterKeepUnknown}
+          name={ListQueryName.UNKNOWN_KEPT}
+        />
+        <p class="muted">{copy.filterKeepUnknownHelp}</p>
+      </div>
+      <div class="heading-row">
+        <button class="button" type="submit">
+          {copy.applyFilters}
+        </button>
+        <a class="button button-quiet" href={props.listPath(new URLSearchParams())}>
+          {copy.clearFilters}
+        </a>
+      </div>
+    </form>
+  );
+  return (
+    <Show
+      fallback={
+        <details class="panel" open={isFiltering(props.filter)}>
+          <summary>{copy.filterLots}</summary>
+          {form()}
+        </details>
+      }
+      when={props.isSidebar}
+    >
+      {form()}
+    </Show>
+  );
+}
+
+function FilterGroup(props: FilterGroupProps): JSX.Element {
+  return (
+    <Show fallback={<div class="form-inline">{props.children}</div>} when={props.isCollapsible}>
+      <details class="filter-group" open>
+        <summary>{props.title}</summary>
+        <div class="filter-group-body">{props.children}</div>
+      </details>
+    </Show>
   );
 }
 
@@ -206,9 +229,7 @@ export function LotSort(props: LotSortProps): JSX.Element {
   const navigate = useNavigate();
   const choose = (text: string): void => {
     const order = enumValue(lotOrderList(), text) ?? LotOrder.VERDICT;
-    navigate(
-      groupLotsPath(props.groupId, listQuery({ ...props.filter, order }, FIRST_PAGE_NUMBER)),
-    );
+    navigate(props.listPath(listQuery({ ...props.filter, order }, FIRST_PAGE_NUMBER)));
   };
   return (
     <div class="sort-row">
@@ -413,15 +434,22 @@ type CountFieldProps = {
   name: ListQueryName;
 };
 
+type FilterGroupProps = {
+  children: JSX.Element;
+  isCollapsible: boolean;
+  title: string;
+};
+
 type LotFiltersProps = {
   filter: ListFilter;
-  groupId: string;
+  isSidebar: boolean;
+  listPath: (query: URLSearchParams) => string;
   ranges: ListRanges;
 };
 
 type LotSortProps = {
   filter: ListFilter;
-  groupId: string;
+  listPath: (query: URLSearchParams) => string;
 };
 
 type RangeFieldProps = {

@@ -10,7 +10,7 @@ import { DigestPanel } from "#source/client/parts/digest-panel.tsx";
 import { LotFilters, LotSort } from "#source/client/parts/lot-filters.tsx";
 import { LotRow } from "#source/client/parts/lot-row.tsx";
 import { PageLinks } from "#source/client/parts/page-links.tsx";
-import { membersPath, newLotPath } from "#source/client/paths.ts";
+import { groupLotsPath, membersPath, newLotPath, showcasePath } from "#source/client/paths.ts";
 import { isFiltering } from "#source/contract/list-query.ts";
 
 export function GroupLotsScreen(): JSX.Element {
@@ -29,9 +29,14 @@ export function GroupLotsScreen(): JSX.Element {
       <section aria-labelledby="opportunities-title" class="stack">
         <div class="heading-row">
           <h1 id="opportunities-title">{view().group.name}</h1>
-          <a class="button button-quiet" href={newLotPath(groupId())}>
-            {copy.addOpportunity}
-          </a>
+          <div class="button-row">
+            <a class="button button-quiet" href={showcasePath(groupId(), location.search)}>
+              {copy.tryShowcase}
+            </a>
+            <a class="button button-quiet" href={newLotPath(groupId())}>
+              {copy.addOpportunity}
+            </a>
+          </div>
         </div>
         <Show
           fallback={<p class="empty">{copy.emptyOpportunities}</p>}
@@ -52,10 +57,16 @@ export function GroupLotsScreen(): JSX.Element {
 }
 
 function FilteredLots(props: FilteredLotsProps): JSX.Element {
+  const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
   return (
     <>
-      <LotFilters filter={props.list.filter} groupId={props.groupId} ranges={props.list.ranges} />
-      <LotSort filter={props.list.filter} groupId={props.groupId} />
+      <LotFilters
+        filter={props.list.filter}
+        isSidebar={false}
+        listPath={listPath}
+        ranges={props.list.ranges}
+      />
+      <LotSort filter={props.list.filter} listPath={listPath} />
       <Show when={isFiltering(props.list.filter)}>
         <p class="muted">{filteredCountText(props.list.matchCount, props.list.totalCount)}</p>
       </Show>
@@ -72,7 +83,7 @@ function FilteredLots(props: FilteredLotsProps): JSX.Element {
       <Show when={props.list.page.pageCount > 1}>
         <PageLinks
           filter={props.list.filter}
-          groupId={props.groupId}
+          listPath={listPath}
           pageCount={props.list.page.pageCount}
           pageNumber={props.list.page.pageNumber}
         />

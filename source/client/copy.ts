@@ -20,7 +20,7 @@ import {
   PurchaseStructure,
   ShareMode,
 } from "#source/domain/group.ts";
-import { LotField, PropertyKind } from "#source/domain/lot.ts";
+import { LotField, LotSource, PropertyKind } from "#source/domain/lot.ts";
 import { NoticeKind, RecordAlert, RecordFlag, SaleObject } from "#source/domain/record-reading.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
@@ -30,6 +30,7 @@ import { Verdict } from "#source/domain/verdict.ts";
 
 const CHOICE_SUMMARY_LENGTH = 26;
 export const copy = {
+  activeFilters: "Filtros ativos",
   activityTitle: "O que mudou",
   addCostLine: "Adicionar uma linha",
   addDebt: "Registrar uma dívida",
@@ -76,6 +77,8 @@ export const copy = {
   author: "Registrado por",
   automaticAuthor: "Knockdown",
   awaitingMyVote: "Só os lotes esperando meu voto",
+  awaitingMyVoteChip: "Esperando meu voto",
+  backToList: "Voltar ao visual atual",
   bidAboveCeiling: "Este lance está acima do teto do grupo.",
   bidAmount: "Lance",
   bidLimit: "Lance limite",
@@ -148,6 +151,7 @@ export const copy = {
   dropHere: "Soltar aqui",
   dueOn: "até",
   editCostLine: "Editar ou remover esta linha",
+  elevatorChip: "Com elevador",
   email: "E-mail",
   emptyActivity: "Nada aconteceu sozinho ainda.",
   emptyBids: "Nenhum lance registrado ainda.",
@@ -157,6 +161,7 @@ export const copy = {
   emptyOpportunities:
     "Ainda não há lotes. Importe a lista da CAIXA de um estado ou adicione um lote à mão.",
   emptyReviews: "Nenhuma revisão registrada ainda.",
+  estimatedSale: "Venda estimada",
   evidence: "Evidência",
   exitRule: "Regra para sair antes da venda",
   failedHelp:
@@ -172,6 +177,10 @@ export const copy = {
   filterBedrooms: "Quartos",
   filterElevator: "Só com elevador",
   filterGroundFloor: "Só térreo",
+  filterGroupAuction: "Local e leilão",
+  filterGroupProperty: "Imóvel",
+  filterGroupValues: "Valores",
+  filterGroupVerdict: "Veredito e quadro",
   filterKeepUnknown: "Incluir os lotes em que esse dado não foi informado",
   filterKeepUnknownHelp:
     "Vale para quartos, banheiros, andar, elevador, área, desconto e data do leilão. A lista da CAIXA não informa banheiros nem elevador, então sem esta opção esses filtros escondem os lotes que ninguém preencheu.",
@@ -182,13 +191,16 @@ export const copy = {
   filterMinimumDiscount: "Desconto mínimo (%)",
   filterMinimumPrice: "Preço mínimo",
   filterPrice: "Preço",
+  filters: "Filtros",
   financingAcceptance: "Financiamento",
   fine: "Multa",
+  floor: "Andar",
   foreignListHelp:
     "O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:",
   foreignListTitle: "Este arquivo não é uma lista da CAIXA",
   formula: "Fórmula",
   generatedBy: "Gerado por",
+  gridLayout: "Ver em grade",
   groundFloor: "Térreo",
   groupName: "Nome do grupo",
   groupSettings: "Membros e premissas",
@@ -213,9 +225,11 @@ export const copy = {
   kinds: "Tipos de imóvel",
   label: "Nome",
   latestListMissing: "Fora da última lista",
+  layoutChoice: "Forma de mostrar os lotes",
   limitingMember: "Limita o grupo",
   link: "Link",
   listAvailable: "A lista pode ser baixada sem upload",
+  listLayout: "Ver em lista",
   listRefused: "A CAIXA recusou o download. Continue enviando o arquivo à mão",
   loading: "Carregando…",
   locationPending: "Localização pendente",
@@ -224,6 +238,7 @@ export const copy = {
   lotFacts: "Dados do lote e suas evidências",
   lotPage: "Lote",
   lotPhoto: "Foto da CAIXA de",
+  lotStatus: "Situação do lote",
   lots: "Lotes",
   lotsChanged: "Alterados",
   lotsChecked: "Lotes conferidos",
@@ -233,6 +248,7 @@ export const copy = {
   lotsUnchanged: "Sem mudança",
   lotsWorthwhile: "Lotes que valem a pena",
   markFromText: "Marcar pelo texto",
+  maximumBidForTarget: "Lance máximo para a meta:",
   maximumContribution: "Aporte máximo",
   maximumPrice: "Preço máximo",
   medianDecision: "Tempo mediano da importação à decisão da triagem",
@@ -240,6 +256,7 @@ export const copy = {
   members: "Membros",
   menu: "Menu",
   metric: "Item",
+  minimumBid: "Lance mínimo",
   minimumDiscount: "Desconto mínimo",
   missingInput: "Não calculado, falta",
   missingPageHelp: "Esta página não existe ou é de outro grupo.",
@@ -260,9 +277,11 @@ export const copy = {
   occupancy: "Ocupação declarada",
   openAssumptions: "Ajustar as premissas",
   openGroups: "Abrir seus grupos",
+  openListing: "Ver anúncio",
   openMap: "Ver no mapa",
   outsideDeal: "Fora deste negócio",
   pages: "Páginas",
+  parkingSpaces: "Vagas",
   partOfAggregate: "Parte da linha a detalhar",
   paymentMethod: "Forma de pagamento",
   paymentRules: "Regras de pagamento",
@@ -282,6 +301,7 @@ export const copy = {
   professionalReviews: "Revisões profissionais",
   profit: "Lucro",
   profitShare: "Parte do lucro",
+  propertyNumber: "Número do imóvel",
   propertyRecordLink: "Link da matrícula",
   propertyTaxSteps:
     "Ainda não há conexão com a prefeitura. Consulte o imóvel no portal da prefeitura e registre cada ano com o principal, a multa e os juros.",
@@ -305,7 +325,9 @@ export const copy = {
   rejectedRowsHelp:
     "O Knockdown nunca adivinha uma linha que não consegue ler. Corrija a linha no arquivo e importe de novo, ou adicione o lote à mão.",
   remove: "Remover",
+  removeFilter: "Remover o filtro",
   resaleChecklist: "Para revender: documentos que o comprador vai pedir",
+  resetFilters: "Limpar filtros",
   result: "Resultado",
   resumeMoves: "Retomar os movimentos automáticos",
   returnCeiling: "Teto pelo retorno",
@@ -334,6 +356,8 @@ export const copy = {
   sharesMissing: "Faltam:",
   sharesOver: "Sobram:",
   shortfall: "Falta",
+  showcaseNote:
+    "Tela de teste com o visual novo. Os filtros, a ordem e os votos são os mesmos da lista.",
   signInHelp:
     "Entre com a sua conta do Google para usar o Knockdown. Se esta página continuar aparecendo, o login deste endereço ainda não foi configurado.",
   signInTitle: "Entrar",
@@ -356,6 +380,7 @@ export const copy = {
   suggestedPerson: "Pessoa sugerida",
   targetProfit: "Lucro desejado",
   targetReturn: "Retorno mínimo sobre o custo total (%)",
+  targetShort: "meta",
   taskAffects: "Afeta",
   taskNeeds: "Precisa de",
   taskReason: "Por quê",
@@ -368,10 +393,13 @@ export const copy = {
   triageAnalyze: "Analisar",
   triageDiscard: "Descartar",
   tryAgain: "Tentar de novo",
+  tryShowcase: "Testar o visual novo",
   typedShare: "Cota digitada (%)",
   undo: "Desfazer",
   unknownAnswer: "Não sei",
+  unknownKeptChip: "Inclui dados não informados",
   value: "Valor",
+  valuePending: "—",
   verdict: "Veredito",
   verdictAtBid: "no lance de",
   verdictLossReason: "Pelas premissas, dá prejuízo já no lance mínimo.",
@@ -1309,6 +1337,59 @@ export function choiceSummary(labels: readonly string[]): string {
     return joined;
   }
   return `${first} e mais ${String(labels.length - 1)}`;
+}
+
+export function rangeText(minimum: string | null, maximum: string | null): string {
+  if (minimum == null) {
+    return `até ${maximum ?? ""}`;
+  }
+  if (maximum == null) {
+    return `a partir de ${minimum}`;
+  }
+  return `${minimum} a ${maximum}`;
+}
+
+export function auctionWithinText(dayCount: number): string {
+  return `Leilão em até ${String(dayCount)} dias`;
+}
+
+export function lotCountText(count: number): string {
+  return count === 1 ? "1 lote" : `${String(count)} lotes`;
+}
+
+export function bedroomCountText(count: number): string {
+  return count === 1 ? "1 quarto" : `${String(count)} quartos`;
+}
+
+export function bathroomCountText(count: number): string {
+  return count === 1 ? "1 banheiro" : `${String(count)} banheiros`;
+}
+
+export function parkingCountText(count: number): string {
+  return count === 1 ? "1 vaga" : `${String(count)} vagas`;
+}
+
+export function discountBelowText(percentText: string): string {
+  return `${percentText} abaixo da avaliação`;
+}
+
+export function floorWithElevatorText(floorNumber: number, hasElevator: boolean | null): string {
+  const floor = floorText(floorNumber);
+  if (hasElevator == null) {
+    return floor;
+  }
+  return hasElevator ? `${floor} · com elevador` : `${floor} · sem elevador`;
+}
+
+export function lotSourceLabel(source: LotSource): string {
+  switch (source) {
+    case LotSource.CAIXA: {
+      return "CAIXA";
+    }
+    case LotSource.MANUAL: {
+      return "Lote incluído à mão";
+    }
+  }
 }
 
 export function countAtLeastText(count: number): string {

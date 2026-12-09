@@ -1,8 +1,6 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, Show } from "solid-js";
+import { Show } from "solid-js";
 import type { OpportunityListItem } from "#source/contract/shared.ts";
-import { castVote } from "#source/client/api/lots.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
 import { boardColumnLabel, copy, outcomeLabel, verdictLabel } from "#source/client/copy.ts";
 import { formatMoney, formatPercent } from "#source/client/format.ts";
 import { lotFactsText, lotTitle } from "#source/client/lot-summary.ts";
@@ -10,29 +8,16 @@ import { LotPhoto } from "#source/client/parts/lot-photo.tsx";
 import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
+import { createTriageVote } from "#source/client/parts/triage-vote.ts";
 import { lotPath } from "#source/client/paths.ts";
 import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
-import { DecisionOutcome, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import { DecisionOutcome, VoteChoice } from "#source/domain/decision.ts";
 
 export function LotRow(props: LotRowProps): JSX.Element {
-  const [problems, setProblems] = createSignal<readonly string[]>([]);
-  const [chosen, setChosen] = createSignal<VoteChoice | null>(null);
-  const [sending, setSending] = createSignal<VoteChoice | null>(null);
-  const shownChoice = (): VoteChoice | null => chosen() ?? props.item.myTriageChoice;
-  const vote = async (choice: VoteChoice): Promise<void> => {
-    setChosen(choice);
-    setSending(choice);
-    try {
-      await castVote(props.item.opportunity.id, { choice, subject: DecisionSubject.TRIAGE });
-      setProblems([]);
-      props.onChanged();
-    } catch (error) {
-      setChosen(null);
-      setProblems(problemsOf(error));
-    } finally {
-      setSending(null);
-    }
-  };
+  const triage = createTriageVote(
+    () => props.item,
+    () => props.onChanged(),
+  );
   return (
     <li class="lot">
       <div class="lot-main">
@@ -75,25 +60,25 @@ export function LotRow(props: LotRowProps): JSX.Element {
         </Show>
         <div class="vote-form">
           <button
-            aria-busy={sending() === VoteChoice.FOR ? "true" : "false"}
-            aria-pressed={shownChoice() === VoteChoice.FOR ? "true" : "false"}
+            aria-busy={triage.sending() === VoteChoice.FOR ? "true" : "false"}
+            aria-pressed={triage.shownChoice() === VoteChoice.FOR ? "true" : "false"}
             class="button"
-            onClick={() => vote(VoteChoice.FOR)}
+            onClick={() => triage.vote(VoteChoice.FOR)}
             type="button"
           >
             {copy.triageAnalyze}
           </button>
           <button
-            aria-busy={sending() === VoteChoice.AGAINST ? "true" : "false"}
-            aria-pressed={shownChoice() === VoteChoice.AGAINST ? "true" : "false"}
+            aria-busy={triage.sending() === VoteChoice.AGAINST ? "true" : "false"}
+            aria-pressed={triage.shownChoice() === VoteChoice.AGAINST ? "true" : "false"}
             class="button button-quiet"
-            onClick={() => vote(VoteChoice.AGAINST)}
+            onClick={() => triage.vote(VoteChoice.AGAINST)}
             type="button"
           >
             {copy.triageDiscard}
           </button>
         </div>
-        <ProblemList problems={problems()} />
+        <ProblemList problems={triage.problems()} />
       </div>
     </li>
   );

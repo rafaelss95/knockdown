@@ -8,7 +8,7 @@ export function LotPhoto(props: LotPhotoProps): JSX.Element {
   const [isBroken, setBroken] = createSignal(false);
   const link = (): string | null => (isBroken() ? null : props.lot.photoLink);
   return (
-    <Show when={link()}>
+    <Show fallback={props.fallback} when={link()}>
       {(source) => (
         <img
           alt={`${copy.lotPhoto} ${lotTitle(props.lot)}`}
@@ -25,6 +25,7 @@ export function LotPhoto(props: LotPhotoProps): JSX.Element {
 }
 
 type LotPhotoProps = {
+  fallback?: JSX.Element;
   isLarge: boolean;
   lot: Lot;
 };

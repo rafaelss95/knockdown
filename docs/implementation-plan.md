@@ -173,6 +173,7 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | A sale price per square meter for each district, with the city as the fallback                | FR-29       | Done                                |
 | The verdict panel compares the appraisal per square meter of a lot with its district          | FR-33, D-28 | Done                                |
 | The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35       | Done                                |
+| A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30       | Being tried                         |
 
 ## Working rules
 

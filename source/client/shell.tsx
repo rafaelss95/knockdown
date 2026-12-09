@@ -157,7 +157,9 @@ function GroupMenuItems(props: GroupMenuItemsProps): JSX.Element {
 function GroupLinks(props: GroupLinksProps): JSX.Element {
   const listMatch = useMatch(() => `${applicationBase()}/groups/:groupId`);
   const lotMatch = useMatch(() => `${applicationBase()}/opportunities/*rest`);
-  const isOnLots = (): boolean => listMatch() != null || lotMatch() != null;
+  const showcaseMatch = useMatch(() => `${applicationBase()}/groups/:groupId/showcase`);
+  const isOnLots = (): boolean =>
+    listMatch() != null || lotMatch() != null || showcaseMatch() != null;
   return (
     <>
       <a aria-current={isOnLots() ? "page" : undefined} href={groupLotsPath(props.groupId)}>
