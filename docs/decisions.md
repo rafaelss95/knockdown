@@ -44,7 +44,7 @@ Why: auctions happen on many sites, and the group should not wait for a connecto
 
 A scheduled job runs every day at 06:00 Brazil time (09:00 UTC). It re-checks deadlines, evidence age, and board rules, and records what it did in the activity feed. Imports happen when a member uploads a list. The suggested rhythm is one upload per week. (Q4)
 
-Why: auction dates move slowly, and a daily pass costs nothing on the free plan.
+Why: auction dates move slowly, and one pass a day reads each group in a fixed number of queries (D-46).
 
 ### D-08 A member's move back holds the card
 
@@ -230,9 +230,9 @@ Why: a stored task can go stale, a derived one cannot.
 
 ### D-40 One Cloudflare Worker
 
-One Worker serves pages, JSON endpoints, static files, and the daily job. There is no server framework.
+One Worker serves pages, JSON endpoints, static files, and the daily job. There is no server framework. It runs on the Workers Paid plan, because the Free plan allows 10 milliseconds of CPU time per request and importing a state list takes longer.
 
-Why: one deployable unit is the simplest thing that runs on the free plan.
+Why: one deployable unit is the simplest thing to build, deploy, and watch.
 
 ### D-41 D1 with SQL migrations
 
