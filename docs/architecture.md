@@ -75,7 +75,8 @@ A use case is a function that receives its ports and its input and returns a res
 | `saveScenario`      | Records the sale price, months, target profit, planned bid, and cost lines       |
 | `manageGroup`       | Creates a group, adds members, and records shares and contributions              |
 | `castVote`          | Records a vote, tallies it, and moves the card when the rule passes              |
-| `recordBid`         | Records a bid with the scenario snapshot and the ceiling alert                   |
+| `recordBid`         | Records a bid with its stage, deposit, payment method, and the ceiling alert     |
+| `groupBids`         | Lists the bids of a group with the bidder and the person's own share             |
 | `recordReview`      | Records a professional review and the assumptions it covers                      |
 | `recordDebt`        | Records a debt line and recalculates the cost of the debts the buyer pays        |
 | `recordLotField`    | Records a new version of a lot value with its evidence class and source          |
@@ -92,6 +93,8 @@ A use case is a function that receives its ports and its input and returns a res
 | `ActivityLog`      | A D1 repository                       |
 
 The lot list, My bids, and the daily job call `groupRecords`, which reads each table once for the whole group, and then `analyzeRecords` for each lot. The lot page calls `analyzeOpportunity`, which reads one lot (D-46).
+
+Every use case that changes data a member typed also adds an activity through `memberActivity` or `groupActivity` in `audit.ts`, with the author, the time, and the values it recorded or removed (D-19).
 
 ## Adapters
 
