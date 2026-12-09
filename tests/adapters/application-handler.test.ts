@@ -87,6 +87,7 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   const list = await browser.get(groupPath);
   const listMarkup = await list.text();
   expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
+  expect(listMarkup).toContain('<h2 id="activity-title">O que mudou</h2>');
   expect(listMarkup).toContain("Fora da busca salva: 0 · Linhas não lidas: 1 · SE · list-se.csv");
   expect(listMarkup).toContain('<p class="muted">Localização pendente - SE · Venda direta</p>');
   expect(listMarkup).toContain("Preço pendente");

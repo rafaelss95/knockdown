@@ -56,7 +56,7 @@ Knockdown is written in English, but its domain is Brazilian. This is the only d
 | Titular do lance                 | Bidder                    | The member who registers with the auctioneer and places the group's bid    |
 | Triagem                          | Triage                    | The group vote on each new lot                                             |
 | Quadro                           | Board                     | The columns that show where each opportunity stands                        |
-| Feito sozinho                    | Done on its own           | The feed of everything Knockdown did without being asked                   |
+| O que mudou                      | What changed              | The feed of what Knockdown did on its own and what members recorded        |
 | Régua do negócio                 | Deal ruler                | The bar with the bid, the costs, the profit, and the hammer                |
 | Martelo                          | Hammer                    | The marker of the bid on the deal ruler                                    |
 | Relato                           | Report                    | A value someone stated without a document                                  |

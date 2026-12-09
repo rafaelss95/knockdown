@@ -154,7 +154,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `deal_members`         | The members of each deal with role, maximum contribution, and share                      |
 | `votes`                | Every vote with the rule in force                                                        |
 | `bids`                 | Bids with their stage, deposit, payment method, and the ceiling and profit when recorded |
-| `activities`           | The "Done on its own" feed, the import results, and the audit trail                      |
+| `activities`           | The "What changed" feed, the import results, and the audit trail                         |
 
 Tasks are not stored. They are derived from the data on every read, so they can never go stale.
 
