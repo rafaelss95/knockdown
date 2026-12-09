@@ -24,6 +24,12 @@ export enum ChecklistItem {
   SUCCESSION_RISK = "succession-risk",
 }
 
+export enum ChecklistStatus {
+  CLEAR = "clear",
+  CONCERN = "concern",
+  OPEN = "open",
+}
+
 export enum SaleType {
   DIRECT_SALE = "direct-sale",
   EXTRAJUDICIAL = "extrajudicial",
@@ -104,6 +110,19 @@ export function checklist(saleType: SaleType): ChecklistEntry[] {
     needsLawyer: lawyerItems.has(item),
   }));
 }
+
+export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[] {
+  return answers
+    .filter((answer) => answer.status === ChecklistStatus.CONCERN)
+    .map((answer) => answer.item);
+}
+
+export type ChecklistAnswer = {
+  item: ChecklistItem;
+  note: string;
+  source: string;
+  status: ChecklistStatus;
+};
 
 export type ChecklistEntry = {
   isCritical: boolean;

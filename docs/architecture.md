@@ -117,20 +117,21 @@ The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job loads every open
 
 The schema lives in `migrations`. Every table has an integer primary key or a text identifier, and every change table has `created_at` and `created_by`.
 
-| Table             | Purpose                                                                  |
-| ----------------- | ------------------------------------------------------------------------ |
-| `people`          | People seen through Access                                               |
-| `purchase_groups` | Standing groups of partners with their saved search                      |
-| `memberships`     | Who belongs to each group, in join order                                 |
-| `decision_rules`  | The rule each group chose for a decision subject                         |
-| `opportunities`   | Lots with their fields, links, share mode, deal terms, and board column  |
-| `lot_versions`    | Every version of a lot with the changed fields and the file it came from |
-| `scenarios`       | Sale price with its evidence, months, target profit, and planned bid     |
-| `cost_lines`      | The lines of each scenario with their evidence                           |
-| `deal_members`    | The members of each deal with role, maximum contribution, and share      |
-| `votes`           | Every vote with the rule in force                                        |
-| `bids`            | Bids with the ceiling and the profit at the time they were recorded      |
-| `activities`      | The "Done on its own" feed, the import results, and the audit trail      |
+| Table               | Purpose                                                                  |
+| ------------------- | ------------------------------------------------------------------------ |
+| `people`            | People seen through Access                                               |
+| `purchase_groups`   | Standing groups of partners with their saved search                      |
+| `memberships`       | Who belongs to each group, in join order                                 |
+| `decision_rules`    | The rule each group chose for a decision subject                         |
+| `opportunities`     | Lots with their fields, links, share mode, deal terms, and board column  |
+| `lot_versions`      | Every version of a lot with the changed fields and the file it came from |
+| `scenarios`         | Sale price with its evidence, months, target profit, and planned bid     |
+| `cost_lines`        | The lines of each scenario with their evidence                           |
+| `checklist_answers` | The status, note, and source of each diligence item of a lot             |
+| `deal_members`      | The members of each deal with role, maximum contribution, and share      |
+| `votes`             | Every vote with the rule in force                                        |
+| `bids`              | Bids with the ceiling and the profit at the time they were recorded      |
+| `activities`        | The "Done on its own" feed, the import results, and the audit trail      |
 
 Tasks are not stored. They are derived from the data on every read, so they can never go stale.
 

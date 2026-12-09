@@ -1,3 +1,4 @@
+import type { ChecklistItem } from "#source/domain/diligence.ts";
 import type { GroupProblem } from "#source/domain/group.ts";
 import type { MissingInput } from "#source/domain/scenario.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
@@ -10,6 +11,7 @@ export enum TaskKind {
   FILL_MONTHS_TO_SALE = "fill-months-to-sale",
   FILL_SALE_PRICE = "fill-sale-price",
   FIX_PURCHASE_GROUP = "fix-purchase-group",
+  RESOLVE_CONCERN = "resolve-concern",
 }
 
 export function derivedTasks(facts: TaskFacts): Task[] {
@@ -22,6 +24,9 @@ export function derivedTasks(facts: TaskFacts): Task[] {
   }
   for (const missing of facts.missingInputs) {
     tasks.push({ isCritical: true, kind: taskKindFor(missing.input), subject: missing.label });
+  }
+  for (const concern of facts.concerns) {
+    tasks.push({ isCritical: true, kind: TaskKind.RESOLVE_CONCERN, subject: concern });
   }
   if (facts.needsPurchaseStructure) {
     tasks.push({ isCritical: false, kind: TaskKind.CHOOSE_PURCHASE_STRUCTURE, subject: "" });
@@ -57,6 +62,7 @@ export type Task = {
 };
 
 export type TaskFacts = {
+  concerns: readonly ChecklistItem[];
   groupProblems: readonly GroupProblem[];
   hasNoticeLink: boolean;
   hasPropertyRecordLink: boolean;

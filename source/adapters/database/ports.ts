@@ -2,6 +2,7 @@ import type { Database } from "#source/adapters/database/database.ts";
 import type { Clock, IdentifierSource, Ports } from "#source/application/ports.ts";
 import { activityRepository } from "#source/adapters/database/activity-repository.ts";
 import { bidRepository } from "#source/adapters/database/bid-repository.ts";
+import { checklistRepository } from "#source/adapters/database/checklist-repository.ts";
 import { dealRepository } from "#source/adapters/database/deal-repository.ts";
 import { groupRepository } from "#source/adapters/database/group-repository.ts";
 import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
@@ -17,6 +18,7 @@ export function databasePorts(
   return {
     activities: activityRepository(database),
     bids: bidRepository(database),
+    checklists: checklistRepository(database),
     clock,
     deals: dealRepository(database),
     groups: groupRepository(database),

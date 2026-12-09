@@ -43,6 +43,7 @@ import {
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
+import { answerChecklistItem } from "#source/application/diligence.ts";
 import {
   createOpportunity,
   importLots,
@@ -71,7 +72,7 @@ import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
-import { SaleType } from "#source/domain/diligence.ts";
+import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
@@ -127,6 +128,11 @@ const routes = [
     handler: documents,
     method: HttpMethod.POST,
     pattern: "/opportunities/:opportunityId/documents",
+  },
+  {
+    handler: checklistAnswer,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/checklist",
   },
   { handler: vote, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/votes" },
   { handler: move, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/move" },
@@ -489,6 +495,23 @@ async function documents(context: RequestContext): Promise<Response> {
   await updateDocuments(context.ports, context.actor, opportunityId, {
     noticeLink: formText(form, "noticeLink"),
     propertyRecordLink: formText(form, "propertyRecordLink"),
+  });
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function checklistAnswer(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  const item = enumValue(Object.values(ChecklistItem), formText(form, "item"));
+  const status = enumValue(Object.values(ChecklistStatus), formText(form, "status"));
+  if (item == null || status == null) {
+    throw new ValidationError(["checklist"]);
+  }
+  await answerChecklistItem(context.ports, context.actor, opportunityId, {
+    item,
+    note: formText(form, "note"),
+    source: formText(form, "source"),
+    status,
   });
   return redirect(`/opportunities/${opportunityId}`);
 }

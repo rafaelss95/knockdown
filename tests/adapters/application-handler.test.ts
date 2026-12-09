@@ -165,7 +165,13 @@ test("runs the group decisions through forms", async () => {
   await browser.post(`${groupPath}/members`, form({ email: "partner@example.test" }));
   const created = await browser.post(
     `${groupPath}/opportunities`,
-    form({ address: "Rua B, 1", kind: "house", price: "50000.00", state: "SE" }),
+    form({
+      address: "Rua B, 1",
+      kind: "house",
+      price: "50000.00",
+      saleType: "extrajudicial",
+      state: "SE",
+    }),
   );
   const lotPath = created.headers.get("Location") ?? "";
   const voted = await browser.post(
@@ -192,6 +198,16 @@ test("runs the group decisions through forms", async () => {
     form({ exitRule: "Agreed with the lawyer", purchaseStructure: "company" }),
   );
   await browser.post(`${lotPath}/move`, form({ reason: "", to: "in-analysis" }));
+  const answered = await browser.post(
+    `${lotPath}/checklist`,
+    form({ item: "liens", note: "None found", source: "Record", status: "clear" }),
+  );
+  expect(answered.status).toBe(HttpStatus.SEE_OTHER);
+  const unanswered = await browser.post(
+    `${lotPath}/checklist`,
+    form({ item: "x", status: "clear" }),
+  );
+  expect(unanswered.status).toBe(HttpStatus.BAD_REQUEST);
   const confirmation = await browser.post(
     `${lotPath}/bids`,
     form({ amount: "40000.00", status: "placed" }),

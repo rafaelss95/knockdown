@@ -2,6 +2,7 @@ import type { BidStatus } from "#source/domain/bid.ts";
 import type { BoardColumn } from "#source/domain/board.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import type { Lot, LotField, LotSource, SavedSearch } from "#source/domain/lot.ts";
@@ -51,6 +52,16 @@ export type BidRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
   remove: (bidId: string) => Promise<void>;
   updateStatus: (bidId: string, status: BidStatus, updatedAt: string) => Promise<void>;
+};
+
+export type ChecklistRepository = {
+  answers: (opportunityId: string) => Promise<readonly ChecklistAnswer[]>;
+  save: (
+    opportunityId: string,
+    answer: ChecklistAnswer,
+    updatedBy: string,
+    updatedAt: string,
+  ) => Promise<void>;
 };
 
 export type Clock = () => string;
@@ -145,6 +156,7 @@ export type Person = {
 export type Ports = {
   activities: ActivityRepository;
   bids: BidRepository;
+  checklists: ChecklistRepository;
   clock: Clock;
   deals: DealRepository;
   groups: GroupRepository;

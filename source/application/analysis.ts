@@ -1,11 +1,13 @@
 import type { DealMember, Opportunity, Ports, StoredScenario } from "#source/application/ports.ts";
 import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
+import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
+import { concernsOf } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems } from "#source/domain/group.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
@@ -127,15 +129,12 @@ export async function analyzeOpportunity(
 ): Promise<LotAnalysis> {
   const stored = await storedScenario(ports, opportunity, actorId);
   const members = await ports.deals.members(opportunity.id);
-  return analyze(opportunity, stored, members, requestedBidInCents);
+  const answers = await ports.checklists.answers(opportunity.id);
+  return analyze({ answers, members, opportunity, stored }, requestedBidInCents);
 }
 
-function analyze(
-  opportunity: Opportunity,
-  stored: StoredScenario,
-  members: readonly DealMember[],
-  requestedBidInCents: number | null,
-): LotAnalysis {
+function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): LotAnalysis {
+  const { answers, members, opportunity, stored } = inputs;
   const scenario = toScenario(stored);
   const bidInCents =
     requestedBidInCents ?? stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0;
@@ -150,6 +149,7 @@ function analyze(
     bidInCents,
     breakEven: breakEvenPoints(scenario, bidInCents),
     ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
+    checklistAnswers: answers,
     evaluation: evaluateScenario(scenario, bidInCents),
     groupPlan: plan,
     groupProblems: problems,
@@ -159,6 +159,7 @@ function analyze(
     salePriceRows: salePriceSensitivity(scenario, bidInCents),
     scenario: stored,
     tasks: derivedTasks({
+      concerns: concernsOf(answers),
       groupProblems: problems,
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
@@ -175,10 +176,18 @@ type TemplateLine = {
   timing: CostTiming;
 };
 
+type AnalysisInputs = {
+  answers: readonly ChecklistAnswer[];
+  members: readonly DealMember[];
+  opportunity: Opportunity;
+  stored: StoredScenario;
+};
+
 export type LotAnalysis = {
   bidInCents: number;
   breakEven: BreakEvenPoints | null;
   ceilingInCents: number | null;
+  checklistAnswers: readonly ChecklistAnswer[];
   evaluation: ScenarioEvaluation;
   groupPlan: GroupPlan | null;
   groupProblems: readonly GroupProblem[];

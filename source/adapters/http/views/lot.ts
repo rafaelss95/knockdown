@@ -6,6 +6,7 @@ import {
   bindingLabel,
   boardColumnLabel,
   checklistLabel,
+  checklistStatusLabel,
   copy,
   costGroupLabel,
   costKindLabel,
@@ -33,7 +34,7 @@ import { BidStatus, nextStatuses } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
-import { checklist } from "#source/domain/diligence.ts";
+import { checklist, ChecklistStatus } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 
@@ -66,7 +67,7 @@ export function lotBody(view: LotView): SafeHtml {
       </div>
       <div class="stack">
         ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
-        ${documentsPanel(view, base)} ${checklistPanel(view)} ${movePanel(view, base)}
+        ${documentsPanel(view, base)} ${checklistPanel(view, base)} ${movePanel(view, base)}
         ${historyPanel(view)}
       </div>
     </div>`;
@@ -536,22 +537,36 @@ function documentsPanel(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
-function checklistPanel(view: LotView): SafeHtml {
+function checklistPanel(view: LotView, base: string): SafeHtml {
   const { saleType } = view.opportunity.lot;
   if (saleType == null) {
     return markup``;
   }
+  const answers = new Map(view.analysis.checklistAnswers.map((answer) => [answer.item, answer]));
   return markup`<section aria-labelledby="checklist-title" class="panel">
     <h2 id="checklist-title">${copy.checklist}</h2>
     <ul class="stack">
-      ${checklist(saleType).map(
-        (entry) =>
-          markup`<li data-critical="${entry.isCritical}">
-            ${checklistLabel(entry.item)}${
-              entry.needsLawyer ? markup` <span class="badge">${copy.needsLawyer}</span>` : ""
-            }
-          </li>`,
-      )}
+      ${checklist(saleType).map((entry) => {
+        const answer = answers.get(entry.item) ?? null;
+        return markup`<li data-critical="${entry.isCritical}">
+          <p>${checklistLabel(entry.item)}${entry.needsLawyer ? markup` <span class="badge">${copy.needsLawyer}</span>` : ""}</p>
+          <form action="${base}/checklist" class="form form-inline" method="post">
+            <input name="item" type="hidden" value="${entry.item}" />
+            <label for="status-${entry.item}">${copy.bidStatus}</label>
+            <select id="status-${entry.item}" name="status">
+              ${Object.values(ChecklistStatus).map(
+                (status) =>
+                  markup`<option${(answer?.status ?? ChecklistStatus.OPEN) === status ? " selected" : ""} value="${status}">${checklistStatusLabel(status)}</option>`,
+              )}
+            </select>
+            <label for="note-${entry.item}">${copy.note}</label>
+            <input id="note-${entry.item}" name="note" type="text" value="${answer?.note ?? ""}" />
+            <label for="source-${entry.item}">${copy.source}</label>
+            <input id="source-${entry.item}" name="source" type="text" value="${answer?.source ?? ""}" />
+            <button class="button" type="submit">${copy.save}</button>
+          </form>
+        </li>`;
+      })}
     </ul>
   </section>`;
 }
@@ -600,7 +615,7 @@ export function dossierBody(view: LotView, generatedAt: string): SafeHtml {
 ${resultsPanel(view)}
 <section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}</tbody></table></section>
 ${tasksPanel(view)}
-${checklistPanel(view)}
+${checklistPanel(view, `/opportunities/${view.opportunity.id}`)}
 ${historyPanel(view)}
 </article>`;
 }

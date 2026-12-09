@@ -3,7 +3,7 @@ import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { DecisionOutcome, DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
-import { ChecklistItem, SaleType } from "#source/domain/diligence.ts";
+import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import {
   BindingLimit,
@@ -87,6 +87,7 @@ export const copy = {
   monthsToSale: "Months to sale",
   move: "Move",
   needsLawyer: "Needs a lawyer",
+  note: "Note",
   noticeLink: "Auction notice link",
   opportunities: "Opportunities",
   plannedBid: "Planned bid",
@@ -327,6 +328,20 @@ export function checklistLabel(item: ChecklistItem): string {
     }
     case ChecklistItem.SUCCESSION_RISK: {
       return "Risk of inheriting the company debts";
+    }
+  }
+}
+
+export function checklistStatusLabel(status: ChecklistStatus): string {
+  switch (status) {
+    case ChecklistStatus.CLEAR: {
+      return "Clear";
+    }
+    case ChecklistStatus.CONCERN: {
+      return "Concern";
+    }
+    case ChecklistStatus.OPEN: {
+      return "Open";
     }
   }
 }
@@ -583,6 +598,9 @@ export function taskLabel(kind: TaskKind): string {
     }
     case TaskKind.FIX_PURCHASE_GROUP: {
       return "Fix the purchase group";
+    }
+    case TaskKind.RESOLVE_CONCERN: {
+      return "Resolve the concern about";
     }
   }
 }
