@@ -332,7 +332,7 @@ Why: the owner rejected direction 2, the auction floor look, as childish.
 
 ### D-61 Interface text in Brazilian Portuguese, kept in one module
 
-Every visible text lives in `source/adapters/http/copy.ts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. Code, docs, tests, commits, and logs stay in English.
+Every visible text lives in `source/adapters/http/copy.ts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and `copy.ts` is the only place to change a text. Code, docs, tests, commits, and logs stay in English.
 
 Why: the partners read Portuguese, and the owner asked for the code and the docs in English. One module keeps the two apart.
 
