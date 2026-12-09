@@ -1,16 +1,37 @@
 import type { Database, Row } from "#source/adapters/database/database.ts";
-import type { SaleTermsRepository } from "#source/application/ports.ts";
+import type { CheckedSaleTerms, SaleTermsRepository } from "#source/application/ports.ts";
 import type { AuctionStage, SaleTerms } from "#source/domain/sale-terms.ts";
 import {
   enumMember,
+  GROUP_OPPORTUNITIES,
   nullableIntegerColumn,
+  nullableTextColumn,
   parseObject,
   textColumn,
 } from "#source/adapters/database/rows.ts";
 import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
 
+const CHECKED_TERMS =
+  "SELECT sale_terms.*, (SELECT MAX(created_at) FROM sale_terms_versions WHERE sale_terms_versions.opportunity_id = sale_terms.opportunity_id) AS checked_at FROM sale_terms";
+
 export function saleTermsRepository(database: Database): SaleTermsRepository {
   return {
+    checked: async (opportunityId) => {
+      const row = await database
+        .prepare(`${CHECKED_TERMS} WHERE opportunity_id = ?`)
+        .bind(opportunityId)
+        .first();
+      return row == null ? null : checkedFrom(row);
+    },
+    checkedForGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(`${CHECKED_TERMS} WHERE opportunity_id IN (${GROUP_OPPORTUNITIES})`)
+        .bind(groupId)
+        .all();
+      return new Map(
+        results.map((row) => [textColumn(row, "opportunity_id"), checkedFrom(row)] as const),
+      );
+    },
     find: async (opportunityId) => {
       const row = await database
         .prepare("SELECT * FROM sale_terms WHERE opportunity_id = ?")
@@ -70,6 +91,13 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
         );
       await database.batch([current, version]);
     },
+  };
+}
+
+function checkedFrom(row: Row): CheckedSaleTerms {
+  return {
+    checkedAt: nullableTextColumn(row, "checked_at") ?? textColumn(row, "updated_at"),
+    terms: termsFrom(row),
   };
 }
 

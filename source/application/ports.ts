@@ -28,6 +28,7 @@ export enum ActivityKind {
   LOT_CREATED = "lot-created",
   REVIEW_RECORDED = "review-recorded",
   SALE_TERMS_CHANGED = "sale-terms-changed",
+  SALE_TERMS_CHECKED = "sale-terms-checked",
   SCENARIO_CHANGED = "scenario-changed",
   SETTINGS_CHANGED = "settings-changed",
   VOTE_CAST = "vote-cast",
@@ -78,6 +79,11 @@ export type BidRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
   remove: (bidId: string) => Promise<void>;
   updateStatus: (bidId: string, status: BidStatus, updatedAt: string) => Promise<void>;
+};
+
+export type CheckedSaleTerms = {
+  checkedAt: string;
+  terms: SaleTerms;
 };
 
 export type ChecklistRepository = {
@@ -248,6 +254,8 @@ export type ReviewRepository = {
 };
 
 export type SaleTermsRepository = {
+  checked: (opportunityId: string) => Promise<CheckedSaleTerms | null>;
+  checkedForGroup: (groupId: string) => Promise<ReadonlyMap<string, CheckedSaleTerms>>;
   find: (opportunityId: string) => Promise<SaleTerms | null>;
   history: (opportunityId: string) => Promise<readonly SaleTermsVersion[]>;
   save: (

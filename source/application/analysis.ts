@@ -1,4 +1,5 @@
 import type {
+  CheckedSaleTerms,
   DealMember,
   LotVersion,
   Opportunity,
@@ -16,6 +17,7 @@ import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
+import { calendarDateOf } from "#source/domain/calendar.ts";
 import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
@@ -29,6 +31,7 @@ import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
+import { needsFreshCheck } from "#source/domain/sale-terms.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
@@ -198,7 +201,9 @@ export async function analyzeOpportunity(
     fieldRecords: await ports.lotFields.forOpportunity(opportunity.id),
     members: await ports.deals.members(opportunity.id),
     reviews: await ports.reviews.forOpportunity(opportunity.id),
+    saleTerms: await ports.saleTerms.checked(opportunity.id),
     stored: await storedScenario(ports, opportunity, actorId),
+    today: calendarDateOf(ports.clock()),
     versions: await ports.opportunities.versions(opportunity.id),
   };
   return analyzeRecords(opportunity, records, requestedBidInCents);
@@ -210,8 +215,10 @@ export async function groupRecords(ports: Ports, groupId: string): Promise<Group
   const fieldRecords = await ports.lotFields.forGroup(groupId);
   const members = await ports.deals.membersForGroup(groupId);
   const reviews = await ports.reviews.forGroup(groupId);
+  const saleTerms = await ports.saleTerms.checkedForGroup(groupId);
   const scenarios = await ports.scenarios.forGroup(groupId);
   const versions = await ports.opportunities.versionsForGroup(groupId);
+  const today = calendarDateOf(ports.clock());
   return {
     recordsOf: (opportunity) => ({
       answers: answers.get(opportunity.id) ?? [],
@@ -219,7 +226,9 @@ export async function groupRecords(ports: Ports, groupId: string): Promise<Group
       fieldRecords: fieldRecords.get(opportunity.id) ?? [],
       members: members.get(opportunity.id) ?? [],
       reviews: reviews.get(opportunity.id) ?? [],
+      saleTerms: saleTerms.get(opportunity.id) ?? null,
       stored: scenarios.get(opportunity.id) ?? defaultScenario(opportunity, ports.identifiers),
+      today,
       versions: versions.get(opportunity.id) ?? [],
     }),
   };
@@ -230,10 +239,13 @@ export function analyzeRecords(
   records: OpportunityRecords,
   requestedBidInCents: number | null,
 ): LotAnalysis {
-  const { answers, debts, members, reviews, stored } = records;
+  const { answers, debts, members, reviews, saleTerms, stored } = records;
   const fields = fieldViews(records.versions, records.fieldRecords);
+  const needsSaleTermsCheck =
+    saleTerms != null &&
+    needsFreshCheck(saleTerms.terms, calendarDateOf(saleTerms.checkedAt), records.today);
   return analyze(
-    { answers, debts, fields, members, opportunity, reviews, stored },
+    { answers, debts, fields, members, needsSaleTermsCheck, opportunity, reviews, stored },
     requestedBidInCents,
   );
 }
@@ -294,6 +306,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       missingInputs: missingInputs(scenario),
       needsPropertyTaxCheck: !isPropertyTaxChecked(debts, answers),
       needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
+      needsSaleTermsCheck: inputs.needsSaleTermsCheck,
       professionsToAsk: professionsToAsk(uncovered),
     }),
     uncoveredReviews: uncovered,
@@ -305,6 +318,7 @@ type AnalysisInputs = {
   debts: readonly StoredDebt[];
   fields: readonly FieldView[];
   members: readonly DealMember[];
+  needsSaleTermsCheck: boolean;
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
   stored: StoredScenario;
@@ -342,7 +356,9 @@ type OpportunityRecords = {
   fieldRecords: readonly FieldVersion[];
   members: readonly DealMember[];
   reviews: readonly StoredReview[];
+  saleTerms: CheckedSaleTerms | null;
   stored: StoredScenario;
+  today: string;
   versions: readonly LotVersion[];
 };
 

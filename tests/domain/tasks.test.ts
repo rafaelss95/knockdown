@@ -25,6 +25,7 @@ const settled: TaskFacts = {
   missingInputs: [],
   needsPropertyTaxCheck: false,
   needsPurchaseStructure: false,
+  needsSaleTermsCheck: false,
   professionsToAsk: [],
 };
 

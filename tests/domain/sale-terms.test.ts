@@ -3,6 +3,7 @@ import type { SaleTerms } from "#source/domain/sale-terms.ts";
 import {
   Acceptance,
   emptySaleTerms,
+  needsFreshCheck,
   nextStage,
   Occupancy,
   SaleTermsPart,
@@ -96,4 +97,13 @@ test("names the parts of the terms that changed", () => {
     SaleTermsPart.OCCUPANCY,
     SaleTermsPart.SOURCE,
   ]);
+});
+
+test("asks for a fresh check only in the week of the next stage and only once", () => {
+  const upcoming = terms({ stages: [{ minimumPriceInCents: null, startsOn: "2026-12-12" }] });
+  expect(needsFreshCheck(upcoming, "2026-12-01", "2026-12-04")).toBe(false);
+  expect(needsFreshCheck(upcoming, "2026-12-01", "2026-12-05")).toBe(true);
+  expect(needsFreshCheck(upcoming, "2026-12-05", "2026-12-09")).toBe(false);
+  expect(needsFreshCheck(upcoming, "2026-12-01", "2026-12-13")).toBe(false);
+  expect(needsFreshCheck(emptySaleTerms(), "2026-12-01", "2026-12-09")).toBe(false);
 });

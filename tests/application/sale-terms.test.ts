@@ -1,11 +1,14 @@
 import { expect, test } from "vitest";
+import { databasePorts } from "#source/adapters/database/ports.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from "#source/domain/sale-terms.ts";
+import { TaskKind } from "#source/domain/tasks.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
+import { sqliteDatabase } from "#tests/support/sqlite-database.ts";
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
@@ -80,8 +83,48 @@ test("keeps every version of the sale terms with its source, author, and time", 
     })),
   ).toEqual([
     { author: owner.displayName, price: STAGE_PRICE_IN_CENTS, source: "Auction notice" },
+    { author: owner.displayName, price: STAGE_PRICE_IN_CENTS, source: "Auction notice" },
     { author: owner.displayName, price: LOWER_STAGE_PRICE_IN_CENTS, source: "Notice addendum" },
   ]);
   const [older, newer] = view.saleTermsHistory.map((version) => Date.parse(version.createdAt));
   expect(older).toBeLessThan(newer ?? 0);
+});
+
+test("asks for a fresh check of the sale terms in the week of the auction", async () => {
+  const clock = { now: "2026-12-01T12:00:00.000Z" };
+  let sequence = 0;
+  const ports = databasePorts(
+    sqliteDatabase(),
+    () => clock.now,
+    () => {
+      sequence += 1;
+      return `id-${String(sequence)}`;
+    },
+  );
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
+  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const id = opportunity?.id ?? "";
+  const terms = await saveSaleTerms(ports, owner, id, {
+    ...emptySaleTerms(),
+    source: "Auction notice",
+    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsOn: "2026-12-12" }],
+  });
+  const recheckKinds = async (): Promise<TaskKind[]> => {
+    const view = await showLot(ports, owner, id, null);
+    return view.analysis.tasks
+      .filter((task) => task.kind === TaskKind.RECHECK_SALE_TERMS && task.isCritical)
+      .map((task) => task.kind);
+  };
+  await expect(recheckKinds()).resolves.toEqual([]);
+  clock.now = "2026-12-09T12:00:00.000Z";
+  await expect(recheckKinds()).resolves.toEqual([TaskKind.RECHECK_SALE_TERMS]);
+  await saveSaleTerms(ports, owner, id, terms);
+  await expect(recheckKinds()).resolves.toEqual([]);
+  const [latest] = await ports.activities.forOpportunity(id);
+  expect(latest?.kind).toBe(ActivityKind.SALE_TERMS_CHECKED);
 });

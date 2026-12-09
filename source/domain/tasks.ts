@@ -23,6 +23,7 @@ export enum TaskKind {
   FILL_MONTHS_TO_SALE = "fill-months-to-sale",
   FILL_SALE_PRICE = "fill-sale-price",
   FIX_PURCHASE_GROUP = "fix-purchase-group",
+  RECHECK_SALE_TERMS = "recheck-sale-terms",
   REQUEST_REVIEW = "request-review",
   RESOLVE_CONCERN = "resolve-concern",
   RESOLVE_SOURCE_CONFLICT = "resolve-source-conflict",
@@ -48,6 +49,9 @@ export function derivedTasks(facts: TaskFacts): Task[] {
   }
   for (const field of facts.conflictingFields) {
     add(TaskKind.RESOLVE_SOURCE_CONFLICT, true, field, facts.lotOwnerId);
+  }
+  if (facts.needsSaleTermsCheck) {
+    add(TaskKind.RECHECK_SALE_TERMS, true, "", dealOwnerId);
   }
   if (!facts.hasSourceLink) {
     add(TaskKind.ADD_SOURCE_LINK, false, "", facts.lotOwnerId);
@@ -76,6 +80,7 @@ export function taskEffects(task: Task): TaskEffect[] {
       return effects;
     }
     case TaskKind.ADD_SOURCE_LINK:
+    case TaskKind.RECHECK_SALE_TERMS:
     case TaskKind.REQUEST_REVIEW:
     case TaskKind.RESOLVE_SOURCE_CONFLICT: {
       return [effects, [TaskEffect.EVIDENCE]].flat();
@@ -130,5 +135,6 @@ export type TaskFacts = {
   missingInputs: readonly MissingInput[];
   needsPropertyTaxCheck: boolean;
   needsPurchaseStructure: boolean;
+  needsSaleTermsCheck: boolean;
   professionsToAsk: readonly Profession[];
 };

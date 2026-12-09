@@ -127,7 +127,7 @@ A form post follows the same path, plus the same-origin check, and answers with 
 
 ## Daily job
 
-The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job reads every group with one query per table (D-46), applies the board entry rules, moves the cards whose rule passed, opens tasks for deadlines within seven days, and writes one activity per move plus one summary.
+The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job reads every group with one query per table (D-46), applies the board entry rules, moves the cards whose rule passed, counts the critical tasks, including the fresh check of the sale terms in the week of an auction, and writes one activity per move plus one summary.
 
 ## Data
 

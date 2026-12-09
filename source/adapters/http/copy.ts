@@ -64,6 +64,7 @@ export const copy = {
   changedParts: "Changed",
   checkTheForm: "Check the form",
   checkThisPart: "Check this part of the form:",
+  checkedAgain: "Checked again, nothing changed",
   checklist: "Diligence checklist",
   cities: "Cities, separated by commas",
   city: "City",
@@ -371,6 +372,9 @@ export function activityLabel(kind: ActivityKind): string {
     }
     case ActivityKind.SALE_TERMS_CHANGED: {
       return "Changed the sale terms of a lot";
+    }
+    case ActivityKind.SALE_TERMS_CHECKED: {
+      return "Checked the sale terms again";
     }
     case ActivityKind.SCENARIO_CHANGED: {
       return "Changed the scenario";
@@ -1058,6 +1062,9 @@ export function taskLabel(kind: TaskKind): string {
     case TaskKind.FIX_PURCHASE_GROUP: {
       return "Fix the purchase group";
     }
+    case TaskKind.RECHECK_SALE_TERMS: {
+      return "Check the sale terms again";
+    }
     case TaskKind.REQUEST_REVIEW: {
       return "Get a professional review";
     }
@@ -1099,6 +1106,9 @@ export function taskReasonText(kind: TaskKind): string {
     case TaskKind.FIX_PURCHASE_GROUP: {
       return "The roles, shares, or contributions of the group do not fit together.";
     }
+    case TaskKind.RECHECK_SALE_TERMS: {
+      return "The auction is this week, and its dates and prices were last checked before that.";
+    }
     case TaskKind.REQUEST_REVIEW: {
       return "A professional must review the assumptions of this profession.";
     }
@@ -1139,6 +1149,9 @@ export function taskEvidenceText(kind: TaskKind): string {
     }
     case TaskKind.FIX_PURCHASE_GROUP: {
       return "One bidder, a maximum contribution for each member, and shares that add up.";
+    }
+    case TaskKind.RECHECK_SALE_TERMS: {
+      return "Open the notice and save the sale terms again, even if nothing changed.";
     }
     case TaskKind.REQUEST_REVIEW: {
       return "The professional's name, registration number, date, and scope.";
@@ -1203,6 +1216,9 @@ function taskSubjectLabel(task: Task): string {
     case TaskKind.FIX_PURCHASE_GROUP: {
       const problem = enumValue(Object.values(GroupProblem), task.subject);
       return problem == null ? task.subject : groupProblemLabel(problem);
+    }
+    case TaskKind.RECHECK_SALE_TERMS: {
+      return "";
     }
     case TaskKind.REQUEST_REVIEW: {
       const profession = enumValue(Object.values(Profession), task.subject);

@@ -1,4 +1,6 @@
-import { isCalendarDate } from "#source/domain/calendar.ts";
+import { isCalendarDate, shiftedDate } from "#source/domain/calendar.ts";
+
+const FRESH_CHECK_DAY_COUNT = 7;
 
 export enum Acceptance {
   ACCEPTED = "accepted",
@@ -104,6 +106,15 @@ function partText(terms: SaleTerms, part: SaleTermsPart): string {
       return JSON.stringify(terms.stages);
     }
   }
+}
+
+export function needsFreshCheck(terms: SaleTerms, checkedOn: string, today: string): boolean {
+  const upcoming = nextStage(terms, today);
+  if (upcoming == null) {
+    return false;
+  }
+  const weekStart = shiftedDate(upcoming.startsOn, -FRESH_CHECK_DAY_COUNT);
+  return today >= weekStart && checkedOn < weekStart;
 }
 
 export function nextStage(terms: SaleTerms, today: string): AuctionStage | null {

@@ -866,7 +866,7 @@ function saleTermsHistoryList(history: readonly SaleTermsVersion[]): SafeHtml {
         ${version.terms.source.length === 0 ? copy.sourcePending : version.terms.source}
       </p>
       <p class="muted">${stagesText(version.terms)}</p>
-      <p class="muted">${copy.changedParts}: ${parts.join(", ")}</p>
+      <p class="muted">${parts.length === 0 ? copy.checkedAgain : `${copy.changedParts}: ${parts.join(", ")}`}</p>
     </li>`);
     previous = version.terms;
   }

@@ -21,6 +21,7 @@ const feedKinds = [
   ActivityKind.LOT_CHANGED,
   ActivityKind.LOT_CREATED,
   ActivityKind.SALE_TERMS_CHANGED,
+  ActivityKind.SALE_TERMS_CHECKED,
   ActivityKind.SETTINGS_CHANGED,
   ActivityKind.VOTE_CAST,
 ] as const;
