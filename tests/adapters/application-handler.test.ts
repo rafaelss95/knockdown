@@ -737,6 +737,7 @@ test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", 
   expect(crossOrigin.status).toBe(HttpStatus.FORBIDDEN);
   const missing = await browser.get("/nowhere");
   expect(missing.status).toBe(HttpStatus.MISSING);
+  await expect(missing.text()).resolves.toContain('<a href="/">Open your groups</a>');
   const foreign = await browser.get("/opportunities/someone-else");
   expect(foreign.status).toBe(HttpStatus.MISSING);
   const invalid = await browser.post("/groups", form({ name: " " }));

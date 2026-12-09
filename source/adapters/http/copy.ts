@@ -170,6 +170,7 @@ export const copy = {
   note: "Note",
   noticeLink: "Auction notice link",
   occupancy: "Declared occupancy",
+  openGroups: "Open your groups",
   outsideDeal: "Not in this deal",
   pages: "Pages",
   partOfAggregate: "Part of the aggregate to itemize",

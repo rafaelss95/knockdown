@@ -64,5 +64,5 @@ export type PageFrame = {
 };
 
 export function messageBody(title: string, lines: readonly string[]): SafeHtml {
-  return markup`<section class="panel"><h1>${title}</h1>${lines.map((line) => markup`<p>${line}</p>`)}<p><a href="/">${"Knockdown"}</a></p></section>`;
+  return markup`<section class="panel"><h1>${title}</h1>${lines.map((line) => markup`<p>${line}</p>`)}<p><a href="/">${copy.openGroups}</a></p></section>`;
 }
