@@ -23,6 +23,7 @@ const OWNER_EMAIL = "owner@example.test";
 const LONG_LIST_COUNT = 60;
 const LOTS_PER_PAGE = 50;
 const LOWER_PRICE_IN_CENTS = 7_000_000;
+const COMMISSION_IN_BASIS_POINTS = 500;
 
 function client(ports: Ports, email: string = OWNER_EMAIL): Client {
   const dependencies = { authenticate: developmentAuthentication(email), ports };
@@ -233,6 +234,46 @@ test("keeps a typed formula inert in the cost sheet file", async () => {
   await expect(csv.text()).resolves.toContain(
     "'=1+1,acquisition,fixed,before-sale,reported,'@notice,10.00",
   );
+});
+
+test("edits a percentage line of the cost sheet through its form", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const groupId = groupPath.split("/").at(-1) ?? "";
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua J, 10", kind: "house", price: "100000.00", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  await browser.get(lotPath);
+  const [opportunity] = await ports.opportunities.forGroup(groupId);
+  const stored = await ports.scenarios.find(opportunity?.id ?? "");
+  const commission = stored?.costLines.find((line) => line.label === "Auctioneer commission");
+  const edited = await browser.post(
+    `${lotPath}/cost-lines/${commission?.id ?? ""}`,
+    form({
+      evidence: "reported",
+      group: "acquisition",
+      kind: "percentage-of-bid",
+      label: "Auctioneer commission",
+      parameter: "5.00",
+      source: "Auction notice",
+      timing: "before-sale",
+    }),
+  );
+  expect(edited.status).toBe(HttpStatus.SEE_OTHER);
+  const saved = await ports.scenarios.find(opportunity?.id ?? "");
+  expect(saved?.costLines.find((line) => line.id === commission?.id)).toMatchObject({
+    evidence: { evidenceClass: "reported", source: "Auction notice" },
+    rateInBasisPoints: COMMISSION_IN_BASIS_POINTS,
+  });
+  const page = await browser.get(lotPath);
+  const parameterField = new RegExp(
+    `id="${commission?.id ?? ""}-parameter"\\s+inputmode="decimal"\\s+name="parameter"\\s+type="text"\\s+value="5\\.00"`,
+    "u",
+  );
+  await expect(page.text()).resolves.toMatch(parameterField);
 });
 
 test("runs the group decisions through forms", async () => {
