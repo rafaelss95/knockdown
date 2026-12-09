@@ -27,9 +27,9 @@ async function setup(database: Database = sqliteDatabase()): Promise<Setup> {
   return { group, owner, ports };
 }
 
-function numberedLots(lotCount: number): Lot[] {
+function numberedLots(lotCount: number, description: string = sampleLot().description): Lot[] {
   return Array.from({ length: lotCount }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
+    sampleLot({ description, sourceIdentifier: `lot-${String(index)}` }),
   );
 }
 
@@ -130,7 +130,7 @@ test("writes nothing when an import fails partway", async () => {
   failure.isOn = true;
   await expect(
     importLots(ports, owner, group.id, numberedLots(FEW_LOT_COUNT), "list.csv"),
-  ).rejects.toThrow();
+  ).rejects.toThrow("absent_table");
   failure.isOn = false;
   await expect(ports.opportunities.forGroup(group.id)).resolves.toEqual([]);
   await expect(ports.activities.recent(group.id, RECENT_ACTIVITY_COUNT)).resolves.toEqual([]);
@@ -138,10 +138,7 @@ test("writes nothing when an import fails partway", async () => {
 
 test("imports lots whose rows do not fit in one statement", async () => {
   const { group, owner, ports } = await setup();
-  const lots = numberedLots(LONG_LOT_COUNT).map((lot) => ({
-    ...lot,
-    description: "a".repeat(LONG_DESCRIPTION_LENGTH),
-  }));
+  const lots = numberedLots(LONG_LOT_COUNT, "a".repeat(LONG_DESCRIPTION_LENGTH));
   await importLots(ports, owner, group.id, lots, "list.csv");
   const opportunities = await ports.opportunities.forGroup(group.id);
   expect(opportunities.map((opportunity) => opportunity.lot)).toEqual(lots);

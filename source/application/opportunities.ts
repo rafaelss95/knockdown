@@ -11,8 +11,6 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { ShareMode } from "#source/domain/group.ts";
-import { confirmedFields } from "#source/domain/lot-evidence.ts";
-import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from "#source/domain/lot.ts";
 
 export enum LinkKind {
   NOTICE = "notice",
