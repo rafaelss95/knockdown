@@ -59,6 +59,7 @@ import {
 } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { activityDetail } from "#source/adapters/http/views/activity.ts";
+import { lotFactsText, lotPricesText } from "#source/adapters/http/views/lot-summary.ts";
 import { dealRuler } from "#source/adapters/http/views/ruler.ts";
 import { BidStatus, nextStatuses, PaymentMethod } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
@@ -119,16 +120,8 @@ export function lotBody(view: LotView): SafeHtml {
           : ""
       }
       <h1>${propertyKindLabel(lot.kind)} · ${lot.address}</h1>
-      <p class="muted">
-        ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state} ·
-        ${formatArea(lot.privateAreaInSquareDecimeters)} ·
-        ${lot.saleType == null ? "" : saleTypeLabel(lot.saleType)}
-      </p>
-      <p>
-        ${copy.price} ${formatMoney(lot.priceInCents)} · ${copy.appraisal}
-        ${formatMoney(lot.appraisalValueInCents)} · ${copy.discount}
-        ${formatPercent(lot.discountInBasisPoints)}
-      </p>
+      <p class="muted">${lotFactsText(lot)}</p>
+      <p>${lotPricesText(lot)}</p>
       ${
         view.upcomingStage == null
           ? ""

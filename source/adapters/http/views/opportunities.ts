@@ -4,7 +4,6 @@ import type { FeedEntry } from "#source/application/board-moves.ts";
 import type { ListFilter } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import type { PurchaseGroup } from "#source/application/ports.ts";
-import type { Lot } from "#source/domain/lot.ts";
 import {
   activityLabel,
   bidStatusLabel,
@@ -16,14 +15,10 @@ import {
   propertyKindLabel,
   saleTypeLabel,
 } from "#source/adapters/http/copy.ts";
-import {
-  formatArea,
-  formatDateTime,
-  formatMoney,
-  formatPercent,
-} from "#source/adapters/http/format.ts";
+import { formatDateTime, formatMoney, formatPercent } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { activityDetail } from "#source/adapters/http/views/activity.ts";
+import { lotFactsText } from "#source/adapters/http/views/lot-summary.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
 import { isFiltering } from "#source/application/list-filter.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
@@ -138,7 +133,7 @@ function lotRow(item: OpportunityListItem): SafeHtml {
   return markup`<li class="lot">
     <div class="lot-main">
       <a class="lot-title" href="/opportunities/${item.opportunity.id}">${title(item)}</a>
-      <p class="muted">${factsText(lot)}</p>
+      <p class="muted">${lotFactsText(lot)}</p>
       <p>
         ${lot.priceInCents == null ? copy.pricePending : formatMoney(lot.priceInCents)}
         ${
@@ -181,19 +176,6 @@ function lotRow(item: OpportunityListItem): SafeHtml {
       </form>
     </div>
   </li>`;
-}
-
-function factsText(lot: Lot): string {
-  const place = [lot.district, lot.city ?? copy.locationPending]
-    .filter((part) => part.length > 0)
-    .join(", ");
-  return [
-    `${place} - ${lot.state}`,
-    lot.saleType == null ? "" : saleTypeLabel(lot.saleType),
-    formatArea(lot.privateAreaInSquareDecimeters),
-  ]
-    .filter((part) => part.length > 0)
-    .join(" · ");
 }
 
 function title(item: OpportunityListItem): string {

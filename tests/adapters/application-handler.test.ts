@@ -76,6 +76,12 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   expect(listMarkup).toContain("Outside the saved search: 0 · list-se.csv");
   expect(listMarkup).toContain('<p class="muted">Location pending - SE · Direct sale</p>');
   expect(listMarkup).toContain("Price pending");
+  const listedLots = await ports.opportunities.forGroup(groupPath.replace("/groups/", ""));
+  const land = listedLots.find((opportunity) => opportunity.lot.priceInCents == null);
+  const landPage = await browser.get(`/opportunities/${land?.id ?? ""}`);
+  const landMarkup = await landPage.text();
+  expect(landMarkup).toContain('<p class="muted">Location pending - SE · Direct sale</p>');
+  expect(landMarkup).not.toContain("Price  ·");
   expectCleanMarkup(listMarkup);
   const filtered = await browser.get(`${groupPath}?kind=house&city=socorro`);
   const filteredMarkup = await filtered.text();
