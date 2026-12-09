@@ -41,7 +41,7 @@ export async function runDailyJob(ports: Ports): Promise<number> {
       createdBy: null,
       detail: {
         checked: run.checkedCount,
-        criticalTasks: run.criticalCount,
+        criticalTasks: run.criticalTaskCount,
         moved: run.movedCount,
       },
       groupId: group.id,
@@ -61,7 +61,7 @@ async function settleGroup(ports: Ports, groupId: string): Promise<GroupRun> {
   const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
   const bids = await ports.bids.forGroup(groupId);
-  const run = { checkedCount: opportunities.length, criticalCount: 0, movedCount: 0 };
+  const run = { checkedCount: opportunities.length, criticalTaskCount: 0, movedCount: 0 };
   for (const opportunity of opportunities) {
     if (!isActiveColumn(opportunity.boardColumn)) {
       continue;
@@ -76,7 +76,7 @@ async function settleGroup(ports: Ports, groupId: string): Promise<GroupRun> {
       ? opportunity
       : await applySettlement(ports, opportunity, facts);
     run.movedCount += settled.boardColumn === opportunity.boardColumn ? 0 : 1;
-    run.criticalCount += isActiveColumn(settled.boardColumn)
+    run.criticalTaskCount += isActiveColumn(settled.boardColumn)
       ? criticalTaskCount(analysis.tasks)
       : 0;
   }
@@ -167,6 +167,6 @@ type CardRecords = {
 
 type GroupRun = {
   checkedCount: number;
-  criticalCount: number;
+  criticalTaskCount: number;
   movedCount: number;
 };
