@@ -168,9 +168,10 @@ Tasks are not stored. They are derived from the data on every read, so they can 
 | Application    | `tests/application` | Use cases with in-memory ports                                        |
 | Database       | `tests/adapters`    | Repositories on `node:sqlite` behind the D1 shaped `Database` type    |
 | HTTP and views | `tests/adapters`    | Requests through the router, and rendered pages through markup checks |
+| Performance    | `tests/adapters`    | The list, the board, and My bids of 500 lots render under 300 ms      |
 | Guardrails     | `tests/checks`      | Every source check, including the layer rule                          |
 
-Vitest fails under 90% coverage of `source`.
+Vitest fails under 90% coverage of `source`. Query counts are tested too: the reads of a group and a whole import must take the same number of queries for 2 lots and for 7 (D-46, D-47).
 
 ## Deployment
 

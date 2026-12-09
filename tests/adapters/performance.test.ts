@@ -1,0 +1,46 @@
+import { expect, test } from "vitest";
+import type { Ports } from "#source/application/ports.ts";
+import { developmentAuthentication } from "#source/adapters/access/authentication.ts";
+import { handleRequest } from "#source/adapters/http/application-handler.ts";
+import { HttpStatus } from "#source/adapters/http/responses.ts";
+import { importLots } from "#source/application/list-import.ts";
+import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
+
+const LOT_COUNT = 500;
+const MAXIMUM_RENDER_MILLISECONDS = 300;
+const ROUND_COUNT = 3;
+const OWNER_EMAIL = "owner@example.test";
+
+async function fastestRender(ports: Ports, path: string): Promise<number> {
+  const dependencies = { authenticate: developmentAuthentication(OWNER_EMAIL), ports };
+  const durations: number[] = [];
+  for (let round = 0; round < ROUND_COUNT; round += 1) {
+    const started = performance.now();
+    const response = await handleRequest(new Request(`http://localhost${path}`), dependencies);
+    await response.text();
+    expect(response.status).toBe(HttpStatus.OK);
+    durations.push(performance.now() - started);
+  }
+  return Math.min(...durations);
+}
+
+test("renders the pages of a group with 500 lots within the performance requirement", async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, [OWNER_EMAIL]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  const lots = Array.from({ length: LOT_COUNT }, (_, index) =>
+    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
+  );
+  await importLots(ports, owner, group.id, lots, "list.csv");
+  for (const path of [
+    `/groups/${group.id}`,
+    `/groups/${group.id}/board`,
+    `/groups/${group.id}/bids`,
+  ]) {
+    const milliseconds = await fastestRender(ports, path);
+    expect(milliseconds).toBeLessThan(MAXIMUM_RENDER_MILLISECONDS);
+  }
+});
