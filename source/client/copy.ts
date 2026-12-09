@@ -27,6 +27,7 @@ import { ScenarioInput } from "#source/domain/scenario.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
+const CHOICE_SUMMARY_LENGTH = 26;
 export const copy = {
   activityTitle: "O que mudou",
   addCostLine: "Adicionar uma linha",
@@ -165,7 +166,9 @@ export const copy = {
   filterBedrooms: "Quartos",
   filterElevator: "Só com elevador",
   filterGroundFloor: "Só térreo",
-  filterKeepUnknown: "Manter os lotes sem a informação filtrada",
+  filterKeepUnknown: "Incluir os lotes em que esse dado não foi informado",
+  filterKeepUnknownHelp:
+    "Vale para quartos, banheiros, andar, elevador, área, desconto e data do leilão. A lista da CAIXA não informa banheiros nem elevador, então sem esta opção esses filtros escondem os lotes que ninguém preencheu.",
   filterLots: "Filtrar a lista",
   filterMaximumArea: "Área máxima",
   filterMaximumPrice: "Preço máximo",
@@ -1288,8 +1291,16 @@ export function defaultPlaceholder(text: string): string {
   return `Padrão: ${text}`;
 }
 
-export function choiceCountText(count: number): string {
-  return `${String(count)} escolhidos`;
+export function choiceSummary(labels: readonly string[]): string {
+  const [first] = labels;
+  if (first == null) {
+    return copy.anyChoice;
+  }
+  const joined = labels.join(", ");
+  if (joined.length <= CHOICE_SUMMARY_LENGTH) {
+    return joined;
+  }
+  return `${first} e mais ${String(labels.length - 1)}`;
 }
 
 export function countAtLeastText(count: number): string {

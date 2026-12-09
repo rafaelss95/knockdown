@@ -113,6 +113,7 @@ export function filterOpportunities(
 export function listRanges(items: readonly OpportunityListItem[]): ListRanges {
   const prices: number[] = [];
   const areas: number[] = [];
+  const discounts: number[] = [];
   for (const item of items) {
     const price = priceOf(item);
     if (price != null) {
@@ -122,8 +123,16 @@ export function listRanges(items: readonly OpportunityListItem[]): ListRanges {
     if (area != null) {
       areas.push(area);
     }
+    const discount = item.opportunity.lot.discountInBasisPoints;
+    if (discount != null) {
+      discounts.push(discount);
+    }
   }
-  return { areaInSquareDecimeters: rangeOf(areas), priceInCents: rangeOf(prices) };
+  return {
+    areaInSquareDecimeters: rangeOf(areas),
+    discountInBasisPoints: rangeOf(discounts),
+    priceInCents: rangeOf(prices),
+  };
 }
 
 function rangeOf(values: readonly number[]): NumberRange {
@@ -292,6 +301,7 @@ export type ListFilter = {
 
 export type ListRanges = {
   areaInSquareDecimeters: NumberRange;
+  discountInBasisPoints: NumberRange;
   priceInCents: NumberRange;
 };
 

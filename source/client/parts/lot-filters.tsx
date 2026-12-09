@@ -1,10 +1,10 @@
 import type { JSX } from "@solidjs/web";
 import { useNavigate } from "@solidjs/router";
-import { createSignal, For } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import type { ListFilter, ListRanges } from "#source/contract/shared.ts";
 import {
   boardColumnLabel,
-  choiceCountText,
+  choiceSummary,
   copy,
   countAtLeastText,
   lotOrderLabel,
@@ -13,7 +13,7 @@ import {
   verdictLabel,
 } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
-import { formatArea, formatWholeMoney } from "#source/client/format.ts";
+import { formatArea, formatPercent, formatWholeMoney } from "#source/client/format.ts";
 import { formQuery, submittedForm } from "#source/client/forms.ts";
 import { groupLotsPath } from "#source/client/paths.ts";
 import {
@@ -46,6 +46,7 @@ const verdicts = [
 
 export function LotFilters(props: LotFiltersProps): JSX.Element {
   const navigate = useNavigate();
+  const [kinds, setKinds] = createSignal<readonly PropertyKind[]>(props.filter.kinds);
   const submit = (event: SubmitEvent): void => {
     const filter = listFilterFrom(formQuery(submittedForm(event)));
     navigate(
@@ -79,6 +80,7 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
             label={propertyKindLabel}
             legend={copy.kind}
             name={ListQueryName.KIND}
+            onChoose={setKinds}
             options={Object.values(PropertyKind)}
           />
           <ChoiceGroup
@@ -101,12 +103,6 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
             name={ListQueryName.DISTRICT}
             isNumeric={false}
             value={props.filter.district}
-          />
-          <TextField
-            label={copy.filterMinimumDiscount}
-            name={ListQueryName.MINIMUM_DISCOUNT}
-            isNumeric
-            value={inUnits(props.filter.minimumDiscountInBasisPoints, BASIS_POINTS_PER_PERCENT)}
           />
           <TextField
             label={copy.filterAuctionDays}
@@ -156,25 +152,37 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
             step={AREA_STEP_IN_SQUARE_DECIMETERS}
             unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
           />
+          <SliderField
+            chosen={props.filter.minimumDiscountInBasisPoints}
+            highest={props.ranges.discountInBasisPoints.maximum}
+            label={copy.filterMinimumDiscount}
+            name={ListQueryName.MINIMUM_DISCOUNT}
+            step={BASIS_POINTS_PER_PERCENT}
+          />
         </div>
-        <fieldset class="choices">
-          <legend>{copy.filterApartment}</legend>
+        <Show when={kinds().includes(PropertyKind.APARTMENT)}>
+          <fieldset class="choices">
+            <legend>{copy.filterApartment}</legend>
+            <CheckField
+              isChecked={props.filter.isGroundFloor}
+              label={copy.filterGroundFloor}
+              name={ListQueryName.GROUND_FLOOR}
+            />
+            <CheckField
+              isChecked={props.filter.hasElevator}
+              label={copy.filterElevator}
+              name={ListQueryName.ELEVATOR}
+            />
+          </fieldset>
+        </Show>
+        <div class="field">
           <CheckField
-            isChecked={props.filter.isGroundFloor}
-            label={copy.filterGroundFloor}
-            name={ListQueryName.GROUND_FLOOR}
+            isChecked={props.filter.isUnknownKept}
+            label={copy.filterKeepUnknown}
+            name={ListQueryName.UNKNOWN_KEPT}
           />
-          <CheckField
-            isChecked={props.filter.hasElevator}
-            label={copy.filterElevator}
-            name={ListQueryName.ELEVATOR}
-          />
-        </fieldset>
-        <CheckField
-          isChecked={props.filter.isUnknownKept}
-          label={copy.filterKeepUnknown}
-          name={ListQueryName.UNKNOWN_KEPT}
-        />
+          <p class="muted">{copy.filterKeepUnknownHelp}</p>
+        </div>
         <CheckField
           isChecked={props.filter.isAwaitingMyVote}
           label={copy.awaitingMyVote}
@@ -219,13 +227,7 @@ export function LotSort(props: LotSortProps): JSX.Element {
 
 function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): JSX.Element {
   const [chosen, setChosen] = createSignal<readonly T[]>(props.chosen);
-  const summary = (): string => {
-    const [first] = chosen();
-    if (first == null) {
-      return copy.anyChoice;
-    }
-    return chosen().length === 1 ? props.label(first) : choiceCountText(chosen().length);
-  };
+  const summary = (): string => choiceSummary(chosen().map((option) => props.label(option)));
   const update = (event: Event): void => {
     const list = event.currentTarget;
     if (!(list instanceof HTMLFieldSetElement)) {
@@ -240,6 +242,7 @@ function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): JSX.Element 
       checked.push(option);
     }
     setChosen(checked);
+    props.onChoose?.(checked);
   };
   return (
     <div class="field">
@@ -306,6 +309,32 @@ function RangeField(props: RangeFieldProps): JSX.Element {
   );
 }
 
+function SliderField(props: SliderFieldProps): JSX.Element {
+  const highest = (): number => Math.ceil(props.highest / props.step) * props.step;
+  const [value, setValue] = createSignal(props.chosen ?? 0);
+  return (
+    <div class="field range-field">
+      <label for={`filter-${props.name}`}>{props.label}</label>
+      <p class="range-values">{formatPercent(value())}</p>
+      <input
+        class="slider"
+        id={`filter-${props.name}`}
+        max={highest()}
+        min={0}
+        onInput={(event) => setValue(Number(event.currentTarget.value))}
+        step={props.step}
+        type="range"
+        value={value()}
+      />
+      <input
+        name={props.name}
+        type="hidden"
+        value={value() === 0 ? "" : String(Math.round(value() / props.step))}
+      />
+    </div>
+  );
+}
+
 function TextField(props: TextFieldProps): JSX.Element {
   return (
     <div class="field">
@@ -363,6 +392,7 @@ type ChoiceGroupProps<T extends string> = {
   label: (option: T) => string;
   legend: string;
   name: ListQueryName;
+  onChoose?: (chosen: readonly T[]) => void;
   options: readonly T[];
 };
 
@@ -399,6 +429,14 @@ type RangeFieldProps = {
 type RangeChoice = {
   maximum: number | null;
   minimum: number | null;
+};
+
+type SliderFieldProps = {
+  chosen: number | null;
+  highest: number;
+  label: string;
+  name: ListQueryName;
+  step: number;
 };
 
 type TextFieldProps = {

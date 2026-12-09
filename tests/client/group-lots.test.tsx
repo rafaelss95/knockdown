@@ -104,25 +104,48 @@ test("filters the lots and pages through a long list", async () => {
   await importLots(worker.ports, owner, groupId, lots, "long.csv");
   openApplication(`/groups/${groupId}`);
   const kinds = await screen.findByRole("group", { name: "Tipo de imóvel" });
+  expect(screen.queryByRole("group", { name: "Apartamento" })).toBeNull();
   fireEvent.click(within(kinds).getByLabelText("Apartamento"));
+  flush();
+  const apartment = screen.getByRole("group", { name: "Apartamento" });
+  expect(within(apartment).getByLabelText("Só térreo")).not.toBeChecked();
+  fireEvent.click(within(kinds).getByLabelText("Casa"));
+  fireEvent.click(within(kinds).getByLabelText("Terreno"));
+  flush();
+  expect(kinds.closest("details")?.querySelector("summary")).toHaveTextContent(
+    "Apartamento, Casa, Terreno",
+  );
+  fireEvent.click(within(kinds).getByLabelText("Comercial"));
+  flush();
+  expect(kinds.closest("details")?.querySelector("summary")).toHaveTextContent(
+    "Apartamento e mais 3",
+  );
+  for (const name of ["Casa", "Terreno", "Comercial"]) {
+    fireEvent.click(within(kinds).getByLabelText(name));
+  }
+  fireEvent.input(screen.getByLabelText("Desconto mínimo (%)"), { target: { value: "3000" } });
+  flush();
+  expect(screen.getByText("30,00%")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Quartos"), { target: { value: "2" } });
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await waitFor(() => {
-    expect(window.location.search).toBe("?kind=apartment&bedrooms=2");
+    expect(window.location.search).toBe("?kind=apartment&minimumDiscount=30&bedrooms=2");
   });
   await expect(screen.findByText(/52 de 52/u)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole("link", { name: "Próxima" }));
   await expect(screen.findByText("Página 2 de 2")).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=apartment&bedrooms=2&page=2");
+  expect(window.location.search).toBe("?kind=apartment&minimumDiscount=30&bedrooms=2&page=2");
   expect(document.querySelectorAll("li.lot")).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
   expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
     "href",
-    `/groups/${groupId}?kind=apartment&bedrooms=2`,
+    `/groups/${groupId}?kind=apartment&minimumDiscount=30&bedrooms=2`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "discount" } });
   await waitFor(() => {
-    expect(window.location.search).toBe("?kind=apartment&bedrooms=2&order=discount");
+    expect(window.location.search).toBe(
+      "?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount",
+    );
   });
   expect(screen.getByLabelText("Ordenar por")).toHaveValue("discount");
   const kindGroup = screen.getByRole("group", { name: "Tipo de imóvel" });
@@ -131,7 +154,7 @@ test("filters the lots and pages through a long list", async () => {
   fireEvent.click(within(kindGroup).getByLabelText("Casa"));
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=house&bedrooms=2&order=discount");
+  expect(window.location.search).toBe("?kind=house&minimumDiscount=30&bedrooms=2&order=discount");
 });
 
 test("undoes an automatic move from the feed", async () => {

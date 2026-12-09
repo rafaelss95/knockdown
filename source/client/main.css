@@ -568,6 +568,13 @@ a {
   gap: 1rem;
 }
 
+.slider {
+  accent-color: var(--color-brand);
+  border: 0;
+  min-height: 2.75rem;
+  padding: 0;
+}
+
 .range-values {
   font-weight: 600;
   margin: 0;
