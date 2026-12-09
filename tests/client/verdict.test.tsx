@@ -1,15 +1,19 @@
 import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
 import { expect, test } from "vitest";
 import type { AssumptionsRequest, CreatedLot } from "#source/contract/api.ts";
+import { importLots } from "#source/application/list-import.ts";
+import { signIn } from "#source/application/people.ts";
 import { markupProblems } from "#tests/client/clean-markup.ts";
 import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
 import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
+import { sampleLot } from "#tests/support/ports.ts";
 
 const PRICE_IN_CENTS = 9_000_000;
 const SECOND_STAGE_PRICE_IN_CENTS = 6_000_000;
 const STAGE_COUNT = 2;
 const CITY_ROW_COUNT = 2;
 const APPRAISAL_IN_CENTS = 15_000_000;
+const HIGH_APPRAISAL_IN_CENTS = 30_000_000;
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const HALF_APPRAISAL_IN_BASIS_POINTS = 5000;
 const COMMISSION_IN_BASIS_POINTS = 500;
@@ -233,5 +237,33 @@ test("saves a sale price per square meter for a city", async () => {
   expect(within(saved).getAllByLabelText("Bairro")[0]).toHaveValue("Jabotiana");
   expect(within(saved).getAllByLabelText("Preço do m² (R$)")[0]).toHaveValue("2500,00");
   expect(within(saved).getByLabelText("Reforma por m² (R$)")).toHaveValue("300,00");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("compares the appraisal of a lot with its district", async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace("/api/groups/", "");
+  const owner = await signIn(worker.ports, "owner@example.test");
+  await importLots(
+    worker.ports,
+    owner,
+    groupId,
+    [
+      sampleLot({ appraisalValueInCents: APPRAISAL_IN_CENTS, sourceIdentifier: "one" }),
+      sampleLot({ appraisalValueInCents: APPRAISAL_IN_CENTS, sourceIdentifier: "two" }),
+      sampleLot({ appraisalValueInCents: HIGH_APPRAISAL_IN_CENTS, sourceIdentifier: "three" }),
+    ],
+    "list.csv",
+  );
+  const lots = await worker.ports.opportunities.forGroup(groupId);
+  const expensive = lots.find((item) => item.lot.sourceIdentifier === "three");
+  openApplication(`/opportunities/${expensive?.id ?? ""}`);
+  await screen.findByRole("heading", { level: 2, name: "Veredito" });
+  const verdict = section("Veredito");
+  expect(verdict).toHaveTextContent("Avaliação da CAIXA deste lote");
+  expect(verdict).toHaveTextContent("mediana do bairro (3 lotes)");
+  expect(verdict).toHaveTextContent("(+100,00%)");
+  expect(verdict).toHaveTextContent("bem acima da dos vizinhos");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
