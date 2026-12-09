@@ -147,6 +147,12 @@ The session that started this plan could not install packages, so it built the A
 - `source/client/current-group.ts` lets a screen that is not under `/groups/:groupId` name its group, so the navigation shows the links of that group.
 - The lot screen is not complete until the third lot step, so `lotPath` in `source/client/paths.ts` still opens the HTML page. Switch it to the app when the lot screen has every section.
 
+### What the second lot step added
+
+- The lot screen has the values of the lot with their evidence and history, the sale terms with their versions, the checklist of the sale type, the debts grouped by the acquisition year, the professional reviews, and the document links.
+- A form checks what the page form checked before the call and shows the same problem codes, through `FormError` in `source/client/forms.ts`. The API checks the rest.
+- After a new debt, line, or review is saved, the form clears its typed fields and keeps its choices. Solid sets `selected` as a property, so `form.reset()` would send every select back to its first option.
+
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 
 ## Tests

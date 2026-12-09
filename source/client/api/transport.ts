@@ -1,3 +1,4 @@
+import { FormError } from "#source/client/forms.ts";
 import { ApiProblem } from "#source/contract/api.ts";
 
 const UNAUTHORIZED_STATUS = 401;
@@ -27,7 +28,7 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function problemsOf(error: unknown): readonly string[] {
-  if (error instanceof ApiCallError) {
+  if (error instanceof ApiCallError || error instanceof FormError) {
     return error.problems;
   }
   return [ApiProblem.FAILED];

@@ -1,6 +1,12 @@
 import type {
+  ChecklistRequest,
   CostLineRequest,
+  DebtRequest,
+  DocumentsRequest,
+  FieldRequest,
   LotPageView,
+  ReviewRequest,
+  SaleTermsRequest,
   ScenarioRequest,
   SimulationView,
   VoteRequest,
@@ -58,4 +64,50 @@ export async function resumeMoves(opportunityId: string): Promise<LotPageView> {
 
 export function costsCsvPath(opportunityId: string): string {
   return `${lotApiPath(opportunityId)}/costs.csv`;
+}
+
+export async function recordField(
+  opportunityId: string,
+  request: FieldRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/fields`, request);
+}
+
+export async function saveSaleTerms(
+  opportunityId: string,
+  request: SaleTermsRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/sale-terms`, request);
+}
+
+export async function saveDocuments(
+  opportunityId: string,
+  request: DocumentsRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/documents`, request);
+}
+
+export async function answerChecklist(
+  opportunityId: string,
+  request: ChecklistRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/checklist`, request);
+}
+
+export async function recordDebt(
+  opportunityId: string,
+  request: DebtRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/debts`, request);
+}
+
+export async function removeDebt(opportunityId: string, debtId: string): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/debts/${debtId}/remove`, {});
+}
+
+export async function recordReview(
+  opportunityId: string,
+  request: ReviewRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/reviews`, request);
 }

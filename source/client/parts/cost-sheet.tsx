@@ -14,6 +14,7 @@ import {
 import { enumValue } from "#source/client/enums.ts";
 import { basisPointsToField, centsToField, formatMoney } from "#source/client/format.ts";
 import {
+  clearTypedFields,
   formText,
   optionalBasisPoints,
   optionalCents,
@@ -190,16 +191,6 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
       </button>
     </form>
   );
-}
-
-function clearTypedFields(form: HTMLFormElement): void {
-  for (const field of form.querySelectorAll("input")) {
-    if (field.type === "checkbox") {
-      field.checked = false;
-      continue;
-    }
-    field.value = "";
-  }
 }
 
 function costLineFrom(form: FormData): CostLineRequest {

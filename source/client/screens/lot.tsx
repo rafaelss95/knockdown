@@ -6,10 +6,16 @@ import { loadLot } from "#source/client/api/lots.ts";
 import { useCurrentGroup } from "#source/client/current-group.ts";
 import { lotTitle } from "#source/client/lot-summary.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { ChecklistPanel } from "#source/client/parts/checklist-panel.tsx";
 import { CostSheet } from "#source/client/parts/cost-sheet.tsx";
 import { DealRuler } from "#source/client/parts/deal-ruler.tsx";
+import { DebtsPanel } from "#source/client/parts/debts-panel.tsx";
+import { DocumentsPanel } from "#source/client/parts/documents-panel.tsx";
+import { LotFacts } from "#source/client/parts/lot-facts.tsx";
 import { LotHeader } from "#source/client/parts/lot-header.tsx";
 import { ResultsPanel } from "#source/client/parts/results-panel.tsx";
+import { ReviewsPanel } from "#source/client/parts/reviews-panel.tsx";
+import { SaleTermsPanel } from "#source/client/parts/sale-terms-panel.tsx";
 import { ScenarioForm } from "#source/client/parts/scenario-form.tsx";
 
 export function LotScreen(): JSX.Element {
@@ -34,6 +40,14 @@ export function LotScreen(): JSX.Element {
             opportunityId={opportunityId()}
             scenario={view().analysis.scenario}
           />
+          <LotFacts onView={show} view={view()} />
+          <SaleTermsPanel onView={show} view={view()} />
+          <ChecklistPanel onView={show} view={view()} />
+          <DebtsPanel onView={show} view={view()} />
+          <ReviewsPanel onView={show} view={view()} />
+        </div>
+        <div class="stack">
+          <DocumentsPanel onView={show} view={view()} />
         </div>
       </div>
     </>
