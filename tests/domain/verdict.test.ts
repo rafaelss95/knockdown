@@ -19,6 +19,7 @@ test("calls the reference example worthwhile at a target of 20%", () => {
     bidInCents: REFERENCE_BID_IN_CENTS,
     maximumBidInCents: 7_893_057,
     missingInputs: [],
+    pessimisticProfitInCents: 936_911,
     returnOnTotalCostInBasisPoints: 2040,
     targetReturnInBasisPoints: TWENTY_PERCENT_IN_BASIS_POINTS,
     verdict: Verdict.WORTHWHILE,

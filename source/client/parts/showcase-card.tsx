@@ -24,6 +24,7 @@ import { createTriageVote } from "#source/client/parts/triage-vote.ts";
 import { lotPath } from "#source/client/paths.ts";
 import { stageWaitSummary, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 import { VoteChoice } from "#source/domain/decision.ts";
+import { annualizedReturn } from "#source/domain/scenario-cases.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
 const SOON_DAY_COUNT = 2;
@@ -140,6 +141,11 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
   const tone = (): string => verdictTone(judgment().verdict);
   const salePrice = (): number | null =>
     props.item.analysis.evaluation.result?.salePriceInCents ?? null;
+  const annualized = (): number | null =>
+    annualizedReturn(
+      judgment().returnOnTotalCostInBasisPoints,
+      props.item.analysis.scenario.monthsToSale,
+    );
   const minimumBid = (): number | null =>
     props.item.analysis.upcomingStage?.minimumPriceInCents ??
     props.item.opportunity.lot.priceInCents;
@@ -164,6 +170,13 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
               {copy.targetShort} {formatPercent(judgment().targetReturnInBasisPoints)}
             </span>
           </p>
+          <Show when={annualized()}>
+            {(perYear) => (
+              <p class="verdict-score-note">
+                {formatPercent(perYear())} {copy.perYear}
+              </p>
+            )}
+          </Show>
           <Show when={judgment().verdict === Verdict.AT_RISK}>
             <p class="verdict-score-note">{copy.verdictRiskReason}</p>
           </Show>

@@ -160,21 +160,22 @@ The owner asked for Knockdown to say on its own when a lot is worth buying, and 
 
 The owner asked for Knockdown to do everything on its own except the bid (D-05, D-09, D-28, D-29, D-66).
 
-| Task                                                                                          | Requirement | Status                              |
-| --------------------------------------------------------------------------------------------- | ----------- | ----------------------------------- |
-| A worthwhile triage card moves to analysis, and a card the verdict discarded comes back       | FR-30, D-09 | Done                                |
-| Every automatic move of a run is written in one batch                                         | D-46        | Done                                |
-| The board settles the triage columns after an import and after the assumptions change         | FR-30       | Done                                |
-| The verdict judges every upcoming auction stage and heads with the cheapest                   | FR-30       | Done                                |
-| A sale price per square meter for each city and a renovation per square meter                 | FR-29       | Done                                |
-| The lot list opens with the daily summary, and the daily job e-mails it when a binding exists | FR-31, D-66 | Done                                |
-| The daily job checks whether the CAIXA list downloads with a plain request                    | FR-32, D-05 | Done                                |
-| Import the CAIXA list on its own, in parts that fit the Free plan                             | FR-32       | Waits for the list check to succeed |
-| A sale price per square meter for each district, with the city as the fallback                | FR-29       | Done                                |
-| The verdict panel compares the appraisal per square meter of a lot with its district          | FR-33, D-28 | Done                                |
-| The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35       | Done                                |
-| A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30       | Being tried                         |
-| A lot that pays only at a later stage says which stage and the gap at the next one            | FR-30, D-72 | Done                                |
+| Task                                                                                          | Requirement        | Status                              |
+| --------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------- |
+| A worthwhile triage card moves to analysis, and a card the verdict discarded comes back       | FR-30, D-09        | Done                                |
+| Every automatic move of a run is written in one batch                                         | D-46               | Done                                |
+| The board settles the triage columns after an import and after the assumptions change         | FR-30              | Done                                |
+| The verdict judges every upcoming auction stage and heads with the cheapest                   | FR-30              | Done                                |
+| A sale price per square meter for each city and a renovation per square meter                 | FR-29              | Done                                |
+| The lot list opens with the daily summary, and the daily job e-mails it when a binding exists | FR-31, D-66        | Done                                |
+| The daily job checks whether the CAIXA list downloads with a plain request                    | FR-32, D-05        | Done                                |
+| Import the CAIXA list on its own, in parts that fit the Free plan                             | FR-32              | Waits for the list check to succeed |
+| A sale price per square meter for each district, with the city as the fallback                | FR-29              | Done                                |
+| The verdict panel compares the appraisal per square meter of a lot with its district          | FR-33, D-28        | Done                                |
+| The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35              | Done                                |
+| A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30              | Being tried                         |
+| A lot that pays only at a later stage says which stage and the gap at the next one            | FR-30, D-72        | Done                                |
+| The lot page shows three cases and the yearly return, and a pessimistic loss is a risk        | FR-11, FR-30, D-73 | Done                                |
 
 ## Working rules
 

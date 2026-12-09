@@ -412,6 +412,12 @@ The verdict still uses the cheapest stage to come, but when the next stage is no
 
 Why: the analysis guides of the group's legal advisor warn that no bid can go below the minimum of the stage at hand. A lot shown as worthwhile at the first stage's date, when only the second stage pays, invites a bid that loses the target.
 
+### D-73 Three cases and a pessimistic floor
+
+The lot page shows an optimistic case (sale 5% higher, 3 months fewer), the likely case (the scenario as recorded), and a pessimistic case (sale 10% lower, 6 more months, as in a late eviction), each with its profit, its return on total cost, and the return compounded to a year. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh, not worthwhile, and the reason names the loss.
+
+Why: the analysis guides of the group's legal advisor ask for at least 20% in the likely case and no loss in the pessimistic one, and compare deals by their yearly return. The shifts are the steps the sensitivity table already uses, so the cases stay readable next to it. They are fixed for now and shown under the table.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

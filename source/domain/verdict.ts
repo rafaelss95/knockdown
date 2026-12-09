@@ -1,5 +1,6 @@
 import type { MissingInput, Scenario, ScenarioResult } from "#source/domain/scenario.ts";
 import { largestAtLeast } from "#source/domain/bisection.ts";
+import { pessimisticProfit } from "#source/domain/scenario-cases.ts";
 import { evaluateScenario } from "#source/domain/scenario.ts";
 
 export enum Verdict {
@@ -53,6 +54,7 @@ export function quickJudgment(
     bidInCents,
     maximumBidInCents: null,
     missingInputs: [],
+    pessimisticProfitInCents: null,
     returnOnTotalCostInBasisPoints: null,
     targetReturnInBasisPoints,
     verdict: Verdict.INCOMPLETE,
@@ -64,11 +66,28 @@ export function quickJudgment(
   if (evaluation.result == null) {
     return { ...judgment, missingInputs: evaluation.missingInputs };
   }
-  return {
+  const verdict = verdictOf(evaluation.result, targetReturnInBasisPoints);
+  const returned = {
     ...judgment,
     returnOnTotalCostInBasisPoints: evaluation.result.returnOnTotalCostInBasisPoints,
-    verdict: verdictOf(evaluation.result, targetReturnInBasisPoints),
+    verdict,
   };
+  if (verdict !== Verdict.WORTHWHILE) {
+    return returned;
+  }
+  const pessimisticProfitInCents = pessimisticProfit(scenario, bidInCents);
+  return {
+    ...returned,
+    pessimisticProfitInCents,
+    verdict:
+      pessimisticProfitInCents != null && pessimisticProfitInCents < 0
+        ? Verdict.AT_RISK
+        : Verdict.WORTHWHILE,
+  };
+}
+
+export function losesInPessimisticCase(judgment: Judgment): boolean {
+  return judgment.pessimisticProfitInCents != null && judgment.pessimisticProfitInCents < 0;
 }
 
 function verdictOf(result: ScenarioResult, targetReturnInBasisPoints: number | null): Verdict {
@@ -108,6 +127,7 @@ export type Judgment = {
   bidInCents: number | null;
   maximumBidInCents: number | null;
   missingInputs: readonly MissingInput[];
+  pessimisticProfitInCents: number | null;
   returnOnTotalCostInBasisPoints: number | null;
   targetReturnInBasisPoints: number | null;
   verdict: Verdict;

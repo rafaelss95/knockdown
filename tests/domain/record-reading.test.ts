@@ -107,6 +107,7 @@ test("turns a profitable verdict into a risk to weigh and leaves the others", ()
     bidInCents: FAIR_BID_IN_CENTS,
     maximumBidInCents: null,
     missingInputs: [],
+    pessimisticProfitInCents: null,
     returnOnTotalCostInBasisPoints: null,
     targetReturnInBasisPoints: null,
     verdict: Verdict.WORTHWHILE,

@@ -1,8 +1,15 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { LotAnalysis } from "#source/contract/shared.ts";
-import { copy, missingInputLabel, saleInMonthsText } from "#source/client/copy.ts";
+import {
+  copy,
+  missingInputLabel,
+  saleInMonthsText,
+  scenarioCaseLabel,
+  scenarioCasesNote,
+} from "#source/client/copy.ts";
 import { formatMoney, formatPercent } from "#source/client/format.ts";
+import { annualizedReturn, caseSettings } from "#source/domain/scenario-cases.ts";
 
 export function ResultsPanel(props: ResultsPanelProps): JSX.Element {
   return (
@@ -54,17 +61,96 @@ export function ResultsPanel(props: ResultsPanelProps): JSX.Element {
                 metric={copy.returnOnBid}
                 value={formatPercent(result().returnOnBidInBasisPoints)}
               />
+              <ResultRow
+                formula={annualizedFormula(
+                  result().returnOnTotalCostInBasisPoints,
+                  props.analysis.scenario.monthsToSale,
+                )}
+                metric={copy.annualizedReturn}
+                value={formatPercent(
+                  annualizedReturn(
+                    result().returnOnTotalCostInBasisPoints,
+                    props.analysis.scenario.monthsToSale,
+                  ),
+                )}
+              />
             </tbody>
           </table>
           <Show when={result().incomeTaxInCents > 0}>
             <p class="muted">{copy.incomeTaxNote}</p>
           </Show>
+          <ScenarioCases analysis={props.analysis} />
           <BreakEven analysis={props.analysis} />
           <Sensitivity analysis={props.analysis} />
         </section>
       )}
     </Show>
   );
+}
+
+function ScenarioCases(props: ResultsPanelProps): JSX.Element {
+  return (
+    <Show when={props.analysis.scenarioCases.length > 0}>
+      <h3>{copy.scenarioCases}</h3>
+      <table class="sheet">
+        <thead>
+          <tr>
+            <th scope="col">{copy.scenarioCase}</th>
+            <th class="number" scope="col">
+              {copy.monthsColumn}
+            </th>
+            <th class="number" scope="col">
+              {copy.salePrice}
+            </th>
+            <th class="number" scope="col">
+              {copy.profit}
+            </th>
+            <th class="number" scope="col">
+              {copy.returnOnTotalCost}
+            </th>
+            <th class="number" scope="col">
+              {copy.annualizedReturn}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={props.analysis.scenarioCases}>
+            {(row) => (
+              <tr>
+                <th scope="row">{scenarioCaseLabel(row.scenarioCase)}</th>
+                <td class="number" data-label={copy.monthsColumn}>
+                  {row.monthsToSale == null ? "" : String(row.monthsToSale)}
+                </td>
+                <td class="number" data-label={copy.salePrice}>
+                  {formatMoney(row.salePriceInCents)}
+                </td>
+                <td class="number" data-label={copy.profit}>
+                  {formatMoney(row.profitInCents)}
+                </td>
+                <td class="number" data-label={copy.returnOnTotalCost}>
+                  {formatPercent(row.returnOnTotalCostInBasisPoints)}
+                </td>
+                <td class="number" data-label={copy.annualizedReturn}>
+                  {formatPercent(row.annualizedReturnInBasisPoints)}
+                </td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+      <p class="muted">{scenarioCasesNote(caseSettings())}</p>
+    </Show>
+  );
+}
+
+function annualizedFormula(
+  returnInBasisPoints: number | null,
+  monthsToSale: number | null,
+): string {
+  if (returnInBasisPoints == null || monthsToSale == null) {
+    return "";
+  }
+  return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }
 
 function ResultRow(props: ResultRowProps): JSX.Element {

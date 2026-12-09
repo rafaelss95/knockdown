@@ -4,11 +4,13 @@ import {
   copy,
   missingInputLabel,
   momentText,
+  pessimisticLossText,
   stageLabel,
   stageWaitText,
 } from "#source/client/copy.ts";
 import { formatCalendarDate, formatMoney, formatPercent } from "#source/client/format.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import { caseSettings } from "#source/domain/scenario-cases.ts";
+import { losesInPessimisticCase, Verdict } from "#source/domain/verdict.ts";
 
 export enum VerdictTone {
   LOSS = "loss",
@@ -38,7 +40,12 @@ export function verdictTone(verdict: Verdict): VerdictTone {
 export function verdictReason(judgment: Judgment): string {
   switch (judgment.verdict) {
     case Verdict.AT_RISK: {
-      return copy.verdictRiskReason;
+      return losesInPessimisticCase(judgment)
+        ? pessimisticLossText(
+            formatMoney(-(judgment.pessimisticProfitInCents ?? 0)),
+            caseSettings(),
+          )
+        : copy.verdictRiskReason;
     }
     case Verdict.BELOW_TARGET:
     case Verdict.WORTHWHILE: {

@@ -1,4 +1,5 @@
 import type { ReviewSubject } from "#source/domain/review.ts";
+import type { CaseSettings } from "#source/domain/scenario-cases.ts";
 import type { MissingInput } from "#source/domain/scenario.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { enumValue } from "#source/client/enums.ts";
@@ -24,11 +25,13 @@ import { LotField, LotSource, PropertyKind } from "#source/domain/lot.ts";
 import { NoticeKind, RecordAlert, RecordFlag, SaleObject } from "#source/domain/record-reading.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
+import { ScenarioCase } from "#source/domain/scenario-cases.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
 const CHOICE_SUMMARY_LENGTH = 26;
+const BASIS_POINTS_PER_PERCENT = 100;
 export const copy = {
   activeFilters: "Filtros ativos",
   activityTitle: "O que mudou",
@@ -46,6 +49,7 @@ export const copy = {
   aggregateTotal: "A detalhar",
   allGroups: "Todos os grupos",
   amount: "Valor",
+  annualizedReturn: "Retorno ao ano",
   answerAgainst: "Não",
   answerFor: "Sim",
   anyChoice: "Todos",
@@ -261,6 +265,7 @@ export const copy = {
   missingInput: "Não calculado, falta",
   missingPageHelp: "Esta página não existe ou é de outro grupo.",
   missingPageTitle: "Não encontrado",
+  monthsColumn: "Meses",
   monthsToSale: "Meses até a venda",
   mortgageCreditorNotified: "O credor da hipoteca foi intimado?",
   move: "Mover",
@@ -286,6 +291,7 @@ export const copy = {
   paymentMethod: "Forma de pagamento",
   paymentRules: "Regras de pagamento",
   perSquareMeter: "/m²",
+  perYear: "ao ano",
   pilotMetrics: "Métricas do piloto",
   plannedBid: "Lance planejado",
   pocketBidLimit: "Lance máximo pelo bolso",
@@ -350,6 +356,8 @@ export const copy = {
   save: "Salvar",
   savedSearch: "Busca salva",
   scenario: "Cenário",
+  scenarioCase: "Cenário",
+  scenarioCases: "Cenários",
   scope: "Escopo e conclusão",
   sensitivity: "Sensibilidade",
   shareMode: "Cotas",
@@ -1353,6 +1361,32 @@ export function stageWaitText(
 
 export function laterStageText(stage: string): string {
   return `só na ${stage}`;
+}
+
+export function scenarioCaseLabel(scenarioCase: ScenarioCase): string {
+  switch (scenarioCase) {
+    case ScenarioCase.LIKELY: {
+      return "Provável";
+    }
+    case ScenarioCase.OPTIMISTIC: {
+      return "Otimista";
+    }
+    case ScenarioCase.PESSIMISTIC: {
+      return "Pessimista";
+    }
+  }
+}
+
+export function scenarioCasesNote(settings: CaseSettings): string {
+  return `Otimista: venda ${basisPointsText(settings.optimisticSaleRiseInBasisPoints)} maior e ${String(settings.optimisticFewerMonths)} meses a menos. Pessimista: venda ${basisPointsText(settings.pessimisticSaleDropInBasisPoints)} menor e ${String(settings.pessimisticExtraMonths)} meses a mais, como num atraso na desocupação. Um lote que vale a pena e perde dinheiro no pessimista vira risco a pesar.`;
+}
+
+export function pessimisticLossText(loss: string, settings: CaseSettings): string {
+  return `Perde ${loss} no cenário pessimista (venda ${basisPointsText(settings.pessimisticSaleDropInBasisPoints)} menor e ${String(settings.pessimisticExtraMonths)} meses a mais).`;
+}
+
+function basisPointsText(basisPoints: number): string {
+  return `${String(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
 }
 
 export function rangeText(minimum: string | null, maximum: string | null): string {

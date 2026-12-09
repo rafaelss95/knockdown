@@ -18,6 +18,7 @@ import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
 import type { AlertEntry, RecordReading } from "#source/domain/record-reading.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { UpcomingStage } from "#source/domain/sale-terms.ts";
+import type { CaseRow } from "#source/domain/scenario-cases.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
@@ -46,6 +47,7 @@ import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
 import { hasBlockingAlert, recordAlerts, SaleObject } from "#source/domain/record-reading.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
 import { needsFreshCheck, upcomingStages } from "#source/domain/sale-terms.ts";
+import { scenarioCases } from "#source/domain/scenario-cases.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
@@ -358,6 +360,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     reviews,
     salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
     scenario: stored,
+    scenarioCases: isFull ? scenarioCases(scenario, bidInCents) : [],
     stageJudgments,
     stageWait: stageWaitOf(stageJudgments, headline),
     tasks: derivedTasks({
@@ -407,7 +410,7 @@ function judgmentAt(
     return judgeLot(scenario, bidInCents, target);
   }
   const quick = quickJudgment(scenario, bidInCents, target);
-  return quick.verdict === Verdict.WORTHWHILE ? judgeLot(scenario, bidInCents, target) : quick;
+  return quick.pessimisticProfitInCents == null ? quick : judgeLot(scenario, bidInCents, target);
 }
 
 function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment[] {
@@ -507,6 +510,7 @@ export type LotAnalysis = {
   reviews: readonly StoredReview[];
   salePriceRows: readonly SensitivityRow[];
   scenario: StoredScenario;
+  scenarioCases: readonly CaseRow[];
   stageJudgments: readonly StageJudgment[];
   stageWait: StageWait | null;
   tasks: readonly Task[];

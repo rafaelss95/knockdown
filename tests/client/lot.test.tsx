@@ -68,6 +68,12 @@ test("shows the summary, the ruler, the results, and the break-even points of a 
   expect(document.body).toHaveTextContent("68,12%");
   expect(document.body).toHaveTextContent("R$ 101.425,89");
   expect(results.length).toBeGreaterThan(0);
+  const cases = screen.getByRole("heading", { level: 3, name: "Cenários" }).nextElementSibling;
+  expect(cases).not.toBeNull();
+  for (const name of ["Otimista", "Provável", "Pessimista"]) {
+    expect(within(cases as HTMLElement).getByRole("rowheader", { name })).toBeInTheDocument();
+  }
+  expect(screen.getAllByText("Retorno ao ano").length).toBeGreaterThan(0);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
