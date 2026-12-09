@@ -410,20 +410,6 @@ export function costKindLabel(kind: CostLineKind): string {
   }
 }
 
-export function dealAssumptionLabel(assumption: DealAssumption): string {
-  switch (assumption) {
-    case DealAssumption.INCOME_TAX_RATE: {
-      return "Income tax rate on the gain";
-    }
-    case DealAssumption.PURCHASE_STRUCTURE: {
-      return "Purchase structure of the group";
-    }
-    case DealAssumption.RENOVATION_COST: {
-      return "Renovation cost and building condition";
-    }
-  }
-}
-
 export function decisionRuleLabel(rule: DecisionRule): string {
   switch (rule) {
     case DecisionRule.EVERYONE: {
@@ -695,6 +681,20 @@ function taskSubjectLabel(task: Task): string {
     case TaskKind.RESOLVE_CONCERN: {
       const item = enumValue(Object.values(ChecklistItem), task.subject);
       return item == null ? task.subject : checklistLabel(item);
+    }
+  }
+}
+
+function dealAssumptionLabel(assumption: DealAssumption): string {
+  switch (assumption) {
+    case DealAssumption.INCOME_TAX_RATE: {
+      return "Income tax rate on the gain";
+    }
+    case DealAssumption.PURCHASE_STRUCTURE: {
+      return "Purchase structure of the group";
+    }
+    case DealAssumption.RENOVATION_COST: {
+      return "Renovation cost and building condition";
     }
   }
 }
