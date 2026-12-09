@@ -58,6 +58,47 @@ test("records a value of the lot with its evidence and keeps its history", async
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
+test("records the bathrooms, the floor, and the elevator of a lot", async () => {
+  await openNewLot();
+  const facts = section("Dados do lote e suas evidências");
+  const factOf = (label: RegExp): HTMLElement =>
+    within(facts).getByText(label).closest("li") ?? facts;
+  const elevator = factOf(/^Elevador:/u);
+  fireEvent.change(within(elevator).getByLabelText("Valor"), { target: { value: "1" } });
+  fireEvent.change(within(elevator).getByLabelText("Evidência"), {
+    target: { value: "confirmed" },
+  });
+  type(within(elevator).getByLabelText("Fonte"), "Visita");
+  fireEvent.click(within(elevator).getByRole("button", { name: "Salvar" }));
+  await waitFor(() => {
+    expect(section("Dados do lote e suas evidências")).toHaveTextContent("Elevador: Sim");
+  });
+  const floor = factOf(/^Andar:/u);
+  type(within(floor).getByLabelText("Valor"), "0");
+  fireEvent.change(within(floor).getByLabelText("Evidência"), { target: { value: "confirmed" } });
+  type(within(floor).getByLabelText("Fonte"), "Matrícula");
+  fireEvent.click(within(floor).getByRole("button", { name: "Salvar" }));
+  await waitFor(() => {
+    expect(section("Dados do lote e suas evidências")).toHaveTextContent("Andar: Térreo");
+  });
+  const bathrooms = factOf(/^Banheiros:/u);
+  type(within(bathrooms).getByLabelText("Valor"), "2,5");
+  fireEvent.click(within(bathrooms).getByRole("button", { name: "Salvar" }));
+  await expect(within(bathrooms).findByRole("alert")).resolves.toHaveTextContent(
+    "Esse tipo de valor não serve para este dado.",
+  );
+  type(within(bathrooms).getByLabelText("Valor"), "2");
+  fireEvent.change(within(bathrooms).getByLabelText("Evidência"), {
+    target: { value: "confirmed" },
+  });
+  type(within(bathrooms).getByLabelText("Fonte"), "Fotos");
+  fireEvent.click(within(bathrooms).getByRole("button", { name: "Salvar" }));
+  await waitFor(() => {
+    expect(section("Dados do lote e suas evidências")).toHaveTextContent("Banheiros: 2");
+  });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
 test("saves the sale terms and lists their versions", async () => {
   await openNewLot();
   const terms = section("Condições de venda");

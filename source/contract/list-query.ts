@@ -1,7 +1,9 @@
 import type { ListFilter } from "#source/application/list-filter.ts";
 import { LotOrder } from "#source/application/list-filter.ts";
 import { BoardColumn } from "#source/domain/board.ts";
+import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
+import { Verdict } from "#source/domain/verdict.ts";
 
 export {
   emptyListFilter,
@@ -11,31 +13,69 @@ export {
 } from "#source/application/list-filter.ts";
 
 export enum ListQueryName {
+  AUCTION_DAYS = "auctionDays",
   AWAITING_MY_VOTE = "awaitingMyVote",
+  BATHROOMS = "bathrooms",
+  BEDROOMS = "bedrooms",
   CITY = "city",
   COLUMN = "column",
+  DISTRICT = "district",
+  ELEVATOR = "elevator",
+  GROUND_FLOOR = "groundFloor",
   KIND = "kind",
+  MAXIMUM_AREA = "maximumArea",
+  MAXIMUM_PRICE = "maximumPrice",
+  MINIMUM_AREA = "minimumArea",
+  MINIMUM_DISCOUNT = "minimumDiscount",
+  MINIMUM_PRICE = "minimumPrice",
   ORDER = "order",
   PAGE = "page",
+  SALE_TYPE = "saleType",
+  UNKNOWN_KEPT = "keepUnknown",
+  VERDICT = "verdict",
 }
 
 const FIRST_PAGE_NUMBER = 1;
 const CHECKED_VALUE = "true";
+const CENTS_PER_REAL = 100;
+const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
+const BASIS_POINTS_PER_PERCENT = 100;
 
 export function listQuery(filter: ListFilter, pageNumber: number): URLSearchParams {
   const query = new URLSearchParams();
-  if (filter.column != null) {
-    query.set(ListQueryName.COLUMN, filter.column);
-  }
-  if (filter.kind != null) {
-    query.set(ListQueryName.KIND, filter.kind);
-  }
-  if (filter.city.trim().length > 0) {
-    query.set(ListQueryName.CITY, filter.city);
-  }
-  if (filter.isAwaitingMyVote) {
-    query.set(ListQueryName.AWAITING_MY_VOTE, CHECKED_VALUE);
-  }
+  appendAll(query, ListQueryName.VERDICT, filter.verdicts);
+  appendAll(query, ListQueryName.COLUMN, filter.columns);
+  appendAll(query, ListQueryName.KIND, filter.kinds);
+  appendAll(query, ListQueryName.SALE_TYPE, filter.saleTypes);
+  appendText(query, ListQueryName.CITY, filter.city);
+  appendText(query, ListQueryName.DISTRICT, filter.district);
+  appendNumber(query, ListQueryName.MINIMUM_PRICE, filter.minimumPriceInCents, CENTS_PER_REAL);
+  appendNumber(query, ListQueryName.MAXIMUM_PRICE, filter.maximumPriceInCents, CENTS_PER_REAL);
+  appendNumber(
+    query,
+    ListQueryName.MINIMUM_AREA,
+    filter.minimumAreaInSquareDecimeters,
+    SQUARE_DECIMETERS_PER_SQUARE_METER,
+  );
+  appendNumber(
+    query,
+    ListQueryName.MAXIMUM_AREA,
+    filter.maximumAreaInSquareDecimeters,
+    SQUARE_DECIMETERS_PER_SQUARE_METER,
+  );
+  appendNumber(
+    query,
+    ListQueryName.MINIMUM_DISCOUNT,
+    filter.minimumDiscountInBasisPoints,
+    BASIS_POINTS_PER_PERCENT,
+  );
+  appendNumber(query, ListQueryName.BEDROOMS, filter.minimumBedroomCount, 1);
+  appendNumber(query, ListQueryName.BATHROOMS, filter.minimumBathroomCount, 1);
+  appendNumber(query, ListQueryName.AUCTION_DAYS, filter.auctionDayCount, 1);
+  appendCheck(query, ListQueryName.GROUND_FLOOR, filter.isGroundFloor);
+  appendCheck(query, ListQueryName.ELEVATOR, filter.hasElevator);
+  appendCheck(query, ListQueryName.UNKNOWN_KEPT, filter.isUnknownKept);
+  appendCheck(query, ListQueryName.AWAITING_MY_VOTE, filter.isAwaitingMyVote);
   if (filter.order !== LotOrder.VERDICT) {
     query.set(ListQueryName.ORDER, filter.order);
   }
@@ -47,16 +87,88 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
 
 export function listFilterFrom(query: URLSearchParams): ListFilter {
   return {
+    auctionDayCount: wholeNumber(query, ListQueryName.AUCTION_DAYS, 1),
     city: query.get(ListQueryName.CITY) ?? "",
-    column: memberNamed(Object.values(BoardColumn), query.get(ListQueryName.COLUMN)),
+    columns: membersNamed(Object.values(BoardColumn), query.getAll(ListQueryName.COLUMN)),
+    district: query.get(ListQueryName.DISTRICT) ?? "",
+    hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
     isAwaitingMyVote: query.get(ListQueryName.AWAITING_MY_VOTE) === CHECKED_VALUE,
-    kind: memberNamed(Object.values(PropertyKind), query.get(ListQueryName.KIND)),
+    isGroundFloor: query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE,
+    isUnknownKept: query.get(ListQueryName.UNKNOWN_KEPT) === CHECKED_VALUE,
+    kinds: membersNamed(Object.values(PropertyKind), query.getAll(ListQueryName.KIND)),
+    maximumAreaInSquareDecimeters: wholeNumber(
+      query,
+      ListQueryName.MAXIMUM_AREA,
+      SQUARE_DECIMETERS_PER_SQUARE_METER,
+    ),
+    maximumPriceInCents: wholeNumber(query, ListQueryName.MAXIMUM_PRICE, CENTS_PER_REAL),
+    minimumAreaInSquareDecimeters: wholeNumber(
+      query,
+      ListQueryName.MINIMUM_AREA,
+      SQUARE_DECIMETERS_PER_SQUARE_METER,
+    ),
+    minimumBathroomCount: wholeNumber(query, ListQueryName.BATHROOMS, 1),
+    minimumBedroomCount: wholeNumber(query, ListQueryName.BEDROOMS, 1),
+    minimumDiscountInBasisPoints: wholeNumber(
+      query,
+      ListQueryName.MINIMUM_DISCOUNT,
+      BASIS_POINTS_PER_PERCENT,
+    ),
+    minimumPriceInCents: wholeNumber(query, ListQueryName.MINIMUM_PRICE, CENTS_PER_REAL),
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
+    saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
+    verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
 }
 
 export function pageNumberFrom(query: URLSearchParams): number {
   return Number(query.get(ListQueryName.PAGE) ?? FIRST_PAGE_NUMBER) || FIRST_PAGE_NUMBER;
+}
+
+function appendAll(query: URLSearchParams, name: ListQueryName, values: readonly string[]): void {
+  for (const value of values) {
+    query.append(name, value);
+  }
+}
+
+function appendText(query: URLSearchParams, name: ListQueryName, text: string): void {
+  if (text.trim().length > 0) {
+    query.set(name, text);
+  }
+}
+
+function appendNumber(
+  query: URLSearchParams,
+  name: ListQueryName,
+  value: number | null,
+  unit: number,
+): void {
+  if (value != null) {
+    query.set(name, String(Math.round(value / unit)));
+  }
+}
+
+function appendCheck(query: URLSearchParams, name: ListQueryName, isChecked: boolean): void {
+  if (isChecked) {
+    query.set(name, CHECKED_VALUE);
+  }
+}
+
+function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {
+  const text = (query.get(name) ?? "").trim();
+  return /^\d+$/u.test(text) ? Number(text) * unit : null;
+}
+
+function membersNamed<T extends string>(members: readonly T[], texts: readonly string[]): T[] {
+  const named: T[] = [];
+  for (const text of texts) {
+    const member = memberNamed(members, text);
+    if (member == null || named.includes(member)) {
+      continue;
+    }
+    named.push(member);
+  }
+  return named;
 }
 
 function memberNamed<T extends string>(members: readonly T[], text: string | null): T | null {

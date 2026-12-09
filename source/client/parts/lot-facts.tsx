@@ -1,10 +1,16 @@
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import type { FieldRequest, LotPageView } from "#source/contract/api.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
 import { recordField } from "#source/client/api/lots.ts";
-import { copy, evidenceLabel, lotFieldLabel, saleTypeLabel } from "#source/client/copy.ts";
+import {
+  copy,
+  evidenceLabel,
+  floorText,
+  lotFieldLabel,
+  saleTypeLabel,
+} from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
 import {
   centsToField,
@@ -114,7 +120,7 @@ function FactItem(props: FactItemProps): JSX.Element {
 
 function FieldInput(props: FieldInputProps): JSX.Element {
   return (
-    <Show
+    <Switch
       fallback={
         <input
           defaultValue={typeof props.value === "number" ? centsToField(props.value) : ""}
@@ -124,8 +130,37 @@ function FieldInput(props: FieldInputProps): JSX.Element {
           type="text"
         />
       }
-      when={props.field === LotField.SALE_TYPE}
     >
+      <Match when={props.field === LotField.ELEVATOR}>
+        <select id={props.id} name="value">
+          <option value="">-</option>
+          <option selected={props.value === 1} value="1">
+            {copy.answerFor}
+          </option>
+          <option selected={props.value === 0} value="0">
+            {copy.answerAgainst}
+          </option>
+        </select>
+      </Match>
+      <Match when={isCountField(props.field)}>
+        <input
+          defaultValue={typeof props.value === "number" ? String(props.value) : ""}
+          id={props.id}
+          inputmode="numeric"
+          name="value"
+          type="text"
+        />
+      </Match>
+      <Match when={props.field === LotField.SALE_TYPE}>
+        <SaleTypeSelect id={props.id} value={props.value} />
+      </Match>
+    </Switch>
+  );
+}
+
+function SaleTypeSelect(props: SaleTypeSelectProps): JSX.Element {
+  return (
+    <>
       <select id={props.id} name="value">
         <option value="">-</option>
         <For each={Object.values(SaleType)}>
@@ -136,8 +171,12 @@ function FieldInput(props: FieldInputProps): JSX.Element {
           )}
         </For>
       </select>
-    </Show>
+    </>
   );
+}
+
+function isCountField(field: LotField): boolean {
+  return field === LotField.BATHROOMS || field === LotField.FLOOR;
 }
 
 function fieldRequestFrom(field: LotField, form: FormData): FieldRequest {
@@ -156,12 +195,21 @@ function fieldValueFrom(field: LotField, text: string): LotFieldValue {
   if (text.length === 0) {
     return null;
   }
-  const value =
-    field === LotField.SALE_TYPE ? enumValue(Object.values(SaleType), text) : parseCents(text);
+  const value = parsedFieldValue(field, text);
   if (value == null) {
     throw new FormError([FieldProblem.VALUE_KIND]);
   }
   return value;
+}
+
+function parsedFieldValue(field: LotField, text: string): LotFieldValue {
+  if (field === LotField.SALE_TYPE) {
+    return enumValue(Object.values(SaleType), text);
+  }
+  if (field === LotField.ELEVATOR || isCountField(field)) {
+    return /^\d+$/u.test(text) ? Number(text) : null;
+  }
+  return parseCents(text);
 }
 
 export function fieldValueText(field: LotField, value: LotFieldValue): string {
@@ -176,8 +224,17 @@ export function fieldValueText(field: LotField, value: LotFieldValue): string {
     case LotField.PRICE: {
       return formatMoney(value);
     }
+    case LotField.BATHROOMS: {
+      return String(value);
+    }
     case LotField.DISCOUNT: {
       return formatPercent(value);
+    }
+    case LotField.ELEVATOR: {
+      return value > 0 ? copy.answerFor : copy.answerAgainst;
+    }
+    case LotField.FLOOR: {
+      return floorText(value);
     }
     case LotField.PRIVATE_AREA:
     case LotField.TOTAL_AREA: {
@@ -196,6 +253,11 @@ type FactItemProps = {
 };
 
 type FieldEvidence = FieldRequest["evidence"];
+
+type SaleTypeSelectProps = {
+  id: string;
+  value: LotFieldValue;
+};
 
 type FieldInputProps = {
   field: LotField;

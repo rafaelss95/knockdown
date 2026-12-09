@@ -13,6 +13,7 @@ import {
 import { LotField } from "#source/domain/lot.ts";
 import { sampleLot } from "#tests/support/ports.ts";
 
+const HALF_ROOM = 1.5;
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 7_000_000;
 const WHOLE_DISCOUNT_IN_BASIS_POINTS = 10_000;
@@ -37,6 +38,13 @@ test("accepts a value with its evidence and names every mismatch", () => {
     FieldProblem.VALUE_OUT_OF_RANGE,
   ]);
   expect(fieldProblems(LotField.DISCOUNT, WHOLE_DISCOUNT_IN_BASIS_POINTS + 1, confirmed)).toEqual([
+    FieldProblem.VALUE_OUT_OF_RANGE,
+  ]);
+  expect(fieldProblems(LotField.ELEVATOR, 1, confirmed)).toEqual([]);
+  expect(fieldProblems(LotField.ELEVATOR, HALF_ROOM + HALF_ROOM, confirmed)).toEqual([
+    FieldProblem.VALUE_OUT_OF_RANGE,
+  ]);
+  expect(fieldProblems(LotField.BATHROOMS, HALF_ROOM, confirmed)).toEqual([
     FieldProblem.VALUE_OUT_OF_RANGE,
   ]);
 });

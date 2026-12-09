@@ -28,7 +28,7 @@ export function fieldProblems(field: LotField, value: LotFieldValue, evidence: E
   if (value != null && (field === LotField.SALE_TYPE) !== (typeof value === "string")) {
     problems.push(FieldProblem.VALUE_KIND);
   }
-  if (typeof value === "number" && (value < 0 || isDiscountAboveWhole(field, value))) {
+  if (typeof value === "number" && (value < 0 || isOutOfRange(field, value))) {
     problems.push(FieldProblem.VALUE_OUT_OF_RANGE);
   }
   return problems;
@@ -115,6 +115,16 @@ function reportedValue(field: LotField, version: ReportedVersion): FieldVersion 
     isFromList: true,
     value,
   };
+}
+
+function isOutOfRange(field: LotField, value: number): boolean {
+  if (!Number.isSafeInteger(value)) {
+    return true;
+  }
+  if (field === LotField.ELEVATOR) {
+    return value > 1;
+  }
+  return isDiscountAboveWhole(field, value);
 }
 
 function isDiscountAboveWhole(field: LotField, value: number): boolean {

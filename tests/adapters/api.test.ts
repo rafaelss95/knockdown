@@ -10,6 +10,7 @@ import type {
   SettleView,
 } from "#source/contract/api.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
+import { emptyListFilter } from "#source/application/list-filter.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
@@ -86,13 +87,7 @@ test("reads the lots of a group with the filters, the page, and the feed", async
   expect(response.status).toBe(HttpStatus.OK);
   const view: GroupLotsView = await response.json();
   expect(view.group.id).toBe(groupId);
-  expect(view.list.filter).toEqual({
-    city: "",
-    column: null,
-    isAwaitingMyVote: false,
-    kind: PropertyKind.HOUSE,
-    order: "verdict",
-  });
+  expect(view.list.filter).toEqual({ ...emptyListFilter(), kinds: [PropertyKind.HOUSE] });
   expect(view.list.matchCount).toBe(1);
   expect(view.list.totalCount).toBe(LOT_COUNT);
   expect(view.list.page).toMatchObject({ pageCount: 1, pageNumber: 1 });

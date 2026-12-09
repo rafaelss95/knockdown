@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@solidjs/testing-library";
+import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { expect, test } from "vitest";
 import type { CreatedLot } from "#source/contract/api.ts";
@@ -99,31 +99,38 @@ test("filters the lots and pages through a long list", async () => {
   );
   await importLots(worker.ports, owner, groupId, lots, "long.csv");
   openApplication(`/groups/${groupId}`);
-  const kind = await screen.findByLabelText("Tipo de imóvel");
-  fireEvent.change(kind, { target: { value: "apartment" } });
+  const kinds = await screen.findByRole("group", { name: "Tipo de imóvel" });
+  fireEvent.click(within(kinds).getByLabelText("Apartamento"));
+  fireEvent.input(screen.getByLabelText("Preço máximo (R$)"), { target: { value: "90000" } });
+  fireEvent.change(screen.getByLabelText("Quartos"), { target: { value: "2" } });
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await waitFor(() => {
-    expect(window.location.search).toBe("?kind=apartment");
+    expect(window.location.search).toBe("?kind=apartment&maximumPrice=90000&bedrooms=2");
   });
   await expect(screen.findByText(/52 de 52/u)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole("link", { name: "Próxima" }));
   await expect(screen.findByText("Página 2 de 2")).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=apartment&page=2");
+  expect(window.location.search).toBe("?kind=apartment&maximumPrice=90000&bedrooms=2&page=2");
   expect(document.querySelectorAll("li.lot")).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
   expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
     "href",
-    `/groups/${groupId}?kind=apartment`,
+    `/groups/${groupId}?kind=apartment&maximumPrice=90000&bedrooms=2`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "discount" } });
   await waitFor(() => {
-    expect(window.location.search).toBe("?kind=apartment&order=discount");
+    expect(window.location.search).toBe(
+      "?kind=apartment&maximumPrice=90000&bedrooms=2&order=discount",
+    );
   });
   expect(screen.getByLabelText("Ordenar por")).toHaveValue("discount");
-  fireEvent.change(screen.getByLabelText("Tipo de imóvel"), { target: { value: "house" } });
+  const kindGroup = screen.getByRole("group", { name: "Tipo de imóvel" });
+  expect(within(kindGroup).getByLabelText("Apartamento")).toBeChecked();
+  fireEvent.click(within(kindGroup).getByLabelText("Apartamento"));
+  fireEvent.click(within(kindGroup).getByLabelText("Casa"));
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=house&order=discount");
+  expect(window.location.search).toBe("?kind=house&maximumPrice=90000&bedrooms=2&order=discount");
 });
 
 test("undoes an automatic move from the feed", async () => {

@@ -39,7 +39,10 @@ export const copy = {
   aggregateTotal: "A detalhar",
   allGroups: "Todos os grupos",
   amount: "Valor",
+  answerAgainst: "Não",
+  answerFor: "Sim",
   anyColumn: "Qualquer coluna",
+  anyCount: "Qualquer",
   anyKind: "Qualquer tipo",
   applyFilters: "Filtrar",
   appraisal: "Avaliação",
@@ -149,7 +152,19 @@ export const copy = {
   fgtsAcceptance: "FGTS",
   fieldHistory: "Todas as versões deste valor",
   fileLine: "Linha",
+  filterApartment: "Apartamento",
+  filterAuctionDays: "Leilão em até (dias)",
+  filterBathrooms: "Banheiros",
+  filterBedrooms: "Quartos",
+  filterElevator: "Só com elevador",
+  filterGroundFloor: "Só térreo",
+  filterKeepUnknown: "Manter os lotes sem a informação filtrada",
   filterLots: "Filtrar a lista",
+  filterMaximumArea: "Área máxima (m²)",
+  filterMaximumPrice: "Preço máximo (R$)",
+  filterMinimumArea: "Área mínima (m²)",
+  filterMinimumDiscount: "Desconto mínimo (%)",
+  filterMinimumPrice: "Preço mínimo (R$)",
   financingAcceptance: "Financiamento",
   fine: "Multa",
   foreignListHelp:
@@ -157,6 +172,7 @@ export const copy = {
   foreignListTitle: "Este arquivo não é uma lista da CAIXA",
   formula: "Fórmula",
   generatedBy: "Gerado por",
+  groundFloor: "Térreo",
   groupName: "Nome do grupo",
   groupSettings: "Membros e premissas",
   groups: "Grupos",
@@ -896,8 +912,17 @@ export function lotFieldLabel(field: LotField): string {
     case LotField.APPRAISAL_VALUE: {
       return "Valor de avaliação";
     }
+    case LotField.BATHROOMS: {
+      return "Banheiros";
+    }
     case LotField.DISCOUNT: {
       return "Desconto";
+    }
+    case LotField.ELEVATOR: {
+      return "Elevador";
+    }
+    case LotField.FLOOR: {
+      return "Andar";
     }
     case LotField.PRICE: {
       return "Preço";
@@ -1229,6 +1254,14 @@ export function lotOrderLabel(order: LotOrder): string {
 
 export function defaultPlaceholder(text: string): string {
   return `Padrão: ${text}`;
+}
+
+export function countAtLeastText(count: number): string {
+  return `${String(count)} ou mais`;
+}
+
+export function floorText(floorNumber: number): string {
+  return floorNumber === 0 ? copy.groundFloor : `${String(floorNumber)}º andar`;
 }
 
 export function momentText(dateText: string, time: string | null): string {

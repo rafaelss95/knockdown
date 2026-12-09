@@ -493,6 +493,29 @@ a {
   padding: 0;
 }
 
+.filter-form {
+  gap: 1rem;
+}
+
+.chips {
+  gap: 0.5rem;
+}
+
+.chip {
+  border: 0.0625rem solid var(--color-line-strong);
+  border-radius: 999rem;
+  cursor: pointer;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  transition: background-color 0.15s ease-out;
+}
+
+.chip:has(input:checked) {
+  background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface));
+  border-color: var(--color-brand);
+  color: var(--color-text);
+}
+
 .check {
   align-items: center;
   display: inline-flex;

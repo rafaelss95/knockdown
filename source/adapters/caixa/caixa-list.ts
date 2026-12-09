@@ -1,5 +1,6 @@
 import type { Lot } from "#source/domain/lot.ts";
 import {
+  addressPatterns,
   CaixaColumn,
   descriptionPatterns,
   kindFromDescription,
@@ -14,6 +15,8 @@ const BASIS_POINTS_PER_PERCENT = 100;
 const SEPARATOR = ";";
 const FRACTION_DIGIT_COUNT = 2;
 const FIRST_LINE_NUMBER = 1;
+const UNIT_WITH_FLOOR_LENGTH = 3;
+const UNITS_PER_FLOOR = 100;
 const requiredColumns = Object.values(CaixaColumn);
 
 export function decodeListFile(bytes: Uint8Array): string {
@@ -122,11 +125,14 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
   return {
     address: read(CaixaColumn.ADDRESS),
     appraisalValueInCents: brazilianAmount(read(CaixaColumn.APPRAISAL)),
+    bathroomCount: wholeNumber(normalizedDescription, descriptionPatterns.bathrooms),
     bedroomCount: wholeNumber(normalizedDescription, descriptionPatterns.bedrooms),
     city: city.length === 0 ? null : city,
     description,
     discountInBasisPoints: percentage(read(CaixaColumn.DISCOUNT)),
     district: read(CaixaColumn.DISTRICT),
+    floorNumber: kind === PropertyKind.APARTMENT ? floorOf(read(CaixaColumn.ADDRESS)) : null,
+    hasElevator: null,
     kind,
     link: read(CaixaColumn.LINK),
     parkingSpaceCount: wholeNumber(normalizedDescription, descriptionPatterns.parking),
@@ -168,6 +174,21 @@ function area(description: string, pattern: RegExp): number | null {
   }
   const squareDecimeters = Math.round(Number(value) * SQUARE_DECIMETERS_PER_SQUARE_METER);
   return Number.isFinite(squareDecimeters) && squareDecimeters > 0 ? squareDecimeters : null;
+}
+
+function floorOf(address: string): number | null {
+  const normalized = normalizedPlaceName(address);
+  if (addressPatterns.groundFloor.test(normalized)) {
+    return 0;
+  }
+  const [, unit] = addressPatterns.apartment.exec(normalized) ?? [];
+  if (unit == null) {
+    return null;
+  }
+  if (unit.length === UNIT_WITH_FLOOR_LENGTH - 1 && unit.startsWith("0")) {
+    return 0;
+  }
+  return unit.length >= UNIT_WITH_FLOOR_LENGTH ? Math.floor(Number(unit) / UNITS_PER_FLOOR) : null;
 }
 
 function wholeNumber(description: string, pattern: RegExp): number | null {

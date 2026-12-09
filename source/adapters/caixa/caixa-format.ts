@@ -51,7 +51,13 @@ const saleTypeWords: readonly SaleTypeWord[] = [
   { saleType: SaleType.DIRECT_SALE, word: "venda" },
 ];
 
+export const addressPatterns = {
+  apartment: /\bapto?\.?\s*(\d{1,4})\b/u,
+  groundFloor: /\bterreo\b/u,
+} as const;
+
 export const descriptionPatterns = {
+  bathrooms: /(\d+) wc\b/u,
   bedrooms: /(\d+) qto\(s\)/u,
   landArea: /([\d.]+) de area do terreno/u,
   parking: /(\d+) vaga\(s\)/u,

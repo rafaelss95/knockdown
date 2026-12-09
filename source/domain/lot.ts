@@ -2,7 +2,10 @@ import type { SaleType } from "#source/domain/diligence.ts";
 
 export enum LotField {
   APPRAISAL_VALUE = "appraisal-value",
+  BATHROOMS = "bathrooms",
   DISCOUNT = "discount",
+  ELEVATOR = "elevator",
+  FLOOR = "floor",
   PRICE = "price",
   PRIVATE_AREA = "private-area",
   SALE_TYPE = "sale-type",
@@ -54,8 +57,17 @@ export function lotFieldValue(lot: Lot, field: LotField): LotFieldValue {
     case LotField.APPRAISAL_VALUE: {
       return lot.appraisalValueInCents;
     }
+    case LotField.BATHROOMS: {
+      return lot.bathroomCount;
+    }
     case LotField.DISCOUNT: {
       return lot.discountInBasisPoints;
+    }
+    case LotField.ELEVATOR: {
+      return lot.hasElevator == null ? null : Number(lot.hasElevator);
+    }
+    case LotField.FLOOR: {
+      return lot.floorNumber;
     }
     case LotField.PRICE: {
       return lot.priceInCents;
@@ -78,8 +90,17 @@ export function withFieldValue(lot: Lot, field: LotField, value: LotFieldValue):
     case LotField.APPRAISAL_VALUE: {
       return { ...lot, appraisalValueInCents: amount };
     }
+    case LotField.BATHROOMS: {
+      return { ...lot, bathroomCount: amount };
+    }
     case LotField.DISCOUNT: {
       return { ...lot, discountInBasisPoints: amount };
+    }
+    case LotField.ELEVATOR: {
+      return { ...lot, hasElevator: amount == null ? null : amount > 0 };
+    }
+    case LotField.FLOOR: {
+      return { ...lot, floorNumber: amount };
     }
     case LotField.PRICE: {
       return { ...lot, priceInCents: amount };
@@ -140,11 +161,14 @@ function isAtLeastMinimum(amount: number | null, minimum: number | null): boolea
 export type Lot = {
   address: string;
   appraisalValueInCents: number | null;
+  bathroomCount: number | null;
   bedroomCount: number | null;
   city: string | null;
   description: string;
   discountInBasisPoints: number | null;
   district: string;
+  floorNumber: number | null;
+  hasElevator: boolean | null;
   kind: PropertyKind;
   link: string;
   parkingSpaceCount: number | null;

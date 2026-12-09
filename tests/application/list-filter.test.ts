@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { ListFilter } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
+import type { Lot } from "#source/domain/lot.ts";
 import { moveCard } from "#source/application/board-moves.ts";
 import {
   emptyListFilter,
@@ -15,6 +16,7 @@ import { listOpportunities } from "#source/application/opportunities.ts";
 import { castVote } from "#source/application/votes.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
@@ -23,6 +25,9 @@ const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;
 const LAST_PAGE_NUMBER = 3;
 const LATER_DAY_COUNT = 9;
+const LAND_AREA_IN_SQUARE_DECIMETERS = 25_000;
+const SMALL_AREA_IN_SQUARE_DECIMETERS = 1000;
+const MIDDLE_DISCOUNT = 3000;
 const LOW_RETURN = 800;
 const HIGH_RETURN = 2500;
 const LOW_DISCOUNT = 2000;
@@ -79,15 +84,98 @@ test("filters the list by column, kind, city, and the lots waiting for my vote",
   const items = await listedLots();
   const filtered = (filter: Partial<ListFilter>): string[] =>
     identifiers(filterOpportunities(items, { ...emptyListFilter(), ...filter }));
-  expect(filtered({ column: BoardColumn.IN_ANALYSIS })).toEqual(["land"]);
-  expect(filtered({ kind: PropertyKind.HOUSE })).toEqual(["house"]);
+  expect(filtered({ columns: [BoardColumn.IN_ANALYSIS] })).toEqual(["land"]);
+  expect(filtered({ kinds: [PropertyKind.HOUSE] })).toEqual(["house"]);
+  expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toEqual(["house", "land"]);
   expect(filtered({ city: " socorro " })).toEqual(["house"]);
   expect(filtered({ city: "ARACAJU" })).toEqual(["apartment"]);
   expect(filtered({ isAwaitingMyVote: true })).toEqual(["house", "land"]);
-  expect(filtered({ city: "socorro", kind: PropertyKind.LAND })).toEqual([]);
+  expect(filtered({ city: "socorro", kinds: [PropertyKind.LAND] })).toEqual([]);
   expect(isFiltering({ ...emptyListFilter(), city: "  " })).toBe(false);
   expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
+
+test("filters by verdict, sale type, district, price, area, discount, rooms, and auction", async () => {
+  const items = await listedLots();
+  const [apartment, house, land] = items;
+  if (apartment == null || house == null || land == null) {
+    return;
+  }
+  const lots = [
+    withLot(judged(apartment, Verdict.WORTHWHILE), { bathroomCount: 2, district: "Jabotiana" }),
+    withLot(dated(judged(house, Verdict.LOSS), LATER_DAY_COUNT), {
+      bathroomCount: 1,
+      bedroomCount: 3,
+      discountInBasisPoints: LOW_DISCOUNT,
+      district: "Centro",
+      saleType: SaleType.JUDICIAL,
+    }),
+    withLot(priced(land, HIGH_PRICE), {
+      bedroomCount: null,
+      district: "Mosqueiro",
+      privateAreaInSquareDecimeters: null,
+      totalAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS,
+    }),
+  ];
+  const filtered = (filter: Partial<ListFilter>): string[] =>
+    identifiers(filterOpportunities(lots, { ...emptyListFilter(), ...filter }));
+  expect(filtered({ verdicts: [Verdict.WORTHWHILE, Verdict.LOSS] })).toEqual([
+    "apartment",
+    "house",
+  ]);
+  expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(["house"]);
+  expect(filtered({ district: "jabot" })).toEqual(["apartment"]);
+  expect(filtered({ minimumPriceInCents: HIGH_PRICE })).toEqual(["land"]);
+  expect(filtered({ maximumPriceInCents: LOW_PRICE })).toEqual(["apartment", "house"]);
+  expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toEqual([
+    "land",
+  ]);
+  expect(filtered({ maximumAreaInSquareDecimeters: SMALL_AREA_IN_SQUARE_DECIMETERS })).toEqual([]);
+  expect(filtered({ minimumDiscountInBasisPoints: MIDDLE_DISCOUNT })).toEqual([
+    "apartment",
+    "land",
+  ]);
+  expect(filtered({ minimumBedroomCount: 3 })).toEqual(["house"]);
+  expect(filtered({ isUnknownKept: true, minimumBedroomCount: 3 })).toEqual(["house", "land"]);
+  expect(filtered({ minimumBathroomCount: 2 })).toEqual(["apartment"]);
+  expect(filtered({ auctionDayCount: LATER_DAY_COUNT })).toEqual(["house"]);
+  expect(filtered({ auctionDayCount: 1 })).toEqual([]);
+  expect(isFiltering({ ...emptyListFilter(), minimumBedroomCount: 2 })).toBe(true);
+  expect(isFiltering({ ...emptyListFilter(), isUnknownKept: true })).toBe(false);
+});
+
+test("keeps only apartments on the ground floor or with an elevator when asked", async () => {
+  const items = await listedLots();
+  const [apartment, house] = items;
+  if (apartment == null || house == null) {
+    return;
+  }
+  const ground = withLot(apartment, {
+    floorNumber: 0,
+    hasElevator: false,
+    sourceIdentifier: "ground",
+  });
+  const high = withLot(apartment, { floorNumber: 7, hasElevator: true, sourceIdentifier: "high" });
+  const unknown = withLot(apartment, {
+    floorNumber: null,
+    hasElevator: null,
+    sourceIdentifier: "unknown",
+  });
+  const lots = [ground, high, unknown, house];
+  const filtered = (filter: Partial<ListFilter>): string[] =>
+    identifiers(filterOpportunities(lots, { ...emptyListFilter(), ...filter }));
+  expect(filtered({ isGroundFloor: true })).toEqual(["ground"]);
+  expect(filtered({ hasElevator: true })).toEqual(["high"]);
+  expect(filtered({ hasElevator: true, isUnknownKept: true })).toEqual(["high", "unknown"]);
+  expect(filtered({ hasElevator: true, isGroundFloor: true })).toEqual([]);
+});
+
+function withLot(item: OpportunityListItem, lot: Partial<Lot>): OpportunityListItem {
+  return {
+    ...item,
+    opportunity: { ...item.opportunity, lot: { ...item.opportunity.lot, ...lot } },
+  };
+}
 
 test("splits a long list into pages of fifty and keeps the page inside the list", () => {
   const items = Array.from({ length: LONG_LIST_COUNT }, (_, index) => index);

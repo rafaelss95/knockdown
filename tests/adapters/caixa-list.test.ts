@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import type { CaixaList } from "#source/adapters/caixa/caixa-list.ts";
+import type { Lot } from "#source/domain/lot.ts";
 import {
   caixaHeadings,
   kindFromDescription,
@@ -147,4 +148,27 @@ test("reads the land area of a plot when it has no built area", () => {
   });
   const house = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === "8444405066113");
   expect(house?.totalAreaInSquareDecimeters).toBe(HOUSE_AREA_IN_SQUARE_DECIMETERS);
+});
+
+test("reads the floor of an apartment from its address and the bathrooms when counted", () => {
+  const apartmentWith = (address: string, rooms: string): Lot | null =>
+    readCaixaList(
+      fixture().replace("RUA EXEMPLO, N. 100, APTO 201", address).replace("2 qto(s),", rooms),
+    ).lots.find((lot) => lot.sourceIdentifier === "8444411404840") ?? null;
+  expect(apartmentWith("RUA A, N. 1, APTO 201", "2 qto(s),")).toMatchObject({
+    bathroomCount: null,
+    floorNumber: 2,
+    hasElevator: null,
+  });
+  expect(apartmentWith("RUA A, N. 1, Apto 1203, BL 2", "2 qto(s), 2 WC,")).toMatchObject({
+    bathroomCount: 2,
+    floorNumber: 12,
+  });
+  expect(apartmentWith("RUA A, N. 1, Apto 02, BLOCO 3", "2 qto(s),")?.floorNumber).toBe(0);
+  expect(apartmentWith("RUA A, N. 1, Apto 4, TÉRREO", "2 qto(s),")?.floorNumber).toBe(0);
+  expect(apartmentWith("RUA A, N. 1, Apto 4", "2 qto(s),")?.floorNumber).toBeNull();
+  const house = readCaixaList(fixture()).lots.find(
+    (lot) => lot.sourceIdentifier === "8444405066113",
+  );
+  expect(house?.floorNumber).toBeNull();
 });
