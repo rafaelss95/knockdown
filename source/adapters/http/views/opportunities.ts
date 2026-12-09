@@ -248,9 +248,9 @@ export function newOpportunityBody(group: PurchaseGroup): SafeHtml {
 <label for="lot-address">${copy.address}</label><input id="lot-address" name="address" required type="text">
 <label for="lot-district">${copy.district}</label><input id="lot-district" name="district" type="text">
 <label for="lot-city">${copy.city}</label><input id="lot-city" name="city" type="text">
-<label for="lot-state">${copy.states}</label><input id="lot-state" maxlength="2" name="state" required type="text">
-<label for="lot-kind">${copy.kinds}</label><select id="lot-kind" name="kind">${Object.values(PropertyKind).map((kind) => markup`<option value="${kind}">${propertyKindLabel(kind)}</option>`)}</select>
-<label for="lot-sale-type">${copy.saleTypes}</label><select id="lot-sale-type" name="saleType">${Object.values(SaleType).map((saleType) => markup`<option value="${saleType}">${saleTypeLabel(saleType)}</option>`)}</select>
+<label for="lot-state">${copy.state}</label><input id="lot-state" maxlength="2" name="state" required type="text">
+<label for="lot-kind">${copy.kind}</label><select id="lot-kind" name="kind">${Object.values(PropertyKind).map((kind) => markup`<option value="${kind}">${propertyKindLabel(kind)}</option>`)}</select>
+<label for="lot-sale-type">${copy.saleType}</label><select id="lot-sale-type" name="saleType">${Object.values(SaleType).map((saleType) => markup`<option value="${saleType}">${saleTypeLabel(saleType)}</option>`)}</select>
 <label for="lot-price">${copy.price}</label><input id="lot-price" inputmode="decimal" name="price" type="text">
 <label for="lot-appraisal">${copy.appraisal}</label><input id="lot-appraisal" inputmode="decimal" name="appraisal" type="text">
 <label for="lot-link">${copy.link}</label><input id="lot-link" name="link" type="url">

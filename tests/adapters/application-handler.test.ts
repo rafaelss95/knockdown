@@ -758,7 +758,11 @@ test("answers every invalid form with the problem instead of a change", async ()
   expect(emptyBidsMarkup).toContain("No bids recorded yet.");
   expect(emptyBidsMarkup).toContain(`href="${groupPath}/bids"`);
   const newPage = await browser.get(`${groupPath}/opportunities/new`);
-  expectCleanMarkup(await newPage.text());
+  const newPageMarkup = await newPage.text();
+  expect(newPageMarkup).toContain('<label for="lot-state">State</label>');
+  expect(newPageMarkup).toContain('<label for="lot-kind">Property kind</label>');
+  expect(newPageMarkup).toContain('<label for="lot-sale-type">Sale type</label>');
+  expectCleanMarkup(newPageMarkup);
   const created = await browser.post(
     `${groupPath}/opportunities`,
     form({ address: "Rua C, 3", city: "", state: "SE" }),
