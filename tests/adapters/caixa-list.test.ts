@@ -23,6 +23,8 @@ const STATE_LINE_NUMBER = 2;
 const HEAD_LINE_COUNT = 20;
 const PART_LINE_COUNT = 2;
 const LATER_LINE_NUMBER = 40;
+const PLOT_AREA_IN_SQUARE_DECIMETERS = 25_000;
+const HOUSE_AREA_IN_SQUARE_DECIMETERS = 12_000;
 
 function fixture(): string {
   return decodeListFile(
@@ -130,4 +132,19 @@ test("falls back to other kinds and leaves an unknown sale type empty", () => {
     kind: kindFromDescription("fazenda, 10.00 de area total"),
     saleType: saleTypeFromText("permuta"),
   }).toEqual({ kind: PropertyKind.OTHER, saleType: null });
+});
+
+test("reads the land area of a plot when it has no built area", () => {
+  const plot = fixture().replace(
+    ";Terreno;",
+    ";Gleba, 0.00 de área total, 0.00 de área privativa, 250.00 de área do terreno.;",
+  );
+  const land = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === "8444400000004");
+  expect(land).toMatchObject({
+    kind: PropertyKind.LAND,
+    privateAreaInSquareDecimeters: null,
+    totalAreaInSquareDecimeters: PLOT_AREA_IN_SQUARE_DECIMETERS,
+  });
+  const house = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === "8444405066113");
+  expect(house?.totalAreaInSquareDecimeters).toBe(HOUSE_AREA_IN_SQUARE_DECIMETERS);
 });

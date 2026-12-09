@@ -6,7 +6,7 @@ import {
   saleTypeFromText,
 } from "#source/adapters/caixa/caixa-format.ts";
 import { ListProblem, RowProblem } from "#source/contract/list-import.ts";
-import { LotSource, normalizedPlaceName } from "#source/domain/lot.ts";
+import { LotSource, normalizedPlaceName, PropertyKind } from "#source/domain/lot.ts";
 
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
@@ -115,6 +115,10 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
   const description = read(CaixaColumn.DESCRIPTION);
   const normalizedDescription = normalizedPlaceName(description);
   const city = read(CaixaColumn.CITY);
+  const kind = kindFromDescription(normalizedDescription);
+  const totalArea = area(normalizedDescription, descriptionPatterns.totalArea);
+  const landArea =
+    kind === PropertyKind.LAND ? area(normalizedDescription, descriptionPatterns.landArea) : null;
   return {
     address: read(CaixaColumn.ADDRESS),
     appraisalValueInCents: brazilianAmount(read(CaixaColumn.APPRAISAL)),
@@ -123,7 +127,7 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
     description,
     discountInBasisPoints: percentage(read(CaixaColumn.DISCOUNT)),
     district: read(CaixaColumn.DISTRICT),
-    kind: kindFromDescription(normalizedDescription),
+    kind,
     link: read(CaixaColumn.LINK),
     parkingSpaceCount: wholeNumber(normalizedDescription, descriptionPatterns.parking),
     priceInCents: brazilianAmount(read(CaixaColumn.PRICE)),
@@ -132,7 +136,7 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
     source: LotSource.CAIXA,
     sourceIdentifier: identifierOf(row, columns),
     state: stateOf(row, columns),
-    totalAreaInSquareDecimeters: area(normalizedDescription, descriptionPatterns.totalArea),
+    totalAreaInSquareDecimeters: totalArea ?? landArea,
   };
 }
 

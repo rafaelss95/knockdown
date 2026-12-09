@@ -124,7 +124,8 @@ function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedV
       value: percentageOfAmount(lot.appraisalValueInCents, appliedShare),
     });
   }
-  const cityPrice = cityPriceOf(lot, assumptions.cityPrices);
+  const cityPrice =
+    lot.kind === PropertyKind.LAND ? null : cityPriceOf(lot, assumptions.cityPrices);
   const cityEstimate =
     cityPrice == null ? null : areaAmount(cityPrice.pricePerSquareMeterInCents, lot);
   if (cityEstimate != null) {
@@ -213,6 +214,9 @@ function defaultValue(item: TemplateItem, lot: Lot): number | null {
     }
     case TemplateItem.RENOVATION: {
       const perSquareMeterInCents = systemDefaults.renovationPerSquareMeterInCents;
+      if (lot.kind === PropertyKind.LAND) {
+        return 0;
+      }
       return perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
     }
     case TemplateItem.BROKERAGE:

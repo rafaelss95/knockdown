@@ -188,6 +188,16 @@ test("keeps the cards still while the verdict rests on the default target", asyn
   });
 });
 
+test("leaves the renovation of a plot at zero by default", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    emptyAssumptions(),
+    sampleLot({ kind: PropertyKind.LAND, privateAreaInSquareDecimeters: null }),
+  );
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(0);
+  expect(analysis.judgment.verdict).not.toBe(Verdict.INCOMPLETE);
+});
+
 test("leaves a lot incomplete when not even the defaults can price it", async () => {
   const { opportunityId, owner, ports } = await importedLot(
     emptyAssumptions(),

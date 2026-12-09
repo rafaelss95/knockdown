@@ -39,6 +39,7 @@ const kindWords: readonly KindWord[] = [
   { kind: PropertyKind.APARTMENT, word: "apartamento" },
   { kind: PropertyKind.HOUSE, word: "casa" },
   { kind: PropertyKind.LAND, word: "terreno" },
+  { kind: PropertyKind.LAND, word: "gleba" },
   { kind: PropertyKind.COMMERCIAL, word: "loja" },
   { kind: PropertyKind.COMMERCIAL, word: "sala" },
   { kind: PropertyKind.COMMERCIAL, word: "predio" },
@@ -52,6 +53,7 @@ const saleTypeWords: readonly SaleTypeWord[] = [
 
 export const descriptionPatterns = {
   bedrooms: /(\d+) qto\(s\)/u,
+  landArea: /([\d.]+) de area do terreno/u,
   parking: /(\d+) vaga\(s\)/u,
   privateArea: /([\d.]+) de area privativa/u,
   totalArea: /([\d.]+) de area total/u,
