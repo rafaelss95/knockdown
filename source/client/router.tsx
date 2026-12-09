@@ -9,6 +9,7 @@ import { ImportScreen } from "#source/client/screens/import.tsx";
 import { LotScreen } from "#source/client/screens/lot.tsx";
 import { MembersScreen } from "#source/client/screens/members.tsx";
 import { MissingScreen } from "#source/client/screens/missing.tsx";
+import { NewLotScreen } from "#source/client/screens/new-lot.tsx";
 
 export const Router = createRouter({
   base: applicationBase(),
@@ -20,6 +21,7 @@ export const Router = createRouter({
     { component: BidsScreen, path: "/groups/:groupId/bids" },
     { component: MembersScreen, path: "/groups/:groupId/settings" },
     { component: ImportScreen, path: "/groups/:groupId/import" },
+    { component: NewLotScreen, path: "/groups/:groupId/opportunities/new" },
     { component: LotScreen, path: "/opportunities/:opportunityId" },
     { component: MissingScreen, path: "*404" },
   ],

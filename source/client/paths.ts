@@ -22,7 +22,7 @@ export function groupLotsPath(
 }
 
 export function newLotPath(groupId: string): string {
-  return `/groups/${groupId}/opportunities/new`;
+  return `${APPLICATION_BASE}/groups/${groupId}/opportunities/new`;
 }
 
 export function lotPath(opportunityId: string): string {

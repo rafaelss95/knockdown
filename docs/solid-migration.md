@@ -109,7 +109,7 @@ The session that started this plan could not install packages, so it built the A
 | Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done        |
 | Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Not started |
 | Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done        |
-| New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Not started |
+| New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Done        |
 | Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Not started |
 
 ### What the tooling step put in place
@@ -174,6 +174,10 @@ The session that started this plan could not install packages, so it built the A
 - `source/client/list-import-job.ts` runs the parts protocol of D-49 in the app: it reads the file as UTF-8 or Latin-1, sends parts of 100 lines with the first 20 lines, sends a part again at half its size after a pause that grows with each failure, stops after four failures in a row, and ends with `POST .../import/finish` as JSON.
 - `/app/groups/:groupId/import` shows the progress, the result with the rejected rows, a file that is not a CAIXA list with the headings it needs, and an import that stopped in the middle.
 - `source/contract/list-import.ts` holds the list problems and the part sizes that the Worker and the app share, and `source/client/copy.ts` copies the CAIXA headings, checked against `caixa-format.ts` by the parity test.
+
+### What the new lot step added
+
+- `/app/groups/:groupId/opportunities/new` creates a lot by hand through `POST /api/groups/:groupId/opportunities` and opens it in the app. A state that is not two letters shows the problem before the call, as the page did.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

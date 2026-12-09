@@ -2,6 +2,7 @@ import type {
   BidsView,
   BoardView,
   CreatedGroup,
+  CreatedLot,
   GroupLotsView,
   GroupsView,
   ImportFinishRequest,
@@ -10,6 +11,7 @@ import type {
   ImportResultView,
   MemberRequest,
   NewGroupRequest,
+  NewLotRequest,
   RuleRequest,
   SearchRequest,
   SettingsView,
@@ -71,4 +73,8 @@ export async function finishListImport(
   request: ImportFinishRequest,
 ): Promise<ImportResultView> {
   return postJson<ImportResultView>(`${GROUPS_PATH}/${groupId}/import/finish`, request);
+}
+
+export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {
+  return postJson<CreatedLot>(`${GROUPS_PATH}/${groupId}/opportunities`, request);
 }

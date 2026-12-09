@@ -46,7 +46,7 @@ test("starts an empty group with the way to add a lot and an empty feed", async 
   expect(screen.getByText(/Ainda não há lotes/u)).toBeVisible();
   expect(screen.getByRole("link", { name: "Adicionar um lote à mão" })).toHaveAttribute(
     "href",
-    `/groups/${groupId}/opportunities/new`,
+    `/app/groups/${groupId}/opportunities/new`,
   );
   expect(screen.getByRole("complementary")).toHaveTextContent("O que mudou");
   expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute(
