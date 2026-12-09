@@ -222,7 +222,12 @@ test("runs the group decisions through forms", async () => {
   const [person] = await ports.groups.members(groupId);
   await browser.post(
     `${lotPath}/deal/members/${person?.id ?? ""}`,
-    form({ maximumContribution: "60000.00", role: "bidder", typedShare: "" }),
+    form({ maximumContribution: "60000.00", role: "bidder", typedShare: "99.99" }),
+  );
+  await browser.post(`${lotPath}/deal/share-mode`, form({ shareMode: "typed" }));
+  const typedPage = await browser.get(lotPath);
+  await expect(typedPage.text()).resolves.toContain(
+    "Typed shares must add up to 100.00%. Missing: 0.01%",
   );
   await browser.post(`${lotPath}/deal/share-mode`, form({ shareMode: "proportional" }));
   await browser.post(

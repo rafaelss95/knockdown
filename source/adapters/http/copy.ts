@@ -198,6 +198,8 @@ export const copy = {
   scope: "Scope and conclusion",
   sensitivity: "Sensitivity",
   shareMode: "Shares",
+  sharesMissing: "Missing:",
+  sharesOver: "Over by:",
   shortfall: "Missing",
   signInHelp: "Sign in through Cloudflare Access to use Knockdown.",
   signInTitle: "Sign in",

@@ -1,5 +1,5 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
-import type { StoredCostLine, StoredDebt } from "#source/application/ports.ts";
+import type { DealMember, StoredCostLine, StoredDebt } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
@@ -60,7 +60,13 @@ import {
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { checklist, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
+import {
+  GroupProblem,
+  MemberRole,
+  PurchaseStructure,
+  ShareMode,
+  typedShareGap,
+} from "#source/domain/group.ts";
 import { LotField } from "#source/domain/lot.ts";
 import {
   DealAssumption,
@@ -531,7 +537,8 @@ function dealPanel(view: LotView, base: string): SafeHtml {
       )}
     </ul>
     ${view.analysis.groupProblems.map(
-      (problem) => markup`<p class="warning">${groupProblemLabel(problem)}</p>`,
+      (problem) =>
+        markup`<p class="warning">${groupProblemText(problem, view.analysis.members)}</p>`,
     )}
     ${
       plan == null
@@ -649,6 +656,16 @@ function factsPanel(view: LotView, base: string): SafeHtml {
       ${view.fields.map((entry) => factItem(entry, base))}
     </ul>
   </section>`;
+}
+
+function groupProblemText(problem: GroupProblem, members: readonly DealMember[]): string {
+  const label = groupProblemLabel(problem);
+  if (problem !== GroupProblem.TYPED_SHARES_TOTAL) {
+    return label;
+  }
+  const gapInBasisPoints = typedShareGap(members);
+  const gapLabel = gapInBasisPoints > 0 ? copy.sharesMissing : copy.sharesOver;
+  return `${label}. ${gapLabel} ${formatPercent(Math.abs(gapInBasisPoints))}`;
 }
 
 function factItem(entry: FieldView, base: string): SafeHtml {
