@@ -64,6 +64,10 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   expect(groupsPage.status).toBe(HttpStatus.OK);
   const groupPath = await startGroup(ports);
   expect(groupPath).toMatch(/^\/groups\/id-\d+$/u);
+  const listedGroups = await browser.get("/groups");
+  const groupsMarkup = await listedGroups.text();
+  expect(groupsMarkup).toContain(`<a class="lot-title" href="${groupPath}">Partners</a>`);
+  expectCleanMarkup(groupsMarkup);
   const upload = new FormData();
   const file = readFileSync(join(repositoryRoot(), "tests", "fixtures", "caixa-list-se.csv"));
   upload.append("file", new File([file], "list-se.csv", { type: "text/csv" }));
@@ -588,6 +592,11 @@ test("simulates another group without changing the saved deal", async () => {
   await expect(ports.opportunities.find(opportunity?.id ?? "")).resolves.toMatchObject({
     shareMode: "equal",
   });
+  const alone = await browser.get(
+    `${lotPath}/group-simulation?shareMode=equal&contribution=40000.00`,
+  );
+  const aloneMarkup = await alone.text();
+  expect(aloneMarkup).toContain('<li class="warning">A deal needs at least two members</li>');
   const refused = await Promise.all([
     browser.get(`${lotPath}/group-simulation?shareMode=random&contribution=1.00`),
     browser.get(`${lotPath}/group-simulation?shareMode=equal&contribution=lots`),
