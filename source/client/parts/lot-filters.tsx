@@ -15,6 +15,7 @@ import {
 import { enumValue } from "#source/client/enums.ts";
 import { formatArea, formatPercent, formatWholeMoney } from "#source/client/format.ts";
 import { formQuery, submittedForm } from "#source/client/forms.ts";
+import { useOutsideClick } from "#source/client/outside-click.ts";
 import { groupLotsPath } from "#source/client/paths.ts";
 import {
   isFiltering,
@@ -227,6 +228,11 @@ export function LotSort(props: LotSortProps): JSX.Element {
 
 function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): JSX.Element {
   const [chosen, setChosen] = createSignal<readonly T[]>(props.chosen);
+  let dropdown: HTMLDetailsElement | null = null;
+  useOutsideClick(
+    () => dropdown,
+    () => dropdown?.removeAttribute("open"),
+  );
   const summary = (): string => choiceSummary(chosen().map((option) => props.label(option)));
   const update = (event: Event): void => {
     const list = event.currentTarget;
@@ -247,7 +253,12 @@ function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): JSX.Element 
   return (
     <div class="field">
       <span class="label">{props.legend}</span>
-      <details class="multi-select">
+      <details
+        class="multi-select"
+        ref={(element) => {
+          dropdown = element;
+        }}
+      >
         <summary>{summary()}</summary>
         <fieldset class="multi-select-list" onChange={update}>
           <legend class="visually-hidden">{props.legend}</legend>

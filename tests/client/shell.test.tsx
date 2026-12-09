@@ -91,3 +91,20 @@ test("opens the navigation from the menu button and closes it on a link", async 
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+test("closes the menus when the person clicks outside them", async () => {
+  open("/groups/group-one/board");
+  const button = await screen.findByRole("button", { name: "Menu" });
+  const navigation = screen.getByRole("navigation");
+  fireEvent.click(button);
+  await waitFor(() => {
+    expect(navigation).toHaveAttribute("data-open", "true");
+  });
+  const groups = navigation.querySelector("details") ?? navigation;
+  groups.setAttribute("open", "");
+  fireEvent.click(document.body);
+  await waitFor(() => {
+    expect(navigation).not.toHaveAttribute("data-open");
+  });
+  expect(groups).not.toHaveAttribute("open");
+});

@@ -4,6 +4,7 @@ import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js"
 import { loadGroups } from "#source/client/api/groups.ts";
 import { copy } from "#source/client/copy.ts";
 import { currentGroupId } from "#source/client/current-group.ts";
+import { useOutsideClick } from "#source/client/outside-click.ts";
 import { FailurePanel } from "#source/client/parts/failure-panel.tsx";
 import {
   applicationBase,
@@ -20,12 +21,22 @@ import { nextTheme, saveTheme, showTheme, shownTheme } from "#source/client/them
 
 export function Shell(props: ShellProps): JSX.Element {
   const [isMenuOpen, setMenuOpen] = createSignal(false);
+  let header: HTMLElement | null = null;
+  useOutsideClick(
+    () => header,
+    () => setMenuOpen(false),
+  );
   return (
     <>
       <a class="skip-link" href="#content">
         {copy.skipLink}
       </a>
-      <header class="top">
+      <header
+        class="top"
+        ref={(element) => {
+          header = element;
+        }}
+      >
         <a class="logo" href={homePath()}>
           <GavelMark />
           {copy.productName}
@@ -84,6 +95,7 @@ function GroupMenu(props: GroupMenuProps): JSX.Element {
   const close = (): void => {
     menu?.removeAttribute("open");
   };
+  useOutsideClick(() => menu, close);
   return (
     <details
       class="group-menu"
