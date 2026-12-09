@@ -6,6 +6,8 @@ import { openApplication, serveLocalWorker } from "#tests/client/local-worker.ts
 import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
 
 const PRICE_IN_CENTS = 9_000_000;
+const SECOND_STAGE_PRICE_IN_CENTS = 6_000_000;
+const STAGE_COUNT = 2;
 const APPRAISAL_IN_CENTS = 15_000_000;
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const HALF_APPRAISAL_IN_BASIS_POINTS = 5000;
@@ -37,7 +39,13 @@ function assumptions(appraisalShareInBasisPoints: number): AssumptionsRequest {
 }
 
 async function judgedLot(appraisalShareInBasisPoints: number): Promise<JudgedLot> {
-  const worker = serveLocalWorker();
+  return judgedLotFor(serveLocalWorker(), appraisalShareInBasisPoints);
+}
+
+async function judgedLotFor(
+  worker: ReturnType<typeof serveLocalWorker>,
+  appraisalShareInBasisPoints: number,
+): Promise<JudgedLot> {
   const client = apiClient(worker.ports);
   const groupPath = await newGroupPath(client);
   await client.post(`${groupPath}/assumptions`, assumptions(appraisalShareInBasisPoints));
@@ -68,10 +76,36 @@ test("shows the verdict of a lot with the group assumptions and the bid for the 
   await screen.findByRole("heading", { level: 2, name: "Veredito" });
   const verdict = section("Veredito");
   expect(verdict).toHaveTextContent("Abaixo da meta");
-  expect(verdict).toHaveTextContent("Retorno no lance mínimo 16,74%");
+  expect(verdict).toHaveTextContent("Retorno de 16,74% no lance de R$ 90.000,00");
   expect(verdict).toHaveTextContent("Meta do grupo 20,00%");
   expect(verdict).toHaveTextContent("Lance máximo para a meta");
   expect(verdict).toHaveTextContent("não uma recomendação");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("lists the verdict of each upcoming auction stage", async () => {
+  const worker = serveLocalWorker();
+  const { opportunityId } = await judgedLotFor(worker, WHOLE_APPRAISAL_IN_BASIS_POINTS);
+  await apiClient(worker.ports).post(`/api/opportunities/${opportunityId}/sale-terms`, {
+    auctioneer: "",
+    commissionRule: "",
+    declaredDebts: "",
+    fgtsAcceptance: "pending",
+    financingAcceptance: "pending",
+    occupancy: "unknown",
+    paymentRules: "",
+    source: "Edital",
+    stages: [
+      { minimumPriceInCents: PRICE_IN_CENTS, startsOn: "2027-01-10" },
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2027-01-25" },
+    ],
+  });
+  openApplication(`/opportunities/${opportunityId}`);
+  await screen.findByRole("heading", { level: 3, name: "Próximas praças" });
+  const verdict = section("Veredito");
+  expect(verdict).toHaveTextContent("Vale a pena");
+  expect(verdict).toHaveTextContent("no lance de R$ 60.000,00");
+  expect(within(verdict).getAllByRole("listitem")).toHaveLength(STAGE_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

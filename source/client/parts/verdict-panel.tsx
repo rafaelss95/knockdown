@@ -1,8 +1,8 @@
 import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
+import { For, Show } from "solid-js";
 import type { LotAnalysis } from "#source/contract/shared.ts";
 import { copy, verdictLabel } from "#source/client/copy.ts";
-import { formatMoney } from "#source/client/format.ts";
+import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
 import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 
 export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
@@ -20,6 +20,21 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
             {copy.verdictMaximumBid}: <strong>{formatMoney(maximumBidInCents())}</strong>
           </p>
         )}
+      </Show>
+      <Show when={props.analysis.stageJudgments.length > 1}>
+        <h3>{copy.verdictStages}</h3>
+        <ul class="stack">
+          <For each={props.analysis.stageJudgments}>
+            {(stage) => (
+              <li>
+                {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)} ·{" "}
+                <span class="badge" data-tone={verdictTone(stage.judgment.verdict)}>
+                  {verdictLabel(stage.judgment.verdict)}
+                </span>
+              </li>
+            )}
+          </For>
+        </ul>
       </Show>
       <p class="label">{copy.verdictNote}</p>
     </section>

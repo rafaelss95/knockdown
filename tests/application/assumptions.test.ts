@@ -7,10 +7,12 @@ import { assumptionSource } from "#source/application/cost-template.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { saveAssumptions } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { saveScenarioInputs, showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
+import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
@@ -28,6 +30,8 @@ const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 const LOW_TARGET_IN_BASIS_POINTS = 1000;
 const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
 const LOSING_SHARE_IN_BASIS_POINTS = 5000;
+const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
+const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
 
 function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
   return {
@@ -186,10 +190,31 @@ test("brings a lot the verdict discarded back and moves a worthwhile lot to anal
     moves.flatMap((activity) =>
       activity.kind === ActivityKind.CARD_MOVED ? [activity.detail["reason"]] : [],
     ),
-  ).toEqual([
-    MoveReason.VERDICT_WORTHWHILE,
-    MoveReason.VERDICT_RECOVERED,
-    MoveReason.VERDICT_LOSS,
-  ]);
+  ).toEqual([MoveReason.VERDICT_WORTHWHILE, MoveReason.VERDICT_RECOVERED, MoveReason.VERDICT_LOSS]);
   await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
+});
+
+test("judges every upcoming auction stage and heads with the cheapest one", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
+  );
+  await saveSaleTerms(ports, owner, opportunityId, {
+    ...emptySaleTerms(),
+    source: "Auction notice",
+    stages: [
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-11-30" },
+      { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-20" },
+      { minimumPriceInCents: null, startsOn: "2026-12-27" },
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2027-01-05" },
+    ],
+  });
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.stageJudgments.map((stage) => [stage.startsOn, stage.judgment.verdict])).toEqual([
+    ["2026-12-20", Verdict.LOSS],
+    ["2027-01-05", Verdict.WORTHWHILE],
+  ]);
+  expect(analysis.judgment).toMatchObject({
+    bidInCents: SECOND_STAGE_PRICE_IN_CENTS,
+    verdict: Verdict.WORTHWHILE,
+  });
 });
