@@ -522,6 +522,7 @@ async function storeCostLine(context: RequestContext, lineId: string | null): Pr
       source: formText(form, "source"),
     },
     group: enumValue(Object.values(CostGroup), formText(form, "group")) ?? CostGroup.ACQUISITION,
+    isItemized: formText(form, "itemized") === "yes",
     kind,
     label: formText(form, "label"),
     rateInBasisPoints: isRateKind(kind) ? parameterValue : null,

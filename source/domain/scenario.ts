@@ -55,6 +55,7 @@ export function withExtraCost(scenario: Scenario, amountInCents: number): Scenar
     amountInCents,
     evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: "" },
     group: CostGroup.RENOVATION,
+    isItemized: false,
     kind: CostLineKind.FIXED,
     label: "",
     rateInBasisPoints: null,
@@ -69,7 +70,13 @@ function calculate(
   bidInCents: number,
 ): ScenarioResult {
   const context = { bidInCents, monthsToSale: scenario.monthsToSale ?? 0, salePriceInCents };
-  const amountsBeforeTax = scenario.costLines.map((line) => lineAmountBeforeTax(line, context));
+  const lineAmounts = scenario.costLines.map((line) => lineAmountBeforeTax(line, context));
+  const itemizedInCents = scenario.costLines.reduce(
+    (accumulator, line, index) =>
+      line.isItemized ? accumulator + (lineAmounts[index] ?? 0) : accumulator,
+    0,
+  );
+  const amountsBeforeTax = withoutItemized(scenario.costLines, lineAmounts, itemizedInCents);
   const costBeforeTaxInCents = total(amountsBeforeTax);
   const profitBeforeTaxInCents = salePriceInCents - bidInCents - costBeforeTaxInCents;
   const lineAmountsInCents = scenario.costLines.map(
@@ -89,6 +96,7 @@ function calculate(
     cashBeforeSaleInCents,
     costBeforeTaxInCents,
     incomeTaxInCents,
+    itemizedInCents,
     lineAmountsInCents,
     profitBeforeTaxInCents,
     profitInCents,
@@ -97,6 +105,25 @@ function calculate(
     salePriceInCents,
     totalCostInCents,
   };
+}
+
+function withoutItemized(
+  lines: readonly CostLine[],
+  amounts: readonly number[],
+  itemizedInCents: number,
+): number[] {
+  let leftToCoverInCents = itemizedInCents;
+  const adjusted: number[] = [];
+  for (const [index, amount] of amounts.entries()) {
+    if (lines[index]?.kind !== CostLineKind.AGGREGATE) {
+      adjusted.push(amount);
+      continue;
+    }
+    const coveredInCents = Math.min(amount, leftToCoverInCents);
+    leftToCoverInCents -= coveredInCents;
+    adjusted.push(amount - coveredInCents);
+  }
+  return adjusted;
 }
 
 function total(amounts: readonly number[]): number {
@@ -126,6 +153,7 @@ export type ScenarioResult = {
   cashBeforeSaleInCents: number;
   costBeforeTaxInCents: number;
   incomeTaxInCents: number;
+  itemizedInCents: number;
   lineAmountsInCents: readonly number[];
   profitBeforeTaxInCents: number;
   profitInCents: number;

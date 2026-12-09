@@ -14,7 +14,11 @@ import { BindingLimit } from "#source/domain/group.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
-import { costLine, REFERENCE_BID_IN_CENTS } from "#tests/support/reference-example.ts";
+import {
+  aggregateLine,
+  costLine,
+  REFERENCE_BID_IN_CENTS,
+} from "#tests/support/reference-example.ts";
 
 const FIXED_COST_IN_CENTS = 100_000;
 const PLAN_BID_IN_CENTS = 5_642_589;
@@ -142,4 +146,15 @@ test("hides a lot from people outside its group", async () => {
   const { opportunity, ports } = await referenceDeal();
   const stranger = await signIn(ports, "stranger@example.test");
   await expect(showLot(ports, stranger, opportunity.id, null)).rejects.toThrow(AbsentResourceError);
+});
+
+test("refuses to mark the aggregate itself as an itemized part", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  await expect(
+    saveCostLine(ports, first, opportunity.id, { ...aggregateLine(), isItemized: true }, null),
+  ).rejects.toThrow(new ValidationError(["itemized-kind"]));
 });

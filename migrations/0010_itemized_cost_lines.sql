@@ -1,0 +1,1 @@
+ALTER TABLE cost_lines ADD COLUMN is_itemized INTEGER NOT NULL DEFAULT 0;

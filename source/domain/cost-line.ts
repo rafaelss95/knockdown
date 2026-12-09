@@ -40,6 +40,21 @@ export function isRateKind(kind: CostLineKind): boolean {
   }
 }
 
+export function canItemize(kind: CostLineKind): boolean {
+  switch (kind) {
+    case CostLineKind.AGGREGATE:
+    case CostLineKind.INCOME_TAX: {
+      return false;
+    }
+    case CostLineKind.FIXED:
+    case CostLineKind.MONTHLY:
+    case CostLineKind.PERCENTAGE_OF_BID:
+    case CostLineKind.PERCENTAGE_OF_SALE: {
+      return true;
+    }
+  }
+}
+
 export function lineParameter(line: CostLine): number | null {
   if (line.evidence.evidenceClass === EvidenceClass.MISSING) {
     return null;
@@ -80,6 +95,7 @@ export type CostLine = {
   amountInCents: number | null;
   evidence: Evidence;
   group: CostGroup;
+  isItemized: boolean;
   kind: CostLineKind;
   label: string;
   rateInBasisPoints: number | null;

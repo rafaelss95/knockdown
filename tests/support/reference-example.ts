@@ -29,6 +29,7 @@ export function costLine(overrides: Partial<CostLine>): CostLine {
     group: CostGroup.ACQUISITION,
     kind: CostLineKind.FIXED,
     label: "Line",
+    isItemized: false,
     rateInBasisPoints: null,
     timing: CostTiming.BEFORE_SALE,
     ...overrides,

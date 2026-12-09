@@ -87,7 +87,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | Show debts before and after the acquisition date                                                                | FR-09       | Done   |
 | A task to add the source link of a manual lot                                                                   | FR-03       | Done   |
 | Each task shows its reason, the evidence it needs, a suggested person, and the results it affects               | FR-08       | Done   |
-| Split the aggregate line and show how much is itemized and how much is left                                     | FR-10       |        |
+| Split the aggregate line and show how much is itemized and how much is left                                     | FR-10       | Done   |
 | The dossier names its author                                                                                    | FR-28       | Done   |
 | Tables become lists on phones                                                                                   | FR-26       |        |
 | Simulate another member count, share mode, or contributions without saving                                      | FR-18       |        |

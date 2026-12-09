@@ -155,6 +155,24 @@ test("edits a lot until it reproduces the reference example", async () => {
   expectCleanMarkup(await dossier.text());
   const csv = await browser.get(`${lotPath}/costs.csv`);
   await expect(csv.text()).resolves.toContain("Costs and income tax,acquisition,aggregate");
+  await browser.post(
+    `${lotPath}/cost-lines`,
+    form({
+      evidence: "hypothesis",
+      group: "acquisition",
+      itemized: "yes",
+      kind: "fixed",
+      label: "Deed and registry",
+      parameter: "1000.00",
+      source: "",
+      timing: "before-sale",
+    }),
+  );
+  const itemizedPage = await browser.get(lotPath);
+  const itemizedMarkup = await itemizedPage.text();
+  expect(itemizedMarkup).toContain("Left to itemize R$32,574.11");
+  expect(itemizedMarkup).toContain("R$22,869.11");
+  expectCleanMarkup(itemizedMarkup);
 });
 
 test("runs the group decisions through forms", async () => {

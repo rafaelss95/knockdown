@@ -154,7 +154,7 @@ Why: the group buys with its own money today.
 
 ### D-27 The group's aggregate cost stays as one line until it is itemized
 
-The R$ 33,574.11 of the group's spreadsheet is one cost line marked "to itemize" until the group provides the breakdown. The reference example with that line is the first regression test. (Q13)
+The R$ 33,574.11 of the group's spreadsheet is one cost line marked "to itemize" until the group provides the breakdown. The reference example with that line is the first regression test. A line marked as part of the aggregate lowers the amount left to itemize by its own amount, so the total stays the same until the itemized lines pass the aggregate. The cost sheet shows the aggregate, the itemized part, and what is left. (Q13)
 
 Why: the breakdown is unknown, and inventing one would fake precision.
 

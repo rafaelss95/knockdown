@@ -16,6 +16,7 @@ import { analyzeOpportunity, storedScenario } from "#source/application/analysis
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BidStatus } from "#source/domain/bid.ts";
+import { canItemize } from "#source/domain/cost-line.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
 import { emptySaleTerms, nextStage } from "#source/domain/sale-terms.ts";
 
@@ -128,6 +129,9 @@ function costLineProblems(line: CostLine): string[] {
   }
   if (!isWholeOrNull(line.amountInCents) || !isWholeOrNull(line.rateInBasisPoints)) {
     problems.push("amount");
+  }
+  if (line.isItemized && !canItemize(line.kind)) {
+    problems.push("itemized-kind");
   }
   return problems;
 }

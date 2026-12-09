@@ -5,6 +5,7 @@ import type {
   StoredScenario,
 } from "#source/application/ports.ts";
 import {
+  booleanColumn,
   enumMember,
   integerColumn,
   nullableIntegerColumn,
@@ -55,7 +56,7 @@ export function scenarioRepository(database: Database): ScenarioRepository {
         statements.push(
           database
             .prepare(
-              "INSERT INTO cost_lines (id, opportunity_id, position, cost_group, kind, label, amount_cents, rate_basis_points, timing, evidence_class, evidence_source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "INSERT INTO cost_lines (id, opportunity_id, position, cost_group, kind, label, amount_cents, rate_basis_points, timing, evidence_class, evidence_source, created_at, created_by, is_itemized) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             )
             .bind(
               line.id,
@@ -71,6 +72,7 @@ export function scenarioRepository(database: Database): ScenarioRepository {
               line.evidence.source,
               updatedAt,
               updatedBy,
+              line.isItemized ? 1 : 0,
             ),
         );
       }
@@ -105,6 +107,7 @@ function costLineFrom(row: Row): StoredCostLine {
     },
     group: enumMember(Object.values(CostGroup), textColumn(row, "cost_group")),
     id: textColumn(row, "id"),
+    isItemized: booleanColumn(row, "is_itemized"),
     kind: enumMember(Object.values(CostLineKind), textColumn(row, "kind")),
     label: textColumn(row, "label"),
     rateInBasisPoints: nullableIntegerColumn(row, "rate_basis_points"),

@@ -237,11 +237,12 @@ function resultsPanel(view: LotView): SafeHtml {
 
 function costSheet(view: LotView, base: string): SafeHtml {
   const amounts = view.analysis.evaluation.result?.lineAmountsInCents ?? [];
+  const itemizedInCents = view.analysis.evaluation.result?.itemizedInCents ?? null;
   return markup`<section aria-labelledby="costs-title" class="panel">
     <h2 id="costs-title">${copy.costSheet}</h2>
     <ul class="stack">
       ${view.analysis.scenario.costLines.map((line, index) =>
-        costLineForm(line, amounts[index] ?? null, base),
+        costLineForm(line, amounts[index] ?? null, base, itemizedInCents),
       )}
       ${debtCostLine(view)}
     </ul>
@@ -250,10 +251,16 @@ function costSheet(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
-function costLineForm(line: StoredCostLine, amountInCents: number | null, base: string): SafeHtml {
+function costLineForm(
+  line: StoredCostLine,
+  amountInCents: number | null,
+  base: string,
+  itemizedInCents: number | null,
+): SafeHtml {
   return markup`<li class="cost-line" data-evidence="${line.evidence.evidenceClass}">
     <p>
       <strong>${line.label}</strong>
+      ${line.isItemized ? markup`<span class="badge">${copy.partOfAggregate}</span>` : ""}
       <span class="muted"
         >${costGroupLabel(line.group)} · ${costKindLabel(line.kind)} · ${timingLabel(line.timing)} ·
         ${evidenceLabel(line.evidence.evidenceClass)}</span
@@ -262,6 +269,14 @@ function costLineForm(line: StoredCostLine, amountInCents: number | null, base: 
         >${amountInCents == null ? copy.calculationPending : formatMoney(amountInCents)}</span
       >
     </p>
+    ${
+      line.kind === CostLineKind.AGGREGATE
+        ? markup`<p class="muted">
+            ${copy.aggregateTotal} ${formatMoney(line.amountInCents)} · ${copy.aggregateItemized}
+            ${formatMoney(itemizedInCents)} · ${copy.aggregateLeft} ${formatMoney(amountInCents)}
+          </p>`
+        : ""
+    }
     ${costLineFields(line, base)}
     <form action="${base}/cost-lines/${line.id}/remove" method="post">
       <button class="button button-quiet" type="submit">${copy.remove}</button>
@@ -326,6 +341,10 @@ function costLineFields(line: StoredCostLine | null, base: string): SafeHtml {
       line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS,
       line?.evidence.source ?? "",
     )}
+    <label class="check"
+      ><input${line?.isItemized === true ? " checked" : ""} name="itemized" type="checkbox" value="yes" />
+      ${copy.partOfAggregate}</label
+    >
     <button class="button" type="submit">${copy.save}</button>
   </form>`;
 }

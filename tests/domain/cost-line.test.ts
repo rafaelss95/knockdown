@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  canItemize,
   CostLineKind,
   incomeTaxAmount,
   isRateKind,
@@ -29,6 +30,15 @@ const context = {
 test("knows which kinds hold a rate", () => {
   expect(Object.values(CostLineKind).filter((kind) => isRateKind(kind))).toEqual([
     CostLineKind.INCOME_TAX,
+    CostLineKind.PERCENTAGE_OF_BID,
+    CostLineKind.PERCENTAGE_OF_SALE,
+  ]);
+});
+
+test("lets every line but the aggregate and the income tax itemize the aggregate", () => {
+  expect(Object.values(CostLineKind).filter((kind) => canItemize(kind))).toEqual([
+    CostLineKind.FIXED,
+    CostLineKind.MONTHLY,
     CostLineKind.PERCENTAGE_OF_BID,
     CostLineKind.PERCENTAGE_OF_SALE,
   ]);

@@ -16,6 +16,8 @@ const BROKERAGE_IN_BASIS_POINTS = 600;
 const MONTHLY_COST_IN_CENTS = 100_000;
 const INCOME_TAX_IN_CENTS = 575_148;
 const BROKERAGE_IN_CENTS = 810_000;
+const ITEMIZED_IN_CENTS = 100_000;
+const OVERSIZED_ITEMIZED_IN_CENTS = 4_000_000;
 
 test("reproduces the reference example to the cent", () => {
   expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual({
@@ -25,6 +27,7 @@ test("reproduces the reference example to the cent", () => {
       cashBeforeSaleInCents: 11_213_089,
       costBeforeTaxInCents: 3_357_411,
       incomeTaxInCents: 0,
+      itemizedInCents: 0,
       lineAmountsInCents: [REFERENCE_AGGREGATE_COST_IN_CENTS],
       profitBeforeTaxInCents: 2_286_911,
       profitInCents: 2_286_911,
@@ -88,5 +91,35 @@ test("does not compute a return on a bid of zero", () => {
   expect(evaluateScenario(referenceScenario(), 0).result).toMatchObject({
     returnOnBidInBasisPoints: null,
     returnOnTotalCostInBasisPoints: 30_210,
+  });
+});
+
+test("lowers the amount left to itemize by each itemized line and keeps the total", () => {
+  const itemized = costLine({
+    amountInCents: ITEMIZED_IN_CENTS,
+    isItemized: true,
+    label: "Deed and registry",
+  });
+  expect(
+    evaluateScenario(
+      referenceScenario({ costLines: [aggregateLine(), itemized] }),
+      REFERENCE_BID_IN_CENTS,
+    ).result,
+  ).toMatchObject({
+    itemizedInCents: ITEMIZED_IN_CENTS,
+    lineAmountsInCents: [3_257_411, ITEMIZED_IN_CENTS],
+    profitInCents: 2_286_911,
+    totalCostInCents: 11_213_089,
+  });
+  expect(
+    evaluateScenario(
+      referenceScenario({
+        costLines: [aggregateLine(), { ...itemized, amountInCents: OVERSIZED_ITEMIZED_IN_CENTS }],
+      }),
+      REFERENCE_BID_IN_CENTS,
+    ).result,
+  ).toMatchObject({
+    lineAmountsInCents: [0, OVERSIZED_ITEMIZED_IN_CENTS],
+    totalCostInCents: 11_855_678,
   });
 });
