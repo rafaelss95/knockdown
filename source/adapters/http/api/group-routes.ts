@@ -2,6 +2,7 @@ import type { ApiContext, ApiHandler } from "#source/adapters/http/api/api-conte
 import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
 import type { Route } from "#source/adapters/http/router.ts";
 import type {
+  AssumptionsRequest,
   BidsView,
   BoardView,
   CreatedGroup,
@@ -35,13 +36,14 @@ import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
 import { HttpMethod } from "#source/adapters/http/router.ts";
 import { groupBids } from "#source/application/bids.ts";
 import { activityFeed } from "#source/application/board-moves.ts";
-import { filterOpportunities, pageOf } from "#source/application/list-filter.ts";
+import { byVerdict, filterOpportunities, pageOf } from "#source/application/list-filter.ts";
 import { finishListImport, importListPart } from "#source/application/list-import.ts";
 import { createOpportunity, listOpportunities } from "#source/application/opportunities.ts";
 import {
   addGroupMember,
   createGroup,
   groupsOf,
+  saveAssumptions,
   saveDecisionRule,
   saveSearch,
   showGroup,
@@ -64,6 +66,11 @@ const routes: readonly Route<ApiHandler>[] = [
   { handler: newMember, method: HttpMethod.POST, pattern: "/api/groups/:groupId/members" },
   { handler: search, method: HttpMethod.POST, pattern: "/api/groups/:groupId/search" },
   { handler: rule, method: HttpMethod.POST, pattern: "/api/groups/:groupId/rules" },
+  {
+    handler: assumptions,
+    method: HttpMethod.POST,
+    pattern: "/api/groups/:groupId/assumptions",
+  },
   { handler: newLot, method: HttpMethod.POST, pattern: "/api/groups/:groupId/opportunities" },
   { handler: importPart, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/parts" },
   { handler: finishImport, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/finish" },
@@ -94,7 +101,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
   const filter = listFilterFrom(context.url.searchParams);
-  const matches = filterOpportunities(items, filter);
+  const matches = byVerdict(filterOpportunities(items, filter));
   const view: GroupLotsView = {
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
     group,
@@ -144,6 +151,12 @@ async function search(context: ApiContext): Promise<Response> {
 async function rule(context: ApiContext): Promise<Response> {
   const request = ruleFrom(await jsonBody(context.request));
   await saveDecisionRule(context.ports, context.actor, parameter(context, "groupId"), request);
+  return jsonResponse(await settingsView(context));
+}
+
+async function assumptions(context: ApiContext): Promise<Response> {
+  const request = assumptionsFrom(await jsonBody(context.request));
+  await saveAssumptions(context.ports, context.actor, parameter(context, "groupId"), request);
   return jsonResponse(await settingsView(context));
 }
 
@@ -211,6 +224,22 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
   return {
     details: await showGroup(context.ports, context.actor, groupId),
     metrics: await groupPilotMetrics(context.ports, context.actor, groupId),
+  };
+}
+
+function assumptionsFrom(body: JsonBody): AssumptionsRequest {
+  return {
+    appraisalShareInBasisPoints: bodyInteger(body, "appraisalShareInBasisPoints"),
+    auctioneerCommissionInBasisPoints: bodyInteger(body, "auctioneerCommissionInBasisPoints"),
+    brokerageInBasisPoints: bodyInteger(body, "brokerageInBasisPoints"),
+    condominiumFeePerMonthInCents: bodyInteger(body, "condominiumFeePerMonthInCents"),
+    deedAndRegistrationInCents: bodyInteger(body, "deedAndRegistrationInCents"),
+    incomeTaxInBasisPoints: bodyInteger(body, "incomeTaxInBasisPoints"),
+    monthsToSale: bodyInteger(body, "monthsToSale"),
+    municipalPropertyTaxPerMonthInCents: bodyInteger(body, "municipalPropertyTaxPerMonthInCents"),
+    propertyTransferTaxInBasisPoints: bodyInteger(body, "propertyTransferTaxInBasisPoints"),
+    renovationInCents: bodyInteger(body, "renovationInCents"),
+    targetReturnInBasisPoints: bodyInteger(body, "targetReturnInBasisPoints"),
   };
 }
 

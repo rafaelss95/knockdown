@@ -1,6 +1,7 @@
 import type {
   CheckedSaleTerms,
   DealMember,
+  GroupAssumptions,
   LotVersion,
   Opportunity,
   Ports,
@@ -17,6 +18,8 @@ import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
+import type { Judgment } from "#source/domain/verdict.ts";
+import { assumedScenario, emptyAssumptions } from "#source/application/assumptions.ts";
 import { costTemplate, debtLineText } from "#source/application/cost-template.ts";
 import { calendarDateOf } from "#source/domain/calendar.ts";
 import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
@@ -36,6 +39,7 @@ import { needsFreshCheck } from "#source/domain/sale-terms.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
+import { judgeLot } from "#source/domain/verdict.ts";
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
 
@@ -114,7 +118,11 @@ export async function opportunityScenario(
   ports: Ports,
   opportunity: Opportunity,
 ): Promise<PricedScenario> {
-  const stored = await storedScenario(ports, opportunity, null);
+  const stored = assumedScenario(
+    await storedScenario(ports, opportunity, null),
+    opportunity.lot,
+    await groupAssumptions(ports, opportunity.groupId),
+  );
   const debts = await ports.debts.forOpportunity(opportunity.id);
   return {
     bidInCents: stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0,
@@ -146,6 +154,7 @@ export async function analyzeOpportunity(
 ): Promise<LotAnalysis> {
   const records: OpportunityRecords = {
     answers: await ports.checklists.answers(opportunity.id),
+    assumptions: await groupAssumptions(ports, opportunity.groupId),
     debts: await ports.debts.forOpportunity(opportunity.id),
     fieldRecords: await ports.lotFields.forOpportunity(opportunity.id),
     members: await ports.deals.members(opportunity.id),
@@ -158,8 +167,14 @@ export async function analyzeOpportunity(
   return analyzeRecords(opportunity, records, requestedBidInCents);
 }
 
+async function groupAssumptions(ports: Ports, groupId: string): Promise<GroupAssumptions> {
+  const group = await ports.groups.find(groupId);
+  return group?.assumptions ?? emptyAssumptions();
+}
+
 export async function groupRecords(ports: Ports, groupId: string): Promise<GroupRecords> {
   const answers = await ports.checklists.answersForGroup(groupId);
+  const assumptions = await groupAssumptions(ports, groupId);
   const debts = await ports.debts.forGroup(groupId);
   const fieldRecords = await ports.lotFields.forGroup(groupId);
   const members = await ports.deals.membersForGroup(groupId);
@@ -171,6 +186,7 @@ export async function groupRecords(ports: Ports, groupId: string): Promise<Group
   return {
     recordsOf: (opportunity) => ({
       answers: answers.get(opportunity.id) ?? [],
+      assumptions,
       debts: debts.get(opportunity.id) ?? [],
       fieldRecords: fieldRecords.get(opportunity.id) ?? [],
       members: members.get(opportunity.id) ?? [],
@@ -188,13 +204,24 @@ export function analyzeRecords(
   records: OpportunityRecords,
   requestedBidInCents: number | null,
 ): LotAnalysis {
-  const { answers, debts, members, reviews, saleTerms, stored } = records;
+  const { answers, assumptions, debts, members, reviews, saleTerms } = records;
+  const stored = assumedScenario(records.stored, opportunity.lot, assumptions);
   const fields = fieldViews(records.versions, records.fieldRecords);
   const needsSaleTermsCheck =
     saleTerms != null &&
     needsFreshCheck(saleTerms.terms, calendarDateOf(saleTerms.checkedAt), records.today);
   return analyze(
-    { answers, debts, fields, members, needsSaleTermsCheck, opportunity, reviews, stored },
+    {
+      answers,
+      debts,
+      fields,
+      members,
+      needsSaleTermsCheck,
+      opportunity,
+      reviews,
+      stored,
+      targetReturnInBasisPoints: assumptions.targetReturnInBasisPoints,
+    },
     requestedBidInCents,
   );
 }
@@ -236,6 +263,11 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     fields,
     groupPlan: plan,
     groupProblems: problems,
+    judgment: judgeLot(
+      scenario,
+      opportunity.lot.priceInCents ?? stored.plannedBidInCents,
+      inputs.targetReturnInBasisPoints,
+    ),
     members,
     monthsRows: monthsSensitivity(scenario, bidInCents),
     neededReviews: needed,
@@ -271,6 +303,7 @@ type AnalysisInputs = {
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
   stored: StoredScenario;
+  targetReturnInBasisPoints: number | null;
 };
 
 type GroupRecords = {
@@ -288,6 +321,7 @@ export type LotAnalysis = {
   fields: readonly FieldView[];
   groupPlan: GroupPlan | null;
   groupProblems: readonly GroupProblem[];
+  judgment: Judgment;
   members: readonly DealMember[];
   monthsRows: readonly SensitivityRow[];
   neededReviews: readonly ReviewSubject[];
@@ -301,6 +335,7 @@ export type LotAnalysis = {
 
 type OpportunityRecords = {
   answers: readonly ChecklistAnswer[];
+  assumptions: GroupAssumptions;
   debts: readonly StoredDebt[];
   fieldRecords: readonly FieldVersion[];
   members: readonly DealMember[];

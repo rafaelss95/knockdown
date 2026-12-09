@@ -1,0 +1,123 @@
+import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
+import { expect, test } from "vitest";
+import type { AssumptionsRequest, CreatedLot } from "#source/contract/api.ts";
+import { markupProblems } from "#tests/client/clean-markup.ts";
+import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
+import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
+
+const PRICE_IN_CENTS = 9_000_000;
+const APPRAISAL_IN_CENTS = 15_000_000;
+const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
+const HALF_APPRAISAL_IN_BASIS_POINTS = 5000;
+const COMMISSION_IN_BASIS_POINTS = 500;
+const TRANSFER_TAX_IN_BASIS_POINTS = 300;
+const DEED_IN_CENTS = 250_000;
+const RENOVATION_IN_CENTS = 1_000_000;
+const CONDOMINIUM_FEE_IN_CENTS = 40_000;
+const PROPERTY_TAX_IN_CENTS = 10_000;
+const MONTHS_TO_SALE = 12;
+const BROKERAGE_IN_BASIS_POINTS = 600;
+const INCOME_TAX_IN_BASIS_POINTS = 1500;
+const TARGET_RETURN_IN_BASIS_POINTS = 2000;
+
+function assumptions(appraisalShareInBasisPoints: number): AssumptionsRequest {
+  return {
+    appraisalShareInBasisPoints,
+    auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
+    brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
+    condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
+    deedAndRegistrationInCents: DEED_IN_CENTS,
+    incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
+    monthsToSale: MONTHS_TO_SALE,
+    municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
+    propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
+    renovationInCents: RENOVATION_IN_CENTS,
+    targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
+  };
+}
+
+async function judgedLot(appraisalShareInBasisPoints: number): Promise<JudgedLot> {
+  const worker = serveLocalWorker();
+  const client = apiClient(worker.ports);
+  const groupPath = await newGroupPath(client);
+  await client.post(`${groupPath}/assumptions`, assumptions(appraisalShareInBasisPoints));
+  const created = await jsonOf<CreatedLot>(
+    client.post(`${groupPath}/opportunities`, {
+      address: "Rua A, 1",
+      appraisalValueInCents: APPRAISAL_IN_CENTS,
+      city: "Aracaju",
+      kind: "house",
+      priceInCents: PRICE_IN_CENTS,
+      saleType: "judicial",
+      state: "se",
+    }),
+  );
+  return {
+    groupId: groupPath.replace("/api/groups/", ""),
+    opportunityId: created.opportunity.id,
+  };
+}
+
+function section(name: string): HTMLElement {
+  return screen.getByRole("heading", { level: 2, name }).closest("section") ?? document.body;
+}
+
+test("shows the verdict of a lot with the group assumptions and the bid for the target", async () => {
+  const { opportunityId } = await judgedLot(WHOLE_APPRAISAL_IN_BASIS_POINTS);
+  openApplication(`/opportunities/${opportunityId}`);
+  await screen.findByRole("heading", { level: 2, name: "Veredito" });
+  const verdict = section("Veredito");
+  expect(verdict).toHaveTextContent("Abaixo da meta");
+  expect(verdict).toHaveTextContent("Retorno no lance mínimo 16,74%");
+  expect(verdict).toHaveTextContent("Meta do grupo 20,00%");
+  expect(verdict).toHaveTextContent("Lance máximo para a meta");
+  expect(verdict).toHaveTextContent("não uma recomendação");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("marks a lot that loses money in the list", async () => {
+  const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
+  openApplication(`/groups/${groupId}`);
+  const title = await screen.findByRole("link", { name: "Casa · Rua A, 1" });
+  const row = title.closest("li") ?? document.body;
+  expect(row).toHaveTextContent("Não vale");
+  expect(row).toHaveTextContent("dá prejuízo já no lance mínimo");
+});
+
+test("saves the group assumptions on the members page and refuses a negative one", async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`/groups/${groupPath.replace("/api/groups/", "")}/settings`);
+  await screen.findByRole("heading", { level: 2, name: "Premissas do grupo" });
+  const panel = section("Premissas do grupo");
+  const target = within(panel).getByLabelText("Retorno mínimo sobre o custo total (%)");
+  fireEvent.input(target, { target: { value: "20" } });
+  fireEvent.input(within(panel).getByLabelText("Reforma (R$)"), {
+    target: { value: "15.000,00" },
+  });
+  fireEvent.input(within(panel).getByLabelText("Meses até a venda"), {
+    target: { value: "12" },
+  });
+  fireEvent.click(within(panel).getByRole("button", { name: "Salvar" }));
+  await waitFor(() => {
+    expect(
+      within(section("Premissas do grupo")).getByLabelText(
+        "Retorno mínimo sobre o custo total (%)",
+      ),
+    ).toHaveValue("20,00");
+  });
+  const saved = section("Premissas do grupo");
+  expect(within(saved).getByLabelText("Reforma (R$)")).toHaveValue("15000,00");
+  expect(within(saved).getByLabelText("Meses até a venda")).toHaveValue("12");
+  fireEvent.input(within(saved).getByLabelText("Reforma (R$)"), { target: { value: "-5" } });
+  fireEvent.click(within(saved).getByRole("button", { name: "Salvar" }));
+  await expect(within(saved).findByRole("alert")).resolves.toHaveTextContent(
+    "Um valor está negativo",
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+type JudgedLot = {
+  groupId: string;
+  opportunityId: string;
+};

@@ -21,6 +21,9 @@ const MAXIMUM_PRICE_IN_CENTS = 15_000_000;
 const MINIMUM_DISCOUNT_IN_BASIS_POINTS = 3000;
 const LOT_COUNT = 3;
 const FEED_ENTRY_COUNT = 4;
+const APPRAISAL_SHARE_IN_BASIS_POINTS = 8500;
+const ASSUMED_MONTHS_TO_SALE = 12;
+const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 
 test("answers every refused API request with JSON problems", async () => {
   const ports = testPorts();
@@ -99,6 +102,27 @@ test("reads the lots of a group with the filters, the page, and the feed", async
   expect(board.items).toHaveLength(LOT_COUNT);
   const bids = await jsonOf<BidsView>(client.get(`${groupPath}/bids`));
   expect(bids.bids).toEqual([]);
+});
+
+test("saves the group assumptions and refuses a negative one", async () => {
+  const ports = testPorts();
+  const client = apiClient(ports);
+  const groupPath = await newGroupPath(client);
+  const saved = await jsonOf<SettingsView>(
+    client.post(`${groupPath}/assumptions`, {
+      appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
+      monthsToSale: ASSUMED_MONTHS_TO_SALE,
+      targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
+    }),
+  );
+  expect(saved.details.group.assumptions).toMatchObject({
+    appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
+    brokerageInBasisPoints: null,
+    monthsToSale: ASSUMED_MONTHS_TO_SALE,
+    targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
+  });
+  const negative = await client.post(`${groupPath}/assumptions`, { monthsToSale: -1 });
+  await expect(negative.json()).resolves.toEqual({ problems: ["amount"] });
 });
 
 test("changes the members, the saved search, and a decision rule", async () => {

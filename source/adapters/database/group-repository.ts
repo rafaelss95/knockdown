@@ -1,6 +1,6 @@
 import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { GroupRepository, PurchaseGroup } from "#source/application/ports.ts";
-import { savedSearchFromJson } from "#source/adapters/database/lot-json.ts";
+import { assumptionsFromJson, savedSearchFromJson } from "#source/adapters/database/lot-json.ts";
 import { personFrom } from "#source/adapters/database/people-repository.ts";
 import { enumMember, textColumn } from "#source/adapters/database/rows.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
@@ -24,9 +24,16 @@ export function groupRepository(database: Database): GroupRepository {
     create: async (group, createdBy, createdAt) => {
       await database
         .prepare(
-          "INSERT INTO purchase_groups (id, name, saved_search, created_at, created_by) VALUES (?, ?, ?, ?, ?)",
+          "INSERT INTO purchase_groups (id, name, saved_search, assumptions, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)",
         )
-        .bind(group.id, group.name, JSON.stringify(group.savedSearch), createdAt, createdBy)
+        .bind(
+          group.id,
+          group.name,
+          JSON.stringify(group.savedSearch),
+          JSON.stringify(group.assumptions),
+          createdAt,
+          createdBy,
+        )
         .run();
     },
     find: async (groupId) => {
@@ -64,6 +71,12 @@ export function groupRepository(database: Database): GroupRepository {
         subject: enumMember(Object.values(DecisionSubject), textColumn(row, "subject")),
       }));
     },
+    saveAssumptions: async (groupId, assumptions) => {
+      await database
+        .prepare("UPDATE purchase_groups SET assumptions = ? WHERE id = ?")
+        .bind(JSON.stringify(assumptions), groupId)
+        .run();
+    },
     saveRule: async (groupId, rule) => {
       await database
         .prepare(
@@ -83,6 +96,7 @@ export function groupRepository(database: Database): GroupRepository {
 
 function groupFrom(row: Row): PurchaseGroup {
   return {
+    assumptions: assumptionsFromJson(textColumn(row, "assumptions")),
     id: textColumn(row, "id"),
     name: textColumn(row, "name"),
     savedSearch: savedSearchFromJson(textColumn(row, "saved_search")),

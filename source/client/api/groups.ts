@@ -1,4 +1,5 @@
 import type {
+  AssumptionsRequest,
   BidsView,
   BoardView,
   CreatedGroup,
@@ -51,6 +52,13 @@ export async function loadSettings(groupId: string): Promise<SettingsView> {
 
 export async function addMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
   return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/members`, request);
+}
+
+export async function saveAssumptions(
+  groupId: string,
+  request: AssumptionsRequest,
+): Promise<SettingsView> {
+  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/assumptions`, request);
 }
 
 export async function saveRule(groupId: string, request: RuleRequest): Promise<SettingsView> {

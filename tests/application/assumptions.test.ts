@@ -1,0 +1,166 @@
+import { expect, test } from "vitest";
+import type { GroupAssumptions, Person, Ports } from "#source/application/ports.ts";
+import { emptyAssumptions } from "#source/application/assumptions.ts";
+import { runDailyJob } from "#source/application/board-automation.ts";
+import { undoAutomaticMove } from "#source/application/board-moves.ts";
+import { assumptionSource } from "#source/application/cost-template.ts";
+import { importLots } from "#source/application/list-import.ts";
+import { saveAssumptions } from "#source/application/people.ts";
+import { ActivityKind } from "#source/application/ports.ts";
+import { saveScenarioInputs, showLot } from "#source/application/scenario-editing.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
+import { BoardColumn, MoveReason } from "#source/domain/board.ts";
+import { EvidenceClass } from "#source/domain/evidence.ts";
+import { Verdict } from "#source/domain/verdict.ts";
+import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
+
+const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
+const COMMISSION_IN_BASIS_POINTS = 500;
+const TRANSFER_TAX_IN_BASIS_POINTS = 300;
+const DEED_IN_CENTS = 250_000;
+const RENOVATION_IN_CENTS = 1_000_000;
+const CONDOMINIUM_FEE_IN_CENTS = 40_000;
+const PROPERTY_TAX_IN_CENTS = 10_000;
+const MONTHS_TO_SALE = 12;
+const BROKERAGE_IN_BASIS_POINTS = 600;
+const INCOME_TAX_IN_BASIS_POINTS = 1500;
+const TARGET_RETURN_IN_BASIS_POINTS = 2000;
+const LOW_TARGET_IN_BASIS_POINTS = 1000;
+const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
+const LOSING_SHARE_IN_BASIS_POINTS = 5000;
+
+function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
+  return {
+    appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
+    auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
+    brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
+    condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
+    deedAndRegistrationInCents: DEED_IN_CENTS,
+    incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
+    monthsToSale: MONTHS_TO_SALE,
+    municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
+    propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
+    renovationInCents: RENOVATION_IN_CENTS,
+    targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
+    ...overrides,
+  };
+}
+
+async function importedLot(assumptions: GroupAssumptions): Promise<ImportedLot> {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    throw new RangeError("the group needs an owner");
+  }
+  await saveAssumptions(ports, owner, group.id, assumptions);
+  await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
+  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  if (opportunity == null) {
+    throw new RangeError("the import creates one lot");
+  }
+  return { opportunityId: opportunity.id, owner, ports };
+}
+
+test("fills every missing input of a new lot from the group assumptions", async () => {
+  const { opportunityId, owner, ports } = await importedLot(groupAssumptions());
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(
+    analysis.scenario.costLines.every(
+      (line) =>
+        line.evidence.evidenceClass === EvidenceClass.HYPOTHESIS &&
+        line.evidence.source === assumptionSource(),
+    ),
+  ).toBe(true);
+  expect(analysis.scenario).toMatchObject({
+    monthsToSale: MONTHS_TO_SALE,
+    salePriceEvidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: assumptionSource() },
+    salePriceInCents: 13_093_000,
+  });
+  expect(analysis.evaluation.result).toMatchObject({
+    profitInCents: 1_677_295,
+    returnOnTotalCostInBasisPoints: 1469,
+  });
+  expect(analysis.judgment).toMatchObject({
+    bidInCents: 7_855_678,
+    maximumBidInCents: 7_306_203,
+    verdict: Verdict.BELOW_TARGET,
+  });
+});
+
+test("keeps the values a member typed over the group assumptions", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
+  );
+  await saveScenarioInputs(ports, owner, opportunityId, {
+    monthsToSale: null,
+    plannedBidInCents: null,
+    salePriceEvidence: { evidenceClass: EvidenceClass.REPORTED, source: "Broker" },
+    salePriceInCents: TYPED_SALE_PRICE_IN_CENTS,
+    targetProfitInCents: 0,
+  });
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.scenario).toMatchObject({
+    monthsToSale: MONTHS_TO_SALE,
+    salePriceInCents: TYPED_SALE_PRICE_IN_CENTS,
+  });
+  expect(analysis.judgment.verdict).toBe(Verdict.WORTHWHILE);
+});
+
+test("calls a lot a loss when the estimated sale price does not cover the costs", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
+  );
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
+});
+
+test("leaves a lot incomplete while the group has no assumptions", async () => {
+  const { opportunityId, owner, ports } = await importedLot(emptyAssumptions());
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.judgment.verdict).toBe(Verdict.INCOMPLETE);
+  expect(analysis.judgment.missingInputs.length).toBeGreaterThan(0);
+});
+
+test("stores the assumptions, logs the change, and refuses negative values", async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await saveAssumptions(ports, owner, group.id, groupAssumptions());
+  await expect(ports.groups.find(group.id)).resolves.toMatchObject({
+    assumptions: groupAssumptions(),
+  });
+  await expect(ports.activities.recent(group.id, 1)).resolves.toMatchObject([
+    { detail: { part: "assumptions" } },
+  ]);
+  await expect(
+    saveAssumptions(ports, owner, group.id, groupAssumptions({ renovationInCents: -1 })),
+  ).rejects.toThrow(ValidationError);
+});
+
+type ImportedLot = {
+  opportunityId: string;
+  owner: Person;
+  ports: Ports;
+};
+
+test("the daily job discards a lot that loses money and a member can undo it", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
+  );
+  await expect(runDailyJob(ports)).resolves.toBe(1);
+  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
+    boardColumn: BoardColumn.DISCARDED,
+  });
+  await expect(
+    ports.activities.latest(opportunityId, ActivityKind.CARD_MOVED),
+  ).resolves.toMatchObject({ detail: { reason: MoveReason.VERDICT_LOSS } });
+  await expect(undoAutomaticMove(ports, owner, opportunityId)).resolves.toMatchObject({
+    boardColumn: BoardColumn.DISCOVERED,
+    isHeld: true,
+  });
+  await expect(runDailyJob(ports)).resolves.toBe(0);
+});

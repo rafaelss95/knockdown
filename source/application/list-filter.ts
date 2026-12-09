@@ -3,6 +3,7 @@ import type { BoardColumn } from "#source/domain/board.ts";
 import type { PropertyKind } from "#source/domain/lot.ts";
 import { DecisionOutcome } from "#source/domain/decision.ts";
 import { normalizedPlaceName } from "#source/domain/lot.ts";
+import { verdictRank } from "#source/domain/verdict.ts";
 
 const LOTS_PER_PAGE = 50;
 
@@ -42,6 +43,13 @@ export function filterOpportunities(
     matches.push(item);
   }
   return matches;
+}
+
+export function byVerdict(items: readonly OpportunityListItem[]): OpportunityListItem[] {
+  return items.toSorted(
+    (one, other) =>
+      verdictRank(one.analysis.judgment.verdict) - verdictRank(other.analysis.judgment.verdict),
+  );
 }
 
 export function pageOf<T>(items: readonly T[], requestedPageNumber: number): ListPage<T> {

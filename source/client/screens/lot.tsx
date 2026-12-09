@@ -24,6 +24,7 @@ import { ReviewsPanel } from "#source/client/parts/reviews-panel.tsx";
 import { SaleTermsPanel } from "#source/client/parts/sale-terms-panel.tsx";
 import { ScenarioForm } from "#source/client/parts/scenario-form.tsx";
 import { TasksPanel } from "#source/client/parts/tasks-panel.tsx";
+import { VerdictPanel } from "#source/client/parts/verdict-panel.tsx";
 
 export function LotScreen(): JSX.Element {
   const params = useParams();
@@ -39,6 +40,7 @@ export function LotScreen(): JSX.Element {
       <LotHeader onView={show} view={view()} />
       <div class="split">
         <div class="stack">
+          <VerdictPanel analysis={view().analysis} />
           <DealRuler analysis={view().analysis} opportunityId={opportunityId()} />
           <ResultsPanel analysis={view().analysis} />
           <CostSheet analysis={view().analysis} onView={show} opportunityId={opportunityId()} />

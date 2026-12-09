@@ -1,4 +1,5 @@
 import type { Row } from "#source/adapters/database/database.ts";
+import type { GroupAssumptions } from "#source/application/ports.ts";
 import type { Lot, SavedSearch } from "#source/domain/lot.ts";
 import {
   enumArray,
@@ -12,6 +13,32 @@ import {
 } from "#source/adapters/database/rows.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+
+export function assumptionsFromJson(text: string): GroupAssumptions {
+  const record: Row = parseObject(text);
+  return {
+    appraisalShareInBasisPoints: nullableIntegerColumn(record, "appraisalShareInBasisPoints"),
+    auctioneerCommissionInBasisPoints: nullableIntegerColumn(
+      record,
+      "auctioneerCommissionInBasisPoints",
+    ),
+    brokerageInBasisPoints: nullableIntegerColumn(record, "brokerageInBasisPoints"),
+    condominiumFeePerMonthInCents: nullableIntegerColumn(record, "condominiumFeePerMonthInCents"),
+    deedAndRegistrationInCents: nullableIntegerColumn(record, "deedAndRegistrationInCents"),
+    incomeTaxInBasisPoints: nullableIntegerColumn(record, "incomeTaxInBasisPoints"),
+    monthsToSale: nullableIntegerColumn(record, "monthsToSale"),
+    municipalPropertyTaxPerMonthInCents: nullableIntegerColumn(
+      record,
+      "municipalPropertyTaxPerMonthInCents",
+    ),
+    propertyTransferTaxInBasisPoints: nullableIntegerColumn(
+      record,
+      "propertyTransferTaxInBasisPoints",
+    ),
+    renovationInCents: nullableIntegerColumn(record, "renovationInCents"),
+    targetReturnInBasisPoints: nullableIntegerColumn(record, "targetReturnInBasisPoints"),
+  };
+}
 
 export function lotFromJson(text: string): Lot {
   const record = parseObject(text);

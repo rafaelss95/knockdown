@@ -52,6 +52,7 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 | `scenario.ts`     | Scenario drafts, missing inputs, and the evaluation of a complete scenario            |
 | `ceiling.ts`      | The return ceiling and the break-even points                                          |
 | `sensitivity.ts`  | Results across sale prices and months                                                 |
+| `verdict.ts`      | The verdict of a lot at its minimum price and the largest bid for the target          |
 | `group.ts`        | Share weights, splits, cash before sale, shortfalls, the pocket ceiling and bid limit |
 | `decision.ts`     | Decision rules and vote tallies                                                       |
 | `board.ts`        | Board columns, entry rules, automatic moves, and manual move checks                   |
@@ -76,6 +77,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `showLot`                               | Evaluates the scenario, the ceiling, the break-even points, and the group plan   |
 | `saveScenarioInputs` and `saveCostLine` | Record the sale price, months, target profit, planned bid, and each cost line    |
 | `createGroup` and `addGroupMember`      | Start a group and add its members                                                |
+| `saveAssumptions`                       | Records the group assumptions that fill every input nobody typed on a lot        |
 | `joinDeal` and `updateDealMember`       | Join a deal and record each member's role, typed share, and maximum contribution |
 | `castVote`                              | Records a vote, tallies it, and moves the card when the rule passes              |
 | `recordBid`                             | Records a bid with its stage, deposit, payment method, and the ceiling alert     |
@@ -96,7 +98,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `IdentifierSource` | `crypto.randomUUID` in the Worker     |
 | `ActivityLog`      | A D1 repository                       |
 
-The lot list, My bids, and the daily job call `groupRecords`, which reads each table once for the whole group, and then `analyzeRecords` for each lot. The lot page calls `analyzeOpportunity`, which reads one lot (D-46).
+Before it evaluates a lot, `analyzeRecords` fills every missing input from the group assumptions with `assumedScenario` in `assumptions.ts`, and then judges the lot with `judgeLot` (D-28, D-29). The lot list, My bids, and the daily job call `groupRecords`, which reads each table once for the whole group, and then `analyzeRecords` for each lot. The lot page calls `analyzeOpportunity`, which reads one lot (D-46).
 
 Every use case that changes data a member typed also adds an activity through `memberActivity` or `groupActivity` in `audit.ts`, with the author, the time, and the values it recorded or removed (D-19).
 

@@ -1,5 +1,6 @@
 import { BidStatus } from "#source/domain/bid.ts";
 import { DecisionOutcome } from "#source/domain/decision.ts";
+import { Verdict } from "#source/domain/verdict.ts";
 
 export enum BoardColumn {
   BID_PLACED = "bid-placed",
@@ -24,6 +25,7 @@ export enum MoveReason {
   TRIAGE_APPROVED = "triage-approved",
   TRIAGE_REJECTED = "triage-rejected",
   UNDONE = "undone",
+  VERDICT_LOSS = "verdict-loss",
 }
 
 const columnOrder = [
@@ -65,7 +67,7 @@ export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove 
       return null;
     }
     case BoardColumn.DISCOVERED: {
-      return triageMove(facts.triageOutcome);
+      return triageMove(facts.triageOutcome, facts.verdict);
     }
     case BoardColumn.IN_ANALYSIS: {
       return facts.hasNoticeLink && facts.hasPropertyRecordLink
@@ -114,13 +116,15 @@ function isReadyForBid(facts: CardFacts): boolean {
   return facts.criticalTaskCount === 0 && facts.hasCeiling && facts.hasBidDecision;
 }
 
-function triageMove(outcome: DecisionOutcome): BoardMove | null {
+function triageMove(outcome: DecisionOutcome, verdict: Verdict): BoardMove | null {
   switch (outcome) {
     case DecisionOutcome.APPROVED: {
       return { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS };
     }
     case DecisionOutcome.OPEN: {
-      return null;
+      return verdict === Verdict.LOSS
+        ? { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED }
+        : null;
     }
     case DecisionOutcome.REJECTED: {
       return { reason: MoveReason.TRIAGE_REJECTED, to: BoardColumn.DISCARDED };
@@ -141,6 +145,7 @@ export type CardFacts = {
   hasNoticeLink: boolean;
   hasPropertyRecordLink: boolean;
   triageOutcome: DecisionOutcome;
+  verdict: Verdict;
 };
 
 export type Settlement = {

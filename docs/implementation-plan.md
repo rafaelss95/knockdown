@@ -142,6 +142,18 @@ The steps and their rules are in [solid-migration.md](solid-migration.md) (D-64)
 | Dossier                                       | The printed dossier keeps each section whole on its page                        | Done   |
 | Cutover                                       | The app answers at `/`, the HTML routes are gone, and the docs describe the app | Done   |
 
+## M9 Verdict
+
+The owner asked for Knockdown to say on its own when a lot is worth buying (D-09, D-28, D-29).
+
+| Task                                                                                   | Requirement | Status |
+| -------------------------------------------------------------------------------------- | ----------- | ------ |
+| `verdict.ts`: the verdict at the minimum price and the largest bid for the target      | FR-30       | Done   |
+| Group assumptions fill every missing input of a lot as a hypothesis                    | FR-29       | Done   |
+| The members page edits the assumptions, and the API refuses a negative one             | FR-29       | Done   |
+| The lot page shows the verdict, and the list shows it on every row, worthwhile first   | FR-30       | Done   |
+| The daily job discards a triage card whose verdict is a loss, and the feed can undo it | FR-30, D-09 | Done   |
+
 ## Working rules
 
 - One task per commit, with a Conventional Commit subject.

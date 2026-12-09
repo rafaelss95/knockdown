@@ -3,6 +3,7 @@ import type { ListFilter } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import { moveCard } from "#source/application/board-moves.ts";
 import {
+  byVerdict,
   emptyListFilter,
   filterOpportunities,
   isFiltering,
@@ -14,6 +15,7 @@ import { castVote } from "#source/application/votes.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
+import { Verdict } from "#source/domain/verdict.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
 const LONG_LIST_COUNT = 120;
@@ -91,4 +93,26 @@ test("splits a long list into pages of fifty and keeps the page inside the list"
   expect(pageOf(items, 0).pageNumber).toBe(1);
   expect(pageOf(items, LAST_PAGE_NUMBER + 1).pageNumber).toBe(LAST_PAGE_NUMBER);
   expect(pageOf([], 1)).toEqual({ items: [], pageCount: 1, pageNumber: 1 });
+});
+
+test("lists worthwhile lots first and losses last, keeping the order of equal verdicts", async () => {
+  const items = await listedLots();
+  const [apartment, house, land] = items;
+  if (apartment == null || house == null || land == null) {
+    return;
+  }
+  const judged = (item: OpportunityListItem, verdict: Verdict): OpportunityListItem => ({
+    ...item,
+    analysis: { ...item.analysis, judgment: { ...item.analysis.judgment, verdict } },
+  });
+  expect(
+    identifiers(
+      byVerdict([
+        judged(apartment, Verdict.LOSS),
+        judged(house, Verdict.INCOMPLETE),
+        judged(land, Verdict.WORTHWHILE),
+      ]),
+    ),
+  ).toEqual(["land", "house", "apartment"]);
+  expect(identifiers(byVerdict(items))).toEqual(identifiers(items));
 });

@@ -52,6 +52,12 @@ A card that a member moved back, discarded, or returned with an undo stays in th
 
 Why: an automatic rule must never overturn a decision a member just made and explained.
 
+### D-09 A loss at the minimum price discards a card in triage
+
+While the triage of a card is open, the daily job discards it when its verdict is a loss (D-29), and logs the reason in the feed. A triage vote that passed wins over the verdict. The undo in the feed brings the card back and holds it (D-08). A card that a member moved forward is never discarded by the verdict.
+
+Why: the owner asked for Knockdown to say on its own which lots are not worth buying. A lot that loses money even at its minimum price, with the group's own assumptions, needs no vote to leave triage, and the undo keeps the decision reversible.
+
 ## Data and evidence
 
 ### D-10 Every number has an evidence class
@@ -142,13 +148,13 @@ Why: limits help a group decide better than a single forecast.
 
 ### D-24 Income tax is a hypothesis until an accountant approves it
 
-The first release supports individual buyers only. The income tax line uses a rate the group types, labeled as a hypothesis until a professional review is recorded. There is no default rate. (Q7)
+The first release supports individual buyers only. The income tax line uses a rate the group types, labeled as a hypothesis until a professional review is recorded. There is no default rate. The group may type its own rate in its assumptions (D-28), and that rate stays a hypothesis. (Q7)
 
 Why: the right treatment depends on the buyer and the structure, and a default would look like advice.
 
 ### D-25 The sale price is typed with its evidence
 
-The estimated sale price is typed with its evidence class and source. The sensitivity table shows the result at 80%, 90%, 100%, and 110% of that price. (Q8)
+The estimated sale price is typed with its evidence class and source. Until a member types it, the group's share of the appraisal value estimates it as a hypothesis (D-28). The sensitivity table shows the result at 80%, 90%, 100%, and 110% of that price. (Q8)
 
 Why: there is no reliable public source of comparable sales for these cities.
 
@@ -163,6 +169,18 @@ Why: the group buys with its own money today.
 The R$ 33,574.11 of the group's spreadsheet is one cost line marked "to itemize" until the group provides the breakdown. The reference example with that line is the first regression test. A line marked as part of the aggregate lowers the amount left to itemize by its own amount, so the total stays the same until the itemized lines pass the aggregate. The cost sheet shows the aggregate, the itemized part, and what is left. (Q13)
 
 Why: the breakdown is unknown, and inventing one would fake precision.
+
+### D-28 Group assumptions fill what nobody typed
+
+The group records its assumptions once on the members page: a target return on total cost, a share of the appraisal value as the estimated sale price, the months to the sale, and a value for each line of the cost template. Knockdown applies them when it reads a lot, to every input whose evidence is missing, as a hypothesis with the source "group assumptions". It does not store them on the lot, so a new assumption reaches every lot at once. A value a member recorded wins. A template line is matched by its label, kind, and group, so a renamed line keeps only what members type. There are no built-in values.
+
+Why: a new lot used to show "not calculated" until someone filled ten inputs by hand, so nothing was automatic after the import. Values the group types keep the numbers theirs, while values built into the product would look like advice (D-24).
+
+### D-29 The verdict checks the group's own rule
+
+Each lot gets a verdict at its minimum price: worthwhile when the return on total cost reaches the group's target, below the target when there is profit under it, a loss when the profit is negative, and incomplete when an input or the target is missing. The verdict shows the largest bid that still reaches the target. Its text names the group's assumptions and says it is a calculation on hypotheses, not a recommendation. The lot list puts worthwhile lots first.
+
+Why: the owner asked for Knockdown to say when a lot is worth buying. Judging at the minimum price makes a loss mean that no bid works, and the target comes from the group, so the verdict applies the group's rule instead of giving advice.
 
 ## Group purchase
 

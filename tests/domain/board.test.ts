@@ -13,6 +13,7 @@ import {
   settleColumn,
 } from "#source/domain/board.ts";
 import { DecisionOutcome } from "#source/domain/decision.ts";
+import { Verdict } from "#source/domain/verdict.ts";
 
 const quiet: CardFacts = {
   bidStatus: null,
@@ -22,6 +23,7 @@ const quiet: CardFacts = {
   hasNoticeLink: false,
   hasPropertyRecordLink: false,
   triageOutcome: DecisionOutcome.OPEN,
+  verdict: Verdict.INCOMPLETE,
 };
 const ready: CardFacts = {
   ...quiet,
@@ -31,6 +33,27 @@ const ready: CardFacts = {
   hasPropertyRecordLink: true,
   triageOutcome: DecisionOutcome.APPROVED,
 };
+
+test("discards an open triage card whose verdict is a loss, but never against the votes", () => {
+  const loss = { ...quiet, verdict: Verdict.LOSS };
+  expect({
+    approved: automaticMove(BoardColumn.DISCOVERED, {
+      ...loss,
+      triageOutcome: DecisionOutcome.APPROVED,
+    }),
+    belowTarget: automaticMove(BoardColumn.DISCOVERED, {
+      ...quiet,
+      verdict: Verdict.BELOW_TARGET,
+    }),
+    inAnalysis: automaticMove(BoardColumn.IN_ANALYSIS, loss),
+    open: automaticMove(BoardColumn.DISCOVERED, loss),
+  }).toEqual({
+    approved: { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS },
+    belowTarget: null,
+    inAnalysis: null,
+    open: { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED },
+  });
+});
 
 test("lists the columns in board order", () => {
   expect(boardColumns()).toEqual([

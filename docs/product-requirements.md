@@ -46,7 +46,7 @@ Every repetitive and reversible step runs on its own when the source allows it: 
 
 ## 4. Release scope
 
-The first release (v1) contains the requirements FR-01 to FR-28. The later requirements LR-01 to LR-10 are planned in [implementation-plan.md](implementation-plan.md) and wait for the conditions written next to them (D-02).
+The first release (v1) contains the requirements FR-01 to FR-30. The later requirements LR-01 to LR-10 are planned in [implementation-plan.md](implementation-plan.md) and wait for the conditions written next to them (D-02).
 
 ## 5. Functional requirements
 
@@ -212,7 +212,7 @@ The board has the columns Discovered, In analysis, Diligence, Ready to bid, Bid 
 | Ready to bid | No critical task is open, the ceiling is calculated, and the group voted to bid |
 | Bid placed   | A bid was recorded as placed                                                    |
 | Won          | A bid was recorded as won                                                       |
-| Discarded    | The triage rule rejected it, or a member discarded it with a reason             |
+| Discarded    | The triage rule rejected it, the verdict is a loss, or a member discarded it    |
 
 - Recording the property record link on a card in analysis that already has the notice link moves it to Diligence and logs the reason.
 - A card that a member moved back or discarded stays where the member put it. Automatic moves start again when a member moves it forward or resumes them (D-08).
@@ -255,6 +255,23 @@ Every change records who made it and when. Evidence and decisions are never dele
 Each opportunity has a printable dossier page with the lot, sale type, evidence, differences, assumptions, formulas, results, open tasks, professional reviews needed, the author, and the generation time. The cost sheet also downloads as a CSV file.
 
 - The dossier of the reference example states that the R$ 33,574.11 is still to itemize.
+
+### FR-29 Group assumptions
+
+The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28). Each assumption may be empty. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions". A value a member recorded on the lot always wins.
+
+- With a share of 100.00% and an appraisal value of R$ 130,930.00, a new lot shows an estimated sale price of R$ 130,930.00 as a hypothesis.
+- A negative assumption is refused.
+- Changing an assumption changes every lot that still relies on it, without touching the values members recorded.
+
+### FR-30 Verdict
+
+Each lot shows a verdict at its minimum price against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict also shows the return at the minimum price, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last.
+
+- With a target of 20.00%, the reference example is worthwhile, and the largest bid for the target is R$ 78,930.57.
+- With a target of 25.00%, the reference example is below the target, and the largest bid for the target is R$ 74,430.21.
+- A lot that loses money at its minimum price is a loss even when the group has no target.
+- While the triage is open, the daily job discards a card whose verdict is a loss and logs the reason. The feed can undo it, and the undo holds the card (D-09).
 
 ## 6. Later requirements
 
@@ -355,6 +372,19 @@ The reference example with three members in equal shares and maximum contributio
 
 With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares, the pocket ceiling rises to R$ 120,000.00 and the profit shares are R$ 5,717.28 for the first three members and R$ 5,717.27 for the fourth.
 
+### 7.7 Verdict
+
+```text
+B0 = the minimum price of the lot, or the planned bid when the lot has no price
+loss when profit(B0) < 0
+worthwhile when return on total cost(B0) >= target return
+below the target when return on total cost(B0) < target return
+incomplete when an input, the price, or the target is missing
+largest bid for the target = largest B with return on total cost(B) >= target return
+```
+
+The return is compared after rounding half up to two decimals, as it is shown. The bid is found by bisection over cents, like the return ceiling (D-22).
+
 ## 8. Non-functional requirements
 
 - Traceability: no number appears without a source, a report, or a named hypothesis.
@@ -374,7 +404,7 @@ With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares
 | Entity           | Holds                                                                            |
 | ---------------- | -------------------------------------------------------------------------------- |
 | Person           | E-mail from Access, display name, first visit                                    |
-| Group            | Name, share mode, purchase structure, exit rule, decision rules                  |
+| Group            | Name, share mode, purchase structure, exit rule, decision rules, assumptions     |
 | Membership       | Person, group, weight, maximum contribution, role, join order                    |
 | Opportunity      | Lot fields, source, board column, group                                          |
 | Value version    | Field, value, evidence class, source, author, time                               |
@@ -390,10 +420,10 @@ With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares
 
 ## 10. Screens
 
-1. Opportunities: the list with mini rulers, triage votes, filters, and the "What changed" feed.
+1. Opportunities: the list with verdicts, mini rulers, triage votes, filters, and the "What changed" feed.
 2. Board: the seven columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
-4. Group: members, shares, contributions, pocket ceiling, rules, and votes.
+4. Group: members, assumptions, shares, contributions, pocket ceiling, rules, and votes.
 5. My bids.
 6. Import: upload, result counts, and rejected rows.
 7. Dossier: the printable summary.
@@ -414,6 +444,7 @@ All screens follow the sober direction with the deal ruler as the only expressiv
 | The CAIXA list format changes                      | The importer validates the header and rejects unknown formats  |
 | A member reads a hypothesis as a fact              | Evidence classes on every number and "not calculated" for gaps |
 | The group mistakes a ceiling for a recommendation  | Labels on every ceiling and break-even point                   |
+| The group mistakes a verdict for advice            | The verdict names the group rule and says it is a calculation  |
 | Access is misconfigured and the Worker is exposed  | The Worker verifies the token itself and fails closed          |
 | A legal or tax assumption is wrong                 | Professional reviews recorded per assumption, tasks until then |
 | A share of a deal reaches people outside the group | No public pages and invitation by members only                 |

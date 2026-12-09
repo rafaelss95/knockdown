@@ -1,0 +1,93 @@
+import type { MissingInput, Scenario, ScenarioResult } from "#source/domain/scenario.ts";
+import { largestSatisfying } from "#source/domain/bisection.ts";
+import { evaluateScenario } from "#source/domain/scenario.ts";
+
+export enum Verdict {
+  BELOW_TARGET = "below-target",
+  INCOMPLETE = "incomplete",
+  LOSS = "loss",
+  WORTHWHILE = "worthwhile",
+}
+
+const verdictOrder = [
+  Verdict.WORTHWHILE,
+  Verdict.BELOW_TARGET,
+  Verdict.INCOMPLETE,
+  Verdict.LOSS,
+] as const;
+
+export function verdictRank(verdict: Verdict): number {
+  return verdictOrder.indexOf(verdict);
+}
+
+export function judgeLot(
+  scenario: Scenario,
+  bidInCents: number | null,
+  targetReturnInBasisPoints: number | null,
+): Judgment {
+  const judgment: Judgment = {
+    bidInCents,
+    maximumBidInCents: null,
+    missingInputs: [],
+    returnOnTotalCostInBasisPoints: null,
+    targetReturnInBasisPoints,
+    verdict: Verdict.INCOMPLETE,
+  };
+  if (bidInCents == null) {
+    return judgment;
+  }
+  const evaluation = evaluateScenario(scenario, bidInCents);
+  if (evaluation.result == null) {
+    return { ...judgment, missingInputs: evaluation.missingInputs };
+  }
+  return {
+    ...judgment,
+    maximumBidInCents: maximumBidForTarget(scenario, evaluation.result, targetReturnInBasisPoints),
+    returnOnTotalCostInBasisPoints: evaluation.result.returnOnTotalCostInBasisPoints,
+    verdict: verdictOf(evaluation.result, targetReturnInBasisPoints),
+  };
+}
+
+function verdictOf(result: ScenarioResult, targetReturnInBasisPoints: number | null): Verdict {
+  if (result.profitInCents < 0) {
+    return Verdict.LOSS;
+  }
+  const returnInBasisPoints = result.returnOnTotalCostInBasisPoints;
+  if (targetReturnInBasisPoints == null || returnInBasisPoints == null) {
+    return Verdict.INCOMPLETE;
+  }
+  return returnInBasisPoints >= targetReturnInBasisPoints
+    ? Verdict.WORTHWHILE
+    : Verdict.BELOW_TARGET;
+}
+
+function maximumBidForTarget(
+  scenario: Scenario,
+  result: ScenarioResult,
+  targetReturnInBasisPoints: number | null,
+): number | null {
+  if (targetReturnInBasisPoints == null) {
+    return null;
+  }
+  return largestSatisfying(
+    0,
+    result.salePriceInCents,
+    (candidateInCents) => returnAt(scenario, candidateInCents) >= targetReturnInBasisPoints,
+  );
+}
+
+function returnAt(scenario: Scenario, bidInCents: number): number {
+  return (
+    evaluateScenario(scenario, bidInCents).result?.returnOnTotalCostInBasisPoints ??
+    Number.NEGATIVE_INFINITY
+  );
+}
+
+export type Judgment = {
+  bidInCents: number | null;
+  maximumBidInCents: number | null;
+  missingInputs: readonly MissingInput[];
+  returnOnTotalCostInBasisPoints: number | null;
+  targetReturnInBasisPoints: number | null;
+  verdict: Verdict;
+};

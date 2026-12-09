@@ -7,7 +7,13 @@ import type { ListFilter, ListPage } from "#source/application/list-filter.ts";
 import type { ImportSummary } from "#source/application/list-import.ts";
 import type { LinkUpdate, OpportunityListItem } from "#source/application/opportunities.ts";
 import type { GroupDetails } from "#source/application/people.ts";
-import type { GroupRule, Opportunity, Person, PurchaseGroup } from "#source/application/ports.ts";
+import type {
+  GroupAssumptions,
+  GroupRule,
+  Opportunity,
+  Person,
+  PurchaseGroup,
+} from "#source/application/ports.ts";
 import type { LotView, ScenarioInputs } from "#source/application/scenario-editing.ts";
 import type { BidStatus, BidTerms } from "#source/domain/bid.ts";
 import type { BoardColumn } from "#source/domain/board.ts";
@@ -32,6 +38,8 @@ export enum ApiProblem {
 export type ApiError = {
   problems: readonly string[];
 };
+
+export type AssumptionsRequest = GroupAssumptions;
 
 export type BidRequest = {
   amountInCents: number;

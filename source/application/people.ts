@@ -1,13 +1,21 @@
-import type { GroupRule, Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
+import type {
+  GroupAssumptions,
+  GroupRule,
+  Person,
+  Ports,
+  PurchaseGroup,
+} from "#source/application/ports.ts";
 import type { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import type { SavedSearch } from "#source/domain/lot.ts";
 import { requireGroup } from "#source/application/access.ts";
+import { checkedAssumptions, emptyAssumptions } from "#source/application/assumptions.ts";
 import { groupActivity } from "#source/application/audit.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { decisionSubjects, defaultRule } from "#source/domain/decision.ts";
 
 export enum SettingsPart {
+  ASSUMPTIONS = "assumptions",
   MEMBER = "member",
   RULE = "rule",
   SEARCH = "search",
@@ -54,7 +62,12 @@ export async function createGroup(
   if (trimmed.length === 0) {
     throw new ValidationError(["name"]);
   }
-  const group = { id: ports.identifiers(), name: trimmed, savedSearch: openSearch() };
+  const group = {
+    assumptions: emptyAssumptions(),
+    id: ports.identifiers(),
+    name: trimmed,
+    savedSearch: openSearch(),
+  };
   const now = ports.clock();
   await ports.groups.create(group, actor.id, now);
   await ports.groups.addMember(group.id, actor.id, now);
@@ -108,6 +121,21 @@ export async function ruleFor(
 ): Promise<DecisionRule> {
   const rules = await ports.groups.rules(groupId);
   return rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
+}
+
+export async function saveAssumptions(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  assumptions: GroupAssumptions,
+): Promise<void> {
+  await requireGroup(ports, actor.id, groupId);
+  await ports.groups.saveAssumptions(groupId, checkedAssumptions(assumptions));
+  await ports.activities.add(
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+      part: SettingsPart.ASSUMPTIONS,
+    }),
+  );
 }
 
 export async function saveDecisionRule(
