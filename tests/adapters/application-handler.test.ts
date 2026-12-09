@@ -273,7 +273,8 @@ test("answers every invalid form with the problem instead of a change", async ()
     browser.post(`${lotPath}/bids/unknown/status`, form({ status: "sideways" })),
     browser.post(`${lotPath}/move`, form({ reason: " ", to: "discarded" })),
   ];
-  const statuses = (await Promise.all(invalidPosts)).map((response) => response.status);
+  const responses = await Promise.all(invalidPosts);
+  const statuses = responses.map((response) => response.status);
   expect(statuses.every((status) => status === HttpStatus.BAD_REQUEST)).toBe(true);
   const planned = await browser.post(
     `${lotPath}/bids`,
