@@ -196,6 +196,10 @@ export type ScenarioRequest = ScenarioInputs;
 
 export type SearchRequest = SavedSearch;
 
+export type SettleView = {
+  moved: number;
+};
+
 export type SettingsView = {
   details: GroupDetails;
   metrics: PilotMetrics;

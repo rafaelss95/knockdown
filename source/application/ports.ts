@@ -55,6 +55,7 @@ export type ActivityRepository = {
   ) => Promise<readonly Activity[]>;
   forOpportunity: (opportunityId: string) => Promise<readonly Activity[]>;
   latest: (opportunityId: string, kind: ActivityKind) => Promise<Activity | null>;
+  latestForGroup: (groupId: string, kind: ActivityKind) => Promise<ReadonlyMap<string, Activity>>;
   recent: (groupId: string, limit: number) => Promise<readonly Activity[]>;
 };
 
@@ -228,6 +229,7 @@ export type OpportunityRepository = {
     sourceIdentifiers: readonly string[],
   ) => Promise<readonly Opportunity[]>;
   latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
+  settleCards: (cards: readonly SettledCard[]) => Promise<void>;
   update: (opportunity: Opportunity) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
   versionsForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
@@ -305,6 +307,13 @@ export type ScenarioRepository = {
     updatedBy: string,
     updatedAt: string,
   ) => Promise<void>;
+};
+
+export type SettledCard = {
+  activities: readonly Activity[];
+  boardColumn: BoardColumn;
+  id: string;
+  updatedAt: string;
 };
 
 export type StoredCostLine = CostLine & Identified;

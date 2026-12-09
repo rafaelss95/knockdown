@@ -16,6 +16,7 @@ import type {
   RuleRequest,
   SearchRequest,
   SettingsView,
+  SettleView,
 } from "#source/contract/api.ts";
 import { readCaixaRows } from "#source/adapters/caixa/caixa-list.ts";
 import { parameter } from "#source/adapters/http/api/api-context.ts";
@@ -35,6 +36,7 @@ import {
 import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
 import { HttpMethod } from "#source/adapters/http/router.ts";
 import { groupBids } from "#source/application/bids.ts";
+import { settleTriage } from "#source/application/board-automation.ts";
 import { activityFeed } from "#source/application/board-moves.ts";
 import { byVerdict, filterOpportunities, pageOf } from "#source/application/list-filter.ts";
 import { finishListImport, importListPart } from "#source/application/list-import.ts";
@@ -72,6 +74,7 @@ const routes: readonly Route<ApiHandler>[] = [
     pattern: "/api/groups/:groupId/assumptions",
   },
   { handler: newLot, method: HttpMethod.POST, pattern: "/api/groups/:groupId/opportunities" },
+  { handler: settle, method: HttpMethod.POST, pattern: "/api/groups/:groupId/settle" },
   { handler: importPart, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/parts" },
   { handler: finishImport, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/finish" },
 ];
@@ -158,6 +161,13 @@ async function assumptions(context: ApiContext): Promise<Response> {
   const request = assumptionsFrom(await jsonBody(context.request));
   await saveAssumptions(context.ports, context.actor, parameter(context, "groupId"), request);
   return jsonResponse(await settingsView(context));
+}
+
+async function settle(context: ApiContext): Promise<Response> {
+  const view: SettleView = {
+    moved: await settleTriage(context.ports, context.actor, parameter(context, "groupId")),
+  };
+  return jsonResponse(view);
 }
 
 async function newLot(context: ApiContext): Promise<Response> {

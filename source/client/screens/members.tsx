@@ -8,6 +8,7 @@ import {
   saveAssumptions,
   saveRule,
   saveSearch,
+  settleBoard,
 } from "#source/client/api/groups.ts";
 import {
   copy,
@@ -140,7 +141,10 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
     for (const field of assumptionFields) {
       request[field.name] = typedAssumption(form, field);
     }
-    await action.run(async () => saveAssumptions(props.groupId, request));
+    const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
+    if (isSaved) {
+      await settleBoard(props.groupId);
+    }
   };
   return (
     <section aria-labelledby="assumptions-title" class="panel">

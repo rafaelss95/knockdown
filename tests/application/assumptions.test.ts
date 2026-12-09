@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { GroupAssumptions, Person, Ports } from "#source/application/ports.ts";
 import { emptyAssumptions } from "#source/application/assumptions.ts";
-import { runDailyJob } from "#source/application/board-automation.ts";
+import { runDailyJob, settleTriage } from "#source/application/board-automation.ts";
 import { undoAutomaticMove } from "#source/application/board-moves.ts";
 import { assumptionSource } from "#source/application/cost-template.ts";
 import { importLots } from "#source/application/list-import.ts";
@@ -59,7 +59,7 @@ async function importedLot(assumptions: GroupAssumptions): Promise<ImportedLot> 
   if (opportunity == null) {
     throw new RangeError("the import creates one lot");
   }
-  return { opportunityId: opportunity.id, owner, ports };
+  return { groupId: group.id, opportunityId: opportunity.id, owner, ports };
 }
 
 test("fills every missing input of a new lot from the group assumptions", async () => {
@@ -142,6 +142,7 @@ test("stores the assumptions, logs the change, and refuses negative values", asy
 });
 
 type ImportedLot = {
+  groupId: string;
   opportunityId: string;
   owner: Person;
   ports: Ports;
@@ -163,4 +164,32 @@ test("the daily job discards a lot that loses money and a member can undo it", a
     isHeld: true,
   });
   await expect(runDailyJob(ports)).resolves.toBe(0);
+});
+
+test("brings a lot the verdict discarded back and moves a worthwhile lot to analysis", async () => {
+  const { groupId, opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
+  );
+  await runDailyJob(ports);
+  await saveAssumptions(
+    ports,
+    owner,
+    groupId,
+    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
+  );
+  await expect(settleTriage(ports, owner, groupId)).resolves.toBe(1);
+  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
+    boardColumn: BoardColumn.IN_ANALYSIS,
+  });
+  const moves = await ports.activities.forOpportunity(opportunityId);
+  expect(
+    moves.flatMap((activity) =>
+      activity.kind === ActivityKind.CARD_MOVED ? [activity.detail["reason"]] : [],
+    ),
+  ).toEqual([
+    MoveReason.VERDICT_WORTHWHILE,
+    MoveReason.VERDICT_RECOVERED,
+    MoveReason.VERDICT_LOSS,
+  ]);
+  await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
 });
