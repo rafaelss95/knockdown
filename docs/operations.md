@@ -38,7 +38,7 @@ The next push to `main`, or a manual run of the Deploy workflow, creates the `kn
 
 ### 4. Protect the Worker with Cloudflare Access
 
-Until this step is done, the deployed Worker refuses every request with status 401. That is on purpose.
+Until this step is done, the app opens without a Google sign-in, the Worker refuses every API call with status 401, and the app shows only a panel that asks the person to sign in. That is on purpose.
 
 1. In the dashboard, open Workers and Pages, then the `knockdown` Worker, then Settings, then Domains and Routes.
 2. Turn on Cloudflare Access for the `workers.dev` route. Cloudflare creates an Access application for it.

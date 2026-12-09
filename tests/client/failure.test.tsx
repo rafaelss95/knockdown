@@ -18,12 +18,17 @@ test("shows the failure and tries the call again when the person asks", async ()
   expect(worker.requests).toEqual(["GET /api/groups"]);
 });
 
-test("asks the person to sign in when the session ended", async () => {
-  serveLocalWorker();
-  window.sessionStorage.setItem("signInReloadAt", String(Date.now()));
-  vi.stubGlobal("fetch", async () => Response.json({ problems: ["signed-out"] }, { status: 401 }));
-  openApplication("/groups");
-  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
-  expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
+test.each(["/", "/groups"])(
+  "asks the person to sign in at %s when the session ended",
+  async (path) => {
+    serveLocalWorker();
+    window.sessionStorage.setItem("signInReloadAt", String(Date.now()));
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ problems: ["signed-out"] }, { status: 401 }),
+    );
+    openApplication(path);
+    await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+    expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  },
+);
