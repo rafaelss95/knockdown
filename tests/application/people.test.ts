@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { AbsentResourceError, ValidationError } from "#source/application/errors.ts";
+import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import {
   addGroupMember,
   createGroup,
@@ -25,7 +26,8 @@ test("creates a group with its creator and adds members by e-mail once", async (
   await addGroupMember(ports, owner, group.id, "partner@example.test");
   await addGroupMember(ports, owner, group.id, "partner@example.test");
   expect(group.name).toBe("Partners");
-  expect((await ports.groups.members(group.id)).map((person) => person.email)).toEqual([
+  const members = await ports.groups.members(group.id);
+  expect(members.map((person) => person.email)).toEqual([
     "owner@example.test",
     "partner@example.test",
   ]);
@@ -52,6 +54,6 @@ test("saves the group search", async () => {
   if (owner != null) {
     await saveSearch(ports, owner, group.id, search);
   }
-  expect((await ports.groups.find(group.id))?.savedSearch).toEqual(search);
-  expect(await ports.groups.find("missing")).toBeNull();
+  await expect(ports.groups.find(group.id)).resolves.toMatchObject({ savedSearch: search });
+  await expect(ports.groups.find("missing")).resolves.toBeNull();
 });

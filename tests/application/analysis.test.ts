@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { AbsentResourceError, ValidationError } from "#source/application/errors.ts";
+import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import {
   removeCostLine,
   saveCostLine,
@@ -97,7 +98,8 @@ test("edits and removes cost lines and refuses invalid input", async () => {
     costLine({ amountInCents: FIXED_COST_IN_CENTS, label: "Paint" }),
     null,
   );
-  const added = (await ports.scenarios.find(opportunity.id))?.costLines.at(-1);
+  const withPaint = await ports.scenarios.find(opportunity.id);
+  const added = withPaint?.costLines.at(-1);
   await saveCostLine(
     ports,
     first,
@@ -105,11 +107,11 @@ test("edits and removes cost lines and refuses invalid input", async () => {
     costLine({ amountInCents: FIXED_COST_IN_CENTS, label: "Paint and floor" }),
     added?.id ?? null,
   );
-  expect((await ports.scenarios.find(opportunity.id))?.costLines.at(-1)?.label).toBe(
-    "Paint and floor",
-  );
+  const edited = await ports.scenarios.find(opportunity.id);
+  expect(edited?.costLines.at(-1)?.label).toBe("Paint and floor");
   await removeCostLine(ports, first, opportunity.id, added?.id ?? "");
-  expect((await ports.scenarios.find(opportunity.id))?.costLines).toHaveLength(1);
+  const removed = await ports.scenarios.find(opportunity.id);
+  expect(removed?.costLines).toHaveLength(1);
   await expect(
     saveCostLine(
       ports,

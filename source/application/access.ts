@@ -1,5 +1,5 @@
 import type { Opportunity, Ports, PurchaseGroup } from "#source/application/ports.ts";
-import { AbsentResourceError } from "#source/application/errors.ts";
+import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
 
 export async function requireGroup(
   ports: Ports,

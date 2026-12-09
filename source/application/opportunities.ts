@@ -5,7 +5,7 @@ import type { Lot } from "#source/domain/lot.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { automaticActivity, settleOpportunity } from "#source/application/board-automation.ts";
-import { ValidationError } from "#source/application/errors.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { BoardColumn, manualMoveProblem } from "#source/domain/board.ts";
 import { DecisionSubject, defaultRule, tallyVotes } from "#source/domain/decision.ts";

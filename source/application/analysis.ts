@@ -70,11 +70,14 @@ export function defaultScenario(
 ): StoredScenario {
   return {
     costLines: templateLines.map((line) => ({
-      ...line,
       amountInCents: null,
       evidence: missingEvidence,
+      group: line.group,
       id: identifiers(),
+      kind: line.kind,
+      label: line.label,
       rateInBasisPoints: null,
+      timing: line.timing,
     })),
     monthsToSale: null,
     plannedBidInCents: opportunity.lot.priceInCents,

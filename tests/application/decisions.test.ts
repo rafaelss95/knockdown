@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
-import { ValidationError } from "#source/application/errors.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { updateDocuments } from "#source/application/opportunities.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { castVote } from "#source/application/votes.ts";
@@ -19,6 +19,7 @@ const NOTICE_LINK = "https://example.test/notice.pdf";
 const RECORD_LINK = "https://example.test/record.pdf";
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
 const RECENT_ACTIVITY_COUNT = 50;
+const AUTOMATIC_MOVE_COUNT = 5;
 
 test("walks a lot from triage to won with automatic moves", async () => {
   const { opportunity, people, ports } = await referenceDeal();
@@ -47,9 +48,9 @@ test("walks a lot from triage to won with automatic moves", async () => {
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
   }
-  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(
-    BoardColumn.READY_TO_BID,
-  );
+  await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
+    boardColumn: BoardColumn.READY_TO_BID,
+  });
   const recorded = await recordBid(
     ports,
     first,
@@ -58,15 +59,17 @@ test("walks a lot from triage to won with automatic moves", async () => {
     BidStatus.PLACED,
   );
   expect(recorded.isAboveCeiling).toBe(true);
-  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(
-    BoardColumn.BID_PLACED,
-  );
+  await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
+    boardColumn: BoardColumn.BID_PLACED,
+  });
   await changeBidStatus(ports, first, opportunity.id, recorded.bid.id, BidStatus.WON);
-  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(BoardColumn.WON);
-  const kinds = (await ports.activities.recent(opportunity.groupId, RECENT_ACTIVITY_COUNT)).map(
-    (activity) => activity.kind,
+  await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
+    boardColumn: BoardColumn.WON,
+  });
+  const activities = await ports.activities.recent(opportunity.groupId, RECENT_ACTIVITY_COUNT);
+  expect(activities.filter((activity) => activity.kind === ActivityKind.CARD_MOVED)).toHaveLength(
+    AUTOMATIC_MOVE_COUNT,
   );
-  expect(kinds.filter((kind) => kind === ActivityKind.CARD_MOVED)).toHaveLength(5);
 });
 
 test("rejects a lot when most people discard it", async () => {
@@ -116,7 +119,7 @@ test("records, refuses, and undoes bids", async () => {
     ValidationError,
   );
   await undoBid(ports, first, opportunity.id, planned.bid.id);
-  expect(await ports.bids.forOpportunity(opportunity.id)).toEqual([]);
+  await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toEqual([]);
 });
 
 test("settles every card in the daily job and logs the run", async () => {
@@ -130,10 +133,10 @@ test("settles every card in the daily job and logs the run", async () => {
       subject: DecisionSubject.TRIAGE,
     });
   }
-  expect(await runDailyJob(ports)).toBe(1);
-  expect((await ports.opportunities.find(opportunity.id))?.boardColumn).toBe(
-    BoardColumn.IN_ANALYSIS,
-  );
+  await expect(runDailyJob(ports)).resolves.toBe(1);
+  await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
+    boardColumn: BoardColumn.IN_ANALYSIS,
+  });
   const [latest] = await ports.activities.recent(opportunity.groupId, 1);
   expect(latest).toMatchObject({ detail: { checked: 1, moved: 1 }, kind: ActivityKind.DAILY_RUN });
 });

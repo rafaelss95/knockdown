@@ -12,7 +12,7 @@ import type { Evidence } from "#source/domain/evidence.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ValidationError } from "#source/application/errors.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
 
 export async function showLot(

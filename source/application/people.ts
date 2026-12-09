@@ -1,7 +1,7 @@
 import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
 import type { SavedSearch } from "#source/domain/lot.ts";
 import { requireGroup } from "#source/application/access.ts";
-import { ValidationError } from "#source/application/errors.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 

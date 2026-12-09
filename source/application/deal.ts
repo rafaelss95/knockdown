@@ -1,7 +1,7 @@
 import type { DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ValidationError } from "#source/application/errors.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import type { ShareMode } from "#source/domain/group.ts";
 import { MemberRole } from "#source/domain/group.ts";
 

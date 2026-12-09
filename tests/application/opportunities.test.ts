@@ -1,6 +1,7 @@
 import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
 import { expect, test } from "vitest";
-import { AbsentResourceError, ValidationError } from "#source/application/errors.ts";
+import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import {
   createOpportunity,
   importLots,
@@ -41,7 +42,7 @@ test("creates a manual opportunity once and keeps its first version", async () =
     boardColumn: BoardColumn.DISCOVERED,
     noticeLink: NOTICE_LINK,
   });
-  expect(await ports.opportunities.versions(opportunity.id)).toMatchObject([
+  await expect(ports.opportunities.versions(opportunity.id)).resolves.toMatchObject([
     { changedFields: [], origin: "manual" },
   ]);
   await expect(createOpportunity(ports, owner, group.id, lot, links)).rejects.toThrow(
@@ -70,14 +71,10 @@ test("imports a list, skips lots outside the search, and records changes as vers
   });
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   expect(opportunity?.lot.priceInCents).toBe(NEW_PRICE_IN_CENTS);
-  expect(
-    (await ports.opportunities.versions(opportunity?.id ?? "")).map(
-      (version) => version.changedFields,
-    ),
-  ).toEqual([[], [LotField.PRICE]]);
-  const kinds = (await ports.activities.recent(group.id, RECENT_ACTIVITY_COUNT)).map(
-    (activity) => activity.kind,
-  );
+  const versions = await ports.opportunities.versions(opportunity?.id ?? "");
+  expect(versions.map((version) => version.changedFields)).toEqual([[], [LotField.PRICE]]);
+  const activities = await ports.activities.recent(group.id, RECENT_ACTIVITY_COUNT);
+  const kinds = activities.map((activity) => activity.kind);
   expect(kinds).toContain(ActivityKind.LOT_CHANGED);
   expect(kinds).toContain(ActivityKind.LIST_IMPORTED);
 });
@@ -89,15 +86,13 @@ test("marks a lot missing from a later list of the same state and restores it wh
   const other = sampleLot({ sourceIdentifier: "8444400000002" });
   const later = await importLots(ports, owner, group.id, [other], "second.csv");
   expect(later.delisted).toBe(1);
-  expect(
-    (await ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier))
-      ?.isInLatestList,
-  ).toBe(false);
+  await expect(
+    ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier),
+  ).resolves.toMatchObject({ isInLatestList: false });
   await importLots(ports, owner, group.id, [lot, other], "third.csv");
-  expect(
-    (await ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier))
-      ?.isInLatestList,
-  ).toBe(true);
+  await expect(
+    ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier),
+  ).resolves.toMatchObject({ isInLatestList: true });
 });
 
 test("lists opportunities with their analysis and triage", async () => {
@@ -105,7 +100,8 @@ test("lists opportunities with their analysis and triage", async () => {
   await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
   const [item] = await listOpportunities(ports, owner, group.id);
   expect(item?.myTriageChoice).toBeNull();
-  expect(item?.triage.pendingPersonIds).toHaveLength(2);
+  const people = await ports.groups.members(group.id);
+  expect(item?.triage.pendingPersonIds).toEqual(people.map((person) => person.id));
   expect(item?.analysis.bidInCents).toBe(sampleLot().priceInCents);
 });
 

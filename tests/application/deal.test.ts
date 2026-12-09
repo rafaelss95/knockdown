@@ -6,7 +6,7 @@ import {
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
-import { ValidationError } from "#source/application/errors.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
 import { signIn } from "#source/application/people.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { MemberRole, ShareMode } from "#source/domain/group.ts";
@@ -59,9 +59,9 @@ test("adds only group members to a deal and removes them on request", async () =
     ValidationError,
   );
   await leaveDeal(ports, first, opportunity.id, third.id);
-  expect(await ports.deals.members(opportunity.id)).toHaveLength(2);
+  await expect(ports.deals.members(opportunity.id)).resolves.toHaveLength(people.length - 1);
   await addDealMember(ports, first, opportunity.id, third.id);
-  expect(await ports.deals.members(opportunity.id)).toHaveLength(3);
+  await expect(ports.deals.members(opportunity.id)).resolves.toHaveLength(people.length);
   await expect(
     updateDealMember(ports, first, opportunity.id, {
       maximumContributionInCents: -1,
