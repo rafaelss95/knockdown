@@ -42,6 +42,7 @@ import {
   purchaseStructureLabel,
   reviewSubjectLabel,
   roleLabel,
+  saleInMonthsText,
   saleTermsPartLabel,
   saleTypeLabel,
   shareModeLabel,
@@ -261,7 +262,9 @@ function resultsPanel(view: LotView): SafeHtml {
         )}${analysis.monthsRows.map(
           (row) =>
             markup`<tr>
-              <th scope="row">${row.monthsToSale} ${copy.monthsToSale}</th>
+              <th scope="row">
+                ${saleInMonthsText(formatMoney(row.salePriceInCents), row.monthsToSale)}
+              </th>
               <td class="number" data-label="${copy.profit}">${formatMoney(row.profitInCents)}</td>
               <td class="number" data-label="${copy.returnOnTotalCost}">
                 ${formatPercent(row.returnOnTotalCostInBasisPoints)}
@@ -345,7 +348,7 @@ function costLineFields(line: StoredCostLine | null, base: string): SafeHtml {
   return markup`<form action="${action}" class="form form-inline" method="post">
     <label for="${prefix}-label">${copy.label}</label
     ><input id="${prefix}-label" name="label" required type="text" value="${line?.label ?? ""}" />
-    <label for="${prefix}-group">${copy.metric}</label
+    <label for="${prefix}-group">${copy.costGroup}</label
     ><select id="${prefix}-group" name="group">
       ${Object.values(CostGroup).map(
         (group) =>

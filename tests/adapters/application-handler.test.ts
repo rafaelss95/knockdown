@@ -581,6 +581,34 @@ test("marks a bid above the ceiling and names the fields a new list changed", as
   expectCleanMarkup(markup);
 });
 
+test("shows the profit for a sale in six, twelve, and eighteen months when a cost is monthly", async () => {
+  const { opportunity, ports } = await referenceDeal();
+  const browser = client(ports, "first@example.test");
+  const lotPath = `/opportunities/${opportunity.id}`;
+  await browser.post(
+    `${lotPath}/cost-lines`,
+    form({
+      evidence: "hypothesis",
+      group: "carrying",
+      kind: "monthly",
+      label: "Condominium fee",
+      parameter: "500.00",
+      source: "",
+      timing: "before-sale",
+    }),
+  );
+  const page = await browser.get(lotPath);
+  const markup = await page.text();
+  expect(markup).toMatch(/<label for="new-group">Cost group<\/label/u);
+  expect(markup).toMatch(
+    /R\$135,000\.00 in 6 months\s*<\/th>\s*<td class="number" data-label="Profit">R\$19,869\.11/u,
+  );
+  expect(markup).toMatch(
+    /R\$135,000\.00 in 18 months\s*<\/th>\s*<td class="number" data-label="Profit">R\$13,869\.11/u,
+  );
+  expectCleanMarkup(markup);
+});
+
 test("simulates another group without changing the saved deal", async () => {
   const ports = testPorts();
   const browser = client(ports);

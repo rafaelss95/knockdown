@@ -73,6 +73,7 @@ export const copy = {
   commissionRule: "Commission rule",
   confirmBid: "Record the placed bid",
   confirmedInputs: "Confirmed scenario inputs on lots the group chose to bid on",
+  costGroup: "Cost group",
   costRise: "Costs can rise",
   costSheet: "Cost sheet",
   coveredAssumptions: "Assumptions covered",
@@ -967,6 +968,10 @@ export function rowProblemLabel(problem: RowProblem): string {
       return "The property number is missing";
     }
   }
+}
+
+export function saleInMonthsText(salePriceText: string, monthCount: number): string {
+  return `${salePriceText} in ${String(monthCount)} months`;
 }
 
 export function saleTermsPartLabel(part: SaleTermsPart): string {
