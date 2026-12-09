@@ -15,6 +15,7 @@ import { hrefProblems } from "#source/checks/href-rules.ts";
 import { pageIdentifierProblems } from "#source/checks/identifier-rules.ts";
 import { labelProblems } from "#source/checks/label-rules.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
+import { referenceDeal } from "#tests/support/deal-setup.ts";
 import { sampleLot, testPorts } from "#tests/support/ports.ts";
 
 const ORIGIN = "http://localhost";
@@ -22,8 +23,8 @@ const OWNER_EMAIL = "owner@example.test";
 const LONG_LIST_COUNT = 60;
 const LOTS_PER_PAGE = 50;
 
-function client(ports: Ports): Client {
-  const dependencies = { authenticate: developmentAuthentication(OWNER_EMAIL), ports };
+function client(ports: Ports, email: string = OWNER_EMAIL): Client {
+  const dependencies = { authenticate: developmentAuthentication(email), ports };
   return {
     get: async (path) => handleRequest(new Request(`${ORIGIN}${path}`), dependencies),
     post: async (path, body) =>
@@ -537,6 +538,23 @@ test("records the sale terms and shows the next auction stage", async () => {
     HttpStatus.BAD_REQUEST,
     HttpStatus.BAD_REQUEST,
   ]);
+});
+
+test("shows the group plan of the reference deal on the lot page", async () => {
+  const { opportunity, ports } = await referenceDeal();
+  const page = await client(ports, "first@example.test").get(`/opportunities/${opportunity.id}`);
+  const markup = await page.text();
+  expect(page.status).toBe(HttpStatus.OK);
+  expect(markup).toMatch(/<dt>Pocket ceiling<\/dt>\s*<dd>R\$90,000\.00<\/dd>/u);
+  expect(markup).toMatch(/<dt>Pocket bid limit<\/dt>\s*<dd>R\$56,425\.89<\/dd>/u);
+  expect(markup).toContain("The pocket binds");
+  expect(markup).toMatch(
+    /Bid R\$26,185\.60 ·\s+Cash before sale R\$37,376\.97 ·\s+Profit share R\$7,623\.04 ·\s+Missing R\$0\.00/u,
+  );
+  expect(markup).toMatch(
+    /Cash before sale R\$37,376\.96 ·\s+Profit share R\$7,623\.04 ·\s+Missing R\$7,376\.96/u,
+  );
+  expectCleanMarkup(markup);
 });
 
 test("simulates another group without changing the saved deal", async () => {
