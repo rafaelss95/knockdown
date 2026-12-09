@@ -927,7 +927,7 @@ test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", 
   expect(badState.status).toBe(HttpStatus.BAD_REQUEST);
 });
 
-test("cycles the theme and keeps the visitor on the same page", async () => {
+test("cycles the theme, even before sign-in, and keeps the visitor on the same page", async () => {
   const ports = testPorts();
   const browser = client(ports);
   const changed = await browser.post("/theme", form({ back: "/groups" }));
@@ -955,6 +955,26 @@ test("cycles the theme and keeps the visitor on the same page", async () => {
     dependencies,
   );
   await expect(dark.text()).resolves.toContain('<html data-theme="dark" lang="pt-BR">');
+  const signedOut = { authenticate: refuseEveryone(), ports };
+  const beforeSignIn = await handleRequest(
+    new Request(`${ORIGIN}/theme`, {
+      body: form({ back: "/groups" }),
+      headers: { Origin: ORIGIN },
+      method: "POST",
+    }),
+    signedOut,
+  );
+  expect(beforeSignIn.status).toBe(HttpStatus.SEE_OTHER);
+  expect(beforeSignIn.headers.get("Set-Cookie")).toContain("theme=dark");
+  const foreign = await handleRequest(
+    new Request(`${ORIGIN}/theme`, {
+      body: form({ back: "/groups" }),
+      headers: { Origin: "https://evil.example.test" },
+      method: "POST",
+    }),
+    signedOut,
+  );
+  expect(foreign.status).toBe(HttpStatus.FORBIDDEN);
 });
 
 type Client = {

@@ -108,6 +108,7 @@ import { allReviewSubjects, Profession, ReviewProblem } from "#source/domain/rev
 import { Acceptance, Occupancy, SaleTermsProblem } from "#source/domain/sale-terms.ts";
 
 const THEME_COOKIE_NAME = "theme";
+const THEME_PATH = "/theme";
 const THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS = 31_536_000;
 const ACTIVITY_FEED_LENGTH = 20;
 const STATE_CODE_LENGTH = 2;
@@ -229,7 +230,6 @@ const routes = [
     method: HttpMethod.POST,
     pattern: "/opportunities/:opportunityId/bids/:bidId/undo",
   },
-  { handler: theme, method: HttpMethod.POST, pattern: "/theme" },
 ] as const;
 
 export async function handleRequest(
@@ -237,8 +237,11 @@ export async function handleRequest(
   dependencies: Dependencies,
 ): Promise<Response> {
   const url = new URL(request.url);
-  const email = await dependencies.authenticate(request);
   const themeChoice = themeFrom(request);
+  if (request.method === HttpMethod.POST && url.pathname === THEME_PATH) {
+    return changeTheme(request, url, themeChoice);
+  }
+  const email = await dependencies.authenticate(request);
   if (email == null) {
     return htmlResponse(
       page(
@@ -248,7 +251,7 @@ export async function handleRequest(
       HttpStatus.UNAUTHORIZED,
     );
   }
-  if (request.method === HttpMethod.POST && request.headers.get("Origin") !== url.origin) {
+  if (request.method === HttpMethod.POST && !isSameOrigin(request, url)) {
     return textResponse(copy.crossOriginRefused, HttpStatus.FORBIDDEN);
   }
   const match = matchRoute(routes, request.method, url.pathname);
@@ -990,11 +993,18 @@ async function bidUndo(context: RequestContext): Promise<Response> {
   return redirect(`/opportunities/${opportunityId}`);
 }
 
-async function theme(context: RequestContext): Promise<Response> {
-  const form = await context.request.formData();
-  const next = nextTheme(context.theme);
+async function changeTheme(request: Request, url: URL, themeChoice: Theme): Promise<Response> {
+  if (!isSameOrigin(request, url)) {
+    return textResponse(copy.crossOriginRefused, HttpStatus.FORBIDDEN);
+  }
+  const form = await request.formData();
+  const next = nextTheme(themeChoice);
   const cookie = `${THEME_COOKIE_NAME}=${next}; Path=/; Max-Age=${String(THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS)}; SameSite=Lax; Secure; HttpOnly`;
   return redirect(localPath(formText(form, "back"), "/"), cookie);
+}
+
+function isSameOrigin(request: Request, url: URL): boolean {
+  return request.headers.get("Origin") === url.origin;
 }
 
 function render(
