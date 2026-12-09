@@ -1,11 +1,14 @@
 import type { LotAnalysis } from "#source/application/analysis.ts";
+import type { DigestEntry } from "#source/application/digest.ts";
 import type {
   Activity,
   ActivityDetail,
   Bid,
+  Digest,
   Opportunity,
   Person,
   Ports,
+  PurchaseGroup,
   SettledCard,
   StoredVote,
 } from "#source/application/ports.ts";
@@ -13,6 +16,7 @@ import type { CardFacts } from "#source/domain/board.ts";
 import type { DecisionRule, Voter } from "#source/domain/decision.ts";
 import { requireGroup } from "#source/application/access.ts";
 import { analyzeOpportunity, analyzeRecords, groupRecords } from "#source/application/analysis.ts";
+import { buildDigest, hasNews } from "#source/application/digest.ts";
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import {
@@ -22,6 +26,7 @@ import {
   MoveReason,
   settleColumn,
 } from "#source/domain/board.ts";
+import { calendarDateOf } from "#source/domain/calendar.ts";
 import { DecisionOutcome, DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { criticalTaskCount } from "#source/domain/tasks.ts";
 
@@ -63,13 +68,17 @@ export async function runDailyJob(ports: Ports): Promise<number> {
   let movedCount = 0;
   for (const group of await ports.groups.all()) {
     const run = await settleGroup(ports, group.id, null);
+    const digest = buildDigest(run.entries, calendarDateOf(ports.clock()));
+    const emailedCount = hasNews(digest) ? await sendDigest(ports, group, digest) : 0;
     await ports.activities.add({
       createdAt: ports.clock(),
       createdBy: null,
       detail: {
         checked: run.checkedCount,
         criticalTasks: run.criticalTaskCount,
+        emailed: emailedCount,
         moved: run.movedCount,
+        worthwhile: digest.worthwhile.length,
       },
       groupId: group.id,
       isAutomatic: true,
@@ -79,6 +88,15 @@ export async function runDailyJob(ports: Ports): Promise<number> {
     movedCount += run.movedCount;
   }
   return movedCount;
+}
+
+async function sendDigest(ports: Ports, group: PurchaseGroup, digest: Digest): Promise<number> {
+  const members = await ports.groups.members(group.id);
+  return ports.notifier.sendDigest({
+    digest,
+    groupName: group.name,
+    recipients: members.map((person) => person.email),
+  });
 }
 
 export async function settleTriage(ports: Ports, actor: Person, groupId: string): Promise<number> {
@@ -101,7 +119,8 @@ export async function settleGroup(
   const latestMoves = await ports.activities.latestForGroup(groupId, ActivityKind.CARD_MOVED);
   const now = ports.clock();
   const cards: SettledCard[] = [];
-  const run = { checkedCount: 0, criticalTaskCount: 0, movedCount: 0 };
+  const entries: DigestEntry[] = [];
+  const run = { checkedCount: 0, criticalTaskCount: 0, entries, movedCount: 0 };
   for (const opportunity of opportunities) {
     if (columns != null && !columns.has(opportunity.boardColumn)) {
       continue;
@@ -127,6 +146,7 @@ export async function settleGroup(
       cards.push(card);
       run.movedCount += 1;
     }
+    entries.push({ analysis, opportunity: { ...opportunity, boardColumn: column } });
     run.criticalTaskCount += isActiveColumn(column) ? criticalTaskCount(analysis.tasks) : 0;
   }
   await ports.opportunities.settleCards(cards);
@@ -233,5 +253,6 @@ type CardRecords = {
 export type GroupRun = {
   checkedCount: number;
   criticalTaskCount: number;
+  entries: readonly DigestEntry[];
   movedCount: number;
 };

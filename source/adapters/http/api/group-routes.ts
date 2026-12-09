@@ -39,6 +39,7 @@ import { HttpMethod } from "#source/adapters/http/router.ts";
 import { groupBids } from "#source/application/bids.ts";
 import { settleTriage } from "#source/application/board-automation.ts";
 import { activityFeed } from "#source/application/board-moves.ts";
+import { buildDigest } from "#source/application/digest.ts";
 import { byVerdict, filterOpportunities, pageOf } from "#source/application/list-filter.ts";
 import { finishListImport, importListPart } from "#source/application/list-import.ts";
 import { createOpportunity, listOpportunities } from "#source/application/opportunities.ts";
@@ -54,6 +55,7 @@ import {
 import { groupPilotMetrics } from "#source/application/pilot.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { listFilterFrom, pageNumberFrom } from "#source/contract/list-query.ts";
+import { calendarDateOf } from "#source/domain/calendar.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
@@ -107,6 +109,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
   const filter = listFilterFrom(context.url.searchParams);
   const matches = byVerdict(filterOpportunities(items, filter));
   const view: GroupLotsView = {
+    digest: buildDigest(items, calendarDateOf(context.ports.clock())),
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
     group,
     list: {

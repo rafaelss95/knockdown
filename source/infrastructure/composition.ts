@@ -1,6 +1,7 @@
 import type { JsonWebKeyWithIdentifier, KeyFetcher } from "#source/adapters/access/access-token.ts";
 import type { Authenticate } from "#source/adapters/access/authentication.ts";
 import type { Dependencies } from "#source/adapters/http/application-handler.ts";
+import type { Notifier } from "#source/application/ports.ts";
 import type { Environment } from "#source/infrastructure/cloudflare.ts";
 import { accessVerifier } from "#source/adapters/access/access-token.ts";
 import {
@@ -10,6 +11,7 @@ import {
 } from "#source/adapters/access/authentication.ts";
 import { databasePorts } from "#source/adapters/database/ports.ts";
 import { parseObject } from "#source/adapters/database/rows.ts";
+import { emailNotifier, silentNotifier } from "#source/adapters/email/notifier.ts";
 
 const DEVELOPMENT_MODE = "development";
 
@@ -20,8 +22,21 @@ export function dependencies(environment: Environment): Dependencies {
       environment.DATABASE,
       () => new Date().toISOString(),
       () => crypto.randomUUID(),
+      notifier(environment),
     ),
   };
+}
+
+function notifier(environment: Environment): Notifier {
+  const binding = environment.DIGEST_EMAIL;
+  const sender = environment.DIGEST_SENDER ?? "";
+  if (binding == null || sender.length === 0) {
+    return silentNotifier();
+  }
+  return emailNotifier(binding, {
+    applicationUrl: environment.APPLICATION_URL ?? "",
+    sender,
+  });
 }
 
 function authentication(environment: Environment): Authenticate {

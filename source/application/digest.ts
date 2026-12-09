@@ -1,0 +1,62 @@
+import type { LotAnalysis } from "#source/application/analysis.ts";
+import type { Digest, DigestAuction, DigestLot, Opportunity } from "#source/application/ports.ts";
+import { isActiveColumn } from "#source/domain/board.ts";
+import { shiftedDate } from "#source/domain/calendar.ts";
+import { Verdict } from "#source/domain/verdict.ts";
+
+const AUCTION_WINDOW_DAY_COUNT = 7;
+
+export function buildDigest(entries: readonly DigestEntry[], today: string): Digest {
+  const lastDay = shiftedDate(today, AUCTION_WINDOW_DAY_COUNT);
+  const worthwhile: DigestLot[] = [];
+  const auctions: DigestAuction[] = [];
+  let belowTargetCount = 0;
+  for (const { analysis, opportunity } of entries) {
+    if (!isActiveColumn(opportunity.boardColumn)) {
+      continue;
+    }
+    const { judgment } = analysis;
+    if (judgment.verdict === Verdict.BELOW_TARGET) {
+      belowTargetCount += 1;
+    }
+    if (judgment.verdict === Verdict.WORTHWHILE) {
+      worthwhile.push({
+        address: opportunity.lot.address,
+        bidInCents: judgment.bidInCents,
+        city: opportunity.lot.city,
+        maximumBidInCents: judgment.maximumBidInCents,
+        opportunityId: opportunity.id,
+        returnOnTotalCostInBasisPoints: judgment.returnOnTotalCostInBasisPoints,
+      });
+    }
+    for (const stage of analysis.stageJudgments) {
+      if (stage.startsOn > lastDay || stage.judgment.verdict === Verdict.LOSS) {
+        continue;
+      }
+      auctions.push({
+        address: opportunity.lot.address,
+        bidInCents: stage.judgment.bidInCents,
+        opportunityId: opportunity.id,
+        startsOn: stage.startsOn,
+        verdict: stage.judgment.verdict,
+      });
+    }
+  }
+  return {
+    auctions: auctions.toSorted((one, other) => one.startsOn.localeCompare(other.startsOn)),
+    belowTargetCount,
+    worthwhile: worthwhile.toSorted(
+      (one, other) =>
+        (other.returnOnTotalCostInBasisPoints ?? 0) - (one.returnOnTotalCostInBasisPoints ?? 0),
+    ),
+  };
+}
+
+export function hasNews(digest: Digest): boolean {
+  return digest.worthwhile.length > 0 || digest.auctions.length > 0;
+}
+
+export type DigestEntry = {
+  analysis: LotAnalysis;
+  opportunity: Opportunity;
+};

@@ -6,6 +6,7 @@ import { loadGroupLots } from "#source/client/api/groups.ts";
 import { copy, filteredCountText } from "#source/client/copy.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
 import { ActivityFeed } from "#source/client/parts/activity-feed.tsx";
+import { DigestPanel } from "#source/client/parts/digest-panel.tsx";
 import { LotFilters } from "#source/client/parts/lot-filters.tsx";
 import { LotRow } from "#source/client/parts/lot-row.tsx";
 import { PageLinks } from "#source/client/parts/page-links.tsx";
@@ -36,6 +37,7 @@ export function GroupLotsScreen(): JSX.Element {
           fallback={<p class="empty">{copy.emptyOpportunities}</p>}
           when={view().list.totalCount > 0}
         >
+          <DigestPanel digest={view().digest} />
           <FilteredLots groupId={groupId()} list={view().list} onChanged={reload} />
         </Show>
       </section>
