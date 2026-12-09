@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  decisionSubjects,
   DecisionOutcome,
   DecisionRule,
   DecisionSubject,
@@ -99,4 +100,15 @@ test("ignores votes from people outside the group", () => {
       { choice: VoteChoice.FOR, personId: "first" },
     ]),
   ).toEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ["second", "third"] });
+});
+
+test("lists the decision subjects in the order a lot meets them", () => {
+  expect(decisionSubjects()).toEqual([
+    DecisionSubject.TRIAGE,
+    DecisionSubject.SET_CEILING,
+    DecisionSubject.ENTER_AUCTION,
+    DecisionSubject.RENOVATION_OVER_BUDGET,
+    DecisionSubject.ACCEPT_OFFER,
+  ]);
+  expect(decisionSubjects().toSorted()).toEqual(Object.values(DecisionSubject).toSorted());
 });

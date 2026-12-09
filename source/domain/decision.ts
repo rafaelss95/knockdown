@@ -24,6 +24,17 @@ export enum VoteChoice {
 }
 
 const MAJORITY_FACTOR = 2;
+const subjectOrder = [
+  DecisionSubject.TRIAGE,
+  DecisionSubject.SET_CEILING,
+  DecisionSubject.ENTER_AUCTION,
+  DecisionSubject.RENOVATION_OVER_BUDGET,
+  DecisionSubject.ACCEPT_OFFER,
+] as const;
+
+export function decisionSubjects(): readonly DecisionSubject[] {
+  return subjectOrder;
+}
 
 export function defaultRule(subject: DecisionSubject): DecisionRule {
   switch (subject) {

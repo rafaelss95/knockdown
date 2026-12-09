@@ -5,7 +5,7 @@ import { requireGroup } from "#source/application/access.ts";
 import { groupActivity } from "#source/application/audit.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { DecisionSubject, defaultRule } from "#source/domain/decision.ts";
+import { decisionSubjects, DecisionSubject, defaultRule } from "#source/domain/decision.ts";
 
 export enum SettingsPart {
   MEMBER = "member",
@@ -91,7 +91,7 @@ export async function showGroup(
 ): Promise<GroupDetails> {
   const group = await requireGroup(ports, actor.id, groupId);
   const rules: GroupRule[] = [];
-  for (const subject of Object.values(DecisionSubject)) {
+  for (const subject of decisionSubjects()) {
     rules.push({ rule: await ruleFor(ports, groupId, subject), subject });
   }
   return { group, members: await ports.groups.members(groupId), rules };
