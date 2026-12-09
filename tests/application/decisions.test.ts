@@ -141,7 +141,10 @@ test("settles every card in the daily job and logs the run", async () => {
     boardColumn: BoardColumn.IN_ANALYSIS,
   });
   const [latest] = await ports.activities.recent(opportunity.groupId, 1);
-  expect(latest).toMatchObject({ detail: { checked: 1, moved: 1 }, kind: ActivityKind.DAILY_RUN });
+  expect(latest).toMatchObject({
+    detail: { checked: 1, criticalTasks: 2, moved: 1 },
+    kind: ActivityKind.DAILY_RUN,
+  });
 });
 
 test("follows a group rule that needs everyone in triage", async () => {

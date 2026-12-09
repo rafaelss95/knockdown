@@ -8,6 +8,7 @@ import {
 } from "#source/adapters/access/authentication.ts";
 import { handleRequest } from "#source/adapters/http/application-handler.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
+import { runDailyJob } from "#source/application/board-automation.ts";
 import { classProblems } from "#source/checks/class-rules.ts";
 import { hrefProblems } from "#source/checks/href-rules.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
@@ -70,6 +71,7 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   const list = await browser.get(groupPath);
   const listMarkup = await list.text();
   expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
+  expect(listMarkup).toContain("Outside the saved search: 0 · list-se.csv");
   expectCleanMarkup(listMarkup);
   const boardPage = await browser.get(`${groupPath}/board`);
   expectCleanMarkup(await boardPage.text());
@@ -294,8 +296,10 @@ test("undoes an automatic move from the feed and resumes it from the lot page", 
       propertyRecordLink: "https://example.test/record.pdf",
     }),
   );
+  await runDailyJob(ports);
   const feedPage = await browser.get(groupPath);
   const feedMarkup = await feedPage.text();
+  expect(feedMarkup).toContain("Lots checked: 1 · Cards moved: 0");
   expect(feedMarkup).toContain(`${lotPath}/move/undo`);
   expect(feedMarkup).toContain("Auction notice, Property record");
   expect(feedMarkup).toContain("Diligence · The documents are recorded");

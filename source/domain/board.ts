@@ -40,6 +40,10 @@ export function boardColumns(): readonly BoardColumn[] {
   return columnOrder;
 }
 
+export function isActiveColumn(column: BoardColumn): boolean {
+  return column !== BoardColumn.DISCARDED && column !== BoardColumn.WON;
+}
+
 export function boardColumnNamed(text: string): BoardColumn | null {
   return columnOrder.find((column) => column === text) ?? null;
 }

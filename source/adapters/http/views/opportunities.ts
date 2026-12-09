@@ -28,6 +28,7 @@ import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
 import { LinkKind } from "#source/application/opportunities.ts";
+import { ActivityKind } from "#source/application/ports.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
 import { boardColumnNamed, boardColumns, MoveReason } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
@@ -211,7 +212,42 @@ function activityDetail(activity: Activity): string {
       linkKindLabel,
     ),
   ];
-  return parts.filter((part) => part.length > 0).join(" · ");
+  return [parts, [countsText(activity)]]
+    .flat()
+    .filter((part) => part.length > 0)
+    .join(" · ");
+}
+
+function countsText(activity: Activity): string {
+  const count = (key: string): number => Number(activity.detail[key] ?? 0);
+  switch (activity.kind) {
+    case ActivityKind.BID_RECORDED:
+    case ActivityKind.BID_UNDONE:
+    case ActivityKind.CARD_MOVED:
+    case ActivityKind.DOCUMENTS_CHANGED:
+    case ActivityKind.LOT_CHANGED:
+    case ActivityKind.LOT_CREATED:
+    case ActivityKind.SALE_TERMS_CHANGED:
+    case ActivityKind.VOTE_CAST: {
+      return "";
+    }
+    case ActivityKind.DAILY_RUN: {
+      return [
+        `${copy.lotsChecked}: ${String(count("checked"))}`,
+        `${copy.cardsMoved}: ${String(count("moved"))}`,
+        `${copy.criticalTasksOpen}: ${String(count("criticalTasks"))}`,
+      ].join(" · ");
+    }
+    case ActivityKind.LIST_IMPORTED: {
+      return [
+        `${copy.lotsCreated}: ${String(count("created"))}`,
+        `${copy.lotsChanged}: ${String(count("changed"))}`,
+        `${copy.lotsDelisted}: ${String(count("delisted"))}`,
+        `${copy.lotsSkipped}: ${String(count("skipped"))}`,
+        String(activity.detail["origin"] ?? ""),
+      ].join(" · ");
+    }
+  }
 }
 
 function listedLabels<T extends string>(

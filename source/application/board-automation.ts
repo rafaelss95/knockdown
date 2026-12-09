@@ -3,7 +3,7 @@ import type { CardFacts } from "#source/domain/board.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
-import { settleColumn } from "#source/domain/board.ts";
+import { isActiveColumn, settleColumn } from "#source/domain/board.ts";
 import { DecisionOutcome, DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { criticalTaskCount } from "#source/domain/tasks.ts";
 
@@ -60,17 +60,27 @@ export async function runDailyJob(ports: Ports): Promise<number> {
   let movedCount = 0;
   for (const group of await ports.groups.all()) {
     let groupMovedCount = 0;
+    let criticalCount = 0;
     const opportunities = await ports.opportunities.forGroup(group.id);
     for (const opportunity of opportunities) {
       const settled = await settleOpportunity(ports, opportunity);
       if (settled.boardColumn !== opportunity.boardColumn) {
         groupMovedCount += 1;
       }
+      if (!isActiveColumn(settled.boardColumn)) {
+        continue;
+      }
+      const analysis = await analyzeOpportunity(ports, settled, null, null);
+      criticalCount += criticalTaskCount(analysis.tasks);
     }
     await ports.activities.add({
       createdAt: ports.clock(),
       createdBy: null,
-      detail: { checked: opportunities.length, moved: groupMovedCount },
+      detail: {
+        checked: opportunities.length,
+        criticalTasks: criticalCount,
+        moved: groupMovedCount,
+      },
       groupId: group.id,
       isAutomatic: true,
       kind: ActivityKind.DAILY_RUN,

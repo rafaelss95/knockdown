@@ -228,6 +228,7 @@ A bid has the opportunity, the stage, the amount, the time, the deposit, the pay
 The "Done on its own" feed lists everything Knockdown did without being asked, imports, versions, cards moved, tasks opened, and recalculations, each with time and reason (D-07).
 
 - The daily job writes one entry per card it moved and one summary entry per run.
+- Each import entry shows how many lots were new, changed, left the list, or fell outside the saved search, and each daily run shows the lots checked, the cards moved, and the critical tasks still open. Tasks are derived from the data, so the feed counts them instead of listing each one (D-39).
 
 ### FR-24 Sign-in and membership
 
