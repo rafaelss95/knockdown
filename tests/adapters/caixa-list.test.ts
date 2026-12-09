@@ -1,0 +1,74 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import {
+  brazilianAmount,
+  decodeListFile,
+  ListProblem,
+  readCaixaList,
+} from "#source/adapters/caixa/caixa-list.ts";
+import { SaleType } from "#source/domain/diligence.ts";
+import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+import { repositoryRoot } from "#tests/repository-root.ts";
+
+const REJECTED_LINE_NUMBER = 8;
+
+function fixture(): string {
+  return decodeListFile(
+    readFileSync(join(repositoryRoot(), "tests", "fixtures", "caixa-list-se.csv")),
+  );
+}
+
+test("reads every lot of the state list and rejects lines without an identifier", () => {
+  const list = fixture();
+  const result = readCaixaList(list);
+  expect(result.problem).toBeNull();
+  expect(result.rejectedLines).toEqual([REJECTED_LINE_NUMBER]);
+  expect(result.lots.map((lot) => [lot.sourceIdentifier, lot.kind, lot.saleType])).toEqual([
+    ["8444411404840", PropertyKind.APARTMENT, SaleType.DIRECT_SALE],
+    ["8444405066113", PropertyKind.HOUSE, SaleType.EXTRAJUDICIAL],
+    ["8444400000003", PropertyKind.COMMERCIAL, SaleType.OPEN_BIDDING],
+    ["8444400000004", PropertyKind.LAND, SaleType.DIRECT_SALE],
+  ]);
+  expect(result.lots[0]).toMatchObject({
+    appraisalValueInCents: 13_093_000,
+    bedroomCount: 2,
+    city: "ARACAJU",
+    discountInBasisPoints: 4000,
+    parkingSpaceCount: 1,
+    priceInCents: 7_855_678,
+    privateAreaInSquareDecimeters: 4425,
+    source: LotSource.CAIXA,
+    state: "SE",
+    totalAreaInSquareDecimeters: null,
+  });
+  expect(result.lots[1]).toMatchObject({
+    discountInBasisPoints: 3667,
+    totalAreaInSquareDecimeters: 12_000,
+  });
+  expect(result.lots[2]).toMatchObject({ priceInCents: 120_000_000 });
+  expect(result.lots[3]).toMatchObject({ bedroomCount: null, city: null, priceInCents: null });
+});
+
+test("reads a list saved as UTF-8 as well", () => {
+  const utf8 = new TextEncoder().encode(fixture());
+  expect(readCaixaList(decodeListFile(utf8)).lots).toHaveLength(
+    readCaixaList(fixture()).lots.length,
+  );
+});
+
+test("rejects a file without the CAIXA header", () => {
+  expect(readCaixaList("name;value\nfirst;1\n")).toEqual({
+    lots: [],
+    problem: ListProblem.MISSING_HEADER,
+    rejectedLines: [],
+  });
+});
+
+test("reads Brazilian amounts", () => {
+  expect({
+    large: brazilianAmount("1.234.567,89"),
+    plain: brazilianAmount("1234,50"),
+    wrong: brazilianAmount("12.34"),
+  }).toEqual({ large: 123_456_789, plain: 123_450, wrong: null });
+});

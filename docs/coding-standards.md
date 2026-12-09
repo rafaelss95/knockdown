@@ -25,7 +25,7 @@ The application follows Clean Architecture. Each layer is a folder under `source
 | `adapters`       | `domain`, `application`, and `adapters`                   | D1 repositories, Access identity, HTTP routes and views       |
 | `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure` | The Worker entry, the composition root, and platform bindings |
 | `client`         | `client`                                                  | Browser code for progressive enhancement                      |
-| `checks`         | `checks`, Node built-ins, and TypeScript                  | The repository guardrails                                     |
+| `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps         |
 
 Only the checks layer imports Node built-ins or packages. The Worker has no runtime dependency.
 

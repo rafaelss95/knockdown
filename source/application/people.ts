@@ -66,6 +66,19 @@ export async function addGroupMember(
   return person;
 }
 
+export async function showGroup(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+): Promise<GroupDetails> {
+  const group = await requireGroup(ports, actor.id, groupId);
+  return { group, members: await ports.groups.members(groupId) };
+}
+
+export async function groupsOf(ports: Ports, actor: Person): Promise<readonly PurchaseGroup[]> {
+  return ports.groups.forPerson(actor.id);
+}
+
 export async function saveSearch(
   ports: Ports,
   actor: Person,
@@ -75,3 +88,8 @@ export async function saveSearch(
   await requireGroup(ports, actor.id, groupId);
   await ports.groups.saveSearch(groupId, search);
 }
+
+export type GroupDetails = {
+  group: PurchaseGroup;
+  members: readonly Person[];
+};

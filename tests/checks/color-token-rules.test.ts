@@ -4,7 +4,7 @@ import { writeTree } from "#tests/temporary-files.ts";
 
 test("requires semantic palette tokens and rejects literal white backgrounds", () => {
   const root = writeTree({
-    "public/styles/main.css": [
+    "source/client/main.css": [
       ":root {",
       "  --color-neutral-100: #fff;",
       "  --color-text: #333;",
@@ -16,7 +16,7 @@ test("requires semantic palette tokens and rejects literal white backgrounds", (
     ].join("\n"),
   });
   expect(colorTokenProblems(root)).toContain(
-    "public/styles/main.css:7 must not use a literal white background; use a var(--color-*) token",
+    "source/client/main.css:7 must not use a literal white background; use a var(--color-*) token",
   );
 });
 
@@ -32,7 +32,7 @@ test("checks source hex colors outside stylesheets and the color check itself", 
 });
 
 test("reports missing palette contract and missing main stylesheet", () => {
-  const root = writeTree({ "public/styles/main.css": ".sample { color: red; }\n" });
+  const root = writeTree({ "source/client/main.css": ".sample { color: red; }\n" });
   expect(colorTokenProblems(root)).toEqual([
     "main.css must expose the semantic --color-* palette and role tokens",
     "main.css must define --color-control-border with a semantic --color-* token",

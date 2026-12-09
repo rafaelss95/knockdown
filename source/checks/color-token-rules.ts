@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { isTsFile } from "#source/checks/file-kinds.ts";
 import { listFiles } from "#source/checks/files.ts";
 
-const stylePath = join("public", "styles", "main.css");
+const stylePath = join("source", "client", "main.css");
 const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b/u;
 const LITERAL_WHITE_BACKGROUND_PATTERN =
   /background(?:-color)?\s*:[^;]*\b(?:white|#fff\b|#ffffff\b)\b/iu;

@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "assets": {
+    "directory": "dist"
+  },
+  "build": {
+    "command": "npm run build"
+  },
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    {
+      "binding": "DATABASE",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "knockdown",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "main": "source/infrastructure/worker.ts",
+  "name": "knockdown",
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": ["0 9 * * *"]
+  },
+  "vars": {
+    "AUTHENTICATION_MODE": "access"
+  }
+}

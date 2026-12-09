@@ -1,0 +1,2 @@
+AUTHENTICATION_MODE=development
+DEVELOPMENT_EMAIL=owner@example.test

@@ -1,0 +1,603 @@
+import type { LotView } from "#source/application/scenario-editing.ts";
+import type { StoredCostLine } from "#source/application/ports.ts";
+import type { SafeHtml } from "#source/adapters/http/html.ts";
+import {
+  bidStatusLabel,
+  bindingLabel,
+  boardColumnLabel,
+  checklistLabel,
+  copy,
+  costGroupLabel,
+  costKindLabel,
+  evidenceLabel,
+  groupProblemLabel,
+  propertyKindLabel,
+  roleLabel,
+  saleTypeLabel,
+  shareModeLabel,
+  taskLabel,
+  timingLabel,
+} from "#source/adapters/http/copy.ts";
+import {
+  basisPointsToInput,
+  centsToInput,
+  formatArea,
+  formatDateTime,
+  formatMoney,
+  formatPercent,
+} from "#source/adapters/http/format.ts";
+import { markup } from "#source/adapters/http/html.ts";
+import { dealRuler } from "#source/adapters/http/views/ruler.ts";
+import { BidStatus, nextStatuses } from "#source/domain/bid.ts";
+import { boardColumns } from "#source/domain/board.ts";
+import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
+import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import { checklist } from "#source/domain/diligence.ts";
+import { EvidenceClass } from "#source/domain/evidence.ts";
+import { MemberRole, ShareMode } from "#source/domain/group.ts";
+
+export function lotBody(view: LotView): SafeHtml {
+  const { lot } = view.opportunity;
+  const base = `/opportunities/${view.opportunity.id}`;
+  return markup`<header class="lot-header">
+      <p class="label">${boardColumnLabel(view.opportunity.boardColumn)}</p>
+      <h1>${propertyKindLabel(lot.kind)} · ${lot.address}</h1>
+      <p class="muted">
+        ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state} ·
+        ${formatArea(lot.privateAreaInSquareDecimeters)} ·
+        ${lot.saleType == null ? "" : saleTypeLabel(lot.saleType)}
+      </p>
+      <p>
+        ${copy.price} ${formatMoney(lot.priceInCents)} · ${copy.appraisal}
+        ${formatMoney(lot.appraisalValueInCents)} · ${copy.discount}
+        ${formatPercent(lot.discountInBasisPoints)}
+      </p>
+      <p>
+        ${lot.link.length > 0 ? markup`<a href="${lot.link}" rel="noreferrer" target="_blank">${copy.source}</a> ·` : ""}
+        <a href="${base}/dossier">${copy.dossier}</a> ·
+        <a href="${base}/costs.csv">${copy.downloadCosts}</a>
+      </p>
+    </header>
+    <div class="split">
+      <div class="stack">
+        ${dealRuler(view.analysis, view.opportunity.id)} ${resultsPanel(view)}
+        ${costSheet(view, base)} ${scenarioForm(view, base)}
+      </div>
+      <div class="stack">
+        ${tasksPanel(view)} ${dealPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
+        ${documentsPanel(view, base)} ${checklistPanel(view)} ${movePanel(view, base)}
+        ${historyPanel(view)}
+      </div>
+    </div>`;
+}
+
+export function resultsPanel(view: LotView): SafeHtml {
+  const { analysis } = view;
+  const result = analysis.evaluation.result;
+  if (result == null) {
+    return markup`<section class="panel">
+      <h2>${copy.scenario}</h2>
+      <p>
+        ${copy.missingInput}:
+        ${analysis.evaluation.missingInputs
+          .map((missing) => (missing.label.length > 0 ? missing.label : missing.input))
+          .join(", ")}
+      </p>
+    </section>`;
+  }
+  return markup`<section aria-labelledby="results-title" class="panel">
+    <h2 id="results-title">${copy.scenario}</h2>
+    <table class="sheet">
+      <thead>
+        <tr>
+          <th scope="col">${copy.metric}</th>
+          <th scope="col">${copy.formula}</th>
+          <th class="number" scope="col">${copy.result}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">${copy.totalCost}</th>
+          <td>
+            ${formatMoney(result.bidInCents)} +
+            ${formatMoney(result.totalCostInCents - result.bidInCents)}
+          </td>
+          <td class="number">${formatMoney(result.totalCostInCents)}</td>
+        </tr>
+        <tr>
+          <th scope="row">${copy.profit}</th>
+          <td>${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}</td>
+          <td class="number">${formatMoney(result.profitInCents)}</td>
+        </tr>
+        <tr>
+          <th scope="row">${copy.returnOnTotalCost}</th>
+          <td>${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}</td>
+          <td class="number">${formatPercent(result.returnOnTotalCostInBasisPoints)}</td>
+        </tr>
+        <tr>
+          <th scope="row">${copy.returnOnBid}</th>
+          <td>${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}</td>
+          <td class="number">${formatPercent(result.returnOnBidInBasisPoints)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>${copy.breakEvenTitle}</h3>
+    <dl class="figures">
+      <div class="figure-item">
+        <dt>${copy.saleDrop}</dt>
+        <dd>${formatPercent(analysis.breakEven?.saleDropInBasisPoints ?? null)}</dd>
+      </div>
+      <div class="figure-item">
+        <dt>${copy.costRise}</dt>
+        <dd>${formatPercent(analysis.breakEven?.costRiseInBasisPoints ?? null)}</dd>
+      </div>
+      <div class="figure-item">
+        <dt>${copy.bidLimit}</dt>
+        <dd>${formatMoney(analysis.breakEven?.bidLimitInCents ?? null)}</dd>
+      </div>
+      <div class="figure-item">
+        <dt>${copy.returnCeiling}</dt>
+        <dd>${formatMoney(analysis.returnCeilingInCents)}</dd>
+      </div>
+    </dl>
+    <p class="muted">${copy.breakEvenNote}</p>
+    <h3>${copy.sensitivity}</h3>
+    <table class="sheet">
+      <thead>
+        <tr>
+          <th scope="col">${copy.salePrice}</th>
+          <th class="number" scope="col">${copy.profit}</th>
+          <th class="number" scope="col">${copy.returnOnTotalCost}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${analysis.salePriceRows.map(
+          (row) =>
+            markup`<tr>
+              <th scope="row">
+                ${formatPercent(row.shareOfSalePriceInBasisPoints)} ·
+                ${formatMoney(row.salePriceInCents)}
+              </th>
+              <td class="number">${formatMoney(row.profitInCents)}</td>
+              <td class="number">${formatPercent(row.returnOnTotalCostInBasisPoints)}</td>
+            </tr>`,
+        )}${analysis.monthsRows.map(
+          (row) =>
+            markup`<tr>
+              <th scope="row">${row.monthsToSale} ${copy.monthsToSale}</th>
+              <td class="number">${formatMoney(row.profitInCents)}</td>
+              <td class="number">${formatPercent(row.returnOnTotalCostInBasisPoints)}</td>
+            </tr>`,
+        )}
+      </tbody>
+    </table>
+  </section>`;
+}
+
+export function costSheet(view: LotView, base: string): SafeHtml {
+  const amounts = view.analysis.evaluation.result?.lineAmountsInCents ?? [];
+  return markup`<section aria-labelledby="costs-title" class="panel">
+    <h2 id="costs-title">${copy.costSheet}</h2>
+    <ul class="stack">
+      ${view.analysis.scenario.costLines.map((line, index) =>
+        costLineForm(line, amounts[index] ?? null, base),
+      )}
+    </ul>
+    <h3>${copy.addCostLine}</h3>
+    ${costLineFields(null, base)}
+  </section>`;
+}
+
+function costLineForm(line: StoredCostLine, amountInCents: number | null, base: string): SafeHtml {
+  return markup`<li class="cost-line" data-evidence="${line.evidence.evidenceClass}">
+    <p>
+      <strong>${line.label}</strong>
+      <span class="muted"
+        >${costGroupLabel(line.group)} · ${costKindLabel(line.kind)} · ${timingLabel(line.timing)} ·
+        ${evidenceLabel(line.evidence.evidenceClass)}</span
+      >
+      <span class="number"
+        >${amountInCents == null ? copy.calculationPending : formatMoney(amountInCents)}</span
+      >
+    </p>
+    ${costLineFields(line, base)}
+    <form action="${base}/cost-lines/${line.id}/remove" method="post">
+      <button class="button button-quiet" type="submit">${copy.remove}</button>
+    </form>
+  </li>`;
+}
+
+function costLineFields(line: StoredCostLine | null, base: string): SafeHtml {
+  const prefix = line == null ? "new" : line.id;
+  const action = line == null ? `${base}/cost-lines` : `${base}/cost-lines/${line.id}`;
+  const parameter =
+    line == null
+      ? ""
+      : isRateKind(line.kind)
+        ? basisPointsToInput(line.rateInBasisPoints)
+        : centsToInput(line.amountInCents);
+  return markup`<form action="${action}" class="form form-inline" method="post">
+    <label for="${prefix}-label">${copy.label}</label
+    ><input id="${prefix}-label" name="label" required type="text" value="${line?.label ?? ""}" />
+    <label for="${prefix}-group">${copy.metric}</label
+    ><select id="${prefix}-group" name="group">
+      ${Object.values(CostGroup).map(
+        (group) =>
+          markup`<option${line?.group === group ? " selected" : ""} value="${group}">${costGroupLabel(group)}</option>`,
+      )}
+    </select>
+    <label for="${prefix}-kind">${copy.formula}</label
+    ><select id="${prefix}-kind" name="kind">
+      ${Object.values(CostLineKind).map(
+        (kind) =>
+          markup`<option${line?.kind === kind ? " selected" : ""} value="${kind}">${costKindLabel(kind)}</option>`,
+      )}
+    </select>
+    <label for="${prefix}-parameter">${copy.amount} / ${copy.rate}</label
+    ><input
+      id="${prefix}-parameter"
+      inputmode="decimal"
+      name="parameter"
+      type="text"
+      value="${parameter}"
+    />
+    <label for="${prefix}-timing">${copy.timing}</label
+    ><select id="${prefix}-timing" name="timing">
+      ${Object.values(CostTiming).map(
+        (timing) =>
+          markup`<option${line?.timing === timing ? " selected" : ""} value="${timing}">${timingLabel(timing)}</option>`,
+      )}
+    </select>
+    ${evidenceFields(
+      prefix,
+      line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS,
+      line?.evidence.source ?? "",
+    )}
+    <button class="button" type="submit">${copy.save}</button>
+  </form>`;
+}
+
+function evidenceFields(prefix: string, evidenceClass: EvidenceClass, source: string): SafeHtml {
+  return markup`<label for="${prefix}-evidence">${copy.evidence}</label
+    ><select id="${prefix}-evidence" name="evidence">
+      ${Object.values(EvidenceClass).map(
+        (item) =>
+          markup`<option${evidenceClass === item ? " selected" : ""} value="${item}">${evidenceLabel(item)}</option>`,
+      )}
+    </select>
+    <label for="${prefix}-source">${copy.source}</label
+    ><input id="${prefix}-source" name="source" type="text" value="${source}" />`;
+}
+
+function scenarioForm(view: LotView, base: string): SafeHtml {
+  const { scenario } = view.analysis;
+  return markup`<section aria-labelledby="scenario-title" class="panel">
+    <h2 id="scenario-title">${copy.scenario}</h2>
+    <form action="${base}/scenario" class="form" method="post">
+      <label for="sale-price">${copy.salePrice}</label
+      ><input
+        id="sale-price"
+        inputmode="decimal"
+        name="salePrice"
+        type="text"
+        value="${centsToInput(scenario.salePriceInCents)}"
+      />
+      ${evidenceFields(
+        "sale-price",
+        scenario.salePriceEvidence.evidenceClass,
+        scenario.salePriceEvidence.source,
+      )}
+      <label for="months">${copy.monthsToSale}</label
+      ><input
+        id="months"
+        inputmode="numeric"
+        name="monthsToSale"
+        type="text"
+        value="${scenario.monthsToSale ?? ""}"
+      />
+      <label for="planned-bid">${copy.plannedBid}</label
+      ><input
+        id="planned-bid"
+        inputmode="decimal"
+        name="plannedBid"
+        type="text"
+        value="${centsToInput(scenario.plannedBidInCents)}"
+      />
+      <label for="target-profit">${copy.targetProfit}</label
+      ><input
+        id="target-profit"
+        inputmode="decimal"
+        name="targetProfit"
+        type="text"
+        value="${centsToInput(scenario.targetProfitInCents)}"
+      />
+      <button class="button" type="submit">${copy.save}</button>
+    </form>
+  </section>`;
+}
+
+function tasksPanel(view: LotView): SafeHtml {
+  const { tasks } = view.analysis;
+  return markup`<section aria-labelledby="tasks-title" class="panel">
+    <h2 id="tasks-title">${copy.tasks}</h2>
+    <ul class="stack">
+      ${tasks.map(
+        (task) =>
+          markup`<li data-critical="${task.isCritical}">
+            ${taskLabel(task.kind)}${task.subject.length > 0 ? `: ${task.subject}` : ""}
+          </li>`,
+      )}
+    </ul>
+  </section>`;
+}
+
+function dealPanel(view: LotView, base: string): SafeHtml {
+  const plan = view.analysis.groupPlan;
+  return markup`<section aria-labelledby="deal-title" class="panel">
+    <h2 id="deal-title">${copy.members}</h2>
+    <form action="${base}/deal/join" method="post">
+      <button class="button button-quiet" type="submit">${copy.join}</button>
+    </form>
+    <form action="${base}/deal/share-mode" class="form form-inline" method="post">
+      <label for="share-mode">${copy.shareMode}</label
+      ><select id="share-mode" name="shareMode">
+        ${Object.values(ShareMode).map(
+          (mode) =>
+            markup`<option${view.opportunity.shareMode === mode ? " selected" : ""} value="${mode}">${shareModeLabel(mode)}</option>`,
+        )}
+      </select>
+      <button class="button" type="submit">${copy.save}</button>
+    </form>
+    <ul class="stack">
+      ${view.analysis.members.map(
+        (member, index) =>
+          markup`<li class="member">
+            <p>
+              <span class="person-mark">${index + 1}</span> ${member.displayName} ·
+              ${roleLabel(member.role)}${
+                plan?.limitingMemberIndexes.includes(index) === true
+                  ? markup` <span class="badge">${copy.limitingMember}</span>`
+                  : ""
+              }
+            </p>
+            ${
+              plan?.members[index] == null
+                ? ""
+                : markup`<p class="muted">
+                  ${copy.bidAmount} ${formatMoney(plan.members[index].bidShareInCents)} ·
+                  ${copy.cashBeforeSale} ${formatMoney(plan.members[index].cashBeforeSaleInCents)} ·
+                  ${copy.profitShare} ${formatMoney(plan.members[index].profitShareInCents)} ·
+                  ${copy.shortfall} ${formatMoney(plan.members[index].shortfallInCents)}
+                </p>`
+            }
+            <form
+              action="${base}/deal/members/${member.personId}"
+              class="form form-inline"
+              method="post"
+            >
+              <label for="contribution-${member.personId}">${copy.maximumContribution}</label
+              ><input
+                id="contribution-${member.personId}"
+                inputmode="decimal"
+                name="maximumContribution"
+                type="text"
+                value="${centsToInput(member.maximumContributionInCents)}"
+              />
+              <label for="typed-share-${member.personId}">%</label
+              ><input
+                id="typed-share-${member.personId}"
+                inputmode="decimal"
+                name="typedShare"
+                type="text"
+                value="${basisPointsToInput(member.typedShareInBasisPoints)}"
+              />
+              <label for="role-${member.personId}">${copy.role}</label
+              ><select id="role-${member.personId}" name="role">
+                ${Object.values(MemberRole).map(
+                  (role) =>
+                    markup`<option${member.role === role ? " selected" : ""} value="${role}">${roleLabel(role)}</option>`,
+                )}
+              </select>
+              <button class="button" type="submit">${copy.save}</button>
+            </form>
+          </li>`,
+      )}
+    </ul>
+    ${view.analysis.groupProblems.map(
+      (problem) => markup`<p class="warning">${groupProblemLabel(problem)}</p>`,
+    )}
+    ${
+      plan == null
+        ? ""
+        : markup`<dl class="figures">
+            <div class="figure-item">
+              <dt>${copy.pocketCeiling}</dt>
+              <dd>${formatMoney(plan.pocketCeilingInCents)}</dd>
+            </div>
+            <div class="figure-item">
+              <dt>${copy.pocketBidLimit}</dt>
+              <dd>${formatMoney(plan.pocketBidLimitInCents)}</dd>
+            </div>
+            <div class="figure-item">
+              <dt>${copy.ceiling}</dt>
+              <dd>${formatMoney(plan.groupBidCeilingInCents)}</dd>
+            </div>
+          </dl>
+          <p class="muted">${bindingLabel(plan.bindingLimit)}</p>`
+    }
+  </section>`;
+}
+
+function decisionPanel(base: string): SafeHtml {
+  return markup`<section aria-labelledby="decision-title" class="panel">
+    <h2 id="decision-title">${copy.vote}</h2>
+    <form action="${base}/votes" class="vote-form" method="post">
+      <input name="subject" type="hidden" value="${DecisionSubject.ENTER_AUCTION}" />
+      <button class="button" name="choice" type="submit" value="${VoteChoice.FOR}">
+        ${copy.voteFor}
+      </button>
+      <button class="button button-quiet" name="choice" type="submit" value="${VoteChoice.AGAINST}">
+        ${copy.voteAgainst}
+      </button>
+    </form>
+  </section>`;
+}
+
+function bidsPanel(view: LotView, base: string): SafeHtml {
+  return markup`<section aria-labelledby="bids-title" class="panel">
+    <h2 id="bids-title">${copy.bids}</h2>
+    <form action="${base}/bids" class="form form-inline" method="post">
+      <label for="bid-amount">${copy.bidAmount}</label
+      ><input
+        id="bid-amount"
+        inputmode="decimal"
+        name="amount"
+        required
+        type="text"
+        value="${centsToInput(view.analysis.bidInCents)}"
+      />
+      <label for="bid-status">${copy.bidStatus}</label
+      ><select id="bid-status" name="status">
+        <option value="${BidStatus.PLANNED}">${bidStatusLabel(BidStatus.PLANNED)}</option>
+        <option value="${BidStatus.PLACED}">${bidStatusLabel(BidStatus.PLACED)}</option>
+      </select>
+      <button class="button" type="submit">${copy.record}</button>
+    </form>
+    <ul class="stack">
+      ${view.bids.map(
+        (bid) =>
+          markup`<li>
+            ${formatMoney(bid.amountInCents)} · ${bidStatusLabel(bid.status)} · ${copy.ceiling}
+            ${formatMoney(bid.ceilingInCents)}${
+              bid.ceilingInCents != null && bid.amountInCents > bid.ceilingInCents
+                ? markup` <span class="badge">${copy.bidAboveCeiling}</span>`
+                : ""
+            }
+            ${nextStatuses(bid.status).map(
+              (status) =>
+                markup`<form action="${base}/bids/${bid.id}/status" class="inline-form" method="post">
+                  <button class="button button-quiet" name="status" type="submit" value="${status}">
+                    ${bidStatusLabel(status)}
+                  </button>
+                </form>`,
+            )}
+            <form action="${base}/bids/${bid.id}/undo" class="inline-form" method="post">
+              <button class="button button-quiet" type="submit">${copy.remove}</button>
+            </form>
+          </li>`,
+      )}
+    </ul>
+  </section>`;
+}
+
+function documentsPanel(view: LotView, base: string): SafeHtml {
+  return markup`<section aria-labelledby="documents-title" class="panel">
+    <h2 id="documents-title">${copy.documents}</h2>
+    <form action="${base}/documents" class="form" method="post">
+      <label for="notice-link">${copy.noticeLink}</label
+      ><input
+        id="notice-link"
+        name="noticeLink"
+        type="url"
+        value="${view.opportunity.noticeLink}"
+      />
+      <label for="record-link">${copy.propertyRecordLink}</label
+      ><input
+        id="record-link"
+        name="propertyRecordLink"
+        type="url"
+        value="${view.opportunity.propertyRecordLink}"
+      />
+      <button class="button" type="submit">${copy.save}</button>
+    </form>
+  </section>`;
+}
+
+function checklistPanel(view: LotView): SafeHtml {
+  const { saleType } = view.opportunity.lot;
+  if (saleType == null) {
+    return markup``;
+  }
+  return markup`<section aria-labelledby="checklist-title" class="panel">
+    <h2 id="checklist-title">${copy.checklist}</h2>
+    <ul class="stack">
+      ${checklist(saleType).map(
+        (entry) =>
+          markup`<li data-critical="${entry.isCritical}">
+            ${checklistLabel(entry.item)}${
+              entry.needsLawyer ? markup` <span class="badge">${copy.needsLawyer}</span>` : ""
+            }
+          </li>`,
+      )}
+    </ul>
+  </section>`;
+}
+
+function movePanel(view: LotView, base: string): SafeHtml {
+  return markup`<section aria-labelledby="move-title" class="panel">
+    <h2 id="move-title">${copy.move}</h2>
+    <form action="${base}/move" class="form" method="post">
+      <label for="move-to">${copy.board}</label
+      ><select id="move-to" name="to">
+        ${boardColumns().map(
+          (column) =>
+            markup`<option${view.opportunity.boardColumn === column ? " selected" : ""} value="${column}">${boardColumnLabel(column)}</option>`,
+        )}
+      </select>
+      <label for="move-reason">${copy.reason}</label
+      ><input id="move-reason" name="reason" type="text" />
+      <button class="button" type="submit">${copy.move}</button>
+    </form>
+  </section>`;
+}
+
+function historyPanel(view: LotView): SafeHtml {
+  return markup`<section aria-labelledby="history-title" class="panel">
+    <h2 id="history-title">${copy.history}</h2>
+    <ol class="activity">
+      ${view.versions.map(
+        (version) =>
+          markup`<li>
+            ${formatDateTime(version.createdAt)} · ${version.origin} ·
+            ${formatMoney(version.lot.priceInCents)}${
+              version.changedFields.length > 0 ? ` · ${version.changedFields.join(", ")}` : ""
+            }
+          </li>`,
+      )}
+    </ol>
+  </section>`;
+}
+
+export function dossierBody(view: LotView, generatedAt: string): SafeHtml {
+  const { lot } = view.opportunity;
+  return markup`<article class="dossier">
+<h1>${copy.dossier} · ${propertyKindLabel(lot.kind)} · ${lot.address}</h1>
+<p class="muted">${formatDateTime(generatedAt)} · ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state}</p>
+<p class="muted">${copy.breakEvenNote}</p>
+${resultsPanel(view)}
+<section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}</tbody></table></section>
+${tasksPanel(view)}
+${checklistPanel(view)}
+${historyPanel(view)}
+</article>`;
+}
+
+export function confirmBidBody(view: LotView, amountInCents: number): SafeHtml {
+  const base = `/opportunities/${view.opportunity.id}`;
+  return markup`<section aria-labelledby="confirm-title" class="panel">
+<h1 id="confirm-title">${copy.confirmBid}</h1>
+<dl class="figures">
+<div class="figure-item"><dt>${copy.bidAmount}</dt><dd>${formatMoney(amountInCents)}</dd></div>
+<div class="figure-item"><dt>${copy.profit}</dt><dd>${formatMoney(view.analysis.evaluation.result?.profitInCents ?? null)}</dd></div>
+<div class="figure-item"><dt>${copy.pocketBidLimit}</dt><dd>${formatMoney(view.analysis.groupPlan?.pocketBidLimitInCents ?? null)}</dd></div>
+<div class="figure-item"><dt>${copy.ceiling}</dt><dd>${formatMoney(view.analysis.ceilingInCents)}</dd></div>
+</dl>
+<form action="${base}/bids" method="post">
+<input name="amount" type="hidden" value="${centsToInput(amountInCents)}">
+<input name="status" type="hidden" value="${BidStatus.PLACED}">
+<input name="confirmed" type="hidden" value="yes">
+<button class="button" type="submit">${copy.confirmBid}</button>
+<a class="button button-quiet" href="${base}">${copy.lotPage}</a>
+</form>
+</section>`;
+}

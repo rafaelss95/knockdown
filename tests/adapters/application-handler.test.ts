@@ -1,0 +1,255 @@
+import type { Ports } from "#source/application/ports.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import {
+  developmentAuthentication,
+  refuseEveryone,
+} from "#source/adapters/access/authentication.ts";
+import { handleRequest } from "#source/adapters/http/application-handler.ts";
+import { HttpStatus } from "#source/adapters/http/responses.ts";
+import { classProblems } from "#source/checks/class-rules.ts";
+import { hrefProblems } from "#source/checks/href-rules.ts";
+import { repositoryRoot } from "#tests/repository-root.ts";
+import { testPorts } from "#tests/support/ports.ts";
+
+const ORIGIN = "http://localhost";
+const OWNER_EMAIL = "owner@example.test";
+
+function client(ports: Ports): Client {
+  const dependencies = { authenticate: developmentAuthentication(OWNER_EMAIL), ports };
+  return {
+    get: async (path) => handleRequest(new Request(`${ORIGIN}${path}`), dependencies),
+    post: async (path, form) =>
+      handleRequest(
+        new Request(`${ORIGIN}${path}`, {
+          body: form,
+          headers: { Origin: ORIGIN },
+          method: "POST",
+        }),
+        dependencies,
+      ),
+  };
+}
+
+function form(fields: Readonly<Record<string, string>>): FormData {
+  const data = new FormData();
+  for (const [name, item] of Object.entries(fields)) {
+    data.append(name, item);
+  }
+  return data;
+}
+
+function expectCleanMarkup(markup: string): void {
+  expect(hrefProblems("page.html", markup)).toEqual([]);
+  expect(classProblems("page.html", markup)).toEqual([]);
+  expect(markup.includes(" style=")).toBe(false);
+}
+
+async function startGroup(ports: Ports): Promise<string> {
+  const response = await client(ports).post("/groups", form({ name: "Partners" }));
+  return response.headers.get("Location") ?? "";
+}
+
+test("signs a person in, starts a group, and imports the CAIXA list", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const home = await browser.get("/");
+  expect(home.headers.get("Location")).toBe("/groups");
+  const groupsPage = await browser.get("/groups");
+  expect(groupsPage.status).toBe(HttpStatus.OK);
+  const groupPath = await startGroup(ports);
+  expect(groupPath).toMatch(/^\/groups\/id-\d+$/u);
+  const upload = new FormData();
+  const file = readFileSync(join(repositoryRoot(), "tests", "fixtures", "caixa-list-se.csv"));
+  upload.append("file", new File([file], "list-se.csv", { type: "text/csv" }));
+  const imported = await browser.post(`${groupPath}/import`, upload);
+  const importMarkup = await imported.text();
+  expect(imported.status).toBe(HttpStatus.OK);
+  expect(importMarkup).toContain("created");
+  const list = await browser.get(groupPath);
+  const listMarkup = await list.text();
+  expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
+  expectCleanMarkup(listMarkup);
+  const boardPage = await browser.get(`${groupPath}/board`);
+  expectCleanMarkup(await boardPage.text());
+  const settingsPage = await browser.get(`${groupPath}/settings`);
+  expectCleanMarkup(await settingsPage.text());
+  const importPage = await browser.get(`${groupPath}/import`);
+  expect(importPage.status).toBe(HttpStatus.OK);
+});
+
+test("edits a lot until it reproduces the reference example", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const groupId = groupPath.split("/").at(-1) ?? "";
+  await browser.post(
+    `${groupPath}/search`,
+    form({ cities: "Aracaju", maximumPrice: "200000.00", minimumDiscount: "10.00", states: "se" }),
+  );
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({
+      address: "Rua Exemplo, 100",
+      city: "Aracaju",
+      kind: "apartment",
+      price: "78556.78",
+      saleType: "extrajudicial",
+      state: "se",
+    }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  expect(lotPath).toMatch(/^\/opportunities\//u);
+  const [opportunity] = await ports.opportunities.forGroup(groupId);
+  const scenarioBefore = await browser.get(lotPath);
+  expectCleanMarkup(await scenarioBefore.text());
+  const stored = await ports.scenarios.find(opportunity?.id ?? "");
+  for (const line of stored?.costLines ?? []) {
+    await browser.post(`${lotPath}/cost-lines/${line.id}/remove`, new FormData());
+  }
+  await browser.post(
+    `${lotPath}/cost-lines`,
+    form({
+      evidence: "hypothesis",
+      group: "acquisition",
+      kind: "aggregate",
+      label: "Costs and income tax",
+      parameter: "33574.11",
+      source: "",
+      timing: "before-sale",
+    }),
+  );
+  await browser.post(
+    `${lotPath}/scenario`,
+    form({
+      evidence: "hypothesis",
+      monthsToSale: "12",
+      plannedBid: "78556.78",
+      salePrice: "135000.00",
+      source: "",
+      targetProfit: "0",
+    }),
+  );
+  const page = await browser.get(lotPath);
+  const markup = await page.text();
+  expect(markup).toContain("R$22,869.11");
+  expect(markup).toContain("20.40%");
+  expect(markup).toContain("16.94%");
+  expectCleanMarkup(markup);
+  const simulation = await browser.get(`${lotPath}/simulation?bid=101425.89`);
+  await expect(simulation.json()).resolves.toMatchObject({ geometry: { isLoss: false } });
+  const losing = await browser.get(`${lotPath}/simulation?bid=110000.00`);
+  await expect(losing.json()).resolves.toMatchObject({ geometry: { isLoss: true } });
+  const dossier = await browser.get(`${lotPath}/dossier`);
+  expectCleanMarkup(await dossier.text());
+  const csv = await browser.get(`${lotPath}/costs.csv`);
+  await expect(csv.text()).resolves.toContain("Costs and income tax,acquisition,aggregate");
+});
+
+test("runs the group decisions through forms", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const groupId = groupPath.split("/").at(-1) ?? "";
+  await browser.post(`${groupPath}/members`, form({ email: "partner@example.test" }));
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua B, 1", kind: "house", price: "50000.00", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  const voted = await browser.post(
+    `${lotPath}/votes`,
+    form({ back: groupPath, choice: "for", subject: "triage" }),
+  );
+  expect(voted.headers.get("Location")).toBe(groupPath);
+  await browser.post(
+    `${lotPath}/documents`,
+    form({
+      noticeLink: "https://example.test/notice.pdf",
+      propertyRecordLink: "https://example.test/record.pdf",
+    }),
+  );
+  await browser.post(`${lotPath}/deal/join`, new FormData());
+  const [person] = await ports.groups.members(groupId);
+  await browser.post(
+    `${lotPath}/deal/members/${person?.id ?? ""}`,
+    form({ maximumContribution: "60000.00", role: "bidder", typedShare: "" }),
+  );
+  await browser.post(`${lotPath}/deal/share-mode`, form({ shareMode: "proportional" }));
+  await browser.post(`${lotPath}/move`, form({ reason: "", to: "in-analysis" }));
+  const confirmation = await browser.post(
+    `${lotPath}/bids`,
+    form({ amount: "40000.00", status: "placed" }),
+  );
+  const confirmationMarkup = await confirmation.text();
+  expect(confirmationMarkup).toContain("Record the placed bid");
+  expectCleanMarkup(confirmationMarkup);
+  await browser.post(
+    `${lotPath}/bids`,
+    form({ amount: "40000.00", confirmed: "yes", status: "placed" }),
+  );
+  const [opportunity] = await ports.opportunities.forGroup(groupId);
+  const [placed] = await ports.bids.forOpportunity(opportunity?.id ?? "");
+  await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/status`, form({ status: "outbid" }));
+  await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/undo`, new FormData());
+  await expect(ports.bids.forOpportunity(opportunity?.id ?? "")).resolves.toEqual([]);
+  const lotPage = await browser.get(lotPath);
+  expectCleanMarkup(await lotPage.text());
+});
+
+test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const refused = await handleRequest(new Request(`${ORIGIN}/groups`), {
+    authenticate: refuseEveryone(),
+    ports,
+  });
+  expect(refused.status).toBe(HttpStatus.UNAUTHORIZED);
+  const remote = await handleRequest(new Request("https://knockdown.example.test/groups"), {
+    authenticate: developmentAuthentication(OWNER_EMAIL),
+    ports,
+  });
+  expect(remote.status).toBe(HttpStatus.UNAUTHORIZED);
+  const crossOrigin = await handleRequest(
+    new Request(`${ORIGIN}/groups`, {
+      body: form({ name: "x" }),
+      headers: { Origin: "https://evil.example.test" },
+      method: "POST",
+    }),
+    { authenticate: developmentAuthentication(OWNER_EMAIL), ports },
+  );
+  expect(crossOrigin.status).toBe(HttpStatus.FORBIDDEN);
+  const missing = await browser.get("/nowhere");
+  expect(missing.status).toBe(HttpStatus.MISSING);
+  const foreign = await browser.get("/opportunities/someone-else");
+  expect(foreign.status).toBe(HttpStatus.MISSING);
+  const invalid = await browser.post("/groups", form({ name: " " }));
+  expect(invalid.status).toBe(HttpStatus.BAD_REQUEST);
+  const groupPath = await startGroup(ports);
+  const badList = new FormData();
+  badList.append("file", new File(["name;value\n"], "wrong.csv"));
+  const rejected = await browser.post(`${groupPath}/import`, badList);
+  expect(rejected.status).toBe(HttpStatus.BAD_REQUEST);
+  const withoutFile = await browser.post(`${groupPath}/import`, new FormData());
+  expect(withoutFile.status).toBe(HttpStatus.BAD_REQUEST);
+  const badState = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "x", state: "S" }),
+  );
+  expect(badState.status).toBe(HttpStatus.BAD_REQUEST);
+});
+
+test("cycles the theme and keeps the visitor on the same page", async () => {
+  const browser = client(testPorts());
+  const changed = await browser.post("/theme", form({ back: "/groups" }));
+  expect(changed.headers.get("Location")).toBe("/groups");
+  expect(changed.headers.get("Set-Cookie")).toContain("theme=dark");
+  const outside = await browser.post("/theme", form({ back: "//evil.example.test" }));
+  expect(outside.headers.get("Location")).toBe("/");
+});
+
+type Client = {
+  get: (path: string) => Promise<Response>;
+  post: (path: string, body: FormData) => Promise<Response>;
+};

@@ -13,7 +13,7 @@ const forbiddenRawMedia = [
 ] as const;
 
 export function breakpointProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.endsWith(join("public", "styles", "main.css"))) {
+  if (!filePath.endsWith(join("source", "client", "main.css"))) {
     return [];
   }
   const problems: string[] = [];

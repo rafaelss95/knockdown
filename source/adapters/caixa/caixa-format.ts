@@ -1,0 +1,57 @@
+import { SaleType } from "#source/domain/diligence.ts";
+import { PropertyKind } from "#source/domain/lot.ts";
+
+export enum CaixaColumn {
+  ADDRESS = "endereco",
+  APPRAISAL = "valor de avaliacao",
+  CITY = "cidade",
+  DESCRIPTION = "descricao",
+  DISCOUNT = "desconto",
+  DISTRICT = "bairro",
+  IDENTIFIER = "n do imovel",
+  LINK = "link de acesso",
+  PRICE = "preco",
+  SALE_TYPE = "modalidade de venda",
+  STATE = "uf",
+}
+
+const kindWords: readonly KindWord[] = [
+  { kind: PropertyKind.APARTMENT, word: "apartamento" },
+  { kind: PropertyKind.HOUSE, word: "casa" },
+  { kind: PropertyKind.LAND, word: "terreno" },
+  { kind: PropertyKind.COMMERCIAL, word: "loja" },
+  { kind: PropertyKind.COMMERCIAL, word: "sala" },
+  { kind: PropertyKind.COMMERCIAL, word: "predio" },
+  { kind: PropertyKind.COMMERCIAL, word: "galpao" },
+];
+const saleTypeWords: readonly SaleTypeWord[] = [
+  { saleType: SaleType.OPEN_BIDDING, word: "licitacao" },
+  { saleType: SaleType.EXTRAJUDICIAL, word: "leilao" },
+  { saleType: SaleType.DIRECT_SALE, word: "venda" },
+];
+
+export const descriptionPatterns = {
+  bedrooms: /(\d+) qto\(s\)/u,
+  parking: /(\d+) vaga\(s\)/u,
+  privateArea: /([\d.]+) de area privativa/u,
+  totalArea: /([\d.]+) de area total/u,
+} as const;
+
+export function kindFromDescription(normalizedDescription: string): PropertyKind {
+  const [firstWord] = normalizedDescription.split(/[\s,]/u);
+  return kindWords.find((entry) => entry.word === firstWord)?.kind ?? PropertyKind.OTHER;
+}
+
+export function saleTypeFromText(normalizedText: string): SaleType | null {
+  return saleTypeWords.find((entry) => normalizedText.includes(entry.word))?.saleType ?? null;
+}
+
+type KindWord = {
+  kind: PropertyKind;
+  word: string;
+};
+
+type SaleTypeWord = {
+  saleType: SaleType;
+  word: string;
+};

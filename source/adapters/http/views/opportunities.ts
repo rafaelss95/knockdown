@@ -1,0 +1,166 @@
+import type { OpportunityListItem } from "#source/application/opportunities.ts";
+import type { Activity, PurchaseGroup } from "#source/application/ports.ts";
+import type { SafeHtml } from "#source/adapters/http/html.ts";
+import {
+  activityLabel,
+  boardColumnLabel,
+  boardRuleLabel,
+  copy,
+  outcomeLabel,
+  propertyKindLabel,
+  saleTypeLabel,
+} from "#source/adapters/http/copy.ts";
+import {
+  formatArea,
+  formatDateTime,
+  formatMoney,
+  formatPercent,
+} from "#source/adapters/http/format.ts";
+import { markup } from "#source/adapters/http/html.ts";
+import { miniRuler } from "#source/adapters/http/views/ruler.ts";
+import { boardColumns } from "#source/domain/board.ts";
+import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import { SaleType } from "#source/domain/diligence.ts";
+import { PropertyKind } from "#source/domain/lot.ts";
+
+export function opportunitiesBody(
+  group: PurchaseGroup,
+  items: readonly OpportunityListItem[],
+  activities: readonly Activity[],
+): SafeHtml {
+  return markup`<div class="split">
+    <section aria-labelledby="opportunities-title" class="stack">
+      <div class="heading-row">
+        <h1 id="opportunities-title">${group.name}</h1>
+        <a class="button button-quiet" href="/groups/${group.id}/opportunities/new"
+          >${copy.addOpportunity}</a
+        >
+      </div>
+      ${
+        items.length === 0
+          ? markup`<p class="empty">${copy.emptyOpportunities}</p>`
+          : markup`<ul class="lots">
+            ${items.map((item) => lotRow(item))}
+          </ul>`
+      }
+    </section>
+    <aside aria-labelledby="activity-title" class="panel">
+      <h2 id="activity-title">${copy.activityTitle}</h2>
+      ${activityList(activities)}
+    </aside>
+  </div>`;
+}
+
+export function boardBody(group: PurchaseGroup, items: readonly OpportunityListItem[]): SafeHtml {
+  return markup`<h1>${group.name}</h1>
+    <div class="board">
+      ${boardColumns().map(
+        (column) =>
+          markup`<section class="board-column">
+            <h2>${boardColumnLabel(column)}</h2>
+            <p class="muted">${boardRuleLabel(column)}</p>
+            <ul class="cards">
+              ${items
+                .filter((item) => item.opportunity.boardColumn === column)
+                .map(
+                  (item) =>
+                    markup`<li class="card">
+                      <a href="/opportunities/${item.opportunity.id}">${title(item)}</a>${miniRuler(
+                        item.analysis,
+                      )}
+                    </li>`,
+                )}
+            </ul>
+          </section>`,
+      )}
+    </div>`;
+}
+
+function lotRow(item: OpportunityListItem): SafeHtml {
+  const { lot } = item.opportunity;
+  const action = `/opportunities/${item.opportunity.id}/votes`;
+  return markup`<li class="lot">
+    <div class="lot-main">
+      <a class="lot-title" href="/opportunities/${item.opportunity.id}">${title(item)}</a>
+      <p class="muted">
+        ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state} ·
+        ${lot.saleType == null ? "" : saleTypeLabel(lot.saleType)} ·
+        ${formatArea(lot.privateAreaInSquareDecimeters)}
+      </p>
+      <p>
+        ${formatMoney(lot.priceInCents)}
+        <span class="muted">${copy.discount} ${formatPercent(lot.discountInBasisPoints)}</span
+        >${
+          item.opportunity.isInLatestList
+            ? ""
+            : markup` <span class="badge">${copy.latestListMissing}</span>`
+        }
+      </p>
+      ${miniRuler(item.analysis)}
+    </div>
+    <div class="lot-side">
+      <p class="label">
+        ${copy.triage}: ${outcomeLabel(item.triage.outcome)} ·
+        ${boardColumnLabel(item.opportunity.boardColumn)}
+      </p>
+      <form action="${action}" class="vote-form" method="post">
+        <input name="subject" type="hidden" value="${DecisionSubject.TRIAGE}" />
+        <button
+          class="button"
+          data-selected="${item.myTriageChoice === VoteChoice.FOR}"
+          name="choice"
+          type="submit"
+          value="${VoteChoice.FOR}"
+        >
+          ${copy.triageAnalyze}
+        </button>
+        <button
+          class="button button-quiet"
+          data-selected="${item.myTriageChoice === VoteChoice.AGAINST}"
+          name="choice"
+          type="submit"
+          value="${VoteChoice.AGAINST}"
+        >
+          ${copy.triageDiscard}
+        </button>
+      </form>
+    </div>
+  </li>`;
+}
+
+function title(item: OpportunityListItem): string {
+  const { lot } = item.opportunity;
+  return `${propertyKindLabel(lot.kind)} · ${lot.address}`;
+}
+
+function activityList(activities: readonly Activity[]): SafeHtml {
+  if (activities.length === 0) {
+    return markup`<p class="muted">${copy.emptyActivity}</p>`;
+  }
+  return markup`<ol class="activity">
+    ${activities.map(
+      (activity) =>
+        markup`<li>
+          <span>${activityLabel(activity.kind)}</span>
+          <span class="muted">${formatDateTime(activity.createdAt)}</span>
+        </li>`,
+    )}
+  </ol>`;
+}
+
+export function newOpportunityBody(group: PurchaseGroup): SafeHtml {
+  return markup`<h1>${copy.addOpportunity}</h1>
+<form action="/groups/${group.id}/opportunities" class="panel form" method="post">
+<label for="lot-address">${copy.address}</label><input id="lot-address" name="address" required type="text">
+<label for="lot-district">${copy.district}</label><input id="lot-district" name="district" type="text">
+<label for="lot-city">${copy.city}</label><input id="lot-city" name="city" type="text">
+<label for="lot-state">${copy.states}</label><input id="lot-state" maxlength="2" name="state" required type="text">
+<label for="lot-kind">${copy.kinds}</label><select id="lot-kind" name="kind">${Object.values(PropertyKind).map((kind) => markup`<option value="${kind}">${propertyKindLabel(kind)}</option>`)}</select>
+<label for="lot-sale-type">${copy.saleTypes}</label><select id="lot-sale-type" name="saleType">${Object.values(SaleType).map((saleType) => markup`<option value="${saleType}">${saleTypeLabel(saleType)}</option>`)}</select>
+<label for="lot-price">${copy.price}</label><input id="lot-price" inputmode="decimal" name="price" type="text">
+<label for="lot-appraisal">${copy.appraisal}</label><input id="lot-appraisal" inputmode="decimal" name="appraisal" type="text">
+<label for="lot-link">${copy.link}</label><input id="lot-link" name="link" type="url">
+<label for="lot-description">${copy.description}</label><textarea id="lot-description" name="description"></textarea>
+<button class="button" type="submit">${copy.save}</button>
+</form>`;
+}

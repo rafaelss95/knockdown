@@ -104,7 +104,8 @@ function decodeJson(encoded: string): Claims | null {
 
 export function decodeBase64Url(encoded: string): Uint8Array<ArrayBuffer> {
   const base64 = encoded.replaceAll("-", "+").replaceAll("_", "/");
-  const paddedLength = Math.ceil(base64.length / CHARACTERS_PER_ENCODED_BLOCK) * CHARACTERS_PER_ENCODED_BLOCK;
+  const paddedLength =
+    Math.ceil(base64.length / CHARACTERS_PER_ENCODED_BLOCK) * CHARACTERS_PER_ENCODED_BLOCK;
   const binary = atob(base64.padEnd(paddedLength, "="));
   return Uint8Array.from(binary, (character) => character.codePointAt(0) ?? 0);
 }

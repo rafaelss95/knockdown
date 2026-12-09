@@ -352,7 +352,7 @@ describe("source rules", () => {
   });
   test("rejects custom properties that are out of alphabetical order", () => {
     const root = writeTree({
-      "public/styles/main.css": ":root {\n  --b: 1;\n  --a: 2;\n}\n",
+      "source/client/main.css": ":root {\n  --b: 1;\n  --a: 2;\n}\n",
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("custom properties"))).toBe(
       true,
@@ -360,7 +360,7 @@ describe("source rules", () => {
   });
   test("rejects custom property names that contain token", () => {
     const root = writeTree({
-      "public/styles/main.css": ":root {\n  --color-text: #111;\n  --radius-token-1: 1rem;\n}\n",
+      "source/client/main.css": ":root {\n  --color-text: #111;\n  --radius-token-1: 1rem;\n}\n",
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("contain 'token'"))).toBe(
       true,
@@ -368,7 +368,7 @@ describe("source rules", () => {
   });
   test("rejects border-radius custom properties outside the --radius- prefix", () => {
     const root = writeTree({
-      "public/styles/main.css": ":root {\n  --photo-radius-card: 1rem;\n}\n",
+      "source/client/main.css": ":root {\n  --photo-radius-card: 1rem;\n}\n",
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("prefix border-radius"))).toBe(
       true,
@@ -376,7 +376,7 @@ describe("source rules", () => {
   });
   test("rejects properties whose order does not change the result", () => {
     const root = writeTree({
-      "public/styles/main.css": "body {\n  margin: 0;\n  color: red;\n}\n",
+      "source/client/main.css": "body {\n  margin: 0;\n  color: red;\n}\n",
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("safe alphabetical"))).toBe(
       true,
@@ -384,7 +384,7 @@ describe("source rules", () => {
   });
   test("keeps a longhand after the shorthand that sets it", () => {
     const root = writeTree({
-      "public/styles/main.css": "body {\n  margin-top: 1rem;\n  margin: 0;\n}\n",
+      "source/client/main.css": "body {\n  margin-top: 1rem;\n  margin: 0;\n}\n",
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("safe alphabetical"))).toBe(
       false,
@@ -491,7 +491,7 @@ describe("source rules", () => {
   });
   test("requires named small, medium, and large screen custom media", () => {
     const root = writeTree({
-      "public/styles/main.css": "@media (max-width: 45rem) { color: red; }\n",
+      "source/client/main.css": "@media (max-width: 45rem) { color: red; }\n",
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("--small-screen"))).toBe(true);
   });
