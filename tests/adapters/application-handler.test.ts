@@ -320,6 +320,7 @@ test("runs the group decisions through forms", async () => {
   const lotWithBid = await browser.get(lotPath);
   const lotWithBidMarkup = await lotWithBid.text();
   expect(lotWithBidMarkup).toContain("Stage 1 · Deposit R$5,000.00 · Cash");
+  expect(lotWithBidMarkup).toMatch(/Dec 8, 2026 · Lawyer ·\s+Ana Souza/u);
   expect(lotWithBidMarkup).toContain("Everything recorded on this lot");
   expect(lotWithBidMarkup).toContain("Answered a checklist item");
   expectCleanMarkup(lotWithBidMarkup);
@@ -409,6 +410,7 @@ test("records a debt, adds it to the cost sheet, and removes it", async () => {
   const lotMarkup = await lotPage.text();
   expect(lotMarkup).toContain("Debts the buyer pays");
   expect(lotMarkup).toContain("R$1,260.00");
+  expect(lotMarkup).toContain("Reference date Dec 8, 2026");
   expectCleanMarkup(lotMarkup);
   const csv = await browser.get(`${lotPath}/costs.csv`);
   await expect(csv.text()).resolves.toContain("Debts the buyer pays");

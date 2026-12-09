@@ -1108,7 +1108,7 @@ function debtItem({ debt, id }: StoredDebt, base: string | null): SafeHtml {
               ${copy.principal} ${formatMoney(debt.principalInCents)} · ${copy.fine}
               ${formatMoney(debt.fineInCents)} · ${copy.interest} ${formatMoney(debt.interestInCents)} ·
               ${debtStatusLabel(debt.status)} · ${copy.debtPayer}: ${debtPayerLabel(debt.payer)} ·
-              ${copy.referenceDate} ${debt.referenceDate} · ${copy.source}: ${debt.source}
+              ${copy.referenceDate} ${formatCalendarDate(debt.referenceDate)} · ${copy.source}: ${debt.source}
             </p>
             ${
               base == null
@@ -1166,7 +1166,7 @@ function reviewsSummary(view: LotView): SafeHtml {
       ${reviews.map(
         (entry) =>
           markup`<li>
-            ${entry.review.reviewedOn} · ${professionLabel(entry.review.profession)} ·
+            ${formatCalendarDate(entry.review.reviewedOn)} · ${professionLabel(entry.review.profession)} ·
             ${entry.review.professionalName} (${entry.review.registrationNumber}) ·
             ${entry.review.scope} · ${entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(", ")}
             · ${copy.author} ${entry.authorName}
