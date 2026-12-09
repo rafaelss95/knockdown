@@ -949,7 +949,7 @@ function saleTermsSummary(view: LotView): SafeHtml {
 
 function saleTermsFigures(terms: SaleTerms): SafeHtml {
   return markup`<dl class="figures">
-      <div class="figure-item"><dt>${copy.auctioneer}</dt><dd>${terms.auctioneer}</dd></div>
+      <div class="figure-item"><dt>${copy.auctioneer}</dt><dd>${filledText(terms.auctioneer)}</dd></div>
       ${terms.stages.map(
         (stage, index) =>
           markup`<div class="figure-item">
@@ -957,8 +957,8 @@ function saleTermsFigures(terms: SaleTerms): SafeHtml {
             <dd>${formatCalendarDate(stage.startsOn)} · ${formatMoney(stage.minimumPriceInCents)}</dd>
           </div>`,
       )}
-      <div class="figure-item"><dt>${copy.commissionRule}</dt><dd>${terms.commissionRule}</dd></div>
-      <div class="figure-item"><dt>${copy.paymentRules}</dt><dd>${terms.paymentRules}</dd></div>
+      <div class="figure-item"><dt>${copy.commissionRule}</dt><dd>${filledText(terms.commissionRule)}</dd></div>
+      <div class="figure-item"><dt>${copy.paymentRules}</dt><dd>${filledText(terms.paymentRules)}</dd></div>
       <div class="figure-item">
         <dt>${copy.financingAcceptance}</dt><dd>${acceptanceLabel(terms.financingAcceptance)}</dd>
       </div>
@@ -966,9 +966,13 @@ function saleTermsFigures(terms: SaleTerms): SafeHtml {
         <dt>${copy.fgtsAcceptance}</dt><dd>${acceptanceLabel(terms.fgtsAcceptance)}</dd>
       </div>
       <div class="figure-item"><dt>${copy.occupancy}</dt><dd>${occupancyLabel(terms.occupancy)}</dd></div>
-      <div class="figure-item"><dt>${copy.declaredDebts}</dt><dd>${terms.declaredDebts}</dd></div>
-      <div class="figure-item"><dt>${copy.source}</dt><dd>${terms.source}</dd></div>
+      <div class="figure-item"><dt>${copy.declaredDebts}</dt><dd>${filledText(terms.declaredDebts)}</dd></div>
+      <div class="figure-item"><dt>${copy.source}</dt><dd>${filledText(terms.source)}</dd></div>
     </dl>`;
+}
+
+function filledText(text: string): string {
+  return text.trim().length === 0 ? copy.blankChoice : text;
 }
 
 function documentsPanel(view: LotView, base: string): SafeHtml {

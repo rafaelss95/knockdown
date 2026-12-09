@@ -600,6 +600,12 @@ test("records the sale terms and shows the next auction stage", async () => {
   expect(feedMarkup).toContain("Auction stages");
   const dossier = await browser.get(`${lotPath}/dossier`);
   await expect(dossier.text()).resolves.toContain("Not accepted for this lot");
+  await browser.post(
+    `${lotPath}/sale-terms`,
+    form({ fgts: "pending", financing: "pending", occupancy: "vacant", source: "Notice" }),
+  );
+  const sparse = await browser.get(lotPath);
+  await expect(sparse.text()).resolves.toContain("<dt>Payment rules</dt><dd>Not set</dd>");
   const invalid = await Promise.all([
     browser.post(`${lotPath}/sale-terms`, form({ fgts: "maybe", financing: "pending" })),
     browser.post(
