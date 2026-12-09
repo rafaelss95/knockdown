@@ -126,22 +126,23 @@ These checks complement the prose rules above. They run in `npm run check:source
 
 ## Guardrails
 
-| Rule                                                                                                          | Check                                 |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Custom properties in each style rule are alphabetical                                                         | `source/checks/css-order-rules.ts`    |
-| Properties are alphabetical only where the order does not change the computed style                           | `source/checks/css-order-rules.ts`    |
-| Equality on one value is a switch without default, and exclusive tests use else if                            | `source/checks/control-flow-rules.ts` |
-| A numeric constant names its concept and, for a duration or size, its unit                                    | `source/checks/quantity-rules.ts`     |
-| A function body has no blank line inside it, and the formatter does not put one back                          | `source/checks/blank-line-rules.ts`   |
-| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                 | `source/checks/oxlint-rules.ts`       |
-| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant | `.oxlintrc.json`                      |
-| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files            | `source/checks/css-spacing-rules.ts`  |
-| Absent values are `null`, object types are named, and consecutive `const` declarations stay together          | `source/checks/value-rules.ts`        |
-| Internal hrefs are root-relative                                                                              | `source/checks/href-rules.ts`         |
-| An id is the target of a label or aria reference, and scripts use querySelector                               | `source/checks/identifier-rules.ts`   |
-| A state is a data attribute instead of an is- or has- class                                                   | `source/checks/class-rules.ts`        |
-| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                 | `source/checks/architecture-rules.ts` |
-| Rendered pages keep their markup free of inline styles, unknown ids, and relative links                       | `tests/adapters/views.test.ts`        |
+| Rule                                                                                                                  | Check                                        |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Custom properties in each style rule are alphabetical                                                                 | `source/checks/css-order-rules.ts`           |
+| Properties are alphabetical only where the order does not change the computed style                                   | `source/checks/css-order-rules.ts`           |
+| Equality on one value is a switch without default, and exclusive tests use else if                                    | `source/checks/control-flow-rules.ts`        |
+| A numeric constant names its concept and, for a duration or size, its unit                                            | `source/checks/quantity-rules.ts`            |
+| A function body has no blank line inside it, and the formatter does not put one back                                  | `source/checks/blank-line-rules.ts`          |
+| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                         | `source/checks/oxlint-rules.ts`              |
+| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant         | `.oxlintrc.json`                             |
+| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                    | `source/checks/css-spacing-rules.ts`         |
+| Absent values are `null`, object types are named, and consecutive `const` declarations stay together                  | `source/checks/value-rules.ts`               |
+| Internal hrefs are root-relative                                                                                      | `source/checks/href-rules.ts`                |
+| Every form field has a label, sits inside one, or names itself with an aria attribute                                 | `source/checks/label-rules.ts`               |
+| An id is the target of a label or aria reference, and scripts use querySelector                                       | `source/checks/identifier-rules.ts`          |
+| A state is a data attribute instead of an is- or has- class                                                           | `source/checks/class-rules.ts`               |
+| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                         | `source/checks/architecture-rules.ts`        |
+| Rendered pages keep their markup free of inline styles, state classes, and relative links, and label every form field | `tests/adapters/application-handler.test.ts` |
 
 ## Dependencies and commits
 

@@ -461,6 +461,14 @@ describe("source rules", () => {
       true,
     );
   });
+  test("rejects a form field without a label", () => {
+    const root = writeTree({
+      "page.astro": '<label for="name">Name</label\n><input id="name" />\n<input id="email" />\n',
+    });
+    expect(
+      checkSourceRules(root).filter((problem) => problem.includes("form field without a label")),
+    ).toEqual([expect.stringContaining('<input id="email" />')]);
+  });
   test("keeps one class and a state attribute", () => {
     const root = writeTree({
       "page.astro": '<div class="card" data-open=""></div>\n',

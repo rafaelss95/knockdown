@@ -32,6 +32,7 @@ import { listFiles } from "#source/checks/files.ts";
 import { hrefProblems } from "#source/checks/href-rules.ts";
 import { identifierProblems } from "#source/checks/identifier-rules.ts";
 import { importCycleProblems, relativeImportProblems } from "#source/checks/import-rules.ts";
+import { labelProblems } from "#source/checks/label-rules.ts";
 import { languageProblems } from "#source/checks/language-rules.ts";
 import { nullComparisonProblems } from "#source/checks/null-comparison-rules.ts";
 import { oxlintConfigProblems } from "#source/checks/oxlint-rules.ts";
@@ -73,6 +74,7 @@ export function checkSourceRules(root: string): readonly string[] {
     }
     problems.push(...controlFlowProblems(filePath, text));
     problems.push(...hrefProblems(filePath, text));
+    problems.push(...labelProblems(filePath, text));
     problems.push(...valueProblems(filePath, text));
     problems.push(...classProblems(filePath, text));
     problems.push(...languageProblems(filePath, text));
