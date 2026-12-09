@@ -430,6 +430,12 @@ Each debt shows how likely it is to fall on the buyer and why: high when the not
 
 Why: the analysis guides of the group's legal advisor rate each debt as low, medium, or high and close the reading of the notice and the record with one risk level. The course names the two notices of Law 9,514 as the points a debtor uses to annul the auction. Aracaju has many plots on navy land, which pay a laudemium on every transfer. The rules repeat what the course and the guides teach and stay points for a lawyer.
 
+### D-76 Comparable listings suggest the sale price
+
+A member records listings near the lot with the link, the asking price, the area, the date of the check, and whether the listing is in the same building, street, or district. The lot shows the count, the median price per square meter, and the range, warns when there are fewer than three, and suggests a sale price: the median times the area of the lot, less 10% of negotiation on the asking price. One click saves that price as a hypothesis whose source names the count of listings.
+
+Why: the analysis guides of the group's legal advisor build the sale price from listings in the same building, then the same street, then the same district, use the median, and take 10% off the asking price. The listings stay as links the group can open again, and nothing is read from the listing sites.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

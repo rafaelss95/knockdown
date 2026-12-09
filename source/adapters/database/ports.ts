@@ -10,6 +10,7 @@ import { unreachableListProbe } from "#source/adapters/caixa/caixa-download.ts";
 import { activityRepository } from "#source/adapters/database/activity-repository.ts";
 import { bidRepository } from "#source/adapters/database/bid-repository.ts";
 import { checklistRepository } from "#source/adapters/database/checklist-repository.ts";
+import { comparableRepository } from "#source/adapters/database/comparable-repository.ts";
 import { dealRepository } from "#source/adapters/database/deal-repository.ts";
 import { debtRepository } from "#source/adapters/database/debt-repository.ts";
 import { groupRepository } from "#source/adapters/database/group-repository.ts";
@@ -35,6 +36,7 @@ export function databasePorts(
     bids: bidRepository(database),
     checklists: checklistRepository(database),
     clock,
+    comparables: comparableRepository(database),
     deals: dealRepository(database),
     debts: debtRepository(database),
     groups: groupRepository(database),

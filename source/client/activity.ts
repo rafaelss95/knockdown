@@ -1,6 +1,7 @@
 import type { Activity } from "#source/contract/shared.ts";
 import {
   boardColumnLabel,
+  comparableReachLabel,
   checklistLabel,
   checklistStatusLabel,
   copy,
@@ -21,9 +22,15 @@ import {
   shareModeLabel,
 } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
-import { formatCalendarDate, formatMoney, formatPercent } from "#source/client/format.ts";
+import {
+  formatArea,
+  formatCalendarDate,
+  formatMoney,
+  formatPercent,
+} from "#source/client/format.ts";
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contract/shared.ts";
 import { boardColumnNamed, MoveReason } from "#source/domain/board.ts";
+import { ComparableReach } from "#source/domain/comparable.ts";
 import { DebtKind, DebtPayer } from "#source/domain/debt.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { ChecklistItem, ChecklistStatus } from "#source/domain/diligence.ts";
@@ -58,6 +65,15 @@ function detailParts(activity: Activity): string[] {
         labelOf(activity, "item", Object.values(ChecklistItem), checklistLabel),
         labelOf(activity, "status", Object.values(ChecklistStatus), checklistStatusLabel),
         textOf(activity, "source"),
+      ];
+    }
+    case ActivityKind.COMPARABLE_ADDED:
+    case ActivityKind.COMPARABLE_REMOVED: {
+      return [
+        labelOf(activity, "reach", Object.values(ComparableReach), comparableReachLabel),
+        formatMoney(amountOf(activity, "priceInCents")),
+        formatArea(amountOf(activity, "areaInSquareDecimeters")),
+        textOf(activity, "link"),
       ];
     }
     case ActivityKind.COST_LINE_REMOVED:

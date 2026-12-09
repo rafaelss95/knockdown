@@ -5,6 +5,7 @@ import type {
   BidRequest,
   BidStatusRequest,
   ChecklistRequest,
+  ComparableRequest,
   CostLineRequest,
   DealMemberRequest,
   DealTermsRequest,
@@ -49,6 +50,11 @@ import {
   undoAutomaticMove,
 } from "#source/application/board-moves.ts";
 import {
+  addComparable,
+  removeComparable,
+  useComparablePrice,
+} from "#source/application/comparables.ts";
+import {
   joinDeal,
   setDealTerms,
   setShareMode,
@@ -71,6 +77,7 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
+import { ComparableReach } from "#source/domain/comparable.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from "#source/domain/debt.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
@@ -100,6 +107,17 @@ const routes: readonly Route<ApiHandler>[] = [
   },
   { handler: documents, method: HttpMethod.POST, pattern: `${LOT_PATH}/documents` },
   { handler: checklist, method: HttpMethod.POST, pattern: `${LOT_PATH}/checklist` },
+  { handler: comparable, method: HttpMethod.POST, pattern: `${LOT_PATH}/comparables` },
+  {
+    handler: comparablePrice,
+    method: HttpMethod.POST,
+    pattern: `${LOT_PATH}/comparables/sale-price`,
+  },
+  {
+    handler: comparableRemoval,
+    method: HttpMethod.POST,
+    pattern: `${LOT_PATH}/comparables/:comparableId/remove`,
+  },
   { handler: debt, method: HttpMethod.POST, pattern: `${LOT_PATH}/debts` },
   { handler: debtRemoval, method: HttpMethod.POST, pattern: `${LOT_PATH}/debts/:debtId/remove` },
   { handler: field, method: HttpMethod.POST, pattern: `${LOT_PATH}/fields` },
@@ -200,6 +218,27 @@ async function documents(context: ApiContext): Promise<Response> {
 async function checklist(context: ApiContext): Promise<Response> {
   const request = checklistFrom(await jsonBody(context.request));
   await answerChecklistItem(context.ports, context.actor, opportunityIdOf(context), request);
+  return jsonResponse(await lotView(context, null));
+}
+
+async function comparable(context: ApiContext): Promise<Response> {
+  const request = comparableFrom(await jsonBody(context.request));
+  await addComparable(context.ports, context.actor, opportunityIdOf(context), request);
+  return jsonResponse(await lotView(context, null));
+}
+
+async function comparablePrice(context: ApiContext): Promise<Response> {
+  await useComparablePrice(context.ports, context.actor, opportunityIdOf(context));
+  return jsonResponse(await lotView(context, null));
+}
+
+async function comparableRemoval(context: ApiContext): Promise<Response> {
+  await removeComparable(
+    context.ports,
+    context.actor,
+    opportunityIdOf(context),
+    parameter(context, "comparableId"),
+  );
   return jsonResponse(await lotView(context, null));
 }
 
@@ -411,6 +450,20 @@ function checklistFrom(body: JsonBody): ChecklistRequest {
     throw new ValidationError(["checklist"]);
   }
   return { item, note: bodyText(body, "note"), source: bodyText(body, "source"), status };
+}
+
+function comparableFrom(body: JsonBody): ComparableRequest {
+  const reach = bodyEnum(body, "reach", Object.values(ComparableReach));
+  if (reach == null) {
+    throw new ValidationError(["comparable"]);
+  }
+  return {
+    areaInSquareDecimeters: bodyInteger(body, "areaInSquareDecimeters") ?? 0,
+    link: bodyText(body, "link"),
+    observedOn: bodyText(body, "observedOn"),
+    priceInCents: bodyInteger(body, "priceInCents") ?? 0,
+    reach,
+  };
 }
 
 function debtFrom(body: JsonBody): DebtRequest {

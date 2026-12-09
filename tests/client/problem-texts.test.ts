@@ -3,6 +3,7 @@ import { problemText, problemTexts } from "#source/client/copy.ts";
 import { ApiProblem } from "#source/contract/api.ts";
 import { BidProblem } from "#source/domain/bid.ts";
 import { ManualMoveProblem } from "#source/domain/board.ts";
+import { ComparableProblem } from "#source/domain/comparable.ts";
 import { DebtProblem } from "#source/domain/debt.ts";
 import { EvidenceProblem } from "#source/domain/evidence.ts";
 import { FieldProblem } from "#source/domain/lot-evidence.ts";
@@ -39,6 +40,7 @@ test("explains every problem the domain and the API can report", () => {
   const problems = [
     ApiProblem,
     BidProblem,
+    ComparableProblem,
     DebtProblem,
     EvidenceProblem,
     FieldProblem,

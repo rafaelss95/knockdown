@@ -18,6 +18,7 @@ import type {
 import type { LotView, ScenarioInputs } from "#source/application/scenario-editing.ts";
 import type { BidStatus, BidTerms } from "#source/domain/bid.ts";
 import type { BoardColumn } from "#source/domain/board.ts";
+import type { Comparable } from "#source/domain/comparable.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Debt } from "#source/domain/debt.ts";
 import type { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
@@ -78,6 +79,8 @@ export type CreatedLot = {
 export type DealMemberRequest = Omit<DealMemberUpdate, "personId">;
 
 export type DealTermsRequest = DealTerms;
+
+export type ComparableRequest = Comparable;
 
 export type DebtRequest = Debt;
 

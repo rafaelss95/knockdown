@@ -2,6 +2,7 @@ import type {
   BidRequest,
   BidStatusRequest,
   ChecklistRequest,
+  ComparableRequest,
   CostLineRequest,
   DealMemberRequest,
   DealTermsRequest,
@@ -81,6 +82,27 @@ export async function recordField(
   request: FieldRequest,
 ): Promise<LotPageView> {
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/fields`, request);
+}
+
+export async function recordComparable(
+  opportunityId: string,
+  request: ComparableRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/comparables`, request);
+}
+
+export async function removeComparable(
+  opportunityId: string,
+  comparableId: string,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(
+    `${lotApiPath(opportunityId)}/comparables/${comparableId}/remove`,
+    {},
+  );
+}
+
+export async function useComparablePrice(opportunityId: string): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/comparables/sale-price`, {});
 }
 
 export async function saveRecordReading(

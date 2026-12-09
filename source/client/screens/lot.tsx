@@ -9,6 +9,7 @@ import { usePageTitle } from "#source/client/page-title.ts";
 import { AfterAuctionPanel } from "#source/client/parts/after-auction-panel.tsx";
 import { BidsPanel } from "#source/client/parts/bids-panel.tsx";
 import { ChecklistPanel } from "#source/client/parts/checklist-panel.tsx";
+import { ComparablesPanel } from "#source/client/parts/comparables-panel.tsx";
 import { CostSheet } from "#source/client/parts/cost-sheet.tsx";
 import { DealPanel } from "#source/client/parts/deal-panel.tsx";
 import { DealRuler } from "#source/client/parts/deal-ruler.tsx";
@@ -51,6 +52,7 @@ export function LotScreen(): JSX.Element {
             opportunityId={opportunityId()}
             scenario={view().analysis.scenario}
           />
+          <ComparablesPanel onView={show} view={view()} />
           <LotFacts onView={show} view={view()} />
           <SaleTermsPanel onView={show} view={view()} />
           <RecordReadingPanel onView={show} view={view()} />

@@ -9,6 +9,7 @@ import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contra
 import { AfterAuctionStep, ResaleDocument } from "#source/domain/after-auction.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
+import { ComparableReach } from "#source/domain/comparable.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import {
   DebtKind,
@@ -48,6 +49,7 @@ const BASIS_POINTS_PER_PERCENT = 100;
 export const copy = {
   activeFilters: "Filtros ativos",
   activityTitle: "O que mudou",
+  addComparable: "Registrar o anúncio",
   addCostLine: "Adicionar uma linha",
   addDebt: "Registrar uma dívida",
   addMember: "Adicionar membro",
@@ -132,6 +134,18 @@ export const copy = {
   clashingLots: "Mesmo horário de leilão que",
   clearFilters: "Limpar",
   commissionRule: "Regra da comissão",
+  comparableArea: "Área (m²)",
+  comparableLink: "Link do anúncio",
+  comparableObservedOn: "Data da consulta",
+  comparablePrice: "Preço pedido (R$)",
+  comparableReach: "Onde fica",
+  comparables: "Comparáveis de mercado",
+  comparablesEmpty:
+    "Nenhum anúncio registrado. Procure na OLX e nos portais, primeiro no mesmo condomínio, depois na mesma rua e no mesmo bairro, com tipo e área parecidos.",
+  comparablesNeedArea: "Informe a área do lote para sugerir um preço de venda.",
+  comparablesNew: "Registrar um anúncio",
+  comparablesWeak:
+    "Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.",
   confirmBid: "Registrar o lance dado",
   confirmedInputs: "Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance",
   contractBalance: "Saldo do contrato, se for leilão de direitos (R$)",
@@ -408,6 +422,7 @@ export const copy = {
   state: "Estado",
   states: "Estados, separados por vírgula",
   suggestedPerson: "Pessoa sugerida",
+  suggestedSale: "Venda sugerida",
   targetProfit: "Lucro desejado",
   targetReturn: "Retorno mínimo sobre o custo total (%)",
   targetShort: "meta",
@@ -428,6 +443,7 @@ export const copy = {
   undo: "Desfazer",
   unknownAnswer: "Não sei",
   unknownKeptChip: "Inclui dados não informados",
+  useComparablePrice: "Usar como preço de venda",
   value: "Valor",
   valuePending: "—",
   verdict: "Veredito",
@@ -469,6 +485,12 @@ export const problemTexts: Readonly<Record<string, string>> = {
     "Cada cidade precisa de nome, UF com duas letras e um valor de zero ou mais por m².",
   "class-without-value": "Digite o valor ou marque que ele está faltando.",
   column: "Escolha a coluna para onde o card vai.",
+  comparable: "Escolha onde fica o imóvel do anúncio.",
+  "comparable-area":
+    "Digite a área do anúncio em m², maior que zero. Para sugerir o preço, o lote também precisa de área.",
+  "comparable-date": "Digite a data em que o anúncio foi consultado.",
+  "comparable-link": "Cole o link do anúncio, começando com http.",
+  "comparable-price": "Digite o preço pedido no anúncio, maior que zero.",
   "confirmation-without-source": "Um valor confirmado precisa da fonte.",
   "contract-balance": "O saldo do contrato não pode ser negativo.",
   contributions: "Digite pelo menos um aporte, cada um de zero ou mais.",
@@ -554,6 +576,12 @@ export function activityLabel(kind: ActivityKind): string {
     }
     case ActivityKind.CHECKLIST_ANSWERED: {
       return "Respondeu um item do checklist";
+    }
+    case ActivityKind.COMPARABLE_ADDED: {
+      return "Registrou um anúncio comparável";
+    }
+    case ActivityKind.COMPARABLE_REMOVED: {
+      return "Removeu um anúncio comparável";
     }
     case ActivityKind.COST_LINE_REMOVED: {
       return "Removeu uma linha de custo";
@@ -1483,6 +1511,34 @@ export function likelihoodReasonText(reason: LikelihoodReason): string {
       return "o cartório pode exigir o laudêmio quitado para registrar";
     }
   }
+}
+
+export function comparableReachLabel(reach: ComparableReach): string {
+  switch (reach) {
+    case ComparableReach.BUILDING: {
+      return "Mesmo condomínio";
+    }
+    case ComparableReach.DISTRICT: {
+      return "Mesmo bairro";
+    }
+    case ComparableReach.STREET: {
+      return "Mesma rua";
+    }
+  }
+}
+
+export function comparableSummaryText(
+  count: number,
+  median: string,
+  lowest: string,
+  highest: string,
+): string {
+  const ads = count === 1 ? "1 anúncio" : `${String(count)} anúncios`;
+  return `${ads} · mediana de ${median} por m², de ${lowest} a ${highest}`;
+}
+
+export function suggestedSaleNote(discountInBasisPoints: number): string {
+  return `Mediana por m² vezes a área do lote, menos ${basisPointsText(discountInBasisPoints)} de negociação sobre o preço pedido.`;
 }
 
 export function rangeText(minimum: string | null, maximum: string | null): string {

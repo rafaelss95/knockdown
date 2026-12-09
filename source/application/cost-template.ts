@@ -15,6 +15,7 @@ export enum TemplateItem {
   RENOVATION = "renovation",
 }
 
+const BASIS_POINTS_PER_PERCENT = 100;
 const assumptionSourceText = "Premissas do grupo";
 const defaultSourceText = "Padrão do sistema, ajuste nas premissas do grupo";
 const debtLineLabel = "Dívidas que o comprador paga";
@@ -118,6 +119,10 @@ export function assumptionSource(): string {
 
 export function defaultSource(): string {
   return defaultSourceText;
+}
+
+export function comparablesSource(count: number, discountInBasisPoints: number): string {
+  return `Mediana de ${String(count)} anúncios comparáveis por m², menos ${String(discountInBasisPoints / BASIS_POINTS_PER_PERCENT)}% de negociação`;
 }
 
 export function contractLineText(): DebtLineText {

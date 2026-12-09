@@ -178,6 +178,7 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | The lot page shows three cases and the yearly return, and a pessimistic loss is a risk        | FR-11, FR-30, D-73 | Done                                |
 | The cost template covers the legal advisor, the documents, and the eviction                   | FR-29, D-74        | Done                                |
 | Debts show their chance, the record a risk level, and the extrajudicial notices are checked   | FR-09, FR-34, D-75 | Done                                |
+| Comparable listings give a median price per square meter and suggest the sale price           | FR-36, D-76        | Done                                |
 
 ## Working rules
 

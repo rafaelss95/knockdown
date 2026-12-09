@@ -1,5 +1,6 @@
 import type { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import type { BoardColumn } from "#source/domain/board.ts";
+import type { Comparable } from "#source/domain/comparable.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Debt } from "#source/domain/debt.ts";
 import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
@@ -18,6 +19,8 @@ export enum ActivityKind {
   BID_UNDONE = "bid-undone",
   CARD_MOVED = "card-moved",
   CHECKLIST_ANSWERED = "checklist-answered",
+  COMPARABLE_ADDED = "comparable-added",
+  COMPARABLE_REMOVED = "comparable-removed",
   COST_LINE_REMOVED = "cost-line-removed",
   COST_LINE_SAVED = "cost-line-saved",
   DAILY_RUN = "daily-run",
@@ -125,6 +128,12 @@ export type DealRepository = {
   membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly DealMember[]>>;
   remove: (opportunityId: string, personId: string) => Promise<void>;
   save: (opportunityId: string, member: DealMember) => Promise<void>;
+};
+
+export type ComparableRepository = {
+  add: (opportunityId: string, comparable: StoredComparable) => Promise<void>;
+  forOpportunity: (opportunityId: string) => Promise<readonly StoredComparable[]>;
+  remove: (opportunityId: string, comparableId: string) => Promise<void>;
 };
 
 export type DebtRepository = {
@@ -319,6 +328,7 @@ export type Ports = {
   bids: BidRepository;
   checklists: ChecklistRepository;
   clock: Clock;
+  comparables: ComparableRepository;
   deals: DealRepository;
   debts: DebtRepository;
   groups: GroupRepository;
@@ -386,6 +396,13 @@ export type SettledCard = {
 };
 
 export type StoredCostLine = CostLine & Identified;
+
+export type StoredComparable = {
+  comparable: Comparable;
+  createdAt: string;
+  createdBy: string;
+  id: string;
+};
 
 export type StoredDebt = {
   createdAt: string;

@@ -7,10 +7,12 @@ import type {
   Person,
   Ports,
   SaleTermsVersion,
+  StoredComparable,
   StoredCostLine,
 } from "#source/application/ports.ts";
 import type { DecisionView } from "#source/application/votes.ts";
 import type { AfterAuctionEntry } from "#source/domain/after-auction.ts";
+import type { ComparableSummary } from "#source/domain/comparable.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
@@ -25,6 +27,7 @@ import { decisionViews } from "#source/application/votes.ts";
 import { afterAuctionSteps } from "#source/domain/after-auction.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { isActiveColumn } from "#source/domain/board.ts";
+import { comparableSummary } from "#source/domain/comparable.ts";
 import { canItemize } from "#source/domain/cost-line.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
 import { RecordFlag } from "#source/domain/record-reading.ts";
@@ -42,6 +45,7 @@ export async function showLot(
   const won = bids.findLast((bid) => bid.status === BidStatus.WON) ?? null;
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
   const people = await ports.groups.members(opportunity.groupId);
+  const comparables = await ports.comparables.forOpportunity(opportunity.id);
   return {
     acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
     activities: await ports.activities.forOpportunity(opportunity.id),
@@ -57,6 +61,11 @@ export async function showLot(
     analysis,
     bids,
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
+    comparableSummary: comparableSummary(
+      comparables.map((entry) => entry.comparable),
+      opportunity.lot.privateAreaInSquareDecimeters ?? opportunity.lot.totalAreaInSquareDecimeters,
+    ),
+    comparables,
     decisions: await decisionViews(ports, opportunity, people),
     fields: analysis.fields,
     opportunity,
@@ -235,6 +244,8 @@ export type LotView = {
   analysis: LotAnalysis;
   bids: readonly Bid[];
   clashingLots: readonly ClashingLot[];
+  comparableSummary: ComparableSummary | null;
+  comparables: readonly StoredComparable[];
   decisions: readonly DecisionView[];
   fields: readonly FieldView[];
   opportunity: Opportunity;

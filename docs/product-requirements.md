@@ -269,6 +269,10 @@ Once a bid is won, the lot page lists the steps that follow, with a date where t
 
 When another active lot of the group has an auction stage on the same day at the same time as the next stage of this lot, the lot page names it with a link, so the group does not plan two bids it cannot follow at once.
 
+### FR-36 Comparable listings
+
+A member records listings near the lot with their link, asking price, area, date of the check, and reach (same building, same street, or same district). The lot shows the count of listings, the median price per square meter and its range, warns when there are fewer than three, and suggests a sale price of the median times the area of the lot less 10% of negotiation (D-76). The member can save that price as the sale price of the scenario, as a hypothesis whose source names the count of listings. Adding or removing a listing enters the feed.
+
 ### FR-29 Group assumptions
 
 The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28), including the legal advisor, the documents, and the eviction (D-74). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.
