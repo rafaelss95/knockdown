@@ -28,7 +28,20 @@ export function pageIdentifierProblems(filePath: string, text: string): readonly
   const page = { filePath, text };
   const allowed = referencedIdentifiers([page]);
   allowed.add(skipLinkTarget);
-  return fileIdentifierProblems(page, allowed);
+  return [fileIdentifierProblems(page, allowed), repeatedIdentifierProblems(page)].flat();
+}
+
+function repeatedIdentifierProblems(page: SourceText): readonly string[] {
+  const seen = new Set<string>();
+  const problems: string[] = [];
+  for (const [, name = ""] of page.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
+    if (seen.has(name)) {
+      problems.push(`${page.filePath} gives ${name} an id more than once`);
+      continue;
+    }
+    seen.add(name);
+  }
+  return problems;
 }
 
 function referencedIdentifiers(texts: readonly SourceText[]): Set<string> {

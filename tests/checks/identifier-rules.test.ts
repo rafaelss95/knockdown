@@ -11,3 +11,13 @@ test("checks the ids of a rendered page against the references in that page", ()
   ].join("\n");
   expect(pageIdentifierProblems("page.html", markup)).toEqual(["page.html gives ruler an id"]);
 });
+
+test("reports an id that a rendered page gives twice", () => {
+  const markup = [
+    '<label for="amount">Amount</label><input id="amount" name="amount" />',
+    '<label for="amount">Deposit</label><input id="amount" name="deposit" />',
+  ].join("\n");
+  expect(pageIdentifierProblems("page.html", markup)).toEqual([
+    "page.html gives amount an id more than once",
+  ]);
+});
