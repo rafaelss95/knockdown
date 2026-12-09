@@ -28,7 +28,7 @@ import { ScenarioInput } from "#source/domain/scenario.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
-  activityTitle: "Feito sozinho",
+  activityTitle: "O que mudou",
   addCostLine: "Adicionar uma linha",
   addDebt: "Registrar uma dívida",
   addMember: "Adicionar membro",

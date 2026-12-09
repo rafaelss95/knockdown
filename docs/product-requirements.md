@@ -225,7 +225,7 @@ A bid has the opportunity, the stage, the amount, the time, the deposit, the pay
 
 ### FR-23 Activity feed
 
-The "Done on its own" feed lists everything Knockdown did without being asked, imports, versions, cards moved, tasks opened, and recalculations, each with time and reason (D-07).
+The "What changed" feed lists everything Knockdown did without being asked, imports, versions, cards moved, tasks opened, and recalculations, each with time and reason (D-07). It also lists what members recorded, such as votes, bids, and new values (FR-06).
 
 - The daily job writes one entry per card it moved and one summary entry per run.
 - Each import entry shows how many lots were new, changed, left the list, or fell outside the saved search, and each daily run shows the lots checked, the cards moved, and the critical tasks still open. Tasks are derived from the data, so the feed counts them instead of listing each one (D-39).
@@ -389,7 +389,7 @@ With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares
 
 ## 10. Screens
 
-1. Opportunities: the list with mini rulers, triage votes, filters, and the "Done on its own" feed.
+1. Opportunities: the list with mini rulers, triage votes, filters, and the "What changed" feed.
 2. Board: the seven columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
 4. Group: members, shares, contributions, pocket ceiling, rules, and votes.
