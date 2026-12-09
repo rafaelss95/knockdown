@@ -1,6 +1,6 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { LotFieldView } from "#source/application/lot-fields.ts";
-import type { StoredCostLine } from "#source/application/ports.ts";
+import type { StoredCostLine, StoredDebt } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
 import {
@@ -15,6 +15,7 @@ import {
   costKindLabel,
   debtKindLabel,
   debtPayerLabel,
+  debtPeriodLabel,
   debtStatusLabel,
   evidenceLabel,
   groupProblemLabel,
@@ -44,7 +45,14 @@ import { dealRuler } from "#source/adapters/http/views/ruler.ts";
 import { BidStatus, nextStatuses } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
-import { DebtKind, DebtPayer, DebtStatus, debtTotalInCents } from "#source/domain/debt.ts";
+import {
+  DebtKind,
+  DebtPayer,
+  DebtPeriod,
+  debtPeriod,
+  DebtStatus,
+  debtTotalInCents,
+} from "#source/domain/debt.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { checklist, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -59,6 +67,12 @@ import {
 import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
 
 const STAGE_ROW_COUNT = 3;
+const periodOrder = [
+  DebtPeriod.BEFORE_ACQUISITION,
+  DebtPeriod.ACQUISITION_YEAR,
+  DebtPeriod.AFTER_ACQUISITION,
+  DebtPeriod.WITHOUT_YEAR,
+] as const;
 
 export function lotBody(view: LotView): SafeHtml {
   const { lot } = view.opportunity;
@@ -858,10 +872,33 @@ function debtsSummary(view: LotView, base: string | null): SafeHtml {
   if (debts.length === 0) {
     return markup`<p class="muted">${copy.emptyDebts}</p>`;
   }
-  return markup`<ul class="stack">
-      ${debts.map(
-        ({ debt, id }) =>
-          markup`<li>
+  return markup`${debtGroups(debts, view.acquisitionYear).map(
+    (group) =>
+      markup`${group.period == null ? "" : markup`<h3>${debtPeriodLabel(group.period)}</h3>`}
+          <ul class="stack">
+            ${group.debts.map((entry) => debtItem(entry, base))}
+          </ul>`,
+  )}
+    <p>${copy.buyerDebts}: ${formatMoney(debtLine?.amountInCents ?? 0)}</p>`;
+}
+
+function debtGroups(debts: readonly StoredDebt[], acquisitionYear: number | null): DebtGroup[] {
+  if (acquisitionYear == null) {
+    return [{ debts, period: null }];
+  }
+  const groups: DebtGroup[] = [];
+  for (const period of periodOrder) {
+    const members = debts.filter((entry) => debtPeriod(entry.debt, acquisitionYear) === period);
+    if (members.length === 0) {
+      continue;
+    }
+    groups.push({ debts: members, period });
+  }
+  return groups;
+}
+
+function debtItem({ debt, id }: StoredDebt, base: string | null): SafeHtml {
+  return markup`<li>
             <p>
               <strong>${debtKindLabel(debt.kind)} ${debt.year == null ? "" : String(debt.year)}</strong>
               ${debt.description}
@@ -880,10 +917,7 @@ function debtsSummary(view: LotView, base: string | null): SafeHtml {
                     <button class="button button-quiet" type="submit">${copy.remove}</button>
                   </form>`
             }
-          </li>`,
-      )}
-    </ul>
-    <p>${copy.buyerDebts}: ${formatMoney(debtLine?.amountInCents ?? 0)}</p>`;
+          </li>`;
 }
 
 function reviewsPanel(view: LotView, base: string): SafeHtml {
@@ -1013,3 +1047,8 @@ export function confirmBidBody(view: LotView, amountInCents: number): SafeHtml {
 </form>
 </section>`;
 }
+
+type DebtGroup = {
+  debts: readonly StoredDebt[];
+  period: DebtPeriod | null;
+};

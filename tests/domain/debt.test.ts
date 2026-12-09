@@ -5,6 +5,8 @@ import {
   buyerDebtInCents,
   DebtKind,
   DebtPayer,
+  DebtPeriod,
+  debtPeriod,
   DebtProblem,
   debtProblems,
   DebtStatus,
@@ -19,6 +21,8 @@ const PROPERTY_TAX_TOTAL_IN_CENTS = 126_000;
 const CONDOMINIUM_IN_CENTS = 450_000;
 const TAX_YEAR = 2024;
 const FAR_PAST_YEAR = 1850;
+const ACQUISITION_YEAR = 2025;
+const LATER_YEAR = 2026;
 
 function propertyTax(overrides: Partial<Debt> = {}): Debt {
   return {
@@ -80,4 +84,20 @@ test("reads only real calendar dates", () => {
   expect(["2028-02-29", "2026-02-29", "2026-1-01", ""].map((text) => isCalendarDate(text))).toEqual(
     [true, false, false, false],
   );
+});
+
+test("places each debt before, in, or after the year of the acquisition", () => {
+  expect(
+    [
+      propertyTax(),
+      propertyTax({ year: ACQUISITION_YEAR }),
+      propertyTax({ year: LATER_YEAR }),
+      propertyTax({ year: null }),
+    ].map((debt) => debtPeriod(debt, ACQUISITION_YEAR)),
+  ).toEqual([
+    DebtPeriod.BEFORE_ACQUISITION,
+    DebtPeriod.ACQUISITION_YEAR,
+    DebtPeriod.AFTER_ACQUISITION,
+    DebtPeriod.WITHOUT_YEAR,
+  ]);
 });

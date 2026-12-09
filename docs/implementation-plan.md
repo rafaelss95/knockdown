@@ -84,7 +84,7 @@ These parts of the requirements are not built yet. Each one is a task of its own
 | A "My bids" page across every opportunity of the person                                                         | FR-22       | Done   |
 | Undo the last automatic move from the activity feed, and hold a card a member moved back                        | FR-21       | Done   |
 | Auction dates and stages, the minimum price per stage, and the other sale terms of FR-04                        | FR-04       | Done   |
-| Show debts before and after the acquisition date                                                                | FR-09       |        |
+| Show debts before and after the acquisition date                                                                | FR-09       | Done   |
 | A task to add the source link of a manual lot                                                                   | FR-03       | Done   |
 
 ## M7 Later requirements

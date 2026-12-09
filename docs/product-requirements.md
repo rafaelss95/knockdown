@@ -118,6 +118,7 @@ A member records the IPTU debt per year with principal, fine, interest, referenc
 - An opportunity in a city without a connector shows the IPTU task with the manual steps, until a member records an IPTU line or answers the IPTU checklist item.
 - The debts whose payer hypothesis is the buyer add up to one cost line, "Debts the buyer pays", in the regularization group, marked as a hypothesis (D-17).
 - Recording any debt asks for a lawyer review of who pays (D-16).
+- Once a bid is recorded as won, the debts are listed apart by year: before the acquisition, in the year of the acquisition, after it, and without a year.
 
 ### FR-10 Cost sheet
 

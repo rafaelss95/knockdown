@@ -16,6 +16,7 @@ import { analyzeOpportunity, storedScenario } from "#source/application/analysis
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { lotFieldViews } from "#source/application/lot-fields.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
+import { BidStatus } from "#source/domain/bid.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
 import { emptySaleTerms, nextStage } from "#source/domain/sale-terms.ts";
 
@@ -29,9 +30,12 @@ export async function showLot(
 ): Promise<LotView> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const saleTerms = (await ports.saleTerms.find(opportunity.id)) ?? emptySaleTerms();
+  const bids = await ports.bids.forOpportunity(opportunity.id);
+  const won = bids.findLast((bid) => bid.status === BidStatus.WON) ?? null;
   return {
+    acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
     analysis: await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
-    bids: await ports.bids.forOpportunity(opportunity.id),
+    bids,
     fields: await lotFieldViews(ports, opportunity),
     opportunity,
     saleTerms,
@@ -132,6 +136,7 @@ function isWholeOrNull(amount: number | null): boolean {
 }
 
 export type LotView = {
+  acquisitionYear: number | null;
   analysis: LotAnalysis;
   bids: readonly Bid[];
   fields: readonly LotFieldView[];

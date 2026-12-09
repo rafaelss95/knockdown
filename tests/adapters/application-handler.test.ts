@@ -327,6 +327,15 @@ test("records a debt, adds it to the cost sheet, and removes it", async () => {
   await expect(csv.text()).resolves.toContain("Debts the buyer pays");
   const dossier = await browser.get(`${lotPath}/dossier`);
   await expect(dossier.text()).resolves.toContain("Unpaid tax");
+  await browser.post(
+    `${lotPath}/bids`,
+    form({ amount: "50000.00", confirmed: "yes", status: "placed" }),
+  );
+  const [lotOpportunity] = await ports.opportunities.forGroup(groupPath.split("/").at(-1) ?? "");
+  const [placed] = await ports.bids.forOpportunity(lotOpportunity?.id ?? "");
+  await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/status`, form({ status: "won" }));
+  const wonPage = await browser.get(lotPath);
+  await expect(wonPage.text()).resolves.toContain("From the years before the acquisition");
   const invalid = await Promise.all([
     browser.post(`${lotPath}/debts`, form({ ...debtFields, kind: "parking-ticket" })),
     browser.post(`${lotPath}/debts`, form({ ...debtFields, principal: "a lot" })),

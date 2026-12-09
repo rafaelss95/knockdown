@@ -5,7 +5,7 @@ import { ActivityKind } from "#source/application/ports.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { DebtKind, DebtPayer, DebtStatus } from "#source/domain/debt.ts";
+import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from "#source/domain/debt.ts";
 import { DecisionOutcome, DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -484,6 +484,23 @@ export function debtPayerLabel(payer: DebtPayer): string {
     }
     case DebtPayer.SELLER: {
       return "The seller";
+    }
+  }
+}
+
+export function debtPeriodLabel(period: DebtPeriod): string {
+  switch (period) {
+    case DebtPeriod.ACQUISITION_YEAR: {
+      return "From the year of the acquisition";
+    }
+    case DebtPeriod.AFTER_ACQUISITION: {
+      return "From the years after the acquisition";
+    }
+    case DebtPeriod.BEFORE_ACQUISITION: {
+      return "From the years before the acquisition";
+    }
+    case DebtPeriod.WITHOUT_YEAR: {
+      return "Without a year";
     }
   }
 }

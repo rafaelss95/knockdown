@@ -6,6 +6,13 @@ export enum DebtKind {
   OTHER = "other",
 }
 
+export enum DebtPeriod {
+  ACQUISITION_YEAR = "acquisition-year",
+  AFTER_ACQUISITION = "after-acquisition",
+  BEFORE_ACQUISITION = "before-acquisition",
+  WITHOUT_YEAR = "without-year",
+}
+
 export enum DebtPayer {
   BUYER = "buyer",
   SALE_PROCEEDS = "sale-proceeds",
@@ -42,6 +49,16 @@ export function buyerDebtInCents(debts: readonly Debt[]): number {
 
 export function hasPropertyTaxDebt(debts: readonly Debt[]): boolean {
   return debts.some((debt) => debt.kind === DebtKind.MUNICIPAL_PROPERTY_TAX);
+}
+
+export function debtPeriod(debt: Debt, acquisitionYear: number): DebtPeriod {
+  if (debt.year == null) {
+    return DebtPeriod.WITHOUT_YEAR;
+  }
+  if (debt.year < acquisitionYear) {
+    return DebtPeriod.BEFORE_ACQUISITION;
+  }
+  return debt.year === acquisitionYear ? DebtPeriod.ACQUISITION_YEAR : DebtPeriod.AFTER_ACQUISITION;
 }
 
 export function debtProblems(debt: Debt): DebtProblem[] {
