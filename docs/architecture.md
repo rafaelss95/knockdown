@@ -53,6 +53,7 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 | `ceiling.ts`      | The return ceiling and the break-even points                                          |
 | `sensitivity.ts`  | Results across sale prices and months                                                 |
 | `verdict.ts`      | The verdict of a lot at its minimum price and the largest bid for the target          |
+| `district.ts`     | The appraisal per square meter of a lot and the median of its district                |
 | `group.ts`        | Share weights, splits, cash before sale, shortfalls, the pocket ceiling and bid limit |
 | `decision.ts`     | Decision rules and vote tallies                                                       |
 | `board.ts`        | Board columns, entry rules, automatic moves, and manual move checks                   |

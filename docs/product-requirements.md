@@ -46,7 +46,7 @@ Every repetitive and reversible step runs on its own when the source allows it: 
 
 ## 4. Release scope
 
-The first release (v1) contains the requirements FR-01 to FR-32. The later requirements LR-01 to LR-10 are planned in [implementation-plan.md](implementation-plan.md) and wait for the conditions written next to them (D-02).
+The first release (v1) contains the requirements FR-01 to FR-33. The later requirements LR-01 to LR-10 are planned in [implementation-plan.md](implementation-plan.md) and wait for the conditions written next to them (D-02).
 
 ## 5. Functional requirements
 
@@ -262,6 +262,7 @@ The group records its assumptions once: the target return on total cost, the sha
 
 - With a share of 100.00% and an appraisal value of R$ 130,930.00, a new lot shows an estimated sale price of R$ 130,930.00 as a hypothesis.
 - With a price of R$ 2,500.00 per square meter for Aracaju, SE, a lot of 44.25 square meters there gets R$ 110,625.00, the lower of that and the share of the appraisal value.
+- A price may name a district. With R$ 2,000.00 per square meter for Jabotiana, the same lot in Jabotiana gets R$ 88,500.00. A lot in a district without a price uses the price of its city.
 - With a renovation of R$ 300.00 per square meter, the same lot gets a renovation of R$ 13,275.00. A lot without an area keeps the fixed renovation.
 - A negative assumption, or a city price without a two-letter state, is refused.
 - Changing an assumption changes every lot that still relies on it, without touching the values members recorded.
@@ -276,6 +277,13 @@ Each lot shows a verdict against the group's rule (D-29): worthwhile, below the 
 - While the triage is open, a card whose verdict is a loss is discarded, and a card whose verdict is worthwhile moves to "In analysis", each with the reason in the feed. The feed can undo either move, and the undo holds the card (D-09).
 - A card the verdict discarded comes back to triage when a new price or new assumptions make it stop losing money, unless the triage votes rejected it.
 - The board settles the triage columns right after an import and after the assumptions change, and again in the daily job.
+
+### FR-33 District comparison
+
+The verdict panel shows the CAIXA appraisal per square meter of the lot and the median of the lots of the same kind in the same district, city, and state, with the difference in percent. The comparison appears once the district has three such lots, and the panel warns when the lot is at least 25.00% above the median, because a sale price estimated from the appraisal may be too high.
+
+- Lots appraised at R$ 2,000.00, R$ 2,500.00, R$ 3,000.00, and R$ 4,000.00 per square meter give a median of R$ 2,750.00, and the last one shows +45.45% with the warning.
+- A lot without an appraisal, an area, or a district shows no comparison.
 
 ### FR-31 Daily summary
 
