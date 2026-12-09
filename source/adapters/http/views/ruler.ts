@@ -9,7 +9,7 @@ const RULER_HEIGHT_IN_PIXELS = 24;
 const BID_STEP_IN_CENTS = 10_000;
 const HAMMER_WIDTH_IN_PIXELS = 6;
 const TICK_WIDTH_IN_PIXELS = 2;
-const HAMMER_HALF_WIDTH_IN_PIXELS = HAMMER_WIDTH_IN_PIXELS / 2;
+const HAMMER_HALF_WIDTH_IN_PIXELS = 3;
 
 export function rulerGeometry(analysis: LotAnalysis): RulerGeometry | null {
   const result = analysis.evaluation.result;
@@ -147,8 +147,8 @@ function segments(geometry: RulerGeometry): SafeHtml {
       class="hammer-mark"
       data-part="hammer-mark"
       height="${RULER_HEIGHT_IN_PIXELS}"
-      width="6"
-      x="${Math.max(0, geometry.hammer - 3)}"
+      width="${HAMMER_WIDTH_IN_PIXELS}"
+      x="${Math.max(0, geometry.hammer - HAMMER_HALF_WIDTH_IN_PIXELS)}"
       y="0"
     ></rect>`;
 }

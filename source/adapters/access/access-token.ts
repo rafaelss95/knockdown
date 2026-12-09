@@ -35,7 +35,8 @@ export function accessVerifier(
     if (header == null || payload == null || header["alg"] !== SIGNATURE_ALGORITHM) {
       return null;
     }
-    const jwk = (await keys()).find((key) => key.kid === header["kid"]) ?? null;
+    const knownKeys = await keys();
+    const jwk = knownKeys.find((key) => key.kid === header["kid"]) ?? null;
     if (jwk == null) {
       return null;
     }

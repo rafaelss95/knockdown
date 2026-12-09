@@ -1,6 +1,7 @@
 import { stripJsonComments } from "#source/checks/oxlint-rules.ts";
 
 const DATABASE_NAME = "knockdown";
+const JSON_INDENT_IN_SPACES = 2;
 
 export function deploySettings(
   environment: Readonly<Record<string, string | undefined>>,
@@ -60,7 +61,7 @@ export function deployConfiguration(
     ACCESS_TEAM_DOMAIN: settings.accessTeamDomain,
     AUTHENTICATION_MODE: "access",
   };
-  return `${JSON.stringify(configuration, null, 2)}\n`;
+  return `${JSON.stringify(configuration, null, JSON_INDENT_IN_SPACES)}\n`;
 }
 
 export type DeploySettings = {

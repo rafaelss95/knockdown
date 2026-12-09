@@ -95,8 +95,10 @@ function placeSegment(section: HTMLElement, part: string, segment: unknown): voi
   element?.setAttribute("width", String(values.get("width") ?? 0));
 }
 
-for (const section of document.querySelectorAll<HTMLElement>('[data-part="ruler"]')) {
-  startRuler(section);
+export function startRulers(): void {
+  for (const section of document.querySelectorAll<HTMLElement>('[data-part="ruler"]')) {
+    startRuler(section);
+  }
 }
 
-export {};
+startRulers();

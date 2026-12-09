@@ -36,10 +36,7 @@ export function redirect(location: string, cookie: string | null = null): Respon
 }
 
 export function jsonResponse(value: unknown): Response {
-  return new Response(JSON.stringify(value), {
-    headers: { ...securityHeaders, "Content-Type": "application/json; charset=utf-8" },
-    status: HttpStatus.OK,
-  });
+  return Response.json(value, { headers: securityHeaders, status: HttpStatus.OK });
 }
 
 export function csvResponse(text: string, fileName: string): Response {

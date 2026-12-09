@@ -20,10 +20,10 @@ function client(ports: Ports): Client {
   const dependencies = { authenticate: developmentAuthentication(OWNER_EMAIL), ports };
   return {
     get: async (path) => handleRequest(new Request(`${ORIGIN}${path}`), dependencies),
-    post: async (path, form) =>
+    post: async (path, body) =>
       handleRequest(
         new Request(`${ORIGIN}${path}`, {
-          body: form,
+          body,
           headers: { Origin: ORIGIN },
           method: "POST",
         }),

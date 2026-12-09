@@ -210,12 +210,7 @@ function costLineForm(line: StoredCostLine, amountInCents: number | null, base: 
 function costLineFields(line: StoredCostLine | null, base: string): SafeHtml {
   const prefix = line == null ? "new" : line.id;
   const action = line == null ? `${base}/cost-lines` : `${base}/cost-lines/${line.id}`;
-  const parameter =
-    line == null
-      ? ""
-      : isRateKind(line.kind)
-        ? basisPointsToInput(line.rateInBasisPoints)
-        : centsToInput(line.amountInCents);
+  const parameter = line == null ? "" : parameterInput(line);
   return markup`<form action="${action}" class="form form-inline" method="post">
     <label for="${prefix}-label">${copy.label}</label
     ><input id="${prefix}-label" name="label" required type="text" value="${line?.label ?? ""}" />
@@ -255,6 +250,12 @@ function costLineFields(line: StoredCostLine | null, base: string): SafeHtml {
     )}
     <button class="button" type="submit">${copy.save}</button>
   </form>`;
+}
+
+function parameterInput(line: StoredCostLine): string {
+  return isRateKind(line.kind)
+    ? basisPointsToInput(line.rateInBasisPoints)
+    : centsToInput(line.amountInCents);
 }
 
 function evidenceFields(prefix: string, evidenceClass: EvidenceClass, source: string): SafeHtml {
