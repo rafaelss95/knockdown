@@ -9,6 +9,7 @@ import type {
 import type { LotView } from "#source/application/scenario-editing.ts";
 import type { DecisionView } from "#source/application/votes.ts";
 import type { BidTerms } from "#source/domain/bid.ts";
+import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
 import type { SaleTerms } from "#source/domain/sale-terms.ts";
@@ -286,8 +287,10 @@ function costSheet(view: LotView, base: string): SafeHtml {
       )}
       ${debtCostLine(view)}
     </ul>
-    <h3>${copy.addCostLine}</h3>
-    ${costLineFields(null, base)}
+    <details>
+      <summary>${copy.addCostLine}</summary>
+      ${costLineFields(null, base)}
+    </details>
   </section>`;
 }
 
@@ -317,10 +320,13 @@ function costLineForm(
           </p>`
         : ""
     }
-    ${costLineFields(line, base)}
-    <form action="${base}/cost-lines/${line.id}/remove" method="post">
-      <button class="button button-quiet" type="submit">${copy.remove}</button>
-    </form>
+    <details>
+      <summary>${copy.editCostLine}</summary>
+      ${costLineFields(line, base)}
+      <form action="${base}/cost-lines/${line.id}/remove" method="post">
+        <button class="button button-quiet" type="submit">${copy.remove}</button>
+      </form>
+    </details>
   </li>`;
 }
 
@@ -1000,26 +1006,40 @@ function checklistPanel(view: LotView, base: string): SafeHtml {
       ${checklist(saleType).map((entry) => {
         const answer = answers.get(entry.item) ?? null;
         return markup`<li data-critical="${entry.isCritical}">
-          <p>${checklistLabel(entry.item)}${entry.needsLawyer ? markup` <span class="badge">${copy.needsLawyer}</span>` : ""}</p>
-          <form action="${base}/checklist" class="form form-inline" method="post">
-            <input name="item" type="hidden" value="${entry.item}" />
-            <label for="status-${entry.item}">${copy.bidStatus}</label>
-            <select id="status-${entry.item}" name="status">
-              ${Object.values(ChecklistStatus).map(
-                (status) =>
-                  markup`<option${(answer?.status ?? ChecklistStatus.OPEN) === status ? " selected" : ""} value="${status}">${checklistStatusLabel(status)}</option>`,
-              )}
-            </select>
-            <label for="note-${entry.item}">${copy.note}</label>
-            <input id="note-${entry.item}" name="note" type="text" value="${answer?.note ?? ""}" />
-            <label for="source-${entry.item}">${copy.source}</label>
-            <input id="source-${entry.item}" name="source" type="text" value="${answer?.source ?? ""}" />
-            <button class="button" type="submit">${copy.save}</button>
-          </form>
+          <details>
+            <summary>
+              ${checklistLabel(entry.item)}${entry.needsLawyer ? markup` <span class="badge">${copy.needsLawyer}</span>` : ""} ·
+              ${answerText(answer)}
+            </summary>
+            <form action="${base}/checklist" class="form form-inline" method="post">
+              <input name="item" type="hidden" value="${entry.item}" />
+              <label for="status-${entry.item}">${copy.bidStatus}</label>
+              <select id="status-${entry.item}" name="status">
+                ${Object.values(ChecklistStatus).map(
+                  (status) =>
+                    markup`<option${(answer?.status ?? ChecklistStatus.OPEN) === status ? " selected" : ""} value="${status}">${checklistStatusLabel(status)}</option>`,
+                )}
+              </select>
+              <label for="note-${entry.item}">${copy.note}</label>
+              <input id="note-${entry.item}" name="note" type="text" value="${answer?.note ?? ""}" />
+              <label for="source-${entry.item}">${copy.source}</label>
+              <input id="source-${entry.item}" name="source" type="text" value="${answer?.source ?? ""}" />
+              <button class="button" type="submit">${copy.save}</button>
+            </form>
+          </details>
         </li>`;
       })}
     </ul>
   </section>`;
+}
+
+function answerText(answer: ChecklistAnswer | null): string {
+  const parts = [
+    checklistStatusLabel(answer?.status ?? ChecklistStatus.OPEN),
+    answer?.note ?? "",
+    answer?.source ?? "",
+  ];
+  return parts.filter((part) => part.length > 0).join(" · ");
 }
 
 function debtsPanel(view: LotView, base: string): SafeHtml {

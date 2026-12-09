@@ -614,4 +614,8 @@ a {
   tr {
     break-inside: avoid;
   }
+
+  summary {
+    list-style: none;
+  }
 }

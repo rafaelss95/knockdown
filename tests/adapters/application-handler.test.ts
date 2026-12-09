@@ -384,6 +384,13 @@ test("runs the group decisions through forms", async () => {
   const lotWithBidMarkup = await lotWithBid.text();
   expect(lotWithBidMarkup).toContain("Stage 1 · Deposit R$5,000.00 · Cash");
   expect(lotWithBidMarkup).toMatch(/Dec 8, 2026 · Lawyer ·\s+Ana Souza/u);
+  expect(lotWithBidMarkup).toMatch(
+    /Liens on the property record[^·]*·\s+Clear · None found · Record/u,
+  );
+  const dossierWithAnswer = await browser.get(`${lotPath}/dossier`);
+  await expect(dossierWithAnswer.text()).resolves.toMatch(
+    /Liens on the property record[^·]*·\s+Clear · None found · Record/u,
+  );
   expect(lotWithBidMarkup).toContain("Everything recorded on this lot");
   expect(lotWithBidMarkup).toContain("Answered a checklist item");
   expectCleanMarkup(lotWithBidMarkup);

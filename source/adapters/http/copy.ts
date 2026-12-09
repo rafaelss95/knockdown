@@ -97,6 +97,7 @@ export const copy = {
   documents: "Documents",
   dossier: "Dossier",
   downloadCosts: "Download the cost sheet",
+  editCostLine: "Edit or remove this line",
   email: "E-mail",
   emptyActivity: "Nothing happened on its own yet.",
   emptyBids: "No bids recorded yet.",
