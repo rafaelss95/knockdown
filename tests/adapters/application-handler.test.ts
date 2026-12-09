@@ -297,6 +297,7 @@ test("undoes an automatic move from the feed and resumes it from the lot page", 
   const feedPage = await browser.get(groupPath);
   const feedMarkup = await feedPage.text();
   expect(feedMarkup).toContain(`${lotPath}/move/undo`);
+  expect(feedMarkup).toContain("Auction notice, Property record");
   expect(feedMarkup).toContain("Diligence · The documents are recorded");
   expectCleanMarkup(feedMarkup);
   const undone = await browser.post(`${lotPath}/move/undo`, form({ back: groupPath }));
@@ -445,6 +446,10 @@ test("records the sale terms and shows the next auction stage", async () => {
   const lotMarkup = await lotPage.text();
   expect(lotMarkup).toContain("Next auction stage: Dec 30, 2026");
   expectCleanMarkup(lotMarkup);
+  const feed = await browser.get(groupPath);
+  const feedMarkup = await feed.text();
+  expect(feedMarkup).toContain("Changed the sale terms of a lot");
+  expect(feedMarkup).toContain("Auction stages");
   const dossier = await browser.get(`${lotPath}/dossier`);
   await expect(dossier.text()).resolves.toContain("Not accepted for this lot");
   const invalid = await Promise.all([

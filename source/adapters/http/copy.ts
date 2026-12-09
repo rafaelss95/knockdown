@@ -1,6 +1,7 @@
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { enumValue } from "#source/adapters/http/forms.ts";
+import { LinkKind } from "#source/application/opportunities.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
@@ -18,7 +19,7 @@ import {
 } from "#source/domain/group.ts";
 import { LotField, PropertyKind } from "#source/domain/lot.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
-import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
+import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
@@ -236,6 +237,9 @@ export function activityLabel(kind: ActivityKind): string {
     case ActivityKind.DAILY_RUN: {
       return "Checked every card";
     }
+    case ActivityKind.DOCUMENTS_CHANGED: {
+      return "Changed the documents of a lot";
+    }
     case ActivityKind.LIST_IMPORTED: {
       return "Imported a list";
     }
@@ -244,6 +248,9 @@ export function activityLabel(kind: ActivityKind): string {
     }
     case ActivityKind.LOT_CREATED: {
       return "Added a lot";
+    }
+    case ActivityKind.SALE_TERMS_CHANGED: {
+      return "Changed the sale terms of a lot";
     }
     case ActivityKind.VOTE_CAST: {
       return "Recorded a vote";
@@ -601,6 +608,20 @@ export function groupProblemLabel(problem: GroupProblem): string {
   }
 }
 
+export function linkKindLabel(kind: LinkKind): string {
+  switch (kind) {
+    case LinkKind.NOTICE: {
+      return "Auction notice";
+    }
+    case LinkKind.PROPERTY_RECORD: {
+      return "Property record";
+    }
+    case LinkKind.SOURCE: {
+      return "Source link";
+    }
+  }
+}
+
 export function lotFieldLabel(field: LotField): string {
   switch (field) {
     case LotField.APPRAISAL_VALUE: {
@@ -737,6 +758,38 @@ export function roleLabel(role: MemberRole): string {
     }
     case MemberRole.MEMBER: {
       return "Member";
+    }
+  }
+}
+
+export function saleTermsPartLabel(part: SaleTermsPart): string {
+  switch (part) {
+    case SaleTermsPart.AUCTIONEER: {
+      return "Auctioneer";
+    }
+    case SaleTermsPart.COMMISSION_RULE: {
+      return "Commission rule";
+    }
+    case SaleTermsPart.DECLARED_DEBTS: {
+      return "Declared debts";
+    }
+    case SaleTermsPart.FGTS_ACCEPTANCE: {
+      return "FGTS";
+    }
+    case SaleTermsPart.FINANCING_ACCEPTANCE: {
+      return "Financing";
+    }
+    case SaleTermsPart.OCCUPANCY: {
+      return "Occupancy";
+    }
+    case SaleTermsPart.PAYMENT_RULES: {
+      return "Payment rules";
+    }
+    case SaleTermsPart.SOURCE: {
+      return "Source";
+    }
+    case SaleTermsPart.STAGES: {
+      return "Auction stages";
     }
   }
 }

@@ -12,6 +12,18 @@ export enum Occupancy {
   VACANT = "vacant",
 }
 
+export enum SaleTermsPart {
+  AUCTIONEER = "auctioneer",
+  COMMISSION_RULE = "commission-rule",
+  DECLARED_DEBTS = "declared-debts",
+  FGTS_ACCEPTANCE = "fgts-acceptance",
+  FINANCING_ACCEPTANCE = "financing-acceptance",
+  OCCUPANCY = "occupancy",
+  PAYMENT_RULES = "payment-rules",
+  SOURCE = "source",
+  STAGES = "stages",
+}
+
 export enum SaleTermsProblem {
   ACCEPTANCE_WITHOUT_SOURCE = "acceptance-without-source",
   STAGE_DATE = "stage-date",
@@ -54,6 +66,44 @@ export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
     problems.push(SaleTermsProblem.STAGE_PRICE);
   }
   return problems;
+}
+
+export function saleTermsChanges(previous: SaleTerms, next: SaleTerms): SaleTermsPart[] {
+  return Object.values(SaleTermsPart).filter(
+    (part) => partText(previous, part) !== partText(next, part),
+  );
+}
+
+function partText(terms: SaleTerms, part: SaleTermsPart): string {
+  switch (part) {
+    case SaleTermsPart.AUCTIONEER: {
+      return terms.auctioneer;
+    }
+    case SaleTermsPart.COMMISSION_RULE: {
+      return terms.commissionRule;
+    }
+    case SaleTermsPart.DECLARED_DEBTS: {
+      return terms.declaredDebts;
+    }
+    case SaleTermsPart.FGTS_ACCEPTANCE: {
+      return terms.fgtsAcceptance;
+    }
+    case SaleTermsPart.FINANCING_ACCEPTANCE: {
+      return terms.financingAcceptance;
+    }
+    case SaleTermsPart.OCCUPANCY: {
+      return terms.occupancy;
+    }
+    case SaleTermsPart.PAYMENT_RULES: {
+      return terms.paymentRules;
+    }
+    case SaleTermsPart.SOURCE: {
+      return terms.source;
+    }
+    case SaleTermsPart.STAGES: {
+      return JSON.stringify(terms.stages);
+    }
+  }
 }
 
 export function nextStage(terms: SaleTerms, today: string): AuctionStage | null {

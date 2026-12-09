@@ -16,9 +16,11 @@ export enum ActivityKind {
   BID_UNDONE = "bid-undone",
   CARD_MOVED = "card-moved",
   DAILY_RUN = "daily-run",
+  DOCUMENTS_CHANGED = "documents-changed",
   LIST_IMPORTED = "list-imported",
   LOT_CHANGED = "lot-changed",
   LOT_CREATED = "lot-created",
+  SALE_TERMS_CHANGED = "sale-terms-changed",
   VOTE_CAST = "vote-cast",
 }
 

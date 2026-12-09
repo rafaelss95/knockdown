@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { importLots } from "#source/application/opportunities.ts";
+import { ActivityKind } from "#source/application/ports.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
@@ -7,6 +8,7 @@ import { Acceptance, emptySaleTerms, SaleTermsProblem } from "#source/domain/sal
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
+const FEED_LENGTH = 20;
 
 test("records the sale terms of a lot and shows the next auction stage", async () => {
   const ports = testPorts();
@@ -38,4 +40,11 @@ test("records the sale terms of a lot and shows the next auction stage", async (
   await expect(saveSaleTerms(ports, owner, id, { ...saved, source: "" })).rejects.toThrow(
     new ValidationError([SaleTermsProblem.ACCEPTANCE_WITHOUT_SOURCE]),
   );
+  await saveSaleTerms(ports, owner, id, saved);
+  const activities = await ports.activities.recent(group.id, FEED_LENGTH);
+  expect(
+    activities
+      .filter((activity) => activity.kind === ActivityKind.SALE_TERMS_CHANGED)
+      .map((activity) => activity.detail),
+  ).toEqual([{ parts: "auctioneer financing-acceptance source stages" }]);
 });

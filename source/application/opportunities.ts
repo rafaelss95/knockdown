@@ -14,6 +14,12 @@ import { ShareMode } from "#source/domain/group.ts";
 import { confirmedFields } from "#source/domain/lot-evidence.ts";
 import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from "#source/domain/lot.ts";
 
+export enum LinkKind {
+  NOTICE = "notice",
+  PROPERTY_RECORD = "property-record",
+  SOURCE = "source",
+}
+
 const MANUAL_ORIGIN = "manual";
 
 export async function createOpportunity(
@@ -91,14 +97,27 @@ export async function updateDocuments(
   links: LinkUpdate,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const now = ports.clock();
   const updated = {
     ...opportunity,
     lot: { ...opportunity.lot, link: links.sourceLink.trim() },
     noticeLink: links.noticeLink.trim(),
     propertyRecordLink: links.propertyRecordLink.trim(),
-    updatedAt: ports.clock(),
+    updatedAt: now,
   };
   await ports.opportunities.update(updated);
+  const changed = changedLinks(opportunity, updated);
+  if (changed.length > 0) {
+    await ports.activities.add({
+      createdAt: now,
+      createdBy: actor.id,
+      detail: { documents: changed.join(" ") },
+      groupId: opportunity.groupId,
+      isAutomatic: false,
+      kind: ActivityKind.DOCUMENTS_CHANGED,
+      opportunityId: opportunity.id,
+    });
+  }
   return settleOpportunity(ports, updated);
 }
 
@@ -231,6 +250,20 @@ async function markDelisted(
     delistedCount += 1;
   }
   return delistedCount;
+}
+
+function changedLinks(previous: Opportunity, next: Opportunity): LinkKind[] {
+  const changed: LinkKind[] = [];
+  if (previous.noticeLink !== next.noticeLink) {
+    changed.push(LinkKind.NOTICE);
+  }
+  if (previous.propertyRecordLink !== next.propertyRecordLink) {
+    changed.push(LinkKind.PROPERTY_RECORD);
+  }
+  if (previous.lot.link !== next.lot.link) {
+    changed.push(LinkKind.SOURCE);
+  }
+  return changed;
 }
 
 function emptyLinks(): DocumentLinks {

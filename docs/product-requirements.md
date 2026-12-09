@@ -98,6 +98,7 @@ A new version of a price, a date, a payment rule, or the auction notice creates 
 
 - Changing the minimum price from R$ 100,000.00 to R$ 90,000.00 shows both values, the source of each, and the time of the change.
 - When a list contradicts a confirmed value, the value stays, both versions show in its history, and a critical task asks the group to settle it.
+- A member's new version of a lot value, a change to the sale terms, and a new document link also show in the feed with the parts that changed.
 
 ### FR-07 Diligence by sale type
 

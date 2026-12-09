@@ -10,9 +10,12 @@ import {
   boardRuleLabel,
   copy,
   decisionSubjectLabel,
+  linkKindLabel,
+  lotFieldLabel,
   moveReasonLabel,
   outcomeLabel,
   propertyKindLabel,
+  saleTermsPartLabel,
   saleTypeLabel,
 } from "#source/adapters/http/copy.ts";
 import {
@@ -24,11 +27,13 @@ import {
 import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
+import { LinkKind } from "#source/application/opportunities.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
 import { boardColumnNamed, boardColumns, MoveReason } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
+import { LotField, PropertyKind } from "#source/domain/lot.ts";
+import { SaleTermsPart } from "#source/domain/sale-terms.ts";
 
 export function opportunitiesBody(
   group: PurchaseGroup,
@@ -194,8 +199,35 @@ function activityDetail(activity: Activity): string {
     destination == null ? "" : boardColumnLabel(destination),
     reason == null ? reasonText : moveReasonLabel(reason),
     subject == null ? "" : decisionSubjectLabel(subject),
+    listedLabels(String(activity.detail["fields"] ?? ""), Object.values(LotField), lotFieldLabel),
+    listedLabels(
+      String(activity.detail["parts"] ?? ""),
+      Object.values(SaleTermsPart),
+      saleTermsPartLabel,
+    ),
+    listedLabels(
+      String(activity.detail["documents"] ?? ""),
+      Object.values(LinkKind),
+      linkKindLabel,
+    ),
   ];
   return parts.filter((part) => part.length > 0).join(" · ");
+}
+
+function listedLabels<T extends string>(
+  text: string,
+  members: readonly T[],
+  label: (member: T) => string,
+): string {
+  const names: string[] = [];
+  for (const word of text.split(" ")) {
+    const member = enumValue(members, word);
+    if (member == null) {
+      continue;
+    }
+    names.push(label(member));
+  }
+  return names.join(", ");
 }
 
 export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
