@@ -44,6 +44,7 @@ export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumpti
   }
   const cleaned = cityPrices.map((price) => ({
     city: price.city.trim(),
+    district: price.district.trim(),
     pricePerSquareMeterInCents: price.pricePerSquareMeterInCents,
     state: price.state.trim().toUpperCase(),
   }));
@@ -99,11 +100,22 @@ function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | nu
   if (city.length === 0) {
     return null;
   }
-  return (
-    cityPrices.find(
-      (price) => price.state === lot.state && normalizedPlaceName(price.city) === city,
-    ) ?? null
-  );
+  const district = normalizedPlaceName(lot.district);
+  let cityWide: CityPrice | null = null;
+  for (const price of cityPrices) {
+    if (price.state !== lot.state || normalizedPlaceName(price.city) !== city) {
+      continue;
+    }
+    const priceDistrict = normalizedPlaceName(price.district);
+    if (priceDistrict.length === 0) {
+      cityWide ??= price;
+      continue;
+    }
+    if (district.length > 0 && priceDistrict === district) {
+      return price;
+    }
+  }
+  return cityWide;
 }
 
 function areaAmount(perSquareMeterInCents: number, lot: Lot): number | null {

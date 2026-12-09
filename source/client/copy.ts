@@ -53,7 +53,7 @@ export const copy = {
   assumedTransferTax: "ITBI (% do lance)",
   assumptions: "Premissas do grupo",
   assumptionsCityPrices:
-    "Preço de venda do m² por cidade. Quando o lote tem área, vale o menor entre este preço e a parte da avaliação.",
+    "Preço de venda do m² por cidade ou por bairro. Deixe o bairro vazio para valer na cidade toda. O preço do bairro vale mais que o da cidade, e quando o lote tem área vale o menor entre este preço e a parte da avaliação.",
   assumptionsHelp:
     "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa.",
   auctionStage: "Praça",

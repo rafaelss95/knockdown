@@ -102,6 +102,7 @@ export type ChecklistRepository = {
 
 export type CityPrice = {
   city: string;
+  district: string;
   pricePerSquareMeterInCents: number;
   state: string;
 };

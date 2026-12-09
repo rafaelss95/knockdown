@@ -58,6 +58,7 @@ function cityPricesOf(value: unknown): CityPrice[] {
     const row: Row = { ...item };
     prices.push({
       city: textColumn(row, "city"),
+      district: nullableTextColumn(row, "district") ?? "",
       pricePerSquareMeterInCents: integerColumn(row, "pricePerSquareMeterInCents"),
       state: textColumn(row, "state"),
     });

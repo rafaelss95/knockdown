@@ -194,6 +194,12 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
                       type="text"
                     />
                     <input
+                      aria-label={copy.district}
+                      defaultValue={price?.district ?? ""}
+                      name="pricedDistrict"
+                      type="text"
+                    />
+                    <input
                       aria-label={copy.pricePerSquareMeter}
                       defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
                       inputmode="decimal"
@@ -217,6 +223,7 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
 
 function typedCityPrices(form: FormData): CityPrice[] {
   const states = formTexts(form, "pricedState");
+  const districts = formTexts(form, "pricedDistrict");
   const prices = formTexts(form, "cityPricePerSquareMeter");
   const cityPrices: CityPrice[] = [];
   for (const [index, city] of formTexts(form, "pricedCity").entries()) {
@@ -225,6 +232,7 @@ function typedCityPrices(form: FormData): CityPrice[] {
     }
     cityPrices.push({
       city,
+      district: districts[index] ?? "",
       pricePerSquareMeterInCents: parseCents(prices[index] ?? "") ?? -1,
       state: states[index] ?? "",
     });
