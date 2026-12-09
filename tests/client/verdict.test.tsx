@@ -113,6 +113,9 @@ test("lists the verdict of each upcoming auction stage", async () => {
   const verdict = section("Veredito");
   expect(verdict).toHaveTextContent("Vale a pena");
   expect(verdict).toHaveTextContent("no lance de R$ 60.000,00");
+  expect(verdict).toHaveTextContent(
+    /Só vale a pena na Praça 2, 25 de jan\. de 2027\. Na Praça 1, o lance mínimo passa R\$\s[\d.,]+ do lance máximo para a meta\./u,
+  );
   expect(within(verdict).getAllByRole("listitem")).toHaveLength(STAGE_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

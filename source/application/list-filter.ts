@@ -248,7 +248,10 @@ function firstComparison(
 }
 
 function byVerdict(one: OpportunityListItem, other: OpportunityListItem): number {
-  return verdictRank(one.analysis.judgment.verdict) - verdictRank(other.analysis.judgment.verdict);
+  return (
+    verdictRank(one.analysis.judgment.verdict) - verdictRank(other.analysis.judgment.verdict) ||
+    Number(one.analysis.stageWait != null) - Number(other.analysis.stageWait != null)
+  );
 }
 
 function compareNumbers(one: number | null, other: number | null, direction: number): number {

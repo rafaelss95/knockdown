@@ -319,8 +319,9 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     reviews.map((entry) => entry.review),
   );
   const plainStages = judgedStages(scenario, inputs);
+  const headline = headlineStage(plainStages);
   const plainJudgment =
-    headlineJudgment(plainStages) ??
+    headline?.judgment ??
     judgmentAt(scenario, opportunity.lot.priceInCents ?? stored.plannedBidInCents, inputs);
   const alerts = recordAlerts(opportunity.recordReading, {
     appraisalValueInCents: opportunity.lot.appraisalValueInCents,
@@ -358,6 +359,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
     scenario: stored,
     stageJudgments,
+    stageWait: stageWaitOf(stageJudgments, headline),
     tasks: derivedTasks({
       bidderId: members.find((member) => member.role === MemberRole.BIDDER)?.personId ?? null,
       concerns: concernsOf(answers),
@@ -424,14 +426,42 @@ function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment
   return judged;
 }
 
-function headlineJudgment(stageJudgments: readonly StageJudgment[]): Judgment | null {
-  let cheapest: Judgment | null = null;
-  for (const { judgment } of stageJudgments) {
-    if (cheapest == null || (judgment.bidInCents ?? 0) < (cheapest.bidInCents ?? 0)) {
-      cheapest = judgment;
+function headlineStage(stageJudgments: readonly StageJudgment[]): StageJudgment | null {
+  let cheapest: StageJudgment | null = null;
+  for (const stage of stageJudgments) {
+    if (
+      cheapest == null ||
+      (stage.judgment.bidInCents ?? 0) < (cheapest.judgment.bidInCents ?? 0)
+    ) {
+      cheapest = stage;
     }
   }
   return cheapest;
+}
+
+function stageWaitOf(
+  stageJudgments: readonly StageJudgment[],
+  headline: StageJudgment | null,
+): StageWait | null {
+  const [next] = stageJudgments;
+  if (next == null || headline == null || headline === next) {
+    return null;
+  }
+  if (
+    headline.judgment.verdict !== Verdict.WORTHWHILE ||
+    next.judgment.verdict === Verdict.WORTHWHILE
+  ) {
+    return null;
+  }
+  const maximum = headline.judgment.maximumBidInCents;
+  const nextBid = next.judgment.bidInCents;
+  return {
+    gapInCents: maximum == null || nextBid == null ? null : nextBid - maximum,
+    nextStageNumber: next.stageNumber,
+    worthwhileStageNumber: headline.stageNumber,
+    worthwhileStartsAt: headline.startsAt,
+    worthwhileStartsOn: headline.startsOn,
+  };
 }
 
 type AnalysisInputs = {
@@ -478,6 +508,7 @@ export type LotAnalysis = {
   salePriceRows: readonly SensitivityRow[];
   scenario: StoredScenario;
   stageJudgments: readonly StageJudgment[];
+  stageWait: StageWait | null;
   tasks: readonly Task[];
   uncoveredReviews: readonly ReviewSubject[];
   upcomingStage: UpcomingStage | null;
@@ -503,6 +534,14 @@ type StageJudgment = {
   stageNumber: number;
   startsAt: string | null;
   startsOn: string;
+};
+
+type StageWait = {
+  gapInCents: number | null;
+  nextStageNumber: number;
+  worthwhileStageNumber: number;
+  worthwhileStartsAt: string | null;
+  worthwhileStartsOn: string;
 };
 
 type PricedScenario = {

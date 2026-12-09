@@ -406,6 +406,12 @@ The income tax line taxes the gain plus the carrying costs, so the condominium f
 
 Why: the course teaches that the Receita accepts the acquisition costs, the renovation with receipts, and the brokerage, but not the costs of holding the property. Deducting them made the tax too low and the verdict too kind.
 
+### D-72 A lot that pays only at a later stage says so
+
+The verdict still uses the cheapest stage to come, but when the next stage is not worthwhile and a later one is, the lot says which stage pays, when, and how far the minimum bid of the next stage sits above the largest bid for the target. The list puts these lots after the lots that pay at the next stage, and the daily summary marks them.
+
+Why: the analysis guides of the group's legal advisor warn that no bid can go below the minimum of the stage at hand. A lot shown as worthwhile at the first stage's date, when only the second stage pays, invites a bid that loses the target.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

@@ -3,7 +3,12 @@ import { For, Show } from "solid-js";
 import type { LotAnalysis } from "#source/contract/shared.ts";
 import { copy, verdictLabel } from "#source/client/copy.ts";
 import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
-import { signedPercent, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
+import {
+  signedPercent,
+  stageWaitSummary,
+  verdictReason,
+  verdictTone,
+} from "#source/client/verdict-summary.ts";
 import { isWellAboveDistrict } from "#source/domain/district.ts";
 
 export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
@@ -15,6 +20,9 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
         {verdictLabel(judgment().verdict)}
       </p>
       <p>{verdictReason(judgment())}</p>
+      <Show when={props.analysis.stageWait}>
+        {(wait) => <p class="stage-wait">{stageWaitSummary(wait())}</p>}
+      </Show>
       <Show when={props.analysis.usesDefaultTarget}>
         <p class="muted">{copy.defaultsNotice}</p>
       </Show>

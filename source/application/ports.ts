@@ -153,6 +153,7 @@ export type DigestLot = {
   address: string;
   bidInCents: number | null;
   city: string | null;
+  laterStageNumber: number | null;
   maximumBidInCents: number | null;
   opportunityId: string;
   returnOnTotalCostInBasisPoints: number | null;

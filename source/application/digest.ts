@@ -24,6 +24,7 @@ export function buildDigest(entries: readonly DigestEntry[], today: string): Dig
         address: opportunity.lot.address,
         bidInCents: judgment.bidInCents,
         city: opportunity.lot.city,
+        laterStageNumber: analysis.stageWait?.worthwhileStageNumber ?? null,
         maximumBidInCents: judgment.maximumBidInCents,
         opportunityId: opportunity.id,
         returnOnTotalCostInBasisPoints: judgment.returnOnTotalCostInBasisPoints,

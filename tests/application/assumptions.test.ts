@@ -304,6 +304,14 @@ test("judges every upcoming auction stage and heads with the cheapest one", asyn
     bidInCents: SECOND_STAGE_PRICE_IN_CENTS,
     verdict: Verdict.WORTHWHILE,
   });
+  expect(analysis.stageWait).toEqual({
+    gapInCents: FIRST_STAGE_PRICE_IN_CENTS - (analysis.judgment.maximumBidInCents ?? 0),
+    nextStageNumber: analysis.stageJudgments[0]?.stageNumber,
+    worthwhileStageNumber: analysis.stageJudgments[1]?.stageNumber,
+    worthwhileStartsAt: null,
+    worthwhileStartsOn: "2027-01-05",
+  });
+  expect(analysis.stageWait?.gapInCents).toBeGreaterThan(0);
 });
 
 test("estimates the sale price and the renovation from the area of the lot", async () => {

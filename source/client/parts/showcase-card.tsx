@@ -22,7 +22,7 @@ import { LotPhoto } from "#source/client/parts/lot-photo.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { createTriageVote } from "#source/client/parts/triage-vote.ts";
 import { lotPath } from "#source/client/paths.ts";
-import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
+import { stageWaitSummary, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 import { VoteChoice } from "#source/domain/decision.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
@@ -169,6 +169,9 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
           </Show>
         </Show>
       </div>
+      <Show when={props.item.analysis.stageWait}>
+        {(wait) => <p class="stage-wait">{stageWaitSummary(wait())}</p>}
+      </Show>
       <dl class="value-pair">
         <div>
           <dt>{copy.estimatedSale}</dt>

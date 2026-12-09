@@ -174,6 +174,7 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | The verdict panel compares the appraisal per square meter of a lot with its district          | FR-33, D-28 | Done                                |
 | The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35       | Done                                |
 | A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30       | Being tried                         |
+| A lot that pays only at a later stage says which stage and the gap at the next one            | FR-30, D-72 | Done                                |
 
 ## Working rules
 

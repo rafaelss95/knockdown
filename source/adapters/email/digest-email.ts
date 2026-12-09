@@ -24,7 +24,7 @@ export function digestText(digest: Digest, applicationUrl: string): string {
     lines.push("Valem a pena:");
     for (const lot of digest.worthwhile.slice(0, LISTED_LOT_COUNT)) {
       lines.push(
-        `- ${lot.address}${lot.city == null ? "" : `, ${lot.city}`}: retorno de ${percent(lot.returnOnTotalCostInBasisPoints)} no lance de ${money(lot.bidInCents)}, lance máximo para a meta ${money(lot.maximumBidInCents)}`,
+        `- ${lot.address}${lot.city == null ? "" : `, ${lot.city}`}: retorno de ${percent(lot.returnOnTotalCostInBasisPoints)} no lance de ${money(lot.bidInCents)}, lance máximo para a meta ${money(lot.maximumBidInCents)}${lot.laterStageNumber == null ? "" : ` (só na praça ${String(lot.laterStageNumber)})`}`,
         `  ${applicationUrl}/opportunities/${lot.opportunityId}`,
       );
     }

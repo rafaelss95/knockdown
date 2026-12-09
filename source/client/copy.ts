@@ -1339,6 +1339,22 @@ export function choiceSummary(labels: readonly string[]): string {
   return `${first} e mais ${String(labels.length - 1)}`;
 }
 
+export function stageWaitText(
+  worthwhileStage: string,
+  moment: string,
+  nextStage: string,
+  gap: string | null,
+): string {
+  const first = `Só vale a pena na ${worthwhileStage}, ${moment}.`;
+  return gap == null
+    ? first
+    : `${first} Na ${nextStage}, o lance mínimo passa ${gap} do lance máximo para a meta.`;
+}
+
+export function laterStageText(stage: string): string {
+  return `só na ${stage}`;
+}
+
 export function rangeText(minimum: string | null, maximum: string | null): string {
   if (minimum == null) {
     return `até ${maximum ?? ""}`;

@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { Digest } from "#source/contract/shared.ts";
-import { copy, momentText, verdictLabel } from "#source/client/copy.ts";
+import { copy, laterStageText, momentText, stageLabel, verdictLabel } from "#source/client/copy.ts";
 import { formatCalendarDate, formatMoney, formatPercent } from "#source/client/format.ts";
 import { lotPath } from "#source/client/paths.ts";
 import { verdictTone } from "#source/client/verdict-summary.ts";
@@ -25,6 +25,9 @@ export function DigestPanel(props: DigestPanelProps): JSX.Element {
                 <span class="muted">
                   {copy.verdictReturn} {formatPercent(lot.returnOnTotalCostInBasisPoints)} ·{" "}
                   {copy.verdictMaximumBid} {formatMoney(lot.maximumBidInCents)}
+                  <Show when={lot.laterStageNumber}>
+                    {(stageNumber) => <> · {laterStageText(stageLabel(stageNumber()))}</>}
+                  </Show>
                 </span>
               </li>
             )}

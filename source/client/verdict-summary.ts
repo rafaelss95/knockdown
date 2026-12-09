@@ -1,6 +1,13 @@
+import type { LotAnalysis } from "#source/contract/shared.ts";
 import type { Judgment } from "#source/domain/verdict.ts";
-import { copy, missingInputLabel } from "#source/client/copy.ts";
-import { formatMoney, formatPercent } from "#source/client/format.ts";
+import {
+  copy,
+  missingInputLabel,
+  momentText,
+  stageLabel,
+  stageWaitText,
+} from "#source/client/copy.ts";
+import { formatCalendarDate, formatMoney, formatPercent } from "#source/client/format.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
 export enum VerdictTone {
@@ -46,6 +53,15 @@ export function verdictReason(judgment: Judgment): string {
   }
 }
 
+export function stageWaitSummary(wait: StageWait): string {
+  return stageWaitText(
+    stageLabel(wait.worthwhileStageNumber),
+    momentText(formatCalendarDate(wait.worthwhileStartsOn), wait.worthwhileStartsAt),
+    stageLabel(wait.nextStageNumber),
+    wait.gapInCents == null ? null : formatMoney(wait.gapInCents),
+  );
+}
+
 export function signedPercent(basisPoints: number | null): string {
   const text = formatPercent(basisPoints);
   return basisPoints != null && basisPoints > 0 ? `+${text}` : text;
@@ -61,3 +77,5 @@ function incompleteReason(judgment: Judgment): string {
   }
   return copy.verdictNeedsTarget;
 }
+
+type StageWait = Exclude<LotAnalysis["stageWait"], null>;

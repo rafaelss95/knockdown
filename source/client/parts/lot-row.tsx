@@ -10,7 +10,7 @@ import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
 import { createTriageVote } from "#source/client/parts/triage-vote.ts";
 import { lotPath } from "#source/client/paths.ts";
-import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
+import { stageWaitSummary, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 import { DecisionOutcome, VoteChoice } from "#source/domain/decision.ts";
 
 export function LotRow(props: LotRowProps): JSX.Element {
@@ -43,6 +43,9 @@ export function LotRow(props: LotRowProps): JSX.Element {
           {verdictLabel(props.item.analysis.judgment.verdict)}
         </p>
         <p class="lot-verdict-reason">{verdictReason(props.item.analysis.judgment)}</p>
+        <Show when={props.item.analysis.stageWait}>
+          {(wait) => <p class="stage-wait">{stageWaitSummary(wait())}</p>}
+        </Show>
       </div>
       <div class="lot-side">
         <p class="label">

@@ -26,6 +26,7 @@ function digest(overrides: Partial<Digest> = {}): Digest {
         address: "Rua A, 1",
         bidInCents: BID_IN_CENTS,
         city: "Aracaju",
+        laterStageNumber: null,
         maximumBidInCents: MAXIMUM_BID_IN_CENTS,
         opportunityId: "lot-1",
         returnOnTotalCostInBasisPoints: RETURN_IN_BASIS_POINTS,
@@ -56,6 +57,7 @@ test("writes the subject and the text of the daily summary", () => {
           address: "Rua C, 3",
           bidInCents: null,
           city: null,
+          laterStageNumber: 2,
           maximumBidInCents: null,
           opportunityId: "lot-3",
           returnOnTotalCostInBasisPoints: null,
@@ -65,6 +67,8 @@ test("writes the subject and the text of the daily summary", () => {
     APPLICATION_URL,
   );
   expect(sparse).toContain("Rua C, 3:");
+  expect(sparse).toContain("(só na praça 2)");
+  expect(text).not.toContain("só na praça");
   expect(sparse).not.toContain("Rua B, 2");
 });
 
