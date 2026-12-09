@@ -12,7 +12,7 @@ Do not abbreviate names. Write `configuration`, not `config`. The allowed abbrev
 
 Do not use an em dash in prose. Do not use a semicolon in prose. Use a period or a comma and start a new sentence when you need a break.
 
-Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/adapters/http/copy.ts`, and the default names of a new cost sheet in `source/application/cost-template.ts`. The tests in `tests/adapters` check rendered pages, so they may quote that text. The language check allows Portuguese only in these places.
+Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/adapters/http/copy.ts`, and the text of the Solid app in `source/client/copy.ts`. The default names of a new cost sheet in `source/application/cost-template.ts`. The tests in `tests/adapters` check rendered pages, so they may quote that text. The language check allows Portuguese only in these places.
 
 ## Architecture
 
@@ -24,11 +24,11 @@ The application follows Clean Architecture. Each layer is a folder under `source
 | `application`    | `domain` and `application`                                | Use cases and the ports they need                             |
 | `adapters`       | `domain`, `application`, `contract`, and `adapters`       | D1 repositories, Access identity, HTTP routes, views, and API |
 | `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure` | The Worker entry, the composition root, and platform bindings |
-| `client`         | `client`, `contract`, and `domain`                        | Browser code                                                  |
+| `client`         | `client`, `contract`, `domain`, and the Solid packages    | Browser code and the Solid app                                |
 | `contract`       | `domain`, `application`, and `contract`                   | The JSON shapes that the API and the app share                |
 | `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps         |
 
-Only the checks layer imports Node built-ins or packages. The Worker has no runtime dependency.
+Only the checks layer imports Node built-ins. The checks layer may import any package, and the client may import `solid-js`, `@solidjs/web`, and `@solidjs/router`. The Worker has no runtime dependency.
 
 Money is an integer number of cents. Rates are integer basis points. Percent shares use the largest remainder method so the parts always add up to the whole.
 

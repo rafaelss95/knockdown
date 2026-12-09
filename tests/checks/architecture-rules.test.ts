@@ -10,6 +10,8 @@ test("accepts imports that follow the dependency rule", () => {
       'import { money } from "#source/domain/money.ts";\nexport const open = money;\n',
     "source/checks/rule.ts":
       'import { readFileSync } from "node:fs";\nimport ts from "typescript";\nexport const rule = [readFileSync, ts];\n',
+    "source/client/screen.tsx":
+      'import { useParams } from "@solidjs/router";\nimport { render } from "@solidjs/web";\nimport { createSignal } from "solid-js";\nimport type { GroupsView } from "#source/contract/api.ts";\nimport "#source/client/main.css";\nexport const screen = [useParams, render, createSignal];\n',
     "source/domain/money.ts": "export const money = 1;\n",
     "source/infrastructure/setup.ts": "export const setup = 1;\n",
     "source/infrastructure/worker.ts":
@@ -38,6 +40,8 @@ test("rejects packages, built-ins, unknown layers, and other roots outside the c
       'import { setTimeout } from "node:timers";\nexport const wait = setTimeout;\n',
     "source/client/ruler.ts":
       'import { open } from "#source/application/open.ts";\nexport const ruler = open;\n',
+    "source/client/screen.tsx":
+      'import { useState } from "react";\nexport const screen = useState;\n',
     "source/domain/money.ts":
       'import { helper } from "#tests/helper.ts";\nexport const money = helper;\n',
     "source/helpers.ts": "export const helper = 1;\n",
@@ -47,6 +51,7 @@ test("rejects packages, built-ins, unknown layers, and other roots outside the c
   expect(architectureProblems(root)).toEqual([
     "source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins",
     "source/client/ruler.ts imports #source/application/open.ts, but the client layer may only depend on client, contract, or domain",
+    "source/client/screen.tsx imports react, but the client layer may only use @solidjs/router, @solidjs/web, or solid-js",
     "source/domain/money.ts imports #tests/helper.ts, but only the checks layer may use packages or other import roots",
     "source/helpers.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers",
     "source/infrastructure/worker.ts imports library, but only the checks layer may use packages or other import roots",

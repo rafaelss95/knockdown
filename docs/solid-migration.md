@@ -76,7 +76,7 @@ Amounts travel as integer cents and rates as integer basis points. The app parse
 - The client may not import `application`, so a type that a call takes from there goes through the contract, as the views already do. `GET /api/groups/:groupId` takes the list filter and the page number, for example.
 - `pageHref` in `views/opportunities.ts` builds the query of the lot list, and `list-query.ts` reads it. Move the names of the query and its builder into the contract, so the Worker and the app share them.
 - Send every call with `redirect: "manual"`. When a session ends, Access may answer with a redirect to its sign-in page, which the browser hands over as an opaque redirect. Treat it like a 401 and reload the page.
-- `vitest.config.ts` leaves `source/client/**` out of coverage because the two browser modules have no unit tests. Narrow that to the two modules when the first tested file of the app arrives.
+- `vitest.config.ts` leaves only the two browser modules and the entry `main.tsx` out of coverage.
 
 ## Order
 
@@ -97,11 +97,11 @@ Each step is a vertical slice: the API calls with router tests that read JSON, t
 
 ## Progress
 
-The session that started this plan could not install packages, so it built the API of each step first. The screens follow in a session that can install them.
+The session that started this plan could not install packages, so it built the API of each step first. The next session installed them and builds the screens one step at a time.
 
 | Step              | API                                                                                         | Screen      |
 | ----------------- | ------------------------------------------------------------------------------------------- | ----------- |
-| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Not started |
+| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done        |
 | Groups            | `GET` and `POST /api/groups`                                                                | Not started |
 | Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Not started |
 | Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Not started |
@@ -111,6 +111,17 @@ The session that started this plan could not install packages, so it built the A
 | Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Not started |
 | New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Not started |
 | Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Not started |
+
+### What the tooling step put in place
+
+- `vite.config.ts` builds `source/client/index.html` into `dist/app` with the base `/app/`, and Lightning CSS expands the custom media of `main.css`. `npm run build` runs the old asset build and then `vite build`.
+- `wrangler.json` names the `ASSETS` binding. The Worker answers a `GET` under `/app/` that matches no file with the app shell, so a deep link opens the app. Every other path still reaches the HTML routes and the API.
+- `source/client/router.tsx` holds the routes with the base `/app`. `source/client/paths.ts` builds every link. A screen that has not moved yet keeps its HTML path there, so the navigation leaves the app for it, and each step switches its paths to the app.
+- `source/client/shell.tsx` has the skip link, the logo, the navigation of the current group, and the theme button. The theme is stored in `localStorage` and set as `data-theme` on the document.
+- `source/client/copy.ts` holds the text of the app, and the language and visible text checks accept it. It grows with each screen and replaces `source/adapters/http/copy.ts` at the cutover.
+- The architecture check lets the client import `solid-js`, `@solidjs/web`, and `@solidjs/router`, and the abbreviation check accepts the name `solid-js`.
+- Vitest runs two projects. `worker` runs the tests in Node as before. `client` runs `tests/client` in jsdom with the Solid plugin, which also loads the `jest-dom` matchers. Coverage counts `source/client` except `main.tsx` and the two browser modules.
+- `tests/client/clean-markup.ts` runs the href, class, label, and id checks and the inline style check on the rendered markup.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

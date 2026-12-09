@@ -19,6 +19,7 @@ describe("sorted files", () => {
   );
   test("lists files outside skipped directories", () => {
     const root = writeTree({
+      ".wrangler/state/skipped.txt": "no",
       "a.txt": "a",
       "b.txt": "b",
       "coverage/skipped.txt": "no",

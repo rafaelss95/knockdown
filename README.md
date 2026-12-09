@@ -23,7 +23,7 @@ npm run check
 npm run dev
 ```
 
-The copied `.dev.vars` turns on the development sign-in for `localhost`, and `npm run database:migrate` creates the local database. Open `http://localhost:8787` once Wrangler starts. [docs/operations.md](docs/operations.md) explains each step.
+The copied `.dev.vars` turns on the development sign-in for `localhost`, and `npm run database:migrate` creates the local database. Open `http://localhost:8787` once Wrangler starts. The Solid app that replaces the pages answers under `/app/` until the cutover. [docs/operations.md](docs/operations.md) explains each step.
 
 `npm run check` runs every guardrail described in [docs/coding-standards.md](docs/coding-standards.md). Read [AGENTS.md](AGENTS.md) before changing the code.
 

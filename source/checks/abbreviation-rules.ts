@@ -43,6 +43,7 @@ const allowedAbbreviations = new Set([
 ]);
 
 const htmlTags = new Set(["img", "nav"]);
+const packageNamePattern = /\bsolid-js\b/gu;
 
 export function abbreviationProblems(filePath: string, text: string): readonly string[] {
   if (
@@ -66,6 +67,7 @@ export function abbreviationProblems(filePath: string, text: string): readonly s
 
 function forbiddenWordsIn(text: string): readonly string[] {
   const withoutAddresses = text
+    .replace(packageNamePattern, " ")
     .replace(/copy\.text\.[A-Za-z0-9]+/gu, " ")
     .replace(/https?:\/\/\S+/gu, " ")
     .replace(/\bwa\\?\.me\b/gu, " ")

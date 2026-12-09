@@ -151,6 +151,10 @@ a {
   margin-left: auto;
 }
 
+.theme-button {
+  margin-left: auto;
+}
+
 .icon-button {
   background: transparent;
   border: 0.0625rem solid var(--color-control-border);

@@ -23,6 +23,43 @@ test("signs the development person in only on localhost", async () => {
   });
 });
 
+test("answers the app shell for a page of the app and leaves every other path to the routes", async () => {
+  const requested: string[] = [];
+  const environment = {
+    ASSETS: {
+      fetch: async (request: Request): Promise<Response> => {
+        requested.push(request.url);
+        return new Response("shell");
+      },
+    },
+    AUTHENTICATION_MODE: "development",
+    DATABASE: sqliteDatabase(),
+    DEVELOPMENT_EMAIL: "owner@example.test",
+  };
+  const page = await worker.fetch(new Request("http://localhost/app/groups/one"), environment);
+  const posted = await worker.fetch(
+    new Request("http://localhost/app/groups", { method: "POST" }),
+    environment,
+  );
+  const groups = await worker.fetch(new Request(LOCAL_URL), environment);
+  const withoutAssets = await worker.fetch(new Request("http://localhost/app/groups"), {
+    DATABASE: sqliteDatabase(),
+  });
+  expect({
+    groups: groups.status,
+    page: await page.text(),
+    posted: posted.status,
+    requested,
+    withoutAssets: withoutAssets.status,
+  }).toEqual({
+    groups: HttpStatus.OK,
+    page: "shell",
+    posted: HttpStatus.FORBIDDEN,
+    requested: ["http://localhost/app/"],
+    withoutAssets: HttpStatus.UNAUTHORIZED,
+  });
+});
+
 test("refuses everyone when Access is not configured and needs a token when it is", async () => {
   const database = sqliteDatabase();
   const unconfigured = dependencies({ DATABASE: database });

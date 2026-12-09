@@ -23,7 +23,7 @@ source/
   application/     use cases and the ports they need
   adapters/        D1 repositories, Access identity, HTTP routes, views, JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
-  client/          the browser modules for the deal ruler and the list import
+  client/          the Solid app, and the browser modules for the deal ruler and the list import
   contract/        the JSON shapes that the API and the coming Solid app share
   checks/          repository guardrails, never shipped
 ```
@@ -36,7 +36,7 @@ The dependency rule points inward. `source/checks/architecture-rules.ts` fails t
 | application    | domain                            | What the product does, through ports         |
 | adapters       | application, contract, and domain | SQL, HTTP, HTML, JSON, the Access token, CSV |
 | infrastructure | adapters, application, and domain | The Worker runtime and its bindings          |
-| client         | contract and domain               | The browser DOM                              |
+| client         | contract, domain, and Solid       | The browser DOM and the screens of the app   |
 | contract       | application and domain            | The JSON shapes of the API                   |
 
 ## Domain

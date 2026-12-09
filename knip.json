@@ -3,8 +3,9 @@
   "entry": [
     "scripts/*.ts",
     "source/client/*.ts",
+    "source/client/main.tsx",
     "source/contract/*.ts",
     "source/infrastructure/worker.ts"
   ],
-  "project": ["scripts/**/*.ts", "source/**/*.ts", "tests/**/*.ts"]
+  "project": ["scripts/**/*.ts", "source/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
 }

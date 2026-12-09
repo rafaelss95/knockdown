@@ -10,7 +10,7 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 4. Run `npm run database:migrate` to create the local D1 database.
 5. Run `npm run dev` and open `http://localhost:8787`.
 
-`npm run dev` builds the style sheet and the browser module into `dist` before Wrangler starts. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
+`npm run dev` builds the style sheet, the browser modules, and the Solid app into `dist` before Wrangler starts. During the migration to Solid (D-64), the app answers under `http://localhost:8787/app/`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
 
 ## One-time Cloudflare setup
 

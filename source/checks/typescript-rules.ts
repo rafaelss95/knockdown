@@ -5,7 +5,10 @@ import { scriptKindForPath } from "#source/checks/file-kinds.ts";
 const visibleAttributeNames = new Set(["alt", "aria-label", "placeholder", "title"]);
 
 function isCopyFile(filePath: string): boolean {
-  return filePath.endsWith(join("source", "adapters", "http", "copy.ts"));
+  return (
+    filePath.endsWith(join("source", "adapters", "http", "copy.ts")) ||
+    filePath.endsWith(join("source", "client", "copy.ts"))
+  );
 }
 
 export function typescriptProblems(filePath: string, text: string): readonly string[] {
@@ -35,7 +38,7 @@ export function typescriptProblems(filePath: string, text: string): readonly str
       problems.push(`${filePath} uses a literal union where an enum is required`);
     }
     if (!isCopyFile(filePath) && ts.isJsxText(node) && hasLetters(node.getText())) {
-      problems.push(`${filePath} has visible text outside source/adapters/http/copy.ts`);
+      problems.push(`${filePath} has visible text outside a copy module`);
     }
     if (ts.isJsxAttribute(node)) {
       problems.push(...jsxAttributeProblems(filePath, node));
@@ -59,7 +62,7 @@ function jsxAttributeProblems(filePath: string, node: ts.JsxAttribute): readonly
     ts.isStringLiteral(node.initializer) &&
     hasLetters(node.initializer.text)
   ) {
-    problems.push(`${filePath} has visible text outside source/adapters/http/copy.ts`);
+    problems.push(`${filePath} has visible text outside a copy module`);
   }
   return problems;
 }

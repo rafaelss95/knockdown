@@ -4,6 +4,7 @@ import { join } from "node:path";
 const skippedDirectoryNames = new Set([
   ".astro",
   ".git",
+  ".wrangler",
   "artifacts",
   "coverage",
   "dist",

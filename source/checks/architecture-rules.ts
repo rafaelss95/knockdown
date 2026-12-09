@@ -26,6 +26,15 @@ const allowedLayersByLayer: LayerRules = {
   [Layer.DOMAIN]: [Layer.DOMAIN],
   [Layer.INFRASTRUCTURE]: [Layer.ADAPTERS, Layer.APPLICATION, Layer.DOMAIN, Layer.INFRASTRUCTURE],
 };
+const allowedPackagesByLayer: PackageRules = {
+  [Layer.ADAPTERS]: [],
+  [Layer.APPLICATION]: [],
+  [Layer.CHECKS]: [],
+  [Layer.CLIENT]: ["@solidjs/router", "@solidjs/web", "solid-js"],
+  [Layer.CONTRACT]: [],
+  [Layer.DOMAIN]: [],
+  [Layer.INFRASTRUCTURE]: [],
+};
 
 export function architectureProblems(root: string): readonly string[] {
   const problems: string[] = [];
@@ -78,11 +87,14 @@ function specifierProblem(relativePath: string, layer: Layer, specifier: string)
     }
     return `${relativePath} imports ${specifier}, but the ${layer} layer may only depend on ${formatList(allowedLayers)}`;
   }
-  if (layer === Layer.CHECKS) {
+  if (layer === Layer.CHECKS || allowedPackagesByLayer[layer].includes(specifier)) {
     return "";
   }
   if (specifier.startsWith(BUILTIN_IMPORT_PREFIX)) {
     return `${relativePath} imports ${specifier}, but only the checks layer may use Node built-ins`;
+  }
+  if (allowedPackagesByLayer[layer].length > 0) {
+    return `${relativePath} imports ${specifier}, but the ${layer} layer may only use ${formatList(allowedPackagesByLayer[layer])}`;
   }
   return `${relativePath} imports ${specifier}, but only the checks layer may use packages or other import roots`;
 }
@@ -102,3 +114,5 @@ function moduleSpecifiers(source: ts.SourceFile): readonly string[] {
 }
 
 type LayerRules = Readonly<Record<Layer, readonly Layer[]>>;
+
+type PackageRules = Readonly<Record<Layer, readonly string[]>>;

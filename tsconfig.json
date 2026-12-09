@@ -3,6 +3,8 @@
     "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": true,
     "forceConsistentCasingInFileNames": true,
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
     "lib": ["dom", "dom.iterable", "es2024"],
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -13,8 +15,16 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2024",
-    "types": ["node"],
+    "types": ["@testing-library/jest-dom/vitest", "node"],
     "verbatimModuleSyntax": true
   },
-  "include": ["scripts/**/*.ts", "source/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "scripts/**/*.ts",
+    "source/**/*.ts",
+    "source/**/*.tsx",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ]
 }

@@ -1,12 +1,22 @@
 {
+  "dependencies": {
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5"
+  },
   "devDependencies": {
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@testing-library/jest-dom": "7.0.1",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.0.1",
     "knip": "6.52.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
     "wrangler": "4.170.0"
   },
@@ -20,7 +30,7 @@
   "name": "knockdown",
   "private": true,
   "scripts": {
-    "build": "tsx scripts/build.ts",
+    "build": "tsx scripts/build.ts && vite build",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run check:sorted && npm run check:line-endings && npm run check:source && npm run check:dead-code && npm run test && npm run check:commits",
     "check:commit-title": "tsx scripts/check-commit-message.ts",
     "check:commits": "tsx scripts/check-commit-range.ts",
