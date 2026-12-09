@@ -152,6 +152,18 @@ function toMembers(members: readonly DealMember[]): Member[] {
   }));
 }
 
+export async function opportunityScenario(
+  ports: Ports,
+  opportunity: Opportunity,
+): Promise<PricedScenario> {
+  const stored = await storedScenario(ports, opportunity, null);
+  const debts = await ports.debts.forOpportunity(opportunity.id);
+  return {
+    bidInCents: stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0,
+    scenario: toScenario(stored, buyerDebtLine(debts)),
+  };
+}
+
 export async function storedScenario(
   ports: Ports,
   opportunity: Opportunity,
@@ -255,6 +267,11 @@ type TemplateLine = {
   kind: CostLineKind;
   label: string;
   timing: CostTiming;
+};
+
+type PricedScenario = {
+  bidInCents: number;
+  scenario: Scenario;
 };
 
 type AnalysisInputs = {

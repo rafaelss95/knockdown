@@ -80,6 +80,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `recordDebt`        | Records a debt line and recalculates the cost of the debts the buyer pays      |
 | `recordLotField`    | Records a new version of a lot value with its evidence class and source        |
 | `saveSaleTerms`     | Records the auction stages and the other sale terms of a lot with their source |
+| `simulateGroup`     | Computes the group plan for another share mode or set of contributions         |
 | `undoAutomaticMove` | Returns a card to its previous column and holds it there                       |
 | `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                   |
 

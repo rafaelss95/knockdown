@@ -466,6 +466,79 @@ test("records the sale terms and shows the next auction stage", async () => {
   ]);
 });
 
+test("simulates another group without changing the saved deal", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const groupId = groupPath.split("/").at(-1) ?? "";
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua H, 8", kind: "house", price: "78556.78", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  await browser.get(lotPath);
+  const [opportunity] = await ports.opportunities.forGroup(groupId);
+  const stored = await ports.scenarios.find(opportunity?.id ?? "");
+  for (const line of stored?.costLines ?? []) {
+    await browser.post(`${lotPath}/cost-lines/${line.id}/remove`, new FormData());
+  }
+  await browser.post(
+    `${lotPath}/cost-lines`,
+    form({
+      evidence: "hypothesis",
+      group: "acquisition",
+      kind: "aggregate",
+      label: "Costs and income tax",
+      parameter: "33574.11",
+      source: "",
+      timing: "before-sale",
+    }),
+  );
+  await browser.post(
+    `${lotPath}/scenario`,
+    form({
+      evidence: "hypothesis",
+      monthsToSale: "12",
+      plannedBid: "78556.78",
+      salePrice: "135000.00",
+      source: "",
+      targetProfit: "0",
+    }),
+  );
+  await browser.post(`${lotPath}/deal/join`, new FormData());
+  const [person] = await ports.groups.members(groupId);
+  await browser.post(
+    `${lotPath}/deal/members/${person?.id ?? ""}`,
+    form({ maximumContribution: "40000.00", role: "bidder", typedShare: "" }),
+  );
+  const prefilled = await browser.get(`${lotPath}/group-simulation`);
+  const prefilledMarkup = await prefilled.text();
+  expect(prefilledMarkup).toContain('value="40000.00"');
+  expectCleanMarkup(prefilledMarkup);
+  const query = new URLSearchParams([
+    ["shareMode", "proportional"],
+    ["contribution", "40000.00"],
+    ["contribution", "30000.00"],
+    ["contribution", "50000.00"],
+    ["contribution", ""],
+  ]);
+  const simulated = await browser.get(`${lotPath}/group-simulation?${query.toString()}`);
+  const simulatedMarkup = await simulated.text();
+  expect(simulatedMarkup).toContain("R$120,000.00");
+  expectCleanMarkup(simulatedMarkup);
+  await expect(ports.opportunities.find(opportunity?.id ?? "")).resolves.toMatchObject({
+    shareMode: "equal",
+  });
+  const refused = await Promise.all([
+    browser.get(`${lotPath}/group-simulation?shareMode=random&contribution=1.00`),
+    browser.get(`${lotPath}/group-simulation?shareMode=equal&contribution=lots`),
+  ]);
+  expect(refused.map((response) => response.status)).toEqual([
+    HttpStatus.BAD_REQUEST,
+    HttpStatus.BAD_REQUEST,
+  ]);
+});
+
 test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {
   const ports = testPorts();
   const browser = client(ports);

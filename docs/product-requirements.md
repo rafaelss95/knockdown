@@ -182,6 +182,7 @@ The group view shows the pocket ceiling, the members who limit it, the money mis
 - With maximum contributions of R$ 40,000.00, R$ 30,000.00, and R$ 50,000.00 in equal shares, the pocket ceiling is R$ 90,000.00, member 2 limits it, member 2 misses R$ 7,376.96, and the pocket bid limit is R$ 56,425.89.
 - With proportional shares, the pocket ceiling is R$ 120,000.00.
 - The group bid ceiling of the reference example is R$ 56,425.89 and the pocket binds.
+- The simulation page takes a share mode and any number of contributions, shows the pocket ceiling, the pocket bid limit, the group ceiling, and the split of each member, and never changes the saved deal.
 
 ### FR-19 Votes and decision rules
 

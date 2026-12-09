@@ -8,6 +8,7 @@ import {
   updateDealMember,
 } from "#source/application/deal.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
+import { simulateGroup } from "#source/application/group-simulation.ts";
 import { signIn } from "#source/application/people.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
@@ -16,8 +17,16 @@ import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.t
 import { DealAssumption, Profession, ReviewProblem } from "#source/domain/review.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
+import {
+  FIRST_CONTRIBUTION_IN_CENTS,
+  SECOND_CONTRIBUTION_IN_CENTS,
+  THIRD_CONTRIBUTION_IN_CENTS,
+} from "#tests/support/reference-example.ts";
 
 const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
+const POCKET_CEILING_IN_CENTS = 9_000_000;
+const PROPORTIONAL_POCKET_CEILING_IN_CENTS = 12_000_000;
+const POCKET_BID_LIMIT_IN_CENTS = 5_642_589;
 
 test("keeps one bidder and lets the group switch the share mode", async () => {
   const { opportunity, people, ports } = await referenceDeal();
@@ -203,4 +212,42 @@ test("asks for a professional review until a member records one for every subjec
       subjects: [DealAssumption.PURCHASE_STRUCTURE],
     }),
   ).rejects.toThrow(new ValidationError([ReviewProblem.PROFESSIONAL_NAME, ReviewProblem.SUBJECTS]));
+});
+
+test("simulates another share mode or member count and keeps the saved deal", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  const contributionsInCents = [
+    FIRST_CONTRIBUTION_IN_CENTS,
+    SECOND_CONTRIBUTION_IN_CENTS,
+    THIRD_CONTRIBUTION_IN_CENTS,
+  ];
+  const equal = await simulateGroup(ports, first, opportunity.id, {
+    contributionsInCents,
+    shareMode: ShareMode.EQUAL,
+    typedSharesInBasisPoints: [],
+  });
+  expect(equal.plan).toMatchObject({
+    pocketBidLimitInCents: POCKET_BID_LIMIT_IN_CENTS,
+    pocketCeilingInCents: POCKET_CEILING_IN_CENTS,
+  });
+  const proportional = await simulateGroup(ports, first, opportunity.id, {
+    contributionsInCents,
+    shareMode: ShareMode.PROPORTIONAL,
+    typedSharesInBasisPoints: [],
+  });
+  expect(proportional.plan?.pocketCeilingInCents).toBe(PROPORTIONAL_POCKET_CEILING_IN_CENTS);
+  await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
+    shareMode: ShareMode.EQUAL,
+  });
+  await expect(
+    simulateGroup(ports, first, opportunity.id, {
+      contributionsInCents: [],
+      shareMode: ShareMode.EQUAL,
+      typedSharesInBasisPoints: [],
+    }),
+  ).rejects.toThrow(ValidationError);
 });

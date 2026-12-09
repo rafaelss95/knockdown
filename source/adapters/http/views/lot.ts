@@ -552,6 +552,7 @@ function dealPanel(view: LotView, base: string): SafeHtml {
           </dl>
           <p class="muted">${bindingLabel(plan.bindingLimit)}</p>`
     }
+    <a href="${base}/group-simulation">${copy.simulateGroup}</a>
   </section>`;
 }
 

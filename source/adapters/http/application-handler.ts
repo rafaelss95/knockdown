@@ -1,13 +1,20 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { PageFrame } from "#source/adapters/http/views/layout.ts";
-import type { Person, Ports } from "#source/application/ports.ts";
+import type { SimulationRow } from "#source/adapters/http/views/simulation.ts";
+import type { DealMember, Person, Ports } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import { copy } from "#source/adapters/http/copy.ts";
-import { centsToInput, parseCents, parseWholeNumber } from "#source/adapters/http/format.ts";
+import {
+  basisPointsToInput,
+  centsToInput,
+  parseBasisPoints,
+  parseCents,
+  parseWholeNumber,
+} from "#source/adapters/http/format.ts";
 import {
   centsOrZero,
   enumValue,
@@ -38,6 +45,7 @@ import {
   opportunitiesBody,
 } from "#source/adapters/http/views/opportunities.ts";
 import { figures, rulerGeometry } from "#source/adapters/http/views/ruler.ts";
+import { groupSimulationBody } from "#source/adapters/http/views/simulation.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
 import { changeBidStatus, groupBids, recordBid, undoBid } from "#source/application/bids.ts";
 import {
@@ -54,6 +62,7 @@ import {
 } from "#source/application/deal.ts";
 import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
+import { simulateGroup } from "#source/application/group-simulation.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
 import {
   createOpportunity,
@@ -96,6 +105,7 @@ const THEME_COOKIE_NAME = "theme";
 const THEME_COOKIE_MAXIMUM_AGE_IN_SECONDS = 31_536_000;
 const ACTIVITY_FEED_LENGTH = 20;
 const STATE_CODE_LENGTH = 2;
+const EXTRA_SIMULATION_ROW_COUNT = 2;
 const routes = [
   { handler: home, method: HttpMethod.GET, pattern: "/" },
   { handler: groups, method: HttpMethod.GET, pattern: "/groups" },
@@ -122,6 +132,11 @@ const routes = [
     pattern: "/opportunities/:opportunityId/simulation",
   },
   { handler: dossier, method: HttpMethod.GET, pattern: "/opportunities/:opportunityId/dossier" },
+  {
+    handler: groupSimulation,
+    method: HttpMethod.GET,
+    pattern: "/opportunities/:opportunityId/group-simulation",
+  },
   { handler: costsCsv, method: HttpMethod.GET, pattern: "/opportunities/:opportunityId/costs.csv" },
   { handler: scenario, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/scenario" },
   {
@@ -445,6 +460,65 @@ async function dossier(context: RequestContext): Promise<Response> {
     copy.dossier,
     dossierBody(view, context.ports.clock(), context.actor.displayName),
   );
+}
+
+async function groupSimulation(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const view = await showLot(context.ports, context.actor, opportunityId, null);
+  const query = context.url.searchParams;
+  const isSubmitted = query.has("contribution");
+  const shareMode = isSubmitted
+    ? enumValue(Object.values(ShareMode), query.get("shareMode") ?? "")
+    : view.opportunity.shareMode;
+  if (shareMode == null) {
+    throw new ValidationError(["share-mode"]);
+  }
+  const rows = isSubmitted ? submittedRows(query) : savedRows(view.analysis.members);
+  const simulated = isSubmitted
+    ? await simulateGroup(context.ports, context.actor, opportunityId, {
+        contributionsInCents: rows.map((row) => parseCents(row.contribution) ?? 0),
+        shareMode,
+        typedSharesInBasisPoints: rows.map((row) =>
+          row.share.length === 0 ? null : parseBasisPoints(row.share),
+        ),
+      })
+    : null;
+  return render(
+    context,
+    view.opportunity.groupId,
+    copy.simulateGroup,
+    groupSimulationBody(
+      view.opportunity,
+      { rows: [rows, emptyRows(EXTRA_SIMULATION_ROW_COUNT)].flat(), shareMode },
+      simulated,
+    ),
+  );
+}
+
+function submittedRows(query: URLSearchParams): SimulationRow[] {
+  const shares = query.getAll("share");
+  const rows: SimulationRow[] = [];
+  for (const [index, contribution] of query.getAll("contribution").entries()) {
+    if (contribution.trim().length === 0) {
+      continue;
+    }
+    if (parseCents(contribution) == null) {
+      throw new ValidationError(["contributions"]);
+    }
+    rows.push({ contribution: contribution.trim(), share: (shares[index] ?? "").trim() });
+  }
+  return rows;
+}
+
+function savedRows(members: readonly DealMember[]): SimulationRow[] {
+  return members.map((member) => ({
+    contribution: centsToInput(member.maximumContributionInCents),
+    share: basisPointsToInput(member.typedShareInBasisPoints),
+  }));
+}
+
+function emptyRows(count: number): SimulationRow[] {
+  return Array.from({ length: count }, () => ({ contribution: "", share: "" }));
 }
 
 async function costsCsv(context: RequestContext): Promise<Response> {
