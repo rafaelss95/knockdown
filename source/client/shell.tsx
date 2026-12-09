@@ -1,7 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import { useMatch } from "@solidjs/router";
-import { Show } from "solid-js";
+import { Errored, Loading, Show } from "solid-js";
 import { copy } from "#source/client/copy.ts";
+import { FailurePanel } from "#source/client/parts/failure-panel.tsx";
 import {
   applicationBase,
   bidsPath,
@@ -29,7 +30,9 @@ export function Shell(props: ShellProps): JSX.Element {
         <ThemeButton />
       </header>
       <main class="content" id="content">
-        {props.children}
+        <Errored fallback={(error, reset) => <FailurePanel error={error()} onRetry={reset} />}>
+          <Loading fallback={<p class="muted">{copy.loading}</p>}>{props.children}</Loading>
+        </Errored>
       </main>
     </>
   );

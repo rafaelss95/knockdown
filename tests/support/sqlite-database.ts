@@ -1,6 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import type {
   BoundValue,
   Database,
@@ -8,6 +5,10 @@ import type {
   Row,
 } from "#source/adapters/database/database.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
+
+const { readdirSync, readFileSync } = process.getBuiltinModule("node:fs");
+const { join } = process.getBuiltinModule("node:path");
+const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
 
 export function sqliteDatabase(): Database {
   const database = new DatabaseSync(":memory:");

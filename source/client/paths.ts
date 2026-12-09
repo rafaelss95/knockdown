@@ -9,7 +9,7 @@ export function homePath(): string {
 }
 
 export function groupsPath(): string {
-  return "/groups";
+  return `${APPLICATION_BASE}/groups`;
 }
 
 export function groupLotsPath(groupId: string): string {

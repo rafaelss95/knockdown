@@ -1,12 +1,7 @@
-import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { fireEvent, screen } from "@solidjs/testing-library";
 import { expect, test } from "vitest";
-import { Application } from "#source/client/application.tsx";
 import { markupProblems } from "#tests/client/clean-markup.ts";
-
-function open(path: string): void {
-  window.history.pushState({}, "", path);
-  render(() => <Application />);
-}
+import { openApplication as open } from "#tests/client/local-worker.tsx";
 
 test("shows the missing page inside the shell with the links to the groups", async () => {
   open("/app/nowhere");
@@ -19,7 +14,7 @@ test("shows the missing page inside the shell with the links to the groups", asy
   expect(screen.getByRole("navigation")).toHaveTextContent("Grupos");
   expect(screen.getByRole("link", { name: "Abrir seus grupos" })).toHaveAttribute(
     "href",
-    "/groups",
+    "/app/groups",
   );
   expect(document.title).toBe("Não encontrado · Knockdown");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

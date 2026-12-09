@@ -203,7 +203,7 @@ describe("source rules", () => {
       "screen.ts": `import { createSignal } from "solid-${shortName}";\nexport const signal = createSignal;\n`,
     });
     const abbreviated = writeTree({
-      "screen.ts": `export const ${shortName}Value = 1;\n`,
+      "screen.tsx": `export const ${shortName}Value = <p />;\n`,
     });
     expect(checkSourceRules(root).some((problem) => problem.includes("abbreviation"))).toBe(false);
     expect(checkSourceRules(abbreviated).some((problem) => problem.includes("abbreviation"))).toBe(

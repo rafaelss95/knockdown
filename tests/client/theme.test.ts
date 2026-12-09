@@ -1,9 +1,5 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { saveTheme, storedTheme, Theme } from "#source/client/theme.ts";
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 test("reads the stored theme and falls back to the device theme", () => {
   expect(storedTheme()).toBe(Theme.SYSTEM);

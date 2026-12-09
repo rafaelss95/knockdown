@@ -102,7 +102,7 @@ The session that started this plan could not install packages, so it built the A
 | Step              | API                                                                                         | Screen      |
 | ----------------- | ------------------------------------------------------------------------------------------- | ----------- |
 | Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done        |
-| Groups            | `GET` and `POST /api/groups`                                                                | Not started |
+| Groups            | `GET` and `POST /api/groups`                                                                | Done        |
 | Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Not started |
 | Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Not started |
 | Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Not started |
@@ -122,6 +122,15 @@ The session that started this plan could not install packages, so it built the A
 - The architecture check lets the client import `solid-js`, `@solidjs/web`, and `@solidjs/router`, and the abbreviation check accepts the name `solid-js`.
 - Vitest runs two projects. `worker` runs the tests in Node as before. `client` runs `tests/client` in jsdom with the Solid plugin, which also loads the `jest-dom` matchers. Coverage counts `source/client` except `main.tsx` and the two browser modules.
 - `tests/client/clean-markup.ts` runs the href, class, label, and id checks and the inline style check on the rendered markup.
+
+### What the groups step added
+
+- `source/client/api/transport.ts` sends every call with `redirect: "manual"`, reloads the page on a 401 or an opaque redirect, and turns a refused call into an `ApiCallError` with the problem codes of the Worker. `source/client/api/groups.ts` names the calls of the screen.
+- The shell wraps every screen in `<Errored>` and `<Loading>`. A `missing` problem shows the missing page, and any other failure shows a panel with a button that tries again.
+- `source/client/copy.ts` has every problem text of the pages, plus the problems of the API. `tests/client/copy.test.ts` keeps both lists equal until the cutover.
+- `tests/client/local-worker.tsx` answers the `fetch` calls of the app with the Worker itself over SQLite, so a component test walks the real API. The client project inlines every import in jsdom, so `tests/support/sqlite-database.ts` and `tests/repository-root.ts` load the Node built-ins with `process.getBuiltinModule`.
+- The abbreviation and color checks now read `.tsx` files too.
+- `/app/` sends a person with a group to the lots of the first one, and a person without one to the groups.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

@@ -25,9 +25,11 @@ test("checks source hex colors outside stylesheets and the color check itself", 
     "public/styles/ignored.css": ".sample { color: #123456; }\n",
     "source/checks/color-token-rules.ts": 'const allowed = "#123456";\n',
     "source/sample.ts": 'const accent = "#123456";\n',
+    "source/screen.tsx": 'export const mark = <svg fill="#123456" />;\n',
   });
   expect(colorTokenProblems(root)).toEqual([
     "source/sample.ts:1 must not use a hex color literal; define a CSS token and reference it with var()",
+    "source/screen.tsx:1 must not use a hex color literal; define a CSS token and reference it with var()",
   ]);
 });
 

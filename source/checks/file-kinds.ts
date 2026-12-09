@@ -35,6 +35,7 @@ const ABBREVIATION_CHECK_EXTENSIONS = [
   CSS_EXTENSION,
   JAVA_SCRIPT_EXTENSION,
   TS_EXTENSION,
+  TSX_EXTENSION,
 ] as const;
 
 const MODULE_IMPORT_EXTENSIONS = [
@@ -88,10 +89,6 @@ export function isMarkdownFile(filePath: string): boolean {
 
 export function isMjsFile(filePath: string): boolean {
   return hasExtension(filePath, MJS_EXTENSION);
-}
-
-export function isTsFile(filePath: string): boolean {
-  return hasExtension(filePath, TS_EXTENSION);
 }
 
 function isTsxFile(filePath: string): boolean {
