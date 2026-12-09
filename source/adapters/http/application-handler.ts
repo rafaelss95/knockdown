@@ -1,6 +1,7 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { PageFrame } from "#source/adapters/http/views/layout.ts";
 import type { SimulationRow } from "#source/adapters/http/views/simulation.ts";
+import type { ListFilter } from "#source/application/list-filter.ts";
 import type { DealMember, Person, Ports } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
@@ -63,6 +64,7 @@ import {
 import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import { simulateGroup } from "#source/application/group-simulation.ts";
+import { filterOpportunities } from "#source/application/list-filter.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
 import {
@@ -301,7 +303,9 @@ async function opportunities(context: RequestContext): Promise<Response> {
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
   const feed = await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH);
-  return render(context, groupId, group.name, opportunitiesBody(group, items, feed));
+  const filter = listFilterFrom(context.url);
+  const list = { filter, items: filterOpportunities(items, filter), totalCount: items.length };
+  return render(context, groupId, group.name, opportunitiesBody(group, list, feed));
 }
 
 async function board(context: RequestContext): Promise<Response> {
@@ -973,6 +977,16 @@ function frame(
 
 function parameter(context: RequestContext, name: string): string {
   return context.parameters[name] ?? "";
+}
+
+function listFilterFrom(url: URL): ListFilter {
+  const query = url.searchParams;
+  return {
+    city: query.get("city") ?? "",
+    column: enumValue(Object.values(BoardColumn), query.get("column") ?? ""),
+    isAwaitingMyVote: query.get("awaitingMyVote") === "true",
+    kind: enumValue(Object.values(PropertyKind), query.get("kind") ?? ""),
+  };
 }
 
 function requestedBid(context: RequestContext): number | null {

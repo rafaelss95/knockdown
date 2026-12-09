@@ -74,6 +74,10 @@
   margin: 0;
 }
 
+a {
+  color: var(--color-brand);
+}
+
 .skip-link {
   left: 1rem;
   position: absolute;
@@ -274,6 +278,11 @@
 .form-inline {
   align-items: end;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
 }
 
 .form input,

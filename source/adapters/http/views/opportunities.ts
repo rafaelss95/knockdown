@@ -1,8 +1,10 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { GroupBid } from "#source/application/bids.ts";
 import type { FeedEntry } from "#source/application/board-moves.ts";
+import type { ListFilter } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import type { Activity, PurchaseGroup } from "#source/application/ports.ts";
+import type { Lot } from "#source/domain/lot.ts";
 import {
   activityLabel,
   bidStatusLabel,
@@ -10,6 +12,7 @@ import {
   boardRuleLabel,
   copy,
   decisionSubjectLabel,
+  filteredCountText,
   linkKindLabel,
   lotFieldLabel,
   moveReasonLabel,
@@ -27,6 +30,7 @@ import {
 import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
+import { isFiltering } from "#source/application/list-filter.ts";
 import { LinkKind } from "#source/application/opportunities.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
@@ -38,7 +42,7 @@ import { SaleTermsPart } from "#source/domain/sale-terms.ts";
 
 export function opportunitiesBody(
   group: PurchaseGroup,
-  items: readonly OpportunityListItem[],
+  list: FilteredList,
   feed: readonly FeedEntry[],
 ): SafeHtml {
   return markup`<div class="split">
@@ -49,19 +53,66 @@ export function opportunitiesBody(
           >${copy.addOpportunity}</a
         >
       </div>
-      ${
-        items.length === 0
-          ? markup`<p class="empty">${copy.emptyOpportunities}</p>`
-          : markup`<ul class="lots">
-            ${items.map((item) => lotRow(item))}
-          </ul>`
-      }
+      ${list.totalCount === 0 ? markup`<p class="empty">${copy.emptyOpportunities}</p>` : filteredLots(group, list)}
     </section>
     <aside aria-labelledby="activity-title" class="panel">
       <h2 id="activity-title">${copy.activityTitle}</h2>
       ${activityList(group, feed)}
     </aside>
   </div>`;
+}
+
+function filteredLots(group: PurchaseGroup, list: FilteredList): SafeHtml {
+  const isFiltered = isFiltering(list.filter);
+  return markup`${filterPanel(group, list.filter)}
+    ${isFiltered ? markup`<p class="muted">${filteredCountText(list.items.length, list.totalCount)}</p>` : ""}
+    ${
+      list.items.length === 0
+        ? markup`<p class="empty">${copy.emptyFilteredLots}</p>`
+        : markup`<ul class="lots">
+          ${list.items.map((item) => lotRow(item))}
+        </ul>`
+    }`;
+}
+
+function filterPanel(group: PurchaseGroup, filter: ListFilter): SafeHtml {
+  return markup`<details class="panel"${isFiltering(filter) ? " open" : ""}>
+    <summary>${copy.filterLots}</summary>
+    <form action="/groups/${group.id}" class="form form-inline" method="get">
+      <div class="field">
+        <label for="filter-column">${copy.boardColumn}</label>
+        <select id="filter-column" name="column">
+          <option value="">${copy.anyColumn}</option>
+          ${boardColumns().map(
+            (column) =>
+              markup`<option${filter.column === column ? " selected" : ""} value="${column}">${boardColumnLabel(column)}</option>`,
+          )}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-kind">${copy.kind}</label>
+        <select id="filter-kind" name="kind">
+          <option value="">${copy.anyKind}</option>
+          ${Object.values(PropertyKind).map(
+            (kind) =>
+              markup`<option${filter.kind === kind ? " selected" : ""} value="${kind}">${propertyKindLabel(kind)}</option>`,
+          )}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-city">${copy.city}</label>
+        <input id="filter-city" name="city" type="text" value="${filter.city}" />
+      </div>
+      <label class="check"
+        ><input${filter.isAwaitingMyVote ? " checked" : ""} name="awaitingMyVote" type="checkbox" value="true" />
+        ${copy.awaitingMyVote}</label
+      >
+      <div class="heading-row">
+        <button class="button" type="submit">${copy.applyFilters}</button>
+        <a class="button button-quiet" href="/groups/${group.id}">${copy.clearFilters}</a>
+      </div>
+    </form>
+  </details>`;
 }
 
 export function boardBody(group: PurchaseGroup, items: readonly OpportunityListItem[]): SafeHtml {
@@ -95,15 +146,14 @@ function lotRow(item: OpportunityListItem): SafeHtml {
   return markup`<li class="lot">
     <div class="lot-main">
       <a class="lot-title" href="/opportunities/${item.opportunity.id}">${title(item)}</a>
-      <p class="muted">
-        ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state} ·
-        ${lot.saleType == null ? "" : saleTypeLabel(lot.saleType)} ·
-        ${formatArea(lot.privateAreaInSquareDecimeters)}
-      </p>
+      <p class="muted">${factsText(lot)}</p>
       <p>
-        ${formatMoney(lot.priceInCents)}
-        <span class="muted">${copy.discount} ${formatPercent(lot.discountInBasisPoints)}</span
-        >${
+        ${lot.priceInCents == null ? copy.pricePending : formatMoney(lot.priceInCents)}
+        ${
+          lot.discountInBasisPoints == null
+            ? ""
+            : markup`<span class="muted">${copy.discount} ${formatPercent(lot.discountInBasisPoints)}</span>`
+        }${
           item.opportunity.isInLatestList
             ? ""
             : markup` <span class="badge">${copy.latestListMissing}</span>`
@@ -139,6 +189,19 @@ function lotRow(item: OpportunityListItem): SafeHtml {
       </form>
     </div>
   </li>`;
+}
+
+function factsText(lot: Lot): string {
+  const place = [lot.district, lot.city ?? copy.locationPending]
+    .filter((part) => part.length > 0)
+    .join(", ");
+  return [
+    `${place} - ${lot.state}`,
+    lot.saleType == null ? "" : saleTypeLabel(lot.saleType),
+    formatArea(lot.privateAreaInSquareDecimeters),
+  ]
+    .filter((part) => part.length > 0)
+    .join(" · ");
 }
 
 function title(item: OpportunityListItem): string {
@@ -294,3 +357,9 @@ export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
       </tbody>
     </table>`;
 }
+
+type FilteredList = {
+  filter: ListFilter;
+  items: readonly OpportunityListItem[];
+  totalCount: number;
+};

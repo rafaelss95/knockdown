@@ -74,7 +74,17 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   const listMarkup = await list.text();
   expect(listMarkup).toContain("RUA EXEMPLO, N. 100, APTO 201");
   expect(listMarkup).toContain("Outside the saved search: 0 · list-se.csv");
+  expect(listMarkup).toContain('<p class="muted">Location pending - SE · Direct sale</p>');
+  expect(listMarkup).toContain("Price pending");
   expectCleanMarkup(listMarkup);
+  const filtered = await browser.get(`${groupPath}?kind=house&city=socorro`);
+  const filteredMarkup = await filtered.text();
+  expect(filteredMarkup).toContain("Showing 1 of 4 lots");
+  expect(filteredMarkup).toContain('<option selected value="house">');
+  expect(filteredMarkup).not.toContain("Apartment · RUA EXEMPLO");
+  expectCleanMarkup(filteredMarkup);
+  const unmatched = await browser.get(`${groupPath}?kind=land&city=aracaju`);
+  await expect(unmatched.text()).resolves.toContain("No lot matches these filters.");
   const boardPage = await browser.get(`${groupPath}/board`);
   expectCleanMarkup(await boardPage.text());
   const ruleSaved = await browser.post(

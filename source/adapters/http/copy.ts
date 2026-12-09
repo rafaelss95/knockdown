@@ -33,15 +33,20 @@ export const copy = {
   aggregateLeft: "Left to itemize",
   aggregateTotal: "To itemize",
   amount: "Amount",
+  anyColumn: "Any column",
+  anyKind: "Any kind",
+  applyFilters: "Filter",
   appraisal: "Appraisal",
   auctioneer: "Auctioneer",
   author: "Recorded by",
+  awaitingMyVote: "Only lots waiting for my vote",
   bidAboveCeiling: "This bid is above the group ceiling.",
   bidAmount: "Bid",
   bidLimit: "Bid limit",
   bidStatus: "Status",
   bids: "My bids",
   board: "Board",
+  boardColumn: "Board column",
   breakEvenNote: "Calculations on hypotheses. They are limits, not advice.",
   breakEvenTitle: "Break-even points",
   buyerDebts: "Debts the buyer pays",
@@ -54,6 +59,7 @@ export const copy = {
   checklist: "Diligence checklist",
   cities: "Cities, separated by commas",
   city: "City",
+  clearFilters: "Clear",
   commissionRule: "Commission rule",
   confirmBid: "Record the placed bid",
   costRise: "Costs can rise",
@@ -80,6 +86,7 @@ export const copy = {
   emptyActivity: "Nothing happened on its own yet.",
   emptyBids: "No bids recorded yet.",
   emptyDebts: "No debt recorded yet.",
+  emptyFilteredLots: "No lot matches these filters.",
   emptyGroups: "Start a group to track lots with your partners.",
   emptyOpportunities: "No lots yet. Import the CAIXA list of a state or add a lot by hand.",
   emptyReviews: "No review recorded yet.",
@@ -88,6 +95,7 @@ export const copy = {
   fgtsAcceptance: "FGTS",
   fieldHistory: "Every version of this value",
   fileLine: "Line",
+  filterLots: "Filter the list",
   financingAcceptance: "Financing",
   fine: "Fine",
   foreignListHelp: "Knockdown looks for a header row with these columns, in any order:",
@@ -106,6 +114,7 @@ export const copy = {
   importResult: "Import result",
   interest: "Interest",
   join: "Join this deal",
+  kind: "Property kind",
   kinds: "Property kinds",
   label: "Label",
   latestListMissing: "Not in the latest list",
@@ -144,6 +153,7 @@ export const copy = {
   pocketBidLimit: "Pocket bid limit",
   pocketCeiling: "Pocket ceiling",
   price: "Price",
+  pricePending: "Price pending",
   principal: "Principal",
   profession: "Profession",
   professionalName: "Professional name",
@@ -658,6 +668,10 @@ export function evidenceLabel(evidenceClass: EvidenceClass): string {
       return "Reported";
     }
   }
+}
+
+export function filteredCountText(shownCount: number, totalCount: number): string {
+  return `Showing ${String(shownCount)} of ${String(totalCount)} lots`;
 }
 
 export function groupProblemLabel(problem: GroupProblem): string {
