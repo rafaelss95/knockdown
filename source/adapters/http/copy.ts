@@ -1,4 +1,5 @@
 import type { ReviewSubject } from "#source/domain/review.ts";
+import type { MissingInput } from "#source/domain/scenario.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import { enumValue } from "#source/adapters/http/forms.ts";
@@ -23,6 +24,7 @@ import {
 import { LotField, PropertyKind } from "#source/domain/lot.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
+import { ScenarioInput } from "#source/domain/scenario.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
@@ -845,6 +847,20 @@ export function moveReasonLabel(reason: MoveReason): string {
     }
     case MoveReason.UNDONE: {
       return "A member undid the automatic move";
+    }
+  }
+}
+
+export function missingInputLabel(missing: MissingInput): string {
+  switch (missing.input) {
+    case ScenarioInput.COST_LINE: {
+      return missing.label;
+    }
+    case ScenarioInput.MONTHS_TO_SALE: {
+      return copy.monthsToSale;
+    }
+    case ScenarioInput.SALE_PRICE: {
+      return copy.salePrice;
     }
   }
 }

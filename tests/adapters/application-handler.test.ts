@@ -768,6 +768,10 @@ test("answers every invalid form with the problem instead of a change", async ()
     form({ address: "Rua C, 3", city: "", state: "SE" }),
   );
   const lotPath = created.headers.get("Location") ?? "";
+  const createdPage = await browser.get(lotPath);
+  await expect(createdPage.text()).resolves.toMatch(
+    /Not calculated, missing:\s+Sale price, Months to sale, Auctioneer commission/u,
+  );
   const invalidPosts = [
     browser.post(`${lotPath}/votes`, form({ choice: "maybe", subject: "triage" })),
     browser.post(`${lotPath}/move`, form({ reason: "", to: "nowhere" })),

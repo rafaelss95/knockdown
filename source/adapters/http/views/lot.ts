@@ -34,6 +34,7 @@ import {
   evidenceLabel,
   groupProblemLabel,
   lotFieldLabel,
+  missingInputLabel,
   occupancyLabel,
   outcomeLabel,
   paymentMethodLabel,
@@ -165,9 +166,7 @@ function resultsPanel(view: LotView): SafeHtml {
       <h2>${copy.scenario}</h2>
       <p>
         ${copy.missingInput}:
-        ${analysis.evaluation.missingInputs
-          .map((missing) => (missing.label.length > 0 ? missing.label : missing.input))
-          .join(", ")}
+        ${analysis.evaluation.missingInputs.map((missing) => missingInputLabel(missing)).join(", ")}
       </p>
     </section>`;
   }
