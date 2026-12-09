@@ -1,6 +1,7 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { DealMember, StoredCostLine, StoredDebt } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
+import type { BidTerms } from "#source/domain/bid.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
 import type { Task } from "#source/domain/tasks.ts";
@@ -22,6 +23,7 @@ import {
   groupProblemLabel,
   lotFieldLabel,
   occupancyLabel,
+  paymentMethodLabel,
   professionLabel,
   propertyKindLabel,
   purchaseStructureLabel,
@@ -29,6 +31,7 @@ import {
   roleLabel,
   saleTypeLabel,
   shareModeLabel,
+  stageLabel,
   taskEffectLabel,
   taskEvidenceText,
   taskReasonText,
@@ -46,7 +49,7 @@ import {
 } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { dealRuler } from "#source/adapters/http/views/ruler.ts";
-import { BidStatus, nextStatuses } from "#source/domain/bid.ts";
+import { BidStatus, nextStatuses, PaymentMethod } from "#source/domain/bid.ts";
 import { boardColumns } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import {
@@ -78,6 +81,7 @@ import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
 import { taskEffects } from "#source/domain/tasks.ts";
 
 const STAGE_ROW_COUNT = 3;
+const DEFAULT_STAGE_COUNT = 2;
 const periodOrder = [
   DebtPeriod.BEFORE_ACQUISITION,
   DebtPeriod.ACQUISITION_YEAR,
@@ -620,6 +624,23 @@ function bidsPanel(view: LotView, base: string): SafeHtml {
         <option value="${BidStatus.PLANNED}">${bidStatusLabel(BidStatus.PLANNED)}</option>
         <option value="${BidStatus.PLACED}">${bidStatusLabel(BidStatus.PLACED)}</option>
       </select>
+      <label for="bid-stage">${copy.auctionStage}</label
+      ><select id="bid-stage" name="stage">
+        <option value="">${copy.blankChoice}</option>
+        ${stageNumbers(view).map(
+          (stageNumber) =>
+            markup`<option${stageNumber === upcomingStageNumber(view) ? " selected" : ""} value="${stageNumber}">${stageLabel(stageNumber)}</option>`,
+        )}
+      </select>
+      <label for="bid-deposit">${copy.deposit}</label
+      ><input id="bid-deposit" inputmode="decimal" name="deposit" type="text" />
+      <label for="bid-payment-method">${copy.paymentMethod}</label
+      ><select id="bid-payment-method" name="paymentMethod">
+        <option value="">${copy.blankChoice}</option>
+        ${Object.values(PaymentMethod).map(
+          (method) => markup`<option value="${method}">${paymentMethodLabel(method)}</option>`,
+        )}
+      </select>
       <button class="button" type="submit">${copy.record}</button>
     </form>
     <ul class="stack">
@@ -627,7 +648,7 @@ function bidsPanel(view: LotView, base: string): SafeHtml {
         (bid) =>
           markup`<li>
             ${formatMoney(bid.amountInCents)} · ${bidStatusLabel(bid.status)} · ${copy.ceiling}
-            ${formatMoney(bid.ceilingInCents)}${
+            ${formatMoney(bid.ceilingInCents)}${bidTermsText(bid).length === 0 ? "" : ` · ${bidTermsText(bid)}`}${
               bid.ceilingInCents != null && bid.amountInCents > bid.ceilingInCents
                 ? markup` <span class="badge">${copy.bidAboveCeiling}</span>`
                 : ""
@@ -647,6 +668,29 @@ function bidsPanel(view: LotView, base: string): SafeHtml {
       )}
     </ul>
   </section>`;
+}
+
+function stageNumbers(view: LotView): number[] {
+  const stageCount = Math.max(view.saleTerms.stages.length, DEFAULT_STAGE_COUNT);
+  return Array.from({ length: stageCount }, (_, index) => index + 1);
+}
+
+function upcomingStageNumber(view: LotView): number | null {
+  const upcoming = view.upcomingStage;
+  if (upcoming == null) {
+    return null;
+  }
+  return view.saleTerms.stages.indexOf(upcoming) + 1;
+}
+
+function bidTermsText(terms: BidTerms): string {
+  return [
+    terms.stageNumber == null ? "" : stageLabel(terms.stageNumber),
+    terms.depositInCents == null ? "" : `${copy.deposit} ${formatMoney(terms.depositInCents)}`,
+    terms.paymentMethod == null ? "" : paymentMethodLabel(terms.paymentMethod),
+  ]
+    .filter((part) => part.length > 0)
+    .join(" · ");
 }
 
 function factsPanel(view: LotView, base: string): SafeHtml {
@@ -1099,7 +1143,7 @@ ${historyPanel(view)}
 </article>`;
 }
 
-export function confirmBidBody(view: LotView, amountInCents: number): SafeHtml {
+export function confirmBidBody(view: LotView, amountInCents: number, terms: BidTerms): SafeHtml {
   const base = `/opportunities/${view.opportunity.id}`;
   return markup`<section aria-labelledby="confirm-title" class="panel">
 <h1 id="confirm-title">${copy.confirmBid}</h1>
@@ -1109,9 +1153,13 @@ export function confirmBidBody(view: LotView, amountInCents: number): SafeHtml {
 <div class="figure-item"><dt>${copy.pocketBidLimit}</dt><dd>${formatMoney(view.analysis.groupPlan?.pocketBidLimitInCents ?? null)}</dd></div>
 <div class="figure-item"><dt>${copy.ceiling}</dt><dd>${formatMoney(view.analysis.ceilingInCents)}</dd></div>
 </dl>
+${bidTermsText(terms).length === 0 ? "" : markup`<p class="muted">${bidTermsText(terms)}</p>`}
 <form action="${base}/bids" method="post">
 <input name="amount" type="hidden" value="${centsToInput(amountInCents)}">
 <input name="status" type="hidden" value="${BidStatus.PLACED}">
+<input name="stage" type="hidden" value="${terms.stageNumber ?? ""}">
+<input name="deposit" type="hidden" value="${centsToInput(terms.depositInCents)}">
+<input name="paymentMethod" type="hidden" value="${terms.paymentMethod ?? ""}">
 <input name="confirmed" type="hidden" value="yes">
 <button class="button" type="submit">${copy.confirmBid}</button>
 <a class="button button-quiet" href="${base}">${copy.lotPage}</a>

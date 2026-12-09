@@ -1,4 +1,4 @@
-import type { BidStatus } from "#source/domain/bid.ts";
+import type { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import type { BoardColumn } from "#source/domain/board.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Debt } from "#source/domain/debt.ts";
@@ -47,9 +47,12 @@ export type Bid = {
   ceilingInCents: number | null;
   createdAt: string;
   createdBy: string;
+  depositInCents: number | null;
   id: string;
   opportunityId: string;
+  paymentMethod: PaymentMethod | null;
   profitInCents: number | null;
+  stageNumber: number | null;
   status: BidStatus;
   updatedAt: string;
 };

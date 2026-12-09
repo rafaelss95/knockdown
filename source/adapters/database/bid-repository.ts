@@ -5,17 +5,18 @@ import {
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   integerColumn,
+  nullableEnumColumn,
   nullableIntegerColumn,
   textColumn,
 } from "#source/adapters/database/rows.ts";
-import { BidStatus } from "#source/domain/bid.ts";
+import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 
 export function bidRepository(database: Database): BidRepository {
   return {
     add: async (bid) => {
       await database
         .prepare(
-          "INSERT INTO bids (id, opportunity_id, amount_cents, status, ceiling_cents, profit_cents, created_at, created_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO bids (id, opportunity_id, amount_cents, status, ceiling_cents, profit_cents, created_at, created_by, updated_at, stage_number, deposit_cents, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(
           bid.id,
@@ -27,6 +28,9 @@ export function bidRepository(database: Database): BidRepository {
           bid.createdAt,
           bid.createdBy,
           bid.updatedAt,
+          bid.stageNumber,
+          bid.depositInCents,
+          bid.paymentMethod,
         )
         .run();
     },
@@ -64,9 +68,12 @@ function bidFrom(row: Row): Bid {
     ceilingInCents: nullableIntegerColumn(row, "ceiling_cents"),
     createdAt: textColumn(row, "created_at"),
     createdBy: textColumn(row, "created_by"),
+    depositInCents: nullableIntegerColumn(row, "deposit_cents"),
     id: textColumn(row, "id"),
     opportunityId: textColumn(row, "opportunity_id"),
+    paymentMethod: nullableEnumColumn(Object.values(PaymentMethod), row, "payment_method"),
     profitInCents: nullableIntegerColumn(row, "profit_cents"),
+    stageNumber: nullableIntegerColumn(row, "stage_number"),
     status: enumMember(Object.values(BidStatus), textColumn(row, "status")),
     updatedAt: textColumn(row, "updated_at"),
   };

@@ -1,11 +1,18 @@
 import type { Bid, DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
+import type { BidTerms } from "#source/domain/bid.ts";
 import type { ShareMode } from "#source/domain/group.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { BidStatus, canChangeStatus, isAboveCeiling } from "#source/domain/bid.ts";
+import {
+  bidTermsProblems,
+  BidStatus,
+  canChangeStatus,
+  isAboveCeiling,
+  openBidTerms,
+} from "#source/domain/bid.ts";
 import { MemberRole, shareWeights } from "#source/domain/group.ts";
 import { splitByWeights } from "#source/domain/money.ts";
 
@@ -15,6 +22,7 @@ export async function recordBid(
   opportunityId: string,
   amountInCents: number,
   status: BidStatus,
+  terms: BidTerms = openBidTerms(),
 ): Promise<BidRecord> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
@@ -23,6 +31,10 @@ export async function recordBid(
   if (status !== BidStatus.PLANNED && status !== BidStatus.PLACED) {
     throw new ValidationError(["status"]);
   }
+  const problems = bidTermsProblems(terms);
+  if (problems.length > 0) {
+    throw new ValidationError(problems);
+  }
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, amountInCents);
   const now = ports.clock();
   const bid: Bid = {
@@ -30,9 +42,12 @@ export async function recordBid(
     ceilingInCents: analysis.ceilingInCents,
     createdAt: now,
     createdBy: actor.id,
+    depositInCents: terms.depositInCents,
     id: ports.identifiers(),
     opportunityId: opportunity.id,
+    paymentMethod: terms.paymentMethod,
     profitInCents: analysis.evaluation.result?.profitInCents ?? null,
+    stageNumber: terms.stageNumber,
     status,
     updatedAt: now,
   };

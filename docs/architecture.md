@@ -130,25 +130,25 @@ The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job reads every grou
 
 The schema lives in `migrations`. Every table has an integer primary key or a text identifier, and every change table has `created_at` and `created_by`.
 
-| Table                  | Purpose                                                                   |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `people`               | People seen through Access                                                |
-| `purchase_groups`      | Standing groups of partners with their saved search                       |
-| `memberships`          | Who belongs to each group, in join order                                  |
-| `decision_rules`       | The rule each group chose for a decision subject                          |
-| `opportunities`        | Lots with their fields, links, deal terms, board column, and hold         |
-| `lot_versions`         | Every version of a lot with the changed fields and the file it came from  |
-| `lot_field_records`    | Each version of a lot value a member recorded, with its evidence          |
-| `sale_terms`           | The auction stages and the other sale terms of each lot with their source |
-| `scenarios`            | Sale price with its evidence, months, target profit, and planned bid      |
-| `cost_lines`           | The lines of each scenario with their evidence                            |
-| `checklist_answers`    | The status, note, and source of each diligence item of a lot              |
-| `debts`                | Debt lines with the year, amounts, status, payer hypothesis, and source   |
-| `professional_reviews` | Reviews with the professional, registration, date, scope, and subjects    |
-| `deal_members`         | The members of each deal with role, maximum contribution, and share       |
-| `votes`                | Every vote with the rule in force                                         |
-| `bids`                 | Bids with the ceiling and the profit at the time they were recorded       |
-| `activities`           | The "Done on its own" feed, the import results, and the audit trail       |
+| Table                  | Purpose                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `people`               | People seen through Access                                                               |
+| `purchase_groups`      | Standing groups of partners with their saved search                                      |
+| `memberships`          | Who belongs to each group, in join order                                                 |
+| `decision_rules`       | The rule each group chose for a decision subject                                         |
+| `opportunities`        | Lots with their fields, links, deal terms, board column, and hold                        |
+| `lot_versions`         | Every version of a lot with the changed fields and the file it came from                 |
+| `lot_field_records`    | Each version of a lot value a member recorded, with its evidence                         |
+| `sale_terms`           | The auction stages and the other sale terms of each lot with their source                |
+| `scenarios`            | Sale price with its evidence, months, target profit, and planned bid                     |
+| `cost_lines`           | The lines of each scenario with their evidence                                           |
+| `checklist_answers`    | The status, note, and source of each diligence item of a lot                             |
+| `debts`                | Debt lines with the year, amounts, status, payer hypothesis, and source                  |
+| `professional_reviews` | Reviews with the professional, registration, date, scope, and subjects                   |
+| `deal_members`         | The members of each deal with role, maximum contribution, and share                      |
+| `votes`                | Every vote with the rule in force                                                        |
+| `bids`                 | Bids with their stage, deposit, payment method, and the ceiling and profit when recorded |
+| `activities`           | The "Done on its own" feed, the import results, and the audit trail                      |
 
 Tasks are not stored. They are derived from the data on every read, so they can never go stale.
 

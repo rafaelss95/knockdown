@@ -1,5 +1,14 @@
 import { expect, test } from "vitest";
-import { BidStatus, canChangeStatus, isAboveCeiling, nextStatuses } from "#source/domain/bid.ts";
+import {
+  BidProblem,
+  BidStatus,
+  bidTermsProblems,
+  canChangeStatus,
+  isAboveCeiling,
+  nextStatuses,
+  openBidTerms,
+  PaymentMethod,
+} from "#source/domain/bid.ts";
 
 const CEILING_IN_CENTS = 5_642_589;
 
@@ -22,4 +31,15 @@ test("alerts a bid above the group ceiling", () => {
     at: isAboveCeiling(CEILING_IN_CENTS, CEILING_IN_CENTS),
     unknown: isAboveCeiling(CEILING_IN_CENTS, null),
   }).toEqual({ above: true, at: false, unknown: false });
+});
+
+test("accepts open bid terms and refuses a negative deposit or a stage below one", () => {
+  expect(bidTermsProblems(openBidTerms())).toEqual([]);
+  expect(
+    bidTermsProblems({ depositInCents: 0, paymentMethod: PaymentMethod.CASH, stageNumber: 1 }),
+  ).toEqual([]);
+  expect(bidTermsProblems({ depositInCents: -1, paymentMethod: null, stageNumber: 0 })).toEqual([
+    BidProblem.DEPOSIT,
+    BidProblem.STAGE,
+  ]);
 });

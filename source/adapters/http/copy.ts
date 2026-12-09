@@ -4,7 +4,7 @@ import { RowProblem } from "#source/adapters/caixa/caixa-list.ts";
 import { enumValue } from "#source/adapters/http/forms.ts";
 import { LinkKind } from "#source/application/opportunities.ts";
 import { ActivityKind } from "#source/application/ports.ts";
-import { BidStatus } from "#source/domain/bid.ts";
+import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from "#source/domain/debt.ts";
@@ -37,6 +37,7 @@ export const copy = {
   anyKind: "Any kind",
   applyFilters: "Filter",
   appraisal: "Appraisal",
+  auctionStage: "Auction stage",
   auctioneer: "Auctioneer",
   author: "Recorded by",
   awaitingMyVote: "Only lots waiting for my vote",
@@ -47,6 +48,7 @@ export const copy = {
   bidder: "Bidder",
   bidderPending: "No bidder yet",
   bids: "My bids",
+  blankChoice: "Not set",
   board: "Board",
   boardColumn: "Board column",
   breakEvenNote: "Calculations on hypotheses. They are limits, not advice.",
@@ -78,6 +80,7 @@ export const copy = {
   debtYear: "Year",
   decisionRules: "Decision rules",
   declaredDebts: "Debts the notice declares",
+  deposit: "Deposit",
   description: "Description",
   discount: "Discount",
   district: "District",
@@ -152,6 +155,7 @@ export const copy = {
   occupancy: "Declared occupancy",
   outsideDeal: "Not in this deal",
   partOfAggregate: "Part of the aggregate to itemize",
+  paymentMethod: "Payment method",
   paymentRules: "Payment rules",
   plannedBid: "Planned bid",
   pocketBidLimit: "Pocket bid limit",
@@ -245,7 +249,9 @@ export const problemTexts: Readonly<Record<string, string>> = {
   "acceptance-without-source": "Say where the financing or FGTS answer comes from.",
   amount: "An amount is negative or is not a valid number.",
   bid: "Type the bid amount and choose its status.",
+  "bid-deposit": "The deposit must be an amount of zero or more.",
   "bid-owner": "Only the person who recorded this bid can undo it.",
+  "bid-stage": "Choose a valid auction stage.",
   checklist: "Choose a checklist item and its status.",
   "checklist-item": "That checklist item does not apply to the sale type of this lot.",
   "class-without-value": "Type the value, or mark it as missing.",
@@ -788,6 +794,20 @@ export function outcomeLabel(outcome: DecisionOutcome): string {
   }
 }
 
+export function paymentMethodLabel(method: PaymentMethod): string {
+  switch (method) {
+    case PaymentMethod.CASH: {
+      return "Cash";
+    }
+    case PaymentMethod.FINANCING: {
+      return "Financing";
+    }
+    case PaymentMethod.INSTALLMENTS: {
+      return "Installments";
+    }
+  }
+}
+
 export function professionLabel(profession: Profession): string {
   switch (profession) {
     case Profession.ACCOUNTANT: {
@@ -930,6 +950,10 @@ export function shareModeLabel(mode: ShareMode): string {
       return "Typed percentages";
     }
   }
+}
+
+export function stageLabel(stageNumber: number): string {
+  return `Stage ${String(stageNumber)}`;
 }
 
 export function taskLabel(kind: TaskKind): string {

@@ -100,6 +100,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | A new sale type drops the checklist items of the previous one and keeps the answers to the shared items         | FR-07       | Done   |
 | Typed shares that do not add up to 100.00% show the amount missing or over                                      | FR-16       | Done   |
 | My bids shows the bidder's name and the person's own share of each group bid                                    | FR-22       | Done   |
+| A bid keeps its auction stage, deposit, and payment method                                                      | FR-22       | Done   |
 
 ## M7 Later requirements
 

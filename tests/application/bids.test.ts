@@ -1,12 +1,15 @@
 import { expect, test } from "vitest";
 import { groupBids, recordBid } from "#source/application/bids.ts";
 import { signIn } from "#source/application/people.ts";
-import { BidStatus } from "#source/domain/bid.ts";
+import { ValidationError } from "#source/application/validation-error.ts";
+import { BidProblem, BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 import { REFERENCE_BID_IN_CENTS } from "#tests/support/reference-example.ts";
 
 const LARGER_BID_SHARE_IN_CENTS = 2_618_560;
 const SMALLER_BID_SHARE_IN_CENTS = 2_618_559;
+const DEPOSIT_IN_CENTS = 500_000;
+const SECOND_STAGE_NUMBER = 2;
 
 test("shows each member the bidder and their own share of a group bid", async () => {
   const { opportunity, people, ports } = await referenceDeal();
@@ -30,4 +33,34 @@ test("shows each member the bidder and their own share of a group bid", async ()
     myShareInCents: SMALLER_BID_SHARE_IN_CENTS,
   });
   expect(seenByOutsider).toMatchObject({ isInDeal: false, myShareInCents: null });
+});
+
+test("keeps the stage, the deposit, and the payment method of a bid", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  const terms = {
+    depositInCents: DEPOSIT_IN_CENTS,
+    paymentMethod: PaymentMethod.FINANCING,
+    stageNumber: SECOND_STAGE_NUMBER,
+  };
+  const recorded = await recordBid(
+    ports,
+    first,
+    opportunity.id,
+    REFERENCE_BID_IN_CENTS,
+    BidStatus.PLANNED,
+    terms,
+  );
+  expect(recorded.bid).toMatchObject(terms);
+  await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toMatchObject([terms]);
+  await expect(
+    recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidStatus.PLANNED, {
+      depositInCents: -1,
+      paymentMethod: null,
+      stageNumber: null,
+    }),
+  ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
 });

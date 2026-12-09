@@ -267,17 +267,28 @@ test("runs the group decisions through forms", async () => {
     HttpStatus.BAD_REQUEST,
     HttpStatus.BAD_REQUEST,
   ]);
+  const bidTerms = { deposit: "5000.00", paymentMethod: "cash", stage: "1" };
   const confirmation = await browser.post(
     `${lotPath}/bids`,
-    form({ amount: "40000.00", status: "placed" }),
+    form({ amount: "40000.00", status: "placed", ...bidTerms }),
   );
   const confirmationMarkup = await confirmation.text();
   expect(confirmationMarkup).toContain("Record the placed bid");
+  expect(confirmationMarkup).toContain("Stage 1 · Deposit R$5,000.00 · Cash");
   expectCleanMarkup(confirmationMarkup);
+  const badDeposit = await browser.post(
+    `${lotPath}/bids`,
+    form({ amount: "40000.00", deposit: "lots", status: "planned" }),
+  );
+  await expect(badDeposit.text()).resolves.toContain(
+    "The deposit must be an amount of zero or more.",
+  );
   await browser.post(
     `${lotPath}/bids`,
-    form({ amount: "40000.00", confirmed: "yes", status: "placed" }),
+    form({ amount: "40000.00", confirmed: "yes", status: "placed", ...bidTerms }),
   );
+  const lotWithBid = await browser.get(lotPath);
+  await expect(lotWithBid.text()).resolves.toContain("Stage 1 · Deposit R$5,000.00 · Cash");
   const [opportunity] = await ports.opportunities.forGroup(groupId);
   const bidsPage = await browser.get(`${groupPath}/bids`);
   const bidsMarkup = await bidsPage.text();

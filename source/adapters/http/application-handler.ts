@@ -3,6 +3,7 @@ import type { PageFrame } from "#source/adapters/http/views/layout.ts";
 import type { SimulationRow } from "#source/adapters/http/views/simulation.ts";
 import type { ListFilter } from "#source/application/list-filter.ts";
 import type { DealMember, Person, Ports } from "#source/application/ports.ts";
+import type { BidTerms } from "#source/domain/bid.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
@@ -90,7 +91,7 @@ import {
 } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
-import { BidStatus } from "#source/domain/bid.ts";
+import { BidProblem, BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from "#source/domain/debt.ts";
@@ -899,16 +900,17 @@ async function bid(context: RequestContext): Promise<Response> {
   if (amountInCents == null || status == null) {
     throw new ValidationError(["bid"]);
   }
+  const terms = bidTermsFrom(form);
   if (status === BidStatus.PLACED && formText(form, "confirmed") !== "yes") {
     const view = await showLot(context.ports, context.actor, opportunityId, amountInCents);
     return render(
       context,
       view.opportunity.groupId,
       copy.confirmBid,
-      confirmBidBody(view, amountInCents),
+      confirmBidBody(view, amountInCents, terms),
     );
   }
-  await recordBid(context.ports, context.actor, opportunityId, amountInCents, status);
+  await recordBid(context.ports, context.actor, opportunityId, amountInCents, status, terms);
   return redirect(`/opportunities/${opportunityId}`);
 }
 
@@ -977,6 +979,24 @@ function frame(
 
 function parameter(context: RequestContext, name: string): string {
   return context.parameters[name] ?? "";
+}
+
+function bidTermsFrom(form: FormData): BidTerms {
+  const depositText = formText(form, "deposit");
+  const stageText = formText(form, "stage");
+  const depositInCents = depositText.length === 0 ? null : parseCents(depositText);
+  const stageNumber = stageText.length === 0 ? null : parseWholeNumber(stageText);
+  if (depositText.length > 0 && depositInCents == null) {
+    throw new ValidationError([BidProblem.DEPOSIT]);
+  }
+  if (stageText.length > 0 && stageNumber == null) {
+    throw new ValidationError([BidProblem.STAGE]);
+  }
+  return {
+    depositInCents,
+    paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, "paymentMethod")),
+    stageNumber,
+  };
 }
 
 function listFilterFrom(url: URL): ListFilter {

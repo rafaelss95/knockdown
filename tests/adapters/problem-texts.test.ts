@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { problemText, problemTexts } from "#source/adapters/http/copy.ts";
+import { BidProblem } from "#source/domain/bid.ts";
 import { ManualMoveProblem } from "#source/domain/board.ts";
 import { DebtProblem } from "#source/domain/debt.ts";
 import { EvidenceProblem } from "#source/domain/evidence.ts";
@@ -34,6 +35,7 @@ function writtenCodes(): string[] {
 
 test("explains every problem the domain can report", () => {
   const problems = [
+    BidProblem,
     DebtProblem,
     EvidenceProblem,
     FieldProblem,
