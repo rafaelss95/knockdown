@@ -104,6 +104,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | The sale terms keep every version with its source, author, and time, and the lot page lists them                 | FR-06       | Done   |
 | Every change to a lot, a deal, or the group settings is logged with its author, and the lot page lists it (D-19) | FR-27       | Done   |
 | In the week of an auction, a critical task asks for a fresh check of the sale terms                              | Section 8   | Done   |
+| Each lot value shows its author and date next to its class and source, without opening it                        | FR-05       | Done   |
 
 ## M7 Later requirements
 
