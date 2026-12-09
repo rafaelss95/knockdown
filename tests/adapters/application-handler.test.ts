@@ -563,6 +563,10 @@ test("records the sale terms and shows the next auction stage", async () => {
     form({ address: "Rua G, 7", kind: "house", state: "SE" }),
   );
   const lotPath = created.headers.get("Location") ?? "";
+  const fresh = await browser.get(lotPath);
+  await expect(fresh.text()).resolves.toMatch(
+    /<details open>\s*<summary>Change the sale terms<\/summary>/u,
+  );
   const terms = new FormData();
   for (const [name, item] of [
     ["auctioneer", "Licensed auctioneer"],
@@ -586,6 +590,8 @@ test("records the sale terms and shows the next auction stage", async () => {
   const lotMarkup = await lotPage.text();
   expect(lotMarkup).toContain("Next auction stage: Dec 30, 2026");
   expect(lotMarkup).toContain("Stage 1: Dec 30, 2026, R$78,556.78");
+  expect(lotMarkup).toContain("<dt>Payment rules</dt><dd>Cash in 24 hours</dd>");
+  expect(lotMarkup).toMatch(/<details>\s*<summary>Change the sale terms<\/summary>/u);
   expect(lotMarkup).toContain('<span class="muted">· owner, Dec 9, 2026</span>');
   expectCleanMarkup(lotMarkup);
   const feed = await browser.get(groupPath);

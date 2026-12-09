@@ -30,8 +30,10 @@ import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 export const copy = {
   activityTitle: "Done on its own",
   addCostLine: "Add a line",
+  addDebt: "Record a debt",
   addMember: "Add member",
   addOpportunity: "Add a lot by hand",
+  addReview: "Record a professional review",
   address: "Address",
   aggregateItemized: "Itemized",
   aggregateLeft: "Left to itemize",
@@ -64,6 +66,7 @@ export const copy = {
   cardsMoved: "Cards moved",
   cashBeforeSale: "Cash before sale",
   ceiling: "Group ceiling",
+  changeSaleTerms: "Change the sale terms",
   changedParts: "Changed",
   checkTheForm: "Check the form",
   checkThisPart: "Check this part of the form:",

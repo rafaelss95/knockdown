@@ -847,53 +847,57 @@ function saleTermsPanel(view: LotView, base: string): SafeHtml {
   const stages = Array.from({ length: STAGE_ROW_COUNT }, (_, index) => terms.stages[index] ?? null);
   return markup`<section aria-labelledby="sale-terms-title" class="panel">
     <h2 id="sale-terms-title">${copy.saleTerms}</h2>
-    <form action="${base}/sale-terms" class="form" method="post">
-      <label for="sale-auctioneer">${copy.auctioneer}</label>
-      <input id="sale-auctioneer" name="auctioneer" type="text" value="${terms.auctioneer}" />
-      ${stages.map(
-        (stage, index) =>
-          markup`<label for="stage-date-${index}">${copy.stageDate} ${index + 1}</label>
-            <input id="stage-date-${index}" name="stageDate" type="date" value="${stage?.startsOn ?? ""}" />
-            <label for="stage-price-${index}">${copy.stagePrice}</label>
-            <input
-              id="stage-price-${index}"
-              inputmode="decimal"
-              name="stagePrice"
-              type="text"
-              value="${centsToInput(stage?.minimumPriceInCents ?? null)}"
-            />`,
-      )}
-      <label for="sale-commission">${copy.commissionRule}</label>
-      <input id="sale-commission" name="commissionRule" type="text" value="${terms.commissionRule}" />
-      <label for="sale-payment">${copy.paymentRules}</label>
-      <textarea id="sale-payment" name="paymentRules">${terms.paymentRules}</textarea>
-      <label for="sale-financing">${copy.financingAcceptance}</label>
-      <select id="sale-financing" name="financing">
-        ${Object.values(Acceptance).map(
-          (acceptance) =>
-            markup`<option${terms.financingAcceptance === acceptance ? " selected" : ""} value="${acceptance}">${acceptanceLabel(acceptance)}</option>`,
+    ${view.saleTermsHistory.length === 0 ? "" : saleTermsFigures(terms)}
+    <details${view.saleTermsHistory.length === 0 ? " open" : ""}>
+      <summary>${copy.changeSaleTerms}</summary>
+      <form action="${base}/sale-terms" class="form" method="post">
+        <label for="sale-auctioneer">${copy.auctioneer}</label>
+        <input id="sale-auctioneer" name="auctioneer" type="text" value="${terms.auctioneer}" />
+        ${stages.map(
+          (stage, index) =>
+            markup`<label for="stage-date-${index}">${copy.stageDate} ${index + 1}</label>
+              <input id="stage-date-${index}" name="stageDate" type="date" value="${stage?.startsOn ?? ""}" />
+              <label for="stage-price-${index}">${copy.stagePrice}</label>
+              <input
+                id="stage-price-${index}"
+                inputmode="decimal"
+                name="stagePrice"
+                type="text"
+                value="${centsToInput(stage?.minimumPriceInCents ?? null)}"
+              />`,
         )}
-      </select>
-      <label for="sale-fgts">${copy.fgtsAcceptance}</label>
-      <select id="sale-fgts" name="fgts">
-        ${Object.values(Acceptance).map(
-          (acceptance) =>
-            markup`<option${terms.fgtsAcceptance === acceptance ? " selected" : ""} value="${acceptance}">${acceptanceLabel(acceptance)}</option>`,
-        )}
-      </select>
-      <label for="sale-occupancy">${copy.occupancy}</label>
-      <select id="sale-occupancy" name="occupancy">
-        ${Object.values(Occupancy).map(
-          (occupancy) =>
-            markup`<option${terms.occupancy === occupancy ? " selected" : ""} value="${occupancy}">${occupancyLabel(occupancy)}</option>`,
-        )}
-      </select>
-      <label for="sale-debts">${copy.declaredDebts}</label>
-      <textarea id="sale-debts" name="declaredDebts">${terms.declaredDebts}</textarea>
-      <label for="sale-source">${copy.source}</label>
-      <input id="sale-source" name="source" type="text" value="${terms.source}" />
-      <button class="button" type="submit">${copy.save}</button>
-    </form>
+        <label for="sale-commission">${copy.commissionRule}</label>
+        <input id="sale-commission" name="commissionRule" type="text" value="${terms.commissionRule}" />
+        <label for="sale-payment">${copy.paymentRules}</label>
+        <textarea id="sale-payment" name="paymentRules">${terms.paymentRules}</textarea>
+        <label for="sale-financing">${copy.financingAcceptance}</label>
+        <select id="sale-financing" name="financing">
+          ${Object.values(Acceptance).map(
+            (acceptance) =>
+              markup`<option${terms.financingAcceptance === acceptance ? " selected" : ""} value="${acceptance}">${acceptanceLabel(acceptance)}</option>`,
+          )}
+        </select>
+        <label for="sale-fgts">${copy.fgtsAcceptance}</label>
+        <select id="sale-fgts" name="fgts">
+          ${Object.values(Acceptance).map(
+            (acceptance) =>
+              markup`<option${terms.fgtsAcceptance === acceptance ? " selected" : ""} value="${acceptance}">${acceptanceLabel(acceptance)}</option>`,
+          )}
+        </select>
+        <label for="sale-occupancy">${copy.occupancy}</label>
+        <select id="sale-occupancy" name="occupancy">
+          ${Object.values(Occupancy).map(
+            (occupancy) =>
+              markup`<option${terms.occupancy === occupancy ? " selected" : ""} value="${occupancy}">${occupancyLabel(occupancy)}</option>`,
+          )}
+        </select>
+        <label for="sale-debts">${copy.declaredDebts}</label>
+        <textarea id="sale-debts" name="declaredDebts">${terms.declaredDebts}</textarea>
+        <label for="sale-source">${copy.source}</label>
+        <input id="sale-source" name="source" type="text" value="${terms.source}" />
+        <button class="button" type="submit">${copy.save}</button>
+      </form>
+    </details>
     ${view.saleTermsHistory.length === 0 ? "" : saleTermsHistoryList(view.saleTermsHistory)}
   </section>`;
 }
@@ -937,10 +941,14 @@ function stagesText(terms: SaleTerms): string {
 }
 
 function saleTermsSummary(view: LotView): SafeHtml {
-  const terms = view.saleTerms;
   return markup`<section class="panel">
     <h2>${copy.saleTerms}</h2>
-    <dl class="figures">
+    ${saleTermsFigures(view.saleTerms)}
+  </section>`;
+}
+
+function saleTermsFigures(terms: SaleTerms): SafeHtml {
+  return markup`<dl class="figures">
       <div class="figure-item"><dt>${copy.auctioneer}</dt><dd>${terms.auctioneer}</dd></div>
       ${terms.stages.map(
         (stage, index) =>
@@ -960,8 +968,7 @@ function saleTermsSummary(view: LotView): SafeHtml {
       <div class="figure-item"><dt>${copy.occupancy}</dt><dd>${occupancyLabel(terms.occupancy)}</dd></div>
       <div class="figure-item"><dt>${copy.declaredDebts}</dt><dd>${terms.declaredDebts}</dd></div>
       <div class="figure-item"><dt>${copy.source}</dt><dd>${terms.source}</dd></div>
-    </dl>
-  </section>`;
+    </dl>`;
 }
 
 function documentsPanel(view: LotView, base: string): SafeHtml {
@@ -1047,43 +1054,46 @@ function debtsPanel(view: LotView, base: string): SafeHtml {
     <h2 id="debts-title">${copy.debtList}</h2>
     <p class="muted">${copy.propertyTaxSteps}</p>
     ${debtsSummary(view, base)}
-    <form action="${base}/debts" class="form form-inline" method="post">
-      <label for="debt-kind">${copy.debtKind}</label>
-      <select id="debt-kind" name="kind">
-        ${Object.values(DebtKind).map(
-          (kind) =>
-            markup`<option${kind === DebtKind.MUNICIPAL_PROPERTY_TAX ? " selected" : ""} value="${kind}">${debtKindLabel(kind)}</option>`,
-        )}
-      </select>
-      <label for="debt-year">${copy.debtYear}</label>
-      <input id="debt-year" inputmode="numeric" name="year" type="text" />
-      <label for="debt-description">${copy.description}</label>
-      <input id="debt-description" name="description" type="text" />
-      <label for="debt-principal">${copy.principal}</label>
-      <input id="debt-principal" inputmode="decimal" name="principal" required type="text" />
-      <label for="debt-fine">${copy.fine}</label>
-      <input id="debt-fine" inputmode="decimal" name="fine" type="text" />
-      <label for="debt-interest">${copy.interest}</label>
-      <input id="debt-interest" inputmode="decimal" name="interest" type="text" />
-      <label for="debt-reference-date">${copy.referenceDate}</label>
-      <input id="debt-reference-date" name="referenceDate" required type="date" />
-      <label for="debt-status">${copy.debtStatus}</label>
-      <select id="debt-status" name="status">
-        ${Object.values(DebtStatus).map(
-          (status) =>
-            markup`<option${status === DebtStatus.OPEN ? " selected" : ""} value="${status}">${debtStatusLabel(status)}</option>`,
-        )}
-      </select>
-      <label for="debt-payer">${copy.debtPayer}</label>
-      <select id="debt-payer" name="payer">
-        ${Object.values(DebtPayer).map(
-          (payer) => markup`<option value="${payer}">${debtPayerLabel(payer)}</option>`,
-        )}
-      </select>
-      <label for="debt-source">${copy.source}</label>
-      <input id="debt-source" name="source" required type="text" />
-      <button class="button" type="submit">${copy.recordDebt}</button>
-    </form>
+    <details>
+      <summary>${copy.addDebt}</summary>
+      <form action="${base}/debts" class="form form-inline" method="post">
+        <label for="debt-kind">${copy.debtKind}</label>
+        <select id="debt-kind" name="kind">
+          ${Object.values(DebtKind).map(
+            (kind) =>
+              markup`<option${kind === DebtKind.MUNICIPAL_PROPERTY_TAX ? " selected" : ""} value="${kind}">${debtKindLabel(kind)}</option>`,
+          )}
+        </select>
+        <label for="debt-year">${copy.debtYear}</label>
+        <input id="debt-year" inputmode="numeric" name="year" type="text" />
+        <label for="debt-description">${copy.description}</label>
+        <input id="debt-description" name="description" type="text" />
+        <label for="debt-principal">${copy.principal}</label>
+        <input id="debt-principal" inputmode="decimal" name="principal" required type="text" />
+        <label for="debt-fine">${copy.fine}</label>
+        <input id="debt-fine" inputmode="decimal" name="fine" type="text" />
+        <label for="debt-interest">${copy.interest}</label>
+        <input id="debt-interest" inputmode="decimal" name="interest" type="text" />
+        <label for="debt-reference-date">${copy.referenceDate}</label>
+        <input id="debt-reference-date" name="referenceDate" required type="date" />
+        <label for="debt-status">${copy.debtStatus}</label>
+        <select id="debt-status" name="status">
+          ${Object.values(DebtStatus).map(
+            (status) =>
+              markup`<option${status === DebtStatus.OPEN ? " selected" : ""} value="${status}">${debtStatusLabel(status)}</option>`,
+          )}
+        </select>
+        <label for="debt-payer">${copy.debtPayer}</label>
+        <select id="debt-payer" name="payer">
+          ${Object.values(DebtPayer).map(
+            (payer) => markup`<option value="${payer}">${debtPayerLabel(payer)}</option>`,
+          )}
+        </select>
+        <label for="debt-source">${copy.source}</label>
+        <input id="debt-source" name="source" required type="text" />
+        <button class="button" type="submit">${copy.recordDebt}</button>
+      </form>
+    </details>
   </section>`;
 }
 
@@ -1144,31 +1154,34 @@ function reviewsPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="reviews-title" class="panel">
     <h2 id="reviews-title">${copy.professionalReviews}</h2>
     ${reviewsSummary(view)}
-    <form action="${base}/reviews" class="form" method="post">
-      <label for="review-profession">${copy.profession}</label>
-      <select id="review-profession" name="profession">
-        ${Object.values(Profession).map(
-          (profession) =>
-            markup`<option${profession === Profession.LAWYER ? " selected" : ""} value="${profession}">${professionLabel(profession)}</option>`,
-        )}
-      </select>
-      <label for="review-name">${copy.professionalName}</label>
-      <input id="review-name" name="professionalName" required type="text" />
-      <label for="review-registration">${copy.registrationNumber}</label>
-      <input id="review-registration" name="registrationNumber" required type="text" />
-      <label for="review-date">${copy.reviewedOn}</label>
-      <input id="review-date" name="reviewedOn" required type="date" />
-      <label for="review-scope">${copy.scope}</label>
-      <textarea id="review-scope" name="scope" required></textarea>
-      <fieldset class="choices">
-        <legend>${copy.coveredAssumptions}</legend>
-        ${reviewSubjects(view.opportunity.lot.saleType).map(
-          (subject) =>
-            markup`<label><input name="subjects" type="checkbox" value="${subject}"> ${reviewSubjectLabel(subject)} (${professionLabel(professionFor(subject))})</label>`,
-        )}
-      </fieldset>
-      <button class="button" type="submit">${copy.recordReview}</button>
-    </form>
+    <details>
+      <summary>${copy.addReview}</summary>
+      <form action="${base}/reviews" class="form" method="post">
+        <label for="review-profession">${copy.profession}</label>
+        <select id="review-profession" name="profession">
+          ${Object.values(Profession).map(
+            (profession) =>
+              markup`<option${profession === Profession.LAWYER ? " selected" : ""} value="${profession}">${professionLabel(profession)}</option>`,
+          )}
+        </select>
+        <label for="review-name">${copy.professionalName}</label>
+        <input id="review-name" name="professionalName" required type="text" />
+        <label for="review-registration">${copy.registrationNumber}</label>
+        <input id="review-registration" name="registrationNumber" required type="text" />
+        <label for="review-date">${copy.reviewedOn}</label>
+        <input id="review-date" name="reviewedOn" required type="date" />
+        <label for="review-scope">${copy.scope}</label>
+        <textarea id="review-scope" name="scope" required></textarea>
+        <fieldset class="choices">
+          <legend>${copy.coveredAssumptions}</legend>
+          ${reviewSubjects(view.opportunity.lot.saleType).map(
+            (subject) =>
+              markup`<label><input name="subjects" type="checkbox" value="${subject}"> ${reviewSubjectLabel(subject)} (${professionLabel(professionFor(subject))})</label>`,
+          )}
+        </fieldset>
+        <button class="button" type="submit">${copy.recordReview}</button>
+      </form>
+    </details>
   </section>`;
 }
 
