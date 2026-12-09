@@ -22,6 +22,7 @@ const ORIGIN = "http://localhost";
 const OWNER_EMAIL = "owner@example.test";
 const LONG_LIST_COUNT = 60;
 const LOTS_PER_PAGE = 50;
+const LOWER_PRICE_IN_CENTS = 7_000_000;
 
 function client(ports: Ports, email: string = OWNER_EMAIL): Client {
   const dependencies = { authenticate: developmentAuthentication(email), ports };
@@ -554,6 +555,29 @@ test("shows the group plan of the reference deal on the lot page", async () => {
   expect(markup).toMatch(
     /Cash before sale R\$37,376\.96 ·\s+Profit share R\$7,623\.04 ·\s+Missing R\$7,376\.96/u,
   );
+  expectCleanMarkup(markup);
+});
+
+test("marks a bid above the ceiling and names the fields a new list changed", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  const browser = client(ports, "first@example.test");
+  const lotPath = `/opportunities/${opportunity.id}`;
+  await browser.post(`${lotPath}/bids`, form({ amount: "56425.90", status: "planned" }));
+  await importLots(
+    ports,
+    first,
+    opportunity.groupId,
+    [sampleLot({ priceInCents: LOWER_PRICE_IN_CENTS })],
+    "list-2.csv",
+  );
+  const page = await browser.get(lotPath);
+  const markup = await page.text();
+  expect(markup).toContain("This bid is above the group ceiling.");
+  expect(markup).toMatch(/list-2\.csv ·\s+R\$70,000\.00 · Price/u);
   expectCleanMarkup(markup);
 });
 
