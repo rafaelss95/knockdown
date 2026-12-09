@@ -104,6 +104,9 @@ export const copy = {
   emptyReviews: "No review recorded yet.",
   evidence: "Evidence",
   exitRule: "Rule for leaving before the sale",
+  failedHelp:
+    "Knockdown hit an error and stopped. An import that fails saves nothing. Try again, and if it fails again, the Worker logs in the Cloudflare dashboard show the cause.",
+  failedTitle: "This request did not finish",
   fgtsAcceptance: "FGTS",
   fieldHistory: "Every version of this value",
   fileLine: "Line",

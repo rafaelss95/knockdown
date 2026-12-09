@@ -704,3 +704,29 @@ test("answers every invalid form with the problem instead of a change", async ()
   await expect(ports.people.find("missing")).resolves.toBeNull();
   await expect(ports.groups.find(groupId)).resolves.toMatchObject({ name: "Partners" });
 });
+
+test("answers an unexpected failure with a page that says what to do", async () => {
+  const ports = testPorts();
+  const failing: Ports = {
+    ...ports,
+    groups: {
+      ...ports.groups,
+      forPerson: async () => {
+        throw new Error("the database is down");
+      },
+    },
+  };
+  const errors: unknown[] = [];
+  const original = console.error;
+  console.error = (error: unknown): void => {
+    errors.push(error);
+  };
+  try {
+    const response = await client(failing).get("/groups");
+    expect(response.status).toBe(HttpStatus.SERVER_ERROR);
+    await expect(response.text()).resolves.toContain("This request did not finish");
+  } finally {
+    console.error = original;
+  }
+  expect(errors).toHaveLength(1);
+});

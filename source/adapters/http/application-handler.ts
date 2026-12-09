@@ -276,7 +276,14 @@ export async function handleRequest(
         HttpStatus.BAD_REQUEST,
       );
     }
-    throw error;
+    console.error(error);
+    return htmlResponse(
+      page(
+        frame(null, null, url, themeChoice, copy.failedTitle),
+        messageBody(copy.failedTitle, [copy.failedHelp]),
+      ),
+      HttpStatus.SERVER_ERROR,
+    );
   }
 }
 

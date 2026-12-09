@@ -4,6 +4,7 @@ export enum HttpStatus {
   MISSING = 404,
   OK = 200,
   SEE_OTHER = 303,
+  SERVER_ERROR = 500,
   UNAUTHORIZED = 401,
 }
 
