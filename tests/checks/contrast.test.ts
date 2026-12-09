@@ -70,7 +70,7 @@ function contrast(foreground: string, background: string): number {
   return ((lighter ?? 0) + LUMINANCE_FLARE) / ((darker ?? 0) + LUMINANCE_FLARE);
 }
 
-test("keeps every text color and the focus ring readable on both grounds of both themes", () => {
+test("keeps every text color, the focus ring, the chosen vote, and field borders readable in both themes", () => {
   const failures: string[] = [];
   for (const [theme, tokens] of themeBlocks()) {
     const check = (foreground: string, background: string, minimum: number): void => {
@@ -91,6 +91,8 @@ test("keeps every text color and the focus ring readable on both grounds of both
       for (const token of textTokens) {
         check(token, ground, TEXT_CONTRAST);
       }
+      check("--color-chosen", ground, GRAPHIC_CONTRAST);
+      check("--color-line-strong", ground, GRAPHIC_CONTRAST);
       check("--color-focus", ground, GRAPHIC_CONTRAST);
     }
     check("--color-on-brand", "--color-brand", TEXT_CONTRAST);
