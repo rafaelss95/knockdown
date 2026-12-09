@@ -1,0 +1,150 @@
+# Coding standards
+
+These rules apply to every change in this repository.
+
+## Language
+
+Write code, docs, commits, logs, and interface text in American English.
+
+Use `color`, not `colour`. Use `center`, not `centre`. Use `gray`, not `grey`. Use `-ize`, not `-ise`. Use `behavior`, not `behaviour`. Use `canceled`, not `cancelled`. Use `catalog`, not `catalogue`. Use `favorite`, not `favourite`. Use `license`, not `licence`.
+
+Do not abbreviate names. Write `configuration`, not `config`. The allowed abbreviations are `alt`, `css`, `faq`, `href`, `html`, `id`, `json`, `og`, `src`, and `url`.
+
+Do not use an em dash in prose. Do not use a semicolon in prose. Use a period or a comma and start a new sentence when you need a break.
+
+Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/adapters/http/copy.ts`.
+
+## Architecture
+
+The application follows Clean Architecture. Each layer is a folder under `source`.
+
+| Layer            | May import                                                   | Holds                                                         |
+| ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------- |
+| `domain`         | `domain`                                                     | Money, costs, scenarios, bid ceilings, groups, votes, board   |
+| `application`    | `domain` and `application`                                   | Use cases and the ports they need                             |
+| `adapters`       | `domain`, `application`, and `adapters`                      | D1 repositories, Access identity, HTTP routes and views       |
+| `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure`    | The Worker entry, the composition root, and platform bindings |
+| `client`         | `client`                                                     | Browser code for progressive enhancement                      |
+| `checks`         | `checks`, Node built-ins, and TypeScript                      | The repository guardrails                                     |
+
+Only the checks layer imports Node built-ins or packages. The Worker has no runtime dependency.
+
+Money is an integer number of cents. Rates are integer basis points. Percent shares use the largest remainder method so the parts always add up to the whole.
+
+A use case receives its ports as arguments. It never reads a global, the clock, or a random source directly. The clock and the identifier source are ports too.
+
+## Imports
+
+Import a project file through a `#` subpath declared in `package.json`.
+
+Do not use a relative import.
+
+## Comments
+
+Do not write comments in code or style sheets.
+
+## Types
+
+Use `type`, not `interface`.
+
+Use an `enum` for a fixed set of values. Do not use a union of literals.
+
+Sort enum members and the fields of a `type` alias.
+
+The TypeScript package is 5.9. The checks walk `createSourceFile` from that compiler.
+
+## Style sheets
+
+Style elements with classes or element selectors. Do not style an id selector or an inline style.
+
+Use CSS variables for colors and the font.
+
+Use `rem` for lengths, including borders. Do not use `px` or `em`.
+
+Use one font family throughout the application. Choose animation behavior by interaction and respect reduced-motion preferences.
+
+Define `@keyframes` for every animation name.
+
+Use `cursor: not-allowed` on `button:disabled` and `[aria-disabled="true"]`.
+
+## Sorting
+
+Sort JSON keys, enum members, `type` fields, `.gitignore` entries, and the marked lists in `README.md`.
+
+`package-lock.json` is generated and is not sorted by hand.
+
+`npm run check:sorted` enforces that order. Oxfmt sorts imports.
+
+## Checks
+
+`npm run check` runs oxlint, oxfmt, the TypeScript compiler, the sort check, the line ending check, the source rules, the dead code check, the tests, and the commit subject check.
+
+Run `npm run check` before handing off a change. For a reported regression, add a test that reproduces it first. Review the final diff. If a check cannot run, report the blocker and do not claim it passed.
+
+GitHub Actions skips a draft pull request. A workflow that listens to `pull_request` uses `opened`, `synchronize`, `reopened`, and `ready_for_review`. Each job checks `github.event.pull_request.draft == false`, so the run starts when the pull request leaves draft. A push to `main` still runs. Concurrency cancels the older run for that pull request.
+
+Oxlint sets `correctness`, `suspicious`, `perf`, `pedantic`, and `style` to error. The plugins are `eslint`, `typescript`, `unicorn`, `import`, `oxc`, `vitest`, and `jest`. A rule set to `off` has a comment that says why. `no-magic-numbers` ignores only `0`, `1`, and `-1`, array indexes, enum values, and the initializer of a named `const`. Every other number is a named constant. The check fails when a recommended category or plugin is off, or when a rule is off without that comment.
+
+Use `test`, not `it`, for a test case.
+
+Vitest fails when coverage of `source` is under 90%. Every calculation in `docs/product-requirements.md` has a regression test that reproduces its numbers to the cent.
+
+Keep nesting at most 3 levels. That covers JavaScript blocks, nested callbacks, CSS selectors, and folders below a root such as `source`.
+
+Name variables, functions, methods, properties, and classes in the positive. Invert the condition instead of using a negative name.
+
+CSS keeps one blank line between sibling rules and at-rules. The first rule in a block has none before it. Two blank lines in a row are not allowed. Oxfmt ignores `*.css`.
+
+Object keys are alphabetical. Oxlint `sort-keys` fails when they are not. Custom properties in a style rule are alphabetical by name. A later duplicate keeps its place because it wins the cascade. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
+
+A chain of `===` tests on one value is a `switch` with a `case` for every value and no `default`. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
+
+A numeric constant is named for what it measures. A duration or a size includes the unit, such as `IN_MILLISECONDS`, `IN_SECONDS`, `IN_CENTS`, or `IN_BASIS_POINTS`. Two concepts that share a value still get two constants. A name such as `numberThree`, `three`, or `value3` fails the check.
+
+A function, method, arrow, callback, and test body has no blank line inside it. A blank line between top-level functions stays. `npm run format` strips those inner lines after Oxfmt, and `format:check` fails if they come back.
+
+A function returns `null` for an absent value. It does not return or assign `undefined`. Object types are named `type` aliases, not inline `{ ... }` and not `interface`. Consecutive `const` declarations have no blank line between them.
+
+An internal `href` starts with `/`. External links stay absolute.
+
+An element has an `id` only when a `for`, `aria-controls`, `aria-labelledby`, `aria-describedby`, or `aria-errormessage` attribute points at it, or when it is the skip link target `content`. Every other hook is `data-part`. Scripts find it with `querySelector`.
+
+Represent interactive state with data attributes, such as `data-open` or `data-tone`, not an `is-` or `has-` class. Base and variant classes may be combined when that improves component styling.
+
+## Automated conventions
+
+These checks complement the prose rules above. They run in `npm run check:source`, `npm run lint`, or both.
+
+| Convention                                                                            | Tool                                                                               |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Allowed abbreviations in identifiers and markup                                       | `source/checks/abbreviation-rules.ts` and oxlint `id-denylist` in `.oxlintrc.json` |
+| Boolean names start with `is`, `has`, `can`, or `should`                              | `source/checks/boolean-prefix-rules.ts`                                            |
+| Time constants use an `_IN_MILLISECONDS` suffix                                       | `source/checks/timing-naming-rules.ts`                                             |
+| Semantic `--color-*` tokens and control borders through `var(--color-control-border)` | `source/checks/color-token-rules.ts`                                               |
+| Breakpoints use `--small-screen`, `--medium-screen`, and `--large-screen`             | `source/checks/breakpoint-rules.ts`                                                |
+| Each layer imports only the layers it may depend on                                   | `source/checks/architecture-rules.ts`                                              |
+
+## Guardrails
+
+| Rule                                                                                                          | Check                                  |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Custom properties in each style rule are alphabetical                                                         | `source/checks/css-order-rules.ts`     |
+| Properties are alphabetical only where the order does not change the computed style                           | `source/checks/css-order-rules.ts`     |
+| Equality on one value is a switch without default, and exclusive tests use else if                            | `source/checks/control-flow-rules.ts`  |
+| A numeric constant names its concept and, for a duration or size, its unit                                    | `source/checks/quantity-rules.ts`      |
+| A function body has no blank line inside it, and the formatter does not put one back                          | `source/checks/blank-line-rules.ts`    |
+| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                 | `source/checks/oxlint-rules.ts`        |
+| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant | `.oxlintrc.json`                       |
+| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files            | `source/checks/css-spacing-rules.ts`   |
+| Absent values are `null`, object types are named, and consecutive `const` declarations stay together          | `source/checks/value-rules.ts`         |
+| Internal hrefs are root-relative                                                                              | `source/checks/href-rules.ts`          |
+| An id is the target of a label or aria reference, and scripts use querySelector                               | `source/checks/identifier-rules.ts`    |
+| A state is a data attribute instead of an is- or has- class                                                   | `source/checks/class-rules.ts`         |
+| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                 | `source/checks/architecture-rules.ts`  |
+| Rendered pages keep their markup free of inline styles, unknown ids, and relative links                       | `tests/adapters/views.test.ts`         |
+
+## Dependencies and commits
+
+Pin every direct dependency to an exact version in `package.json`. Commit `package-lock.json`.
+
+Commit subjects follow Conventional Commits. Allowed types are listed in the README.

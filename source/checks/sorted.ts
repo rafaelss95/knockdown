@@ -1,0 +1,312 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import ts from "typescript";
+import {
+  isJavaScriptFile,
+  isJsonFile,
+  isOxlintConfigFile,
+  isPackageLockJsonFile,
+  isTypeScriptSourceFile,
+  scriptKindForPath,
+} from "#source/checks/file-kinds.ts";
+import { listFiles } from "#source/checks/files.ts";
+import { stripJsonComments } from "#source/checks/oxlint-rules.ts";
+import { isSemanticLiteralOrderBinding } from "#source/checks/sorted-literal-allowlist.ts";
+
+const LIST_MARKER_LENGTH = 2;
+const MIN_SORTABLE_LITERAL_COUNT = 2;
+const sortedLiteralRoots = new Set(["scripts", "source"]);
+
+export function checkSorted(root: string): readonly string[] {
+  const problems: string[] = [];
+  for (const filePath of listFiles(root)) {
+    if (isJsonFile(filePath) && !isPackageLockJsonFile(filePath)) {
+      problems.push(...jsonFileProblems(filePath));
+    }
+    if (isTypeScriptSourceFile(filePath)) {
+      problems.push(...structureProblems(filePath, readFileSync(filePath, "utf8")));
+    }
+    if (isSortedLiteralScope(filePath, root) && isLiteralCollectionFile(filePath)) {
+      problems.push(...literalCollectionProblems(filePath, readFileSync(filePath, "utf8"), root));
+    }
+  }
+  problems.push(...pathTextProblems(join(root, ".gitignore"), gitignoreProblems));
+  problems.push(...pathTextProblems(join(root, "README.md"), readmeListProblems));
+  return problems;
+}
+
+function pathTextProblems(
+  filePath: string,
+  inspect: (text: string) => readonly string[],
+): readonly string[] {
+  if (!existsSync(filePath)) {
+    return [`${filePath} is missing`];
+  }
+  return inspect(readFileSync(filePath, "utf8"));
+}
+
+function jsonFileProblems(filePath: string): readonly string[] {
+  const text = readFileSync(filePath, "utf8");
+  const source = isOxlintConfigFile(filePath) ? stripJsonComments(text) : text;
+  try {
+    const value: unknown = JSON.parse(source);
+    return jsonKeyProblems(filePath, value, "$");
+  } catch {
+    return [`${filePath} is not valid JSON`];
+  }
+}
+
+function jsonKeyProblems(filePath: string, value: unknown, pointer: string): string[] {
+  if (Array.isArray(value)) {
+    const problems: string[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      problems.push(...jsonKeyProblems(filePath, value[index], `${pointer}[${String(index)}]`));
+    }
+    return problems;
+  }
+  if (typeof value !== "object" || value == null) {
+    return [];
+  }
+  const entries = Object.entries(value);
+  const keys = entries.map(([key]) => key);
+  if (!isSorted(keys)) {
+    return [`${filePath} ${pointer} keys are not sorted`];
+  }
+  const problems: string[] = [];
+  for (const [key, child] of entries) {
+    problems.push(...jsonKeyProblems(filePath, child, `${pointer}.${key}`));
+  }
+  return problems;
+}
+
+function structureProblems(filePath: string, text: string): string[] {
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKindForPath(filePath),
+  );
+  const problems: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isEnumDeclaration(node) && ts.isIdentifier(node.name)) {
+      problems.push(...enumMemberProblems(filePath, node.name.text, node.members));
+    }
+    if (ts.isTypeAliasDeclaration(node) && ts.isTypeLiteralNode(node.type)) {
+      problems.push(...typeFieldProblems(filePath, node.name.text, node.type));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return problems;
+}
+
+function isSortedLiteralScope(filePath: string, root: string): boolean {
+  const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
+  const top = relativePath.split("/")[0] ?? "";
+  return sortedLiteralRoots.has(top);
+}
+
+function isLiteralCollectionFile(filePath: string): boolean {
+  return isTypeScriptSourceFile(filePath) || isJavaScriptFile(filePath);
+}
+
+function literalCollectionProblems(filePath: string, text: string, root: string): string[] {
+  const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKindForPath(filePath),
+  );
+  const problems: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isVariableStatement(node) && hasConstModifier(node)) {
+      for (const declaration of node.declarationList.declarations) {
+        problems.push(...literalCollectionBindingProblems(relativePath, filePath, declaration));
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return problems;
+}
+
+const sortableLiteralPattern = /^[a-z0-9._-]+$/u;
+
+function hasConstModifier(node: ts.VariableStatement): boolean {
+  if (node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ConstKeyword)) {
+    return true;
+  }
+  return (node.declarationList.flags & ts.NodeFlags.Const) !== 0;
+}
+
+function literalCollectionBindingProblems(
+  relativePath: string,
+  filePath: string,
+  declaration: ts.VariableDeclaration,
+): readonly string[] {
+  if (!ts.isIdentifier(declaration.name) || declaration.initializer == null) {
+    return [];
+  }
+  const binding = declaration.name.text;
+  const allowlisted = isSemanticLiteralOrderBinding(relativePath, binding);
+  if (allowlisted != null) {
+    return [];
+  }
+  const values = literalStringValues(declaration.initializer);
+  if (values == null) {
+    return [];
+  }
+  if (values.length < MIN_SORTABLE_LITERAL_COUNT || !isSortableLiteralList(values)) {
+    return [];
+  }
+  if (isSorted(values)) {
+    return [];
+  }
+  return [`${filePath} ${binding} entries are not sorted: ${values.join(", ")}`];
+}
+
+function literalStringValues(initializer: ts.Expression): string[] | null {
+  const expression = unwrapConstAssertion(initializer);
+  if (ts.isArrayLiteralExpression(expression)) {
+    return stringLiteralElements(expression);
+  }
+  if (!ts.isNewExpression(expression) || expression.arguments == null) {
+    return null;
+  }
+  if (!ts.isIdentifier(expression.expression) || expression.expression.text !== "Set") {
+    return null;
+  }
+  const argument = expression.arguments[0];
+  if (argument == null || !ts.isArrayLiteralExpression(argument)) {
+    return null;
+  }
+  return stringLiteralElements(argument);
+}
+
+function unwrapConstAssertion(expression: ts.Expression): ts.Expression {
+  if (ts.isAsExpression(expression) || ts.isTypeAssertionExpression(expression)) {
+    return unwrapConstAssertion(expression.expression);
+  }
+  return expression;
+}
+
+function stringLiteralElements(node: ts.ArrayLiteralExpression): string[] {
+  const values: string[] = [];
+  for (const element of node.elements) {
+    if (!ts.isStringLiteral(element)) {
+      return [];
+    }
+    values.push(element.text);
+  }
+  return values;
+}
+
+function isSortableLiteralList(values: readonly string[]): boolean {
+  if (values.some((value) => value.startsWith("--"))) {
+    return false;
+  }
+  return values.every((value) => sortableLiteralPattern.test(value));
+}
+
+function enumMemberProblems(
+  filePath: string,
+  enumName: string,
+  members: readonly ts.EnumMember[],
+): string[] {
+  const names = members.map((member) => staticPropertyName(member.name));
+  if (!isSorted(names)) {
+    return [`${filePath} ${enumName} members are not sorted: ${names.join(", ")}`];
+  }
+  return [];
+}
+
+function typeFieldProblems(filePath: string, typeName: string, node: ts.TypeLiteralNode): string[] {
+  const names: string[] = [];
+  for (const member of node.members) {
+    if (!ts.isPropertySignature(member) || member.name == null) {
+      return [];
+    }
+    names.push(staticPropertyName(member.name));
+  }
+  if (!isSorted(names)) {
+    return [`${filePath} ${typeName} fields are not sorted: ${names.join(", ")}`];
+  }
+  return [];
+}
+
+function staticPropertyName(name: ts.PropertyName): string {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+    return name.text;
+  }
+  return name.getText();
+}
+
+function gitignoreProblems(text: string): readonly string[] {
+  const entries = text.split("\n").filter((line) => {
+    const trimmed = line.trim();
+    return trimmed.length > 0 && !trimmed.startsWith("#");
+  });
+  if (!isSorted(entries)) {
+    return [".gitignore entries are not sorted"];
+  }
+  return [];
+}
+
+function readmeListProblems(text: string): readonly string[] {
+  const problems: string[] = [];
+  const pattern = /<!-- sort:([a-z0-9-]+) -->/gu;
+  let cursor = 0;
+  for (const match of text.matchAll(pattern)) {
+    const name = match[0].slice("<!-- sort:".length, -" -->".length);
+    const bodyStart = text.indexOf(match[0], cursor) + match[0].length;
+    cursor = bodyStart;
+    const endMarker = `<!-- /sort:${name} -->`;
+    const endIndex = text.indexOf(endMarker, bodyStart);
+    if (endIndex === -1) {
+      problems.push(`README is missing the ${name} sort end marker`);
+      continue;
+    }
+    const items = readmeItems(text.slice(bodyStart, endIndex));
+    if (!isSorted(items)) {
+      problems.push(`README ${name} is not sorted: ${items.join(", ")}`);
+    }
+  }
+  return problems;
+}
+
+function readmeItems(body: string): string[] {
+  const items: string[] = [];
+  for (const line of body.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("- ")) {
+      items.push(trimmed.slice(LIST_MARKER_LENGTH).trim());
+      continue;
+    }
+    if (!trimmed.startsWith("|") || trimmed.startsWith("| ---") || trimmed.startsWith("| Source")) {
+      continue;
+    }
+    let cell = "";
+    for (const piece of trimmed.replace(/^\|/u, "").split("|")) {
+      cell = piece.trim();
+      break;
+    }
+    if (cell.length > 0 && cell !== "Source") {
+      items.push(cell);
+    }
+  }
+  return items;
+}
+
+function isSorted(values: readonly string[]): boolean {
+  let previous: string | undefined;
+  for (const current of values) {
+    if (previous != null && previous > current) {
+      return false;
+    }
+    previous = current;
+  }
+  return true;
+}

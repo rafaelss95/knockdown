@@ -1,0 +1,229 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "suspicious": "error"
+  },
+  "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
+  "plugins": ["eslint", "import", "jest", "oxc", "typescript", "unicorn", "vitest"],
+  "rules": {
+    "curly": "error",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    // because a wrapper name describes the behavior and the property is the platform method
+    "func-name-matching": "off",
+    // because a function declaration already carries its name
+    "func-names": "off",
+    // because the project uses function declarations
+    "func-style": "off",
+    "id-denylist": [
+      "error",
+      "btn",
+      "cfg",
+      "cta",
+      "desc",
+      "evt",
+      "msg",
+      "nav",
+      "num",
+      "prev",
+      "qty",
+      "wa",
+      "wpp"
+    ],
+    // because the abbreviation rule already decides which short names are allowed
+    "id-length": "off",
+    // because a named export stays next to the function it publishes
+    "import/exports-last": "off",
+    // because each function keeps its own named export
+    "import/group-exports": "off",
+    // because a module imports every binding it uses
+    "import/max-dependencies": "off",
+    // because oxfmt owns the blank line after an import
+    "import/newline-after-import": "off",
+    "import/no-cycle": "error",
+    // because the project uses named exports
+    "import/no-named-export": "off",
+    "import/no-nodejs-modules": [
+      "error",
+      {
+        "allow": ["node:child_process", "node:fs", "node:os", "node:path", "node:sqlite", "node:url"]
+      }
+    ],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    // because the project uses named exports
+    "import/prefer-default-export": "off",
+    // because a binding is declared where its value is known
+    "init-declarations": "off",
+    "jest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }],
+    // because Vitest is the runner and this Jest copy would cap the expects in the same test
+    "jest/max-expects": "off",
+    // because Vitest is the runner and this Jest copy would reject a branch that skips an absent control
+    "jest/no-conditional-in-test": "off",
+    // because Vitest is the runner and this Jest copy would reject a hook the suite does not use
+    "jest/no-hooks": "off",
+    // because Vitest is the runner and this Jest copy would insert a blank line inside a test
+    "jest/padding-around-all": "off",
+    // because Vitest is the runner and this Jest copy would insert a blank line inside a test
+    "jest/padding-around-expect-groups": "off",
+    // because Vitest is the runner and this Jest copy would insert a blank line inside a test
+    "jest/padding-around-test-blocks": "off",
+    // because Vitest is the runner and this Jest copy would demand an assertion the Vitest rule already judges
+    "jest/prefer-ending-with-an-expect": "off",
+    // because Vitest is the runner and this Jest copy would restate the expects already in the test
+    "jest/prefer-expect-assertions": "off",
+    // because Vitest is the runner and this Jest copy would rewrite a mock the suite does not use
+    "jest/prefer-mock-return-shorthand": "off",
+    // because Vitest is the runner and this Jest copy would swap the matcher the test already chose
+    "jest/prefer-strict-equal": "off",
+    // because Vitest is the runner and this Jest copy would swap the matcher the test already chose
+    "jest/prefer-to-contain": "off",
+    // because Vitest is the runner and this Jest copy would swap the matcher the test already chose
+    "jest/prefer-to-have-length": "off",
+    // because Vitest is the runner and this Jest copy would wrap every case in a hook
+    "jest/require-hook": "off",
+    // because Vitest is the runner and this Jest copy would wrap every file in describe
+    "jest/require-top-level-describe": "off",
+    "max-depth": ["error", 3],
+    // because a check module keeps its whole rule set in one file
+    "max-lines": "off",
+    // because a describe block keeps every case of one rule together
+    "max-lines-per-function": "off",
+    "max-nested-callbacks": ["error", 3],
+    // because a calculation takes the named values its caller already holds
+    "max-params": "off",
+    // because splitting every helper would be the module split
+    "max-statements": "off",
+    // because database statements in one batch must run in order
+    "no-await-in-loop": "off",
+    // because continue skips the rest of a loop iteration
+    "no-continue": "off",
+    "no-duplicate-imports": ["error", { "allowSeparateTypeImports": true }],
+    // because a helper may stay next to the closure state it reads
+    "no-inner-declarations": "off",
+    "no-magic-numbers": [
+      "error",
+      {
+        "detectObjects": false,
+        "ignore": [-1, 0, 1],
+        "ignoreArrayIndexes": true,
+        "ignoreClassFieldInitialValues": true,
+        "ignoreDefaultValues": true,
+        "ignoreEnums": true,
+        "ignoreNumericLiteralTypes": true,
+        "ignoreReadonlyClassProperties": true,
+        "ignoreTypeIndexes": true
+      }
+    ],
+    // because an early guard keeps the negative condition and the polarity rule covers names
+    "no-negated-condition": "off",
+    "no-nested-ternary": "error",
+    // because a short choice stays a ternary and nesting is already capped at 3
+    "no-ternary": "off",
+    "no-use-before-define": ["error", { "classes": false, "functions": false, "variables": true }],
+    // because each const stays its own declaration
+    "one-var": "off",
+    // because the member access shows which field was read
+    "prefer-destructuring": "off",
+    // because the checks read capture groups by index
+    "prefer-named-capture-group": "off",
+    // because the async marker keeps the function in the promise chain the caller awaits
+    "require-await": "off",
+    // because the u flag changes case folding and these patterns match literal source text
+    "require-unicode-regexp": "off",
+    // because oxfmt sorts imports
+    "sort-imports": "off",
+    "sort-keys": "error",
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      {
+        "allowDefaultCaseForExhaustiveSwitch": false,
+        "considerDefaultExhaustiveForUnions": false,
+        "requireDefaultForNonUnion": false
+      }
+    ],
+    // because a missing index is any negative result
+    "unicorn/consistent-existence-index-check": "off",
+    // because a closure helper stays next to the state it reads
+    "unicorn/consistent-function-scoping": "off",
+    // because a length is compared with a number where emptiness is not the whole condition
+    "unicorn/explicit-length-check": "off",
+    // because the depth rule already caps nesting at 3
+    "unicorn/max-nested-calls": "off",
+    // because the callback passed to the array method is already a named function
+    "unicorn/no-array-callback-reference": "off",
+    // because sort updates the array in place and toSorted would copy it
+    "unicorn/no-array-sort": "off",
+    // because an early guard keeps the negative condition and the polarity rule covers names
+    "unicorn/no-negated-condition": "off",
+    "unicorn/no-nested-ternary": "error",
+    // because an absent value is null
+    "unicorn/no-null": "off",
+    // because the index is an offset from the length
+    "unicorn/prefer-at": "off",
+    // because the existing parameter default is the value the caller already relies on
+    "unicorn/prefer-default-parameters": "off",
+    // because appendChild rejects a string and append would turn that string into a text node
+    "unicorn/prefer-dom-node-append": "off",
+    // because dataset changes the case of the data- name
+    "unicorn/prefer-dom-node-dataset": "off",
+    // because textContent and innerText do not read the same rendered text
+    "unicorn/prefer-dom-node-text-content": "off",
+    // because browser code uses window and document, the page globals
+    "unicorn/prefer-global-this": "off",
+    // because the conversion stays a Number or parse call
+    "unicorn/prefer-native-coercion-functions": "off",
+    // because the conversion stays a Number or parse call
+    "unicorn/prefer-number-coercion": "off",
+    // because the catch binding is the error the handler reads
+    "unicorn/prefer-optional-catch-binding": "off",
+    // because the lists are short and stay arrays
+    "unicorn/prefer-set-has": "off",
+    // because each DOM write stays its own call
+    "unicorn/prefer-single-call": "off",
+    // because the array copy is built with concat where the order is explicit
+    "unicorn/prefer-spread": "off",
+    // because the string is a normal literal, not a raw template
+    "unicorn/prefer-string-raw": "off",
+    // because replace with a global expression stays, and replaceAll rejects a non-global pattern
+    "unicorn/prefer-string-replace-all": "off",
+    // because a binding is declared where its value is known
+    "vars-on-top": "off",
+    "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }],
+    // because the expects already in the test are the assertions
+    "vitest/max-expects": "off",
+    // because a test may branch on a fixture that has no value
+    "vitest/no-conditional-in-test": "off",
+    // because the suite does not use a hook that this rule would require or reject
+    "vitest/no-hooks": "off",
+    // because tests import test and expect from vitest
+    "vitest/no-importing-vitest-globals": "off",
+    // because a blank line inside a test body is not allowed
+    "vitest/padding-around-all": "off",
+    // because a blank line inside a test body is not allowed
+    "vitest/padding-around-expect-groups": "off",
+    // because a blank line inside a test body is not allowed
+    "vitest/padding-around-test-blocks": "off",
+    // because the expects already in the test are the assertions
+    "vitest/prefer-expect-assertions": "off",
+    // because the suite does not use a mock shorthand
+    "vitest/prefer-mock-return-shorthand": "off",
+    // because the assertion matcher is the one that describes the value the test cares about
+    "vitest/prefer-strict-equal": "off",
+    // because the assertion matcher is the one that describes the value the test cares about
+    "vitest/prefer-to-be-falsy": "off",
+    // because the assertion matcher is the one that describes the value the test cares about
+    "vitest/prefer-to-be-truthy": "off",
+    // because the assertion matcher is the one that describes the value the test cares about
+    "vitest/prefer-to-contain": "off",
+    // because the assertion matcher is the one that describes the value the test cares about
+    "vitest/prefer-to-have-length": "off",
+    // because a test calls the code directly and does not wrap every case in a hook
+    "vitest/require-hook": "off",
+    // because a test file does not wrap every case in describe
+    "vitest/require-top-level-describe": "off"
+  }
+}

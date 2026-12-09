@@ -1,0 +1,10 @@
+*.log
+.DS_Store
+.dev.vars
+.env
+.wrangler/
+coverage/
+dist/
+node_modules/
+public/client/
+wrangler.deploy.json
