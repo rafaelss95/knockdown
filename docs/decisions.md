@@ -276,6 +276,12 @@ An import reads the group once, works out every new lot, version, list flag, and
 
 Why: the requirements say that a failed import never fills data in, and a state list can hold thousands of lots, more than the queries D1 allows in one request when each lot needs statements of its own.
 
+### D-48 The database lives in Eastern North America and the Worker runs next to it
+
+The `knockdown` D1 database is created with the location hint `enam`. D1 does not run in South America, and Eastern North America is the closest region to Brazil. `wrangler.json` places the Worker near `aws:us-east-1`, so the queries of a page stay inside one region and only the page itself crosses to Brazil. Static files are still served from the location closest to the visitor.
+
+Why: a page makes up to 30 queries, most of them one after another. From a Worker in Brazil, each query would cross to North America and back, which adds seconds to every page.
+
 ## Security
 
 ### D-50 Cloudflare Access signs people in

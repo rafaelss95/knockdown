@@ -8,6 +8,7 @@ import {
 } from "#source/checks/deployment.ts";
 
 const deployConfigurationFile = "wrangler.deploy.json";
+const databaseLocation = "enam";
 
 function wrangler(commandArguments: readonly string[]): string {
   return execFileSync("npx", ["wrangler", ...commandArguments], {
@@ -24,7 +25,7 @@ if (settings == null) {
 } else {
   let databaseId = databaseIdFrom(wrangler(["d1", "list", "--json"]));
   if (databaseId == null) {
-    wrangler(["d1", "create", databaseName()]);
+    wrangler(["d1", "create", databaseName(), "--location", databaseLocation]);
     databaseId = databaseIdFrom(wrangler(["d1", "list", "--json"]));
   }
   if (databaseId == null) {

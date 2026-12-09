@@ -64,12 +64,14 @@ Run the Deploy workflow again. From then on, only the people in the Access polic
 Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow runs `npm run deploy`, which:
 
 1. Skips with a notice when the Cloudflare secrets are missing.
-2. Finds the `knockdown` D1 database, or creates it.
+2. Finds the `knockdown` D1 database, or creates it in Eastern North America (D-48).
 3. Writes `wrangler.deploy.json` with the database identifier and the Access variables.
 4. Applies the migrations in `migrations` to the remote database.
 5. Builds the assets and deploys the Worker.
 
 A failed migration stops the deploy before the Worker changes.
+
+The Worker runs near `aws:us-east-1`, next to the database, instead of near the visitor (D-48).
 
 ## Day-to-day care
 
