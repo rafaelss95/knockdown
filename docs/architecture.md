@@ -103,7 +103,7 @@ Every use case that changes data a member typed also adds an activity through `m
 - `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite. `import-repository.ts` writes a whole import in one batch and passes the rows of each table as one JSON value to `json_each` (D-47).
 - `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
 - `adapters/http`: the router, one handler per route, form parsing, the same-origin check, and responses.
-- `adapters/http/views`: functions that return HTML strings, escaping every value. All visible text comes from `adapters/http/copy.ts`.
+- `adapters/http/views`: functions that return HTML strings, escaping every value. All visible text comes from `adapters/http/copy.ts`, in Brazilian Portuguese (D-61).
 - `adapters/caixa`: reads the CAIXA state list into lots. The column names of that external format live in `caixa-format.ts`.
 
 ## Infrastructure

@@ -16,8 +16,8 @@ import {
   saleTypeLabel,
 } from "#source/adapters/http/copy.ts";
 import {
-  basisPointsToInput,
-  centsToInput,
+  basisPointsToField,
+  centsToField,
   formatCalendarDate,
   formatPercent,
 } from "#source/adapters/http/format.ts";
@@ -111,7 +111,7 @@ export function settingsBody(details: GroupDetails, metrics: PilotMetrics): Safe
             inputmode="decimal"
             name="maximumPrice"
             type="text"
-            value="${centsToInput(search.maximumPriceInCents)}"
+            value="${centsToField(search.maximumPriceInCents)}"
           />
           <label for="search-minimum-discount">${copy.minimumDiscount}</label>
           <input
@@ -119,7 +119,7 @@ export function settingsBody(details: GroupDetails, metrics: PilotMetrics): Safe
             inputmode="decimal"
             name="minimumDiscount"
             type="text"
-            value="${basisPointsToInput(search.minimumDiscountInBasisPoints)}"
+            value="${basisPointsToField(search.minimumDiscountInBasisPoints)}"
           />
           <button class="button" type="submit">${copy.save}</button>
         </form>

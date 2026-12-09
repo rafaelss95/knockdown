@@ -4,7 +4,7 @@ These rules apply to every change in this repository.
 
 ## Language
 
-Write code, docs, commits, logs, and interface text in American English.
+Write code, docs, tests, commits, and logs in American English. The interface text is in Brazilian Portuguese (D-61).
 
 Use `color`, not `colour`. Use `center`, not `centre`. Use `gray`, not `grey`. Use `-ize`, not `-ise`. Use `behavior`, not `behaviour`. Use `canceled`, not `cancelled`. Use `catalog`, not `catalogue`. Use `favorite`, not `favourite`. Use `license`, not `licence`.
 
@@ -12,7 +12,7 @@ Do not abbreviate names. Write `configuration`, not `config`. The allowed abbrev
 
 Do not use an em dash in prose. Do not use a semicolon in prose. Use a period or a comma and start a new sentence when you need a break.
 
-Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/adapters/http/copy.ts`.
+Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/adapters/http/copy.ts`, and the default names of a new cost sheet in `source/application/cost-template.ts`. The tests in `tests/adapters` check rendered pages, so they may quote that text. The language check allows Portuguese only in these places.
 
 ## Architecture
 

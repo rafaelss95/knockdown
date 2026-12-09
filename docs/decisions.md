@@ -316,11 +316,11 @@ Every screen follows direction 3, sober, with the deal ruler as the only express
 
 Why: the owner rejected direction 2, the auction floor look, as childish.
 
-### D-61 Interface text in English, kept in one module
+### D-61 Interface text in Brazilian Portuguese, kept in one module
 
-Every visible text lives in `source/adapters/http/copy.ts`. The first release ships in English, and a Brazilian Portuguese copy can be added later in the same module. Confirm.
+Every visible text lives in `source/adapters/http/copy.ts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. Code, docs, tests, commits, and logs stay in English.
 
-Why: the owner asked for everything in English, and one module keeps a translation cheap.
+Why: the partners read Portuguese, and the owner asked for the code and the docs in English. One module keeps the two apart.
 
 ### D-62 Mobile first
 
@@ -354,10 +354,9 @@ Why: the numbers are the product.
 2. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets to the GitHub repository.
 3. Turn on Cloudflare Access for the Worker and add the group's e-mail addresses, then add the `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN` repository variables.
 4. Confirm D-34, the default decision rules.
-5. Confirm D-61, interface text in English.
-6. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
-7. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
-8. Confirm D-16, or say which missing professional review should block "Ready to bid".
-9. Import a real CAIXA state list once, to confirm the file format the importer expects.
-10. Approve darker colors for two graphic elements that sit below a contrast of 3 to 1: the outline of the chosen vote in the light theme (1.5 to 1) and the border of form fields in both themes (1.3 to 1). The proposal is `#b07a00` for the outline, and `#80869e` in the light theme and `#6e7593` in the dark theme for the border. Pull request #1 holds the change, ready to merge.
-11. Name the activity feed again, or keep its name. It is called "Done on its own" (FR-23), but it also lists what members recorded (FR-06), such as votes, bids, and new values. The proposal is "What changed". Pull request #2 holds the change, ready to merge.
+5. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
+6. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
+7. Confirm D-16, or say which missing professional review should block "Ready to bid".
+8. Import a real CAIXA state list once, to confirm the file format the importer expects.
+9. Approve darker colors for two graphic elements that sit below a contrast of 3 to 1: the outline of the chosen vote in the light theme (1.5 to 1) and the border of form fields in both themes (1.3 to 1). The proposal is `#b07a00` for the outline, and `#80869e` in the light theme and `#6e7593` in the dark theme for the border. Pull request #1 holds the change, ready to merge.
+10. Name the activity feed again, or keep its name. It is called "Done on its own" (FR-23), but it also lists what members recorded (FR-06), such as votes, bids, and new values. The proposal is "What changed". Pull request #2 holds the change, ready to merge.

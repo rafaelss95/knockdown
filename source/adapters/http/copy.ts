@@ -28,320 +28,322 @@ import { ScenarioInput } from "#source/domain/scenario.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
-  activityTitle: "Done on its own",
-  addCostLine: "Add a line",
-  addDebt: "Record a debt",
-  addMember: "Add member",
-  addOpportunity: "Add a lot by hand",
-  addReview: "Record a professional review",
-  address: "Address",
-  aggregateItemized: "Itemized",
-  aggregateLeft: "Left to itemize",
-  aggregateTotal: "To itemize",
-  amount: "Amount",
-  anyColumn: "Any column",
-  anyKind: "Any kind",
-  applyFilters: "Filter",
-  appraisal: "Appraisal",
-  auctionStage: "Auction stage",
-  auctioneer: "Auctioneer",
-  author: "Recorded by",
+  activityTitle: "Feito sozinho",
+  addCostLine: "Adicionar uma linha",
+  addDebt: "Registrar uma dívida",
+  addMember: "Adicionar membro",
+  addOpportunity: "Adicionar um lote à mão",
+  addReview: "Registrar uma revisão profissional",
+  address: "Endereço",
+  aggregateItemized: "Detalhado",
+  aggregateLeft: "Falta detalhar",
+  aggregateTotal: "A detalhar",
+  amount: "Valor",
+  anyColumn: "Qualquer coluna",
+  anyKind: "Qualquer tipo",
+  applyFilters: "Filtrar",
+  appraisal: "Avaliação",
+  auctionStage: "Praça",
+  auctioneer: "Leiloeiro",
+  author: "Registrado por",
   automaticAuthor: "Knockdown",
-  awaitingMyVote: "Only lots waiting for my vote",
-  bidAboveCeiling: "This bid is above the group ceiling.",
-  bidAmount: "Bid",
-  bidLimit: "Bid limit",
-  bidStatus: "Status",
-  bidder: "Bidder",
-  bidderPending: "No bidder yet",
-  bids: "My bids",
-  bidsAboveCeiling: "Bids above the group ceiling",
-  blankChoice: "Not set",
-  board: "Board",
-  boardColumn: "Board column",
-  breakEvenNote: "Calculations on hypotheses. They are limits, not advice.",
-  breakEvenTitle: "Break-even points",
-  buyerDebts: "Debts the buyer pays",
-  calculationPending: "Not calculated",
-  cardsMoved: "Cards moved",
-  cashBeforeSale: "Cash before sale",
-  ceiling: "Group ceiling",
-  changeSaleTerms: "Change the sale terms",
-  changedParts: "Changed",
-  checkTheForm: "Check the form",
-  checkThisPart: "Check this part of the form:",
-  checkedAgain: "Checked again, nothing changed",
-  checklist: "Diligence checklist",
-  cities: "Cities, separated by commas",
-  city: "City",
-  clearFilters: "Clear",
-  commissionRule: "Commission rule",
-  confirmBid: "Record the placed bid",
-  confirmedInputs: "Confirmed scenario inputs on lots the group chose to bid on",
-  costGroup: "Cost group",
-  costRise: "Costs can rise",
-  costSheet: "Cost sheet",
-  coveredAssumptions: "Assumptions covered",
-  createGroup: "Create the group",
-  criticalTasksOpen: "Critical tasks open",
-  crossOriginRefused: "Cross-origin requests cannot change data.",
-  dealTerms: "Purchase structure and exit rule",
-  debtKind: "Kind of debt",
-  debtList: "Debts",
-  debtPayer: "Who pays, a hypothesis until a lawyer reviews it",
-  debtStatus: "Status",
-  debtYear: "Year",
-  decisionRules: "Decision rules",
-  declaredDebts: "Debts the notice declares",
-  deposit: "Deposit",
-  description: "Description",
-  discount: "Discount",
-  district: "District",
-  documents: "Documents",
-  dossier: "Dossier",
-  downloadCosts: "Download the cost sheet",
-  editCostLine: "Edit or remove this line",
+  awaitingMyVote: "Só os lotes esperando meu voto",
+  bidAboveCeiling: "Este lance está acima do teto do grupo.",
+  bidAmount: "Lance",
+  bidLimit: "Lance limite",
+  bidStatus: "Situação",
+  bidder: "Titular do lance",
+  bidderPending: "Ainda sem titular",
+  bids: "Meus lances",
+  bidsAboveCeiling: "Lances acima do teto do grupo",
+  blankChoice: "Não informado",
+  board: "Quadro",
+  boardColumn: "Coluna do quadro",
+  breakEvenNote: "Cálculos sobre hipóteses. São limites, não recomendações.",
+  breakEvenTitle: "Pontos de equilíbrio",
+  buyerDebts: "Dívidas que o comprador paga",
+  calculationPending: "Não calculado",
+  cardsMoved: "Cards movidos",
+  cashBeforeSale: "Dinheiro antes da venda",
+  ceiling: "Teto do grupo",
+  changeSaleTerms: "Alterar as condições de venda",
+  changedParts: "Mudou",
+  checkTheForm: "Confira o formulário",
+  checkThisPart: "Confira esta parte do formulário:",
+  checkedAgain: "Conferido de novo, nada mudou",
+  checklist: "Checklist de diligência",
+  cities: "Cidades, separadas por vírgula",
+  city: "Cidade",
+  clearFilters: "Limpar",
+  commissionRule: "Regra da comissão",
+  confirmBid: "Registrar o lance dado",
+  confirmedInputs: "Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance",
+  costGroup: "Grupo de custo",
+  costRise: "Custos podem subir",
+  costSheet: "Planilha de custos",
+  coveredAssumptions: "Hipóteses cobertas",
+  createGroup: "Criar o grupo",
+  criticalTasksOpen: "Pendências críticas abertas",
+  crossOriginRefused: "Pedidos de outro site não podem alterar dados.",
+  dealTerms: "Estrutura da compra e regra de saída",
+  debtKind: "Tipo de dívida",
+  debtList: "Dívidas",
+  debtPayer: "Quem paga, uma hipótese até um advogado revisar",
+  debtStatus: "Situação",
+  debtYear: "Ano",
+  decisionRules: "Regras de decisão",
+  declaredDebts: "Dívidas que o edital declara",
+  deposit: "Caução",
+  description: "Descrição",
+  discount: "Desconto",
+  district: "Bairro",
+  documents: "Documentos",
+  dossier: "Dossiê",
+  downloadCosts: "Baixar a planilha de custos",
+  editCostLine: "Editar ou remover esta linha",
   email: "E-mail",
-  emptyActivity: "Nothing happened on its own yet.",
-  emptyBids: "No bids recorded yet.",
-  emptyDebts: "No debt recorded yet.",
-  emptyFilteredLots: "No lot matches these filters.",
-  emptyGroups: "Start a group to track lots with your partners.",
-  emptyOpportunities: "No lots yet. Import the CAIXA list of a state or add a lot by hand.",
-  emptyReviews: "No review recorded yet.",
-  evidence: "Evidence",
-  exitRule: "Rule for leaving before the sale",
+  emptyActivity: "Nada aconteceu sozinho ainda.",
+  emptyBids: "Nenhum lance registrado ainda.",
+  emptyDebts: "Nenhuma dívida registrada ainda.",
+  emptyFilteredLots: "Nenhum lote atende a esses filtros.",
+  emptyGroups: "Crie um grupo para acompanhar lotes com seus sócios.",
+  emptyOpportunities:
+    "Ainda não há lotes. Importe a lista da CAIXA de um estado ou adicione um lote à mão.",
+  emptyReviews: "Nenhuma revisão registrada ainda.",
+  evidence: "Evidência",
+  exitRule: "Regra para sair antes da venda",
   failedHelp:
-    "Knockdown hit an error and stopped. An import that fails saves nothing. Try again, and if it fails again, the Worker logs in the Cloudflare dashboard show the cause.",
-  failedTitle: "This request did not finish",
+    "O Knockdown encontrou um erro e parou. Uma importação que falha não salva nada. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.",
+  failedTitle: "Este pedido não terminou",
   fgtsAcceptance: "FGTS",
-  fieldHistory: "Every version of this value",
-  fileLine: "Line",
-  filterLots: "Filter the list",
-  financingAcceptance: "Financing",
-  fine: "Fine",
-  foreignListHelp: "Knockdown looks for a header row with these columns, in any order:",
-  foreignListTitle: "This file is not a CAIXA list",
-  formula: "Formula",
-  generatedBy: "Generated by",
-  groupName: "Group name",
-  groups: "Groups",
+  fieldHistory: "Todas as versões deste valor",
+  fileLine: "Linha",
+  filterLots: "Filtrar a lista",
+  financingAcceptance: "Financiamento",
+  fine: "Multa",
+  foreignListHelp:
+    "O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:",
+  foreignListTitle: "Este arquivo não é uma lista da CAIXA",
+  formula: "Fórmula",
+  generatedBy: "Gerado por",
+  groupName: "Nome do grupo",
+  groups: "Grupos",
   heldNote:
-    "Automatic moves are paused for this card until a member moves it forward or resumes them.",
-  history: "History",
-  import: "Import",
-  importFile: "CAIXA list file",
+    "Os movimentos automáticos deste card estão parados até um membro avançá-lo ou retomá-los.",
+  history: "Histórico",
+  import: "Importar",
+  importFile: "Arquivo da lista da CAIXA",
   importHelp:
-    "Download the list of a state on the CAIXA site, then upload the file here. Knockdown never visits the CAIXA site itself.",
-  importResult: "Import result",
-  interest: "Interest",
-  join: "Join this deal",
-  kind: "Property kind",
-  kinds: "Property kinds",
-  label: "Label",
-  latestListMissing: "Not in the latest list",
-  limitingMember: "Limits the group",
+    "Baixe a lista de um estado no site da CAIXA e envie o arquivo aqui. O Knockdown nunca acessa o site da CAIXA sozinho.",
+  importResult: "Resultado da importação",
+  interest: "Juros",
+  join: "Entrar neste negócio",
+  kind: "Tipo de imóvel",
+  kinds: "Tipos de imóvel",
+  label: "Nome",
+  latestListMissing: "Fora da última lista",
+  limitingMember: "Limita o grupo",
   link: "Link",
-  locationPending: "Location pending",
-  lotActivity: "Everything recorded on this lot",
-  lotBids: "Bids on this lot",
-  lotFacts: "Lot values and their evidence",
-  lotPage: "Lot",
-  lots: "Lots",
-  lotsChanged: "Changed",
-  lotsChecked: "Lots checked",
-  lotsCreated: "New",
-  lotsDelisted: "Left the list",
-  lotsSkipped: "Outside the saved search",
-  lotsUnchanged: "Unchanged",
-  maximumContribution: "Maximum contribution",
-  maximumPrice: "Maximum price",
-  medianDecision: "Median time from import to a triage decision",
-  member: "Member",
-  members: "Members",
-  metric: "Metric",
-  minimumDiscount: "Minimum discount",
-  missingInput: "Not calculated, missing",
-  missingPageHelp: "This page does not exist or belongs to another group.",
-  missingPageTitle: "Not here",
-  monthsToSale: "Months to sale",
-  move: "Move",
-  myShare: "My share",
-  neededReviews: "Reviews this lot needs",
-  needsLawyer: "Needs a lawyer",
-  nextPage: "Next",
-  nextStage: "Next auction stage",
-  note: "Note",
-  noticeLink: "Auction notice link",
-  occupancy: "Declared occupancy",
-  openGroups: "Open your groups",
-  outsideDeal: "Not in this deal",
-  pages: "Pages",
-  partOfAggregate: "Part of the aggregate to itemize",
-  paymentMethod: "Payment method",
-  paymentRules: "Payment rules",
-  pilotMetrics: "Pilot metrics",
-  plannedBid: "Planned bid",
-  pocketBidLimit: "Pocket bid limit",
-  pocketCeiling: "Pocket ceiling",
-  previousPage: "Previous",
-  price: "Price",
-  pricePending: "Price pending",
+  locationPending: "Localização pendente",
+  lotActivity: "Tudo o que foi registrado neste lote",
+  lotBids: "Lances deste lote",
+  lotFacts: "Dados do lote e suas evidências",
+  lotPage: "Lote",
+  lots: "Lotes",
+  lotsChanged: "Alterados",
+  lotsChecked: "Lotes conferidos",
+  lotsCreated: "Novos",
+  lotsDelisted: "Saíram da lista",
+  lotsSkipped: "Fora da busca salva",
+  lotsUnchanged: "Sem mudança",
+  maximumContribution: "Aporte máximo",
+  maximumPrice: "Preço máximo",
+  medianDecision: "Tempo mediano da importação à decisão da triagem",
+  member: "Membro",
+  members: "Membros",
+  metric: "Item",
+  minimumDiscount: "Desconto mínimo",
+  missingInput: "Não calculado, falta",
+  missingPageHelp: "Esta página não existe ou é de outro grupo.",
+  missingPageTitle: "Não encontrado",
+  monthsToSale: "Meses até a venda",
+  move: "Mover",
+  myShare: "Minha cota",
+  neededReviews: "Revisões que este lote precisa",
+  needsLawyer: "Precisa de advogado",
+  nextPage: "Próxima",
+  nextStage: "Próxima praça",
+  note: "Observação",
+  noticeLink: "Link do edital",
+  occupancy: "Ocupação declarada",
+  openGroups: "Abrir seus grupos",
+  outsideDeal: "Fora deste negócio",
+  pages: "Páginas",
+  partOfAggregate: "Parte da linha a detalhar",
+  paymentMethod: "Forma de pagamento",
+  paymentRules: "Regras de pagamento",
+  pilotMetrics: "Métricas do piloto",
+  plannedBid: "Lance planejado",
+  pocketBidLimit: "Lance máximo pelo bolso",
+  pocketCeiling: "Teto pelo bolso",
+  previousPage: "Anterior",
+  price: "Preço",
+  pricePending: "Preço pendente",
   principal: "Principal",
-  profession: "Profession",
-  professionalName: "Professional name",
-  professionalReviews: "Professional reviews",
-  profit: "Profit",
-  profitShare: "Profit share",
-  propertyRecordLink: "Property record link",
+  profession: "Profissão",
+  professionalName: "Nome do profissional",
+  professionalReviews: "Revisões profissionais",
+  profit: "Lucro",
+  profitShare: "Parte do lucro",
+  propertyRecordLink: "Link da matrícula",
   propertyTaxSteps:
-    "No city connector exists yet. Look up the property on the city hall portal, then record each year with its principal, fine, and interest.",
-  purchaseStructure: "Purchase structure",
-  purchaseStructurePending: "Pending until a lawyer reviews it",
-  quickTriage: "Lots triaged within two days of import",
-  rate: "Rate",
-  reason: "Reason",
-  recordBid: "Record the bid",
-  recordDebt: "Record the debt",
-  recordReview: "Record the review",
-  referenceDate: "Reference date",
-  registrationNumber: "Registration number",
-  rejectedRows: "Rows not read",
+    "Ainda não há conexão com a prefeitura. Consulte o imóvel no portal da prefeitura e registre cada ano com o principal, a multa e os juros.",
+  purchaseStructure: "Estrutura da compra",
+  purchaseStructurePending: "Pendente até um advogado revisar",
+  quickTriage: "Lotes triados em até dois dias depois da importação",
+  rate: "Taxa",
+  reason: "Motivo",
+  recordBid: "Registrar o lance",
+  recordDebt: "Registrar a dívida",
+  recordReview: "Registrar a revisão",
+  referenceDate: "Data de referência",
+  registrationNumber: "Número de registro",
+  rejectedRows: "Linhas não lidas",
   rejectedRowsHelp:
-    "Knockdown never guesses a row it cannot read. Fix the row in the file and import it again, or add the lot by hand.",
-  remove: "Remove",
-  result: "Result",
-  resumeMoves: "Resume automatic moves",
-  returnCeiling: "Return ceiling",
-  returnOnBid: "Return on bid",
-  returnOnTotalCost: "Return on total cost",
-  reviewed: "Reviewed",
-  reviewedByLawyer: "Reviewed by a lawyer",
-  reviewedOn: "Review date",
-  role: "Role",
-  ruler: "Deal ruler",
-  rulerHelp: "Drag the hammer or use the arrow keys to try a bid.",
-  runSimulation: "Simulate",
-  saleDrop: "Sale price can fall",
-  salePrice: "Sale price",
-  saleTerms: "Sale terms",
-  saleTermsHistory: "Every version of the sale terms",
-  saleType: "Sale type",
-  saleTypes: "Sale types",
-  save: "Save",
-  savedSearch: "Saved search",
-  scenario: "Scenario",
-  scope: "Scope and conclusion",
-  sensitivity: "Sensitivity",
-  shareMode: "Shares",
-  sharesMissing: "Missing:",
-  sharesOver: "Over by:",
-  shortfall: "Missing",
-  signInHelp: "Sign in through Cloudflare Access to use Knockdown.",
-  signInTitle: "Sign in",
-  signOut: "Sign out",
-  simulate: "Try this bid",
-  simulateGroup: "Simulate another group",
-  simulationNote: "Nothing here changes the saved deal.",
-  simulationResult: "Simulated group",
-  skipLink: "Skip to content",
-  source: "Source",
-  sourceLink: "Source link",
-  sourcePending: "Source pending",
-  stageDate: "Date of stage",
-  stagePrice: "Minimum price",
-  stagesPending: "No auction stage recorded",
-  state: "State",
-  states: "States, separated by commas",
-  suggestedPerson: "Suggested person",
-  targetProfit: "Target profit",
-  taskAffects: "Affects",
-  taskNeeds: "Needs",
-  taskReason: "Why",
-  tasks: "Open tasks",
-  theme: "Theme",
-  timing: "Paid",
+    "O Knockdown nunca adivinha uma linha que não consegue ler. Corrija a linha no arquivo e importe de novo, ou adicione o lote à mão.",
+  remove: "Remover",
+  result: "Resultado",
+  resumeMoves: "Retomar os movimentos automáticos",
+  returnCeiling: "Teto pelo retorno",
+  returnOnBid: "Retorno sobre o lance",
+  returnOnTotalCost: "Retorno sobre o custo total",
+  reviewed: "Revisado",
+  reviewedByLawyer: "Revisado por advogado",
+  reviewedOn: "Data da revisão",
+  role: "Papel",
+  ruler: "Régua do negócio",
+  rulerHelp: "Arraste o martelo ou use as setas do teclado para testar um lance.",
+  runSimulation: "Simular",
+  saleDrop: "O preço de venda pode cair",
+  salePrice: "Preço de venda",
+  saleTerms: "Condições de venda",
+  saleTermsHistory: "Todas as versões das condições de venda",
+  saleType: "Modalidade de venda",
+  saleTypes: "Modalidades de venda",
+  save: "Salvar",
+  savedSearch: "Busca salva",
+  scenario: "Cenário",
+  scope: "Escopo e conclusão",
+  sensitivity: "Sensibilidade",
+  shareMode: "Cotas",
+  sharesMissing: "Faltam:",
+  sharesOver: "Sobram:",
+  shortfall: "Falta",
+  signInHelp: "Entre pelo Cloudflare Access para usar o Knockdown.",
+  signInTitle: "Entrar",
+  signOut: "Sair",
+  simulate: "Testar este lance",
+  simulateGroup: "Simular outro grupo",
+  simulationNote: "Nada aqui altera o negócio salvo.",
+  simulationResult: "Grupo simulado",
+  skipLink: "Pular para o conteúdo",
+  source: "Fonte",
+  sourceLink: "Link da fonte",
+  sourcePending: "Fonte pendente",
+  stageDate: "Data da praça",
+  stagePrice: "Lance mínimo",
+  stagesPending: "Nenhuma praça registrada",
+  state: "Estado",
+  states: "Estados, separados por vírgula",
+  suggestedPerson: "Pessoa sugerida",
+  targetProfit: "Lucro desejado",
+  taskAffects: "Afeta",
+  taskNeeds: "Precisa de",
+  taskReason: "Por quê",
+  tasks: "Pendências abertas",
+  theme: "Tema",
+  timing: "Quando é pago",
   total: "Total",
-  totalCost: "Total cost",
-  triage: "Triage",
-  triageAnalyze: "Analyze",
-  triageDiscard: "Discard",
-  typedShare: "Typed share (%)",
-  undo: "Undo",
-  value: "Value",
-  vote: "Vote",
-  voteAgainst: "Against",
-  voteFor: "For",
-  waitingFor: "Waiting for",
-  waitingForReview: "Waiting for a review",
-  weeklyTriage: "Lots triaged per week, by the Monday that starts the week",
+  totalCost: "Custo total",
+  triage: "Triagem",
+  triageAnalyze: "Analisar",
+  triageDiscard: "Descartar",
+  typedShare: "Cota digitada (%)",
+  undo: "Desfazer",
+  value: "Valor",
+  vote: "Votação",
+  voteAgainst: "Contra",
+  voteFor: "A favor",
+  waitingFor: "Esperando",
+  waitingForReview: "Esperando revisão",
+  weeklyTriage: "Lotes triados por semana, pela segunda-feira que abre a semana",
 } as const;
 
 export const problemTexts: Readonly<Record<string, string>> = {
-  "acceptance-without-source": "Say where the financing or FGTS answer comes from.",
-  amount: "An amount is negative or is not a valid number.",
-  bid: "Type the bid amount and choose its status.",
-  "bid-deposit": "The deposit must be an amount of zero or more.",
-  "bid-owner": "Only the person who recorded this bid can undo it.",
-  "bid-stage": "Choose a valid auction stage.",
-  checklist: "Choose a checklist item and its status.",
-  "checklist-item": "That checklist item does not apply to the sale type of this lot.",
-  "class-without-value": "Type the value, or mark it as missing.",
-  column: "Choose the column to move the card to.",
-  "confirmation-without-source": "A confirmed value needs its source.",
-  contributions: "Type at least one contribution, each an amount of zero or more.",
-  debt: "Choose the kind of debt, its status, and who pays it.",
+  "acceptance-without-source": "Diga de onde vem a resposta sobre financiamento ou FGTS.",
+  amount: "Um valor está negativo ou não é um número válido.",
+  bid: "Digite o valor do lance e escolha a situação.",
+  "bid-deposit": "A caução precisa ser um valor de zero ou mais.",
+  "bid-owner": "Só quem registrou este lance pode desfazê-lo.",
+  "bid-stage": "Escolha uma praça válida.",
+  checklist: "Escolha um item do checklist e a situação dele.",
+  "checklist-item": "Esse item do checklist não vale para a modalidade de venda deste lote.",
+  "class-without-value": "Digite o valor ou marque que ele está faltando.",
+  column: "Escolha a coluna para onde o card vai.",
+  "confirmation-without-source": "Um valor confirmado precisa da fonte.",
+  contributions: "Digite pelo menos um aporte, cada um de zero ou mais.",
+  debt: "Escolha o tipo da dívida, a situação e quem paga.",
   "debt-amounts":
-    "Type the principal, the fine, and the interest. None can be negative, and the total must be above zero.",
-  "debt-source": "Say where the debt was found.",
-  "debt-year": "Type a valid year for the debt.",
-  duplicate: "This lot is already in the group.",
-  email: "Type a valid e-mail address.",
-  field: "Choose the value to record and how it is known.",
-  file: "Choose the CAIXA list file to import.",
-  "itemized-kind": "The aggregate line cannot be marked as one of its own parts.",
-  label: "Type a label for the cost line.",
-  member: "Choose a member of this deal and type a valid contribution.",
-  "months-to-sale": "Type the months to sale as a whole number of zero or more.",
-  name: "Type a name.",
-  person: "That person is not a member of this group.",
-  profession: "Choose the profession of the reviewer.",
-  "professional-name": "Type the name of the professional.",
-  "reason-required": "Say why the card goes back or leaves the board.",
-  "reference-date": "Type the date the debt amounts refer to.",
-  "registration-number": "Type the registration number of the professional.",
-  "review-date": "Type the date of the review.",
-  rule: "Choose a decision rule for this subject.",
-  "sale-price-source": "A confirmed sale price needs its source.",
-  "sale-terms": "Answer the financing, FGTS, and occupancy questions.",
-  "same-column": "The card is already in that column.",
-  scope: "Describe what the professional reviewed.",
-  "share-mode": "Choose a share mode.",
-  source: "A confirmed cost needs its source.",
-  "stage-date": "Type a valid date for each auction stage.",
-  "stage-order": "List the auction stages in date order.",
-  "stage-price": "The minimum price of a stage cannot be negative.",
-  state: "Type the state as two letters, such as SE.",
-  status: "Choose a bid status that fits this bid.",
-  subjects: "Choose only subjects that this profession covers for this lot.",
-  "target-profit": "Type the target profit as an amount.",
-  undo: "This card has no automatic move to undo.",
-  "value-kind": "That kind of value does not fit this field.",
-  "value-out-of-range": "That value is outside the range this field allows.",
-  "value-without-class": "Choose how the value is known.",
-  vote: "Choose what you vote on and your vote.",
+    "Digite o principal, a multa e os juros. Nenhum pode ser negativo, e o total precisa ser maior que zero.",
+  "debt-source": "Diga onde a dívida foi encontrada.",
+  "debt-year": "Digite um ano válido para a dívida.",
+  duplicate: "Este lote já está no grupo.",
+  email: "Digite um e-mail válido.",
+  field: "Escolha o dado a registrar e como ele é conhecido.",
+  file: "Escolha o arquivo da lista da CAIXA para importar.",
+  "itemized-kind": "A linha a detalhar não pode ser marcada como parte dela mesma.",
+  label: "Digite um nome para a linha de custo.",
+  member: "Escolha um membro deste negócio e digite um aporte válido.",
+  "months-to-sale": "Digite os meses até a venda como um número inteiro de zero ou mais.",
+  name: "Digite um nome.",
+  person: "Essa pessoa não é membro deste grupo.",
+  profession: "Escolha a profissão de quem revisou.",
+  "professional-name": "Digite o nome do profissional.",
+  "reason-required": "Diga por que o card volta ou sai do quadro.",
+  "reference-date": "Digite a data a que os valores da dívida se referem.",
+  "registration-number": "Digite o número de registro do profissional.",
+  "review-date": "Digite a data da revisão.",
+  rule: "Escolha uma regra de decisão para este assunto.",
+  "sale-price-source": "Um preço de venda confirmado precisa da fonte.",
+  "sale-terms": "Responda as perguntas sobre financiamento, FGTS e ocupação.",
+  "same-column": "O card já está nessa coluna.",
+  scope: "Descreva o que o profissional revisou.",
+  "share-mode": "Escolha como dividir as cotas.",
+  source: "Um custo confirmado precisa da fonte.",
+  "stage-date": "Digite uma data válida para cada praça.",
+  "stage-order": "Coloque as praças em ordem de data.",
+  "stage-price": "O lance mínimo de uma praça não pode ser negativo.",
+  state: "Digite o estado com duas letras, como SE.",
+  status: "Escolha uma situação que combine com este lance.",
+  subjects: "Escolha só assuntos que esta profissão cobre neste lote.",
+  "target-profit": "Digite o lucro desejado como um valor.",
+  undo: "Este card não tem movimento automático para desfazer.",
+  "value-kind": "Esse tipo de valor não serve para este dado.",
+  "value-out-of-range": "Esse valor está fora do intervalo que este dado aceita.",
+  "value-without-class": "Escolha como o valor é conhecido.",
+  vote: "Escolha o que está votando e o seu voto.",
 };
 
 export function acceptanceLabel(acceptance: Acceptance): string {
   switch (acceptance) {
     case Acceptance.ACCEPTED: {
-      return "Accepted for this lot";
+      return "Aceito neste lote";
     }
     case Acceptance.PENDING: {
-      return "Not confirmed";
+      return "Não confirmado";
     }
     case Acceptance.REFUSED: {
-      return "Not accepted for this lot";
+      return "Não aceito neste lote";
     }
   }
 }
@@ -349,64 +351,64 @@ export function acceptanceLabel(acceptance: Acceptance): string {
 export function activityLabel(kind: ActivityKind): string {
   switch (kind) {
     case ActivityKind.BID_RECORDED: {
-      return "Recorded a bid";
+      return "Registrou um lance";
     }
     case ActivityKind.BID_UNDONE: {
-      return "Undid a bid";
+      return "Desfez um lance";
     }
     case ActivityKind.CARD_MOVED: {
-      return "Moved a card";
+      return "Moveu um card";
     }
     case ActivityKind.CHECKLIST_ANSWERED: {
-      return "Answered a checklist item";
+      return "Respondeu um item do checklist";
     }
     case ActivityKind.COST_LINE_REMOVED: {
-      return "Removed a cost line";
+      return "Removeu uma linha de custo";
     }
     case ActivityKind.COST_LINE_SAVED: {
-      return "Saved a cost line";
+      return "Salvou uma linha de custo";
     }
     case ActivityKind.DAILY_RUN: {
-      return "Checked every card";
+      return "Conferiu todos os cards";
     }
     case ActivityKind.DEAL_CHANGED: {
-      return "Changed the deal";
+      return "Alterou o negócio";
     }
     case ActivityKind.DEBT_RECORDED: {
-      return "Recorded a debt";
+      return "Registrou uma dívida";
     }
     case ActivityKind.DEBT_REMOVED: {
-      return "Removed a debt";
+      return "Removeu uma dívida";
     }
     case ActivityKind.DOCUMENTS_CHANGED: {
-      return "Changed the documents of a lot";
+      return "Alterou os documentos de um lote";
     }
     case ActivityKind.LIST_IMPORTED: {
-      return "Imported a list";
+      return "Importou uma lista";
     }
     case ActivityKind.LOT_CHANGED: {
-      return "Recorded a change in a lot";
+      return "Registrou uma mudança num lote";
     }
     case ActivityKind.LOT_CREATED: {
-      return "Added a lot";
+      return "Adicionou um lote";
     }
     case ActivityKind.REVIEW_RECORDED: {
-      return "Recorded a professional review";
+      return "Registrou uma revisão profissional";
     }
     case ActivityKind.SALE_TERMS_CHANGED: {
-      return "Changed the sale terms of a lot";
+      return "Alterou as condições de venda de um lote";
     }
     case ActivityKind.SALE_TERMS_CHECKED: {
-      return "Checked the sale terms again";
+      return "Conferiu de novo as condições de venda";
     }
     case ActivityKind.SCENARIO_CHANGED: {
-      return "Changed the scenario";
+      return "Alterou o cenário";
     }
     case ActivityKind.SETTINGS_CHANGED: {
-      return "Changed the group settings";
+      return "Alterou as configurações do grupo";
     }
     case ActivityKind.VOTE_CAST: {
-      return "Recorded a vote";
+      return "Registrou um voto";
     }
   }
 }
@@ -414,22 +416,22 @@ export function activityLabel(kind: ActivityKind): string {
 export function bidStatusLabel(status: BidStatus): string {
   switch (status) {
     case BidStatus.LOST: {
-      return "Lost";
+      return "Perdido";
     }
     case BidStatus.OUTBID: {
-      return "Outbid";
+      return "Superado";
     }
     case BidStatus.PLACED: {
-      return "Placed";
+      return "Dado";
     }
     case BidStatus.PLANNED: {
-      return "Planned";
+      return "Planejado";
     }
     case BidStatus.WITHDRAWN: {
-      return "Withdrawn";
+      return "Retirado";
     }
     case BidStatus.WON: {
-      return "Won";
+      return "Arrematado";
     }
   }
 }
@@ -437,13 +439,13 @@ export function bidStatusLabel(status: BidStatus): string {
 export function bindingLabel(limit: BindingLimit): string {
   switch (limit) {
     case BindingLimit.BOTH: {
-      return "Return and pocket bind together";
+      return "O retorno e o bolso limitam juntos";
     }
     case BindingLimit.POCKET: {
-      return "The pocket binds";
+      return "O bolso limita";
     }
     case BindingLimit.RETURN: {
-      return "The return binds";
+      return "O retorno limita";
     }
   }
 }
@@ -451,25 +453,25 @@ export function bindingLabel(limit: BindingLimit): string {
 export function boardColumnLabel(column: BoardColumn): string {
   switch (column) {
     case BoardColumn.BID_PLACED: {
-      return "Bid placed";
+      return "Lance dado";
     }
     case BoardColumn.DILIGENCE: {
-      return "Diligence";
+      return "Diligência";
     }
     case BoardColumn.DISCARDED: {
-      return "Discarded";
+      return "Descartado";
     }
     case BoardColumn.DISCOVERED: {
-      return "Discovered";
+      return "Descoberto";
     }
     case BoardColumn.IN_ANALYSIS: {
-      return "In analysis";
+      return "Em análise";
     }
     case BoardColumn.READY_TO_BID: {
-      return "Ready to bid";
+      return "Pronto para lance";
     }
     case BoardColumn.WON: {
-      return "Won";
+      return "Arrematado";
     }
   }
 }
@@ -477,25 +479,25 @@ export function boardColumnLabel(column: BoardColumn): string {
 export function boardRuleLabel(column: BoardColumn): string {
   switch (column) {
     case BoardColumn.BID_PLACED: {
-      return "A bid was recorded as placed";
+      return "Um lance foi registrado como dado";
     }
     case BoardColumn.DILIGENCE: {
-      return "The notice and the property record links are recorded";
+      return "Os links do edital e da matrícula estão registrados";
     }
     case BoardColumn.DISCARDED: {
-      return "Triage rejected it, or a member discarded it with a reason";
+      return "A triagem rejeitou, ou um membro descartou com um motivo";
     }
     case BoardColumn.DISCOVERED: {
-      return "Imported or typed, and inside the saved search";
+      return "Importado ou digitado, e dentro da busca salva";
     }
     case BoardColumn.IN_ANALYSIS: {
-      return "Triage passed";
+      return "Passou na triagem";
     }
     case BoardColumn.READY_TO_BID: {
-      return "No critical task, a ceiling, and everyone voted to bid";
+      return "Sem pendência crítica, com teto, e todos votaram pelo lance";
     }
     case BoardColumn.WON: {
-      return "A bid was recorded as won";
+      return "Um lance foi registrado como arrematado";
     }
   }
 }
@@ -503,73 +505,73 @@ export function boardRuleLabel(column: BoardColumn): string {
 export function checklistLabel(item: ChecklistItem): string {
   switch (item) {
     case ChecklistItem.APPEAL_RISK: {
-      return "Pending appeals against the sale";
+      return "Recursos pendentes contra a venda";
     }
     case ChecklistItem.AREA_AND_REGULARIZATION: {
-      return "Area and regularization of the building";
+      return "Área e regularização da construção";
     }
     case ChecklistItem.ASSETS_INCLUDED: {
-      return "Assets included in the unit";
+      return "Bens incluídos na unidade";
     }
     case ChecklistItem.AUCTION_NOTICE: {
-      return "Auction notice read";
+      return "Edital lido";
     }
     case ChecklistItem.AUCTION_STAGES: {
-      return "First and second auction dates";
+      return "Datas da primeira e da segunda praça";
     }
     case ChecklistItem.COMMISSION: {
-      return "Auctioneer commission";
+      return "Comissão do leiloeiro";
     }
     case ChecklistItem.CONDOMINIUM_DEBTS: {
-      return "Condominium debts";
+      return "Dívidas de condomínio";
     }
     case ChecklistItem.COURT_APPROVAL: {
-      return "Court approval of the sale";
+      return "Homologação judicial da venda";
     }
     case ChecklistItem.COURT_CASE: {
-      return "Court case number and status";
+      return "Número e andamento do processo";
     }
     case ChecklistItem.DEBT_RESPONSIBILITY: {
-      return "Who pays the debts according to the notice";
+      return "Quem paga as dívidas segundo o edital";
     }
     case ChecklistItem.DEPOSIT_RULES: {
-      return "Deposit rules";
+      return "Regras da caução";
     }
     case ChecklistItem.EVICTION_STEPS: {
-      return "Eviction steps and costs";
+      return "Etapas e custos da desocupação";
     }
     case ChecklistItem.FINANCING: {
-      return "Financing and FGTS acceptance for this lot";
+      return "Aceite de financiamento e FGTS neste lote";
     }
     case ChecklistItem.FORMER_OWNER_PREFERENCE: {
-      return "Former owner preference right";
+      return "Direito de preferência do antigo dono";
     }
     case ChecklistItem.LIENS: {
-      return "Liens on the property record";
+      return "Ônus na matrícula";
     }
     case ChecklistItem.MUNICIPAL_PROPERTY_TAX: {
-      return "Municipal property tax debt";
+      return "Dívida de IPTU";
     }
     case ChecklistItem.OCCUPANCY: {
-      return "Occupancy";
+      return "Ocupação";
     }
     case ChecklistItem.PAYMENT_RULES: {
-      return "Payment rules";
+      return "Regras de pagamento";
     }
     case ChecklistItem.POSSESSION_ORDER: {
-      return "Order to take possession";
+      return "Ordem de imissão na posse";
     }
     case ChecklistItem.PROPERTY_RECORD: {
-      return "Current property record";
+      return "Matrícula atualizada";
     }
     case ChecklistItem.PROPOSAL_RULES: {
-      return "Proposal rules";
+      return "Regras da proposta";
     }
     case ChecklistItem.REGISTRATION_COSTS: {
-      return "Transfer tax, deed, and registry costs";
+      return "Custos de ITBI, escritura e registro";
     }
     case ChecklistItem.SUCCESSION_RISK: {
-      return "Risk of inheriting the company debts";
+      return "Risco de herdar as dívidas da empresa";
     }
   }
 }
@@ -577,13 +579,13 @@ export function checklistLabel(item: ChecklistItem): string {
 export function checklistStatusLabel(status: ChecklistStatus): string {
   switch (status) {
     case ChecklistStatus.CLEAR: {
-      return "Clear";
+      return "Sem problema";
     }
     case ChecklistStatus.CONCERN: {
-      return "Concern";
+      return "Com problema";
     }
     case ChecklistStatus.OPEN: {
-      return "Open";
+      return "Em aberto";
     }
   }
 }
@@ -591,22 +593,22 @@ export function checklistStatusLabel(status: ChecklistStatus): string {
 export function costGroupLabel(group: CostGroup): string {
   switch (group) {
     case CostGroup.ACQUISITION: {
-      return "Acquisition";
+      return "Aquisição";
     }
     case CostGroup.CARRYING: {
-      return "Carrying";
+      return "Manutenção";
     }
     case CostGroup.EXIT: {
-      return "Exit";
+      return "Saída";
     }
     case CostGroup.REGULARIZATION: {
-      return "Regularization and possession";
+      return "Regularização e posse";
     }
     case CostGroup.RENOVATION: {
-      return "Renovation";
+      return "Reforma";
     }
     case CostGroup.TAX: {
-      return "Tax";
+      return "Imposto";
     }
   }
 }
@@ -614,22 +616,22 @@ export function costGroupLabel(group: CostGroup): string {
 export function costKindLabel(kind: CostLineKind): string {
   switch (kind) {
     case CostLineKind.AGGREGATE: {
-      return "Aggregate to itemize";
+      return "Agregado a detalhar";
     }
     case CostLineKind.FIXED: {
-      return "Fixed";
+      return "Fixo";
     }
     case CostLineKind.INCOME_TAX: {
-      return "Income tax rate on the gain";
+      return "Alíquota de IR sobre o ganho";
     }
     case CostLineKind.MONTHLY: {
-      return "Monthly";
+      return "Mensal";
     }
     case CostLineKind.PERCENTAGE_OF_BID: {
-      return "Percentage of the bid";
+      return "Percentual do lance";
     }
     case CostLineKind.PERCENTAGE_OF_SALE: {
-      return "Percentage of the sale price";
+      return "Percentual do preço de venda";
     }
   }
 }
@@ -637,19 +639,19 @@ export function costKindLabel(kind: CostLineKind): string {
 export function dealChangeLabel(change: DealChange): string {
   switch (change) {
     case DealChange.JOINED: {
-      return "Joined the deal";
+      return "Entrou no negócio";
     }
     case DealChange.LEFT: {
-      return "Left the deal";
+      return "Saiu do negócio";
     }
     case DealChange.MEMBER_UPDATED: {
-      return "Changed a member";
+      return "Alterou um membro";
     }
     case DealChange.SHARE_MODE: {
-      return "Changed the share mode";
+      return "Alterou a divisão das cotas";
     }
     case DealChange.TERMS: {
-      return "Changed the purchase structure or the exit rule";
+      return "Alterou a estrutura da compra ou a regra de saída";
     }
   }
 }
@@ -657,13 +659,13 @@ export function dealChangeLabel(change: DealChange): string {
 export function debtKindLabel(kind: DebtKind): string {
   switch (kind) {
     case DebtKind.CONDOMINIUM: {
-      return "Condominium";
+      return "Condomínio";
     }
     case DebtKind.MUNICIPAL_PROPERTY_TAX: {
-      return "Municipal property tax";
+      return "IPTU";
     }
     case DebtKind.OTHER: {
-      return "Other debt";
+      return "Outra dívida";
     }
   }
 }
@@ -671,13 +673,13 @@ export function debtKindLabel(kind: DebtKind): string {
 export function debtPayerLabel(payer: DebtPayer): string {
   switch (payer) {
     case DebtPayer.BUYER: {
-      return "The buyer";
+      return "O comprador";
     }
     case DebtPayer.SALE_PROCEEDS: {
-      return "The sale price";
+      return "O preço da venda";
     }
     case DebtPayer.SELLER: {
-      return "The seller";
+      return "O vendedor";
     }
   }
 }
@@ -685,16 +687,16 @@ export function debtPayerLabel(payer: DebtPayer): string {
 export function debtPeriodLabel(period: DebtPeriod): string {
   switch (period) {
     case DebtPeriod.ACQUISITION_YEAR: {
-      return "From the year of the acquisition";
+      return "Do ano da aquisição";
     }
     case DebtPeriod.AFTER_ACQUISITION: {
-      return "From the years after the acquisition";
+      return "Dos anos depois da aquisição";
     }
     case DebtPeriod.BEFORE_ACQUISITION: {
-      return "From the years before the acquisition";
+      return "Dos anos antes da aquisição";
     }
     case DebtPeriod.WITHOUT_YEAR: {
-      return "Without a year";
+      return "Sem ano";
     }
   }
 }
@@ -702,13 +704,13 @@ export function debtPeriodLabel(period: DebtPeriod): string {
 export function debtStatusLabel(status: DebtStatus): string {
   switch (status) {
     case DebtStatus.ACTIVE_DEBT: {
-      return "In active debt";
+      return "Em dívida ativa";
     }
     case DebtStatus.INSTALLMENTS: {
-      return "In installments";
+      return "Parcelada";
     }
     case DebtStatus.OPEN: {
-      return "Open";
+      return "Em aberto";
     }
   }
 }
@@ -716,13 +718,13 @@ export function debtStatusLabel(status: DebtStatus): string {
 export function decisionRuleLabel(rule: DecisionRule): string {
   switch (rule) {
     case DecisionRule.EVERYONE: {
-      return "Everyone";
+      return "Todos";
     }
     case DecisionRule.MAJORITY_OF_PEOPLE: {
-      return "Majority of people";
+      return "Maioria das pessoas";
     }
     case DecisionRule.MAJORITY_OF_SHARES: {
-      return "Majority of shares";
+      return "Maioria das cotas";
     }
   }
 }
@@ -730,65 +732,65 @@ export function decisionRuleLabel(rule: DecisionRule): string {
 export function decisionSubjectLabel(subject: DecisionSubject): string {
   switch (subject) {
     case DecisionSubject.ACCEPT_OFFER: {
-      return "Accept a purchase offer";
+      return "Aceitar uma proposta de compra";
     }
     case DecisionSubject.ENTER_AUCTION: {
-      return "Bid in this auction";
+      return "Dar lance neste leilão";
     }
     case DecisionSubject.RENOVATION_OVER_BUDGET: {
-      return "Spend over the renovation budget";
+      return "Gastar acima do orçamento da reforma";
     }
     case DecisionSubject.SET_CEILING: {
-      return "Set the ceiling";
+      return "Definir o teto";
     }
     case DecisionSubject.TRIAGE: {
-      return "Triage";
+      return "Triagem";
     }
   }
 }
 
 export function entryCountText(entryCount: number): string {
-  return `Show all ${String(entryCount)} entries`;
+  return `Mostrar os ${String(entryCount)} registros`;
 }
 
 export function evidenceLabel(evidenceClass: EvidenceClass): string {
   switch (evidenceClass) {
     case EvidenceClass.CONFIRMED: {
-      return "Confirmed";
+      return "Confirmado";
     }
     case EvidenceClass.HYPOTHESIS: {
-      return "Hypothesis";
+      return "Hipótese";
     }
     case EvidenceClass.MISSING: {
-      return "Missing";
+      return "Faltando";
     }
     case EvidenceClass.REPORTED: {
-      return "Reported";
+      return "Informado";
     }
   }
 }
 
 export function filteredCountText(shownCount: number, totalCount: number): string {
-  return `Showing ${String(shownCount)} of ${String(totalCount)} lots`;
+  return `Mostrando ${String(shownCount)} de ${String(totalCount)} lotes`;
 }
 
 export function hoursText(hourCount: number | null): string {
-  return hourCount == null ? "" : `${String(hourCount)} hours`;
+  return hourCount == null ? "" : `${String(hourCount)} horas`;
 }
 
 export function groupProblemLabel(problem: GroupProblem): string {
   switch (problem) {
     case GroupProblem.BIDDER_COUNT: {
-      return "Choose exactly one bidder";
+      return "Escolha exatamente um titular do lance";
     }
     case GroupProblem.MEMBER_COUNT: {
-      return "A deal needs at least two members";
+      return "Um negócio precisa de pelo menos dois membros";
     }
     case GroupProblem.MISSING_CONTRIBUTION: {
-      return "Every member needs a maximum contribution";
+      return "Todo membro precisa de um aporte máximo";
     }
     case GroupProblem.TYPED_SHARES_TOTAL: {
-      return "Typed shares must add up to 100.00%";
+      return "As cotas digitadas precisam somar 100,00%";
     }
   }
 }
@@ -796,13 +798,13 @@ export function groupProblemLabel(problem: GroupProblem): string {
 export function linkKindLabel(kind: LinkKind): string {
   switch (kind) {
     case LinkKind.NOTICE: {
-      return "Auction notice";
+      return "Edital";
     }
     case LinkKind.PROPERTY_RECORD: {
-      return "Property record";
+      return "Matrícula";
     }
     case LinkKind.SOURCE: {
-      return "Source link";
+      return "Link da fonte";
     }
   }
 }
@@ -810,22 +812,22 @@ export function linkKindLabel(kind: LinkKind): string {
 export function lotFieldLabel(field: LotField): string {
   switch (field) {
     case LotField.APPRAISAL_VALUE: {
-      return "Appraisal value";
+      return "Valor de avaliação";
     }
     case LotField.DISCOUNT: {
-      return "Discount";
+      return "Desconto";
     }
     case LotField.PRICE: {
-      return "Price";
+      return "Preço";
     }
     case LotField.PRIVATE_AREA: {
-      return "Private area";
+      return "Área privativa";
     }
     case LotField.SALE_TYPE: {
-      return "Sale type";
+      return "Modalidade de venda";
     }
     case LotField.TOTAL_AREA: {
-      return "Total area";
+      return "Área total";
     }
   }
 }
@@ -833,25 +835,25 @@ export function lotFieldLabel(field: LotField): string {
 export function moveReasonLabel(reason: MoveReason): string {
   switch (reason) {
     case MoveReason.BID_PLACED: {
-      return "A bid was placed";
+      return "Um lance foi dado";
     }
     case MoveReason.BID_WON: {
-      return "The bid won";
+      return "O lance venceu";
     }
     case MoveReason.DOCUMENTS_RECORDED: {
-      return "The documents are recorded";
+      return "Os documentos foram registrados";
     }
     case MoveReason.READY_FOR_BID: {
-      return "Ready for the bid";
+      return "Pronto para o lance";
     }
     case MoveReason.TRIAGE_APPROVED: {
-      return "Triage approved";
+      return "Triagem aprovada";
     }
     case MoveReason.TRIAGE_REJECTED: {
-      return "Triage rejected";
+      return "Triagem rejeitada";
     }
     case MoveReason.UNDONE: {
-      return "A member undid the automatic move";
+      return "Um membro desfez o movimento automático";
     }
   }
 }
@@ -873,13 +875,13 @@ export function missingInputLabel(missing: MissingInput): string {
 export function occupancyLabel(occupancy: Occupancy): string {
   switch (occupancy) {
     case Occupancy.OCCUPIED: {
-      return "Occupied";
+      return "Ocupado";
     }
     case Occupancy.UNKNOWN: {
-      return "Not declared";
+      return "Não declarado";
     }
     case Occupancy.VACANT: {
-      return "Vacant";
+      return "Desocupado";
     }
   }
 }
@@ -887,31 +889,31 @@ export function occupancyLabel(occupancy: Occupancy): string {
 export function outcomeLabel(outcome: DecisionOutcome): string {
   switch (outcome) {
     case DecisionOutcome.APPROVED: {
-      return "Approved";
+      return "Aprovada";
     }
     case DecisionOutcome.OPEN: {
-      return "Open";
+      return "Em aberto";
     }
     case DecisionOutcome.REJECTED: {
-      return "Rejected";
+      return "Rejeitada";
     }
   }
 }
 
 export function pageText(pageNumber: number, pageCount: number): string {
-  return `Page ${String(pageNumber)} of ${String(pageCount)}`;
+  return `Página ${String(pageNumber)} de ${String(pageCount)}`;
 }
 
 export function paymentMethodLabel(method: PaymentMethod): string {
   switch (method) {
     case PaymentMethod.CASH: {
-      return "Cash";
+      return "À vista";
     }
     case PaymentMethod.FINANCING: {
-      return "Financing";
+      return "Financiamento";
     }
     case PaymentMethod.INSTALLMENTS: {
-      return "Installments";
+      return "Parcelado";
     }
   }
 }
@@ -919,13 +921,13 @@ export function paymentMethodLabel(method: PaymentMethod): string {
 export function professionLabel(profession: Profession): string {
   switch (profession) {
     case Profession.ACCOUNTANT: {
-      return "Accountant";
+      return "Contador";
     }
     case Profession.ENGINEER: {
-      return "Engineer";
+      return "Engenheiro";
     }
     case Profession.LAWYER: {
-      return "Lawyer";
+      return "Advogado";
     }
   }
 }
@@ -933,19 +935,19 @@ export function professionLabel(profession: Profession): string {
 export function propertyKindLabel(kind: PropertyKind): string {
   switch (kind) {
     case PropertyKind.APARTMENT: {
-      return "Apartment";
+      return "Apartamento";
     }
     case PropertyKind.COMMERCIAL: {
-      return "Commercial";
+      return "Comercial";
     }
     case PropertyKind.HOUSE: {
-      return "House";
+      return "Casa";
     }
     case PropertyKind.LAND: {
-      return "Land";
+      return "Terreno";
     }
     case PropertyKind.OTHER: {
-      return "Other";
+      return "Outro";
     }
   }
 }
@@ -953,13 +955,13 @@ export function propertyKindLabel(kind: PropertyKind): string {
 export function purchaseStructureLabel(structure: PurchaseStructure): string {
   switch (structure) {
     case PurchaseStructure.ALL_ON_RECORD: {
-      return "Every member on the property record";
+      return "Todos os membros na matrícula";
     }
     case PurchaseStructure.COMPANY: {
-      return "A company of the members";
+      return "Uma empresa dos membros";
     }
     case PurchaseStructure.HOLDER_WITH_CONTRACT: {
-      return "One holder with a contract between the members";
+      return "Um titular com contrato entre os membros";
     }
   }
 }
@@ -971,10 +973,10 @@ export function reviewSubjectLabel(subject: ReviewSubject): string {
 export function roleLabel(role: MemberRole): string {
   switch (role) {
     case MemberRole.BIDDER: {
-      return "Bidder";
+      return "Titular do lance";
     }
     case MemberRole.MEMBER: {
-      return "Member";
+      return "Membro";
     }
   }
 }
@@ -986,46 +988,46 @@ export function problemText(problem: string): string {
 export function rowProblemLabel(problem: RowProblem): string {
   switch (problem) {
     case RowProblem.INVALID_STATE: {
-      return "The state is not two letters";
+      return "O estado não tem duas letras";
     }
     case RowProblem.MISSING_IDENTIFIER: {
-      return "The property number is missing";
+      return "Falta o número do imóvel";
     }
   }
 }
 
 export function saleInMonthsText(salePriceText: string, monthCount: number): string {
-  return `${salePriceText} in ${String(monthCount)} months`;
+  return `${salePriceText} em ${String(monthCount)} meses`;
 }
 
 export function saleTermsPartLabel(part: SaleTermsPart): string {
   switch (part) {
     case SaleTermsPart.AUCTIONEER: {
-      return "Auctioneer";
+      return "Leiloeiro";
     }
     case SaleTermsPart.COMMISSION_RULE: {
-      return "Commission rule";
+      return "Regra da comissão";
     }
     case SaleTermsPart.DECLARED_DEBTS: {
-      return "Declared debts";
+      return "Dívidas declaradas";
     }
     case SaleTermsPart.FGTS_ACCEPTANCE: {
       return "FGTS";
     }
     case SaleTermsPart.FINANCING_ACCEPTANCE: {
-      return "Financing";
+      return "Financiamento";
     }
     case SaleTermsPart.OCCUPANCY: {
-      return "Occupancy";
+      return "Ocupação";
     }
     case SaleTermsPart.PAYMENT_RULES: {
-      return "Payment rules";
+      return "Regras de pagamento";
     }
     case SaleTermsPart.SOURCE: {
-      return "Source";
+      return "Fonte";
     }
     case SaleTermsPart.STAGES: {
-      return "Auction stages";
+      return "Praças";
     }
   }
 }
@@ -1033,19 +1035,19 @@ export function saleTermsPartLabel(part: SaleTermsPart): string {
 export function saleTypeLabel(saleType: SaleType): string {
   switch (saleType) {
     case SaleType.DIRECT_SALE: {
-      return "Direct sale";
+      return "Venda direta";
     }
     case SaleType.EXTRAJUDICIAL: {
-      return "Extrajudicial";
+      return "Leilão extrajudicial";
     }
     case SaleType.ISOLATED_PRODUCTIVE_UNIT: {
-      return "Isolated productive unit";
+      return "Unidade produtiva isolada";
     }
     case SaleType.JUDICIAL: {
-      return "Judicial";
+      return "Leilão judicial";
     }
     case SaleType.OPEN_BIDDING: {
-      return "Open bidding";
+      return "Licitação aberta";
     }
   }
 }
@@ -1053,13 +1055,13 @@ export function saleTypeLabel(saleType: SaleType): string {
 export function settingsPartLabel(part: SettingsPart): string {
   switch (part) {
     case SettingsPart.MEMBER: {
-      return "Added a member";
+      return "Adicionou um membro";
     }
     case SettingsPart.RULE: {
-      return "Changed a decision rule";
+      return "Alterou uma regra de decisão";
     }
     case SettingsPart.SEARCH: {
-      return "Changed the saved search";
+      return "Alterou a busca salva";
     }
   }
 }
@@ -1067,61 +1069,61 @@ export function settingsPartLabel(part: SettingsPart): string {
 export function shareModeLabel(mode: ShareMode): string {
   switch (mode) {
     case ShareMode.EQUAL: {
-      return "Equal shares";
+      return "Cotas iguais";
     }
     case ShareMode.PROPORTIONAL: {
-      return "Proportional to the maximum contribution";
+      return "Proporcional ao aporte máximo";
     }
     case ShareMode.TYPED: {
-      return "Typed percentages";
+      return "Percentuais digitados";
     }
   }
 }
 
 export function stageLabel(stageNumber: number): string {
-  return `Stage ${String(stageNumber)}`;
+  return `Praça ${String(stageNumber)}`;
 }
 
 export function taskLabel(kind: TaskKind): string {
   switch (kind) {
     case TaskKind.ADD_NOTICE_LINK: {
-      return "Add the auction notice";
+      return "Adicionar o edital";
     }
     case TaskKind.ADD_PROPERTY_RECORD_LINK: {
-      return "Add the property record";
+      return "Adicionar a matrícula";
     }
     case TaskKind.ADD_SOURCE_LINK: {
-      return "Add the link to the source of this lot";
+      return "Adicionar o link da fonte deste lote";
     }
     case TaskKind.CHECK_PROPERTY_TAX: {
-      return "Check the municipal property tax debt";
+      return "Conferir a dívida de IPTU";
     }
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
-      return "Choose the purchase structure with the lawyer";
+      return "Escolher a estrutura da compra com o advogado";
     }
     case TaskKind.FILL_COST_LINE: {
-      return "Fill in the cost line";
+      return "Preencher a linha de custo";
     }
     case TaskKind.FILL_MONTHS_TO_SALE: {
-      return "Fill in the months to sale";
+      return "Preencher os meses até a venda";
     }
     case TaskKind.FILL_SALE_PRICE: {
-      return "Fill in the sale price";
+      return "Preencher o preço de venda";
     }
     case TaskKind.FIX_PURCHASE_GROUP: {
-      return "Fix the purchase group";
+      return "Acertar o grupo de compra";
     }
     case TaskKind.RECHECK_SALE_TERMS: {
-      return "Check the sale terms again";
+      return "Conferir de novo as condições de venda";
     }
     case TaskKind.REQUEST_REVIEW: {
-      return "Get a professional review";
+      return "Pedir uma revisão profissional";
     }
     case TaskKind.RESOLVE_CONCERN: {
-      return "Resolve the concern";
+      return "Resolver o problema";
     }
     case TaskKind.RESOLVE_SOURCE_CONFLICT: {
-      return "Settle the value the latest list contradicts";
+      return "Decidir o valor que a última lista contradiz";
     }
   }
 }
@@ -1129,43 +1131,43 @@ export function taskLabel(kind: TaskKind): string {
 export function taskReasonText(kind: TaskKind): string {
   switch (kind) {
     case TaskKind.ADD_NOTICE_LINK: {
-      return "The auction notice sets the rules of the sale.";
+      return "O edital define as regras da venda.";
     }
     case TaskKind.ADD_PROPERTY_RECORD_LINK: {
-      return "The property record shows the owner and the liens.";
+      return "A matrícula mostra o dono e os ônus.";
     }
     case TaskKind.ADD_SOURCE_LINK: {
-      return "Every value of the lot needs a source.";
+      return "Todo dado do lote precisa de uma fonte.";
     }
     case TaskKind.CHECK_PROPERTY_TAX: {
-      return "Unpaid property tax can become a cost of the buyer.";
+      return "IPTU atrasado pode virar custo de quem compra.";
     }
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
-      return "A group purchase needs a structure a lawyer approved.";
+      return "Uma compra em grupo precisa de uma estrutura aprovada por um advogado.";
     }
     case TaskKind.FILL_COST_LINE: {
-      return "A cost without an amount leaves the results not calculated.";
+      return "Um custo sem valor deixa os resultados sem cálculo.";
     }
     case TaskKind.FILL_MONTHS_TO_SALE: {
-      return "Monthly costs need the time until the sale.";
+      return "Custos mensais precisam do tempo até a venda.";
     }
     case TaskKind.FILL_SALE_PRICE: {
-      return "Every result starts from the sale price.";
+      return "Todo resultado parte do preço de venda.";
     }
     case TaskKind.FIX_PURCHASE_GROUP: {
-      return "The roles, shares, or contributions of the group do not fit together.";
+      return "Os papéis, as cotas ou os aportes do grupo não fecham.";
     }
     case TaskKind.RECHECK_SALE_TERMS: {
-      return "The auction is this week, and its dates and prices were last checked before that.";
+      return "O leilão é nesta semana, e as datas e os valores foram conferidos antes disso.";
     }
     case TaskKind.REQUEST_REVIEW: {
-      return "A professional must review the assumptions of this profession.";
+      return "Um profissional precisa revisar as hipóteses da área dele.";
     }
     case TaskKind.RESOLVE_CONCERN: {
-      return "A member marked this diligence item as a concern.";
+      return "Um membro marcou este item da diligência com problema.";
     }
     case TaskKind.RESOLVE_SOURCE_CONFLICT: {
-      return "The latest list disagrees with a value a member confirmed.";
+      return "A última lista discorda de um valor que um membro confirmou.";
     }
   }
 }
@@ -1173,43 +1175,43 @@ export function taskReasonText(kind: TaskKind): string {
 export function taskEvidenceText(kind: TaskKind): string {
   switch (kind) {
     case TaskKind.ADD_NOTICE_LINK: {
-      return "A link to the notice of this lot.";
+      return "Um link para o edital deste lote.";
     }
     case TaskKind.ADD_PROPERTY_RECORD_LINK: {
-      return "A link to a recent copy of the property record.";
+      return "Um link para uma cópia recente da matrícula.";
     }
     case TaskKind.ADD_SOURCE_LINK: {
-      return "The link to the page of the lot.";
+      return "O link da página do lote.";
     }
     case TaskKind.CHECK_PROPERTY_TAX: {
-      return "The debt of each year from the city hall portal, or the checklist answer.";
+      return "A dívida de cada ano no portal da prefeitura, ou a resposta do checklist.";
     }
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
-      return "The structure the group chose with its lawyer.";
+      return "A estrutura que o grupo escolheu com o advogado.";
     }
     case TaskKind.FILL_COST_LINE: {
-      return "An amount or a rate with its evidence.";
+      return "Um valor ou uma taxa, com a evidência.";
     }
     case TaskKind.FILL_MONTHS_TO_SALE: {
-      return "The number of months until the sale.";
+      return "O número de meses até a venda.";
     }
     case TaskKind.FILL_SALE_PRICE: {
-      return "A sale price with its evidence.";
+      return "Um preço de venda com a evidência.";
     }
     case TaskKind.FIX_PURCHASE_GROUP: {
-      return "One bidder, a maximum contribution for each member, and shares that add up.";
+      return "Um titular do lance, um aporte máximo para cada membro e cotas que fecham.";
     }
     case TaskKind.RECHECK_SALE_TERMS: {
-      return "Open the notice and save the sale terms again, even if nothing changed.";
+      return "Abra o edital e salve as condições de venda de novo, mesmo que nada tenha mudado.";
     }
     case TaskKind.REQUEST_REVIEW: {
-      return "The professional's name, registration number, date, and scope.";
+      return "Nome, número de registro, data e escopo do profissional.";
     }
     case TaskKind.RESOLVE_CONCERN: {
-      return "A note and a source that clear the concern.";
+      return "Uma observação e uma fonte que resolvam o problema.";
     }
     case TaskKind.RESOLVE_SOURCE_CONFLICT: {
-      return "A new version of the value with its source.";
+      return "Uma nova versão do valor, com a fonte.";
     }
   }
 }
@@ -1217,19 +1219,19 @@ export function taskEvidenceText(kind: TaskKind): string {
 export function taskEffectLabel(effect: TaskEffect): string {
   switch (effect) {
     case TaskEffect.BID_CEILING: {
-      return "the bid ceiling";
+      return "o teto de lance";
     }
     case TaskEffect.EVIDENCE: {
-      return "the evidence of the lot";
+      return "a evidência do lote";
     }
     case TaskEffect.GROUP_SHARES: {
-      return "the shares of the group";
+      return "as cotas do grupo";
     }
     case TaskEffect.PROFIT: {
-      return "the profit";
+      return "o lucro";
     }
     case TaskEffect.READY_TO_BID: {
-      return "the move to Ready to bid";
+      return "a ida para Pronto para lance";
     }
   }
 }
@@ -1242,10 +1244,10 @@ export function taskText(task: Task): string {
 export function timingLabel(timing: CostTiming): string {
   switch (timing) {
     case CostTiming.AT_SALE: {
-      return "At the sale";
+      return "Na venda";
     }
     case CostTiming.BEFORE_SALE: {
-      return "Before the sale";
+      return "Antes da venda";
     }
   }
 }
@@ -1287,16 +1289,16 @@ function taskSubjectLabel(task: Task): string {
 function dealAssumptionLabel(assumption: DealAssumption): string {
   switch (assumption) {
     case DealAssumption.DEBT_PAYER: {
-      return "Who pays the recorded debts";
+      return "Quem paga as dívidas registradas";
     }
     case DealAssumption.INCOME_TAX_RATE: {
-      return "Income tax rate on the gain";
+      return "Alíquota de IR sobre o ganho";
     }
     case DealAssumption.PURCHASE_STRUCTURE: {
-      return "Purchase structure of the group";
+      return "Estrutura de compra do grupo";
     }
     case DealAssumption.RENOVATION_COST: {
-      return "Renovation cost and building condition";
+      return "Custo da reforma e estado da construção";
     }
   }
 }

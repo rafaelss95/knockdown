@@ -11,7 +11,8 @@ import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import { copy, problemText } from "#source/adapters/http/copy.ts";
 import {
-  basisPointsToInput,
+  basisPointsToField,
+  centsToField,
   centsToInput,
   parseBasisPoints,
   parseCents,
@@ -557,8 +558,8 @@ function submittedRows(query: URLSearchParams): SimulationRow[] {
 
 function savedRows(members: readonly DealMember[]): SimulationRow[] {
   return members.map((member) => ({
-    contribution: centsToInput(member.maximumContributionInCents),
-    share: basisPointsToInput(member.typedShareInBasisPoints),
+    contribution: centsToField(member.maximumContributionInCents),
+    share: basisPointsToField(member.typedShareInBasisPoints),
   }));
 }
 

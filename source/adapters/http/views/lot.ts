@@ -56,7 +56,8 @@ import {
   timingLabel,
 } from "#source/adapters/http/copy.ts";
 import {
-  basisPointsToInput,
+  basisPointsToField,
+  centsToField,
   centsToInput,
   formatArea,
   formatCalendarDate,
@@ -397,8 +398,8 @@ function costLineFields(line: StoredCostLine | null, base: string): SafeHtml {
 
 function parameterInput(line: StoredCostLine): string {
   return isRateKind(line.kind)
-    ? basisPointsToInput(line.rateInBasisPoints)
-    : centsToInput(line.amountInCents);
+    ? basisPointsToField(line.rateInBasisPoints)
+    : centsToField(line.amountInCents);
 }
 
 function evidenceFields(prefix: string, evidenceClass: EvidenceClass, source: string): SafeHtml {
@@ -424,7 +425,7 @@ function scenarioForm(view: LotView, base: string): SafeHtml {
         inputmode="decimal"
         name="salePrice"
         type="text"
-        value="${centsToInput(scenario.salePriceInCents)}"
+        value="${centsToField(scenario.salePriceInCents)}"
       />
       ${evidenceFields(
         "sale-price",
@@ -445,7 +446,7 @@ function scenarioForm(view: LotView, base: string): SafeHtml {
         inputmode="decimal"
         name="plannedBid"
         type="text"
-        value="${centsToInput(scenario.plannedBidInCents)}"
+        value="${centsToField(scenario.plannedBidInCents)}"
       />
       <label for="target-profit">${copy.targetProfit}</label
       ><input
@@ -453,7 +454,7 @@ function scenarioForm(view: LotView, base: string): SafeHtml {
         inputmode="decimal"
         name="targetProfit"
         type="text"
-        value="${centsToInput(scenario.targetProfitInCents)}"
+        value="${centsToField(scenario.targetProfitInCents)}"
       />
       <button class="button" type="submit">${copy.save}</button>
     </form>
@@ -540,7 +541,7 @@ function dealPanel(view: LotView, base: string): SafeHtml {
                 inputmode="decimal"
                 name="maximumContribution"
                 type="text"
-                value="${centsToInput(member.maximumContributionInCents)}"
+                value="${centsToField(member.maximumContributionInCents)}"
               />
               <label for="typed-share-${member.personId}">${copy.typedShare}</label
               ><input
@@ -548,7 +549,7 @@ function dealPanel(view: LotView, base: string): SafeHtml {
                 inputmode="decimal"
                 name="typedShare"
                 type="text"
-                value="${basisPointsToInput(member.typedShareInBasisPoints)}"
+                value="${basisPointsToField(member.typedShareInBasisPoints)}"
               />
               <label for="role-${member.personId}">${copy.role}</label
               ><select id="role-${member.personId}" name="role">
@@ -668,7 +669,7 @@ function bidsPanel(view: LotView, base: string): SafeHtml {
         name="amount"
         required
         type="text"
-        value="${centsToInput(view.analysis.bidInCents)}"
+        value="${centsToField(view.analysis.bidInCents)}"
       />
       <label for="bid-status">${copy.bidStatus}</label
       ><select id="bid-status" name="status">
@@ -814,7 +815,7 @@ function fieldInput(field: LotField, value: LotFieldValue, id: string): SafeHtml
       )}
     </select>`;
   }
-  return markup`<input id="${id}" inputmode="decimal" name="value" type="text" value="${typeof value === "number" ? centsToInput(value) : ""}" />`;
+  return markup`<input id="${id}" inputmode="decimal" name="value" type="text" value="${typeof value === "number" ? centsToField(value) : ""}" />`;
 }
 
 function fieldValueText(field: LotField, value: LotFieldValue): string {
@@ -863,7 +864,7 @@ function saleTermsPanel(view: LotView, base: string): SafeHtml {
                 inputmode="decimal"
                 name="stagePrice"
                 type="text"
-                value="${centsToInput(stage?.minimumPriceInCents ?? null)}"
+                value="${centsToField(stage?.minimumPriceInCents ?? null)}"
               />`,
         )}
         <label for="sale-commission">${copy.commissionRule}</label>

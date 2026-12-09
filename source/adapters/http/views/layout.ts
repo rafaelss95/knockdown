@@ -11,7 +11,7 @@ export enum Theme {
 
 export function page(frame: PageFrame, body: SafeHtml): string {
   return `<!doctype html>${
-    markup`<html data-theme="${frame.theme}" lang="en">
+    markup`<html data-theme="${frame.theme}" lang="pt-BR">
       <head>
         <meta charset="utf-8" />
         <meta content="width=device-width, initial-scale=1" name="viewport" />

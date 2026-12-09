@@ -17,6 +17,7 @@ import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
+import { costTemplate, debtLineText } from "#source/application/cost-template.ts";
 import { calendarDateOf } from "#source/domain/calendar.ts";
 import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
@@ -37,62 +38,10 @@ import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitiv
 import { derivedTasks } from "#source/domain/tasks.ts";
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
-const DEBT_LINE_LABEL = "Debts the buyer pays";
-const DEBT_LINE_SOURCE = "Recorded debt lines";
-const templateLines: readonly TemplateLine[] = [
-  {
-    group: CostGroup.ACQUISITION,
-    kind: CostLineKind.PERCENTAGE_OF_BID,
-    label: "Auctioneer commission",
-    timing: CostTiming.BEFORE_SALE,
-  },
-  {
-    group: CostGroup.ACQUISITION,
-    kind: CostLineKind.PERCENTAGE_OF_BID,
-    label: "Property transfer tax",
-    timing: CostTiming.BEFORE_SALE,
-  },
-  {
-    group: CostGroup.ACQUISITION,
-    kind: CostLineKind.FIXED,
-    label: "Deed and registry",
-    timing: CostTiming.BEFORE_SALE,
-  },
-  {
-    group: CostGroup.RENOVATION,
-    kind: CostLineKind.FIXED,
-    label: "Renovation",
-    timing: CostTiming.BEFORE_SALE,
-  },
-  {
-    group: CostGroup.CARRYING,
-    kind: CostLineKind.MONTHLY,
-    label: "Condominium fee",
-    timing: CostTiming.BEFORE_SALE,
-  },
-  {
-    group: CostGroup.CARRYING,
-    kind: CostLineKind.MONTHLY,
-    label: "Municipal property tax",
-    timing: CostTiming.BEFORE_SALE,
-  },
-  {
-    group: CostGroup.EXIT,
-    kind: CostLineKind.PERCENTAGE_OF_SALE,
-    label: "Brokerage",
-    timing: CostTiming.AT_SALE,
-  },
-  {
-    group: CostGroup.TAX,
-    kind: CostLineKind.INCOME_TAX,
-    label: "Income tax on the gain",
-    timing: CostTiming.AT_SALE,
-  },
-];
 
 function defaultScenario(opportunity: Opportunity, identifiers: () => string): StoredScenario {
   return {
-    costLines: templateLines.map((line) => ({
+    costLines: costTemplate().map((line) => ({
       amountInCents: null,
       evidence: missingEvidence,
       group: line.group,
@@ -129,11 +78,11 @@ function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
   }
   return {
     amountInCents,
-    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: DEBT_LINE_SOURCE },
+    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: debtLineText().source },
     group: CostGroup.REGULARIZATION,
     isItemized: false,
     kind: CostLineKind.FIXED,
-    label: DEBT_LINE_LABEL,
+    label: debtLineText().label,
     rateInBasisPoints: null,
     timing: CostTiming.BEFORE_SALE,
   };
@@ -365,11 +314,4 @@ type OpportunityRecords = {
 type PricedScenario = {
   bidInCents: number;
   scenario: Scenario;
-};
-
-type TemplateLine = {
-  group: CostGroup;
-  kind: CostLineKind;
-  label: string;
-  timing: CostTiming;
 };

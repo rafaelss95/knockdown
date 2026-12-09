@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
+import { costTemplate } from "#source/application/cost-template.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { signIn } from "#source/application/people.ts";
 import {
@@ -34,16 +35,9 @@ test("opens a new lot with the cost template and a task for every missing input"
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   const view = await showLot(ports, owner, opportunity?.id ?? "", null);
   expect(view.analysis.evaluation.result).toBeNull();
-  expect(view.analysis.scenario.costLines.map((line) => line.label)).toEqual([
-    "Auctioneer commission",
-    "Property transfer tax",
-    "Deed and registry",
-    "Renovation",
-    "Condominium fee",
-    "Municipal property tax",
-    "Brokerage",
-    "Income tax on the gain",
-  ]);
+  expect(view.analysis.scenario.costLines.map((line) => line.label)).toEqual(
+    costTemplate().map((line) => line.label),
+  );
   expect(view.analysis.tasks.map((task) => task.kind)).toEqual([
     TaskKind.ADD_NOTICE_LINK,
     TaskKind.ADD_PROPERTY_RECORD_LINK,

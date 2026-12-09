@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { activityFeed } from "#source/application/board-moves.ts";
+import { costTemplate } from "#source/application/cost-template.ts";
 import { leaveDeal, setDealTerms, setShareMode } from "#source/application/deal.ts";
 import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
@@ -76,7 +77,7 @@ test("records who changed each part of a lot and keeps what a member removed", a
   });
   expect(
     activities.find((activity) => activity.kind === ActivityKind.COST_LINE_REMOVED)?.detail,
-  ).toMatchObject({ evidence: "missing", label: "Income tax on the gain" });
+  ).toMatchObject({ evidence: "missing", label: costTemplate().at(-1)?.label });
   const feed = await activityFeed(ports, first, opportunity.groupId, FEED_LENGTH);
   expect(feed.map((entry) => entry.activity.kind)).not.toContain(ActivityKind.DEBT_REMOVED);
 });

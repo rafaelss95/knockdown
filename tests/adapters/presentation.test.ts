@@ -26,7 +26,7 @@ import {
   timingLabel,
 } from "#source/adapters/http/copy.ts";
 import {
-  basisPointsToInput,
+  basisPointsToField,
   centsToInput,
   formatArea,
   formatDateTime,
@@ -98,13 +98,13 @@ test("formats money, percentages, areas, and dates for the interface", () => {
     money: formatMoney(AMOUNT_IN_CENTS),
     percent: formatPercent(RATE_IN_BASIS_POINTS),
   }).toEqual({
-    area: "44.25 m²",
-    date: "Dec 9, 2026, 6:00 AM",
+    area: "44,25 m²",
+    date: "9 de dez. de 2026, 06:00",
     emptyArea: "",
     emptyMoney: "",
     emptyPercent: "",
-    money: "R$22,869.11",
-    percent: "20.40%",
+    money: "R$\u00a022.869,11",
+    percent: "20,40%",
   });
 });
 
@@ -112,21 +112,25 @@ test("reads and writes the amounts typed in forms", () => {
   expect({
     comma: parseCents("1234,5"),
     empty: centsToInput(null),
-    invalid: parseCents("12.345"),
+    grouped: parseCents("1.234,56"),
+    invalid: parseCents("12.3456"),
     negative: parseCents("-1.05"),
     negativeInput: centsToInput(NEGATIVE_AMOUNT_IN_CENTS),
     percent: parseBasisPoints("20.4"),
-    rateInput: basisPointsToInput(RATE_IN_BASIS_POINTS),
+    rateField: basisPointsToField(RATE_IN_BASIS_POINTS),
+    thousands: parseCents("12.345"),
     whole: parseWholeNumber(" 12 "),
     wrongWhole: parseWholeNumber("1.5"),
   }).toEqual({
     comma: 123_450,
     empty: "",
+    grouped: 123_456,
     invalid: null,
     negative: -105,
     negativeInput: "-1.05",
     percent: 2040,
-    rateInput: "20.40",
+    rateField: "20,40",
+    thousands: 1_234_500,
     whole: 12,
     wrongWhole: null,
   });

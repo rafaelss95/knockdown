@@ -116,6 +116,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | The focus ring keeps a contrast of 3 to 1 on both grounds of both themes                                                                      | Section 8   | Done   |
 | No page is wider than the screen at 360, 768, 1024, 1280, and 1600 pixels                                                                     | FR-26       | Done   |
 | A printed dossier keeps each section whole on its page                                                                                        | FR-28       | Done   |
+| The interface reads in Brazilian Portuguese, with Brazilian money, date, and number formats                                                   | D-61        | Done   |
 
 ## M7 Later requirements
 

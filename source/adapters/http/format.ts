@@ -2,16 +2,17 @@ const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
-const moneyFormat = new Intl.NumberFormat("en-US", { currency: "BRL", style: "currency" });
-const decimalFormat = new Intl.NumberFormat("en-US", {
+const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
+const moneyFormat = new Intl.NumberFormat("pt-BR", { currency: "BRL", style: "currency" });
+const decimalFormat = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: FRACTION_DIGIT_COUNT,
   minimumFractionDigits: FRACTION_DIGIT_COUNT,
 });
-const calendarDateFormat = new Intl.DateTimeFormat("en-US", {
+const calendarDateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "medium",
   timeZone: "UTC",
 });
-const dateFormat = new Intl.DateTimeFormat("en-US", {
+const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "medium",
   timeStyle: "short",
   timeZone: "America/Sao_Paulo",
@@ -53,12 +54,20 @@ export function centsToInput(amountInCents: number | null): string {
   return `${sign}${String(reais)}.${cents}`;
 }
 
-export function basisPointsToInput(basisPoints: number | null): string {
-  return centsToInput(basisPoints);
+export function centsToField(amountInCents: number | null): string {
+  return centsToInput(amountInCents).replace(".", ",");
+}
+
+export function basisPointsToField(basisPoints: number | null): string {
+  return centsToField(basisPoints);
 }
 
 export function parseCents(text: string): number | null {
-  const match = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u.exec(text.trim().replaceAll(" ", ""));
+  const compact = text.trim().replaceAll(" ", "");
+  const ungrouped = groupedBrazilianAmount.test(compact)
+    ? compact.replaceAll(".", "").replace(",", ".")
+    : compact;
+  const match = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u.exec(ungrouped);
   if (match == null) {
     return null;
   }

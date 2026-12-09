@@ -53,6 +53,6 @@ test("explains every problem code written in the source", () => {
 });
 
 test("names the part of the form when a problem has no text", () => {
-  expect(problemText("name")).toBe("Type a name.");
-  expect(problemText("mystery")).toBe("Check this part of the form: mystery");
+  expect(problemText("name")).toBe("Digite um nome.");
+  expect(problemText("mystery")).toBe("Confira esta parte do formulário: mystery");
 });
