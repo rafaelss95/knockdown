@@ -282,6 +282,8 @@ test("runs the group decisions through forms", async () => {
   const bidsPage = await browser.get(`${groupPath}/bids`);
   const bidsMarkup = await bidsPage.text();
   expect(bidsMarkup).toContain("R$40,000.00");
+  expect(bidsMarkup).toContain('<td data-label="Bidder">owner</td>');
+  expect(bidsMarkup).toContain('<td class="number" data-label="My share">R$40,000.00</td>');
   expectCleanMarkup(bidsMarkup);
   const [placed] = await ports.bids.forOpportunity(opportunity?.id ?? "");
   await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/status`, form({ status: "outbid" }));

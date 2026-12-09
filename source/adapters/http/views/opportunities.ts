@@ -340,6 +340,8 @@ export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
           <th scope="col">${copy.lotPage}</th>
           <th class="number" scope="col">${copy.bidAmount}</th>
           <th scope="col">${copy.bidStatus}</th>
+          <th scope="col">${copy.bidder}</th>
+          <th class="number" scope="col">${copy.myShare}</th>
           <th class="number" scope="col">${copy.ceiling}</th>
           <th class="number" scope="col">${copy.profit}</th>
         </tr>
@@ -350,12 +352,21 @@ export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
             <th scope="row"><a href="/opportunities/${item.opportunity.id}">${item.opportunity.lot.address}</a></th>
             <td class="number" data-label="${copy.bidAmount}">${formatMoney(item.bid.amountInCents)}</td>
             <td data-label="${copy.bidStatus}">${bidStatusLabel(item.bid.status)}${isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents) ? markup` <span class="badge">${copy.bidAboveCeiling}</span>` : ""}</td>
+            <td data-label="${copy.bidder}">${item.bidderName ?? copy.bidderPending}</td>
+            <td class="number" data-label="${copy.myShare}">${myShareText(item)}</td>
             <td class="number" data-label="${copy.ceiling}">${formatMoney(item.bid.ceilingInCents)}</td>
             <td class="number" data-label="${copy.profit}">${formatMoney(item.bid.profitInCents)}</td>
           </tr>`,
         )}
       </tbody>
     </table>`;
+}
+
+function myShareText(item: GroupBid): string {
+  if (!item.isInDeal) {
+    return copy.outsideDeal;
+  }
+  return item.myShareInCents == null ? copy.calculationPending : formatMoney(item.myShareInCents);
 }
 
 type FilteredList = {

@@ -1,10 +1,13 @@
-import type { Bid, Opportunity, Person, Ports } from "#source/application/ports.ts";
+import type { Bid, DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
+import type { ShareMode } from "#source/domain/group.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BidStatus, canChangeStatus, isAboveCeiling } from "#source/domain/bid.ts";
+import { MemberRole, shareWeights } from "#source/domain/group.ts";
+import { splitByWeights } from "#source/domain/money.ts";
 
 export async function recordBid(
   ports: Ports,
@@ -91,13 +94,37 @@ export async function undoBid(
 export async function groupBids(ports: Ports, actor: Person, groupId: string): Promise<GroupBid[]> {
   await requireGroup(ports, actor.id, groupId);
   const bidsByOpportunity = await ports.bids.forGroup(groupId);
+  const membersByOpportunity = await ports.deals.membersForGroup(groupId);
   const bids: GroupBid[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+    const members = membersByOpportunity.get(opportunity.id) ?? [];
+    const bidder = members.find((member) => member.role === MemberRole.BIDDER) ?? null;
+    const isInDeal = members.some((member) => member.personId === actor.id);
     for (const bid of bidsByOpportunity.get(opportunity.id) ?? []) {
-      bids.push({ bid, opportunity });
+      bids.push({
+        bid,
+        bidderName: bidder?.displayName ?? null,
+        isInDeal,
+        myShareInCents: memberShare(members, opportunity.shareMode, actor.id, bid.amountInCents),
+        opportunity,
+      });
     }
   }
   return bids.toSorted((one, other) => other.bid.createdAt.localeCompare(one.bid.createdAt));
+}
+
+function memberShare(
+  members: readonly DealMember[],
+  mode: ShareMode,
+  personId: string,
+  amountInCents: number,
+): number | null {
+  const index = members.findIndex((member) => member.personId === personId);
+  const weights = shareWeights(members, mode);
+  if (index === -1 || weights == null) {
+    return null;
+  }
+  return splitByWeights(amountInCents, weights)[index] ?? null;
 }
 
 export type BidRecord = {
@@ -107,5 +134,8 @@ export type BidRecord = {
 
 export type GroupBid = {
   bid: Bid;
+  bidderName: string | null;
+  isInDeal: boolean;
+  myShareInCents: number | null;
   opportunity: Opportunity;
 };
