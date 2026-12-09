@@ -75,6 +75,12 @@ A failed migration stops the deploy before the Worker changes.
 - Backups: D1 keeps a point-in-time history. Restore with `npx wrangler d1 time-travel restore knockdown --timestamp=<time>`.
 - Logs: Workers observability is on. Open the Worker in the dashboard, then Logs.
 
+## Plan limits
+
+Knockdown needs the Workers Paid plan (US$ 5 per month). The Free plan allows only 50 D1 queries per request, and the lot list and the daily job need more than that once a group has a few lots. Turn the paid plan on in the dashboard under Workers and Pages, then Plans.
+
+The paid plan allows 1,000 D1 queries per request and 30 seconds of CPU time. Errors from these limits appear under the Worker's Metrics and Logs.
+
 ## Lockfile
 
 `package-lock.json` pins the same package versions as the atelier repository. Run `npm install` after changing a dependency and commit the new lockfile.

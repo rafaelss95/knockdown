@@ -32,7 +32,7 @@ export async function settleOpportunity(
   ports: Ports,
   opportunity: Opportunity,
 ): Promise<Opportunity> {
-  if (opportunity.isHeld) {
+  if (opportunity.isHeld || !isActiveColumn(opportunity.boardColumn)) {
     return opportunity;
   }
   const settlement = settleColumn(opportunity.boardColumn, await cardFacts(ports, opportunity));
@@ -63,6 +63,9 @@ export async function runDailyJob(ports: Ports): Promise<number> {
     let criticalCount = 0;
     const opportunities = await ports.opportunities.forGroup(group.id);
     for (const opportunity of opportunities) {
+      if (!isActiveColumn(opportunity.boardColumn)) {
+        continue;
+      }
       const settled = await settleOpportunity(ports, opportunity);
       if (settled.boardColumn !== opportunity.boardColumn) {
         groupMovedCount += 1;
