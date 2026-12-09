@@ -74,15 +74,15 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 These parts of the requirements are not built yet. Each one is a task of its own, in this order.
 
-| Task                                                                            | Requirement | Status |
-| ------------------------------------------------------------------------------- | ----------- | ------ |
-| Edit the decision rule of each subject per group                                | FR-19       | Done   |
-| Record evidence for each lot field, not only for scenario inputs and cost lines | FR-05       |        |
-| IPTU and other debt lines with years, amounts, and status                       | FR-09       |        |
-| Checklist answers with evidence and professional reviews with name and scope    | FR-07       |        |
-| Purchase structure and exit rule of each deal                                   | FR-16       | Done   |
-| A "My bids" page across every opportunity of the person                         | FR-22       | Done   |
-| Undo the last automatic move from the activity feed                             | FR-21       |        |
+| Task                                                                                                                                     | Requirement | Status |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------ |
+| Edit the decision rule of each subject per group                                                                                         | FR-19       | Done   |
+| Record evidence for each lot field, not only for scenario inputs and cost lines                                                          | FR-05       |        |
+| IPTU and other debt lines with years, amounts, and status. Until then, record each debt as a fixed cost line in the regularization group | FR-09       |        |
+| Checklist answers with evidence and professional reviews with name and scope                                                             | FR-07       |        |
+| Purchase structure and exit rule of each deal                                                                                            | FR-16       | Done   |
+| A "My bids" page across every opportunity of the person                                                                                  | FR-22       | Done   |
+| Undo the last automatic move from the activity feed                                                                                      | FR-21       |        |
 
 ## M7 Later requirements
 
