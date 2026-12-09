@@ -124,7 +124,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): JSX.Element {
   );
 }
 
-function SaleTermsFigures(props: SaleTermsFiguresProps): JSX.Element {
+export function SaleTermsFigures(props: SaleTermsFiguresProps): JSX.Element {
   return (
     <dl class="figures">
       <Figure label={copy.auctioneer} value={filledText(props.terms.auctioneer)} />

@@ -48,7 +48,7 @@ test("shows the summary, the ruler, the results, and the break-even points of a 
   expect(document.title).toBe("Apartamento · Rua Exemplo, 100, Apto 201 · Knockdown");
   expect(screen.getByRole("link", { name: "Dossiê" })).toHaveAttribute(
     "href",
-    `/opportunities/${lot.opportunityId}/dossier`,
+    `/app/opportunities/${lot.opportunityId}/dossier`,
   );
   expect(screen.getByRole("link", { name: "Baixar a planilha de custos" })).toHaveAttribute(
     "href",

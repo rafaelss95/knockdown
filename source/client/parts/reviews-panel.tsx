@@ -79,7 +79,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): JSX.Element {
   );
 }
 
-function ReviewsSummary(props: ReviewsSummaryProps): JSX.Element {
+export function ReviewsSummary(props: ReviewsSummaryProps): JSX.Element {
   return (
     <>
       <h3>{copy.neededReviews}</h3>

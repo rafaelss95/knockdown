@@ -7,7 +7,10 @@ import type {
   DealTermsRequest,
   DebtRequest,
   DocumentsRequest,
+  DossierView,
   FieldRequest,
+  GroupSimulationRequest,
+  GroupSimulationView,
   LotPageView,
   MoveRequest,
   ReviewRequest,
@@ -169,4 +172,15 @@ export async function undoBid(opportunityId: string, bidId: string): Promise<Lot
 
 export async function moveCard(opportunityId: string, request: MoveRequest): Promise<LotPageView> {
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/move`, request);
+}
+
+export async function loadDossier(opportunityId: string): Promise<DossierView> {
+  return getJson<DossierView>(`${lotApiPath(opportunityId)}/dossier`);
+}
+
+export async function simulateGroup(
+  opportunityId: string,
+  request: GroupSimulationRequest,
+): Promise<GroupSimulationView> {
+  return postJson<GroupSimulationView>(`${lotApiPath(opportunityId)}/group-simulation`, request);
 }

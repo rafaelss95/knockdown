@@ -99,18 +99,18 @@ Each step is a vertical slice: the API calls with router tests that read JSON, t
 
 The session that started this plan could not install packages, so it built the API of each step first. The next session installed them and builds the screens one step at a time.
 
-| Step              | API                                                                                         | Screen      |
-| ----------------- | ------------------------------------------------------------------------------------------- | ----------- |
-| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done        |
-| Groups            | `GET` and `POST /api/groups`                                                                | Done        |
-| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done        |
-| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Done        |
-| Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Done        |
-| Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done        |
-| Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Not started |
-| Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done        |
-| New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Done        |
-| Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Not started |
+| Step              | API                                                                                         | Screen |
+| ----------------- | ------------------------------------------------------------------------------------------- | ------ |
+| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done   |
+| Groups            | `GET` and `POST /api/groups`                                                                | Done   |
+| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done   |
+| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Done   |
+| Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Done   |
+| Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done   |
+| Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Done   |
+| Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done   |
+| New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Done   |
+| Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Done   |
 
 ### What the tooling step put in place
 
@@ -178,6 +178,12 @@ The session that started this plan could not install packages, so it built the A
 ### What the new lot step added
 
 - `/app/groups/:groupId/opportunities/new` creates a lot by hand through `POST /api/groups/:groupId/opportunities` and opens it in the app. A state that is not two letters shows the problem before the call, as the page did.
+
+### What the dossier step added
+
+- `/app/opportunities/:opportunityId/dossier` shows the results, the cost sheet with the evidence of each line, the sale terms, the values of the lot, the tasks, the checklist, the debts, the reviews, and the history. The print style sheet of `main.css` hides the navigation and the forms, so the browser prints it as the page did.
+- `/app/opportunities/:opportunityId/group-simulation` simulates another group with `POST .../group-simulation` and changes nothing saved. It starts from the members of the deal and two empty rows.
+- The costs CSV is a download from `GET /api/opportunities/:opportunityId/costs.csv`, linked from the lot screen.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

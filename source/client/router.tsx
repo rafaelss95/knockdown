@@ -2,7 +2,9 @@ import { createRouter } from "@solidjs/router";
 import { applicationBase } from "#source/client/paths.ts";
 import { BidsScreen } from "#source/client/screens/bids.tsx";
 import { BoardScreen } from "#source/client/screens/board.tsx";
+import { DossierScreen } from "#source/client/screens/dossier.tsx";
 import { GroupLotsScreen } from "#source/client/screens/group-lots.tsx";
+import { GroupSimulationScreen } from "#source/client/screens/group-simulation.tsx";
 import { GroupsScreen } from "#source/client/screens/groups.tsx";
 import { HomeScreen } from "#source/client/screens/home.tsx";
 import { ImportScreen } from "#source/client/screens/import.tsx";
@@ -23,6 +25,11 @@ export const Router = createRouter({
     { component: ImportScreen, path: "/groups/:groupId/import" },
     { component: NewLotScreen, path: "/groups/:groupId/opportunities/new" },
     { component: LotScreen, path: "/opportunities/:opportunityId" },
+    { component: DossierScreen, path: "/opportunities/:opportunityId/dossier" },
+    {
+      component: GroupSimulationScreen,
+      path: "/opportunities/:opportunityId/group-simulation",
+    },
     { component: MissingScreen, path: "*404" },
   ],
 });

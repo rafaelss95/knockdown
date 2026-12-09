@@ -46,9 +46,9 @@ export function membersPath(groupId: string): string {
 }
 
 export function dossierPath(opportunityId: string): string {
-  return `/opportunities/${opportunityId}/dossier`;
+  return `${APPLICATION_BASE}/opportunities/${opportunityId}/dossier`;
 }
 
 export function groupSimulationPath(opportunityId: string): string {
-  return `/opportunities/${opportunityId}/group-simulation`;
+  return `${APPLICATION_BASE}/opportunities/${opportunityId}/group-simulation`;
 }

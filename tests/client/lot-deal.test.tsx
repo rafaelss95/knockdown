@@ -52,7 +52,7 @@ test("shows the deal of the group with the pocket limits, tasks, and records", a
   expect(deal).toHaveTextContent("Lance máximo pelo bolso");
   expect(within(deal).getByRole("link", { name: "Simular outro grupo" })).toHaveAttribute(
     "href",
-    `/opportunities/${opportunityId}/group-simulation`,
+    `/app/opportunities/${opportunityId}/group-simulation`,
   );
   expect(section("Pendências abertas")).toHaveTextContent("Por quê");
   expect(section("Histórico")).toHaveTextContent("list.csv");

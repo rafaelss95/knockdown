@@ -113,7 +113,7 @@ export function DebtsPanel(props: DebtsPanelProps): JSX.Element {
   );
 }
 
-function DebtsSummary(props: DebtsSummaryProps): JSX.Element {
+export function DebtsSummary(props: DebtsSummaryProps): JSX.Element {
   return (
     <Show
       fallback={<p class="muted">{copy.emptyDebts}</p>}

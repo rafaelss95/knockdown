@@ -164,7 +164,7 @@ function fieldValueFrom(field: LotField, text: string): LotFieldValue {
   return value;
 }
 
-function fieldValueText(field: LotField, value: LotFieldValue): string {
+export function fieldValueText(field: LotField, value: LotFieldValue): string {
   if (value == null) {
     return "-";
   }
