@@ -179,6 +179,10 @@ a {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
+.split-wide-end {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
 .stack {
   display: grid;
   gap: 1rem;

@@ -19,7 +19,7 @@ export function groupSimulationBody(
   const base = `/opportunities/${opportunity.id}`;
   return markup`<h1>${copy.simulateGroup}</h1>
     <p class="muted">${opportunity.lot.address} · ${copy.simulationNote}</p>
-    <div class="split">
+    <div class="split split-wide-end">
       <form action="${base}/group-simulation" class="panel form" method="get">
         <label for="simulation-share-mode">${copy.shareMode}</label>
         <select id="simulation-share-mode" name="shareMode">
