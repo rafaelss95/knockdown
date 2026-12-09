@@ -83,8 +83,9 @@ test("shows the verdict of a lot with the group assumptions and the bid for the 
   await screen.findByRole("heading", { level: 2, name: "Veredito" });
   const verdict = section("Veredito");
   expect(verdict).toHaveTextContent("Abaixo da meta");
-  expect(verdict).toHaveTextContent("Retorno de 16,74% no lance de R$ 90.000,00");
+  expect(verdict).toHaveTextContent("Retorno de 15,92% no lance de R$ 90.000,00");
   expect(verdict).toHaveTextContent("Meta do grupo 20,00%");
+  expect(screen.getByText(/O IR incide sobre o ganho sem abater condomínio/u)).toBeVisible();
   expect(verdict).toHaveTextContent("Lance máximo para a meta");
   expect(verdict).toHaveTextContent("não uma recomendação");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

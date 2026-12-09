@@ -400,6 +400,12 @@ A member records what the property record and the notice say on the lot, and eac
 
 Why: the study of the course showed that the worst mistake would be a lot called worthwhile while the record hides a debt or a right of someone else. The rules come from the course and stay marked as points for a lawyer. Reading the pasted text in the browser needs no storage and no new package.
 
+### D-69 Carrying costs do not lower the taxable gain
+
+The income tax line taxes the gain plus the carrying costs, so the condominium fee and the IPTU paid until the sale do not lower the tax. Every other cost group still lowers it. The scenario names the usual exemptions, the only property sold for up to R$ 440,000 with no other sale in five years, sales of up to R$ 35,000 in a month, and a reinvestment in another home within 180 days, and asks for an accountant.
+
+Why: the course teaches that the Receita accepts the acquisition costs, the renovation with receipts, and the brokerage, but not the costs of holding the property. Deducting them made the tax too low and the verdict too kind.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

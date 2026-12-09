@@ -110,12 +110,12 @@ test("fills every missing input of a new lot from the group assumptions", async 
     salePriceInCents: 13_093_000,
   });
   expect(analysis.evaluation.result).toMatchObject({
-    profitInCents: 1_677_295,
-    returnOnTotalCostInBasisPoints: 1469,
+    profitInCents: 1_587_295,
+    returnOnTotalCostInBasisPoints: 1380,
   });
   expect(analysis.judgment).toMatchObject({
     bidInCents: 7_855_678,
-    maximumBidInCents: 7_306_203,
+    maximumBidInCents: 7_208_164,
     verdict: Verdict.BELOW_TARGET,
   });
 });

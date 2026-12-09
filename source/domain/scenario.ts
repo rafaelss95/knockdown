@@ -79,8 +79,16 @@ function calculate(
   const amountsBeforeTax = withoutItemized(scenario.costLines, lineAmounts, itemizedInCents);
   const costBeforeTaxInCents = total(amountsBeforeTax);
   const profitBeforeTaxInCents = salePriceInCents - bidInCents - costBeforeTaxInCents;
+  let carryingInCents = 0;
+  for (const [index, line] of scenario.costLines.entries()) {
+    if (line.group !== CostGroup.CARRYING) {
+      continue;
+    }
+    carryingInCents += amountsBeforeTax[index] ?? 0;
+  }
+  const taxableGainInCents = profitBeforeTaxInCents + carryingInCents;
   const lineAmountsInCents = scenario.costLines.map(
-    (line, index) => (amountsBeforeTax[index] ?? 0) + incomeTaxAmount(line, profitBeforeTaxInCents),
+    (line, index) => (amountsBeforeTax[index] ?? 0) + incomeTaxAmount(line, taxableGainInCents),
   );
   const incomeTaxInCents = total(lineAmountsInCents) - costBeforeTaxInCents;
   const totalCostInCents = bidInCents + costBeforeTaxInCents + incomeTaxInCents;

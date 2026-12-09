@@ -196,6 +196,8 @@ export const copy = {
   importStoppedHelp:
     "As partes já enviadas foram salvas. Envie o mesmo arquivo de novo para terminar. Os lotes que já estão no Knockdown não se repetem.",
   importStoppedTitle: "A importação parou no meio",
+  incomeTaxNote:
+    "O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.",
   interest: "Juros",
   join: "Entrar neste negócio",
   kind: "Tipo de imóvel",

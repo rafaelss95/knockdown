@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
+import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { evaluateScenario, missingInputs, ScenarioInput } from "#source/domain/scenario.ts";
 import {
@@ -19,6 +19,7 @@ const BROKERAGE_IN_CENTS = 810_000;
 const ITEMIZED_IN_CENTS = 100_000;
 const AGGREGATE_LEFT_IN_CENTS = 3_257_411;
 const OVERSIZED_ITEMIZED_IN_CENTS = 4_000_000;
+const CARRYING_TAX_IN_CENTS = 150_000;
 
 test("reproduces the reference example to the cent", () => {
   expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual({
@@ -65,6 +66,25 @@ test("taxes the gain and keeps costs paid at the sale out of the cash", () => {
     profitInCents: 3_259_174,
     totalCostInCents: 10_240_826,
   });
+});
+
+test("taxes the gain without deducting the carrying costs", () => {
+  const taxed = (group: CostGroup): number | null =>
+    evaluateScenario(
+      referenceScenario({
+        costLines: [
+          costLine({ amountInCents: FIXED_COST_IN_CENTS, group }),
+          costLine({
+            kind: CostLineKind.INCOME_TAX,
+            rateInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
+            timing: CostTiming.AT_SALE,
+          }),
+        ],
+      }),
+      REFERENCE_BID_IN_CENTS,
+    ).result?.incomeTaxInCents ?? null;
+  const deducted = taxed(CostGroup.RENOVATION) ?? 0;
+  expect(taxed(CostGroup.CARRYING)).toBe(deducted + CARRYING_TAX_IN_CENTS);
 });
 
 test("names every missing input instead of using zero", () => {

@@ -132,7 +132,7 @@ Each scenario has a cost sheet with one line per item and three columns: metric,
 
 ### FR-11 Scenario results
 
-A scenario shows the bid, every cost line, the total cost, the profit before income tax, the income tax, the profit, the return on total cost, and the return on the bid. Every result shows its formula and inputs.
+A scenario shows the bid, every cost line, the total cost, the profit before income tax, the income tax, the profit, the return on total cost, and the return on the bid. Every result shows its formula and inputs. The income tax falls on the gain without deducting the carrying costs, such as the condominium fee and the IPTU, and the scenario lists the exemptions an accountant should confirm (D-69).
 
 - The reference example shows a total cost of R$ 112,130.89, a profit of R$ 22,869.11, a return on total cost of 20.40%, and a return on the bid of 29.11%.
 - A return whose denominator is zero shows "not calculated".
@@ -331,21 +331,22 @@ All amounts are integer cents and all rates are integer basis points (D-20). A p
 
 ### 7.1 Cost lines
 
-| Kind               | Amount for a bid B and sale price S                     |
-| ------------------ | ------------------------------------------------------- |
-| Fixed              | the typed amount                                        |
-| Percentage of bid  | rate times B                                            |
-| Percentage of sale | rate times S                                            |
-| Monthly            | the typed amount times the months to the sale           |
-| Aggregate          | the typed amount, marked to itemize                     |
-| Income tax         | rate times the profit before tax, or zero when negative |
+| Kind               | Amount for a bid B and sale price S                |
+| ------------------ | -------------------------------------------------- |
+| Fixed              | the typed amount                                   |
+| Percentage of bid  | rate times B                                       |
+| Percentage of sale | rate times S                                       |
+| Monthly            | the typed amount times the months to the sale      |
+| Aggregate          | the typed amount, marked to itemize                |
+| Income tax         | rate times the taxable gain, or zero when negative |
 
 ### 7.2 Results
 
 ```text
 cost before tax = sum of every line except income tax
 profit before tax = S - B - cost before tax
-income tax = rate x max(0, profit before tax)
+taxable gain = profit before tax + carrying costs
+income tax = rate x max(0, taxable gain)
 total cost = B + cost before tax + income tax
 profit = S - total cost
 return on total cost = profit / total cost

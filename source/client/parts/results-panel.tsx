@@ -56,6 +56,9 @@ export function ResultsPanel(props: ResultsPanelProps): JSX.Element {
               />
             </tbody>
           </table>
+          <Show when={result().incomeTaxInCents > 0}>
+            <p class="muted">{copy.incomeTaxNote}</p>
+          </Show>
           <BreakEven analysis={props.analysis} />
           <Sensitivity analysis={props.analysis} />
         </section>
