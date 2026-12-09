@@ -1,4 +1,5 @@
 import type {
+  CityPrice,
   GroupAssumptions,
   StoredCostLine,
   StoredScenario,
@@ -9,15 +10,20 @@ import { assumptionSource, costTemplate, TemplateItem } from "#source/applicatio
 import { ValidationError } from "#source/application/validation-error.ts";
 import { isRateKind } from "#source/domain/cost-line.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { percentageOfAmount } from "#source/domain/money.ts";
+import { normalizedPlaceName } from "#source/domain/lot.ts";
+import { percentageOfAmount, roundedQuotient } from "#source/domain/money.ts";
 
 const AMOUNT_PROBLEM = "amount";
+const CITY_PRICE_PROBLEM = "city-price";
+const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
+const statePattern = /^[A-Z]{2}$/u;
 
 export function emptyAssumptions(): GroupAssumptions {
   return {
     appraisalShareInBasisPoints: null,
     auctioneerCommissionInBasisPoints: null,
     brokerageInBasisPoints: null,
+    cityPrices: [],
     condominiumFeePerMonthInCents: null,
     deedAndRegistrationInCents: null,
     incomeTaxInBasisPoints: null,
@@ -25,18 +31,36 @@ export function emptyAssumptions(): GroupAssumptions {
     municipalPropertyTaxPerMonthInCents: null,
     propertyTransferTaxInBasisPoints: null,
     renovationInCents: null,
+    renovationPerSquareMeterInCents: null,
     targetReturnInBasisPoints: null,
   };
 }
 
 export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumptions {
-  const isValid = Object.values(assumptions).every(
-    (value) => value == null || (Number.isSafeInteger(value) && value >= 0),
-  );
+  const { cityPrices, ...numbers } = assumptions;
+  const isValid = Object.values(numbers).every((value) => value == null || isAmount(value));
   if (!isValid) {
     throw new ValidationError([AMOUNT_PROBLEM]);
   }
-  return assumptions;
+  const cleaned = cityPrices.map((price) => ({
+    city: price.city.trim(),
+    pricePerSquareMeterInCents: price.pricePerSquareMeterInCents,
+    state: price.state.trim().toUpperCase(),
+  }));
+  const isEveryPriceValid = cleaned.every(
+    (price) =>
+      price.city.length > 0 &&
+      statePattern.test(price.state) &&
+      isAmount(price.pricePerSquareMeterInCents),
+  );
+  if (!isEveryPriceValid) {
+    throw new ValidationError([CITY_PRICE_PROBLEM]);
+  }
+  return { ...assumptions, cityPrices: cleaned };
+}
+
+function isAmount(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
 }
 
 export function assumedScenario(
@@ -45,27 +69,64 @@ export function assumedScenario(
   assumptions: GroupAssumptions,
 ): StoredScenario {
   const isSalePriceMissing = stored.salePriceEvidence.evidenceClass === EvidenceClass.MISSING;
-  const { appraisalShareInBasisPoints } = assumptions;
-  const { appraisalValueInCents } = lot;
-  const shouldEstimateSalePrice =
-    isSalePriceMissing && appraisalShareInBasisPoints != null && appraisalValueInCents != null;
+  const estimatedSalePrice = isSalePriceMissing ? estimatedSalePriceOf(lot, assumptions) : null;
   return {
     ...stored,
-    costLines: stored.costLines.map((line) => assumedLine(line, assumptions)),
+    costLines: stored.costLines.map((line) => assumedLine(line, lot, assumptions)),
     monthsToSale: stored.monthsToSale ?? assumptions.monthsToSale,
-    salePriceEvidence: shouldEstimateSalePrice ? assumedEvidence() : stored.salePriceEvidence,
-    salePriceInCents: shouldEstimateSalePrice
-      ? percentageOfAmount(appraisalValueInCents, appraisalShareInBasisPoints)
-      : stored.salePriceInCents,
+    salePriceEvidence: estimatedSalePrice == null ? stored.salePriceEvidence : assumedEvidence(),
+    salePriceInCents: estimatedSalePrice ?? stored.salePriceInCents,
   };
 }
 
-function assumedLine(line: StoredCostLine, assumptions: GroupAssumptions): StoredCostLine {
+function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): number | null {
+  const estimates: number[] = [];
+  const { appraisalShareInBasisPoints } = assumptions;
+  if (appraisalShareInBasisPoints != null && lot.appraisalValueInCents != null) {
+    estimates.push(percentageOfAmount(lot.appraisalValueInCents, appraisalShareInBasisPoints));
+  }
+  const cityPrice = cityPriceOf(lot, assumptions.cityPrices);
+  const cityEstimate =
+    cityPrice == null ? null : areaAmount(cityPrice.pricePerSquareMeterInCents, lot);
+  if (cityEstimate != null) {
+    estimates.push(cityEstimate);
+  }
+  return estimates.length === 0 ? null : Math.min(...estimates);
+}
+
+function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | null {
+  const city = normalizedPlaceName(lot.city ?? "");
+  if (city.length === 0) {
+    return null;
+  }
+  return (
+    cityPrices.find(
+      (price) => price.state === lot.state && normalizedPlaceName(price.city) === city,
+    ) ?? null
+  );
+}
+
+function areaAmount(perSquareMeterInCents: number, lot: Lot): number | null {
+  const squareDecimeters = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+  if (squareDecimeters == null) {
+    return null;
+  }
+  return roundedQuotient(
+    BigInt(perSquareMeterInCents) * BigInt(squareDecimeters),
+    SQUARE_DECIMETERS_PER_SQUARE_METER,
+  );
+}
+
+function assumedLine(
+  line: StoredCostLine,
+  lot: Lot,
+  assumptions: GroupAssumptions,
+): StoredCostLine {
   if (line.evidence.evidenceClass !== EvidenceClass.MISSING) {
     return line;
   }
   const item = templateItemOf(line);
-  const parameter = item == null ? null : assumedParameter(assumptions, item);
+  const parameter = item == null ? null : assumedParameter(assumptions, item, lot);
   if (parameter == null) {
     return line;
   }
@@ -84,7 +145,11 @@ function templateItemOf(line: StoredCostLine): TemplateItem | null {
   return match?.item ?? null;
 }
 
-function assumedParameter(assumptions: GroupAssumptions, item: TemplateItem): number | null {
+function assumedParameter(
+  assumptions: GroupAssumptions,
+  item: TemplateItem,
+  lot: Lot,
+): number | null {
   switch (item) {
     case TemplateItem.AUCTIONEER_COMMISSION: {
       return assumptions.auctioneerCommissionInBasisPoints;
@@ -108,7 +173,9 @@ function assumedParameter(assumptions: GroupAssumptions, item: TemplateItem): nu
       return assumptions.propertyTransferTaxInBasisPoints;
     }
     case TemplateItem.RENOVATION: {
-      return assumptions.renovationInCents;
+      const perSquareMeterInCents = assumptions.renovationPerSquareMeterInCents;
+      const byArea = perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
+      return byArea ?? assumptions.renovationInCents;
     }
   }
 }

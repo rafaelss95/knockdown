@@ -11,6 +11,7 @@ import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { saveScenarioInputs, showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
+import { CostGroup } from "#source/domain/cost-line.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 import { Verdict } from "#source/domain/verdict.ts";
@@ -31,6 +32,8 @@ const LOW_TARGET_IN_BASIS_POINTS = 1000;
 const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
 const LOSING_SHARE_IN_BASIS_POINTS = 5000;
 const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
+const PRICE_PER_SQUARE_METER_IN_CENTS = 250_000;
+const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
 
 function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
@@ -38,6 +41,7 @@ function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssum
     appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
     auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
     brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
+    cityPrices: [],
     condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
     deedAndRegistrationInCents: DEED_IN_CENTS,
     incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
@@ -45,6 +49,7 @@ function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssum
     municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
     propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
     renovationInCents: RENOVATION_IN_CENTS,
+    renovationPerSquareMeterInCents: null,
     targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
     ...overrides,
   };
@@ -217,4 +222,61 @@ test("judges every upcoming auction stage and heads with the cheapest one", asyn
     bidInCents: SECOND_STAGE_PRICE_IN_CENTS,
     verdict: Verdict.WORTHWHILE,
   });
+});
+
+test("estimates the sale price and the renovation from the area of the lot", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({
+      cityPrices: [
+        {
+          city: " aracaju ",
+          pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
+          state: "se",
+        },
+      ],
+      renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
+    }),
+  );
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect({
+    renovation: analysis.scenario.costLines.find((line) => line.group === CostGroup.RENOVATION)
+      ?.amountInCents,
+    salePrice: analysis.scenario.salePriceInCents,
+  }).toEqual({ renovation: 1_327_500, salePrice: 11_062_500 });
+});
+
+test("keeps the appraisal estimate when it is lower or the lot has no area", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    groupAssumptions({
+      appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS,
+      cityPrices: [
+        {
+          city: "Aracaju",
+          pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
+          state: "SE",
+        },
+      ],
+    }),
+  );
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.scenario).toMatchObject({ salePriceInCents: 6_546_500 });
+});
+
+test("refuses a city price without a two-letter state", async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await expect(
+    saveAssumptions(
+      ports,
+      owner,
+      group.id,
+      groupAssumptions({
+        cityPrices: [{ city: "Aracaju", pricePerSquareMeterInCents: 1, state: "Sergipe" }],
+      }),
+    ),
+  ).rejects.toThrow(ValidationError);
 });

@@ -98,6 +98,12 @@ export type ChecklistRepository = {
   ) => Promise<void>;
 };
 
+export type CityPrice = {
+  city: string;
+  pricePerSquareMeterInCents: number;
+  state: string;
+};
+
 export type Clock = () => string;
 
 export type DealMember = {
@@ -127,6 +133,7 @@ export type GroupAssumptions = {
   appraisalShareInBasisPoints: number | null;
   auctioneerCommissionInBasisPoints: number | null;
   brokerageInBasisPoints: number | null;
+  cityPrices: readonly CityPrice[];
   condominiumFeePerMonthInCents: number | null;
   deedAndRegistrationInCents: number | null;
   incomeTaxInBasisPoints: number | null;
@@ -134,6 +141,7 @@ export type GroupAssumptions = {
   municipalPropertyTaxPerMonthInCents: number | null;
   propertyTransferTaxInBasisPoints: number | null;
   renovationInCents: number | null;
+  renovationPerSquareMeterInCents: number | null;
   targetReturnInBasisPoints: number | null;
 };
 

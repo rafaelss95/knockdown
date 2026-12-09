@@ -7,6 +7,7 @@ export type { DecisionView } from "#source/application/votes.ts";
 export type {
   Activity,
   Bid,
+  CityPrice,
   DealMember,
   LotVersion,
   Person,

@@ -1,9 +1,10 @@
 import type { Row } from "#source/adapters/database/database.ts";
-import type { GroupAssumptions } from "#source/application/ports.ts";
+import type { CityPrice, GroupAssumptions } from "#source/application/ports.ts";
 import type { Lot, SavedSearch } from "#source/domain/lot.ts";
 import {
   enumArray,
   enumMember,
+  integerColumn,
   nullableEnumColumn,
   nullableIntegerColumn,
   nullableTextColumn,
@@ -23,6 +24,7 @@ export function assumptionsFromJson(text: string): GroupAssumptions {
       "auctioneerCommissionInBasisPoints",
     ),
     brokerageInBasisPoints: nullableIntegerColumn(record, "brokerageInBasisPoints"),
+    cityPrices: cityPricesOf(record["cityPrices"]),
     condominiumFeePerMonthInCents: nullableIntegerColumn(record, "condominiumFeePerMonthInCents"),
     deedAndRegistrationInCents: nullableIntegerColumn(record, "deedAndRegistrationInCents"),
     incomeTaxInBasisPoints: nullableIntegerColumn(record, "incomeTaxInBasisPoints"),
@@ -36,8 +38,31 @@ export function assumptionsFromJson(text: string): GroupAssumptions {
       "propertyTransferTaxInBasisPoints",
     ),
     renovationInCents: nullableIntegerColumn(record, "renovationInCents"),
+    renovationPerSquareMeterInCents: nullableIntegerColumn(
+      record,
+      "renovationPerSquareMeterInCents",
+    ),
     targetReturnInBasisPoints: nullableIntegerColumn(record, "targetReturnInBasisPoints"),
   };
+}
+
+function cityPricesOf(value: unknown): CityPrice[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const prices: CityPrice[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item == null) {
+      continue;
+    }
+    const row: Row = { ...item };
+    prices.push({
+      city: textColumn(row, "city"),
+      pricePerSquareMeterInCents: integerColumn(row, "pricePerSquareMeterInCents"),
+      state: textColumn(row, "state"),
+    });
+  }
+  return prices;
 }
 
 export function lotFromJson(text: string): Lot {

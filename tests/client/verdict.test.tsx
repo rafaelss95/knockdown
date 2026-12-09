@@ -8,6 +8,7 @@ import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
 const PRICE_IN_CENTS = 9_000_000;
 const SECOND_STAGE_PRICE_IN_CENTS = 6_000_000;
 const STAGE_COUNT = 2;
+const CITY_ROW_COUNT = 2;
 const APPRAISAL_IN_CENTS = 15_000_000;
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const HALF_APPRAISAL_IN_BASIS_POINTS = 5000;
@@ -27,6 +28,7 @@ function assumptions(appraisalShareInBasisPoints: number): AssumptionsRequest {
     appraisalShareInBasisPoints,
     auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
     brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
+    cityPrices: [],
     condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
     deedAndRegistrationInCents: DEED_IN_CENTS,
     incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
@@ -34,6 +36,7 @@ function assumptions(appraisalShareInBasisPoints: number): AssumptionsRequest {
     municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
     propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
     renovationInCents: RENOVATION_IN_CENTS,
+    renovationPerSquareMeterInCents: null,
     targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
   };
 }
@@ -126,9 +129,12 @@ test("saves the group assumptions on the members page and refuses a negative one
   const panel = section("Premissas do grupo");
   const target = within(panel).getByLabelText("Retorno mínimo sobre o custo total (%)");
   fireEvent.input(target, { target: { value: "20" } });
-  fireEvent.input(within(panel).getByLabelText("Reforma (R$)"), {
-    target: { value: "15.000,00" },
-  });
+  fireEvent.input(
+    within(panel).getByLabelText("Reforma por lote, quando o lote não tem área (R$)"),
+    {
+      target: { value: "15.000,00" },
+    },
+  );
   fireEvent.input(within(panel).getByLabelText("Meses até a venda"), {
     target: { value: "12" },
   });
@@ -141,9 +147,14 @@ test("saves the group assumptions on the members page and refuses a negative one
     ).toHaveValue("20,00");
   });
   const saved = section("Premissas do grupo");
-  expect(within(saved).getByLabelText("Reforma (R$)")).toHaveValue("15000,00");
+  expect(
+    within(saved).getByLabelText("Reforma por lote, quando o lote não tem área (R$)"),
+  ).toHaveValue("15000,00");
   expect(within(saved).getByLabelText("Meses até a venda")).toHaveValue("12");
-  fireEvent.input(within(saved).getByLabelText("Reforma (R$)"), { target: { value: "-5" } });
+  fireEvent.input(
+    within(saved).getByLabelText("Reforma por lote, quando o lote não tem área (R$)"),
+    { target: { value: "-5" } },
+  );
   fireEvent.click(within(saved).getByRole("button", { name: "Salvar" }));
   await expect(within(saved).findByRole("alert")).resolves.toHaveTextContent(
     "Um valor está negativo",
@@ -155,3 +166,31 @@ type JudgedLot = {
   groupId: string;
   opportunityId: string;
 };
+
+test("saves a sale price per square meter for a city", async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`/groups/${groupPath.replace("/api/groups/", "")}/settings`);
+  await screen.findByRole("heading", { level: 2, name: "Premissas do grupo" });
+  const panel = section("Premissas do grupo");
+  fireEvent.input(within(panel).getByLabelText("Cidade"), { target: { value: "Aracaju" } });
+  fireEvent.input(within(panel).getByLabelText("Estado"), { target: { value: "se" } });
+  fireEvent.input(within(panel).getByLabelText("Preço do m² (R$)"), {
+    target: { value: "2.500,00" },
+  });
+  fireEvent.input(within(panel).getByLabelText("Reforma por m² (R$)"), {
+    target: { value: "300" },
+  });
+  fireEvent.click(within(panel).getByRole("button", { name: "Salvar" }));
+  await waitFor(() => {
+    expect(within(section("Premissas do grupo")).getAllByLabelText("Estado")).toHaveLength(
+      CITY_ROW_COUNT,
+    );
+  });
+  const saved = section("Premissas do grupo");
+  const [state] = within(saved).getAllByLabelText("Estado");
+  expect(state).toHaveValue("SE");
+  expect(within(saved).getAllByLabelText("Preço do m² (R$)")[0]).toHaveValue("2500,00");
+  expect(within(saved).getByLabelText("Reforma por m² (R$)")).toHaveValue("300,00");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
