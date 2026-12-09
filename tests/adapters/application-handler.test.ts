@@ -802,12 +802,33 @@ test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", 
 });
 
 test("cycles the theme and keeps the visitor on the same page", async () => {
-  const browser = client(testPorts());
+  const ports = testPorts();
+  const browser = client(ports);
   const changed = await browser.post("/theme", form({ back: "/groups" }));
   expect(changed.headers.get("Location")).toBe("/groups");
   expect(changed.headers.get("Set-Cookie")).toContain("theme=dark");
   const outside = await browser.post("/theme", form({ back: "//evil.example.test" }));
   expect(outside.headers.get("Location")).toBe("/");
+  const dependencies = { authenticate: developmentAuthentication(OWNER_EMAIL), ports };
+  for (const [current, next] of [
+    ["dark", "light"],
+    ["light", "system"],
+  ] as const) {
+    const cycled = await handleRequest(
+      new Request(`${ORIGIN}/theme`, {
+        body: form({ back: "/groups" }),
+        headers: { Cookie: `theme=${current}`, Origin: ORIGIN },
+        method: "POST",
+      }),
+      dependencies,
+    );
+    expect(cycled.headers.get("Set-Cookie")).toContain(`theme=${next}`);
+  }
+  const dark = await handleRequest(
+    new Request(`${ORIGIN}/groups`, { headers: { Cookie: "theme=dark" } }),
+    dependencies,
+  );
+  await expect(dark.text()).resolves.toContain('<html data-theme="dark" lang="en">');
 });
 
 type Client = {
