@@ -110,6 +110,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | The members page shows the pilot metrics: weekly triage, triage within two days, time to decide, confirmed inputs, and bids above the ceiling | Section 11  | Done   |
 | A regression test keeps every text color at a contrast of 4.5 to 1 in both themes                                                             | FR-25       | Done   |
 | An unexpected failure answers with a page that says what happened and what to do, and logs the error                                          | Section 8   | Done   |
+| The lot list shows fifty lots per page, and the page links keep the filters                                                                   | Section 8   | Done   |
 
 ## M7 Later requirements
 

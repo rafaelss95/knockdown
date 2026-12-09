@@ -1,7 +1,7 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { GroupBid } from "#source/application/bids.ts";
 import type { FeedEntry } from "#source/application/board-moves.ts";
-import type { ListFilter } from "#source/application/list-filter.ts";
+import type { ListFilter, ListPage } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import type { PurchaseGroup } from "#source/application/ports.ts";
 import {
@@ -11,6 +11,7 @@ import {
   boardRuleLabel,
   copy,
   filteredCountText,
+  pageText,
   outcomeLabel,
   propertyKindLabel,
   saleTypeLabel,
@@ -52,14 +53,42 @@ export function opportunitiesBody(
 function filteredLots(group: PurchaseGroup, list: FilteredList): SafeHtml {
   const isFiltered = isFiltering(list.filter);
   return markup`${filterPanel(group, list.filter)}
-    ${isFiltered ? markup`<p class="muted">${filteredCountText(list.items.length, list.totalCount)}</p>` : ""}
+    ${isFiltered ? markup`<p class="muted">${filteredCountText(list.matchCount, list.totalCount)}</p>` : ""}
     ${
-      list.items.length === 0
+      list.page.items.length === 0
         ? markup`<p class="empty">${copy.emptyFilteredLots}</p>`
         : markup`<ul class="lots">
-          ${list.items.map((item) => lotRow(item))}
+          ${list.page.items.map((item) => lotRow(item))}
         </ul>`
-    }`;
+    }
+    ${list.page.pageCount > 1 ? pageLinks(group, list) : ""}`;
+}
+
+function pageLinks(group: PurchaseGroup, list: FilteredList): SafeHtml {
+  const { pageCount, pageNumber } = list.page;
+  return markup`<nav aria-label="${copy.pages}" class="heading-row">
+    ${pageNumber > 1 ? markup`<a class="button button-quiet" href="${pageHref(group, list.filter, pageNumber - 1)}">${copy.previousPage}</a>` : ""}
+    <span class="muted">${pageText(pageNumber, pageCount)}</span>
+    ${pageNumber < pageCount ? markup`<a class="button button-quiet" href="${pageHref(group, list.filter, pageNumber + 1)}">${copy.nextPage}</a>` : ""}
+  </nav>`;
+}
+
+function pageHref(group: PurchaseGroup, filter: ListFilter, pageNumber: number): string {
+  const query = new URLSearchParams();
+  if (filter.column != null) {
+    query.set("column", filter.column);
+  }
+  if (filter.kind != null) {
+    query.set("kind", filter.kind);
+  }
+  if (filter.city.trim().length > 0) {
+    query.set("city", filter.city);
+  }
+  if (filter.isAwaitingMyVote) {
+    query.set("awaitingMyVote", "true");
+  }
+  query.set("page", String(pageNumber));
+  return `/groups/${group.id}?${query.toString()}`;
 }
 
 function filterPanel(group: PurchaseGroup, filter: ListFilter): SafeHtml {
@@ -272,6 +301,7 @@ function myShareText(item: GroupBid): string {
 
 type FilteredList = {
   filter: ListFilter;
-  items: readonly OpportunityListItem[];
+  matchCount: number;
+  page: ListPage<OpportunityListItem>;
   totalCount: number;
 };

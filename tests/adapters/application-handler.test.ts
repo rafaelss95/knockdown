@@ -9,13 +9,16 @@ import {
 import { handleRequest } from "#source/adapters/http/application-handler.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
+import { importLots } from "#source/application/list-import.ts";
 import { classProblems } from "#source/checks/class-rules.ts";
 import { hrefProblems } from "#source/checks/href-rules.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
-import { testPorts } from "#tests/support/ports.ts";
+import { sampleLot, testPorts } from "#tests/support/ports.ts";
 
 const ORIGIN = "http://localhost";
 const OWNER_EMAIL = "owner@example.test";
+const LONG_LIST_COUNT = 60;
+const LOTS_PER_PAGE = 50;
 
 function client(ports: Ports): Client {
   const dependencies = { authenticate: developmentAuthentication(OWNER_EMAIL), ports };
@@ -729,4 +732,27 @@ test("answers an unexpected failure with a page that says what to do", async () 
     console.error = original;
   }
   expect(errors).toHaveLength(1);
+});
+
+test("pages a long list and keeps the filters in the page links", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const owner = await ports.people.findByEmail(OWNER_EMAIL);
+  if (owner == null) {
+    return;
+  }
+  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
+    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
+  );
+  await importLots(ports, owner, groupPath.replace("/groups/", ""), lots, "long.csv");
+  const firstPage = await browser.get(`${groupPath}?kind=apartment`);
+  const firstMarkup = await firstPage.text();
+  expect(firstMarkup).toContain("Page 1 of 2");
+  expect(firstMarkup).toContain(`href="${groupPath}?kind=apartment&amp;page=2"`);
+  const secondPage = await browser.get(`${groupPath}?kind=apartment&page=2`);
+  const secondMarkup = await secondPage.text();
+  expect(secondMarkup).toContain("Page 2 of 2");
+  expect(secondMarkup.match(/<li class="lot">/gu)).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
+  expectCleanMarkup(secondMarkup);
 });

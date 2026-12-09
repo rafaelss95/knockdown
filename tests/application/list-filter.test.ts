@@ -6,6 +6,7 @@ import {
   emptyListFilter,
   filterOpportunities,
   isFiltering,
+  pageOf,
 } from "#source/application/list-filter.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { listOpportunities } from "#source/application/opportunities.ts";
@@ -14,6 +15,10 @@ import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
+
+const LONG_LIST_COUNT = 120;
+const LOTS_PER_PAGE = 50;
+const LAST_PAGE_NUMBER = 3;
 
 async function listedLots(): Promise<OpportunityListItem[]> {
   const ports = testPorts();
@@ -72,4 +77,18 @@ test("filters the list by column, kind, city, and the lots waiting for my vote",
   expect(filtered({ city: "socorro", kind: PropertyKind.LAND })).toEqual([]);
   expect(isFiltering({ ...emptyListFilter(), city: "  " })).toBe(false);
   expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
+});
+
+test("splits a long list into pages of fifty and keeps the page inside the list", () => {
+  const items = Array.from({ length: LONG_LIST_COUNT }, (_, index) => index);
+  const first = pageOf(items, 1);
+  const last = pageOf(items, LAST_PAGE_NUMBER);
+  expect({ count: first.items.length, pageCount: first.pageCount }).toEqual({
+    count: LOTS_PER_PAGE,
+    pageCount: LAST_PAGE_NUMBER,
+  });
+  expect(last.items).toEqual(items.slice(LOTS_PER_PAGE * (LAST_PAGE_NUMBER - 1)));
+  expect(pageOf(items, 0).pageNumber).toBe(1);
+  expect(pageOf(items, LAST_PAGE_NUMBER + 1).pageNumber).toBe(LAST_PAGE_NUMBER);
+  expect(pageOf([], 1)).toEqual({ items: [], pageCount: 1, pageNumber: 1 });
 });

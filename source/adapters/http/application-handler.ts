@@ -65,7 +65,7 @@ import {
 import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import { simulateGroup } from "#source/application/group-simulation.ts";
-import { filterOpportunities } from "#source/application/list-filter.ts";
+import { filterOpportunities, pageOf } from "#source/application/list-filter.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
 import {
@@ -313,7 +313,13 @@ async function opportunities(context: RequestContext): Promise<Response> {
   const items = await listOpportunities(context.ports, context.actor, groupId);
   const feed = await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH);
   const filter = listFilterFrom(context.url);
-  const list = { filter, items: filterOpportunities(items, filter), totalCount: items.length };
+  const matches = filterOpportunities(items, filter);
+  const list = {
+    filter,
+    matchCount: matches.length,
+    page: pageOf(matches, Number(context.url.searchParams.get("page") ?? "1") || 1),
+    totalCount: items.length,
+  };
   return render(context, groupId, group.name, opportunitiesBody(group, list, feed));
 }
 

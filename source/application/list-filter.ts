@@ -4,6 +4,8 @@ import type { PropertyKind } from "#source/domain/lot.ts";
 import { DecisionOutcome } from "#source/domain/decision.ts";
 import { normalizedPlaceName } from "#source/domain/lot.ts";
 
+const LOTS_PER_PAGE = 50;
+
 export function emptyListFilter(): ListFilter {
   return { city: "", column: null, isAwaitingMyVote: false, kind: null };
 }
@@ -42,6 +44,13 @@ export function filterOpportunities(
   return matches;
 }
 
+export function pageOf<T>(items: readonly T[], requestedPageNumber: number): ListPage<T> {
+  const pageCount = Math.max(1, Math.ceil(items.length / LOTS_PER_PAGE));
+  const pageNumber = Math.min(Math.max(1, requestedPageNumber), pageCount);
+  const start = (pageNumber - 1) * LOTS_PER_PAGE;
+  return { items: items.slice(start, start + LOTS_PER_PAGE), pageCount, pageNumber };
+}
+
 function isAwaitingVote(item: OpportunityListItem): boolean {
   return item.myTriageChoice == null && item.triage.outcome === DecisionOutcome.OPEN;
 }
@@ -51,4 +60,10 @@ export type ListFilter = {
   column: BoardColumn | null;
   isAwaitingMyVote: boolean;
   kind: PropertyKind | null;
+};
+
+export type ListPage<T> = {
+  items: readonly T[];
+  pageCount: number;
+  pageNumber: number;
 };

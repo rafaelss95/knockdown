@@ -161,11 +161,13 @@ export const copy = {
   myShare: "My share",
   neededReviews: "Reviews this lot needs",
   needsLawyer: "Needs a lawyer",
+  nextPage: "Next",
   nextStage: "Next auction stage",
   note: "Note",
   noticeLink: "Auction notice link",
   occupancy: "Declared occupancy",
   outsideDeal: "Not in this deal",
+  pages: "Pages",
   partOfAggregate: "Part of the aggregate to itemize",
   paymentMethod: "Payment method",
   paymentRules: "Payment rules",
@@ -173,6 +175,7 @@ export const copy = {
   plannedBid: "Planned bid",
   pocketBidLimit: "Pocket bid limit",
   pocketCeiling: "Pocket ceiling",
+  previousPage: "Previous",
   price: "Price",
   pricePending: "Price pending",
   principal: "Principal",
@@ -868,6 +871,10 @@ export function outcomeLabel(outcome: DecisionOutcome): string {
       return "Rejected";
     }
   }
+}
+
+export function pageText(pageNumber: number, pageCount: number): string {
+  return `Page ${String(pageNumber)} of ${String(pageCount)}`;
 }
 
 export function paymentMethodLabel(method: PaymentMethod): string {
