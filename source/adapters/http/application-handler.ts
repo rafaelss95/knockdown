@@ -467,17 +467,17 @@ async function groupSimulation(context: RequestContext): Promise<Response> {
   const view = await showLot(context.ports, context.actor, opportunityId, null);
   const query = context.url.searchParams;
   const isSubmitted = query.has("contribution");
-  const shareMode = isSubmitted
+  const simulatedMode = isSubmitted
     ? enumValue(Object.values(ShareMode), query.get("shareMode") ?? "")
     : view.opportunity.shareMode;
-  if (shareMode == null) {
+  if (simulatedMode == null) {
     throw new ValidationError(["share-mode"]);
   }
   const rows = isSubmitted ? submittedRows(query) : savedRows(view.analysis.members);
   const simulated = isSubmitted
     ? await simulateGroup(context.ports, context.actor, opportunityId, {
         contributionsInCents: rows.map((row) => parseCents(row.contribution) ?? 0),
-        shareMode,
+        shareMode: simulatedMode,
         typedSharesInBasisPoints: rows.map((row) =>
           row.share.length === 0 ? null : parseBasisPoints(row.share),
         ),
@@ -489,7 +489,10 @@ async function groupSimulation(context: RequestContext): Promise<Response> {
     copy.simulateGroup,
     groupSimulationBody(
       view.opportunity,
-      { rows: [rows, emptyRows(EXTRA_SIMULATION_ROW_COUNT)].flat(), shareMode },
+      {
+        rows: [rows, emptyRows(EXTRA_SIMULATION_ROW_COUNT)].flat(),
+        shareMode: simulatedMode,
+      },
       simulated,
     ),
   );
