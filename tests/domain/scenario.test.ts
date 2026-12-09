@@ -17,6 +17,7 @@ const MONTHLY_COST_IN_CENTS = 100_000;
 const INCOME_TAX_IN_CENTS = 575_148;
 const BROKERAGE_IN_CENTS = 810_000;
 const ITEMIZED_IN_CENTS = 100_000;
+const AGGREGATE_LEFT_IN_CENTS = 3_257_411;
 const OVERSIZED_ITEMIZED_IN_CENTS = 4_000_000;
 
 test("reproduces the reference example to the cent", () => {
@@ -107,7 +108,7 @@ test("lowers the amount left to itemize by each itemized line and keeps the tota
     ).result,
   ).toMatchObject({
     itemizedInCents: ITEMIZED_IN_CENTS,
-    lineAmountsInCents: [3_257_411, ITEMIZED_IN_CENTS],
+    lineAmountsInCents: [AGGREGATE_LEFT_IN_CENTS, ITEMIZED_IN_CENTS],
     profitInCents: 2_286_911,
     totalCostInCents: 11_213_089,
   });
