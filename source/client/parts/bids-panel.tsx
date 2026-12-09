@@ -8,8 +8,8 @@ import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from "#source/cl
 import { enumValue } from "#source/client/enums.ts";
 import { centsToField, formatMoney, parseCents, parseWholeNumber } from "#source/client/format.ts";
 import { FormError, formText, submittedForm } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import {
   BidProblem,
   BidStatus,
@@ -21,7 +21,7 @@ import {
 const DEFAULT_STAGE_COUNT = 2;
 
 export function BidsPanel(props: BidsPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const [pending, setPending] = createSignal<PendingBid | null>(null);
   const opportunityId = (): string => props.view.opportunity.id;
   const submit = async (event: SubmitEvent): Promise<void> => {

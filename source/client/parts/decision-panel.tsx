@@ -9,12 +9,12 @@ import {
   decisionSubjectLabel,
   outcomeLabel,
 } from "#source/client/copy.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 
 export function DecisionPanel(props: DecisionPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const vote = async (choice: VoteChoice): Promise<boolean> =>
     action.run(async () =>
       castVote(props.view.opportunity.id, { choice, subject: DecisionSubject.ENTER_AUCTION }),

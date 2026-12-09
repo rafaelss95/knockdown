@@ -5,13 +5,13 @@ import { saveDealTerms } from "#source/client/api/lots.ts";
 import { copy, purchaseStructureLabel } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
 import { formText, submittedForm } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { PurchaseStructure } from "#source/domain/group.ts";
 import { DealAssumption } from "#source/domain/review.ts";
 
 export function DealTermsPanel(props: DealTermsPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const isReviewed = (): boolean =>
     props.view.analysis.reviews.some((entry) =>
       entry.review.subjects.includes(DealAssumption.PURCHASE_STRUCTURE),

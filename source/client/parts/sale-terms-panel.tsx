@@ -20,8 +20,8 @@ import {
   parseCents,
 } from "#source/client/format.ts";
 import { FormError, formText, formTexts, submittedForm } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import {
   Acceptance,
   emptySaleTerms,
@@ -33,7 +33,7 @@ import {
 const STAGE_ROW_COUNT = 3;
 
 export function SaleTermsPanel(props: SaleTermsPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const terms = (): SaleTerms => props.view.saleTerms;
   const stageRows = (): readonly (AuctionStage | null)[] =>
     Array.from({ length: STAGE_ROW_COUNT }, (_, index) => terms().stages[index] ?? null);

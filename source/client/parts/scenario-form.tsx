@@ -12,12 +12,12 @@ import {
   submittedForm,
 } from "#source/client/forms.ts";
 import { EvidenceFields } from "#source/client/parts/evidence-fields.tsx";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 
 export function ScenarioForm(props: ScenarioFormProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const submit = async (event: SubmitEvent): Promise<void> => {
     const request = scenarioFrom(submittedForm(event));
     await action.run(async () => saveScenario(props.opportunityId, request));

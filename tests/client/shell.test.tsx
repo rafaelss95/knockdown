@@ -30,7 +30,7 @@ test("links every screen of the group the page belongs to", async () => {
       "/app/groups/group-one/board",
       "/app/groups/group-one/bids",
       "/groups/group-one/import",
-      "/groups/group-one/settings",
+      "/app/groups/group-one/settings",
     ]),
   );
 });

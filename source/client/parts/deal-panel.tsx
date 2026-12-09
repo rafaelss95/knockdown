@@ -24,13 +24,13 @@ import {
   optionalCents,
   submittedForm,
 } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { groupSimulationPath } from "#source/client/paths.ts";
 import { GroupProblem, MemberRole, ShareMode, typedShareGap } from "#source/domain/group.ts";
 
 export function DealPanel(props: DealPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const opportunityId = (): string => props.view.opportunity.id;
   const plan = (): GroupPlan | null => props.view.analysis.groupPlan;
   const chooseMode = async (event: SubmitEvent): Promise<void> => {
@@ -113,7 +113,7 @@ export function DealPanel(props: DealPanelProps): JSX.Element {
 }
 
 function MemberItem(props: MemberItemProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const memberPlan = (): MemberPlan | null =>
     props.view.analysis.groupPlan?.members[props.index] ?? null;
   const isLimiting = (): boolean =>

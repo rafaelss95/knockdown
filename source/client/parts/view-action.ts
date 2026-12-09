@@ -1,11 +1,10 @@
 import { createSignal } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
 import { problemsOf } from "#source/client/api/transport.ts";
 
-export function createLotAction(show: (view: LotPageView) => void): LotAction {
+export function createViewAction<T>(show: (view: T) => void): ViewAction<T> {
   const [problems, setProblems] = createSignal<readonly string[]>([]);
   const [isSaving, setSaving] = createSignal(false);
-  const run = async (call: () => Promise<LotPageView>): Promise<boolean> => {
+  const run = async (call: () => Promise<T>): Promise<boolean> => {
     setSaving(true);
     try {
       const view = await call();
@@ -35,9 +34,9 @@ export function createLotAction(show: (view: LotPageView) => void): LotAction {
   return { attempt, isSaving, problems, run };
 }
 
-export type LotAction = {
+export type ViewAction<T> = {
   attempt: (work: () => Promise<void>) => Promise<boolean>;
   isSaving: () => boolean;
   problems: () => readonly string[];
-  run: (call: () => Promise<LotPageView>) => Promise<boolean>;
+  run: (call: () => Promise<T>) => Promise<boolean>;
 };

@@ -20,8 +20,8 @@ import {
   optionalCents,
   submittedForm,
 } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import {
   DebtKind,
   DebtPayer,
@@ -40,7 +40,7 @@ const periodOrder = [
 ] as const;
 
 export function DebtsPanel(props: DebtsPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const submit = async (event: SubmitEvent): Promise<void> => {
     const formElement = event.currentTarget;
     const isSaved = await action.run(async () =>

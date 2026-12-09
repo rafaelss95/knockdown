@@ -16,8 +16,8 @@ import {
   parseCents,
 } from "#source/client/format.ts";
 import { FormError, formText, submittedForm } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { calendarDateOf } from "#source/domain/calendar.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
@@ -44,7 +44,7 @@ export function LotFacts(props: LotFactsProps): JSX.Element {
 }
 
 function FactItem(props: FactItemProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const evidence = (): FieldEvidence =>
     props.entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: "" };
   const value = (): LotFieldValue => props.entry.current?.value ?? null;

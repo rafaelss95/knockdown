@@ -3,11 +3,11 @@ import type { LotPageView } from "#source/contract/api.ts";
 import { saveDocuments } from "#source/client/api/lots.ts";
 import { copy } from "#source/client/copy.ts";
 import { formText, submittedForm } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 
 export function DocumentsPanel(props: DocumentsPanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () =>

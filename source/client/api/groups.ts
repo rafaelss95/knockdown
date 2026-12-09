@@ -4,7 +4,11 @@ import type {
   CreatedGroup,
   GroupLotsView,
   GroupsView,
+  MemberRequest,
   NewGroupRequest,
+  RuleRequest,
+  SearchRequest,
+  SettingsView,
 } from "#source/contract/api.ts";
 import { getJson, postJson } from "#source/client/api/transport.ts";
 
@@ -33,4 +37,20 @@ export async function loadBoard(groupId: string): Promise<BoardView> {
 
 export async function loadBids(groupId: string): Promise<BidsView> {
   return getJson<BidsView>(`${GROUPS_PATH}/${groupId}/bids`);
+}
+
+export async function loadSettings(groupId: string): Promise<SettingsView> {
+  return getJson<SettingsView>(`${GROUPS_PATH}/${groupId}/settings`);
+}
+
+export async function addMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
+  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/members`, request);
+}
+
+export async function saveRule(groupId: string, request: RuleRequest): Promise<SettingsView> {
+  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/rules`, request);
+}
+
+export async function saveSearch(groupId: string, request: SearchRequest): Promise<SettingsView> {
+  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/search`, request);
 }

@@ -5,12 +5,12 @@ import { moveCard } from "#source/client/api/lots.ts";
 import { boardColumnLabel, copy } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
 import { FormError, formText, submittedForm } from "#source/client/forms.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { boardColumns } from "#source/domain/board.ts";
 
 export function MovePanel(props: MovePanelProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () => {

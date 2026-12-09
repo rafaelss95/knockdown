@@ -5,12 +5,12 @@ import { costsCsvPath, resumeMoves } from "#source/client/api/lots.ts";
 import { boardColumnLabel, copy } from "#source/client/copy.ts";
 import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
 import { lotFactsText, lotPricesText, lotTitle } from "#source/client/lot-summary.ts";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { dossierPath } from "#source/client/paths.ts";
 
 export function LotHeader(props: LotHeaderProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   return (
     <header class="lot-header">
       <p class="label">{boardColumnLabel(props.view.opportunity.boardColumn)}</p>

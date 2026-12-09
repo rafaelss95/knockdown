@@ -21,8 +21,8 @@ import {
   submittedForm,
 } from "#source/client/forms.ts";
 import { EvidenceFields } from "#source/client/parts/evidence-fields.tsx";
-import { createLotAction } from "#source/client/parts/lot-action.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { createViewAction } from "#source/client/parts/view-action.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 
@@ -55,7 +55,7 @@ export function CostSheet(props: CostSheetProps): JSX.Element {
 }
 
 function CostLineItem(props: CostLineItemProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   return (
     <li class="cost-line" data-evidence={props.line.evidence.evidenceClass}>
       <p>
@@ -110,7 +110,7 @@ function DebtCostLine(props: DebtCostLineProps): JSX.Element {
 }
 
 function CostLineForm(props: CostLineFormProps): JSX.Element {
-  const action = createLotAction((view) => props.onView(view));
+  const action = createViewAction<LotPageView>((view) => props.onView(view));
   const prefix = (): string => props.line?.id ?? "new";
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = event.currentTarget;

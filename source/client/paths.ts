@@ -42,7 +42,7 @@ export function importPath(groupId: string): string {
 }
 
 export function membersPath(groupId: string): string {
-  return `/groups/${groupId}/settings`;
+  return `${APPLICATION_BASE}/groups/${groupId}/settings`;
 }
 
 export function dossierPath(opportunityId: string): string {
