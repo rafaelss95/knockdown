@@ -13,7 +13,7 @@ flowchart LR
   github[GitHub Actions] -->|deploy and migrate| worker
 ```
 
-Cloudflare Access stands in front of the Worker and signs people in. The Worker verifies the Access token again, renders pages, answers form posts, and runs the daily job. D1 stores everything.
+Cloudflare Access stands in front of the whole host and signs people in. Cloudflare serves the Solid app as static files without running the Worker (D-44). The Worker verifies the Access token again, answers the JSON API under `/api`, and runs the daily job. D1 stores everything.
 
 ## Layers
 
@@ -21,23 +21,23 @@ Cloudflare Access stands in front of the Worker and signs people in. The Worker 
 source/
   domain/          pure rules: money, scenarios, ceilings, groups, votes, board, diligence
   application/     use cases and the ports they need
-  adapters/        D1 repositories, Access identity, HTTP routes, views, JSON API, CAIXA list reader
+  adapters/        D1 repositories, Access identity, the JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
-  client/          the Solid app, and the browser modules for the deal ruler and the list import
-  contract/        the JSON shapes that the API and the coming Solid app share
+  client/          the Solid app: routes, screens, parts, copy, formats, and API calls
+  contract/        the JSON shapes and enums that the API and the app share
   checks/          repository guardrails, never shipped
 ```
 
 The dependency rule points inward. `source/checks/architecture-rules.ts` fails the build when a file imports a layer it may not depend on.
 
-| Layer          | Depends on                        | Knows about                                  |
-| -------------- | --------------------------------- | -------------------------------------------- |
-| domain         | nothing                           | Business rules and their data types          |
-| application    | domain                            | What the product does, through ports         |
-| adapters       | application, contract, and domain | SQL, HTTP, HTML, JSON, the Access token, CSV |
-| infrastructure | adapters, application, and domain | The Worker runtime and its bindings          |
-| client         | contract, domain, and Solid       | The browser DOM and the screens of the app   |
-| contract       | application and domain            | The JSON shapes of the API                   |
+| Layer          | Depends on                        | Knows about                                |
+| -------------- | --------------------------------- | ------------------------------------------ |
+| domain         | nothing                           | Business rules and their data types        |
+| application    | domain                            | What the product does, through ports       |
+| adapters       | application, contract, and domain | SQL, HTTP, JSON, the Access token, CSV     |
+| infrastructure | adapters, application, and domain | The Worker runtime and its bindings        |
+| client         | contract, domain, and Solid       | The browser DOM and the screens of the app |
+| contract       | application and domain            | The JSON shapes of the API                 |
 
 ## Domain
 
@@ -104,14 +104,19 @@ Every use case that changes data a member typed also adds an activity through `m
 
 - `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite. `import-repository.ts` writes a whole import in one batch and passes the rows of each table as one JSON value to `json_each` (D-47).
 - `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
-- `adapters/http`: the router, one handler per route, form parsing, the same-origin check, and responses.
-- `adapters/http/views`: functions that return HTML strings, escaping every value. All visible text comes from `adapters/http/copy.ts`, in Brazilian Portuguese (D-61).
-- `adapters/http/api`: the JSON API under `/api` for the coming Solid app (D-64). It calls the same use cases as the HTML routes, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with the same problem codes as the forms. Its shapes live in `source/contract`.
+- `adapters/http`: the router, the reader of the list parts, the costs CSV, and responses with the security headers.
+- `adapters/http/api`: the JSON API under `/api` (D-64). It checks the session and the origin, calls the use cases, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with problem codes. Its shapes live in `source/contract`.
 - `adapters/caixa`: reads the CAIXA state list into lots. The column names of that external format live in `caixa-format.ts`.
 
 ## Infrastructure
 
 `source/infrastructure/worker.ts` is the Worker entry. It exports `fetch` and `scheduled`, builds the ports from the bindings in the composition root, and passes them to the adapters. `source/infrastructure/cloudflare.ts` declares the small part of the Cloudflare runtime types the Worker uses, so the Worker has no type dependency.
+
+## Client
+
+`source/client` is the Solid 2.0 app that Vite builds into `dist`. `router.tsx` names the routes, `shell.tsx` holds the layout, the navigation, and the theme, and each route renders a screen from `screens`, built from the parts in `parts`. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts`, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
+
+A call that answers 401, or an Access redirect, reloads the page so Access can sign the person in again, at most once every 30 seconds, and the screen shows the sign-in panel. Any other failure shows a panel with a button that tries again.
 
 ## Requests
 
@@ -119,16 +124,20 @@ Every use case that changes data a member typed also adds an activity through `m
 sequenceDiagram
   participant Browser
   participant Access as Cloudflare Access
+  participant Assets as Static files
   participant Worker
   participant D1
   Browser->>Access: GET /groups/:groupId
+  Access->>Assets: request with the Access cookie
+  Assets-->>Browser: the app
+  Browser->>Access: GET /api/groups/:groupId
   Access->>Worker: request with Cf-Access-Jwt-Assertion
   Worker->>Worker: verify token, find or create the person
   Worker->>D1: read the group's opportunities
-  Worker-->>Browser: HTML
+  Worker-->>Browser: JSON view
 ```
 
-A form post follows the same path, plus the same-origin check, and answers with a redirect to the page it changed. The browser module of the ruler asks `GET /opportunities/{id}/simulation?bid=` for the figures and the ruler geometry as JSON, and never posts. The import module posts each part of a state list as JSON to `POST /groups/{id}/import/parts` and ends with a form post to `POST /groups/{id}/import/finish`, which answers with the result page (D-49).
+A change follows the same path with a JSON body, plus the same-origin check, and answers with the new view. The ruler asks `GET /api/opportunities/{id}/simulation?bid=` for the figures and the ruler geometry. The import screen posts each part of a state list to `POST /api/groups/{id}/import/parts` and ends with `POST /api/groups/{id}/import/finish`, which answers with the result (D-49).
 
 ## Daily job
 

@@ -4,40 +4,40 @@ import { markupProblems } from "#tests/client/clean-markup.ts";
 import { openApplication as open } from "#tests/client/local-worker.tsx";
 
 test("shows the missing page inside the shell with the links to the groups", async () => {
-  open("/app/nowhere");
+  open("/nowhere");
   await expect(screen.findByRole("heading", { name: "Não encontrado" })).resolves.toBeVisible();
   expect(screen.getByRole("link", { name: "Pular para o conteúdo" })).toHaveAttribute(
     "href",
     "#content",
   );
-  expect(screen.getByRole("link", { name: "Knockdown" })).toHaveAttribute("href", "/app/");
+  expect(screen.getByRole("link", { name: "Knockdown" })).toHaveAttribute("href", "/");
   expect(screen.getByRole("navigation")).toHaveTextContent("Grupos");
   expect(screen.getByRole("link", { name: "Abrir seus grupos" })).toHaveAttribute(
     "href",
-    "/app/groups",
+    "/groups",
   );
   expect(document.title).toBe("Não encontrado · Knockdown");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test("links every screen of the group the page belongs to", async () => {
-  open("/app/groups/group-one/nowhere");
+  open("/groups/group-one/nowhere");
   await screen.findByRole("heading", { name: "Não encontrado" });
   const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
   expect(links).toEqual(
     expect.arrayContaining([
-      "/app/groups/group-one",
-      "/app/groups/group-one/board",
-      "/app/groups/group-one/bids",
-      "/app/groups/group-one/import",
-      "/app/groups/group-one/settings",
+      "/groups/group-one",
+      "/groups/group-one/board",
+      "/groups/group-one/bids",
+      "/groups/group-one/import",
+      "/groups/group-one/settings",
     ]),
   );
 });
 
 test("cycles the theme and keeps the choice in the browser", async () => {
   document.documentElement.setAttribute("data-theme", "light");
-  open("/app/nowhere");
+  open("/nowhere");
   const button = await screen.findByRole("button", { name: "Tema" });
   fireEvent.click(button);
   expect(document.documentElement).toHaveAttribute("data-theme", "system");

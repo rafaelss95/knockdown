@@ -9,11 +9,21 @@ test("shows the failure and tries the call again when the person asks", async ()
   vi.stubGlobal("fetch", async () => {
     throw new TypeError("offline");
   });
-  openApplication("/app/groups");
+  openApplication("/groups");
   await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Este pedido não terminou");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   vi.stubGlobal("fetch", working);
   fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(worker.requests).toEqual(["GET /api/groups"]);
+});
+
+test("asks the person to sign in when the session ended", async () => {
+  serveLocalWorker();
+  window.sessionStorage.setItem("signInReloadAt", String(Date.now()));
+  vi.stubGlobal("fetch", async () => Response.json({ problems: ["signed-out"] }, { status: 401 }));
+  openApplication("/groups");
+  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
+  expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

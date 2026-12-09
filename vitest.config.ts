@@ -7,12 +7,7 @@ const COVERAGE_BRANCH_MINIMUM_IN_PERCENT = 89;
 export default defineConfig({
   test: {
     coverage: {
-      exclude: [
-        "source/client/list-import.ts",
-        "source/client/main.tsx",
-        "source/client/ruler.ts",
-        "source/infrastructure/cloudflare.ts",
-      ],
+      exclude: ["source/client/main.tsx", "source/infrastructure/cloudflare.ts"],
       include: ["source/**/*.{ts,tsx}"],
       provider: "v8",
       reporter: ["text"],

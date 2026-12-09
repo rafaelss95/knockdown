@@ -24,7 +24,7 @@ async function fastestRender(ports: Ports, path: string): Promise<number> {
   return Math.min(...durations);
 }
 
-test("renders the pages of a group with 500 lots within the performance requirement", async () => {
+test("answers the screens of a group with 500 lots within the performance requirement", async () => {
   const ports = testPorts();
   const { group, people } = await groupWithPeople(ports, [OWNER_EMAIL]);
   const [owner] = people;
@@ -36,9 +36,9 @@ test("renders the pages of a group with 500 lots within the performance requirem
   );
   await importLots(ports, owner, group.id, lots, "list.csv");
   for (const path of [
-    `/groups/${group.id}`,
-    `/groups/${group.id}/board`,
-    `/groups/${group.id}/bids`,
+    `/api/groups/${group.id}`,
+    `/api/groups/${group.id}/board`,
+    `/api/groups/${group.id}/bids`,
   ]) {
     const milliseconds = await fastestRender(ports, path);
     expect(milliseconds).toBeLessThan(MAXIMUM_RENDER_MILLISECONDS);

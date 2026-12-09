@@ -252,11 +252,11 @@ The Worker ships only this repository's code. Development dependencies are pinne
 
 Why: fewer dependencies mean fewer updates and a smaller attack surface.
 
-### D-44 Server-rendered pages with progressive enhancement
+### D-44 Static screens and a JSON API
 
-Pages are HTML rendered by the Worker. Small browser modules add the draggable hammer, live updates, and the import of a state list in parts. Without them, the ruler still works through a form, and a list goes up in one request.
+The screens are a Solid app built into static files (D-64). Cloudflare serves the files without running the Worker, and the Worker answers only under `/api`, with one view per screen and one call per action. The draggable hammer, the live figures, and the import of a state list in parts run in the app. Until December 2026 the Worker rendered HTML pages with small browser modules and form fallbacks.
 
-Why: the pages stay fast on a phone and every action works without the browser module.
+Why: a static file costs no Worker CPU time, and each screen needs one API call, so a screen stays fast on a phone.
 
 ### D-45 GitHub Actions deploys main
 
@@ -284,9 +284,9 @@ Why: a page makes up to 30 queries, most of them one after another. From a Worke
 
 ### D-49 The browser sends a state list in parts
 
-On the import page, a browser module reads the file, splits it into lines, and sends parts of 100 lines. Each part carries the first 20 lines of the file, so the Worker finds the header with the same reader it uses for a whole file. The Worker imports the rows of the part and answers with its counts, the identifiers and states it read, and the rows it could not read. After the last part, the module posts a summary form. The Worker then marks the lots missing from the list, logs the import, and answers with the usual result page.
+On the import screen, the app reads the file, splits it into lines, and sends parts of 100 lines. Each part carries the first 20 lines of the file, so the Worker finds the header with the same reader it uses for a whole file. The Worker imports the rows of the part and answers with its counts, the identifiers and states it read, and the rows it could not read. After the last part, the app posts a summary as JSON. The Worker then marks the lots missing from the list, logs the import, and answers with the result.
 
-A part reads only the lots it carries. A part that fails is sent again at half its size, after a pause that grows with each failure, and the import stops after four failures in a row with a message that says what was saved. Sending the same file again finishes the import without repeating lots. The summary comes from the browser, and it only feeds the counts of the result and of the activity feed. Without the module, the form sends the whole file in one request.
+A part reads only the lots it carries. A part that fails is sent again at half its size, after a pause that grows with each failure, and the import stops after four failures in a row with a message that says what was saved. Sending the same file again finishes the import without repeating lots. The summary comes from the app, and it only feeds the counts of the result and of the activity feed.
 
 Why: the Free plan allows 10 milliseconds of CPU time per request. Measured on Node, reading 3,000 rows takes about 17 milliseconds, and a part of 100 rows takes less than one.
 
@@ -318,7 +318,7 @@ Why: local work needs a person, and production must never accept one without Acc
 
 ### D-54 Changes need a same-origin request
 
-A request that changes data must carry an `Origin` header equal to the application's origin. Pages send a strict content security policy with no inline script.
+A request that changes data must carry an `Origin` header equal to the application's origin. The app and the API send a strict content security policy with no inline script, the app through `source/client/public/_headers`.
 
 Why: this blocks cross-site form posts that would ride the Access cookie.
 
@@ -332,7 +332,7 @@ Why: the owner rejected direction 2, the auction floor look, as childish.
 
 ### D-61 Interface text in Brazilian Portuguese, kept in one module
 
-Every visible text lives in `source/adapters/http/copy.ts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and `copy.ts` is the only place to change a text. Code, docs, tests, commits, and logs stay in English.
+Every visible text lives in `source/client/copy.ts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and `copy.ts` is the only place to change a text. Code, docs, tests, commits, and logs stay in English.
 
 Why: the partners read Portuguese, and the owner asked for the code and the docs in English. One module keeps the two apart.
 
@@ -344,13 +344,13 @@ Why: the group checks lots on their phones.
 
 ### D-63 The theme follows the device
 
-The first visit follows the device theme. A manual choice is stored in a cookie.
+The first visit follows the device theme. A manual choice is stored in the browser.
 
 Why: the choice should survive a visit without an account setting.
 
 ### D-64 The screens become a Solid 2.0 app, and the Worker answers JSON
 
-The owner chose to build the screens with components instead of HTML assembled in the Worker, and chose Solid 2.0 over React and Svelte. The screens become a single-page app served as static files, and the Worker answers JSON under `/api`. The domain, the use cases, and the database stay as they are. [solid-migration.md](solid-migration.md) has the plan and its progress. Until the cutover, the HTML pages of D-44 keep working. In progress.
+The owner chose to build the screens with components instead of HTML assembled in the Worker, and chose Solid 2.0 over React and Svelte. The screens become a single-page app served as static files, and the Worker answers JSON under `/api`. The domain, the use cases, and the database stay as they are. [solid-migration.md](solid-migration.md) has the plan and its progress. The cutover in December 2026 moved the app to `/` and removed the HTML pages.
 
 Why: components with typed props are easier to grow than template strings. Solid writes components in TSX, which is plain TypeScript, so oxlint, the compiler, and the checks of this repository keep working, while Svelte files would sit outside them. Solid 2.0 has been stable since November 2026, and static files cost no Worker CPU time on the Free plan.
 

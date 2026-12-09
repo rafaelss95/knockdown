@@ -3,10 +3,10 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/app/",
+  base: "/",
   build: {
     emptyOutDir: true,
-    outDir: fileURLToPath(new URL("dist/app", import.meta.url)),
+    outDir: fileURLToPath(new URL("dist", import.meta.url)),
   },
   css: {
     lightningcss: { drafts: { customMedia: true } },

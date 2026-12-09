@@ -10,7 +10,7 @@ const MEMBER_ROW_COUNT = 5;
 async function openReference(path: string): Promise<string> {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/app/opportunities/${opportunity.id}/${path}`);
+  openApplication(`/opportunities/${opportunity.id}/${path}`);
   await screen.findByRole("heading", { level: 1 });
   return opportunity.groupId;
 }
@@ -33,7 +33,7 @@ test("prints the dossier of a lot with every number and its evidence", async () 
   await waitFor(() => {
     expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute(
       "href",
-      `/app/groups/${groupId}`,
+      `/groups/${groupId}`,
     );
   });
   const checklist = section("Checklist de diligência");

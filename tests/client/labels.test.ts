@@ -37,12 +37,9 @@ import {
   taskEffectLabel,
   taskLabel,
   timingLabel,
-} from "#source/adapters/http/copy.ts";
-import { DealChange } from "#source/application/deal.ts";
-import { LinkKind } from "#source/application/opportunities.ts";
-import { SettingsPart } from "#source/application/people.ts";
-import { ActivityKind } from "#source/application/ports.ts";
+} from "#source/client/copy.ts";
 import { RowProblem } from "#source/contract/list-import.ts";
+import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contract/shared.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";

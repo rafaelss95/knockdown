@@ -4,7 +4,7 @@ import { dependencies, keyFetcher } from "#source/infrastructure/composition.ts"
 import worker from "#source/infrastructure/worker.ts";
 import { sqliteDatabase } from "#tests/support/sqlite-database.ts";
 
-const LOCAL_URL = "http://localhost/groups";
+const LOCAL_URL = "http://localhost/api/groups";
 
 test("signs the development person in only on localhost", async () => {
   const environment = {
@@ -14,49 +14,12 @@ test("signs the development person in only on localhost", async () => {
   };
   const local = await worker.fetch(new Request(LOCAL_URL), environment);
   const remote = await worker.fetch(
-    new Request("https://knockdown.example.test/groups"),
+    new Request("https://knockdown.example.test/api/groups"),
     environment,
   );
   expect({ local: local.status, remote: remote.status }).toEqual({
     local: HttpStatus.OK,
     remote: HttpStatus.UNAUTHORIZED,
-  });
-});
-
-test("answers the app shell for a page of the app and leaves every other path to the routes", async () => {
-  const requested: string[] = [];
-  const environment = {
-    ASSETS: {
-      fetch: async (request: Request): Promise<Response> => {
-        requested.push(request.url);
-        return new Response("shell");
-      },
-    },
-    AUTHENTICATION_MODE: "development",
-    DATABASE: sqliteDatabase(),
-    DEVELOPMENT_EMAIL: "owner@example.test",
-  };
-  const page = await worker.fetch(new Request("http://localhost/app/groups/one"), environment);
-  const posted = await worker.fetch(
-    new Request("http://localhost/app/groups", { method: "POST" }),
-    environment,
-  );
-  const groups = await worker.fetch(new Request(LOCAL_URL), environment);
-  const withoutAssets = await worker.fetch(new Request("http://localhost/app/groups"), {
-    DATABASE: sqliteDatabase(),
-  });
-  expect({
-    groups: groups.status,
-    page: await page.text(),
-    posted: posted.status,
-    requested,
-    withoutAssets: withoutAssets.status,
-  }).toEqual({
-    groups: HttpStatus.OK,
-    page: "shell",
-    posted: HttpStatus.FORBIDDEN,
-    requested: ["http://localhost/app/"],
-    withoutAssets: HttpStatus.UNAUTHORIZED,
   });
 });
 

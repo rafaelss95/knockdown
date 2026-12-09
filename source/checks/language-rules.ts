@@ -117,10 +117,9 @@ function isExempt(filePath: string): boolean {
     normalized.endsWith("/language-rules.ts") ||
     normalized.endsWith("/package-lock.json") ||
     normalized.endsWith("/source/adapters/caixa/caixa-format.ts") ||
-    normalized.endsWith("/source/adapters/http/copy.ts") ||
     normalized.endsWith("/source/application/cost-template.ts") ||
     normalized.endsWith("/source/client/copy.ts") ||
-    normalized.includes("/tests/adapters/") ||
+    normalized.includes("/tests/client/") ||
     normalized.includes("/tests/fixtures/")
   );
 }

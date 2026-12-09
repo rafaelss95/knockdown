@@ -67,7 +67,7 @@ A member uploads the CAIXA state list file (D-05). Knockdown reads it, validates
 - A price change creates a version that keeps the previous price, the new price, the file name, and the import time.
 - A lot that disappears from a later list of the same state is marked "not in the latest list" without being deleted.
 - A file with an unknown header is rejected with the list of expected columns.
-- The browser sends the file in parts, so every request stays small (D-49). A part that fails is sent again, an import that stops keeps the parts already saved, and sending the same file again completes it. Without the browser module, the whole file goes up in one request.
+- The browser sends the file in parts, so every request stays small (D-49). A part that fails is sent again, an import that stops keeps the parts already saved, and sending the same file again completes it.
 
 ### FR-03 Manual opportunity
 
@@ -158,7 +158,7 @@ The scenario shows the profit and the return on total cost at 80%, 90%, 100%, an
 
 ### FR-15 Deal ruler
 
-The deal ruler is a bar over the sale price that shows the bid, the costs, and the profit, with the yellow hammer at the bid. A small ruler appears on every lot in the list. A large one appears on the lot page, where the hammer can be dragged or moved with the keyboard to simulate a bid. The ruler marks the group's pocket bid limit, the planned bid, the zero profit bid, and the sale price. Without the browser module, a form with the same field recalculates on the server (D-44).
+The deal ruler is a bar over the sale price that shows the bid, the costs, and the profit, with the yellow hammer at the bid. A small ruler appears on every lot in the list. A large one appears on the lot page, where the hammer can be dragged or moved with the keyboard to simulate a bid. The ruler marks the group's pocket bid limit, the planned bid, the zero profit bid, and the sale price. After a short pause, the Worker recalculates the figures for the bid under the hammer (D-44).
 
 - In the reference example, moving the hammer to R$ 56,425.89 shows that the bid fits the group's pocket, and moving it past R$ 101,425.89 shows a loss. Profit and return update on every step, also from the keyboard.
 - The arrow keys move the hammer by R$ 100.00, and Page Up and Page Down by R$ 1,000.00.
@@ -365,7 +365,7 @@ With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares
 - Explainability: every result shows its formula, unit, rounding, and inputs.
 - Interoperability: the cost sheet exports as CSV, and the dossier prints to PDF from the browser.
 - Accessibility: full keyboard use, visible focus, readable contrast, and labels that do not rely on color.
-- Performance: pages render in under 300 milliseconds of Worker time for a group with 500 lots.
+- Performance: the API answers each screen in under 300 milliseconds of Worker time for a group with 500 lots.
 - Money: integer cents, largest remainder splits, and parts that always add up to the total.
 - Motion: no animation longer than half a second, and none with reduced motion on.
 

@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { finishedListFrom, listPartFrom, partResult } from "#source/adapters/http/list-parts.ts";
+import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
+import { jsonBody } from "#source/adapters/http/api/json-body.ts";
+import {
+  finishedListFromJson,
+  listPartFrom,
+  partResult,
+} from "#source/adapters/http/list-parts.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { HEAD_LINE_COUNT, ListProblem, RowProblem } from "#source/contract/list-import.ts";
 import { sampleLot } from "#tests/support/ports.ts";
@@ -23,23 +29,23 @@ function partBody(overrides: Readonly<Record<string, unknown>> = {}): string {
   });
 }
 
-function finishForm(overrides: Readonly<Record<string, string>> = {}): FormData {
-  const fields = {
-    changed: "1",
-    created: String(CREATED_COUNT),
-    listed: " 8444411404840  8444405066113 ",
-    origin: "list.csv",
-    rejected: `${String(REJECTED_LINE_NUMBER)}:missing-identifier`,
-    skipped: "0",
-    states: "SE",
-    unchanged: String(UNCHANGED_COUNT),
-    ...overrides,
-  };
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) {
-    form.append(name, value);
-  }
-  return form;
+async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Promise<JsonBody> {
+  return jsonBody(
+    new Request("http://localhost", {
+      body: JSON.stringify({
+        changed: 1,
+        created: CREATED_COUNT,
+        listedIdentifiers: ["8444411404840", "8444405066113"],
+        origin: "list.csv",
+        rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: "missing-identifier" }],
+        skipped: 0,
+        states: ["SE"],
+        unchanged: UNCHANGED_COUNT,
+        ...overrides,
+      }),
+      method: "POST",
+    }),
+  );
 }
 
 test("reads a part sent by the browser module", () => {
@@ -104,8 +110,8 @@ test("answers a part with its counts, identifiers, states, and rejected rows", (
   });
 });
 
-test("reads the summary the browser module sends at the end of an import", () => {
-  expect(finishedListFrom(finishForm())).toEqual({
+test("reads the summary the app sends at the end of an import", async () => {
+  expect(finishedListFromJson(await finishBody())).toEqual({
     rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER }],
     report: {
       listedIdentifiers: ["8444411404840", "8444405066113"],
@@ -121,25 +127,26 @@ test("reads the summary the browser module sends at the end of an import", () =>
       },
     },
   });
-  expect(
-    finishedListFrom(finishForm({ listed: "", rejected: "", states: "" })).report,
-  ).toMatchObject({ listedIdentifiers: [], rejectedRowCount: 0, states: [] });
+  const empty = await finishBody({ listedIdentifiers: [], rejectedRows: [], states: [] });
+  expect(finishedListFromJson(empty).report).toMatchObject({
+    listedIdentifiers: [],
+    rejectedRowCount: 0,
+    states: [],
+  });
 });
 
-test("refuses a summary that the browser module would never send", () => {
+test("refuses a summary that the app would never send", async () => {
   const overrides = [
     { origin: "" },
-    { listed: "84444a" },
-    { states: "Sergipe" },
-    { rejected: "8:unknown" },
-    { rejected: "eight:missing-identifier" },
-    { rejected: "0:missing-identifier" },
-    { created: "" },
-    { changed: "-1" },
-    { skipped: "x" },
-    { unchanged: "1.5" },
+    { listedIdentifiers: ["84444a"] },
+    { states: ["Sergipe"] },
+    { rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: "unknown" }] },
+    { rejectedRows: [{ lineNumber: 0, problem: "missing-identifier" }] },
+    { created: null },
+    { changed: -1 },
   ];
   for (const override of overrides) {
-    expect(() => finishedListFrom(finishForm(override))).toThrow(ValidationError);
+    const body = await finishBody(override);
+    expect(() => finishedListFromJson(body)).toThrow(ValidationError);
   }
 });

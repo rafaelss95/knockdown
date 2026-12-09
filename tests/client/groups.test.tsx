@@ -8,7 +8,7 @@ const OWNER_EMAIL = "owner@example.test";
 
 test("lists no group at first and explains how to start", async () => {
   serveLocalWorker();
-  openApplication("/app/groups");
+  openApplication("/groups");
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Grupos");
   expect(screen.getByLabelText("Nome do grupo")).toBeRequired();
@@ -20,22 +20,22 @@ test("lists the groups of the person with a link to each one", async () => {
   const { ports } = serveLocalWorker();
   const owner = await signIn(ports, OWNER_EMAIL);
   const group = await createGroup(ports, owner, "Sócios de Aracaju");
-  openApplication("/app/groups");
+  openApplication("/groups");
   const link = await screen.findByRole("link", { name: "Sócios de Aracaju" });
-  expect(link).toHaveAttribute("href", `/app/groups/${group.id}`);
+  expect(link).toHaveAttribute("href", `/groups/${group.id}`);
   expect(screen.queryByText(/Crie um grupo/u)).toBeNull();
 });
 
 test("creates a group and opens its lots", async () => {
   const worker = serveLocalWorker();
-  openApplication("/app/groups");
+  openApplication("/groups");
   const field = await screen.findByLabelText("Nome do grupo");
   fireEvent.input(field, { target: { value: "  Sócios  " } });
   fireEvent.click(screen.getByRole("button", { name: "Criar o grupo" }));
   await expect(screen.findByRole("heading", { name: "Sócios" })).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
-  expect(window.location.pathname).toBe(`/app/groups/${group?.id ?? ""}`);
+  expect(window.location.pathname).toBe(`/groups/${group?.id ?? ""}`);
   expect(worker.requests).toEqual([
     "GET /api/groups",
     "POST /api/groups",
@@ -45,7 +45,7 @@ test("creates a group and opens its lots", async () => {
 
 test("shows the problem when the name is blank and keeps the form", async () => {
   serveLocalWorker();
-  openApplication("/app/groups");
+  openApplication("/groups");
   const field = await screen.findByLabelText("Nome do grupo");
   fireEvent.input(field, { target: { value: "   " } });
   fireEvent.submit(field.closest("form") ?? field);
@@ -56,7 +56,7 @@ test("shows the problem when the name is blank and keeps the form", async () => 
 
 test("opens the groups from the start page when the person has none", async () => {
   serveLocalWorker();
-  openApplication("/app/");
+  openApplication("/");
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
-  expect(window.location.pathname).toBe("/app/groups");
+  expect(window.location.pathname).toBe("/groups");
 });

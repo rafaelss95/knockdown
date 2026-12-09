@@ -14,7 +14,7 @@ const TICK_COUNT = 3;
 async function openReferenceLot(): Promise<ReferenceLot> {
   const { opportunity, ports } = await referenceDeal();
   const worker = serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/app/opportunities/${opportunity.id}`);
+  openApplication(`/opportunities/${opportunity.id}`);
   await screen.findByRole("heading", { level: 1 });
   return { groupId: opportunity.groupId, opportunityId: opportunity.id, requests: worker.requests };
 }
@@ -48,7 +48,7 @@ test("shows the summary, the ruler, the results, and the break-even points of a 
   expect(document.title).toBe("Apartamento · Rua Exemplo, 100, Apto 201 · Knockdown");
   expect(screen.getByRole("link", { name: "Dossiê" })).toHaveAttribute(
     "href",
-    `/app/opportunities/${lot.opportunityId}/dossier`,
+    `/opportunities/${lot.opportunityId}/dossier`,
   );
   expect(screen.getByRole("link", { name: "Baixar a planilha de custos" })).toHaveAttribute(
     "href",
@@ -57,7 +57,7 @@ test("shows the summary, the ruler, the results, and the break-even points of a 
   await waitFor(() => {
     expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute(
       "href",
-      `/app/groups/${lot.groupId}`,
+      `/groups/${lot.groupId}`,
     );
   });
   const ruler = section("Régua do negócio");
@@ -158,7 +158,7 @@ test("resumes the automatic moves of a held lot and waits for a scenario", async
   });
   await runDailyJob(worker.ports);
   await client.post(`${lotPath}/move/undo`, {});
-  openApplication(`/app/opportunities/${opportunityId}`);
+  openApplication(`/opportunities/${opportunityId}`);
   const resume = await screen.findByRole("button", { name: "Retomar os movimentos automáticos" });
   expect(screen.getByText(/Não calculado, falta/u)).toBeVisible();
   expect(screen.queryByRole("heading", { name: "Régua do negócio" })).toBeNull();

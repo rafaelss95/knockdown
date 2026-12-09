@@ -46,9 +46,9 @@ Pin every package to an exact version, as the coding standards require, and comm
 - `wrangler.json` serves `dist` with `"not_found_handling": "single-page-application"` and `"run_worker_first": ["/api/*"]`.
 - Cloudflare Access protects the whole host, so the static files never reach a person outside the policy. The Worker still verifies the Access token on every API request (D-51).
 - A static file request never runs the Worker, so it costs no CPU time and does not count against the Free plan limits.
-- An API call that answers 401 reloads the page, which sends the person through Access again.
+- An API call that answers 401 reloads the page, which sends the person through Access again. The app reloads at most once every 30 seconds and otherwise shows the sign-in panel, so a session that Access cannot renew does not reload forever.
 
-During the migration the Worker also serves the app under `/app/` through the `ASSETS` binding, while the HTML routes keep working. The cutover moves the app to `/` and removes the HTML routes.
+During the migration the Worker also served the app under `/app/` through the `ASSETS` binding, while the HTML routes kept working. The cutover moved the app to `/` and removed the HTML routes.
 
 ## API
 
@@ -76,7 +76,7 @@ Amounts travel as integer cents and rates as integer basis points. The app parse
 - The client may not import `application`, so a type that a call takes from there goes through the contract, as the views already do. `GET /api/groups/:groupId` takes the list filter and the page number, for example.
 - `pageHref` in `views/opportunities.ts` builds the query of the lot list, and `list-query.ts` reads it. Move the names of the query and its builder into the contract, so the Worker and the app share them.
 - Send every call with `redirect: "manual"`. When a session ends, Access may answer with a redirect to its sign-in page, which the browser hands over as an opaque redirect. Treat it like a 401 and reload the page.
-- `vitest.config.ts` leaves only the two browser modules and the entry `main.tsx` out of coverage.
+- `vitest.config.ts` leaves only the entry `main.tsx` and the Cloudflare types out of coverage.
 
 ## Order
 
@@ -111,6 +111,7 @@ The session that started this plan could not install packages, so it built the A
 | Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done   |
 | New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Done   |
 | Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Done   |
+| Cutover           | The Worker answers only under `/api`, and the app answers at `/`                            | Done   |
 
 ### What the tooling step put in place
 
@@ -184,6 +185,16 @@ The session that started this plan could not install packages, so it built the A
 - `/app/opportunities/:opportunityId/dossier` shows the results, the cost sheet with the evidence of each line, the sale terms, the values of the lot, the tasks, the checklist, the debts, the reviews, and the history. The print style sheet of `main.css` hides the navigation and the forms, so the browser prints it as the page did.
 - `/app/opportunities/:opportunityId/group-simulation` simulates another group with `POST .../group-simulation` and changes nothing saved. It starts from the members of the deal and two empty rows.
 - The costs CSV is a download from `GET /api/opportunities/:opportunityId/costs.csv`, linked from the lot screen.
+
+### What the cutover did
+
+- The app answers at `/`. `vite.config.ts` builds it into `dist` with the base `/`, `source/client/paths.ts` has no prefix, and `wrangler.json` serves `dist` with the single-page fallback and runs the Worker first only for `/api/*`. The `ASSETS` binding is gone.
+- The Worker answers only the API. `application-handler.ts` checks the session and hands every request to the API router. The HTML routes, the views, `copy.ts`, `format.ts`, `forms.ts`, `html.ts`, the two browser modules, and their asset build are gone, with the markup tests of the pages and the parity test.
+- `source/client/public/_headers` sends the content security policy and the other security headers of the pages with every static file (D-54).
+- The label, format, and problem text tests moved to `tests/client` and read `source/client/copy.ts`. The problem text test also reads the codes of the app forms and the problems of the API.
+- The language check allows Portuguese only in `source/client/copy.ts` and in `tests/client`, and the visible text check only in `source/client/copy.ts`.
+- A 401 reloads the page at most once every 30 seconds, and the failure panel asks the person to sign in when the session ended.
+- The import summary is read only from JSON, so `finishedListFrom` and the form summary are gone.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

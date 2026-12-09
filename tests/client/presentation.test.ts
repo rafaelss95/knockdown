@@ -23,7 +23,7 @@ import {
   shareModeLabel,
   taskLabel,
   timingLabel,
-} from "#source/adapters/http/copy.ts";
+} from "#source/client/copy.ts";
 import {
   basisPointsToField,
   centsToInput,
@@ -34,12 +34,9 @@ import {
   parseBasisPoints,
   parseCents,
   parseWholeNumber,
-} from "#source/adapters/http/format.ts";
-import { markup, SafeHtml } from "#source/adapters/http/html.ts";
-import { DealChange } from "#source/application/deal.ts";
-import { SettingsPart } from "#source/application/people.ts";
-import { ActivityKind } from "#source/application/ports.ts";
+} from "#source/client/format.ts";
 import { RowProblem } from "#source/contract/list-import.ts";
+import { ActivityKind, DealChange, SettingsPart } from "#source/contract/shared.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
@@ -134,11 +131,4 @@ test("reads and writes the amounts typed in forms", () => {
     whole: 12,
     wrongWhole: null,
   });
-});
-
-test("escapes values and keeps trusted markup", () => {
-  const trusted = markup`<b>${"<script>"}</b>`;
-  const rendered = markup`<p>${trusted}${["a", 1, null, false, "&\"'"]}</p>`;
-  expect(rendered.text).toBe("<p><b>&lt;script&gt;</b>a1&amp;&quot;&#39;</p>");
-  expect(String(new SafeHtml("<i></i>"))).toBe("<i></i>");
 });

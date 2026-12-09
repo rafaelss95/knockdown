@@ -13,7 +13,7 @@ const FAILURE_COUNT = 4;
 async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  openApplication(`/app/groups/${groupPath.replace("/api/groups/", "")}/import`);
+  openApplication(`/groups/${groupPath.replace("/api/groups/", "")}/import`);
   await screen.findByLabelText("Arquivo da lista da CAIXA");
   return worker;
 }

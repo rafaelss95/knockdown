@@ -8,7 +8,7 @@ async function openMembers(): Promise<string> {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace("/api/groups/", "");
-  openApplication(`/app/groups/${groupId}/settings`);
+  openApplication(`/groups/${groupId}/settings`);
   await screen.findByRole("heading", { level: 1, name: "Partners" });
   return groupId;
 }
@@ -23,7 +23,7 @@ test("adds a member and refuses an invalid e-mail", async () => {
   expect(members).toHaveTextContent("owner@example.test");
   expect(screen.getByRole("link", { name: "Membros" })).toHaveAttribute(
     "href",
-    `/app/groups/${groupId}/settings`,
+    `/groups/${groupId}/settings`,
   );
   const email = within(members).getByLabelText("E-mail");
   fireEvent.input(email, { target: { value: "nobody" } });

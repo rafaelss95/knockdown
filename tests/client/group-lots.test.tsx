@@ -41,18 +41,15 @@ async function newLot(
 test("starts an empty group with the way to add a lot and an empty feed", async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
-  openApplication(`/app/groups/${groupId}`);
+  openApplication(`/groups/${groupId}`);
   await expect(screen.findByRole("heading", { level: 1 })).resolves.toHaveTextContent("Partners");
   expect(screen.getByText(/Ainda não há lotes/u)).toBeVisible();
   expect(screen.getByRole("link", { name: "Adicionar um lote à mão" })).toHaveAttribute(
     "href",
-    `/app/groups/${groupId}/opportunities/new`,
+    `/groups/${groupId}/opportunities/new`,
   );
   expect(screen.getByRole("complementary")).toHaveTextContent("O que mudou");
-  expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute(
-    "href",
-    `/app/groups/${groupId}`,
-  );
+  expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute("href", `/groups/${groupId}`);
   expect(document.title).toBe("Partners · Knockdown");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -61,9 +58,9 @@ test("lists each lot with its facts, its ruler, and the triage votes", async () 
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
-  openApplication(`/app/groups/${groupId}`);
+  openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole("link", { name: "Casa · Rua A, 1" });
-  expect(title).toHaveAttribute("href", `/app/opportunities/${opportunityId}`);
+  expect(title).toHaveAttribute("href", `/opportunities/${opportunityId}`);
   const row = title.closest("li") ?? document.body;
   expect(row).toHaveTextContent("Aracaju - SE");
   expect(row).toHaveTextContent("R$ 90.000,00");
@@ -94,7 +91,7 @@ test("filters the lots and pages through a long list", async () => {
     sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
   );
   await importLots(worker.ports, owner, groupId, lots, "long.csv");
-  openApplication(`/app/groups/${groupId}`);
+  openApplication(`/groups/${groupId}`);
   const kind = await screen.findByLabelText("Tipo de imóvel");
   fireEvent.change(kind, { target: { value: "apartment" } });
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
@@ -108,7 +105,7 @@ test("filters the lots and pages through a long list", async () => {
   expect(document.querySelectorAll("li.lot")).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
   expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
     "href",
-    `/app/groups/${groupId}?kind=apartment`,
+    `/groups/${groupId}?kind=apartment`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.change(screen.getByLabelText("Tipo de imóvel"), { target: { value: "house" } });
@@ -130,7 +127,7 @@ test("undoes an automatic move from the feed", async () => {
     propertyRecordLink: "https://example.test/record.pdf",
   });
   await runDailyJob(worker.ports);
-  openApplication(`/app/groups/${groupId}`);
+  openApplication(`/groups/${groupId}`);
   const undo = await screen.findByRole("button", { name: "Desfazer" });
   expect(screen.getByRole("complementary")).toHaveTextContent("Edital, Matrícula");
   fireEvent.click(undo);
@@ -143,22 +140,22 @@ test("undoes an automatic move from the feed", async () => {
 
 test("shows the missing page for a group the person cannot see", async () => {
   serveLocalWorker();
-  openApplication("/app/groups/someone-else");
+  openApplication("/groups/someone-else");
   await expect(screen.findByRole("heading", { name: "Não encontrado" })).resolves.toBeVisible();
 });
 
 test("opens the lots of the first group from the start page", async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
-  openApplication("/app/");
+  openApplication("/");
   await expect(screen.findByText(/Ainda não há lotes/u)).resolves.toBeVisible();
-  expect(window.location.pathname).toBe(`/app/groups/${groupId}`);
+  expect(window.location.pathname).toBe(`/groups/${groupId}`);
 });
 
 test("draws the mini ruler of a lot with a complete scenario", async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, "first@example.test");
-  openApplication(`/app/groups/${opportunity.groupId}`);
+  openApplication(`/groups/${opportunity.groupId}`);
   await screen.findByRole("link", { name: /Apartamento · Rua Exemplo/u });
   const ruler = document.querySelector("svg.ruler-small");
   expect(ruler?.querySelectorAll("rect")).toHaveLength(RULER_PART_COUNT);

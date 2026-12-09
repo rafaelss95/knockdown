@@ -21,7 +21,7 @@ async function openNewLot(): Promise<string> {
       state: "se",
     }),
   );
-  openApplication(`/app/opportunities/${created.opportunity.id}`);
+  openApplication(`/opportunities/${created.opportunity.id}`);
   await screen.findByRole("heading", { level: 1 });
   return created.opportunity.id;
 }

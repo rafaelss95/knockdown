@@ -1,4 +1,4 @@
-const APPLICATION_BASE = "/app";
+const APPLICATION_BASE = "";
 
 export function applicationBase(): string {
   return APPLICATION_BASE;

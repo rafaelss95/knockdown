@@ -13,7 +13,7 @@ const DEAL_MEMBER_COUNT = 3;
 async function openReferenceLot(): Promise<string> {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/app/opportunities/${opportunity.id}`);
+  openApplication(`/opportunities/${opportunity.id}`);
   await screen.findByRole("heading", { level: 1 });
   return opportunity.id;
 }
@@ -31,7 +31,7 @@ async function openNewLot(): Promise<string> {
       state: "se",
     }),
   );
-  openApplication(`/app/opportunities/${created.opportunity.id}`);
+  openApplication(`/opportunities/${created.opportunity.id}`);
   await screen.findByRole("heading", { level: 1 });
   return created.opportunity.id;
 }
@@ -52,7 +52,7 @@ test("shows the deal of the group with the pocket limits, tasks, and records", a
   expect(deal).toHaveTextContent("Lance máximo pelo bolso");
   expect(within(deal).getByRole("link", { name: "Simular outro grupo" })).toHaveAttribute(
     "href",
-    `/app/opportunities/${opportunityId}/group-simulation`,
+    `/opportunities/${opportunityId}/group-simulation`,
   );
   expect(section("Pendências abertas")).toHaveTextContent("Por quê");
   expect(section("Histórico")).toHaveTextContent("list.csv");

@@ -1,13 +1,14 @@
 import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
+import { Match, Switch } from "solid-js";
 import { problemsOf } from "#source/client/api/transport.ts";
 import { copy } from "#source/client/copy.ts";
 import { MissingScreen } from "#source/client/screens/missing.tsx";
 import { ApiProblem } from "#source/contract/api.ts";
 
 export function FailurePanel(props: FailurePanelProps): JSX.Element {
+  const hasProblem = (problem: ApiProblem): boolean => problemsOf(props.error).includes(problem);
   return (
-    <Show
+    <Switch
       fallback={
         <section class="panel" role="alert">
           <h1>{copy.failedTitle}</h1>
@@ -19,10 +20,17 @@ export function FailurePanel(props: FailurePanelProps): JSX.Element {
           </p>
         </section>
       }
-      when={problemsOf(props.error).includes(ApiProblem.MISSING)}
     >
-      <MissingScreen />
-    </Show>
+      <Match when={hasProblem(ApiProblem.MISSING)}>
+        <MissingScreen />
+      </Match>
+      <Match when={hasProblem(ApiProblem.SIGNED_OUT)}>
+        <section class="panel" role="alert">
+          <h1>{copy.signInTitle}</h1>
+          <p>{copy.signInHelp}</p>
+        </section>
+      </Match>
+    </Switch>
   );
 }
 

@@ -1,7 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "vitest";
-import { problemText, problemTexts } from "#source/adapters/http/copy.ts";
+import { problemText, problemTexts } from "#source/client/copy.ts";
+import { ApiProblem } from "#source/contract/api.ts";
 import { BidProblem } from "#source/domain/bid.ts";
 import { ManualMoveProblem } from "#source/domain/board.ts";
 import { DebtProblem } from "#source/domain/debt.ts";
@@ -11,16 +10,19 @@ import { ReviewProblem } from "#source/domain/review.ts";
 import { SaleTermsProblem } from "#source/domain/sale-terms.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
 
+const { readdirSync, readFileSync } = process.getBuiltinModule("node:fs");
+const { join } = process.getBuiltinModule("node:path");
 const codePatterns = [
   /new ValidationError\(\["([a-z-]+)"\]\)/gu,
   /problems\.push\("([a-z-]+)"\)/gu,
+  /new FormError\(\["([a-z-]+)"\]\)/gu,
 ] as const;
 
 function writtenCodes(): string[] {
   const folder = join(repositoryRoot(), "source");
   const codes: string[] = [];
   for (const name of readdirSync(folder, { encoding: "utf8", recursive: true })) {
-    if (!name.endsWith(".ts")) {
+    if (!name.endsWith(".ts") && !name.endsWith(".tsx")) {
       continue;
     }
     const text = readFileSync(join(folder, name), "utf8");
@@ -33,8 +35,9 @@ function writtenCodes(): string[] {
   return codes;
 }
 
-test("explains every problem the domain can report", () => {
+test("explains every problem the domain and the API can report", () => {
   const problems = [
+    ApiProblem,
     BidProblem,
     DebtProblem,
     EvidenceProblem,

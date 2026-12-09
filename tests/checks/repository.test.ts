@@ -40,6 +40,6 @@ describe("repository documents", () => {
       expect(text.includes(";")).toBe(false);
     }
     const standards = readFileSync(join(repositoryRoot(), "docs/coding-standards.md"), "utf8");
-    expect(standards.includes("source/adapters/http/copy.ts")).toBe(true);
+    expect(standards.includes("source/client/copy.ts")).toBe(true);
   });
 });

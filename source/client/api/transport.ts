@@ -2,6 +2,8 @@ import { FormError } from "#source/client/forms.ts";
 import { ApiProblem } from "#source/contract/api.ts";
 
 const UNAUTHORIZED_STATUS = 401;
+const SIGN_IN_RELOAD_KEY = "signInReloadAt";
+const SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS = 30_000;
 
 export class ApiCallError extends Error {
   readonly problems: readonly string[];
@@ -44,7 +46,7 @@ async function send(path: string, options: RequestInit): Promise<Response> {
 
 async function readResponse<T>(response: Response): Promise<T> {
   if (response.type === "opaqueredirect" || response.status === UNAUTHORIZED_STATUS) {
-    window.location.reload();
+    reloadForSignIn();
     throw new ApiCallError([ApiProblem.SIGNED_OUT]);
   }
   if (!response.ok) {
@@ -52,6 +54,19 @@ async function readResponse<T>(response: Response): Promise<T> {
   }
   const body: T = await response.json();
   return body;
+}
+
+function reloadForSignIn(): void {
+  try {
+    const reloadedAt = Number(window.sessionStorage.getItem(SIGN_IN_RELOAD_KEY) ?? 0);
+    if (Date.now() - reloadedAt < SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS) {
+      return;
+    }
+    window.sessionStorage.setItem(SIGN_IN_RELOAD_KEY, String(Date.now()));
+  } catch {
+    return;
+  }
+  window.location.reload();
 }
 
 async function bodyOf(response: Response): Promise<unknown> {

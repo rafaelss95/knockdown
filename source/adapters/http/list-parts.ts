@@ -9,8 +9,6 @@ import {
   bodyText,
   bodyTexts,
 } from "#source/adapters/http/api/json-body.ts";
-import { parseWholeNumber } from "#source/adapters/http/format.ts";
-import { enumValue, formText } from "#source/adapters/http/forms.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { HEAD_LINE_COUNT, RowProblem } from "#source/contract/list-import.ts";
 
@@ -20,17 +18,6 @@ const MAXIMUM_PART_BODY_LENGTH = 1_200_000;
 const MAXIMUM_ORIGIN_LENGTH = 255;
 const PART_PROBLEM = "list-part";
 const REPORT_PROBLEM = "list-report";
-
-export enum FinishField {
-  CHANGED = "changed",
-  CREATED = "created",
-  LISTED = "listed",
-  ORIGIN = "origin",
-  REJECTED = "rejected",
-  SKIPPED = "skipped",
-  STATES = "states",
-  UNCHANGED = "unchanged",
-}
 
 export function listPartFrom(body: string): ImportPartRequest {
   if (body.length > MAXIMUM_PART_BODY_LENGTH) {
@@ -65,21 +52,6 @@ export function partResult(list: CaixaList, summary: ImportSummary): ImportPartV
     states: [...new Set(list.lots.map((lot) => lot.state))],
     unchanged: summary.unchanged,
   };
-}
-
-export function finishedListFrom(form: FormData): FinishedList {
-  return checkedList({
-    counts: {
-      changed: parseWholeNumber(formText(form, FinishField.CHANGED)),
-      created: parseWholeNumber(formText(form, FinishField.CREATED)),
-      skipped: parseWholeNumber(formText(form, FinishField.SKIPPED)),
-      unchanged: parseWholeNumber(formText(form, FinishField.UNCHANGED)),
-    },
-    listedIdentifiers: tokens(form, FinishField.LISTED),
-    origin: originFrom(formText(form, FinishField.ORIGIN)),
-    rejectedRows: tokens(form, FinishField.REJECTED).map((token) => rejectedRowFrom(token)),
-    states: tokens(form, FinishField.STATES),
-  });
 }
 
 export function finishedListFromJson(body: JsonBody): FinishedList {
@@ -163,26 +135,6 @@ function originFrom(value: unknown): string | null {
   }
   const origin = value.trim();
   return origin.length === 0 || origin.length > MAXIMUM_ORIGIN_LENGTH ? null : origin;
-}
-
-function tokens(form: FormData, field: FinishField): string[] {
-  return formText(form, field)
-    .split(" ")
-    .filter((token) => token.length > 0);
-}
-
-function rejectedRowFrom(token: string): RejectedRow {
-  const match = /^(\d{1,9}):([a-z-]+)$/u.exec(token);
-  if (match == null) {
-    throw new ValidationError([REPORT_PROBLEM]);
-  }
-  const [, lineText, problemText] = match;
-  const lineNumber = Number(lineText ?? "");
-  const problem = enumValue(Object.values(RowProblem), problemText ?? "");
-  if (problem == null || lineNumber < 1) {
-    throw new ValidationError([REPORT_PROBLEM]);
-  }
-  return { lineNumber, problem };
 }
 
 type FinishedList = {

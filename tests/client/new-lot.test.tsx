@@ -14,12 +14,9 @@ test("adds a lot by hand and opens it", async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace("/api/groups/", "");
-  openApplication(`/app/groups/${groupId}/opportunities/new`);
+  openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole("heading", { name: "Adicionar um lote à mão" });
-  expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute(
-    "href",
-    `/app/groups/${groupId}`,
-  );
+  expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute("href", `/groups/${groupId}`);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type("Endereço", "Rua Nova, 9");
   type("Estado", "Sergipe");
@@ -37,7 +34,7 @@ test("adds a lot by hand and opens it", async () => {
   ).resolves.toBeVisible();
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/app/opportunities/${opportunity?.id ?? ""}`);
+    expect(window.location.pathname).toBe(`/opportunities/${opportunity?.id ?? ""}`);
   });
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
 });

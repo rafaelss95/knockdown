@@ -12,16 +12,16 @@ const HIGH_BID_IN_CENTS = 12_000_000;
 test("shows every column of the board with the lot in its own", async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/app/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/board`);
   const card = await screen.findByRole("link", { name: /Rua Exemplo/u });
-  expect(card).toHaveAttribute("href", `/app/opportunities/${opportunity.id}`);
+  expect(card).toHaveAttribute("href", `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = card.closest("section") ?? document.body;
   expect(within(column).getByRole("heading", { level: 2 })).toHaveTextContent("Descoberto");
   expect(column.querySelector("svg.ruler-small")).not.toBeNull();
   expect(screen.getByRole("link", { name: "Quadro" })).toHaveAttribute(
     "href",
-    `/app/groups/${opportunity.groupId}/board`,
+    `/groups/${opportunity.groupId}/board`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -29,7 +29,7 @@ test("shows every column of the board with the lot in its own", async () => {
 test("lists no bid at first and then the bids of the group with my share", async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/app/groups/${opportunity.groupId}/bids`);
+  openApplication(`/groups/${opportunity.groupId}/bids`);
   await expect(screen.findByText("Nenhum lance registrado ainda.")).resolves.toBeVisible();
   await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
     amountInCents: HIGH_BID_IN_CENTS,
@@ -38,7 +38,7 @@ test("lists no bid at first and then the bids of the group with my share", async
     terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
   });
   cleanup();
-  openApplication(`/app/groups/${opportunity.groupId}/bids`);
+  openApplication(`/groups/${opportunity.groupId}/bids`);
   const link = await screen.findByRole("link", { name: /Rua Exemplo/u });
   const row = link.closest("tr");
   expect(row).toHaveTextContent("R$ 120.000,00");

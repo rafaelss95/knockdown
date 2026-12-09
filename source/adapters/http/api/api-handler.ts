@@ -11,12 +11,7 @@ import { signIn } from "#source/application/people.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { ApiProblem } from "#source/contract/api.ts";
 
-const API_PREFIX = "/api/";
 const routes: readonly Route<ApiHandler>[] = [groupRoutes(), lotRoutes()].flat();
-
-export function isApiPath(pathname: string): boolean {
-  return pathname.startsWith(API_PREFIX);
-}
 
 export async function handleApiRequest(
   request: Request,

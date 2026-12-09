@@ -4,7 +4,6 @@ export enum HttpStatus {
   FORBIDDEN = 403,
   MISSING = 404,
   OK = 200,
-  SEE_OTHER = 303,
   SERVER_ERROR = 500,
   UNAUTHORIZED = 401,
 }
@@ -16,26 +15,6 @@ const securityHeaders: Readonly<Record<string, string>> = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
 };
-
-export function htmlResponse(
-  body: string,
-  status: HttpStatus = HttpStatus.OK,
-  cookie: string | null = null,
-): Response {
-  const headers = new Headers({ ...securityHeaders, "Content-Type": "text/html; charset=utf-8" });
-  if (cookie != null) {
-    headers.append("Set-Cookie", cookie);
-  }
-  return new Response(body, { headers, status });
-}
-
-export function redirect(location: string, cookie: string | null = null): Response {
-  const headers = new Headers({ ...securityHeaders, Location: location });
-  if (cookie != null) {
-    headers.append("Set-Cookie", cookie);
-  }
-  return new Response(null, { headers, status: HttpStatus.SEE_OTHER });
-}
 
 export function jsonResponse(value: unknown, status: HttpStatus = HttpStatus.OK): Response {
   return Response.json(value, { headers: securityHeaders, status });
@@ -49,12 +28,5 @@ export function csvResponse(text: string, fileName: string): Response {
       "Content-Type": "text/csv; charset=utf-8",
     },
     status: HttpStatus.OK,
-  });
-}
-
-export function textResponse(text: string, status: HttpStatus): Response {
-  return new Response(text, {
-    headers: { ...securityHeaders, "Content-Type": "text/plain; charset=utf-8" },
-    status,
   });
 }

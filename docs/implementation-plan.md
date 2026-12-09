@@ -127,20 +127,20 @@ Each later requirement of section 6 of the requirements becomes its own mileston
 
 The steps and their rules are in [solid-migration.md](solid-migration.md) (D-64).
 
-| Task                                          | Acceptance                                                                      | Status  |
-| --------------------------------------------- | ------------------------------------------------------------------------------- | ------- |
-| Tooling, the `/app/` route, and the app shell | `npm run check` passes with Solid 2.0, Vite, and a rendered shell test          | Planned |
-| Groups                                        | Router tests read JSON, and component tests cover the list and a new group      | Planned |
-| Lots of a group                               | Filters, pages, mini rulers, votes, and the feed match today's page             | Planned |
-| Lot, first part                               | The reference example of the requirements renders to the cent                   | Planned |
-| Lot, second part                              | Checklist, debts, reviews, sale terms, documents, and evidence work as today    | Planned |
-| Lot, third part                               | Deal, shares, bids, votes, board moves, and history work as today               | Planned |
-| Board and My bids                             | Both screens match today's pages                                                | Planned |
-| Members                                       | Members, rules, the saved search, and the pilot metrics work as today           | Planned |
-| Import                                        | A list goes up in parts and ends with the same result as today                  | Planned |
-| New lot                                       | A lot added by hand opens its page                                              | Planned |
-| Dossier                                       | The printed dossier keeps each section whole on its page                        | Planned |
-| Cutover                                       | The app answers at `/`, the HTML routes are gone, and the docs describe the app | Planned |
+| Task                                          | Acceptance                                                                      | Status |
+| --------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| Tooling, the `/app/` route, and the app shell | `npm run check` passes with Solid 2.0, Vite, and a rendered shell test          | Done   |
+| Groups                                        | Router tests read JSON, and component tests cover the list and a new group      | Done   |
+| Lots of a group                               | Filters, pages, mini rulers, votes, and the feed match today's page             | Done   |
+| Lot, first part                               | The reference example of the requirements renders to the cent                   | Done   |
+| Lot, second part                              | Checklist, debts, reviews, sale terms, documents, and evidence work as today    | Done   |
+| Lot, third part                               | Deal, shares, bids, votes, board moves, and history work as today               | Done   |
+| Board and My bids                             | Both screens match today's pages                                                | Done   |
+| Members                                       | Members, rules, the saved search, and the pilot metrics work as today           | Done   |
+| Import                                        | A list goes up in parts and ends with the same result as today                  | Done   |
+| New lot                                       | A lot added by hand opens its page                                              | Done   |
+| Dossier                                       | The printed dossier keeps each section whole on its page                        | Done   |
+| Cutover                                       | The app answers at `/`, the HTML routes are gone, and the docs describe the app | Done   |
 
 ## Working rules
 

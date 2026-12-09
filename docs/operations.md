@@ -10,7 +10,7 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 4. Run `npm run database:migrate` to create the local D1 database.
 5. Run `npm run dev` and open `http://localhost:8787`.
 
-`npm run dev` builds the style sheet, the browser modules, and the Solid app into `dist` before Wrangler starts. During the migration to Solid (D-64), the app answers under `http://localhost:8787/app/`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
+`npm run dev` builds the Solid app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
 
 ## One-time Cloudflare setup
 
@@ -87,9 +87,9 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 
 Knockdown starts on the Workers Free plan, which allows 10 milliseconds of CPU time and 50 D1 queries per request. The import fits because the browser sends a state list in parts of 100 lines (D-49). The lot list, My bids, and the daily job analyze every lot of the group on each run, so a group that follows a few hundred lots can pass the CPU limit.
 
-The number of D1 queries never depends on the number of lots (D-46, D-47). Measured with about 1,000 lots: an import of 1,000 new lots in one request needs 9 queries, a part of an import 7, the end of an import 4, the lot list 14, My bids 4, the daily job 18, and a lot page 30.
+The number of D1 queries never depends on the number of lots (D-46, D-47). Measured with about 1,000 lots: an import of 1,000 new lots in one request needs 9 queries, a part of an import 7, the end of an import 4, the lot list 14, My bids 4, the daily job 18, and the lot view 30.
 
-When a page answers with Cloudflare error 1102, or the Worker's Logs report that it exceeded the CPU limit, turn on Workers Paid (US$ 5 per month) in the dashboard under Workers and Pages, then Plans. The paid plan allows 30 seconds of CPU time and 1,000 D1 queries per request. Nothing else changes.
+When an API call answers with Cloudflare error 1102, or the Worker's Logs report that it exceeded the CPU limit, turn on Workers Paid (US$ 5 per month) in the dashboard under Workers and Pages, then Plans. The paid plan allows 30 seconds of CPU time and 1,000 D1 queries per request. Nothing else changes.
 
 ## Lockfile
 
