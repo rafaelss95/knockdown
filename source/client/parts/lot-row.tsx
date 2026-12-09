@@ -3,12 +3,13 @@ import { createSignal, Show } from "solid-js";
 import type { OpportunityListItem } from "#source/contract/shared.ts";
 import { castVote } from "#source/client/api/lots.ts";
 import { problemsOf } from "#source/client/api/transport.ts";
-import { boardColumnLabel, copy, outcomeLabel } from "#source/client/copy.ts";
+import { boardColumnLabel, copy, outcomeLabel, verdictLabel } from "#source/client/copy.ts";
 import { formatMoney, formatPercent } from "#source/client/format.ts";
 import { lotFactsText, lotTitle } from "#source/client/lot-summary.ts";
 import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { lotPath } from "#source/client/paths.ts";
+import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 import { DecisionOutcome, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 
 export function LotRow(props: LotRowProps): JSX.Element {
@@ -30,6 +31,12 @@ export function LotRow(props: LotRowProps): JSX.Element {
         </a>
         <p class="muted">{lotFactsText(props.item.opportunity.lot)}</p>
         <LotPrice item={props.item} />
+        <p class="verdict-line">
+          <span class="badge" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
+            {verdictLabel(props.item.analysis.judgment.verdict)}
+          </span>{" "}
+          <span class="muted">{verdictReason(props.item.analysis.judgment)}</span>
+        </p>
         <MiniRuler analysis={props.item.analysis} />
       </div>
       <div class="lot-side">

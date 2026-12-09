@@ -107,6 +107,7 @@ function factsFrom(
     hasNoticeLink: opportunity.noticeLink.length > 0,
     hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
     triageOutcome: tallyVotes(context.triageRule, context.voters, card.triageVotes).outcome,
+    verdict: analysis.judgment.verdict,
   };
 }
 

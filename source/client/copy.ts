@@ -23,6 +23,7 @@ import { DealAssumption, isDealAssumption, Profession } from "#source/domain/rev
 import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
 import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
+import { Verdict } from "#source/domain/verdict.ts";
 
 export const copy = {
   activityTitle: "O que mudou",
@@ -40,6 +41,18 @@ export const copy = {
   anyKind: "Qualquer tipo",
   applyFilters: "Filtrar",
   appraisal: "Avaliação",
+  appraisalShare: "Preço de venda estimado (% da avaliação)",
+  assumedBrokerage: "Corretagem (% da venda)",
+  assumedCommission: "Comissão do leiloeiro (% do lance)",
+  assumedCondominiumFee: "Condomínio por mês (R$)",
+  assumedDeed: "Escritura e registro (R$)",
+  assumedIncomeTax: "Imposto de renda sobre o ganho (%)",
+  assumedPropertyTax: "IPTU por mês (R$)",
+  assumedRenovation: "Reforma (R$)",
+  assumedTransferTax: "ITBI (% do lance)",
+  assumptions: "Premissas do grupo",
+  assumptionsHelp:
+    "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa.",
   auctionStage: "Praça",
   auctioneer: "Leiloeiro",
   author: "Registrado por",
@@ -262,6 +275,7 @@ export const copy = {
   states: "Estados, separados por vírgula",
   suggestedPerson: "Pessoa sugerida",
   targetProfit: "Lucro desejado",
+  targetReturn: "Retorno mínimo sobre o custo total (%)",
   taskAffects: "Afeta",
   taskNeeds: "Precisa de",
   taskReason: "Por quê",
@@ -277,6 +291,16 @@ export const copy = {
   typedShare: "Cota digitada (%)",
   undo: "Desfazer",
   value: "Valor",
+  verdict: "Veredito",
+  verdictLossReason: "Pelas premissas, dá prejuízo já no lance mínimo.",
+  verdictMaximumBid: "Lance máximo para a meta",
+  verdictMissing: "Para o veredito, falta",
+  verdictNeedsPrice: "Falta o preço do lote.",
+  verdictNeedsTarget: "Falta a meta de retorno nas premissas do grupo.",
+  verdictNote:
+    "Conta feita no lance mínimo com as premissas do grupo. É um cálculo sobre hipóteses, não uma recomendação.",
+  verdictReturn: "Retorno no lance mínimo",
+  verdictTarget: "Meta do grupo",
   vote: "Votação",
   voteAgainst: "Contra",
   voteFor: "A favor",
@@ -874,6 +898,9 @@ export function moveReasonLabel(reason: MoveReason): string {
     case MoveReason.UNDONE: {
       return "Um membro desfez o movimento automático";
     }
+    case MoveReason.VERDICT_LOSS: {
+      return "Pelas premissas do grupo, dá prejuízo já no lance mínimo";
+    }
   }
 }
 
@@ -1091,6 +1118,9 @@ export function saleTypeLabel(saleType: SaleType): string {
 
 export function settingsPartLabel(part: SettingsPart): string {
   switch (part) {
+    case SettingsPart.ASSUMPTIONS: {
+      return "Alterou as premissas do grupo";
+    }
     case SettingsPart.MEMBER: {
       return "Adicionou um membro";
     }
@@ -1336,6 +1366,23 @@ function dealAssumptionLabel(assumption: DealAssumption): string {
     }
     case DealAssumption.RENOVATION_COST: {
       return "Custo da reforma e estado da construção";
+    }
+  }
+}
+
+export function verdictLabel(verdict: Verdict): string {
+  switch (verdict) {
+    case Verdict.BELOW_TARGET: {
+      return "Abaixo da meta";
+    }
+    case Verdict.INCOMPLETE: {
+      return "Falta dado";
+    }
+    case Verdict.LOSS: {
+      return "Não vale";
+    }
+    case Verdict.WORTHWHILE: {
+      return "Vale a pena";
     }
   }
 }

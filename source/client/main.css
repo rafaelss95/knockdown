@@ -294,6 +294,36 @@ a {
   gap: 0.5rem;
 }
 
+.verdict-label {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.verdict-label[data-tone="loss"] {
+  color: var(--color-loss);
+}
+
+.verdict-label[data-tone="profit"] {
+  color: var(--color-profit);
+}
+
+.verdict-label[data-tone="warning"] {
+  color: var(--color-warning);
+}
+
+.badge[data-tone="loss"] {
+  box-shadow: inset 0 0 0 0.0625rem var(--color-loss);
+}
+
+.badge[data-tone="profit"] {
+  box-shadow: inset 0 0 0 0.0625rem var(--color-profit);
+}
+
+.badge[data-tone="warning"] {
+  box-shadow: inset 0 0 0 0.0625rem var(--color-warning);
+}
+
 .progress {
   accent-color: var(--color-brand);
   width: 100%;

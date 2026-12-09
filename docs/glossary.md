@@ -63,3 +63,5 @@ Knockdown is written in English, but its domain is Brazilian. This is the only d
 | Hipótese                         | Hypothesis                | A value the group assumed                                                  |
 | Confirmado                       | Confirmed                 | A value backed by a cited source                                           |
 | Ausente                          | Missing                   | A value nobody has yet                                                     |
+| Premissas do grupo               | Group assumptions         | The values the group uses for every input nobody typed on a lot            |
+| Veredito                         | Verdict                   | Whether a lot reaches the group target at its minimum price                |

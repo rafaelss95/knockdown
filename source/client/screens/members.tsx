@@ -1,8 +1,14 @@
 import type { JSX } from "@solidjs/web";
 import { useParams } from "@solidjs/router";
 import { createMemo, createSignal, For, Show } from "solid-js";
-import type { SettingsView } from "#source/contract/api.ts";
-import { addMember, loadSettings, saveRule, saveSearch } from "#source/client/api/groups.ts";
+import type { AssumptionsRequest, SettingsView } from "#source/contract/api.ts";
+import {
+  addMember,
+  loadSettings,
+  saveAssumptions,
+  saveRule,
+  saveSearch,
+} from "#source/client/api/groups.ts";
 import {
   copy,
   decisionRuleLabel,
@@ -24,6 +30,7 @@ import {
   formTexts,
   optionalBasisPoints,
   optionalCents,
+  optionalWholeNumber,
   submittedForm,
 } from "#source/client/forms.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
@@ -32,6 +39,42 @@ import { createViewAction } from "#source/client/parts/view-action.ts";
 import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
+
+enum AssumptionUnit {
+  MONEY = "money",
+  MONTHS = "months",
+  PERCENT = "percent",
+}
+
+const assumptionFields: readonly AssumptionField[] = [
+  { label: copy.targetReturn, name: "targetReturnInBasisPoints", unit: AssumptionUnit.PERCENT },
+  { label: copy.appraisalShare, name: "appraisalShareInBasisPoints", unit: AssumptionUnit.PERCENT },
+  { label: copy.monthsToSale, name: "monthsToSale", unit: AssumptionUnit.MONTHS },
+  {
+    label: copy.assumedCommission,
+    name: "auctioneerCommissionInBasisPoints",
+    unit: AssumptionUnit.PERCENT,
+  },
+  {
+    label: copy.assumedTransferTax,
+    name: "propertyTransferTaxInBasisPoints",
+    unit: AssumptionUnit.PERCENT,
+  },
+  { label: copy.assumedDeed, name: "deedAndRegistrationInCents", unit: AssumptionUnit.MONEY },
+  { label: copy.assumedRenovation, name: "renovationInCents", unit: AssumptionUnit.MONEY },
+  {
+    label: copy.assumedCondominiumFee,
+    name: "condominiumFeePerMonthInCents",
+    unit: AssumptionUnit.MONEY,
+  },
+  {
+    label: copy.assumedPropertyTax,
+    name: "municipalPropertyTaxPerMonthInCents",
+    unit: AssumptionUnit.MONEY,
+  },
+  { label: copy.assumedBrokerage, name: "brokerageInBasisPoints", unit: AssumptionUnit.PERCENT },
+  { label: copy.assumedIncomeTax, name: "incomeTaxInBasisPoints", unit: AssumptionUnit.PERCENT },
+];
 
 export function MembersScreen(): JSX.Element {
   const params = useParams();
@@ -46,6 +89,7 @@ export function MembersScreen(): JSX.Element {
       <h1>{view().details.group.name}</h1>
       <div class="stack">
         <MembersPanel groupId={groupId()} onView={show} view={view()} />
+        <AssumptionsPanel groupId={groupId()} onView={show} view={view()} />
         <RulesPanel groupId={groupId()} onView={show} view={view()} />
         <SearchPanel groupId={groupId()} onView={show} view={view()} />
         <PilotPanel view={view()} />
@@ -86,6 +130,76 @@ function MembersPanel(props: SettingsPartProps): JSX.Element {
       </form>
     </section>
   );
+}
+
+function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
+  const action = createViewAction<SettingsView>((view) => props.onView(view));
+  const submit = async (event: SubmitEvent): Promise<void> => {
+    const form = submittedForm(event);
+    const request: AssumptionsRequest = { ...props.view.details.group.assumptions };
+    for (const field of assumptionFields) {
+      request[field.name] = typedAssumption(form, field);
+    }
+    await action.run(async () => saveAssumptions(props.groupId, request));
+  };
+  return (
+    <section aria-labelledby="assumptions-title" class="panel">
+      <h2 id="assumptions-title">{copy.assumptions}</h2>
+      <p class="muted">{copy.assumptionsHelp}</p>
+      <Show keyed when={props.view.details.group.assumptions}>
+        {(saved) => (
+          <form class="form" onSubmit={submit}>
+            <For each={assumptionFields}>
+              {(field) => (
+                <>
+                  <label for={`assumption-${field.name}`}>{field.label}</label>
+                  <input
+                    defaultValue={assumptionText(saved[field.name], field.unit)}
+                    id={`assumption-${field.name}`}
+                    inputmode={field.unit === AssumptionUnit.MONTHS ? "numeric" : "decimal"}
+                    name={field.name}
+                    type="text"
+                  />
+                </>
+              )}
+            </For>
+            <ProblemList problems={action.problems()} />
+            <button class="button" disabled={action.isSaving()} type="submit">
+              {copy.save}
+            </button>
+          </form>
+        )}
+      </Show>
+    </section>
+  );
+}
+
+function typedAssumption(form: FormData, field: AssumptionField): number | null {
+  switch (field.unit) {
+    case AssumptionUnit.MONEY: {
+      return optionalCents(form, field.name);
+    }
+    case AssumptionUnit.MONTHS: {
+      return optionalWholeNumber(form, field.name);
+    }
+    case AssumptionUnit.PERCENT: {
+      return optionalBasisPoints(form, field.name);
+    }
+  }
+}
+
+function assumptionText(value: number | null, unit: AssumptionUnit): string {
+  switch (unit) {
+    case AssumptionUnit.MONEY: {
+      return centsToField(value);
+    }
+    case AssumptionUnit.MONTHS: {
+      return value == null ? "" : String(value);
+    }
+    case AssumptionUnit.PERCENT: {
+      return basisPointsToField(value);
+    }
+  }
 }
 
 function RulesPanel(props: SettingsPartProps): JSX.Element {
@@ -276,6 +390,12 @@ function membersOf<T extends string>(members: readonly T[], texts: readonly stri
   }
   return found;
 }
+
+type AssumptionField = {
+  label: string;
+  name: keyof AssumptionsRequest;
+  unit: AssumptionUnit;
+};
 
 type PilotFigure = {
   label: string;

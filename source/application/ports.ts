@@ -122,6 +122,20 @@ export type DebtRepository = {
   remove: (opportunityId: string, debtId: string) => Promise<void>;
 };
 
+export type GroupAssumptions = {
+  appraisalShareInBasisPoints: number | null;
+  auctioneerCommissionInBasisPoints: number | null;
+  brokerageInBasisPoints: number | null;
+  condominiumFeePerMonthInCents: number | null;
+  deedAndRegistrationInCents: number | null;
+  incomeTaxInBasisPoints: number | null;
+  monthsToSale: number | null;
+  municipalPropertyTaxPerMonthInCents: number | null;
+  propertyTransferTaxInBasisPoints: number | null;
+  renovationInCents: number | null;
+  targetReturnInBasisPoints: number | null;
+};
+
 export type GroupRepository = {
   addMember: (groupId: string, personId: string, createdAt: string) => Promise<void>;
   all: () => Promise<readonly PurchaseGroup[]>;
@@ -130,6 +144,7 @@ export type GroupRepository = {
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
   members: (groupId: string) => Promise<readonly Person[]>;
   rules: (groupId: string) => Promise<readonly GroupRule[]>;
+  saveAssumptions: (groupId: string, assumptions: GroupAssumptions) => Promise<void>;
   saveRule: (groupId: string, rule: GroupRule) => Promise<void>;
   saveSearch: (groupId: string, search: SavedSearch) => Promise<void>;
 };
@@ -250,6 +265,7 @@ export type Ports = {
 };
 
 export type PurchaseGroup = {
+  assumptions: GroupAssumptions;
   id: string;
   name: string;
   savedSearch: SavedSearch;

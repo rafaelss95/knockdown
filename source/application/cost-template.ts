@@ -1,52 +1,72 @@
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 
+export enum TemplateItem {
+  AUCTIONEER_COMMISSION = "auctioneer-commission",
+  BROKERAGE = "brokerage",
+  CONDOMINIUM_FEE = "condominium-fee",
+  DEED_AND_REGISTRATION = "deed-and-registration",
+  INCOME_TAX = "income-tax",
+  MUNICIPAL_PROPERTY_TAX = "municipal-property-tax",
+  PROPERTY_TRANSFER_TAX = "property-transfer-tax",
+  RENOVATION = "renovation",
+}
+
+const assumptionSourceText = "Premissas do grupo";
 const debtLineLabel = "Dívidas que o comprador paga";
 const debtLineSource = "Dívidas registradas";
 const templateLines: readonly TemplateLine[] = [
   {
     group: CostGroup.ACQUISITION,
+    item: TemplateItem.AUCTIONEER_COMMISSION,
     kind: CostLineKind.PERCENTAGE_OF_BID,
     label: "Comissão do leiloeiro",
     timing: CostTiming.BEFORE_SALE,
   },
   {
     group: CostGroup.ACQUISITION,
+    item: TemplateItem.PROPERTY_TRANSFER_TAX,
     kind: CostLineKind.PERCENTAGE_OF_BID,
     label: "ITBI",
     timing: CostTiming.BEFORE_SALE,
   },
   {
     group: CostGroup.ACQUISITION,
+    item: TemplateItem.DEED_AND_REGISTRATION,
     kind: CostLineKind.FIXED,
     label: "Escritura e registro",
     timing: CostTiming.BEFORE_SALE,
   },
   {
     group: CostGroup.RENOVATION,
+    item: TemplateItem.RENOVATION,
     kind: CostLineKind.FIXED,
     label: "Reforma",
     timing: CostTiming.BEFORE_SALE,
   },
   {
     group: CostGroup.CARRYING,
+    item: TemplateItem.CONDOMINIUM_FEE,
     kind: CostLineKind.MONTHLY,
     label: "Condomínio",
     timing: CostTiming.BEFORE_SALE,
   },
   {
     group: CostGroup.CARRYING,
+    item: TemplateItem.MUNICIPAL_PROPERTY_TAX,
     kind: CostLineKind.MONTHLY,
     label: "IPTU",
     timing: CostTiming.BEFORE_SALE,
   },
   {
     group: CostGroup.EXIT,
+    item: TemplateItem.BROKERAGE,
     kind: CostLineKind.PERCENTAGE_OF_SALE,
     label: "Corretagem",
     timing: CostTiming.AT_SALE,
   },
   {
     group: CostGroup.TAX,
+    item: TemplateItem.INCOME_TAX,
     kind: CostLineKind.INCOME_TAX,
     label: "Imposto de renda sobre o ganho",
     timing: CostTiming.AT_SALE,
@@ -55,6 +75,10 @@ const templateLines: readonly TemplateLine[] = [
 
 export function costTemplate(): readonly TemplateLine[] {
   return templateLines;
+}
+
+export function assumptionSource(): string {
+  return assumptionSourceText;
 }
 
 export function debtLineText(): DebtLineText {
@@ -68,6 +92,7 @@ type DebtLineText = {
 
 type TemplateLine = {
   group: CostGroup;
+  item: TemplateItem;
   kind: CostLineKind;
   label: string;
   timing: CostTiming;
