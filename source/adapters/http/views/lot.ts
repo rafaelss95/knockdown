@@ -101,15 +101,13 @@ export function lotBody(view: LotView): SafeHtml {
     <div class="split">
       <div class="stack">
         ${dealRuler(view.analysis, view.opportunity.id)} ${resultsPanel(view)}
-        ${costSheet(view, base)} ${scenarioForm(view, base)}
+        ${costSheet(view, base)} ${scenarioForm(view, base)} ${factsPanel(view, base)}
+        ${saleTermsPanel(view, base)} ${checklistPanel(view, base)} ${debtsPanel(view, base)}
+        ${reviewsPanel(view, base)}
       </div>
       <div class="stack">
-        ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
-        ${factsPanel(view, base)} ${saleTermsPanel(view, base)} ${documentsPanel(view, base)}
-        ${checklistPanel(view, base)}
-        ${debtsPanel(view, base)}
-        ${reviewsPanel(view, base)}
-        ${movePanel(view, base)}
+        ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)}
+        ${bidsPanel(view, base)} ${documentsPanel(view, base)} ${movePanel(view, base)}
         ${historyPanel(view)}
       </div>
     </div>`;
@@ -819,7 +817,8 @@ function debtsPanel(view: LotView, base: string): SafeHtml {
       <label for="debt-kind">${copy.debtKind}</label>
       <select id="debt-kind" name="kind">
         ${Object.values(DebtKind).map(
-          (kind) => markup`<option value="${kind}">${debtKindLabel(kind)}</option>`,
+          (kind) =>
+            markup`<option${kind === DebtKind.MUNICIPAL_PROPERTY_TAX ? " selected" : ""} value="${kind}">${debtKindLabel(kind)}</option>`,
         )}
       </select>
       <label for="debt-year">${copy.debtYear}</label>
@@ -837,7 +836,8 @@ function debtsPanel(view: LotView, base: string): SafeHtml {
       <label for="debt-status">${copy.debtStatus}</label>
       <select id="debt-status" name="status">
         ${Object.values(DebtStatus).map(
-          (status) => markup`<option value="${status}">${debtStatusLabel(status)}</option>`,
+          (status) =>
+            markup`<option${status === DebtStatus.OPEN ? " selected" : ""} value="${status}">${debtStatusLabel(status)}</option>`,
         )}
       </select>
       <label for="debt-payer">${copy.debtPayer}</label>
@@ -895,7 +895,7 @@ function reviewsPanel(view: LotView, base: string): SafeHtml {
       <select id="review-profession" name="profession">
         ${Object.values(Profession).map(
           (profession) =>
-            markup`<option value="${profession}">${professionLabel(profession)}</option>`,
+            markup`<option${profession === Profession.LAWYER ? " selected" : ""} value="${profession}">${professionLabel(profession)}</option>`,
         )}
       </select>
       <label for="review-name">${copy.professionalName}</label>

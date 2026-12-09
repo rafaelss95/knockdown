@@ -113,7 +113,7 @@ export const copy = {
   missingPageTitle: "Not here",
   monthsToSale: "Months to sale",
   move: "Move",
-  neededReviews: "Reviews the group still needs",
+  neededReviews: "Reviews this lot needs",
   needsLawyer: "Needs a lawyer",
   nextStage: "Next auction stage",
   note: "Note",
