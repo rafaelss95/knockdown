@@ -1,5 +1,6 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { GroupBid } from "#source/application/bids.ts";
+import type { FeedEntry } from "#source/application/board-moves.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import type { Activity, PurchaseGroup } from "#source/application/ports.ts";
 import {
@@ -24,7 +25,7 @@ import { enumValue } from "#source/adapters/http/forms.ts";
 import { markup } from "#source/adapters/http/html.ts";
 import { miniRuler } from "#source/adapters/http/views/ruler.ts";
 import { isAboveCeiling } from "#source/domain/bid.ts";
-import { boardColumns, MoveReason } from "#source/domain/board.ts";
+import { boardColumnNamed, boardColumns, MoveReason } from "#source/domain/board.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
@@ -32,7 +33,7 @@ import { PropertyKind } from "#source/domain/lot.ts";
 export function opportunitiesBody(
   group: PurchaseGroup,
   items: readonly OpportunityListItem[],
-  activities: readonly Activity[],
+  feed: readonly FeedEntry[],
 ): SafeHtml {
   return markup`<div class="split">
     <section aria-labelledby="opportunities-title" class="stack">
@@ -52,7 +53,7 @@ export function opportunitiesBody(
     </section>
     <aside aria-labelledby="activity-title" class="panel">
       <h2 id="activity-title">${copy.activityTitle}</h2>
-      ${activityList(activities)}
+      ${activityList(group, feed)}
     </aside>
   </div>`;
 }
@@ -139,20 +140,29 @@ function title(item: OpportunityListItem): string {
   return `${propertyKindLabel(lot.kind)} · ${lot.address}`;
 }
 
-function activityList(activities: readonly Activity[]): SafeHtml {
-  if (activities.length === 0) {
+function activityList(group: PurchaseGroup, feed: readonly FeedEntry[]): SafeHtml {
+  if (feed.length === 0) {
     return markup`<p class="muted">${copy.emptyActivity}</p>`;
   }
   return markup`<ol class="activity">
-    ${activities.map(
-      (activity) =>
+    ${feed.map(
+      (entry) =>
         markup`<li>
-          <span>${activityLabel(activity.kind)}</span>
-          <span>${activityDetail(activity)}</span>
-          <span class="muted">${formatDateTime(activity.createdAt)}</span>
+          <span>${activityLabel(entry.activity.kind)}</span>
+          ${entry.opportunity == null ? "" : markup`<a href="/opportunities/${entry.opportunity.id}">${entry.opportunity.lot.address}</a>`}
+          <span>${activityDetail(entry.activity)}</span>
+          <span class="muted">${formatDateTime(entry.activity.createdAt)}</span>
+          ${entry.canUndo ? undoForm(group, entry) : ""}
         </li>`,
     )}
   </ol>`;
+}
+
+function undoForm(group: PurchaseGroup, entry: FeedEntry): SafeHtml {
+  return markup`<form action="/opportunities/${entry.activity.opportunityId ?? ""}/move/undo" class="inline-form" method="post">
+    <input name="back" type="hidden" value="/groups/${group.id}" />
+    <button class="button button-quiet" type="submit">${copy.undo}</button>
+  </form>`;
 }
 
 export function newOpportunityBody(group: PurchaseGroup): SafeHtml {
@@ -173,15 +183,19 @@ export function newOpportunityBody(group: PurchaseGroup): SafeHtml {
 }
 
 function activityDetail(activity: Activity): string {
-  const reason = enumValue(Object.values(MoveReason), String(activity.detail["reason"] ?? ""));
+  const reasonText = String(activity.detail["reason"] ?? "");
+  const reason = enumValue(Object.values(MoveReason), reasonText);
+  const destination = boardColumnNamed(String(activity.detail["to"] ?? ""));
   const subject = enumValue(
     Object.values(DecisionSubject),
     String(activity.detail["subject"] ?? ""),
   );
-  if (reason != null) {
-    return moveReasonLabel(reason);
-  }
-  return subject == null ? "" : decisionSubjectLabel(subject);
+  const parts = [
+    destination == null ? "" : boardColumnLabel(destination),
+    reason == null ? reasonText : moveReasonLabel(reason),
+    subject == null ? "" : decisionSubjectLabel(subject),
+  ];
+  return parts.filter((part) => part.length > 0).join(" · ");
 }
 
 export function bidsBody(bids: readonly GroupBid[]): SafeHtml {

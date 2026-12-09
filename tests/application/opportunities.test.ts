@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
+import { moveCard } from "#source/application/board-moves.ts";
 import {
   createOpportunity,
   importLots,
   listOpportunities,
-  moveCard,
   updateDocuments,
 } from "#source/application/opportunities.ts";
 import { openSearch, saveSearch } from "#source/application/people.ts";

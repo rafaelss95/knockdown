@@ -4,7 +4,9 @@ import { BidStatus } from "#source/domain/bid.ts";
 import {
   automaticMove,
   BoardColumn,
+  boardColumnNamed,
   boardColumns,
+  isHoldingMove,
   ManualMoveProblem,
   manualMoveProblem,
   MoveReason,
@@ -113,4 +115,13 @@ test("asks for a reason to move back or to discard", () => {
     restore: ManualMoveProblem.REASON_REQUIRED,
     same: ManualMoveProblem.SAME_COLUMN,
   });
+});
+
+test("holds a card after a move back or out and reads a column from its name", () => {
+  expect([
+    isHoldingMove(BoardColumn.DILIGENCE, BoardColumn.IN_ANALYSIS),
+    isHoldingMove(BoardColumn.DISCOVERED, BoardColumn.DISCARDED),
+    isHoldingMove(BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE),
+  ]).toEqual([true, true, false]);
+  expect([boardColumnNamed("won"), boardColumnNamed("nowhere")]).toEqual([BoardColumn.WON, null]);
 });

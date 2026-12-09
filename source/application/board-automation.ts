@@ -32,6 +32,9 @@ export async function settleOpportunity(
   ports: Ports,
   opportunity: Opportunity,
 ): Promise<Opportunity> {
+  if (opportunity.isHeld) {
+    return opportunity;
+  }
   const settlement = settleColumn(opportunity.boardColumn, await cardFacts(ports, opportunity));
   if (settlement.moves.length === 0) {
     return opportunity;
@@ -39,13 +42,16 @@ export async function settleOpportunity(
   const now = ports.clock();
   const settled = { ...opportunity, boardColumn: settlement.column, updatedAt: now };
   await ports.opportunities.update(settled);
+  let from = opportunity.boardColumn;
   for (const move of settlement.moves) {
     await ports.activities.add(
       automaticActivity(opportunity, ActivityKind.CARD_MOVED, now, {
+        from,
         reason: move.reason,
         to: move.to,
       }),
     );
+    from = move.to;
   }
   return settled;
 }

@@ -73,6 +73,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `castVote`          | Records a vote, tallies it, and moves the card when the rule passes            |
 | `recordBid`         | Records a bid with the scenario snapshot and the ceiling alert                 |
 | `recordReview`      | Records a professional review and the assumptions it covers                    |
+| `undoAutomaticMove` | Returns a card to its previous column and holds it there                       |
 | `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                   |
 
 | Port               | Implemented by                        |
@@ -125,7 +126,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `purchase_groups`      | Standing groups of partners with their saved search                      |
 | `memberships`          | Who belongs to each group, in join order                                 |
 | `decision_rules`       | The rule each group chose for a decision subject                         |
-| `opportunities`        | Lots with their fields, links, share mode, deal terms, and board column  |
+| `opportunities`        | Lots with their fields, links, deal terms, board column, and hold        |
 | `lot_versions`         | Every version of a lot with the changed fields and the file it came from |
 | `scenarios`            | Sale price with its evidence, months, target profit, and planned bid     |
 | `cost_lines`           | The lines of each scenario with their evidence                           |

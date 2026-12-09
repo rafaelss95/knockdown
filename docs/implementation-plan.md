@@ -82,7 +82,7 @@ These parts of the requirements are not built yet. Each one is a task of its own
 | Checklist answers with a status, a note, and a source, and professional reviews with the assumptions they cover                          | FR-07       | Done   |
 | Purchase structure and exit rule of each deal                                                                                            | FR-16       | Done   |
 | A "My bids" page across every opportunity of the person                                                                                  | FR-22       | Done   |
-| Undo the last automatic move from the activity feed                                                                                      | FR-21       |        |
+| Undo the last automatic move from the activity feed, and hold a card a member moved back                                                 | FR-21       | Done   |
 
 ## M7 Later requirements
 

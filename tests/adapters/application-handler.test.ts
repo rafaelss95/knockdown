@@ -259,6 +259,42 @@ test("runs the group decisions through forms", async () => {
   await expect(dossierPage.text()).resolves.toContain("Professional reviews");
 });
 
+test("undoes an automatic move from the feed and resumes it from the lot page", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua D, 4", kind: "house", saleType: "judicial", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  await browser.post(`${lotPath}/move`, form({ reason: "", to: "in-analysis" }));
+  await browser.post(
+    `${lotPath}/documents`,
+    form({
+      noticeLink: "https://example.test/notice.pdf",
+      propertyRecordLink: "https://example.test/record.pdf",
+    }),
+  );
+  const feedPage = await browser.get(groupPath);
+  const feedMarkup = await feedPage.text();
+  expect(feedMarkup).toContain(`${lotPath}/move/undo`);
+  expect(feedMarkup).toContain("Diligence · The documents are recorded");
+  expectCleanMarkup(feedMarkup);
+  const undone = await browser.post(`${lotPath}/move/undo`, form({ back: groupPath }));
+  expect(undone.headers.get("Location")).toBe(groupPath);
+  const heldPage = await browser.get(lotPath);
+  const heldMarkup = await heldPage.text();
+  expect(heldMarkup).toContain("Resume automatic moves");
+  expectCleanMarkup(heldMarkup);
+  const repeated = await browser.post(`${lotPath}/move/undo`, new FormData());
+  expect(repeated.status).toBe(HttpStatus.BAD_REQUEST);
+  const resumed = await browser.post(`${lotPath}/move/resume`, new FormData());
+  expect(resumed.headers.get("Location")).toBe(lotPath);
+  const [opportunity] = await ports.opportunities.forGroup(groupPath.split("/").at(-1) ?? "");
+  expect(opportunity?.boardColumn).toBe("diligence");
+});
+
 test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {
   const ports = testPorts();
   const browser = client(ports);

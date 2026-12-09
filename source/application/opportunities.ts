@@ -8,7 +8,7 @@ import { automaticActivity, settleOpportunity } from "#source/application/board-
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { BoardColumn, manualMoveProblem } from "#source/domain/board.ts";
+import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { ShareMode } from "#source/domain/group.ts";
 import { lotChanges, LotSource, matchesSearch } from "#source/domain/lot.ts";
@@ -100,33 +100,6 @@ export async function updateDocuments(
   return settleOpportunity(ports, updated);
 }
 
-export async function moveCard(
-  ports: Ports,
-  actor: Person,
-  opportunityId: string,
-  to: BoardColumn,
-  reason: string,
-): Promise<Opportunity> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const problem = manualMoveProblem(opportunity.boardColumn, to, reason);
-  if (problem != null) {
-    throw new ValidationError([problem]);
-  }
-  const now = ports.clock();
-  const moved = { ...opportunity, boardColumn: to, updatedAt: now };
-  await ports.opportunities.update(moved);
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: { from: opportunity.boardColumn, reason: reason.trim(), to },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.CARD_MOVED,
-    opportunityId,
-  });
-  return moved;
-}
-
 export async function listOpportunities(
   ports: Ports,
   actor: Person,
@@ -164,6 +137,7 @@ async function addOpportunity(
     exitRule: "",
     groupId,
     id: ports.identifiers(),
+    isHeld: false,
     isInLatestList: true,
     lot,
     noticeLink: links.noticeLink.trim(),

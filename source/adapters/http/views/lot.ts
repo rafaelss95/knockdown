@@ -51,6 +51,14 @@ export function lotBody(view: LotView): SafeHtml {
   const base = `/opportunities/${view.opportunity.id}`;
   return markup`<header class="lot-header">
       <p class="label">${boardColumnLabel(view.opportunity.boardColumn)}</p>
+      ${
+        view.opportunity.isHeld
+          ? markup`<form action="${base}/move/resume" class="inline-form" method="post">
+              <span class="muted">${copy.heldNote}</span>
+              <button class="button button-quiet" type="submit">${copy.resumeMoves}</button>
+            </form>`
+          : ""
+      }
       <h1>${propertyKindLabel(lot.kind)} · ${lot.address}</h1>
       <p class="muted">
         ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state} ·

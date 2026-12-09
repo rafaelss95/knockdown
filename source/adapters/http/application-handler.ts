@@ -39,6 +39,12 @@ import { figures, rulerGeometry } from "#source/adapters/http/views/ruler.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
 import { changeBidStatus, groupBids, recordBid, undoBid } from "#source/application/bids.ts";
 import {
+  activityFeed,
+  moveCard,
+  resumeAutomaticMoves,
+  undoAutomaticMove,
+} from "#source/application/board-moves.ts";
+import {
   joinDeal,
   setDealTerms,
   setShareMode,
@@ -49,7 +55,6 @@ import {
   createOpportunity,
   importLots,
   listOpportunities,
-  moveCard,
   updateDocuments,
 } from "#source/application/opportunities.ts";
 import {
@@ -143,6 +148,16 @@ const routes = [
   },
   { handler: vote, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/votes" },
   { handler: move, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/move" },
+  {
+    handler: undoMove,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/move/undo",
+  },
+  {
+    handler: resumeMoves,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/move/resume",
+  },
   { handler: join, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/deal/join" },
   {
     handler: dealMember,
@@ -247,8 +262,8 @@ async function opportunities(context: RequestContext): Promise<Response> {
   const groupId = parameter(context, "groupId");
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
-  const activities = await context.ports.activities.recent(groupId, ACTIVITY_FEED_LENGTH);
-  return render(context, groupId, group.name, opportunitiesBody(group, items, activities));
+  const feed = await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH);
+  return render(context, groupId, group.name, opportunitiesBody(group, items, feed));
 }
 
 async function board(context: RequestContext): Promise<Response> {
@@ -577,6 +592,19 @@ async function move(context: RequestContext): Promise<Response> {
     throw new ValidationError(["column"]);
   }
   await moveCard(context.ports, context.actor, opportunityId, to, formText(form, "reason"));
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function undoMove(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  const moved = await undoAutomaticMove(context.ports, context.actor, opportunityId);
+  return redirect(localPath(formText(form, "back"), `/groups/${moved.groupId}`));
+}
+
+async function resumeMoves(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  await resumeAutomaticMoves(context.ports, context.actor, opportunityId);
   return redirect(`/opportunities/${opportunityId}`);
 }
 

@@ -69,6 +69,8 @@ export const copy = {
   formula: "Formula",
   groupName: "Group name",
   groups: "Groups",
+  heldNote:
+    "Automatic moves are paused for this card until a member moves it forward or resumes them.",
   history: "History",
   import: "Import",
   importFile: "CAIXA list file",
@@ -117,6 +119,7 @@ export const copy = {
   registrationNumber: "Registration number",
   remove: "Remove",
   result: "Result",
+  resumeMoves: "Resume automatic moves",
   returnCeiling: "Return ceiling",
   returnOnBid: "Return on bid",
   returnOnTotalCost: "Return on total cost",
@@ -151,6 +154,7 @@ export const copy = {
   triage: "Triage",
   triageAnalyze: "Analyze",
   triageDiscard: "Discard",
+  undo: "Undo",
   vote: "Vote",
   voteAgainst: "Against",
   voteFor: "For",
@@ -497,6 +501,9 @@ export function moveReasonLabel(reason: MoveReason): string {
     }
     case MoveReason.TRIAGE_REJECTED: {
       return "Triage rejected";
+    }
+    case MoveReason.UNDONE: {
+      return "A member undid the automatic move";
     }
   }
 }

@@ -46,6 +46,12 @@ A scheduled job runs every day at 06:00 Brazil time (09:00 UTC). It re-checks de
 
 Why: auction dates move slowly, and a daily pass costs nothing on the free plan.
 
+### D-08 A member's move back holds the card
+
+A card that a member moved back, discarded, or returned with an undo stays in that column. The daily job and every recalculation leave it there until a member moves it forward or resumes the automatic moves on the lot page.
+
+Why: an automatic rule must never overturn a decision a member just made and explained.
+
 ## Data and evidence
 
 ### D-10 Every number has an evidence class

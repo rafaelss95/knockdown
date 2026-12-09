@@ -205,6 +205,8 @@ The board has the columns Discovered, In analysis, Diligence, Ready to bid, Bid 
 | Discarded    | The triage rule rejected it, or a member discarded it with a reason             |
 
 - Recording the property record link on a card in analysis that already has the notice link moves it to Diligence and logs the reason.
+- A card that a member moved back or discarded stays where the member put it. Automatic moves start again when a member moves it forward or resumes them (D-08).
+- The feed offers to undo the latest automatic move of a card while the card is still where that move put it. Undoing holds the card in its previous column.
 
 ### FR-22 My bids
 

@@ -32,7 +32,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     create: async (opportunity, createdBy) => {
       await database
         .prepare(
-          "INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(
           opportunity.id,
@@ -50,6 +50,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.updatedAt,
           opportunity.purchaseStructure,
           opportunity.exitRule,
+          opportunity.isHeld ? 1 : 0,
         )
         .run();
     },
@@ -79,7 +80,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     update: async (opportunity) => {
       await database
         .prepare(
-          "UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ? WHERE id = ?",
+          "UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?",
         )
         .bind(
           JSON.stringify(opportunity.lot),
@@ -91,6 +92,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.updatedAt,
           opportunity.purchaseStructure,
           opportunity.exitRule,
+          opportunity.isHeld ? 1 : 0,
           opportunity.id,
         )
         .run();
@@ -112,6 +114,7 @@ function opportunityFrom(row: Row): Opportunity {
     exitRule: textColumn(row, "exit_rule"),
     groupId: textColumn(row, "group_id"),
     id: textColumn(row, "id"),
+    isHeld: booleanColumn(row, "is_held"),
     isInLatestList: booleanColumn(row, "is_in_latest_list"),
     lot: lotFromJson(textColumn(row, "lot")),
     noticeLink: textColumn(row, "notice_link"),

@@ -33,6 +33,7 @@ export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type ActivityRepository = {
   add: (activity: Activity) => Promise<void>;
+  latest: (opportunityId: string, kind: ActivityKind) => Promise<Activity | null>;
   recent: (groupId: string, limit: number) => Promise<readonly Activity[]>;
 };
 
@@ -119,6 +120,7 @@ export type Opportunity = {
   exitRule: string;
   groupId: string;
   id: string;
+  isHeld: boolean;
   isInLatestList: boolean;
   lot: Lot;
   noticeLink: string;

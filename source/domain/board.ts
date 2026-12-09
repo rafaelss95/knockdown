@@ -23,6 +23,7 @@ export enum MoveReason {
   READY_FOR_BID = "ready-for-bid",
   TRIAGE_APPROVED = "triage-approved",
   TRIAGE_REJECTED = "triage-rejected",
+  UNDONE = "undone",
 }
 
 const columnOrder = [
@@ -37,6 +38,10 @@ const columnOrder = [
 
 export function boardColumns(): readonly BoardColumn[] {
   return columnOrder;
+}
+
+export function boardColumnNamed(text: string): BoardColumn | null {
+  return columnOrder.find((column) => column === text) ?? null;
 }
 
 export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove | null {
@@ -91,11 +96,14 @@ export function manualMoveProblem(
   if (from === to) {
     return ManualMoveProblem.SAME_COLUMN;
   }
-  const isBackward = columnOrder.indexOf(to) < columnOrder.indexOf(from);
-  if ((isBackward || to === BoardColumn.DISCARDED) && reason.trim().length === 0) {
+  if (isHoldingMove(from, to) && reason.trim().length === 0) {
     return ManualMoveProblem.REASON_REQUIRED;
   }
   return null;
+}
+
+export function isHoldingMove(from: BoardColumn, to: BoardColumn): boolean {
+  return columnOrder.indexOf(to) < columnOrder.indexOf(from) || to === BoardColumn.DISCARDED;
 }
 
 function isReadyForBid(facts: CardFacts): boolean {

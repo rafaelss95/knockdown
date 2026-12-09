@@ -1,0 +1,1 @@
+ALTER TABLE opportunities ADD COLUMN is_held INTEGER NOT NULL DEFAULT 0;

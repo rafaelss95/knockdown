@@ -27,6 +27,15 @@ export function activityRepository(database: Database): ActivityRepository {
         )
         .run();
     },
+    latest: async (opportunityId, kind) => {
+      const row = await database
+        .prepare(
+          "SELECT * FROM activities WHERE opportunity_id = ? AND kind = ? ORDER BY -id LIMIT 1",
+        )
+        .bind(opportunityId, kind)
+        .first();
+      return row == null ? null : activityFrom(row);
+    },
     recent: async (groupId, limit) => {
       const { results } = await database
         .prepare("SELECT * FROM activities WHERE group_id = ? ORDER BY -id LIMIT ?")
