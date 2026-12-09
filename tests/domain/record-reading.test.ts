@@ -1,0 +1,117 @@
+import { expect, test } from "vitest";
+import { SaleType } from "#source/domain/diligence.ts";
+import {
+  AlertWeight,
+  emptyRecordReading,
+  hasBlockingAlert,
+  NoticeKind,
+  RecordAlert,
+  recordAlerts,
+  RecordFlag,
+  recordProblems,
+  SaleObject,
+} from "#source/domain/record-reading.ts";
+import { Verdict, withRisk } from "#source/domain/verdict.ts";
+
+const NOW = "2026-12-09T12:00:00.000Z";
+const APPRAISAL_IN_CENTS = 20_000_000;
+const LOW_BID_IN_CENTS = 9_000_000;
+const FAIR_BID_IN_CENTS = 12_000_000;
+const judicial = {
+  appraisalValueInCents: APPRAISAL_IN_CENTS,
+  bidInCents: FAIR_BID_IN_CENTS,
+  now: NOW,
+  saleType: SaleType.JUDICIAL,
+};
+
+test("raises no alert for full ownership with a clean record", () => {
+  expect(recordAlerts(emptyRecordReading(), judicial)).toEqual([]);
+  expect(recordProblems(emptyRecordReading())).toEqual([]);
+});
+
+test("blocks rights, ideal fractions, bare ownership, an unnotified mortgage, and adverse possession", () => {
+  const blocking = (reading: Partial<ReturnType<typeof emptyRecordReading>>): RecordAlert[] =>
+    recordAlerts({ ...emptyRecordReading(), ...reading }, judicial)
+      .filter((entry) => entry.weight === AlertWeight.BLOCKING)
+      .map((entry) => entry.alert);
+  expect(blocking({ saleObject: SaleObject.RIGHTS })).toEqual([RecordAlert.RIGHTS]);
+  expect(blocking({ saleObject: SaleObject.IDEAL_FRACTION })).toEqual([RecordAlert.IDEAL_FRACTION]);
+  expect(blocking({ saleObject: SaleObject.BARE_OWNERSHIP })).toEqual([RecordAlert.BARE_OWNERSHIP]);
+  expect(blocking({ flags: [RecordFlag.MORTGAGE] })).toEqual([RecordAlert.MORTGAGE_UNNOTIFIED]);
+  expect(blocking({ flags: [RecordFlag.MORTGAGE], isMortgageCreditorNotified: true })).toEqual([]);
+  expect(blocking({ flags: [RecordFlag.ADVERSE_POSSESSION] })).toEqual([
+    RecordAlert.ADVERSE_POSSESSION,
+  ]);
+});
+
+test("warns and notes the other findings of the record and the notice", () => {
+  const alerts = recordAlerts(
+    {
+      ...emptyRecordReading(),
+      appraisalDate: "2025-06-30",
+      attachmentCount: 2,
+      flags: Object.values(RecordFlag).filter(
+        (flag) => flag !== RecordFlag.MORTGAGE && flag !== RecordFlag.ADVERSE_POSSESSION,
+      ),
+      noticeKind: NoticeKind.OTHER_DEBTS_TO_BUYER,
+    },
+    { ...judicial, bidInCents: LOW_BID_IN_CENTS },
+  );
+  expect(alerts.map((entry) => entry.alert)).toEqual([
+    RecordAlert.ATTACHMENTS,
+    RecordAlert.FIDUCIARY_LIEN,
+    RecordAlert.INALIENABILITY,
+    RecordAlert.LEASE,
+    RecordAlert.SEPARATE_PARKING,
+    RecordAlert.SETTLEMENT_IN_KIND,
+    RecordAlert.UNAVAILABILITY,
+    RecordAlert.USUFRUCT,
+    RecordAlert.OTHER_DEBTS_TO_BUYER,
+    RecordAlert.STALE_APPRAISAL,
+    RecordAlert.LOW_PRICE,
+  ]);
+  expect(hasBlockingAlert(alerts)).toBe(false);
+  const single = recordAlerts({ ...emptyRecordReading(), attachmentCount: 1 }, judicial);
+  expect(single).toEqual([{ alert: RecordAlert.ATTACHMENTS, weight: AlertWeight.NOTE }]);
+  const kinds = [
+    NoticeKind.CREDITORS_RANKING,
+    NoticeKind.PAID_FROM_PRICE,
+    NoticeKind.FREE_OF_LIENS,
+  ];
+  expect(
+    kinds.map((noticeKind) =>
+      recordAlerts({ ...emptyRecordReading(), noticeKind }, judicial).map((entry) => entry.alert),
+    ),
+  ).toEqual([[RecordAlert.CREDITORS_RANKING], [RecordAlert.PAID_FROM_PRICE], []]);
+  expect(
+    recordAlerts(
+      { ...emptyRecordReading(), appraisalDate: "2020-01-01" },
+      { ...judicial, appraisalValueInCents: null, saleType: SaleType.EXTRAJUDICIAL },
+    ),
+  ).toEqual([]);
+});
+
+test("refuses a broken count, date, or balance", () => {
+  expect(
+    recordProblems({
+      ...emptyRecordReading(),
+      appraisalDate: "last year",
+      attachmentCount: -1,
+      contractBalanceInCents: -1,
+    }),
+  ).toEqual(["attachment-count", "appraisal-date", "contract-balance"]);
+});
+
+test("turns a profitable verdict into a risk to weigh and leaves the others", () => {
+  const judgment = {
+    bidInCents: FAIR_BID_IN_CENTS,
+    maximumBidInCents: null,
+    missingInputs: [],
+    returnOnTotalCostInBasisPoints: null,
+    targetReturnInBasisPoints: null,
+    verdict: Verdict.WORTHWHILE,
+  };
+  expect(withRisk(judgment, true).verdict).toBe(Verdict.AT_RISK);
+  expect(withRisk({ ...judgment, verdict: Verdict.LOSS }, true).verdict).toBe(Verdict.LOSS);
+  expect(withRisk(judgment, false).verdict).toBe(Verdict.WORTHWHILE);
+});

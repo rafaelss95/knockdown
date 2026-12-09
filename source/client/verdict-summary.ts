@@ -12,6 +12,7 @@ export enum VerdictTone {
 
 export function verdictTone(verdict: Verdict): VerdictTone {
   switch (verdict) {
+    case Verdict.AT_RISK:
     case Verdict.BELOW_TARGET: {
       return VerdictTone.WARNING;
     }
@@ -29,6 +30,9 @@ export function verdictTone(verdict: Verdict): VerdictTone {
 
 export function verdictReason(judgment: Judgment): string {
   switch (judgment.verdict) {
+    case Verdict.AT_RISK: {
+      return copy.verdictRiskReason;
+    }
     case Verdict.BELOW_TARGET:
     case Verdict.WORTHWHILE: {
       return `${copy.verdictReturn} ${formatPercent(judgment.returnOnTotalCostInBasisPoints)} ${copy.verdictAtBid} ${formatMoney(judgment.bidInCents)} · ${copy.verdictTarget} ${formatPercent(judgment.targetReturnInBasisPoints)}`;

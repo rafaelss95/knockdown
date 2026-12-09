@@ -1,7 +1,7 @@
 import type { Database, PreparedStatement, Row } from "#source/adapters/database/database.ts";
 import type { LotVersion, Opportunity, OpportunityRepository } from "#source/application/ports.ts";
 import { activityStatement } from "#source/adapters/database/activity-repository.ts";
-import { lotFromJson } from "#source/adapters/database/lot-json.ts";
+import { lotFromJson, recordReadingFromJson } from "#source/adapters/database/lot-json.ts";
 import {
   booleanColumn,
   enumMember,
@@ -98,6 +98,12 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .all();
       return new Map(results.map((row) => [textColumn(row, "opportunity_id"), versionFrom(row)]));
     },
+    saveRecordReading: async (opportunityId, reading, updatedAt) => {
+      await database
+        .prepare("UPDATE opportunities SET record_reading = ?, updated_at = ? WHERE id = ?")
+        .bind(JSON.stringify(reading), updatedAt, opportunityId)
+        .run();
+    },
     settleCards: async (cards) => {
       const statements: PreparedStatement[] = [];
       for (const card of cards) {
@@ -174,6 +180,7 @@ function opportunityFrom(row: Row): Opportunity {
       row,
       "purchase_structure",
     ),
+    recordReading: recordReadingFromJson(textColumn(row, "record_reading")),
     shareMode: enumMember(Object.values(ShareMode), textColumn(row, "share_mode")),
     updatedAt: textColumn(row, "updated_at"),
   };

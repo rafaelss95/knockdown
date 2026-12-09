@@ -256,6 +256,12 @@ Each opportunity has a printable dossier page with the lot, sale type, evidence,
 
 - The dossier of the reference example states that the R$ 33,574.11 is still to itemize.
 
+### FR-34 Reading of the property record and the notice
+
+A member records what the property record and the notice say: what goes to auction (full ownership, the rights of a debtor or buyer, an ideal fraction, or bare ownership), the balance of the contract when rights go to auction, the kind of notice by who pays the debts the bid does not cover, the count of attachments, the other entries (mortgage, fiduciary lien, unavailability, inalienability, usufruct, adverse possession, settlement in kind, a recorded lease, a parking space with its own record), whether the mortgage creditor was notified, the date of the appraisal report, and the source (D-68). A member may paste the text of the record, and the browser marks the entries it finds and counts the attachments that were not canceled, as a suggestion to check before saving.
+
+Each finding becomes an alert. Rights, an ideal fraction, bare ownership, a mortgage without a confirmed notice to its creditor, and adverse possession block the verdict: a lot that would be worthwhile or below the target shows "risk to weigh" instead and moves no card. The balance of a contract enters the costs. In a judicial sale, an appraisal older than a year and a bid under half of the appraisal raise a warning. The alerts repeat the rules the course teaches and are not legal advice.
+
 ### FR-29 Group assumptions
 
 The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.

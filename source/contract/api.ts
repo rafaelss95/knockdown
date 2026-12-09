@@ -3,7 +3,7 @@ import type { GroupBid } from "#source/application/bids.ts";
 import type { FeedEntry } from "#source/application/board-moves.ts";
 import type { DealMemberUpdate, DealTerms } from "#source/application/deal.ts";
 import type { SimulatedGroup } from "#source/application/group-simulation.ts";
-import type { ListFilter, ListPage } from "#source/application/list-filter.ts";
+import type { ListFilter, ListPage, ListRanges } from "#source/application/list-filter.ts";
 import type { ImportSummary } from "#source/application/list-import.ts";
 import type { LinkUpdate, OpportunityListItem } from "#source/application/opportunities.ts";
 import type { GroupDetails } from "#source/application/people.ts";
@@ -26,6 +26,7 @@ import type { Evidence } from "#source/domain/evidence.ts";
 import type { ShareMode } from "#source/domain/group.ts";
 import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from "#source/domain/lot.ts";
 import type { PilotMetrics } from "#source/domain/pilot-metrics.ts";
+import type { RecordReading } from "#source/domain/record-reading.ts";
 import type { ProfessionalReview } from "#source/domain/review.ts";
 import type { SaleTerms } from "#source/domain/sale-terms.ts";
 
@@ -152,6 +153,7 @@ type LotListView = {
   filter: ListFilter;
   matchCount: number;
   page: ListPage<OpportunityListItem>;
+  ranges: ListRanges;
   totalCount: number;
 };
 
@@ -191,6 +193,8 @@ type RejectedLine = {
 export type ReviewRequest = ProfessionalReview;
 
 export type RuleRequest = GroupRule;
+
+export type RecordReadingRequest = RecordReading;
 
 export type SaleTermsRequest = SaleTerms;
 

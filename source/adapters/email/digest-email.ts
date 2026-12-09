@@ -58,6 +58,9 @@ function percent(basisPoints: number | null): string {
 
 function verdictText(verdict: Verdict): string {
   switch (verdict) {
+    case Verdict.AT_RISK: {
+      return "risco a avaliar";
+    }
     case Verdict.BELOW_TARGET: {
       return "abaixo da meta";
     }

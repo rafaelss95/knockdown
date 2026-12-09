@@ -14,6 +14,7 @@ import type {
   LotPageView,
   MoveRequest,
   ReviewRequest,
+  RecordReadingRequest,
   SaleTermsRequest,
   ScenarioRequest,
   ShareModeRequest,
@@ -80,6 +81,13 @@ export async function recordField(
   request: FieldRequest,
 ): Promise<LotPageView> {
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/fields`, request);
+}
+
+export async function saveRecordReading(
+  opportunityId: string,
+  request: RecordReadingRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/record-reading`, request);
 }
 
 export async function saveSaleTerms(

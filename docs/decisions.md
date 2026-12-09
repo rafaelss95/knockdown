@@ -394,6 +394,12 @@ An assumption the group left empty uses a system default, and the lot shows the 
 
 Why: with every assumption empty, 293 lots showed "incomplete" and the owner saw no verdict at all. The commission follows the CAIXA rule that the buyer pays 5% to the auctioneer in an auction or open bidding and nothing in an online or direct sale, and the minimum of 5% in Decree 21,981 of 1932. The transfer tax is the 3% rate of Aracaju and Nossa Senhora do Socorro, and the income tax is the 15% rate on a capital gain up to R$ 5 million. The other defaults are starting hypotheses with no source, so they stay marked and never move a card on their own.
 
+### D-68 The reading of the record blocks the verdict, never the analysis
+
+A member records what the property record and the notice say on the lot, and each finding becomes an alert with a weight. A blocking alert turns a profitable verdict into "risk to weigh", so the lot is never called worthwhile and the board never moves it on its own, but the figures stay visible. The browser can read the pasted text of the record and mark what it finds, as a suggestion, and the file never leaves the device.
+
+Why: the study of the course showed that the worst mistake would be a lot called worthwhile while the record hides a debt or a right of someone else. The rules come from the course and stay marked as points for a lawyer. Reading the pasted text in the browser needs no storage and no new package.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

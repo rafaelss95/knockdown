@@ -54,7 +54,7 @@ export function GroupLotsScreen(): JSX.Element {
 function FilteredLots(props: FilteredLotsProps): JSX.Element {
   return (
     <>
-      <LotFilters filter={props.list.filter} groupId={props.groupId} />
+      <LotFilters filter={props.list.filter} groupId={props.groupId} ranges={props.list.ranges} />
       <LotSort filter={props.list.filter} groupId={props.groupId} />
       <Show when={isFiltering(props.list.filter)}>
         <p class="muted">{filteredCountText(props.list.matchCount, props.list.totalCount)}</p>

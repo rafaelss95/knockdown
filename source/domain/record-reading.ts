@@ -1,0 +1,257 @@
+import { auctionDateOf, isCalendarDate, shiftedDate } from "#source/domain/calendar.ts";
+import { SaleType } from "#source/domain/diligence.ts";
+import { ratioInBasisPoints } from "#source/domain/money.ts";
+
+const STALE_APPRAISAL_DAY_COUNT = 365;
+const LOW_PRICE_IN_BASIS_POINTS = 5000;
+
+export enum SaleObject {
+  BARE_OWNERSHIP = "bare-ownership",
+  FULL_OWNERSHIP = "full-ownership",
+  IDEAL_FRACTION = "ideal-fraction",
+  RIGHTS = "rights",
+}
+
+export enum RecordFlag {
+  ADVERSE_POSSESSION = "adverse-possession",
+  FIDUCIARY_LIEN = "fiduciary-lien",
+  INALIENABILITY = "inalienability",
+  LEASE = "lease",
+  MORTGAGE = "mortgage",
+  SEPARATE_PARKING = "separate-parking",
+  SETTLEMENT_IN_KIND = "settlement-in-kind",
+  UNAVAILABILITY = "unavailability",
+  USUFRUCT = "usufruct",
+}
+
+export enum NoticeKind {
+  CREDITORS_RANKING = "creditors-ranking",
+  FREE_OF_LIENS = "free-of-liens",
+  OTHER_DEBTS_TO_BUYER = "other-debts-to-buyer",
+  PAID_FROM_PRICE = "paid-from-price",
+}
+
+export enum RecordAlert {
+  ADVERSE_POSSESSION = "adverse-possession",
+  ATTACHMENTS = "attachments",
+  BARE_OWNERSHIP = "bare-ownership",
+  CREDITORS_RANKING = "creditors-ranking",
+  FIDUCIARY_LIEN = "fiduciary-lien",
+  IDEAL_FRACTION = "ideal-fraction",
+  INALIENABILITY = "inalienability",
+  LEASE = "lease",
+  LOW_PRICE = "low-price",
+  MORTGAGE_UNNOTIFIED = "mortgage-unnotified",
+  OTHER_DEBTS_TO_BUYER = "other-debts-to-buyer",
+  PAID_FROM_PRICE = "paid-from-price",
+  RIGHTS = "rights",
+  SEPARATE_PARKING = "separate-parking",
+  SETTLEMENT_IN_KIND = "settlement-in-kind",
+  STALE_APPRAISAL = "stale-appraisal",
+  UNAVAILABILITY = "unavailability",
+  USUFRUCT = "usufruct",
+}
+
+export enum AlertWeight {
+  BLOCKING = "blocking",
+  NOTE = "note",
+  WARNING = "warning",
+}
+
+export enum RecordProblem {
+  APPRAISAL_DATE = "appraisal-date",
+  ATTACHMENT_COUNT = "attachment-count",
+  CONTRACT_BALANCE = "contract-balance",
+}
+
+const flagOrder = [
+  RecordFlag.MORTGAGE,
+  RecordFlag.FIDUCIARY_LIEN,
+  RecordFlag.UNAVAILABILITY,
+  RecordFlag.INALIENABILITY,
+  RecordFlag.USUFRUCT,
+  RecordFlag.ADVERSE_POSSESSION,
+  RecordFlag.SETTLEMENT_IN_KIND,
+  RecordFlag.LEASE,
+  RecordFlag.SEPARATE_PARKING,
+] as const;
+
+export function recordFlags(): readonly RecordFlag[] {
+  return flagOrder;
+}
+
+export function emptyRecordReading(): RecordReading {
+  return {
+    appraisalDate: null,
+    attachmentCount: 0,
+    contractBalanceInCents: null,
+    flags: [],
+    isMortgageCreditorNotified: null,
+    noticeKind: null,
+    saleObject: SaleObject.FULL_OWNERSHIP,
+    source: "",
+  };
+}
+
+export function recordProblems(reading: RecordReading): RecordProblem[] {
+  const problems: RecordProblem[] = [];
+  if (!Number.isSafeInteger(reading.attachmentCount) || reading.attachmentCount < 0) {
+    problems.push(RecordProblem.ATTACHMENT_COUNT);
+  }
+  if (reading.appraisalDate != null && !isCalendarDate(reading.appraisalDate)) {
+    problems.push(RecordProblem.APPRAISAL_DATE);
+  }
+  const balance = reading.contractBalanceInCents;
+  if (balance != null && (!Number.isSafeInteger(balance) || balance < 0)) {
+    problems.push(RecordProblem.CONTRACT_BALANCE);
+  }
+  return problems;
+}
+
+export function recordAlerts(reading: RecordReading, context: AlertContext): AlertEntry[] {
+  const alerts: AlertEntry[] = [];
+  const add = (alert: RecordAlert, weight: AlertWeight): void => {
+    alerts.push({ alert, weight });
+  };
+  const objectAlert = saleObjectAlert(reading.saleObject);
+  if (objectAlert != null) {
+    add(objectAlert, AlertWeight.BLOCKING);
+  }
+  if (reading.flags.includes(RecordFlag.MORTGAGE) && reading.isMortgageCreditorNotified !== true) {
+    add(RecordAlert.MORTGAGE_UNNOTIFIED, AlertWeight.BLOCKING);
+  }
+  if (reading.flags.includes(RecordFlag.ADVERSE_POSSESSION)) {
+    add(RecordAlert.ADVERSE_POSSESSION, AlertWeight.BLOCKING);
+  }
+  if (reading.attachmentCount > 0) {
+    add(
+      RecordAlert.ATTACHMENTS,
+      reading.attachmentCount > 1 ? AlertWeight.WARNING : AlertWeight.NOTE,
+    );
+  }
+  for (const flag of reading.flags) {
+    const flagAlert = flagAlertOf(flag);
+    if (flagAlert == null) {
+      continue;
+    }
+    add(flagAlert.alert, flagAlert.weight);
+  }
+  const noticeAlert = reading.noticeKind == null ? null : noticeAlertOf(reading.noticeKind);
+  if (noticeAlert != null) {
+    add(noticeAlert, AlertWeight.WARNING);
+  }
+  if (context.saleType === SaleType.JUDICIAL && isStale(reading.appraisalDate, context.now)) {
+    add(RecordAlert.STALE_APPRAISAL, AlertWeight.WARNING);
+  }
+  if (context.saleType === SaleType.JUDICIAL && isLowPrice(context)) {
+    add(RecordAlert.LOW_PRICE, AlertWeight.WARNING);
+  }
+  return alerts;
+}
+
+export function hasBlockingAlert(alerts: readonly AlertEntry[]): boolean {
+  return alerts.some((entry) => entry.weight === AlertWeight.BLOCKING);
+}
+
+function saleObjectAlert(saleObject: SaleObject): RecordAlert | null {
+  switch (saleObject) {
+    case SaleObject.BARE_OWNERSHIP: {
+      return RecordAlert.BARE_OWNERSHIP;
+    }
+    case SaleObject.FULL_OWNERSHIP: {
+      return null;
+    }
+    case SaleObject.IDEAL_FRACTION: {
+      return RecordAlert.IDEAL_FRACTION;
+    }
+    case SaleObject.RIGHTS: {
+      return RecordAlert.RIGHTS;
+    }
+  }
+}
+
+function flagAlertOf(flag: RecordFlag): AlertEntry | null {
+  switch (flag) {
+    case RecordFlag.ADVERSE_POSSESSION:
+    case RecordFlag.MORTGAGE: {
+      return null;
+    }
+    case RecordFlag.FIDUCIARY_LIEN: {
+      return { alert: RecordAlert.FIDUCIARY_LIEN, weight: AlertWeight.WARNING };
+    }
+    case RecordFlag.INALIENABILITY: {
+      return { alert: RecordAlert.INALIENABILITY, weight: AlertWeight.NOTE };
+    }
+    case RecordFlag.LEASE: {
+      return { alert: RecordAlert.LEASE, weight: AlertWeight.WARNING };
+    }
+    case RecordFlag.SEPARATE_PARKING: {
+      return { alert: RecordAlert.SEPARATE_PARKING, weight: AlertWeight.WARNING };
+    }
+    case RecordFlag.SETTLEMENT_IN_KIND: {
+      return { alert: RecordAlert.SETTLEMENT_IN_KIND, weight: AlertWeight.NOTE };
+    }
+    case RecordFlag.UNAVAILABILITY: {
+      return { alert: RecordAlert.UNAVAILABILITY, weight: AlertWeight.NOTE };
+    }
+    case RecordFlag.USUFRUCT: {
+      return { alert: RecordAlert.USUFRUCT, weight: AlertWeight.WARNING };
+    }
+  }
+}
+
+function noticeAlertOf(kind: NoticeKind): RecordAlert | null {
+  switch (kind) {
+    case NoticeKind.CREDITORS_RANKING: {
+      return RecordAlert.CREDITORS_RANKING;
+    }
+    case NoticeKind.FREE_OF_LIENS: {
+      return null;
+    }
+    case NoticeKind.OTHER_DEBTS_TO_BUYER: {
+      return RecordAlert.OTHER_DEBTS_TO_BUYER;
+    }
+    case NoticeKind.PAID_FROM_PRICE: {
+      return RecordAlert.PAID_FROM_PRICE;
+    }
+  }
+}
+
+function isStale(appraisalDate: string | null, now: string): boolean {
+  if (appraisalDate == null) {
+    return false;
+  }
+  return appraisalDate < shiftedDate(auctionDateOf(now), -STALE_APPRAISAL_DAY_COUNT);
+}
+
+function isLowPrice(context: AlertContext): boolean {
+  const { appraisalValueInCents, bidInCents } = context;
+  if (appraisalValueInCents == null || appraisalValueInCents <= 0 || bidInCents == null) {
+    return false;
+  }
+  const ratio = ratioInBasisPoints(bidInCents, appraisalValueInCents) ?? LOW_PRICE_IN_BASIS_POINTS;
+  return ratio < LOW_PRICE_IN_BASIS_POINTS;
+}
+
+export type AlertContext = {
+  appraisalValueInCents: number | null;
+  bidInCents: number | null;
+  now: string;
+  saleType: SaleType | null;
+};
+
+export type AlertEntry = {
+  alert: RecordAlert;
+  weight: AlertWeight;
+};
+
+export type RecordReading = {
+  appraisalDate: string | null;
+  attachmentCount: number;
+  contractBalanceInCents: number | null;
+  flags: readonly RecordFlag[];
+  isMortgageCreditorNotified: boolean | null;
+  noticeKind: NoticeKind | null;
+  saleObject: SaleObject;
+  source: string;
+};

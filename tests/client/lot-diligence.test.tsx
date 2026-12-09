@@ -188,3 +188,41 @@ test("records a professional review of the assumptions it covers", async () => {
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+test("reads the record text, saves the reading, and lists its alerts", async () => {
+  await openNewLot();
+  const panel = section("Matrícula e edital");
+  expect(panel).toHaveTextContent("Nenhum alerta com o que foi registrado");
+  fireEvent.input(within(panel).getByLabelText("Texto da matrícula"), {
+    target: {
+      value:
+        "R.2 Hipoteca em favor do banco. Av.3 Penhora do imóvel. Av.4 Penhora do imóvel. Av.5 Cancelamento da penhora da Av.3. R.6 Usufruto vitalício.",
+    },
+  });
+  fireEvent.click(within(panel).getByRole("button", { name: "Marcar pelo texto" }));
+  expect(within(panel).getByLabelText("Hipoteca")).toBeChecked();
+  expect(within(panel).getByLabelText("Usufruto")).toBeChecked();
+  expect(within(panel).getByLabelText("Usucapião")).not.toBeChecked();
+  expect(within(panel).getByLabelText("Penhoras na matrícula")).toHaveValue("1");
+  fireEvent.change(within(panel).getByLabelText("O que vai a leilão"), {
+    target: { value: "ideal-fraction" },
+  });
+  fireEvent.change(within(panel).getByLabelText("O credor da hipoteca foi intimado?"), {
+    target: { value: "false" },
+  });
+  type(within(panel).getByLabelText("Fonte"), "Matrícula de 2026");
+  fireEvent.click(within(panel).getByRole("button", { name: "Salvar" }));
+  await waitFor(() => {
+    expect(section("Matrícula e edital")).toHaveTextContent("Parte ideal:");
+  });
+  const saved = section("Matrícula e edital");
+  expect(saved).toHaveTextContent("Hipoteca sem a intimação do credor confirmada");
+  expect(saved).toHaveTextContent("Usufruto: quem tem o direito");
+  expect(saved.querySelector('[data-tone="loss"]')).not.toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  type(within(saved).getByLabelText("Penhoras na matrícula"), "duas");
+  fireEvent.click(within(saved).getByRole("button", { name: "Salvar" }));
+  await expect(within(saved).findByRole("alert")).resolves.toHaveTextContent(
+    "Confira o que vai a leilão",
+  );
+});

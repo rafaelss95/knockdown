@@ -17,6 +17,7 @@ import type {
   LotPageView,
   MoveRequest,
   ReviewRequest,
+  RecordReadingRequest,
   SaleTermsRequest,
   ScenarioRequest,
   ShareModeRequest,
@@ -58,6 +59,7 @@ import { answerChecklistItem, recordReview } from "#source/application/diligence
 import { simulateGroup } from "#source/application/group-simulation.ts";
 import { recordLotField } from "#source/application/lot-fields.ts";
 import { updateDocuments } from "#source/application/opportunities.ts";
+import { saveRecordReading } from "#source/application/record-reading.ts";
 import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import {
   removeCostLine,
@@ -77,6 +79,7 @@ import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { FieldProblem } from "#source/domain/lot-evidence.ts";
 import { LotField } from "#source/domain/lot.ts";
+import { NoticeKind, RecordFlag, SaleObject } from "#source/domain/record-reading.ts";
 import { allReviewSubjects, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
 
@@ -101,6 +104,7 @@ const routes: readonly Route<ApiHandler>[] = [
   { handler: debtRemoval, method: HttpMethod.POST, pattern: `${LOT_PATH}/debts/:debtId/remove` },
   { handler: field, method: HttpMethod.POST, pattern: `${LOT_PATH}/fields` },
   { handler: saleTerms, method: HttpMethod.POST, pattern: `${LOT_PATH}/sale-terms` },
+  { handler: recordReading, method: HttpMethod.POST, pattern: `${LOT_PATH}/record-reading` },
   { handler: review, method: HttpMethod.POST, pattern: `${LOT_PATH}/reviews` },
   { handler: vote, method: HttpMethod.POST, pattern: `${LOT_PATH}/votes` },
   { handler: move, method: HttpMethod.POST, pattern: `${LOT_PATH}/move` },
@@ -231,6 +235,12 @@ async function field(context: ApiContext): Promise<Response> {
 async function saleTerms(context: ApiContext): Promise<Response> {
   const request = saleTermsFrom(await jsonBody(context.request));
   await saveSaleTerms(context.ports, context.actor, opportunityIdOf(context), request);
+  return jsonResponse(await lotView(context, null));
+}
+
+async function recordReading(context: ApiContext): Promise<Response> {
+  const request = recordReadingFrom(await jsonBody(context.request));
+  await saveRecordReading(context.ports, context.actor, opportunityIdOf(context), request);
   return jsonResponse(await lotView(context, null));
 }
 
@@ -457,6 +467,25 @@ function fieldValueFrom(lotField: LotField, value: unknown): LotFieldValue {
     throw new ValidationError([FieldProblem.VALUE_KIND]);
   }
   return value;
+}
+
+function recordReadingFrom(body: JsonBody): RecordReadingRequest {
+  const saleObject = bodyEnum(body, "saleObject", Object.values(SaleObject));
+  const notified = body.get("isMortgageCreditorNotified") ?? null;
+  const appraisalDate = bodyText(body, "appraisalDate");
+  if (saleObject == null || (notified != null && typeof notified !== "boolean")) {
+    throw new ValidationError(["record-reading"]);
+  }
+  return {
+    appraisalDate: appraisalDate.length === 0 ? null : appraisalDate,
+    attachmentCount: bodyInteger(body, "attachmentCount") ?? 0,
+    contractBalanceInCents: bodyInteger(body, "contractBalanceInCents"),
+    flags: bodyEnums(body, "flags", Object.values(RecordFlag)),
+    isMortgageCreditorNotified: notified,
+    noticeKind: bodyEnum(body, "noticeKind", Object.values(NoticeKind)),
+    saleObject,
+    source: bodyText(body, "source"),
+  };
 }
 
 function saleTermsFrom(body: JsonBody): SaleTermsRequest {

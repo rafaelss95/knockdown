@@ -40,7 +40,12 @@ import { groupBids } from "#source/application/bids.ts";
 import { settleTriage } from "#source/application/board-automation.ts";
 import { activityFeed } from "#source/application/board-moves.ts";
 import { buildDigest } from "#source/application/digest.ts";
-import { filterOpportunities, pageOf, sortedLots } from "#source/application/list-filter.ts";
+import {
+  filterOpportunities,
+  listRanges,
+  pageOf,
+  sortedLots,
+} from "#source/application/list-filter.ts";
 import { finishListImport, importListPart } from "#source/application/list-import.ts";
 import { createOpportunity, listOpportunities } from "#source/application/opportunities.ts";
 import {
@@ -116,6 +121,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
       filter,
       matchCount: matches.length,
       page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
+      ranges: listRanges(items),
       totalCount: items.length,
     },
   };

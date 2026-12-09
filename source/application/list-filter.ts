@@ -110,9 +110,39 @@ export function filterOpportunities(
   return matches;
 }
 
+export function listRanges(items: readonly OpportunityListItem[]): ListRanges {
+  const prices: number[] = [];
+  const areas: number[] = [];
+  for (const item of items) {
+    const price = priceOf(item);
+    if (price != null) {
+      prices.push(price);
+    }
+    const area = areaOf(item.opportunity.lot);
+    if (area != null) {
+      areas.push(area);
+    }
+  }
+  return { areaInSquareDecimeters: rangeOf(areas), priceInCents: rangeOf(prices) };
+}
+
+function rangeOf(values: readonly number[]): NumberRange {
+  let minimum: number | null = null;
+  let maximum: number | null = null;
+  for (const value of values) {
+    minimum = minimum == null ? value : Math.min(minimum, value);
+    maximum = maximum == null ? value : Math.max(maximum, value);
+  }
+  return { maximum: maximum ?? 0, minimum: minimum ?? 0 };
+}
+
+function areaOf(lot: Lot): number | null {
+  return lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+}
+
 function matchesRanges(item: OpportunityListItem, filter: ListFilter): boolean {
   const { lot } = item.opportunity;
-  const area = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+  const area = areaOf(lot);
   const kept = filter.isUnknownKept;
   return (
     isAtLeast(priceOf(item), filter.minimumPriceInCents, kept) &&
@@ -260,8 +290,18 @@ export type ListFilter = {
   verdicts: readonly Verdict[];
 };
 
+export type ListRanges = {
+  areaInSquareDecimeters: NumberRange;
+  priceInCents: NumberRange;
+};
+
 export type ListPage<T> = {
   items: readonly T[];
   pageCount: number;
   pageNumber: number;
+};
+
+type NumberRange = {
+  maximum: number;
+  minimum: number;
 };

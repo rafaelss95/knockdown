@@ -17,6 +17,9 @@ const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
 const LOTS_PER_PAGE = 50;
 const RULER_PART_COUNT = 4;
+const CHEAP_PRICE_IN_CENTS = 5_000_000;
+const DEAR_PRICE_IN_CENTS = 20_000_000;
+const RANGE_TOP_IN_CENTS = 10_000_000;
 
 async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
   const groupPath = await newGroupPath(apiClient(worker.ports));
@@ -101,27 +104,24 @@ test("filters the lots and pages through a long list", async () => {
   openApplication(`/groups/${groupId}`);
   const kinds = await screen.findByRole("group", { name: "Tipo de imóvel" });
   fireEvent.click(within(kinds).getByLabelText("Apartamento"));
-  fireEvent.input(screen.getByLabelText("Preço máximo (R$)"), { target: { value: "90000" } });
   fireEvent.change(screen.getByLabelText("Quartos"), { target: { value: "2" } });
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await waitFor(() => {
-    expect(window.location.search).toBe("?kind=apartment&maximumPrice=90000&bedrooms=2");
+    expect(window.location.search).toBe("?kind=apartment&bedrooms=2");
   });
   await expect(screen.findByText(/52 de 52/u)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole("link", { name: "Próxima" }));
   await expect(screen.findByText("Página 2 de 2")).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=apartment&maximumPrice=90000&bedrooms=2&page=2");
+  expect(window.location.search).toBe("?kind=apartment&bedrooms=2&page=2");
   expect(document.querySelectorAll("li.lot")).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
   expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
     "href",
-    `/groups/${groupId}?kind=apartment&maximumPrice=90000&bedrooms=2`,
+    `/groups/${groupId}?kind=apartment&bedrooms=2`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "discount" } });
   await waitFor(() => {
-    expect(window.location.search).toBe(
-      "?kind=apartment&maximumPrice=90000&bedrooms=2&order=discount",
-    );
+    expect(window.location.search).toBe("?kind=apartment&bedrooms=2&order=discount");
   });
   expect(screen.getByLabelText("Ordenar por")).toHaveValue("discount");
   const kindGroup = screen.getByRole("group", { name: "Tipo de imóvel" });
@@ -130,7 +130,7 @@ test("filters the lots and pages through a long list", async () => {
   fireEvent.click(within(kindGroup).getByLabelText("Casa"));
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=house&maximumPrice=90000&bedrooms=2&order=discount");
+  expect(window.location.search).toBe("?kind=house&bedrooms=2&order=discount");
 });
 
 test("undoes an automatic move from the feed", async () => {
@@ -205,4 +205,32 @@ test("shows in the feed whether the CAIXA list could be downloaded", async () =>
   expect(feed).toHaveTextContent(
     "A CAIXA recusou o download. Continue enviando o arquivo à mão (403)",
   );
+});
+
+test("filters the lots by a price range and shows the chosen values", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await importLots(
+    worker.ports,
+    owner,
+    groupId,
+    [
+      sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS, sourceIdentifier: "cheap" }),
+      sampleLot({ priceInCents: DEAR_PRICE_IN_CENTS, sourceIdentifier: "dear" }),
+    ],
+    "range.csv",
+  );
+  openApplication(`/groups/${groupId}`);
+  const highest = await screen.findByLabelText("Preço máximo");
+  expect(highest).toHaveValue(String(DEAR_PRICE_IN_CENTS));
+  fireEvent.input(highest, { target: { value: String(RANGE_TOP_IN_CENTS) } });
+  flush();
+  expect(screen.getByText(/R\$\s50\.000 – R\$\s100\.000/u)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+  await waitFor(() => {
+    expect(window.location.search).toBe("?maximumPrice=100000");
+  });
+  await expect(screen.findByText(/1 de 2/u)).resolves.toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

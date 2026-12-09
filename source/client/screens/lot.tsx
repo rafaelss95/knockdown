@@ -19,6 +19,7 @@ import { LotFacts } from "#source/client/parts/lot-facts.tsx";
 import { LotHeader } from "#source/client/parts/lot-header.tsx";
 import { HistoryPanel, LotActivityPanel } from "#source/client/parts/lot-records.tsx";
 import { MovePanel } from "#source/client/parts/move-panel.tsx";
+import { RecordReadingPanel } from "#source/client/parts/record-reading-panel.tsx";
 import { ResultsPanel } from "#source/client/parts/results-panel.tsx";
 import { ReviewsPanel } from "#source/client/parts/reviews-panel.tsx";
 import { SaleTermsPanel } from "#source/client/parts/sale-terms-panel.tsx";
@@ -51,6 +52,7 @@ export function LotScreen(): JSX.Element {
           />
           <LotFacts onView={show} view={view()} />
           <SaleTermsPanel onView={show} view={view()} />
+          <RecordReadingPanel onView={show} view={view()} />
           <ChecklistPanel onView={show} view={view()} />
           <DebtsPanel onView={show} view={view()} />
           <ReviewsPanel onView={show} view={view()} />

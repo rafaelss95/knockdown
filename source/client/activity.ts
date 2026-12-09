@@ -47,6 +47,7 @@ function detailParts(activity: Activity): string[] {
     case ActivityKind.DOCUMENTS_CHANGED:
     case ActivityKind.LOT_CHANGED:
     case ActivityKind.LOT_CREATED:
+    case ActivityKind.RECORD_READ:
     case ActivityKind.SALE_TERMS_CHANGED:
     case ActivityKind.SALE_TERMS_CHECKED:
     case ActivityKind.VOTE_CAST: {

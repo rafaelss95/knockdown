@@ -8,6 +8,7 @@ import type { Evidence } from "#source/domain/evidence.ts";
 import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import type { FieldVersion } from "#source/domain/lot-evidence.ts";
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from "#source/domain/lot.ts";
+import type { RecordReading } from "#source/domain/record-reading.ts";
 import type { ProfessionalReview } from "#source/domain/review.ts";
 import type { SaleTerms } from "#source/domain/sale-terms.ts";
 import type { Verdict } from "#source/domain/verdict.ts";
@@ -28,6 +29,7 @@ export enum ActivityKind {
   LIST_IMPORTED = "list-imported",
   LOT_CHANGED = "lot-changed",
   LOT_CREATED = "lot-created",
+  RECORD_READ = "record-read",
   REVIEW_RECORDED = "review-recorded",
   SALE_TERMS_CHANGED = "sale-terms-changed",
   SALE_TERMS_CHECKED = "sale-terms-checked",
@@ -264,6 +266,7 @@ export type Opportunity = {
   noticeLink: string;
   propertyRecordLink: string;
   purchaseStructure: PurchaseStructure | null;
+  recordReading: RecordReading;
   shareMode: ShareMode;
   updatedAt: string;
 };
@@ -283,6 +286,11 @@ export type OpportunityRepository = {
     sourceIdentifiers: readonly string[],
   ) => Promise<readonly Opportunity[]>;
   latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
+  saveRecordReading: (
+    opportunityId: string,
+    reading: RecordReading,
+    updatedAt: string,
+  ) => Promise<void>;
   settleCards: (cards: readonly SettledCard[]) => Promise<void>;
   update: (opportunity: Opportunity) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;

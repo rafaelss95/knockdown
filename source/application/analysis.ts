@@ -15,6 +15,7 @@ import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { DistrictBenchmarks, DistrictComparison } from "#source/domain/district.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
 import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
+import type { AlertEntry, RecordReading } from "#source/domain/record-reading.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { UpcomingStage } from "#source/domain/sale-terms.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
@@ -27,7 +28,7 @@ import {
   targetReturnOf,
   usesDefaultTarget,
 } from "#source/application/assumptions.ts";
-import { costTemplate, debtLineText } from "#source/application/cost-template.ts";
+import { contractLineText, costTemplate, debtLineText } from "#source/application/cost-template.ts";
 import { calendarDateOf } from "#source/domain/calendar.ts";
 import { bidLimit, breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
@@ -42,12 +43,13 @@ import { compareWithDistrict, districtBenchmarks } from "#source/domain/district
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
+import { hasBlockingAlert, recordAlerts, SaleObject } from "#source/domain/record-reading.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
 import { needsFreshCheck, upcomingStages } from "#source/domain/sale-terms.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
-import { judgeLot, quickJudgment, Verdict } from "#source/domain/verdict.ts";
+import { judgeLot, quickJudgment, Verdict, withRisk } from "#source/domain/verdict.ts";
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
 
@@ -72,10 +74,17 @@ function defaultScenario(opportunity: Opportunity, identifiers: () => string): S
   };
 }
 
-function toScenario(stored: StoredScenario, debtLine: CostLine | null): Scenario {
+function toScenario(stored: StoredScenario, extraLines: readonly (CostLine | null)[]): Scenario {
   const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
+  const costLines: CostLine[] = [...stored.costLines];
+  for (const line of extraLines) {
+    if (line == null) {
+      continue;
+    }
+    costLines.push(line);
+  }
   return {
-    costLines: debtLine == null ? stored.costLines : [...stored.costLines, debtLine],
+    costLines,
     monthsToSale: stored.monthsToSale,
     plannedBidInCents: stored.plannedBidInCents,
     salePriceInCents: isPriceKnown ? stored.salePriceInCents : null,
@@ -95,6 +104,27 @@ function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
     isItemized: false,
     kind: CostLineKind.FIXED,
     label: debtLineText().label,
+    rateInBasisPoints: null,
+    timing: CostTiming.BEFORE_SALE,
+  };
+}
+
+function contractBalanceLine(reading: RecordReading): CostLine | null {
+  const amountInCents = reading.contractBalanceInCents;
+  if (reading.saleObject !== SaleObject.RIGHTS || amountInCents == null || amountInCents === 0) {
+    return null;
+  }
+  const { label, source } = contractLineText();
+  return {
+    amountInCents,
+    evidence: {
+      evidenceClass: EvidenceClass.REPORTED,
+      source: reading.source.length > 0 ? reading.source : source,
+    },
+    group: CostGroup.ACQUISITION,
+    isItemized: false,
+    kind: CostLineKind.FIXED,
+    label,
     rateInBasisPoints: null,
     timing: CostTiming.BEFORE_SALE,
   };
@@ -139,7 +169,10 @@ export async function opportunityScenario(
   const debts = await ports.debts.forOpportunity(opportunity.id);
   return {
     bidInCents: stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0,
-    scenario: toScenario(stored, buyerDebtLine(debts)),
+    scenario: toScenario(stored, [
+      buyerDebtLine(debts),
+      contractBalanceLine(opportunity.recordReading),
+    ]),
   };
 }
 
@@ -247,6 +280,7 @@ export function analyzeRecords(
       hasAuctionDates: stages.length > 0,
       members,
       needsSaleTermsCheck,
+      now: records.now,
       opportunity,
       reviews,
       stages: upcomingStages(stages, records.now),
@@ -262,7 +296,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
   const { debts, fields, members, opportunity, reviews, stored } = inputs;
   const answers = applicableAnswers(inputs.answers, opportunity.lot.saleType);
   const debtLine = buyerDebtLine(debts);
-  const scenario = toScenario(stored, debtLine);
+  const scenario = toScenario(stored, [debtLine, contractBalanceLine(opportunity.recordReading)]);
   const bidInCents =
     requestedBidInCents ?? stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0;
   const domainMembers = toMembers(members);
@@ -284,7 +318,21 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     needed,
     reviews.map((entry) => entry.review),
   );
-  const stageJudgments = judgedStages(scenario, inputs);
+  const plainStages = judgedStages(scenario, inputs);
+  const plainJudgment =
+    headlineJudgment(plainStages) ??
+    judgmentAt(scenario, opportunity.lot.priceInCents ?? stored.plannedBidInCents, inputs);
+  const alerts = recordAlerts(opportunity.recordReading, {
+    appraisalValueInCents: opportunity.lot.appraisalValueInCents,
+    bidInCents: plainJudgment.bidInCents,
+    now: inputs.now,
+    saleType: opportunity.lot.saleType,
+  });
+  const isRisky = hasBlockingAlert(alerts);
+  const stageJudgments: StageJudgment[] = [];
+  for (const stage of plainStages) {
+    stageJudgments.push(Object.assign(stage, { judgment: withRisk(stage.judgment, isRisky) }));
+  }
   const isFull = inputs.depth === AnalysisDepth.FULL;
   return {
     bidInCents,
@@ -300,12 +348,11 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     fields,
     groupPlan: plan,
     groupProblems: problems,
-    judgment:
-      headlineJudgment(stageJudgments) ??
-      judgmentAt(scenario, opportunity.lot.priceInCents ?? stored.plannedBidInCents, inputs),
+    judgment: withRisk(plainJudgment, isRisky),
     members,
     monthsRows: isFull ? monthsSensitivity(scenario, bidInCents) : [],
     neededReviews: needed,
+    recordAlerts: alerts,
     returnCeilingInCents: returnLimit,
     reviews,
     salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
@@ -396,6 +443,7 @@ type AnalysisInputs = {
   hasAuctionDates: boolean;
   members: readonly DealMember[];
   needsSaleTermsCheck: boolean;
+  now: string;
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
   stages: readonly UpcomingStage[];
@@ -424,6 +472,7 @@ export type LotAnalysis = {
   members: readonly DealMember[];
   monthsRows: readonly SensitivityRow[];
   neededReviews: readonly ReviewSubject[];
+  recordAlerts: readonly AlertEntry[];
   returnCeilingInCents: number | null;
   reviews: readonly StoredReview[];
   salePriceRows: readonly SensitivityRow[];

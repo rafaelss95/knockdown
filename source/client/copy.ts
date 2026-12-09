@@ -20,6 +20,7 @@ import {
   ShareMode,
 } from "#source/domain/group.ts";
 import { LotField, PropertyKind } from "#source/domain/lot.ts";
+import { NoticeKind, RecordAlert, RecordFlag, SaleObject } from "#source/domain/record-reading.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy, SaleTermsPart } from "#source/domain/sale-terms.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
@@ -41,11 +42,13 @@ export const copy = {
   amount: "Valor",
   answerAgainst: "Não",
   answerFor: "Sim",
+  anyChoice: "Todos",
   anyColumn: "Qualquer coluna",
   anyCount: "Qualquer",
   anyKind: "Qualquer tipo",
   applyFilters: "Filtrar",
   appraisal: "Avaliação",
+  appraisalDate: "Data do laudo de avaliação (leilão judicial)",
   appraisalShare: "Preço de venda estimado (% da avaliação)",
   assumedBrokerage: "Corretagem (% da venda)",
   assumedCommission: "Comissão do leiloeiro (% do lance)",
@@ -61,6 +64,7 @@ export const copy = {
     "Preço de venda do m² por cidade ou por bairro. Deixe o bairro vazio para valer na cidade toda. O preço do bairro vale mais que o da cidade, e quando o lote tem área vale o menor entre este preço e a parte da avaliação.",
   assumptionsHelp:
     "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa. Um campo vazio usa o padrão do sistema mostrado nele: a comissão padrão é zero na venda direta da CAIXA e o condomínio padrão é zero fora de apartamentos. Os cards só andam sozinhos pelo veredito depois que o grupo salva a sua meta de retorno.",
+  attachmentCount: "Penhoras na matrícula",
   auctionDatesPending: "Sem data de leilão",
   auctionStage: "Praça",
   auctioneer: "Leiloeiro",
@@ -87,6 +91,7 @@ export const copy = {
   cardsMoved: "Cards movidos",
   cashBeforeSale: "Dinheiro antes da venda",
   ceiling: "Teto do grupo",
+  changeRecordReading: "Registrar o que a matrícula e o edital dizem",
   changeSaleTerms: "Alterar as condições de venda",
   changedParts: "Mudou",
   checkTheForm: "Confira o formulário",
@@ -99,6 +104,7 @@ export const copy = {
   commissionRule: "Regra da comissão",
   confirmBid: "Registrar o lance dado",
   confirmedInputs: "Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance",
+  contractBalance: "Saldo do contrato, se for leilão de direitos (R$)",
   costGroup: "Grupo de custo",
   costRise: "Custos podem subir",
   costSheet: "Planilha de custos",
@@ -153,6 +159,7 @@ export const copy = {
   fieldHistory: "Todas as versões deste valor",
   fileLine: "Linha",
   filterApartment: "Apartamento",
+  filterArea: "Área",
   filterAuctionDays: "Leilão em até (dias)",
   filterBathrooms: "Banheiros",
   filterBedrooms: "Quartos",
@@ -160,11 +167,12 @@ export const copy = {
   filterGroundFloor: "Só térreo",
   filterKeepUnknown: "Manter os lotes sem a informação filtrada",
   filterLots: "Filtrar a lista",
-  filterMaximumArea: "Área máxima (m²)",
-  filterMaximumPrice: "Preço máximo (R$)",
-  filterMinimumArea: "Área mínima (m²)",
+  filterMaximumArea: "Área máxima",
+  filterMaximumPrice: "Preço máximo",
+  filterMinimumArea: "Área mínima",
   filterMinimumDiscount: "Desconto mínimo (%)",
-  filterMinimumPrice: "Preço mínimo (R$)",
+  filterMinimumPrice: "Preço mínimo",
+  filterPrice: "Preço",
   financingAcceptance: "Financiamento",
   fine: "Multa",
   foreignListHelp:
@@ -212,6 +220,7 @@ export const copy = {
   lotsSkipped: "Fora da busca salva",
   lotsUnchanged: "Sem mudança",
   lotsWorthwhile: "Lotes que valem a pena",
+  markFromText: "Marcar pelo texto",
   maximumContribution: "Aporte máximo",
   maximumPrice: "Preço máximo",
   medianDecision: "Tempo mediano da importação à decisão da triagem",
@@ -223,6 +232,7 @@ export const copy = {
   missingPageHelp: "Esta página não existe ou é de outro grupo.",
   missingPageTitle: "Não encontrado",
   monthsToSale: "Meses até a venda",
+  mortgageCreditorNotified: "O credor da hipoteca foi intimado?",
   move: "Mover",
   moveTo: "Mover para",
   myShare: "Minha cota",
@@ -232,6 +242,7 @@ export const copy = {
   nextAuction: "Próximo leilão",
   nextPage: "Próxima",
   note: "Observação",
+  noticeKind: "Tipo de edital",
   noticeLink: "Link do edital",
   occupancy: "Ocupação declarada",
   openAssumptions: "Ajustar as premissas",
@@ -266,8 +277,14 @@ export const copy = {
   rate: "Taxa",
   reason: "Motivo",
   recordBid: "Registrar o lance",
+  recordClear: "Nenhum alerta com o que foi registrado da matrícula e do edital.",
   recordDebt: "Registrar a dívida",
+  recordFlags: "Também aparece na matrícula",
+  recordReading: "Matrícula e edital",
   recordReview: "Registrar a revisão",
+  recordText: "Texto da matrícula",
+  recordTextHelp:
+    "Cole o texto da matrícula e toque em Marcar pelo texto. As marcações são sugestões: confira antes de salvar.",
   referenceDate: "Data de referência",
   registrationNumber: "Número de registro",
   rejectedRows: "Linhas não lidas",
@@ -287,6 +304,7 @@ export const copy = {
   rulerHelp: "Arraste o martelo ou use as setas do teclado para testar um lance.",
   runSimulation: "Simular",
   saleDrop: "O preço de venda pode cair",
+  saleObject: "O que vai a leilão",
   salePrice: "Preço de venda",
   saleTerms: "Condições de venda",
   saleTermsHistory: "Todas as versões das condições de venda",
@@ -337,6 +355,7 @@ export const copy = {
   tryAgain: "Tentar de novo",
   typedShare: "Cota digitada (%)",
   undo: "Desfazer",
+  unknownAnswer: "Não sei",
   value: "Valor",
   verdict: "Veredito",
   verdictAtBid: "no lance de",
@@ -348,6 +367,8 @@ export const copy = {
   verdictNote:
     "Conta feita com as premissas do grupo, no menor lance mínimo ainda por vir. É um cálculo sobre hipóteses, não uma recomendação.",
   verdictReturn: "Retorno de",
+  verdictRiskReason:
+    "A conta fecha, mas a matrícula ou o edital trazem um risco que pede advogado. Veja os alertas.",
   verdictStages: "Próximas praças",
   verdictTarget: "Meta do grupo",
   vote: "Votação",
@@ -361,6 +382,8 @@ export const copy = {
 export const problemTexts: Readonly<Record<string, string>> = {
   "acceptance-without-source": "Diga de onde vem a resposta sobre financiamento ou FGTS.",
   amount: "Um valor está negativo ou não é um número válido.",
+  "appraisal-date": "Digite uma data válida para o laudo.",
+  "attachment-count": "Digite a quantidade de penhoras como um número inteiro.",
   bid: "Digite o valor do lance e escolha a situação.",
   "bid-confirmation":
     "Confirme o lance dado antes de registrá-lo. Confira o teto e o lucro com esse valor.",
@@ -374,6 +397,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   "class-without-value": "Digite o valor ou marque que ele está faltando.",
   column: "Escolha a coluna para onde o card vai.",
   "confirmation-without-source": "Um valor confirmado precisa da fonte.",
+  "contract-balance": "O saldo do contrato não pode ser negativo.",
   contributions: "Digite pelo menos um aporte, cada um de zero ou mais.",
   "cross-origin": "Pedidos de outro site não podem alterar dados.",
   debt: "Escolha o tipo da dívida, a situação e quem paga.",
@@ -401,6 +425,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   profession: "Escolha a profissão de quem revisou.",
   "professional-name": "Digite o nome do profissional.",
   "reason-required": "Diga por que o card volta ou sai do quadro.",
+  "record-reading": "Confira o que vai a leilão e a quantidade de penhoras.",
   "reference-date": "Digite a data a que os valores da dívida se referem.",
   "registration-number": "Digite o número de registro do profissional.",
   "request-body":
@@ -489,6 +514,9 @@ export function activityLabel(kind: ActivityKind): string {
     }
     case ActivityKind.LOT_CREATED: {
       return "Adicionou um lote";
+    }
+    case ActivityKind.RECORD_READ: {
+      return "Registrou a leitura da matrícula e do edital";
     }
     case ActivityKind.REVIEW_RECORDED: {
       return "Registrou uma revisão profissional";
@@ -1256,12 +1284,161 @@ export function defaultPlaceholder(text: string): string {
   return `Padrão: ${text}`;
 }
 
+export function choiceCountText(count: number): string {
+  return `${String(count)} escolhidos`;
+}
+
 export function countAtLeastText(count: number): string {
   return `${String(count)} ou mais`;
 }
 
 export function floorText(floorNumber: number): string {
   return floorNumber === 0 ? copy.groundFloor : `${String(floorNumber)}º andar`;
+}
+
+export function saleObjectLabel(saleObject: SaleObject): string {
+  switch (saleObject) {
+    case SaleObject.BARE_OWNERSHIP: {
+      return "Nua-propriedade";
+    }
+    case SaleObject.FULL_OWNERSHIP: {
+      return "Propriedade plena";
+    }
+    case SaleObject.IDEAL_FRACTION: {
+      return "Parte ideal";
+    }
+    case SaleObject.RIGHTS: {
+      return "Direitos do devedor ou do comprador";
+    }
+  }
+}
+
+export function recordFlagLabel(flag: RecordFlag): string {
+  switch (flag) {
+    case RecordFlag.ADVERSE_POSSESSION: {
+      return "Usucapião";
+    }
+    case RecordFlag.FIDUCIARY_LIEN: {
+      return "Alienação fiduciária";
+    }
+    case RecordFlag.INALIENABILITY: {
+      return "Inalienabilidade";
+    }
+    case RecordFlag.LEASE: {
+      return "Locação averbada";
+    }
+    case RecordFlag.MORTGAGE: {
+      return "Hipoteca";
+    }
+    case RecordFlag.SEPARATE_PARKING: {
+      return "Vaga com matrícula própria";
+    }
+    case RecordFlag.SETTLEMENT_IN_KIND: {
+      return "Dação em pagamento";
+    }
+    case RecordFlag.UNAVAILABILITY: {
+      return "Indisponibilidade";
+    }
+    case RecordFlag.USUFRUCT: {
+      return "Usufruto";
+    }
+  }
+}
+
+export function noticeKindLabel(kind: NoticeKind): string {
+  switch (kind) {
+    case NoticeKind.CREDITORS_RANKING: {
+      return "Cita CTN 130 e CPC 908, sem dizer quem paga o que o lance não cobrir";
+    }
+    case NoticeKind.FREE_OF_LIENS: {
+      return "Livre de ônus: o que o lance não cobrir é do devedor";
+    }
+    case NoticeKind.OTHER_DEBTS_TO_BUYER: {
+      return "Só CTN 130, e outros débitos ficam com o arrematante";
+    }
+    case NoticeKind.PAID_FROM_PRICE: {
+      return "IPTU e condomínio saem do lance, e a diferença fica com o arrematante";
+    }
+  }
+}
+
+export function recordAlertText(alert: RecordAlert): string {
+  switch (alert) {
+    case RecordAlert.ADVERSE_POSSESSION: {
+      return "Usucapião na matrícula: o curso desaconselha participar.";
+    }
+    case RecordAlert.ATTACHMENTS: {
+      return "Penhoras na matrícula: monte a ordem de pagamento (trabalhista, tributos, garantia real e as demais por data). A baixa vem depois da arrematação.";
+    }
+    case RecordAlert.BARE_OWNERSHIP: {
+      return "Nua-propriedade: sem uso nem aluguel enquanto durar o usufruto, que pode ser vitalício.";
+    }
+    case RecordAlert.CREDITORS_RANKING: {
+      return "O edital não diz quem paga a dívida que o lance não cobrir: monte o concurso de credores.";
+    }
+    case RecordAlert.FIDUCIARY_LIEN: {
+      return "Alienação fiduciária: no leilão judicial vai só o direito do devedor, e o saldo pode ficar com você.";
+    }
+    case RecordAlert.IDEAL_FRACTION: {
+      return "Parte ideal: você vira dono junto com outras pessoas e não decide sozinho sobre o imóvel.";
+    }
+    case RecordAlert.INALIENABILITY: {
+      return "Inalienabilidade: não impede o leilão, e o juiz a cancela depois da arrematação.";
+    }
+    case RecordAlert.LEASE: {
+      return "Locação na matrícula: um contrato com vigência e averbado pode valer contra você.";
+    }
+    case RecordAlert.LOW_PRICE: {
+      return "Lance abaixo de 50% da avaliação: risco de preço vil no leilão judicial. Na Justiça do Trabalho a regra pode ser outra.";
+    }
+    case RecordAlert.MORTGAGE_UNNOTIFIED: {
+      return "Hipoteca sem a intimação do credor confirmada: não a trate como cancelada sem ler o processo com advogado.";
+    }
+    case RecordAlert.OTHER_DEBTS_TO_BUYER: {
+      return "Outros débitos ficam com o arrematante: o condomínio pode passar a você.";
+    }
+    case RecordAlert.PAID_FROM_PRICE: {
+      return "IPTU e condomínio saem do lance e a diferença é sua: some as dívidas e compare com o lance.";
+    }
+    case RecordAlert.RIGHTS: {
+      return "Leilão de direitos: o saldo do contrato pode ficar com você, e ITBI e registro podem sair em dobro.";
+    }
+    case RecordAlert.SEPARATE_PARKING: {
+      return "Vaga com matrícula própria: confira se a vaga vai junto no leilão.";
+    }
+    case RecordAlert.SETTLEMENT_IN_KIND: {
+      return "Dação em pagamento: o dono atual recebeu o imóvel por uma dívida. Confira as dívidas dele.";
+    }
+    case RecordAlert.STALE_APPRAISAL: {
+      return "Laudo com mais de um ano: atualize a avaliação pelo índice do tribunal antes de calcular o lance.";
+    }
+    case RecordAlert.UNAVAILABILITY: {
+      return "Indisponibilidade: não impede o leilão. Peça o cancelamento em cada processo depois da arrematação.";
+    }
+    case RecordAlert.USUFRUCT: {
+      return "Usufruto: quem tem o direito precisa ser intimado da data do leilão.";
+    }
+  }
+}
+
+export function recordFlagPatterns(): readonly RecordFlagPattern[] {
+  return [
+    { flag: RecordFlag.MORTGAGE, pattern: /\bhipoteca/u },
+    { flag: RecordFlag.FIDUCIARY_LIEN, pattern: /alienacao fiduciaria/u },
+    { flag: RecordFlag.UNAVAILABILITY, pattern: /\bindisponibilidade/u },
+    { flag: RecordFlag.INALIENABILITY, pattern: /\binalienabilidade/u },
+    { flag: RecordFlag.USUFRUCT, pattern: /\busufruto/u },
+    { flag: RecordFlag.ADVERSE_POSSESSION, pattern: /\busucapiao/u },
+    { flag: RecordFlag.SETTLEMENT_IN_KIND, pattern: /dacao em pagamento/u },
+    { flag: RecordFlag.LEASE, pattern: /\blocacao\b/u },
+  ];
+}
+
+export function attachmentPatterns(): AttachmentPatterns {
+  return {
+    canceled: /cancelamento d[ae] penhora|penhora[^.]{0,60}cancelad/gu,
+    mentioned: /\bpenhora\b/gu,
+  };
 }
 
 export function momentText(dateText: string, time: string | null): string {
@@ -1513,6 +1690,9 @@ function dealAssumptionLabel(assumption: DealAssumption): string {
 
 export function verdictLabel(verdict: Verdict): string {
   switch (verdict) {
+    case Verdict.AT_RISK: {
+      return "Risco a avaliar";
+    }
     case Verdict.BELOW_TARGET: {
       return "Abaixo da meta";
     }
@@ -1527,3 +1707,13 @@ export function verdictLabel(verdict: Verdict): string {
     }
   }
 }
+
+export type AttachmentPatterns = {
+  canceled: RegExp;
+  mentioned: RegExp;
+};
+
+export type RecordFlagPattern = {
+  flag: RecordFlag;
+  pattern: RegExp;
+};

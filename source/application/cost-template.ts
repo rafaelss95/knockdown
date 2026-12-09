@@ -14,6 +14,8 @@ export enum TemplateItem {
 const assumptionSourceText = "Premissas do grupo";
 const defaultSourceText = "Padrão do sistema, ajuste nas premissas do grupo";
 const debtLineLabel = "Dívidas que o comprador paga";
+const contractLineLabel = "Saldo do contrato (leilão de direitos)";
+const contractLineSource = "Leitura da matrícula e do edital";
 const debtLineSource = "Dívidas registradas";
 const templateLines: readonly TemplateLine[] = [
   {
@@ -84,6 +86,10 @@ export function assumptionSource(): string {
 
 export function defaultSource(): string {
   return defaultSourceText;
+}
+
+export function contractLineText(): DebtLineText {
+  return { label: contractLineLabel, source: contractLineSource };
 }
 
 export function debtLineText(): DebtLineText {

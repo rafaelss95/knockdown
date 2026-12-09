@@ -153,6 +153,7 @@ function triageMove(outcome: DecisionOutcome, verdict: Verdict): BoardMove | nul
 
 function verdictMove(verdict: Verdict): BoardMove | null {
   switch (verdict) {
+    case Verdict.AT_RISK:
     case Verdict.BELOW_TARGET:
     case Verdict.INCOMPLETE: {
       return null;

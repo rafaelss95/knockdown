@@ -1,6 +1,7 @@
 import type { Row } from "#source/adapters/database/database.ts";
 import type { CityPrice, GroupAssumptions } from "#source/application/ports.ts";
 import type { Lot, SavedSearch } from "#source/domain/lot.ts";
+import type { RecordReading } from "#source/domain/record-reading.ts";
 import {
   enumArray,
   enumMember,
@@ -14,6 +15,12 @@ import {
 } from "#source/adapters/database/rows.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+import {
+  emptyRecordReading,
+  NoticeKind,
+  RecordFlag,
+  SaleObject,
+} from "#source/domain/record-reading.ts";
 
 export function assumptionsFromJson(text: string): GroupAssumptions {
   const record: Row = parseObject(text);
@@ -101,5 +108,24 @@ export function savedSearchFromJson(text: string): SavedSearch {
     minimumDiscountInBasisPoints: nullableIntegerColumn(record, "minimumDiscountInBasisPoints"),
     saleTypes: enumArray(Object.values(SaleType), record, "saleTypes"),
     states: textArray(record, "states"),
+  };
+}
+
+export function recordReadingFromJson(text: string): RecordReading {
+  const record: Row = parseObject(text);
+  const empty = emptyRecordReading();
+  const notified = record["isMortgageCreditorNotified"];
+  return {
+    appraisalDate: nullableTextColumn(record, "appraisalDate"),
+    attachmentCount: nullableIntegerColumn(record, "attachmentCount") ?? empty.attachmentCount,
+    contractBalanceInCents: nullableIntegerColumn(record, "contractBalanceInCents"),
+    flags: Array.isArray(record["flags"])
+      ? enumArray(Object.values(RecordFlag), record, "flags")
+      : empty.flags,
+    isMortgageCreditorNotified: typeof notified === "boolean" ? notified : null,
+    noticeKind: nullableEnumColumn(Object.values(NoticeKind), record, "noticeKind"),
+    saleObject:
+      nullableEnumColumn(Object.values(SaleObject), record, "saleObject") ?? empty.saleObject,
+    source: nullableTextColumn(record, "source") ?? empty.source,
   };
 }

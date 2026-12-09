@@ -4,6 +4,11 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
 const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const moneyFormat = new Intl.NumberFormat("pt-BR", { currency: "BRL", style: "currency" });
+const wholeMoneyFormat = new Intl.NumberFormat("pt-BR", {
+  currency: "BRL",
+  maximumFractionDigits: 0,
+  style: "currency",
+});
 const decimalFormat = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: FRACTION_DIGIT_COUNT,
   minimumFractionDigits: FRACTION_DIGIT_COUNT,
@@ -17,6 +22,10 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   timeStyle: "short",
   timeZone: "America/Sao_Paulo",
 });
+
+export function formatWholeMoney(amountInCents: number): string {
+  return wholeMoneyFormat.format(amountInCents / CENTS_PER_REAL);
+}
 
 export function formatMoney(amountInCents: number | null): string {
   return amountInCents == null ? "" : moneyFormat.format(amountInCents / CENTS_PER_REAL);

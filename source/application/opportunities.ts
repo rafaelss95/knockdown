@@ -11,6 +11,7 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { ShareMode } from "#source/domain/group.ts";
+import { emptyRecordReading } from "#source/domain/record-reading.ts";
 
 export enum LinkKind {
   NOTICE = "notice",
@@ -138,6 +139,7 @@ export function newOpportunity(
     noticeLink: "",
     propertyRecordLink: "",
     purchaseStructure: null,
+    recordReading: emptyRecordReading(),
     shareMode: ShareMode.EQUAL,
     updatedAt: now,
   };

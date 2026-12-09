@@ -3,6 +3,7 @@ import { largestAtLeast } from "#source/domain/bisection.ts";
 import { evaluateScenario } from "#source/domain/scenario.ts";
 
 export enum Verdict {
+  AT_RISK = "at-risk",
   BELOW_TARGET = "below-target",
   INCOMPLETE = "incomplete",
   LOSS = "loss",
@@ -12,12 +13,19 @@ export enum Verdict {
 const verdictOrder = [
   Verdict.WORTHWHILE,
   Verdict.BELOW_TARGET,
+  Verdict.AT_RISK,
   Verdict.INCOMPLETE,
   Verdict.LOSS,
 ] as const;
 
 export function verdictRank(verdict: Verdict): number {
   return verdictOrder.indexOf(verdict);
+}
+
+export function withRisk(judgment: Judgment, isRisky: boolean): Judgment {
+  const isProfitable =
+    judgment.verdict === Verdict.WORTHWHILE || judgment.verdict === Verdict.BELOW_TARGET;
+  return isRisky && isProfitable ? { ...judgment, verdict: Verdict.AT_RISK } : judgment;
 }
 
 export function judgeLot(

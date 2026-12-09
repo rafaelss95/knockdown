@@ -1,9 +1,10 @@
 import type { JSX } from "@solidjs/web";
 import { useNavigate } from "@solidjs/router";
-import { For } from "solid-js";
-import type { ListFilter } from "#source/contract/shared.ts";
+import { createSignal, For } from "solid-js";
+import type { ListFilter, ListRanges } from "#source/contract/shared.ts";
 import {
   boardColumnLabel,
+  choiceCountText,
   copy,
   countAtLeastText,
   lotOrderLabel,
@@ -12,6 +13,7 @@ import {
   verdictLabel,
 } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
+import { formatArea, formatWholeMoney } from "#source/client/format.ts";
 import { formQuery, submittedForm } from "#source/client/forms.ts";
 import { groupLotsPath } from "#source/client/paths.ts";
 import {
@@ -31,6 +33,8 @@ const FIRST_PAGE_NUMBER = 1;
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
+const PRICE_STEP_IN_CENTS = 500_000;
+const AREA_STEP_IN_SQUARE_DECIMETERS = 500;
 const LARGEST_ROOM_COUNT = 4;
 const roomCounts = Array.from({ length: LARGEST_ROOM_COUNT }, (_, index) => index + 1);
 const verdicts = [
@@ -55,34 +59,36 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
     <details class="panel" open={isFiltering(props.filter)}>
       <summary>{copy.filterLots}</summary>
       <form class="form filter-form" onSubmit={submit}>
-        <ChoiceGroup
-          chosen={props.filter.verdicts}
-          label={verdictLabel}
-          legend={copy.verdict}
-          name={ListQueryName.VERDICT}
-          options={verdicts}
-        />
-        <ChoiceGroup
-          chosen={props.filter.columns}
-          label={boardColumnLabel}
-          legend={copy.boardColumn}
-          name={ListQueryName.COLUMN}
-          options={boardColumns()}
-        />
-        <ChoiceGroup
-          chosen={props.filter.kinds}
-          label={propertyKindLabel}
-          legend={copy.kind}
-          name={ListQueryName.KIND}
-          options={Object.values(PropertyKind)}
-        />
-        <ChoiceGroup
-          chosen={props.filter.saleTypes}
-          label={saleTypeLabel}
-          legend={copy.saleType}
-          name={ListQueryName.SALE_TYPE}
-          options={Object.values(SaleType)}
-        />
+        <div class="form-inline">
+          <ChoiceGroup
+            chosen={props.filter.verdicts}
+            label={verdictLabel}
+            legend={copy.verdict}
+            name={ListQueryName.VERDICT}
+            options={verdicts}
+          />
+          <ChoiceGroup
+            chosen={props.filter.columns}
+            label={boardColumnLabel}
+            legend={copy.boardColumn}
+            name={ListQueryName.COLUMN}
+            options={boardColumns()}
+          />
+          <ChoiceGroup
+            chosen={props.filter.kinds}
+            label={propertyKindLabel}
+            legend={copy.kind}
+            name={ListQueryName.KIND}
+            options={Object.values(PropertyKind)}
+          />
+          <ChoiceGroup
+            chosen={props.filter.saleTypes}
+            label={saleTypeLabel}
+            legend={copy.saleType}
+            name={ListQueryName.SALE_TYPE}
+            options={Object.values(SaleType)}
+          />
+        </div>
         <div class="form-inline">
           <TextField
             label={copy.city}
@@ -95,36 +101,6 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
             name={ListQueryName.DISTRICT}
             isNumeric={false}
             value={props.filter.district}
-          />
-          <TextField
-            label={copy.filterMinimumPrice}
-            name={ListQueryName.MINIMUM_PRICE}
-            isNumeric
-            value={inUnits(props.filter.minimumPriceInCents, CENTS_PER_REAL)}
-          />
-          <TextField
-            label={copy.filterMaximumPrice}
-            name={ListQueryName.MAXIMUM_PRICE}
-            isNumeric
-            value={inUnits(props.filter.maximumPriceInCents, CENTS_PER_REAL)}
-          />
-          <TextField
-            label={copy.filterMinimumArea}
-            name={ListQueryName.MINIMUM_AREA}
-            isNumeric
-            value={inUnits(
-              props.filter.minimumAreaInSquareDecimeters,
-              SQUARE_DECIMETERS_PER_SQUARE_METER,
-            )}
-          />
-          <TextField
-            label={copy.filterMaximumArea}
-            name={ListQueryName.MAXIMUM_AREA}
-            isNumeric
-            value={inUnits(
-              props.filter.maximumAreaInSquareDecimeters,
-              SQUARE_DECIMETERS_PER_SQUARE_METER,
-            )}
           />
           <TextField
             label={copy.filterMinimumDiscount}
@@ -147,6 +123,38 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
             chosen={props.filter.minimumBathroomCount}
             label={copy.filterBathrooms}
             name={ListQueryName.BATHROOMS}
+          />
+        </div>
+        <div class="form-inline">
+          <RangeField
+            bounds={props.ranges.priceInCents}
+            chosen={{
+              maximum: props.filter.maximumPriceInCents,
+              minimum: props.filter.minimumPriceInCents,
+            }}
+            format={formatWholeMoney}
+            label={copy.filterPrice}
+            maximumLabel={copy.filterMaximumPrice}
+            maximumName={ListQueryName.MAXIMUM_PRICE}
+            minimumLabel={copy.filterMinimumPrice}
+            minimumName={ListQueryName.MINIMUM_PRICE}
+            step={PRICE_STEP_IN_CENTS}
+            unit={CENTS_PER_REAL}
+          />
+          <RangeField
+            bounds={props.ranges.areaInSquareDecimeters}
+            chosen={{
+              maximum: props.filter.maximumAreaInSquareDecimeters,
+              minimum: props.filter.minimumAreaInSquareDecimeters,
+            }}
+            format={formatArea}
+            label={copy.filterArea}
+            maximumLabel={copy.filterMaximumArea}
+            maximumName={ListQueryName.MAXIMUM_AREA}
+            minimumLabel={copy.filterMinimumArea}
+            minimumName={ListQueryName.MINIMUM_AREA}
+            step={AREA_STEP_IN_SQUARE_DECIMETERS}
+            unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
           />
         </div>
         <fieldset class="choices">
@@ -185,7 +193,7 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
   );
 }
 
-export function LotSort(props: LotFiltersProps): JSX.Element {
+export function LotSort(props: LotSortProps): JSX.Element {
   const navigate = useNavigate();
   const choose = (text: string): void => {
     const order = enumValue(lotOrderList(), text) ?? LotOrder.VERDICT;
@@ -210,23 +218,91 @@ export function LotSort(props: LotFiltersProps): JSX.Element {
 }
 
 function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): JSX.Element {
+  const [chosen, setChosen] = createSignal<readonly T[]>(props.chosen);
+  const summary = (): string => {
+    const [first] = chosen();
+    if (first == null) {
+      return copy.anyChoice;
+    }
+    return chosen().length === 1 ? props.label(first) : choiceCountText(chosen().length);
+  };
+  const update = (event: Event): void => {
+    const list = event.currentTarget;
+    if (!(list instanceof HTMLFieldSetElement)) {
+      return;
+    }
+    const checked: T[] = [];
+    for (const option of props.options) {
+      const input = list.querySelector(`input[value="${option}"]`);
+      if (!(input instanceof HTMLInputElement) || !input.checked) {
+        continue;
+      }
+      checked.push(option);
+    }
+    setChosen(checked);
+  };
   return (
-    <fieldset class="choices chips">
-      <legend>{props.legend}</legend>
-      <For each={props.options}>
-        {(option) => (
-          <label class="chip">
-            <input
-              defaultChecked={props.chosen.includes(option)}
-              name={props.name}
-              type="checkbox"
-              value={option}
-            />
-            {props.label(option)}
-          </label>
-        )}
-      </For>
-    </fieldset>
+    <div class="field">
+      <span class="label">{props.legend}</span>
+      <details class="multi-select">
+        <summary>{summary()}</summary>
+        <fieldset class="multi-select-list" onChange={update}>
+          <legend class="visually-hidden">{props.legend}</legend>
+          <For each={props.options}>
+            {(option) => (
+              <label class="check">
+                <input
+                  defaultChecked={props.chosen.includes(option)}
+                  name={props.name}
+                  type="checkbox"
+                  value={option}
+                />
+                {props.label(option)}
+              </label>
+            )}
+          </For>
+        </fieldset>
+      </details>
+    </div>
+  );
+}
+
+function RangeField(props: RangeFieldProps): JSX.Element {
+  const lowest = (): number => Math.floor(props.bounds.minimum / props.step) * props.step;
+  const highest = (): number => Math.ceil(props.bounds.maximum / props.step) * props.step;
+  const [low, setLow] = createSignal(props.chosen.minimum ?? lowest());
+  const [high, setHigh] = createSignal(props.chosen.maximum ?? highest());
+  const submitted = (value: number, bound: number): string =>
+    value === bound ? "" : String(Math.round(value / props.unit));
+  return (
+    <div class="field range-field">
+      <span class="label">{props.label}</span>
+      <p class="range-values">
+        {props.format(low())} – {props.format(high())}
+      </p>
+      <div class="dual-range">
+        <input
+          aria-label={props.minimumLabel}
+          max={highest()}
+          min={lowest()}
+          onInput={(event) => setLow(Math.min(Number(event.currentTarget.value), high()))}
+          step={props.step}
+          type="range"
+          value={low()}
+        />
+        <input
+          aria-label={props.maximumLabel}
+          max={highest()}
+          min={lowest()}
+          onInput={(event) => setHigh(Math.max(Number(event.currentTarget.value), low()))}
+          step={props.step}
+          type="range"
+          value={high()}
+        />
+      </div>
+      <input name={props.minimumName} type="hidden" value={submitted(low(), lowest())} />
+      <input name={props.maximumName} type="hidden" value={submitted(high(), highest())} />
+    </div>
   );
 }
 
@@ -299,6 +375,30 @@ type CountFieldProps = {
 type LotFiltersProps = {
   filter: ListFilter;
   groupId: string;
+  ranges: ListRanges;
+};
+
+type LotSortProps = {
+  filter: ListFilter;
+  groupId: string;
+};
+
+type RangeFieldProps = {
+  bounds: ListRanges["priceInCents"];
+  chosen: RangeChoice;
+  format: (value: number) => string;
+  label: string;
+  maximumLabel: string;
+  maximumName: ListQueryName;
+  minimumLabel: string;
+  minimumName: ListQueryName;
+  step: number;
+  unit: number;
+};
+
+type RangeChoice = {
+  maximum: number | null;
+  minimum: number | null;
 };
 
 type TextFieldProps = {
