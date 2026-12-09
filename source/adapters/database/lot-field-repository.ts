@@ -39,6 +39,15 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
         .all();
       return groupedByOpportunity(results, (row) => recordFrom(row));
     },
+    forOpportunities: async (opportunityIds) => {
+      const { results } = await database
+        .prepare(
+          "SELECT lot_field_records.*, people.display_name FROM lot_field_records JOIN people ON people.id = lot_field_records.created_by WHERE opportunity_id IN (SELECT value FROM json_each(?)) ORDER BY lot_field_records.id",
+        )
+        .bind(JSON.stringify(opportunityIds))
+        .all();
+      return groupedByOpportunity(results, (row) => recordFrom(row));
+    },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
         .prepare(

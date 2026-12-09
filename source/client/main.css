@@ -221,6 +221,11 @@ a {
   margin: 0;
 }
 
+.panel[hidden],
+.stack[hidden] {
+  display: none;
+}
+
 .muted {
   color: var(--color-text-muted);
 }
@@ -283,6 +288,11 @@ a {
 .form {
   display: grid;
   gap: 0.5rem;
+}
+
+.progress {
+  accent-color: var(--color-brand);
+  width: 100%;
 }
 
 .form-inline {

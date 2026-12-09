@@ -67,6 +67,7 @@ A member uploads the CAIXA state list file (D-05). Knockdown reads it, validates
 - A price change creates a version that keeps the previous price, the new price, the file name, and the import time.
 - A lot that disappears from a later list of the same state is marked "not in the latest list" without being deleted.
 - A file with an unknown header is rejected with the list of expected columns.
+- The browser sends the file in parts, so every request stays small (D-49). A part that fails is sent again, an import that stops keeps the parts already saved, and sending the same file again completes it. Without the browser module, the whole file goes up in one request.
 
 ### FR-03 Manual opportunity
 

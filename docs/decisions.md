@@ -230,9 +230,9 @@ Why: a stored task can go stale, a derived one cannot.
 
 ### D-40 One Cloudflare Worker
 
-One Worker serves pages, JSON endpoints, static files, and the daily job. There is no server framework. It runs on the Workers Paid plan, because the Free plan allows 10 milliseconds of CPU time per request and importing a state list takes longer.
+One Worker serves pages, JSON endpoints, static files, and the daily job. There is no server framework. It starts on the Workers Free plan, which allows 10 milliseconds of CPU time per request. The browser sends a state list in parts, so an import fits that limit (D-49). The group moves to Workers Paid when its pages pass the limit, which a group that follows a few hundred lots can do.
 
-Why: one deployable unit is the simplest thing to build, deploy, and watch.
+Why: one deployable unit is the simplest thing to build, deploy, and watch, and the owner chose to start without paying for the platform.
 
 ### D-41 D1 with SQL migrations
 
@@ -254,7 +254,7 @@ Why: fewer dependencies mean fewer updates and a smaller attack surface.
 
 ### D-44 Server-rendered pages with progressive enhancement
 
-Pages are HTML rendered by the Worker. A small browser module adds the draggable hammer and live updates. Without it, the ruler still works through a form.
+Pages are HTML rendered by the Worker. Small browser modules add the draggable hammer, live updates, and the import of a state list in parts. Without them, the ruler still works through a form, and a list goes up in one request.
 
 Why: the pages stay fast on a phone and every action works without the browser module.
 
@@ -270,9 +270,9 @@ The lot list, My bids, and the daily job read each table once for the whole grou
 
 Why: D1 allows 50 queries per request on the Free plan and 1,000 on the paid plan. One query per table and lot passed the paid limit at a few dozen lots, far from the 500 lots of the performance requirement.
 
-### D-47 An import writes everything or nothing
+### D-47 Each import request writes everything or nothing
 
-An import reads the group once, works out every new lot, version, list flag, and activity in memory, and writes them in one D1 batch. Each statement carries many rows as one JSON value, split so that no value passes 1 MB. A batch is a transaction, so a failed import writes nothing.
+An import request reads what it needs once, works out every new lot, version, list flag, and activity in memory, and writes them in one D1 batch. Each statement carries many rows as one JSON value, split so that no value passes 1 MB. A batch is a transaction, so a failed request writes nothing. A list sent in parts (D-49) keeps the parts that were already saved.
 
 Why: the requirements say that a failed import never fills data in, and a state list can hold thousands of lots, more than the queries D1 allows in one request when each lot needs statements of its own.
 
@@ -281,6 +281,14 @@ Why: the requirements say that a failed import never fills data in, and a state 
 The `knockdown` D1 database is created with the location hint `enam`. D1 does not run in South America, and Eastern North America is the closest region to Brazil. `wrangler.json` places the Worker near `aws:us-east-1`, so the queries of a page stay inside one region and only the page itself crosses to Brazil. Static files are still served from the location closest to the visitor.
 
 Why: a page makes up to 30 queries, most of them one after another. From a Worker in Brazil, each query would cross to North America and back, which adds seconds to every page.
+
+### D-49 The browser sends a state list in parts
+
+On the import page, a browser module reads the file, splits it into lines, and sends parts of 100 lines. Each part carries the first 20 lines of the file, so the Worker finds the header with the same reader it uses for a whole file. The Worker imports the rows of the part and answers with its counts, the identifiers and states it read, and the rows it could not read. After the last part, the module posts a summary form. The Worker then marks the lots missing from the list, logs the import, and answers with the usual result page.
+
+A part reads only the lots it carries. A part that fails is sent again at half its size, after a pause that grows with each failure, and the import stops after four failures in a row with a message that says what was saved. Sending the same file again finishes the import without repeating lots. The summary comes from the browser, and it only feeds the counts of the result and of the activity feed. Without the module, the form sends the whole file in one request.
+
+Why: the Free plan allows 10 milliseconds of CPU time per request. Measured on Node, reading 3,000 rows takes about 17 milliseconds, and a part of 100 rows takes less than one.
 
 ## Security
 
@@ -356,7 +364,7 @@ Why: the numbers are the product.
 
 ## Inputs needed from the owner
 
-1. Turn on the Workers Paid plan, which an import of a state list needs. See [operations.md](operations.md).
+1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).
 2. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets to the GitHub repository.
 3. Turn on Cloudflare Access for the Worker and add the group's e-mail addresses, then add the `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN` repository variables.
 4. Confirm D-34, the default decision rules.

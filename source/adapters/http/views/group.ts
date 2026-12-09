@@ -22,6 +22,7 @@ import {
   formatPercent,
 } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
+import { FinishField, HEAD_LINE_COUNT, PART_LINE_COUNT } from "#source/adapters/http/list-parts.ts";
 import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
@@ -159,27 +160,60 @@ export function importBody(group: PurchaseGroup, report: ImportReport): SafeHtml
   return markup`<h1>${copy.import}</h1>
     <p class="muted">${copy.importHelp}</p>
     <div class="stack">
-      ${report.problem == null ? "" : listProblemPanel(report.problem)}
+      ${Object.values(ListProblem).map((problem) => listProblemPanel(problem, problem === report.problem))}
       ${report.summary == null ? "" : summaryPanel(report.summary, report.rejectedRows.length)}
       ${report.rejectedRows.length === 0 ? "" : rejectedRowsPanel(report.rejectedRows)}
+      <section
+        aria-labelledby="stopped-title"
+        class="panel"
+        data-part="import-stopped"
+        hidden
+        role="alert"
+      >
+        <h2 id="stopped-title">${copy.importStoppedTitle}</h2>
+        <p>${copy.importStoppedHelp}</p>
+      </section>
       <form
         action="/groups/${group.id}/import"
         class="panel form"
+        data-head-line-count="${HEAD_LINE_COUNT}"
+        data-part="list-import"
+        data-part-line-count="${PART_LINE_COUNT}"
+        data-parts-path="/groups/${group.id}/import/parts"
         enctype="multipart/form-data"
         method="post"
       >
         <label for="import-file">${copy.importFile}</label>
         <input accept=".csv,text/csv" id="import-file" name="file" required type="file" />
         <button class="button" type="submit">${copy.import}</button>
+        <div class="stack" data-part="import-progress" hidden>
+          <label for="import-progress">${copy.importProgress}</label>
+          <progress class="progress" id="import-progress" max="1" value="0"></progress>
+        </div>
+      </form>
+      <form
+        action="/groups/${group.id}/import/finish"
+        data-part="import-finish"
+        hidden
+        method="post"
+      >
+        ${Object.values(FinishField).map((name) => markup`<input name="${name}" type="hidden" />`)}
       </form>
     </div>`;
 }
 
-function listProblemPanel(problem: ListProblem): SafeHtml {
+function listProblemPanel(problem: ListProblem, isShown: boolean): SafeHtml {
   switch (problem) {
     case ListProblem.MISSING_HEADER: {
-      return markup`<section aria-labelledby="problem-title" class="panel" role="alert">
-        <h2 id="problem-title">${copy.foreignListTitle}</h2>
+      return markup`<section
+        aria-labelledby="${problem}-title"
+        class="panel"
+        data-part="import-problem"
+        data-problem="${problem}"
+        ${isShown ? "" : "hidden"}
+        role="alert"
+      >
+        <h2 id="${problem}-title">${copy.foreignListTitle}</h2>
         <p>${copy.foreignListHelp}</p>
         <p>${caixaHeadings.join(", ")}</p>
       </section>`;

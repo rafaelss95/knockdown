@@ -17,6 +17,7 @@ export function page(frame: PageFrame, body: SafeHtml): string {
         <meta content="width=device-width, initial-scale=1" name="viewport" />
         <title>${frame.title} · Knockdown</title>
         <link href="/styles/main.css" rel="stylesheet" />
+        <script src="/client/list-import.js" type="module"></script>
         <script src="/client/ruler.js" type="module"></script>
       </head>
       <body class="application">

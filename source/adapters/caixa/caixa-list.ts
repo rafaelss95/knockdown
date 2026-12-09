@@ -12,6 +12,7 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const SEPARATOR = ";";
 const FRACTION_DIGIT_COUNT = 2;
+const FIRST_LINE_NUMBER = 1;
 const requiredColumns = Object.values(CaixaColumn);
 
 export enum ListProblem {
@@ -33,26 +34,33 @@ export function decodeListFile(bytes: Uint8Array): string {
 
 export function readCaixaList(text: string): CaixaList {
   const lines = text.split(/\r?\n/u);
-  const headerIndex = lines.findIndex((line) => isHeader(line));
+  return readCaixaRows(lines, lines, FIRST_LINE_NUMBER);
+}
+
+export function readCaixaRows(
+  headLines: readonly string[],
+  lines: readonly string[],
+  firstLineNumber: number,
+): CaixaList {
+  const headerIndex = headLines.findIndex((line) => isHeader(line));
   if (headerIndex === -1) {
     return { lots: [], problem: ListProblem.MISSING_HEADER, rejectedRows: [] };
   }
-  const header = cells(lines[headerIndex] ?? "").map((cell) =>
-    normalizedPlaceName(cell)
-      .replaceAll(/[^a-z ]/gu, "")
-      .trim(),
+  const columnIndexes = new Map(
+    columnNames(headLines[headerIndex] ?? "").map((name, index) => [name, index]),
   );
-  const columnIndexes = new Map(header.map((name, index) => [name, index]));
+  const headerLineNumber = headerIndex + FIRST_LINE_NUMBER;
   const lots: Lot[] = [];
   const rejectedRows: RejectedRow[] = [];
   for (const [index, line] of lines.entries()) {
-    if (index <= headerIndex || line.trim().length === 0) {
+    const lineNumber = firstLineNumber + index;
+    if (lineNumber <= headerLineNumber || line.trim().length === 0) {
       continue;
     }
     const row = cells(line);
     const problem = rowProblem(row, columnIndexes);
     if (problem != null) {
-      rejectedRows.push({ lineNumber: index + 1, problem });
+      rejectedRows.push({ lineNumber, problem });
       continue;
     }
     lots.push(lotFrom(row, columnIndexes));
@@ -61,12 +69,16 @@ export function readCaixaList(text: string): CaixaList {
 }
 
 function isHeader(line: string): boolean {
-  const names = cells(line).map((cell) =>
+  const names = columnNames(line);
+  return requiredColumns.every((column) => names.includes(column));
+}
+
+function columnNames(line: string): string[] {
+  return cells(line).map((cell) =>
     normalizedPlaceName(cell)
       .replaceAll(/[^a-z ]/gu, "")
       .trim(),
   );
-  return requiredColumns.every((column) => names.includes(column));
 }
 
 function cells(line: string): string[] {

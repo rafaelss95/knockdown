@@ -166,6 +166,9 @@ export type ListingChange = {
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
+  forOpportunities: (
+    opportunityIds: readonly string[],
+  ) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly FieldVersion[]>;
 };
 
@@ -205,6 +208,11 @@ export type OpportunityRepository = {
     sourceIdentifier: string,
   ) => Promise<Opportunity | null>;
   forGroup: (groupId: string) => Promise<readonly Opportunity[]>;
+  forSourceIdentifiers: (
+    groupId: string,
+    sourceIdentifiers: readonly string[],
+  ) => Promise<readonly Opportunity[]>;
+  latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
   update: (opportunity: Opportunity) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
   versionsForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;

@@ -113,7 +113,7 @@ export const copy = {
   evidence: "Evidência",
   exitRule: "Regra para sair antes da venda",
   failedHelp:
-    "O Knockdown encontrou um erro e parou. Uma importação que falha não salva nada. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.",
+    "O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.",
   failedTitle: "Este pedido não terminou",
   fgtsAcceptance: "FGTS",
   fieldHistory: "Todas as versões deste valor",
@@ -135,7 +135,11 @@ export const copy = {
   importFile: "Arquivo da lista da CAIXA",
   importHelp:
     "Baixe a lista de um estado no site da CAIXA e envie o arquivo aqui. O Knockdown nunca acessa o site da CAIXA sozinho.",
+  importProgress: "Enviando a lista em partes",
   importResult: "Resultado da importação",
+  importStoppedHelp:
+    "As partes já enviadas foram salvas. Envie o mesmo arquivo de novo para terminar. Os lotes que já estão no Knockdown não se repetem.",
+  importStoppedTitle: "A importação parou no meio",
   interest: "Juros",
   join: "Entrar neste negócio",
   kind: "Tipo de imóvel",
@@ -303,6 +307,10 @@ export const problemTexts: Readonly<Record<string, string>> = {
   file: "Escolha o arquivo da lista da CAIXA para importar.",
   "itemized-kind": "A linha a detalhar não pode ser marcada como parte dela mesma.",
   label: "Digite um nome para a linha de custo.",
+  "list-part":
+    "O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.",
+  "list-report":
+    "O navegador enviou o resumo da importação num formato que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.",
   member: "Escolha um membro deste negócio e digite um aporte válido.",
   "months-to-sale": "Digite os meses até a venda como um número inteiro de zero ou mais.",
   name: "Digite um nome.",

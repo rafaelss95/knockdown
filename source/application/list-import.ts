@@ -6,9 +6,9 @@ import type {
   Opportunity,
   Person,
   Ports,
+  PurchaseGroup,
   VersionRecord,
 } from "#source/application/ports.ts";
-import type { FieldVersion } from "#source/domain/lot-evidence.ts";
 import type { Lot, LotField } from "#source/domain/lot.ts";
 import { requireGroup } from "#source/application/access.ts";
 import { automaticActivity } from "#source/application/board-automation.ts";
@@ -27,14 +27,96 @@ export async function importLots(
 ): Promise<ImportSummary> {
   const group = await requireGroup(ports, actor.id, groupId);
   const opportunities = await ports.opportunities.forGroup(groupId);
-  const work = startImport(ports, actor, origin, {
-    fieldRecords: await ports.lotFields.forGroup(groupId),
-    opportunities,
-    versions: await ports.opportunities.versionsForGroup(groupId),
+  const work = await startImport(ports, actor, origin, opportunities);
+  readLots(work, group, lots);
+  const states = lots.map((lot) => lot.state);
+  const listed = new Set(lots.map((lot) => lot.sourceIdentifier));
+  delistLots(work, opportunities, new Set(states), listed);
+  work.activities.push(listActivity(work, groupId, rejectedRowCount, states));
+  await ports.imports.save(changesOf(work));
+  return work.summary;
+}
+
+export async function importListPart(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  lots: readonly Lot[],
+  origin: string,
+): Promise<ImportSummary> {
+  const group = await requireGroup(ports, actor.id, groupId);
+  const opportunities = await ports.opportunities.forSourceIdentifiers(
+    groupId,
+    lots.map((lot) => lot.sourceIdentifier),
+  );
+  const work = await startImport(ports, actor, origin, opportunities);
+  readLots(work, group, lots);
+  await ports.imports.save(changesOf(work));
+  return work.summary;
+}
+
+export async function finishListImport(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  report: ListReport,
+): Promise<ImportSummary> {
+  await requireGroup(ports, actor.id, groupId);
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  const work = emptyWork(ports, actor, report.origin, { ...report.summary, delisted: 0 });
+  delistLots(work, opportunities, new Set(report.states), new Set(report.listedIdentifiers));
+  work.activities.push(listActivity(work, groupId, report.rejectedRowCount, report.states));
+  await ports.imports.save(changesOf(work));
+  return work.summary;
+}
+
+async function startImport(
+  ports: Ports,
+  actor: Person,
+  origin: string,
+  opportunities: readonly Opportunity[],
+): Promise<ImportWork> {
+  const opportunityIds = opportunities.map((opportunity) => opportunity.id);
+  const fieldRecords = await ports.lotFields.forOpportunities(opportunityIds);
+  const latestVersions = await ports.opportunities.latestVersions(opportunityIds);
+  const work = emptyWork(ports, actor, origin, {
+    changed: 0,
+    created: 0,
+    delisted: 0,
+    skipped: 0,
+    unchanged: 0,
   });
-  const listed = new Set<string>();
+  for (const opportunity of opportunities) {
+    work.known.set(sourceKey(opportunity.lot), {
+      confirmed: confirmedFields(fieldRecords.get(opportunity.id) ?? []),
+      latestLot: latestVersions.get(opportunity.id)?.lot ?? opportunity.lot,
+      opportunity,
+    });
+  }
+  return work;
+}
+
+function emptyWork(
+  ports: Ports,
+  actor: Person,
+  origin: string,
+  summary: ImportSummary,
+): ImportWork {
+  return {
+    activities: [],
+    actor,
+    createdOpportunities: [],
+    known: new Map(),
+    listingChanges: new Map(),
+    origin,
+    ports,
+    summary,
+    versions: [],
+  };
+}
+
+function readLots(work: ImportWork, group: PurchaseGroup, lots: readonly Lot[]): void {
   for (const lot of lots) {
-    listed.add(lot.sourceIdentifier);
     const known = work.known.get(sourceKey(lot));
     if (known != null) {
       updateLot(work, known, lot);
@@ -44,54 +126,8 @@ export async function importLots(
       work.summary.skipped += 1;
       continue;
     }
-    addLot(work, groupId, lot);
+    addLot(work, group.id, lot);
   }
-  delistLots(work, opportunities, lots, listed);
-  work.activities.push({
-    createdAt: ports.clock(),
-    createdBy: actor.id,
-    detail: {
-      ...work.summary,
-      origin,
-      rejected: rejectedRowCount,
-      states: [...new Set(lots.map((lot) => lot.state))]
-        .toSorted((one, other) => one.localeCompare(other))
-        .join(" "),
-    },
-    groupId,
-    isAutomatic: true,
-    kind: ActivityKind.LIST_IMPORTED,
-    opportunityId: null,
-  });
-  await ports.imports.save(changesOf(work));
-  return work.summary;
-}
-
-function startImport(
-  ports: Ports,
-  actor: Person,
-  origin: string,
-  records: GroupLotRecords,
-): ImportWork {
-  const known = new Map<string, KnownLot>();
-  for (const opportunity of records.opportunities) {
-    known.set(sourceKey(opportunity.lot), {
-      confirmed: confirmedFields(records.fieldRecords.get(opportunity.id) ?? []),
-      latestLot: records.versions.get(opportunity.id)?.at(-1)?.lot ?? opportunity.lot,
-      opportunity,
-    });
-  }
-  return {
-    activities: [],
-    actor,
-    createdOpportunities: [],
-    known,
-    listingChanges: new Map(),
-    origin,
-    ports,
-    summary: { changed: 0, created: 0, delisted: 0, skipped: 0, unchanged: 0 },
-    versions: [],
-  };
 }
 
 function addLot(work: ImportWork, groupId: string, lot: Lot): void {
@@ -160,10 +196,9 @@ function relist(
 function delistLots(
   work: ImportWork,
   opportunities: readonly Opportunity[],
-  lots: readonly Lot[],
+  states: ReadonlySet<string>,
   listed: ReadonlySet<string>,
 ): void {
-  const states = new Set(lots.map((lot) => lot.state));
   for (const opportunity of opportunities) {
     const isTracked =
       opportunity.lot.source === LotSource.CAIXA && states.has(opportunity.lot.state);
@@ -178,6 +213,28 @@ function delistLots(
     });
     work.summary.delisted += 1;
   }
+}
+
+function listActivity(
+  work: ImportWork,
+  groupId: string,
+  rejectedRowCount: number,
+  states: readonly string[],
+): Activity {
+  return {
+    createdAt: work.ports.clock(),
+    createdBy: work.actor.id,
+    detail: {
+      ...work.summary,
+      origin: work.origin,
+      rejected: rejectedRowCount,
+      states: [...new Set(states)].toSorted((one, other) => one.localeCompare(other)).join(" "),
+    },
+    groupId,
+    isAutomatic: true,
+    kind: ActivityKind.LIST_IMPORTED,
+    opportunityId: null,
+  };
 }
 
 function versionOf(
@@ -209,12 +266,6 @@ function sourceKey(lot: Lot): string {
   return `${lot.source}:${lot.sourceIdentifier}`;
 }
 
-type GroupLotRecords = {
-  fieldRecords: ReadonlyMap<string, readonly FieldVersion[]>;
-  opportunities: readonly Opportunity[];
-  versions: ReadonlyMap<string, readonly LotVersion[]>;
-};
-
 export type ImportSummary = {
   changed: number;
   created: number;
@@ -239,4 +290,12 @@ type KnownLot = {
   confirmed: readonly LotField[];
   latestLot: Lot;
   opportunity: Opportunity;
+};
+
+export type ListReport = {
+  listedIdentifiers: readonly string[];
+  origin: string;
+  rejectedRowCount: number;
+  states: readonly string[];
+  summary: ImportSummary;
 };
