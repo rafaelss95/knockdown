@@ -4,6 +4,8 @@ import { lotFromJson } from "#source/adapters/database/lot-json.ts";
 import {
   booleanColumn,
   enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
   nullableEnumColumn,
   parseTextArray,
   textColumn,
@@ -105,6 +107,15 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .bind(opportunityId)
         .all();
       return results.map((row) => versionFrom(row));
+    },
+    versionsForGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          `SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY lot_versions.id`,
+        )
+        .bind(groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => versionFrom(row));
     },
   };
 }

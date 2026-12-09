@@ -91,6 +91,8 @@ A use case is a function that receives its ports and its input and returns a res
 | `IdentifierSource` | `crypto.randomUUID` in the Worker     |
 | `ActivityLog`      | A D1 repository                       |
 
+The lot list, My bids, and the daily job call `groupRecords`, which reads each table once for the whole group, and then `analyzeRecords` for each lot. The lot page calls `analyzeOpportunity`, which reads one lot (D-46).
+
 ## Adapters
 
 - `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite.
@@ -122,7 +124,7 @@ A form post follows the same path, plus the same-origin check, and answers with 
 
 ## Daily job
 
-The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job loads every open opportunity, applies the board entry rules, moves the cards whose rule passed, opens tasks for deadlines within seven days, and writes one activity per move plus one summary.
+The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job reads every group with one query per table (D-46), applies the board entry rules, moves the cards whose rule passed, opens tasks for deadlines within seven days, and writes one activity per move plus one summary.
 
 ## Data
 

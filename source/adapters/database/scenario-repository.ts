@@ -7,6 +7,8 @@ import type {
 import {
   booleanColumn,
   enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -32,6 +34,25 @@ export function scenarioRepository(database: Database): ScenarioRepository {
         row,
         results.map((line) => costLineFrom(line)),
       );
+    },
+    forGroup: async (groupId) => {
+      const scenarios = await database
+        .prepare(`SELECT * FROM scenarios WHERE opportunity_id IN (${GROUP_OPPORTUNITIES})`)
+        .bind(groupId)
+        .all();
+      const lines = await database
+        .prepare(
+          `SELECT * FROM cost_lines WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY position`,
+        )
+        .bind(groupId)
+        .all();
+      const linesByOpportunity = groupedByOpportunity(lines.results, (row) => costLineFrom(row));
+      const found = new Map<string, StoredScenario>();
+      for (const row of scenarios.results) {
+        const opportunityId = textColumn(row, "opportunity_id");
+        found.set(opportunityId, scenarioFrom(row, linesByOpportunity.get(opportunityId) ?? []));
+      }
+      return found;
     },
     save: async (opportunityId, scenario, updatedBy, updatedAt) => {
       const statements: PreparedStatement[] = [

@@ -2,6 +2,8 @@ import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { DebtRepository, StoredDebt } from "#source/application/ports.ts";
 import {
   enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -33,6 +35,15 @@ export function debtRepository(database: Database): DebtRepository {
           stored.createdBy,
         )
         .run();
+    },
+    forGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          `SELECT * FROM debts WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY created_at, id`,
+        )
+        .bind(groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => debtFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database

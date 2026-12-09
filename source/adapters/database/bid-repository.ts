@@ -2,6 +2,8 @@ import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { Bid, BidRepository } from "#source/application/ports.ts";
 import {
   enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -27,6 +29,15 @@ export function bidRepository(database: Database): BidRepository {
           bid.updatedAt,
         )
         .run();
+    },
+    forGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          `SELECT * FROM bids WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY created_at, id`,
+        )
+        .bind(groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => bidFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database

@@ -2,7 +2,12 @@ import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { LotFieldRepository } from "#source/application/ports.ts";
 import type { FieldVersion } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
-import { enumMember, textColumn } from "#source/adapters/database/rows.ts";
+import {
+  enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
+  textColumn,
+} from "#source/adapters/database/rows.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { LotField } from "#source/domain/lot.ts";
@@ -24,6 +29,15 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
           record.createdBy,
         )
         .run();
+    },
+    forGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          `SELECT lot_field_records.*, people.display_name FROM lot_field_records JOIN people ON people.id = lot_field_records.created_by WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY lot_field_records.id`,
+        )
+        .bind(groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => recordFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database

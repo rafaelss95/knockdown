@@ -1,6 +1,12 @@
 import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { ReviewRepository, StoredReview } from "#source/application/ports.ts";
-import { enumMember, parseTextArray, textColumn } from "#source/adapters/database/rows.ts";
+import {
+  enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
+  parseTextArray,
+  textColumn,
+} from "#source/adapters/database/rows.ts";
 import { allReviewSubjects, Profession } from "#source/domain/review.ts";
 
 export function reviewRepository(database: Database): ReviewRepository {
@@ -24,6 +30,15 @@ export function reviewRepository(database: Database): ReviewRepository {
           stored.createdBy,
         )
         .run();
+    },
+    forGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          `SELECT professional_reviews.*, people.display_name FROM professional_reviews JOIN people ON people.id = professional_reviews.created_by WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY professional_reviews.created_at, professional_reviews.id`,
+        )
+        .bind(groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => reviewFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database

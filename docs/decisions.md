@@ -258,6 +258,12 @@ A push to `main` runs the checks. When they pass, the deploy workflow creates an
 
 Why: the owner only has to add two secrets, and nothing is deployed by hand.
 
+### D-46 A request reads a whole group in a fixed number of queries
+
+The lot list, My bids, and the daily job read each table once for the whole group and then analyze every lot in memory. Only the lot page reads a single lot. The number of queries of a request never grows with the number of lots.
+
+Why: D1 allows 50 queries per request on the Free plan and 1,000 on the paid plan. One query per table and lot passed the paid limit at a few dozen lots, far from the 500 lots of the performance requirement.
+
 ## Security
 
 ### D-50 Cloudflare Access signs people in

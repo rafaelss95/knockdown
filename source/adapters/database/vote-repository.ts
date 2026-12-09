@@ -1,6 +1,11 @@
 import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { StoredVote, VoteRepository } from "#source/application/ports.ts";
-import { enumMember, textColumn } from "#source/adapters/database/rows.ts";
+import {
+  enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
+  textColumn,
+} from "#source/adapters/database/rows.ts";
 import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 
 export function voteRepository(database: Database): VoteRepository {
@@ -21,6 +26,15 @@ export function voteRepository(database: Database): VoteRepository {
         .bind(opportunityId, subject)
         .all();
       return results.map((row) => voteFrom(row));
+    },
+    latestForGroup: async (groupId, subject) => {
+      const { results } = await database
+        .prepare(
+          `SELECT votes.* FROM votes WHERE votes.id IN (SELECT MAX(id) FROM votes WHERE subject = ? AND opportunity_id IN (${GROUP_OPPORTUNITIES}) GROUP BY opportunity_id, person_id) ORDER BY votes.id`,
+        )
+        .bind(subject, groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => voteFrom(row));
     },
   };
 }

@@ -1,5 +1,6 @@
 import type {
   DealMember,
+  LotVersion,
   Opportunity,
   Ports,
   StoredDebt,
@@ -10,7 +11,7 @@ import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
-import type { FieldView } from "#source/domain/lot-evidence.ts";
+import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
@@ -186,15 +187,46 @@ export async function analyzeOpportunity(
   actorId: string | null,
   requestedBidInCents: number | null,
 ): Promise<LotAnalysis> {
-  const stored = await storedScenario(ports, opportunity, actorId);
-  const members = await ports.deals.members(opportunity.id);
-  const answers = await ports.checklists.answers(opportunity.id);
-  const reviews = await ports.reviews.forOpportunity(opportunity.id);
-  const debts = await ports.debts.forOpportunity(opportunity.id);
-  const fields = fieldViews(
-    await ports.opportunities.versions(opportunity.id),
-    await ports.lotFields.forOpportunity(opportunity.id),
-  );
+  const records: OpportunityRecords = {
+    answers: await ports.checklists.answers(opportunity.id),
+    debts: await ports.debts.forOpportunity(opportunity.id),
+    fieldRecords: await ports.lotFields.forOpportunity(opportunity.id),
+    members: await ports.deals.members(opportunity.id),
+    reviews: await ports.reviews.forOpportunity(opportunity.id),
+    stored: await storedScenario(ports, opportunity, actorId),
+    versions: await ports.opportunities.versions(opportunity.id),
+  };
+  return analyzeRecords(opportunity, records, requestedBidInCents);
+}
+
+export async function groupRecords(ports: Ports, groupId: string): Promise<GroupRecords> {
+  const answers = await ports.checklists.answersForGroup(groupId);
+  const debts = await ports.debts.forGroup(groupId);
+  const fieldRecords = await ports.lotFields.forGroup(groupId);
+  const members = await ports.deals.membersForGroup(groupId);
+  const reviews = await ports.reviews.forGroup(groupId);
+  const scenarios = await ports.scenarios.forGroup(groupId);
+  const versions = await ports.opportunities.versionsForGroup(groupId);
+  return {
+    recordsOf: (opportunity) => ({
+      answers: answers.get(opportunity.id) ?? [],
+      debts: debts.get(opportunity.id) ?? [],
+      fieldRecords: fieldRecords.get(opportunity.id) ?? [],
+      members: members.get(opportunity.id) ?? [],
+      reviews: reviews.get(opportunity.id) ?? [],
+      stored: scenarios.get(opportunity.id) ?? defaultScenario(opportunity, ports.identifiers),
+      versions: versions.get(opportunity.id) ?? [],
+    }),
+  };
+}
+
+export function analyzeRecords(
+  opportunity: Opportunity,
+  records: OpportunityRecords,
+  requestedBidInCents: number | null,
+): LotAnalysis {
+  const { answers, debts, members, reviews, stored } = records;
+  const fields = fieldViews(records.versions, records.fieldRecords);
   return analyze(
     { answers, debts, fields, members, opportunity, reviews, stored },
     requestedBidInCents,
@@ -262,18 +294,6 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
   };
 }
 
-type TemplateLine = {
-  group: CostGroup;
-  kind: CostLineKind;
-  label: string;
-  timing: CostTiming;
-};
-
-type PricedScenario = {
-  bidInCents: number;
-  scenario: Scenario;
-};
-
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
@@ -282,6 +302,10 @@ type AnalysisInputs = {
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
   stored: StoredScenario;
+};
+
+type GroupRecords = {
+  recordsOf: (opportunity: Opportunity) => OpportunityRecords;
 };
 
 export type LotAnalysis = {
@@ -304,4 +328,26 @@ export type LotAnalysis = {
   scenario: StoredScenario;
   tasks: readonly Task[];
   uncoveredReviews: readonly ReviewSubject[];
+};
+
+type OpportunityRecords = {
+  answers: readonly ChecklistAnswer[];
+  debts: readonly StoredDebt[];
+  fieldRecords: readonly FieldVersion[];
+  members: readonly DealMember[];
+  reviews: readonly StoredReview[];
+  stored: StoredScenario;
+  versions: readonly LotVersion[];
+};
+
+type PricedScenario = {
+  bidInCents: number;
+  scenario: Scenario;
+};
+
+type TemplateLine = {
+  group: CostGroup;
+  kind: CostLineKind;
+  label: string;
+  timing: CostTiming;
 };

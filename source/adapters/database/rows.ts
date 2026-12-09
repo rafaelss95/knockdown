@@ -24,6 +24,22 @@ export function nullableTextColumn(row: Row, column: string): string | null {
   return row[column] == null ? null : textColumn(row, column);
 }
 
+export const GROUP_OPPORTUNITIES = "SELECT id FROM opportunities WHERE group_id = ?";
+
+export function groupedByOpportunity<T>(
+  rows: readonly Row[],
+  mapper: (row: Row) => T,
+): Map<string, T[]> {
+  const grouped = new Map<string, T[]>();
+  for (const row of rows) {
+    const key = textColumn(row, "opportunity_id");
+    const entries = grouped.get(key) ?? [];
+    entries.push(mapper(row));
+    grouped.set(key, entries);
+  }
+  return grouped;
+}
+
 export function booleanColumn(row: Row, column: string): boolean {
   return integerColumn(row, column) === 1;
 }

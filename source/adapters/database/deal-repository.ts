@@ -2,6 +2,8 @@ import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { DealMember, DealRepository } from "#source/application/ports.ts";
 import {
   enumMember,
+  GROUP_OPPORTUNITIES,
+  groupedByOpportunity,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -18,6 +20,15 @@ export function dealRepository(database: Database): DealRepository {
         .bind(opportunityId)
         .all();
       return results.map((row) => memberFrom(row));
+    },
+    membersForGroup: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          `SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY deal_members.join_order`,
+        )
+        .bind(groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => memberFrom(row));
     },
     remove: async (opportunityId, personId) => {
       await database

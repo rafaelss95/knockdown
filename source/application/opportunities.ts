@@ -3,7 +3,7 @@ import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
 import type { Tally, VoteChoice } from "#source/domain/decision.ts";
 import type { Lot } from "#source/domain/lot.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
-import { analyzeOpportunity } from "#source/application/analysis.ts";
+import { analyzeRecords, groupRecords } from "#source/application/analysis.ts";
 import { automaticActivity, settleOpportunity } from "#source/application/board-automation.ts";
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
@@ -130,11 +130,13 @@ export async function listOpportunities(
   const people = await ports.groups.members(groupId);
   const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
   const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
+  const records = await groupRecords(ports, groupId);
+  const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
   const items: OpportunityListItem[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
-    const votes = await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE);
+    const votes = triageVotes.get(opportunity.id) ?? [];
     items.push({
-      analysis: await analyzeOpportunity(ports, opportunity, null, null),
+      analysis: analyzeRecords(opportunity, records.recordsOf(opportunity), null),
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
       triage: tallyVotes(triageRule, voters, votes),

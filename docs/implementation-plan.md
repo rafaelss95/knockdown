@@ -91,6 +91,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | The dossier names its author                                                                                    | FR-28       | Done   |
 | Tables become lists on phones                                                                                   | FR-26       | Done   |
 | Simulate another member count, share mode, or contributions without saving                                      | FR-18       | Done   |
+| Read every lot of a group in a fixed number of queries (D-46)                                                   | Section 8   | Done   |
 
 ## M7 Later requirements
 

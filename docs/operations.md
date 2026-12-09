@@ -77,7 +77,9 @@ A failed migration stops the deploy before the Worker changes.
 
 ## Plan limits
 
-Knockdown needs the Workers Paid plan (US$ 5 per month). The Free plan allows only 50 D1 queries per request, and the lot list and the daily job need more than that once a group has a few lots. Turn the paid plan on in the dashboard under Workers and Pages, then Plans.
+Knockdown needs the Workers Paid plan (US$ 5 per month). The Free plan allows only 50 D1 queries and 10 milliseconds of CPU time per request, and a list import writes about four queries for each new lot. Turn the paid plan on in the dashboard under Workers and Pages, then Plans.
+
+Reading never depends on the number of lots (D-46). With 60 lots, the lot list needs 13 queries, My bids 3, the daily job 17, and a lot page 24.
 
 The paid plan allows 1,000 D1 queries per request and 30 seconds of CPU time. Errors from these limits appear under the Worker's Metrics and Logs.
 

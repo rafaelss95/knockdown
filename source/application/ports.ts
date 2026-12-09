@@ -56,6 +56,7 @@ export type Bid = {
 
 export type BidRepository = {
   add: (bid: Bid) => Promise<void>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly Bid[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
   remove: (bidId: string) => Promise<void>;
   updateStatus: (bidId: string, status: BidStatus, updatedAt: string) => Promise<void>;
@@ -63,6 +64,7 @@ export type BidRepository = {
 
 export type ChecklistRepository = {
   answers: (opportunityId: string) => Promise<readonly ChecklistAnswer[]>;
+  answersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly ChecklistAnswer[]>>;
   save: (
     opportunityId: string,
     answer: ChecklistAnswer,
@@ -84,12 +86,14 @@ export type DealMember = {
 
 export type DealRepository = {
   members: (opportunityId: string) => Promise<readonly DealMember[]>;
+  membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly DealMember[]>>;
   remove: (opportunityId: string, personId: string) => Promise<void>;
   save: (opportunityId: string, member: DealMember) => Promise<void>;
 };
 
 export type DebtRepository = {
   add: (opportunityId: string, debt: StoredDebt) => Promise<void>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredDebt[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredDebt[]>;
   remove: (opportunityId: string, debtId: string) => Promise<void>;
 };
@@ -119,6 +123,7 @@ export type IdentifierSource = () => string;
 
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly FieldVersion[]>;
 };
 
@@ -160,6 +165,7 @@ export type OpportunityRepository = {
   forGroup: (groupId: string) => Promise<readonly Opportunity[]>;
   update: (opportunity: Opportunity) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
+  versionsForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
 };
 
 export type PeopleRepository = {
@@ -200,6 +206,7 @@ export type PurchaseGroup = {
 
 export type ReviewRepository = {
   add: (opportunityId: string, review: StoredReview) => Promise<void>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredReview[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
 };
 
@@ -215,6 +222,7 @@ export type SaleTermsRepository = {
 
 export type ScenarioRepository = {
   find: (opportunityId: string) => Promise<StoredScenario | null>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, StoredScenario>>;
   save: (
     opportunityId: string,
     scenario: StoredScenario,
@@ -268,4 +276,8 @@ export type StoredVote = {
 export type VoteRepository = {
   add: (opportunityId: string, vote: StoredVote) => Promise<void>;
   latest: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
+  latestForGroup: (
+    groupId: string,
+    subject: DecisionSubject,
+  ) => Promise<ReadonlyMap<string, readonly StoredVote[]>>;
 };

@@ -1,3 +1,4 @@
+import type { Database } from "#source/adapters/database/database.ts";
 import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
 import type { Lot } from "#source/domain/lot.ts";
 import { databasePorts } from "#source/adapters/database/ports.ts";
@@ -13,11 +14,11 @@ const SAMPLE_APPRAISAL_IN_CENTS = 13_093_000;
 const SAMPLE_DISCOUNT_IN_BASIS_POINTS = 4000;
 const SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS = 4425;
 
-export function testPorts(): Ports {
+export function testPorts(database: Database = sqliteDatabase()): Ports {
   let tick = 0;
   let sequence = 0;
   return databasePorts(
-    sqliteDatabase(),
+    database,
     () => {
       tick += 1;
       return new Date(START_IN_MILLISECONDS + tick * SECOND_IN_MILLISECONDS).toISOString();
