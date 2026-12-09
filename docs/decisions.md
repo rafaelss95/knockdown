@@ -176,7 +176,9 @@ The group records its assumptions once on the members page: a target return on t
 
 Why: a new lot used to show "not calculated" until someone filled ten inputs by hand, so nothing was automatic after the import. Values the group types keep the numbers theirs, while values built into the product would look like advice (D-24).
 
-The group may also type a sale price per square meter for each city and a renovation cost per square meter. For a lot with a known area, the estimated sale price is the lower of the city estimate and the share of the appraisal value, and the renovation is the cost per square meter times the area. A lot without an area keeps the fixed renovation. The lower estimate keeps the verdict on the safe side when the two sources disagree.
+The group may also type a sale price per square meter for each city and a renovation cost per square meter. For a lot with a known area, the estimated sale price is the lower of the city estimate and the share of the appraisal value, and the renovation is the cost per square meter times the area. A lot without an area keeps the fixed renovation. The lower estimate keeps the verdict on the safe side when the two sources disagree. A price may name a district, and the price of the district wins over the price of the city, so a cheap district does not borrow the average of the whole city. The group fills these prices from the FipeZAP report, a broker, or a listing it checked by hand, because no free source covers every district of Aracaju in a form Knockdown can read, and copying listings from the portals would break their terms of use.
+
+Knockdown also works out, without any input, the median CAIXA appraisal per square meter of the lots of the same kind in each district and compares each lot with it. The appraisal is not a market price, but it is the only district figure that arrives on its own, and a lot appraised well above its neighbors warns that the sale estimate taken from its appraisal may be high.
 
 ### D-29 The verdict checks the group's own rule
 
