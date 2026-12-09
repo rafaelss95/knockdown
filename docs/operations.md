@@ -74,7 +74,9 @@ A failed migration stops the deploy before the Worker changes.
 ## Day-to-day care
 
 - Add a member: add the e-mail to the Access policy, then add the same e-mail in Knockdown under Members.
-- Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough.
+- Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The result lists every row Knockdown could not read, with the reason, and an import that fails saves nothing.
+- Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
+- Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.
 - Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "Done on its own".
 - Backups: D1 keeps a point-in-time history. Restore with `npx wrangler d1 time-travel restore knockdown --timestamp=<time>`.
 - Logs: Workers observability is on. Open the Worker in the dashboard, then Logs.
