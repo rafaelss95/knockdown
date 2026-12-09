@@ -217,7 +217,7 @@ export type StoredDebt = {
   id: string;
 };
 
-export type StoredFieldRecord = {
+type StoredFieldRecord = {
   createdAt: string;
   createdBy: string;
   evidence: Evidence;
