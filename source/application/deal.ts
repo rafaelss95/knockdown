@@ -1,5 +1,5 @@
 import type { DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { ShareMode } from "#source/domain/group.ts";
+import type { PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
@@ -86,9 +86,31 @@ export async function setShareMode(
   return settleOpportunity(ports, updated);
 }
 
+export async function setDealTerms(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  terms: DealTerms,
+): Promise<Opportunity> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const updated = {
+    ...opportunity,
+    exitRule: terms.exitRule.trim(),
+    purchaseStructure: terms.purchaseStructure,
+    updatedAt: ports.clock(),
+  };
+  await ports.opportunities.update(updated);
+  return updated;
+}
+
 function isAmountOrNull(amount: number | null): boolean {
   return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
+
+export type DealTerms = {
+  exitRule: string;
+  purchaseStructure: PurchaseStructure | null;
+};
 
 export type DealMemberUpdate = {
   maximumContributionInCents: number | null;

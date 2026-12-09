@@ -5,7 +5,13 @@ import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts
 import { DecisionOutcome, DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { ChecklistItem, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { BindingLimit, GroupProblem, MemberRole, ShareMode } from "#source/domain/group.ts";
+import {
+  BindingLimit,
+  GroupProblem,
+  MemberRole,
+  PurchaseStructure,
+  ShareMode,
+} from "#source/domain/group.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 
@@ -38,6 +44,7 @@ export const copy = {
   costSheet: "Cost sheet",
   createGroup: "Create the group",
   crossOriginRefused: "Cross-origin requests cannot change data.",
+  dealTerms: "Purchase structure and exit rule",
   decisionRules: "Decision rules",
   description: "Description",
   discount: "Discount",
@@ -51,6 +58,7 @@ export const copy = {
   emptyGroups: "Start a group to track lots with your partners.",
   emptyOpportunities: "No lots yet. Import the CAIXA list of a state or add a lot by hand.",
   evidence: "Evidence",
+  exitRule: "Rule for leaving before the sale",
   formula: "Formula",
   groupName: "Group name",
   groups: "Groups",
@@ -88,6 +96,8 @@ export const copy = {
   profit: "Profit",
   profitShare: "Profit share",
   propertyRecordLink: "Property record link",
+  purchaseStructure: "Purchase structure",
+  purchaseStructurePending: "Pending until a lawyer reviews it",
   rate: "Rate",
   reason: "Reason",
   record: "Record",
@@ -492,6 +502,20 @@ export function propertyKindLabel(kind: PropertyKind): string {
   }
 }
 
+export function purchaseStructureLabel(structure: PurchaseStructure): string {
+  switch (structure) {
+    case PurchaseStructure.ALL_ON_RECORD: {
+      return "Every member on the property record";
+    }
+    case PurchaseStructure.COMPANY: {
+      return "A company of the members";
+    }
+    case PurchaseStructure.HOLDER_WITH_CONTRACT: {
+      return "One holder with a contract between the members";
+    }
+  }
+}
+
 export function roleLabel(role: MemberRole): string {
   switch (role) {
     case MemberRole.BIDDER: {
@@ -544,6 +568,9 @@ export function taskLabel(kind: TaskKind): string {
     }
     case TaskKind.ADD_PROPERTY_RECORD_LINK: {
       return "Add the property record";
+    }
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
+      return "Choose the purchase structure with the lawyer";
     }
     case TaskKind.FILL_COST_LINE: {
       return "Fill in the cost line";

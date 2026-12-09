@@ -12,6 +12,7 @@ import {
   evidenceLabel,
   groupProblemLabel,
   propertyKindLabel,
+  purchaseStructureLabel,
   roleLabel,
   saleTypeLabel,
   shareModeLabel,
@@ -34,7 +35,7 @@ import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { checklist } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { MemberRole, ShareMode } from "#source/domain/group.ts";
+import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 
 export function lotBody(view: LotView): SafeHtml {
   const { lot } = view.opportunity;
@@ -64,7 +65,7 @@ export function lotBody(view: LotView): SafeHtml {
         ${costSheet(view, base)} ${scenarioForm(view, base)}
       </div>
       <div class="stack">
-        ${tasksPanel(view)} ${dealPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
+        ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
         ${documentsPanel(view, base)} ${checklistPanel(view)} ${movePanel(view, base)}
         ${historyPanel(view)}
       </div>
@@ -426,6 +427,27 @@ function dealPanel(view: LotView, base: string): SafeHtml {
           </dl>
           <p class="muted">${bindingLabel(plan.bindingLimit)}</p>`
     }
+  </section>`;
+}
+
+function dealTermsPanel(view: LotView, base: string): SafeHtml {
+  const current = view.opportunity.purchaseStructure;
+  return markup`<section aria-labelledby="terms-title" class="panel">
+    <h2 id="terms-title">${copy.dealTerms}</h2>
+    <form action="${base}/deal/terms" class="form" method="post">
+      <label for="purchase-structure">${copy.purchaseStructure}</label>
+      <select id="purchase-structure" name="purchaseStructure">
+        <option value="">-</option>
+        ${Object.values(PurchaseStructure).map(
+          (structure) =>
+            markup`<option${current === structure ? " selected" : ""} value="${structure}">${purchaseStructureLabel(structure)}</option>`,
+        )}
+      </select>
+      <p class="muted">${copy.purchaseStructurePending}</p>
+      <label for="exit-rule">${copy.exitRule}</label>
+      <textarea id="exit-rule" name="exitRule">${view.opportunity.exitRule}</textarea>
+      <button class="button" type="submit">${copy.save}</button>
+    </form>
   </section>`;
 }
 

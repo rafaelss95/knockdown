@@ -80,7 +80,7 @@ These parts of the requirements are not built yet. Each one is a task of its own
 | Record evidence for each lot field, not only for scenario inputs and cost lines | FR-05       |        |
 | IPTU and other debt lines with years, amounts, and status                       | FR-09       |        |
 | Checklist answers with evidence and professional reviews with name and scope    | FR-07       |        |
-| Purchase structure and exit rule of each deal                                   | FR-16       |        |
+| Purchase structure and exit rule of each deal                                   | FR-16       | Done   |
 | A "My bids" page across every opportunity of the person                         | FR-22       | Done   |
 | Undo the last automatic move from the activity feed                             | FR-21       |        |
 

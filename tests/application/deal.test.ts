@@ -3,13 +3,15 @@ import {
   addDealMember,
   joinDeal,
   leaveDeal,
+  setDealTerms,
   setShareMode,
   updateDealMember,
 } from "#source/application/deal.ts";
 import { signIn } from "#source/application/people.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { MemberRole, ShareMode } from "#source/domain/group.ts";
+import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
+import { TaskKind } from "#source/domain/tasks.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 
 const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
@@ -70,4 +72,28 @@ test("adds only group members to a deal and removes them on request", async () =
       typedShareInBasisPoints: null,
     }),
   ).rejects.toThrow(ValidationError);
+});
+
+test("records the purchase structure and the exit rule and asks for them while missing", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  const before = await showLot(ports, first, opportunity.id, null);
+  expect(before.analysis.tasks.map((task) => task.kind)).toContain(
+    TaskKind.CHOOSE_PURCHASE_STRUCTURE,
+  );
+  const updated = await setDealTerms(ports, first, opportunity.id, {
+    exitRule: " The others buy the share at the paid amount ",
+    purchaseStructure: PurchaseStructure.ALL_ON_RECORD,
+  });
+  expect(updated).toMatchObject({
+    exitRule: "The others buy the share at the paid amount",
+    purchaseStructure: PurchaseStructure.ALL_ON_RECORD,
+  });
+  const after = await showLot(ports, first, opportunity.id, null);
+  expect(after.analysis.tasks.map((task) => task.kind)).not.toContain(
+    TaskKind.CHOOSE_PURCHASE_STRUCTURE,
+  );
 });

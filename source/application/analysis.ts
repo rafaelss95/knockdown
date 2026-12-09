@@ -163,6 +163,7 @@ function analyze(
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
       missingInputs: missingInputs(scenario),
+      needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
     }),
   };
 }

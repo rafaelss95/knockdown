@@ -4,11 +4,12 @@ import { lotFromJson } from "#source/adapters/database/lot-json.ts";
 import {
   booleanColumn,
   enumMember,
+  nullableEnumColumn,
   parseTextArray,
   textColumn,
 } from "#source/adapters/database/rows.ts";
 import { BoardColumn } from "#source/domain/board.ts";
-import { ShareMode } from "#source/domain/group.ts";
+import { PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { LotField } from "#source/domain/lot.ts";
 
 export function opportunityRepository(database: Database): OpportunityRepository {
@@ -31,7 +32,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     create: async (opportunity, createdBy) => {
       await database
         .prepare(
-          "INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .bind(
           opportunity.id,
@@ -47,6 +48,8 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.createdAt,
           createdBy,
           opportunity.updatedAt,
+          opportunity.purchaseStructure,
+          opportunity.exitRule,
         )
         .run();
     },
@@ -76,7 +79,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     update: async (opportunity) => {
       await database
         .prepare(
-          "UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ? WHERE id = ?",
+          "UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ? WHERE id = ?",
         )
         .bind(
           JSON.stringify(opportunity.lot),
@@ -86,6 +89,8 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.propertyRecordLink,
           opportunity.isInLatestList ? 1 : 0,
           opportunity.updatedAt,
+          opportunity.purchaseStructure,
+          opportunity.exitRule,
           opportunity.id,
         )
         .run();
@@ -104,12 +109,18 @@ function opportunityFrom(row: Row): Opportunity {
   return {
     boardColumn: enumMember(Object.values(BoardColumn), textColumn(row, "board_column")),
     createdAt: textColumn(row, "created_at"),
+    exitRule: textColumn(row, "exit_rule"),
     groupId: textColumn(row, "group_id"),
     id: textColumn(row, "id"),
     isInLatestList: booleanColumn(row, "is_in_latest_list"),
     lot: lotFromJson(textColumn(row, "lot")),
     noticeLink: textColumn(row, "notice_link"),
     propertyRecordLink: textColumn(row, "property_record_link"),
+    purchaseStructure: nullableEnumColumn(
+      Object.values(PurchaseStructure),
+      row,
+      "purchase_structure",
+    ),
     shareMode: enumMember(Object.values(ShareMode), textColumn(row, "share_mode")),
     updatedAt: textColumn(row, "updated_at"),
   };

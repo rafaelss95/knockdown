@@ -187,6 +187,10 @@ test("runs the group decisions through forms", async () => {
     form({ maximumContribution: "60000.00", role: "bidder", typedShare: "" }),
   );
   await browser.post(`${lotPath}/deal/share-mode`, form({ shareMode: "proportional" }));
+  await browser.post(
+    `${lotPath}/deal/terms`,
+    form({ exitRule: "Agreed with the lawyer", purchaseStructure: "company" }),
+  );
   await browser.post(`${lotPath}/move`, form({ reason: "", to: "in-analysis" }));
   const confirmation = await browser.post(
     `${lotPath}/bids`,

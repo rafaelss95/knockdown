@@ -3,7 +3,7 @@ import type { BoardColumn } from "#source/domain/board.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
-import type { MemberRole, ShareMode } from "#source/domain/group.ts";
+import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import type { Lot, LotField, LotSource, SavedSearch } from "#source/domain/lot.ts";
 
 export enum ActivityKind {
@@ -104,12 +104,14 @@ export type LotVersion = {
 export type Opportunity = {
   boardColumn: BoardColumn;
   createdAt: string;
+  exitRule: string;
   groupId: string;
   id: string;
   isInLatestList: boolean;
   lot: Lot;
   noticeLink: string;
   propertyRecordLink: string;
+  purchaseStructure: PurchaseStructure | null;
   shareMode: ShareMode;
   updatedAt: string;
 };

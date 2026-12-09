@@ -37,7 +37,12 @@ import {
 import { figures, rulerGeometry } from "#source/adapters/http/views/ruler.ts";
 import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
 import { changeBidStatus, groupBids, recordBid, undoBid } from "#source/application/bids.ts";
-import { joinDeal, setShareMode, updateDealMember } from "#source/application/deal.ts";
+import {
+  joinDeal,
+  setDealTerms,
+  setShareMode,
+  updateDealMember,
+} from "#source/application/deal.ts";
 import {
   createOpportunity,
   importLots,
@@ -68,7 +73,7 @@ import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/
 import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { MemberRole, ShareMode } from "#source/domain/group.ts";
+import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
 
 const THEME_COOKIE_NAME = "theme";
@@ -135,6 +140,11 @@ const routes = [
     handler: shareMode,
     method: HttpMethod.POST,
     pattern: "/opportunities/:opportunityId/deal/share-mode",
+  },
+  {
+    handler: dealTerms,
+    method: HttpMethod.POST,
+    pattern: "/opportunities/:opportunityId/deal/terms",
   },
   { handler: bid, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/bids" },
   {
@@ -536,6 +546,19 @@ async function shareMode(context: RequestContext): Promise<Response> {
     throw new ValidationError(["share-mode"]);
   }
   await setShareMode(context.ports, context.actor, opportunityId, mode);
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function dealTerms(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  await setDealTerms(context.ports, context.actor, opportunityId, {
+    exitRule: formText(form, "exitRule"),
+    purchaseStructure: enumValue(
+      Object.values(PurchaseStructure),
+      formText(form, "purchaseStructure"),
+    ),
+  });
   return redirect(`/opportunities/${opportunityId}`);
 }
 

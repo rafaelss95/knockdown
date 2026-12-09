@@ -123,7 +123,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `purchase_groups` | Standing groups of partners with their saved search                      |
 | `memberships`     | Who belongs to each group, in join order                                 |
 | `decision_rules`  | The rule each group chose for a decision subject                         |
-| `opportunities`   | Lots with their current fields, links, share mode, and board column      |
+| `opportunities`   | Lots with their fields, links, share mode, deal terms, and board column  |
 | `lot_versions`    | Every version of a lot with the changed fields and the file it came from |
 | `scenarios`       | Sale price with its evidence, months, target profit, and planned bid     |
 | `cost_lines`      | The lines of each scenario with their evidence                           |

@@ -161,12 +161,14 @@ async function addOpportunity(
   const opportunity = {
     boardColumn: BoardColumn.DISCOVERED,
     createdAt: now,
+    exitRule: "",
     groupId,
     id: ports.identifiers(),
     isInLatestList: true,
     lot,
     noticeLink: links.noticeLink.trim(),
     propertyRecordLink: links.propertyRecordLink.trim(),
+    purchaseStructure: null,
     shareMode: ShareMode.EQUAL,
     updatedAt: now,
   };

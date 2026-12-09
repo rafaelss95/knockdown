@@ -26,6 +26,12 @@ export enum MemberRole {
   MEMBER = "member",
 }
 
+export enum PurchaseStructure {
+  ALL_ON_RECORD = "all-on-record",
+  COMPANY = "company",
+  HOLDER_WITH_CONTRACT = "holder-with-contract",
+}
+
 export enum ShareMode {
   EQUAL = "equal",
   PROPORTIONAL = "proportional",
