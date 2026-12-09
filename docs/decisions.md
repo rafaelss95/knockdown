@@ -178,6 +178,18 @@ The group records its choice between all members on the property record, a compa
 
 Why: each structure changes registration, sale, and tax.
 
+### D-38 A standing group triages lots, and each lot has its own deal
+
+A group is the standing set of partners who share a saved search, the import inbox, and triage. Each opportunity has its own deal members, who join that deal and set their maximum contribution, share, and role. Not every partner has to join every deal.
+
+Why: the partners look at many lots together but fund each purchase with a different mix of people.
+
+### D-39 Tasks are derived, not stored
+
+Open tasks come from the data on every read: missing links, missing inputs, and deal problems. Nothing has to remember to close them.
+
+Why: a stored task can go stale, a derived one cannot.
+
 ### D-37 Leaving before the sale is a written group rule
 
 Selling a share before the property is sold is out of the first release. The group records its rule as text, agreed with the lawyer. (Q22)

@@ -70,7 +70,21 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 | Deploy workflow after CI on `main`                      | A green `main` deploys when the secrets exist                              | Done   |
 | `docs/operations.md`                                    | The owner can set up secrets and Access by following it                    | Done   |
 
-## M6 Later requirements
+## M6 Gaps in the first release
+
+These parts of the requirements are not built yet. Each one is a task of its own, in this order.
+
+| Task                                                                            | Requirement | Status |
+| ------------------------------------------------------------------------------- | ----------- | ------ |
+| Edit the decision rule of each subject per group                                | FR-19       |        |
+| Record evidence for each lot field, not only for scenario inputs and cost lines | FR-05       |        |
+| IPTU and other debt lines with years, amounts, and status                       | FR-09       |        |
+| Checklist answers with evidence and professional reviews with name and scope    | FR-07       |        |
+| Purchase structure and exit rule of each deal                                   | FR-16       |        |
+| A "My bids" page across every opportunity of the person                         | FR-22       |        |
+| Undo the last automatic move from the activity feed                             | FR-21       |        |
+
+## M7 Later requirements
 
 Each later requirement of section 6 of the requirements becomes its own milestone when its condition is met, in this order: LR-01 contribution ledger, LR-02 blind ceilings, LR-03 auction clock, LR-04 pre-mortem, LR-10 e-mail digest, LR-06 uploads, LR-07 PDF reading, LR-08 IPTU connector, LR-09 MSB, LR-05 shadow bids.
 
