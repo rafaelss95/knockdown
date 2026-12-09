@@ -540,6 +540,35 @@
   .content {
     padding-bottom: 6rem;
   }
+
+  .sheet thead {
+    display: none;
+  }
+
+  .sheet,
+  .sheet tbody,
+  .sheet tr,
+  .sheet th,
+  .sheet td {
+    display: block;
+  }
+
+  .sheet tr {
+    border-bottom: 0.0625rem solid var(--color-line);
+    padding: 0.5rem 0;
+  }
+
+  .sheet th,
+  .sheet td {
+    border-bottom: 0;
+    padding: 0.125rem 0;
+    text-align: left;
+  }
+
+  .sheet td[data-label]::before {
+    color: var(--color-text-muted);
+    content: attr(data-label) ": ";
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

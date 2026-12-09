@@ -159,26 +159,36 @@ function resultsPanel(view: LotView): SafeHtml {
       <tbody>
         <tr>
           <th scope="row">${copy.totalCost}</th>
-          <td>
+          <td data-label="${copy.formula}">
             ${formatMoney(result.bidInCents)} +
             ${formatMoney(result.totalCostInCents - result.bidInCents)}
           </td>
-          <td class="number">${formatMoney(result.totalCostInCents)}</td>
+          <td class="number" data-label="${copy.result}">${formatMoney(result.totalCostInCents)}</td>
         </tr>
         <tr>
           <th scope="row">${copy.profit}</th>
-          <td>${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}</td>
-          <td class="number">${formatMoney(result.profitInCents)}</td>
+          <td data-label="${copy.formula}">
+            ${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}
+          </td>
+          <td class="number" data-label="${copy.result}">${formatMoney(result.profitInCents)}</td>
         </tr>
         <tr>
           <th scope="row">${copy.returnOnTotalCost}</th>
-          <td>${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}</td>
-          <td class="number">${formatPercent(result.returnOnTotalCostInBasisPoints)}</td>
+          <td data-label="${copy.formula}">
+            ${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}
+          </td>
+          <td class="number" data-label="${copy.result}">
+            ${formatPercent(result.returnOnTotalCostInBasisPoints)}
+          </td>
         </tr>
         <tr>
           <th scope="row">${copy.returnOnBid}</th>
-          <td>${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}</td>
-          <td class="number">${formatPercent(result.returnOnBidInBasisPoints)}</td>
+          <td data-label="${copy.formula}">
+            ${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}
+          </td>
+          <td class="number" data-label="${copy.result}">
+            ${formatPercent(result.returnOnBidInBasisPoints)}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -219,15 +229,19 @@ function resultsPanel(view: LotView): SafeHtml {
                 ${formatPercent(row.shareOfSalePriceInBasisPoints)} ·
                 ${formatMoney(row.salePriceInCents)}
               </th>
-              <td class="number">${formatMoney(row.profitInCents)}</td>
-              <td class="number">${formatPercent(row.returnOnTotalCostInBasisPoints)}</td>
+              <td class="number" data-label="${copy.profit}">${formatMoney(row.profitInCents)}</td>
+              <td class="number" data-label="${copy.returnOnTotalCost}">
+                ${formatPercent(row.returnOnTotalCostInBasisPoints)}
+              </td>
             </tr>`,
         )}${analysis.monthsRows.map(
           (row) =>
             markup`<tr>
               <th scope="row">${row.monthsToSale} ${copy.monthsToSale}</th>
-              <td class="number">${formatMoney(row.profitInCents)}</td>
-              <td class="number">${formatPercent(row.returnOnTotalCostInBasisPoints)}</td>
+              <td class="number" data-label="${copy.profit}">${formatMoney(row.profitInCents)}</td>
+              <td class="number" data-label="${copy.returnOnTotalCost}">
+                ${formatPercent(row.returnOnTotalCostInBasisPoints)}
+              </td>
             </tr>`,
         )}
       </tbody>
@@ -1056,9 +1070,9 @@ export function dossierBody(view: LotView, generatedAt: string, authorName: stri
 <p class="muted">${copy.generatedBy} ${authorName} · ${formatDateTime(generatedAt)} · ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state}</p>
 <p class="muted">${copy.breakEvenNote}</p>
 ${resultsPanel(view)}
-<section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}${view.analysis.debtLine == null ? "" : markup`<tr><th scope="row">${copy.buyerDebts}</th><td>${costKindLabel(view.analysis.debtLine.kind)}</td><td>${evidenceLabel(view.analysis.debtLine.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.debtLine.amountInCents)}</td></tr>`}</tbody></table></section>
+<section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td data-label="${copy.formula}">${costKindLabel(line.kind)}</td><td data-label="${copy.evidence}">${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number" data-label="${copy.result}">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}${view.analysis.debtLine == null ? "" : markup`<tr><th scope="row">${copy.buyerDebts}</th><td data-label="${copy.formula}">${costKindLabel(view.analysis.debtLine.kind)}</td><td data-label="${copy.evidence}">${evidenceLabel(view.analysis.debtLine.evidence.evidenceClass)}</td><td class="number" data-label="${copy.result}">${formatMoney(view.analysis.debtLine.amountInCents)}</td></tr>`}</tbody></table></section>
 ${saleTermsSummary(view)}
-<section class="panel"><h2>${copy.lotFacts}</h2><table class="sheet"><thead><tr><th scope="col">${copy.label}</th><th scope="col">${copy.value}</th><th scope="col">${copy.evidence}</th><th scope="col">${copy.source}</th></tr></thead><tbody>${view.fields.map((entry) => markup`<tr><th scope="row">${lotFieldLabel(entry.field)}</th><td>${fieldValueText(entry.field, entry.current?.value ?? null)}</td><td>${evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}</td><td>${entry.current?.evidence.source ?? ""}</td></tr>`)}</tbody></table></section>
+<section class="panel"><h2>${copy.lotFacts}</h2><table class="sheet"><thead><tr><th scope="col">${copy.label}</th><th scope="col">${copy.value}</th><th scope="col">${copy.evidence}</th><th scope="col">${copy.source}</th></tr></thead><tbody>${view.fields.map((entry) => markup`<tr><th scope="row">${lotFieldLabel(entry.field)}</th><td data-label="${copy.value}">${fieldValueText(entry.field, entry.current?.value ?? null)}</td><td data-label="${copy.evidence}">${evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}</td><td data-label="${copy.source}">${entry.current?.evidence.source ?? ""}</td></tr>`)}</tbody></table></section>
 ${tasksPanel(view)}
 ${checklistPanel(view, `/opportunities/${view.opportunity.id}`)}
 <section class="panel"><h2>${copy.debtList}</h2>${debtsSummary(view, null)}</section>

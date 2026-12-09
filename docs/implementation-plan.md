@@ -89,7 +89,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | Each task shows its reason, the evidence it needs, a suggested person, and the results it affects               | FR-08       | Done   |
 | Split the aggregate line and show how much is itemized and how much is left                                     | FR-10       | Done   |
 | The dossier names its author                                                                                    | FR-28       | Done   |
-| Tables become lists on phones                                                                                   | FR-26       |        |
+| Tables become lists on phones                                                                                   | FR-26       | Done   |
 | Simulate another member count, share mode, or contributions without saving                                      | FR-18       |        |
 
 ## M7 Later requirements

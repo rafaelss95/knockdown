@@ -217,10 +217,10 @@ export function bidsBody(bids: readonly GroupBid[]): SafeHtml {
         ${bids.map(
           (item) => markup`<tr>
             <th scope="row"><a href="/opportunities/${item.opportunity.id}">${item.opportunity.lot.address}</a></th>
-            <td class="number">${formatMoney(item.bid.amountInCents)}</td>
-            <td>${bidStatusLabel(item.bid.status)}${isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents) ? markup` <span class="badge">${copy.bidAboveCeiling}</span>` : ""}</td>
-            <td class="number">${formatMoney(item.bid.ceilingInCents)}</td>
-            <td class="number">${formatMoney(item.bid.profitInCents)}</td>
+            <td class="number" data-label="${copy.bidAmount}">${formatMoney(item.bid.amountInCents)}</td>
+            <td data-label="${copy.bidStatus}">${bidStatusLabel(item.bid.status)}${isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents) ? markup` <span class="badge">${copy.bidAboveCeiling}</span>` : ""}</td>
+            <td class="number" data-label="${copy.ceiling}">${formatMoney(item.bid.ceilingInCents)}</td>
+            <td class="number" data-label="${copy.profit}">${formatMoney(item.bid.profitInCents)}</td>
           </tr>`,
         )}
       </tbody>
