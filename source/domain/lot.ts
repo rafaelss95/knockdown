@@ -4,7 +4,9 @@ export enum LotField {
   APPRAISAL_VALUE = "appraisal-value",
   DISCOUNT = "discount",
   PRICE = "price",
+  PRIVATE_AREA = "private-area",
   SALE_TYPE = "sale-type",
+  TOTAL_AREA = "total-area",
 }
 
 export enum LotSource {
@@ -42,20 +44,66 @@ export function matchesSearch(lot: Lot, search: SavedSearch): boolean {
 }
 
 export function lotChanges(previous: Lot, next: Lot): LotField[] {
-  const changes: LotField[] = [];
-  if (previous.appraisalValueInCents !== next.appraisalValueInCents) {
-    changes.push(LotField.APPRAISAL_VALUE);
+  return Object.values(LotField).filter(
+    (field) => lotFieldValue(previous, field) !== lotFieldValue(next, field),
+  );
+}
+
+export function lotFieldValue(lot: Lot, field: LotField): LotFieldValue {
+  switch (field) {
+    case LotField.APPRAISAL_VALUE: {
+      return lot.appraisalValueInCents;
+    }
+    case LotField.DISCOUNT: {
+      return lot.discountInBasisPoints;
+    }
+    case LotField.PRICE: {
+      return lot.priceInCents;
+    }
+    case LotField.PRIVATE_AREA: {
+      return lot.privateAreaInSquareDecimeters;
+    }
+    case LotField.SALE_TYPE: {
+      return lot.saleType;
+    }
+    case LotField.TOTAL_AREA: {
+      return lot.totalAreaInSquareDecimeters;
+    }
   }
-  if (previous.discountInBasisPoints !== next.discountInBasisPoints) {
-    changes.push(LotField.DISCOUNT);
+}
+
+export function withFieldValue(lot: Lot, field: LotField, value: LotFieldValue): Lot {
+  const amount = typeof value === "number" ? value : null;
+  switch (field) {
+    case LotField.APPRAISAL_VALUE: {
+      return { ...lot, appraisalValueInCents: amount };
+    }
+    case LotField.DISCOUNT: {
+      return { ...lot, discountInBasisPoints: amount };
+    }
+    case LotField.PRICE: {
+      return { ...lot, priceInCents: amount };
+    }
+    case LotField.PRIVATE_AREA: {
+      return { ...lot, privateAreaInSquareDecimeters: amount };
+    }
+    case LotField.SALE_TYPE: {
+      return { ...lot, saleType: typeof value === "string" ? value : null };
+    }
+    case LotField.TOTAL_AREA: {
+      return { ...lot, totalAreaInSquareDecimeters: amount };
+    }
   }
-  if (previous.priceInCents !== next.priceInCents) {
-    changes.push(LotField.PRICE);
-  }
-  if (previous.saleType !== next.saleType) {
-    changes.push(LotField.SALE_TYPE);
-  }
-  return changes;
+}
+
+export function mergeReportedLot(working: Lot, reported: Lot, changes: readonly LotField[]): Lot {
+  return Object.values(LotField).reduce(
+    (accumulator, field) =>
+      changes.includes(field)
+        ? accumulator
+        : withFieldValue(accumulator, field, lotFieldValue(working, field)),
+    reported,
+  );
 }
 
 function matchesState(lot: Lot, search: SavedSearch): boolean {
@@ -108,6 +156,8 @@ export type Lot = {
   state: string;
   totalAreaInSquareDecimeters: number | null;
 };
+
+export type LotFieldValue = number | SaleType | null;
 
 export type SavedSearch = {
   cities: readonly string[];

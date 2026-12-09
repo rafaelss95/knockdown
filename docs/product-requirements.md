@@ -61,7 +61,7 @@ A member saves searches with a name, states, cities, property kinds, sale types,
 
 ### FR-02 CAIXA list import
 
-A member uploads the CAIXA state list file (D-05). Knockdown reads it, validates the header, and for each row either creates a lot, records a new version when the price, appraisal, or discount changed, or leaves it untouched. Rows that cannot be read are listed with the reason and never guessed. Each new lot that matches a saved search enters triage.
+A member uploads the CAIXA state list file (D-05). Knockdown reads it, validates the header, and for each row either creates a lot, records a new version when the price, appraisal, discount, sale type, or an area changed, or leaves it untouched. Rows that cannot be read are listed with the reason and never guessed. Each new lot that matches a saved search enters triage.
 
 - Importing the same file twice creates nothing the second time.
 - A price change creates a version that keeps the previous price, the new price, the file name, and the import time.
@@ -88,6 +88,8 @@ Every value has an evidence class, confirmed, reported, hypothesis, or missing, 
 - No value shows as confirmed without a source.
 - A missing value is never used as zero. A result that needs it shows "not calculated" and names the input.
 - The history of a value lists every version with its class, source, author, and time.
+- Each lot value shows its current class, source, author, and time. A member records a new version of a value with its class and source, and the dossier lists every lot value with its evidence.
+- A value a member recorded stays when a later list does not change it. A list that changes it brings the new value back as reported, and the history keeps the member's version (D-18).
 
 ### FR-06 Changes and alerts
 

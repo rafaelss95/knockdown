@@ -99,7 +99,9 @@ export function opportunityRepository(database: Database): OpportunityRepository
     },
     versions: async (opportunityId) => {
       const { results } = await database
-        .prepare("SELECT * FROM lot_versions WHERE opportunity_id = ? ORDER BY id")
+        .prepare(
+          "SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE opportunity_id = ? ORDER BY lot_versions.id",
+        )
         .bind(opportunityId)
         .all();
       return results.map((row) => versionFrom(row));
@@ -131,6 +133,7 @@ function opportunityFrom(row: Row): Opportunity {
 
 function versionFrom(row: Row): LotVersion {
   return {
+    authorName: textColumn(row, "display_name"),
     changedFields: parseTextArray(textColumn(row, "changed_fields")).map((field) =>
       enumMember(Object.values(LotField), field),
     ),

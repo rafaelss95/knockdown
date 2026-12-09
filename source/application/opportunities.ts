@@ -11,7 +11,7 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { ShareMode } from "#source/domain/group.ts";
-import { lotChanges, LotSource, matchesSearch } from "#source/domain/lot.ts";
+import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from "#source/domain/lot.ts";
 
 const MANUAL_ORIGIN = "manual";
 
@@ -148,6 +148,7 @@ async function addOpportunity(
   };
   await ports.opportunities.create(opportunity, actor.id);
   await ports.opportunities.addVersion(opportunity.id, {
+    authorName: actor.displayName,
     changedFields: [],
     createdAt: now,
     createdBy: actor.id,
@@ -164,7 +165,8 @@ async function recordChanges(
   lot: Lot,
   origin: string,
 ): Promise<boolean> {
-  const changes = lotChanges(existing.lot, lot);
+  const versions = await ports.opportunities.versions(existing.id);
+  const changes = lotChanges(versions.at(-1)?.lot ?? existing.lot, lot);
   if (changes.length === 0) {
     if (!existing.isInLatestList) {
       await ports.opportunities.update({
@@ -176,8 +178,14 @@ async function recordChanges(
     return false;
   }
   const now = ports.clock();
-  await ports.opportunities.update({ ...existing, isInLatestList: true, lot, updatedAt: now });
+  await ports.opportunities.update({
+    ...existing,
+    isInLatestList: true,
+    lot: mergeReportedLot(existing.lot, lot, changes),
+    updatedAt: now,
+  });
   await ports.opportunities.addVersion(existing.id, {
+    authorName: actor.displayName,
     changedFields: changes,
     createdAt: now,
     createdBy: actor.id,

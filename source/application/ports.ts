@@ -6,7 +6,8 @@ import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/d
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
-import type { Lot, LotField, LotSource, SavedSearch } from "#source/domain/lot.ts";
+import type { FieldVersion } from "#source/domain/lot-evidence.ts";
+import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from "#source/domain/lot.ts";
 import type { ProfessionalReview } from "#source/domain/review.ts";
 
 export enum ActivityKind {
@@ -113,7 +114,13 @@ type Identified = {
 
 export type IdentifierSource = () => string;
 
+export type LotFieldRepository = {
+  add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
+  forOpportunity: (opportunityId: string) => Promise<readonly FieldVersion[]>;
+};
+
 export type LotVersion = {
+  authorName: string;
   changedFields: readonly LotField[];
   createdAt: string;
   createdBy: string;
@@ -172,6 +179,7 @@ export type Ports = {
   debts: DebtRepository;
   groups: GroupRepository;
   identifiers: IdentifierSource;
+  lotFields: LotFieldRepository;
   opportunities: OpportunityRepository;
   people: PeopleRepository;
   reviews: ReviewRepository;
@@ -207,6 +215,14 @@ export type StoredDebt = {
   createdBy: string;
   debt: Debt;
   id: string;
+};
+
+export type StoredFieldRecord = {
+  createdAt: string;
+  createdBy: string;
+  evidence: Evidence;
+  field: LotField;
+  value: LotFieldValue;
 };
 
 export type StoredReview = {

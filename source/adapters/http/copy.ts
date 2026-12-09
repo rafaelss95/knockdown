@@ -16,7 +16,7 @@ import {
   PurchaseStructure,
   ShareMode,
 } from "#source/domain/group.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
+import { LotField, PropertyKind } from "#source/domain/lot.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 
@@ -74,6 +74,7 @@ export const copy = {
   emptyReviews: "No review recorded yet.",
   evidence: "Evidence",
   exitRule: "Rule for leaving before the sale",
+  fieldHistory: "Every version of this value",
   fine: "Fine",
   formula: "Formula",
   groupName: "Group name",
@@ -94,6 +95,7 @@ export const copy = {
   limitingMember: "Limits the group",
   link: "Link",
   locationPending: "Location pending",
+  lotFacts: "Lot values and their evidence",
   lotPage: "Lot",
   maximumContribution: "Maximum contribution",
   maximumPrice: "Maximum price",
@@ -171,6 +173,7 @@ export const copy = {
   triageAnalyze: "Analyze",
   triageDiscard: "Discard",
   undo: "Undo",
+  value: "Value",
   vote: "Vote",
   voteAgainst: "Against",
   voteFor: "For",
@@ -536,6 +539,29 @@ export function groupProblemLabel(problem: GroupProblem): string {
     }
     case GroupProblem.TYPED_SHARES_TOTAL: {
       return "Typed shares must add up to 100.00%";
+    }
+  }
+}
+
+export function lotFieldLabel(field: LotField): string {
+  switch (field) {
+    case LotField.APPRAISAL_VALUE: {
+      return "Appraisal value";
+    }
+    case LotField.DISCOUNT: {
+      return "Discount";
+    }
+    case LotField.PRICE: {
+      return "Price";
+    }
+    case LotField.PRIVATE_AREA: {
+      return "Private area";
+    }
+    case LotField.SALE_TYPE: {
+      return "Sale type";
+    }
+    case LotField.TOTAL_AREA: {
+      return "Total area";
     }
   }
 }

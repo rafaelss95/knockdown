@@ -4,15 +4,20 @@ import { SaleType } from "#source/domain/diligence.ts";
 import {
   LotField,
   lotChanges,
+  lotFieldValue,
   LotSource,
   matchesSearch,
+  mergeReportedLot,
   normalizedPlaceName,
   PropertyKind,
+  withFieldValue,
 } from "#source/domain/lot.ts";
 
 const PRICE_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 4000;
 const APPRAISAL_IN_CENTS = 16_666_667;
+const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
+const LOWER_PRICE_IN_CENTS = 9_000_000;
 const lot: Lot = {
   address: "Rua Exemplo, 100",
   appraisalValueInCents: APPRAISAL_IN_CENTS,
@@ -104,4 +109,45 @@ test("lists the tracked fields that changed between two versions", () => {
       saleType: SaleType.DIRECT_SALE,
     }),
   ).toEqual([LotField.APPRAISAL_VALUE, LotField.DISCOUNT, LotField.PRICE, LotField.SALE_TYPE]);
+});
+
+test("reads and writes every tracked field of a lot", () => {
+  const values = [
+    PRICE_IN_CENTS,
+    0,
+    APPRAISAL_IN_CENTS,
+    MEASURED_AREA_IN_SQUARE_DECIMETERS,
+    SaleType.JUDICIAL,
+    null,
+  ];
+  const fields = [
+    LotField.APPRAISAL_VALUE,
+    LotField.DISCOUNT,
+    LotField.PRICE,
+    LotField.PRIVATE_AREA,
+    LotField.SALE_TYPE,
+    LotField.TOTAL_AREA,
+  ];
+  const written = fields.reduce(
+    (accumulator, field, index) => withFieldValue(accumulator, field, values[index] ?? null),
+    lot,
+  );
+  expect(fields.map((field) => lotFieldValue(written, field))).toEqual(values);
+  expect(lotChanges(lot, written)).toEqual([
+    LotField.APPRAISAL_VALUE,
+    LotField.DISCOUNT,
+    LotField.PRICE,
+    LotField.PRIVATE_AREA,
+    LotField.SALE_TYPE,
+  ]);
+  expect(withFieldValue(lot, LotField.SALE_TYPE, PRICE_IN_CENTS).saleType).toBeNull();
+});
+
+test("keeps a member correction when a later list changes another field", () => {
+  const corrected = withFieldValue(lot, LotField.PRIVATE_AREA, MEASURED_AREA_IN_SQUARE_DECIMETERS);
+  const reported = { ...lot, description: "New text", priceInCents: LOWER_PRICE_IN_CENTS };
+  expect(mergeReportedLot(corrected, reported, [LotField.PRICE])).toEqual({
+    ...reported,
+    privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,
+  });
 });

@@ -41,24 +41,25 @@ The dependency rule points inward. `source/checks/architecture-rules.ts` fails t
 
 Every domain module is a set of pure functions over named types. Nothing in the domain reads the clock, the network, or a random source.
 
-| Module           | Responsibility                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `money.ts`       | Cents and basis points, half-up percentages, ratios, and the largest remainder split  |
-| `bisection.ts`   | The largest integer that satisfies a monotonic condition                              |
-| `evidence.ts`    | Evidence classes and evidenced values                                                 |
-| `cost-line.ts`   | Cost line kinds, groups, timing, and the amount of a line for a bid and a sale price  |
-| `scenario.ts`    | Scenario drafts, missing inputs, and the evaluation of a complete scenario            |
-| `ceiling.ts`     | The return ceiling and the break-even points                                          |
-| `sensitivity.ts` | Results across sale prices and months                                                 |
-| `group.ts`       | Share weights, splits, cash before sale, shortfalls, the pocket ceiling and bid limit |
-| `decision.ts`    | Decision rules and vote tallies                                                       |
-| `board.ts`       | Board columns, entry rules, automatic moves, and manual move checks                   |
-| `diligence.ts`   | Sale types and the checklist for each one                                             |
-| `review.ts`      | Professions, the assumptions each one reviews, and the reviews a lot still needs      |
-| `debt.ts`        | Debt lines, their totals, the payer hypothesis, and the debts the buyer pays          |
-| `calendar.ts`    | Calendar date checks                                                                  |
-| `lot.ts`         | Lot fields, saved search matching, and the comparison between two versions of a lot   |
-| `bid.ts`         | Bid statuses, allowed status changes, and the ceiling alert                           |
+| Module            | Responsibility                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `money.ts`        | Cents and basis points, half-up percentages, ratios, and the largest remainder split  |
+| `bisection.ts`    | The largest integer that satisfies a monotonic condition                              |
+| `evidence.ts`     | Evidence classes and evidenced values                                                 |
+| `cost-line.ts`    | Cost line kinds, groups, timing, and the amount of a line for a bid and a sale price  |
+| `scenario.ts`     | Scenario drafts, missing inputs, and the evaluation of a complete scenario            |
+| `ceiling.ts`      | The return ceiling and the break-even points                                          |
+| `sensitivity.ts`  | Results across sale prices and months                                                 |
+| `group.ts`        | Share weights, splits, cash before sale, shortfalls, the pocket ceiling and bid limit |
+| `decision.ts`     | Decision rules and vote tallies                                                       |
+| `board.ts`        | Board columns, entry rules, automatic moves, and manual move checks                   |
+| `diligence.ts`    | Sale types and the checklist for each one                                             |
+| `review.ts`       | Professions, the assumptions each one reviews, and the reviews a lot still needs      |
+| `debt.ts`         | Debt lines, their totals, the payer hypothesis, and the debts the buyer pays          |
+| `calendar.ts`     | Calendar date checks                                                                  |
+| `lot-evidence.ts` | The history and the evidence of each lot value, and the checks on a recorded value    |
+| `lot.ts`          | Lot fields, saved search matching, and the comparison between two versions of a lot   |
+| `bid.ts`          | Bid statuses, allowed status changes, and the ceiling alert                           |
 
 ## Application
 
@@ -76,6 +77,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `recordBid`         | Records a bid with the scenario snapshot and the ceiling alert                 |
 | `recordReview`      | Records a professional review and the assumptions it covers                    |
 | `recordDebt`        | Records a debt line and recalculates the cost of the debts the buyer pays      |
+| `recordLotField`    | Records a new version of a lot value with its evidence class and source        |
 | `undoAutomaticMove` | Returns a card to its previous column and holds it there                       |
 | `runDailyJob`       | Re-evaluates board rules and deadlines and logs what changed                   |
 
@@ -131,6 +133,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `decision_rules`       | The rule each group chose for a decision subject                         |
 | `opportunities`        | Lots with their fields, links, deal terms, board column, and hold        |
 | `lot_versions`         | Every version of a lot with the changed fields and the file it came from |
+| `lot_field_records`    | Each version of a lot value a member recorded, with its evidence         |
 | `scenarios`            | Sale price with its evidence, months, target profit, and planned bid     |
 | `cost_lines`           | The lines of each scenario with their evidence                           |
 | `checklist_answers`    | The status, note, and source of each diligence item of a lot             |

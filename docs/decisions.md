@@ -102,6 +102,12 @@ Each debt line records who pays it as a hypothesis: the buyer, the seller, or th
 
 Why: a debt the buyer inherits is a cost like any other, and the group must see it in the ceiling without typing it twice.
 
+### D-18 A list change wins over a member's version, and only then
+
+Each import compares the new list with the previous list, not with the values members recorded. A field the list did not change keeps the member's version. A field the list changed takes the new reported value, and the member's version stays in the history.
+
+Why: the source changing a value is news the group must see, while a list that repeats an old value must not undo a member's work.
+
 ## Calculations
 
 ### D-20 Money is an integer number of cents

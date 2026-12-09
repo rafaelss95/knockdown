@@ -2,7 +2,7 @@ import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { PageFrame } from "#source/adapters/http/views/layout.ts";
 import type { Person, Ports } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
-import type { Lot } from "#source/domain/lot.ts";
+import type { Lot, LotFieldValue } from "#source/domain/lot.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import { decodeListFile, readCaixaList } from "#source/adapters/caixa/caixa-list.ts";
 import { copy } from "#source/adapters/http/copy.ts";
@@ -53,6 +53,7 @@ import {
 } from "#source/application/deal.ts";
 import { recordDebt, removeDebt } from "#source/application/debts.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
+import { recordLotField } from "#source/application/lot-fields.ts";
 import {
   createOpportunity,
   importLots,
@@ -84,7 +85,8 @@ import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decisi
 import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
-import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+import { FieldProblem } from "#source/domain/lot-evidence.ts";
+import { LotField, LotSource, PropertyKind } from "#source/domain/lot.ts";
 import { allReviewSubjects, Profession, ReviewProblem } from "#source/domain/review.ts";
 
 const THEME_COOKIE_NAME = "theme";
@@ -145,6 +147,7 @@ const routes = [
     pattern: "/opportunities/:opportunityId/checklist",
   },
   { handler: debt, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/debts" },
+  { handler: lotField, method: HttpMethod.POST, pattern: "/opportunities/:opportunityId/fields" },
   {
     handler: debtRemoval,
     method: HttpMethod.POST,
@@ -552,6 +555,37 @@ async function checklistAnswer(context: RequestContext): Promise<Response> {
     status,
   });
   return redirect(`/opportunities/${opportunityId}`);
+}
+
+async function lotField(context: RequestContext): Promise<Response> {
+  const opportunityId = parameter(context, "opportunityId");
+  const form = await context.request.formData();
+  const field = enumValue(Object.values(LotField), formText(form, "field"));
+  const evidenceClass = enumValue(Object.values(EvidenceClass), formText(form, "evidence"));
+  if (field == null || evidenceClass == null) {
+    throw new ValidationError(["field"]);
+  }
+  await recordLotField(
+    context.ports,
+    context.actor,
+    opportunityId,
+    field,
+    fieldValueFrom(field, formText(form, "value")),
+    { evidenceClass, source: formText(form, "source") },
+  );
+  return redirect(`/opportunities/${opportunityId}`);
+}
+
+function fieldValueFrom(field: LotField, text: string): LotFieldValue {
+  if (text.length === 0) {
+    return null;
+  }
+  const value =
+    field === LotField.SALE_TYPE ? enumValue(Object.values(SaleType), text) : parseCents(text);
+  if (value == null) {
+    throw new ValidationError([FieldProblem.VALUE_KIND]);
+  }
+  return value;
 }
 
 async function debt(context: RequestContext): Promise<Response> {

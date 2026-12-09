@@ -1,6 +1,8 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
+import type { LotFieldView } from "#source/application/lot-fields.ts";
 import type { StoredCostLine } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
+import type { LotFieldValue } from "#source/domain/lot.ts";
 import {
   bidStatusLabel,
   bindingLabel,
@@ -15,6 +17,7 @@ import {
   debtStatusLabel,
   evidenceLabel,
   groupProblemLabel,
+  lotFieldLabel,
   professionLabel,
   propertyKindLabel,
   purchaseStructureLabel,
@@ -40,9 +43,10 @@ import { boardColumns } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
 import { DebtKind, DebtPayer, DebtStatus, debtTotalInCents } from "#source/domain/debt.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
-import { checklist, ChecklistStatus } from "#source/domain/diligence.ts";
+import { checklist, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
+import { LotField } from "#source/domain/lot.ts";
 import {
   DealAssumption,
   Profession,
@@ -87,7 +91,8 @@ export function lotBody(view: LotView): SafeHtml {
       </div>
       <div class="stack">
         ${tasksPanel(view)} ${dealPanel(view, base)} ${dealTermsPanel(view, base)} ${decisionPanel(base)} ${bidsPanel(view, base)}
-        ${documentsPanel(view, base)} ${checklistPanel(view, base)} ${debtsPanel(view, base)}
+        ${factsPanel(view, base)} ${documentsPanel(view, base)} ${checklistPanel(view, base)}
+        ${debtsPanel(view, base)}
         ${reviewsPanel(view, base)}
         ${movePanel(view, base)}
         ${historyPanel(view)}
@@ -556,6 +561,93 @@ function bidsPanel(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
+function factsPanel(view: LotView, base: string): SafeHtml {
+  return markup`<section aria-labelledby="facts-title" class="panel">
+    <h2 id="facts-title">${copy.lotFacts}</h2>
+    <ul class="stack">
+      ${view.fields.map((entry) => factItem(entry, base))}
+    </ul>
+  </section>`;
+}
+
+function factItem(entry: LotFieldView, base: string): SafeHtml {
+  const evidence = entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: "" };
+  const value = entry.current?.value ?? null;
+  const prefix = `field-${entry.field}`;
+  return markup`<li>
+    <details>
+      <summary>
+        ${lotFieldLabel(entry.field)}: ${fieldValueText(entry.field, value)} ·
+        ${evidenceLabel(evidence.evidenceClass)}${evidence.source.length > 0 ? ` · ${evidence.source}` : ""}
+      </summary>
+      <form action="${base}/fields" class="form form-inline" method="post">
+        <input name="field" type="hidden" value="${entry.field}" />
+        <label for="${prefix}-value">${copy.value}</label>
+        ${fieldInput(entry.field, value, `${prefix}-value`)}
+        <label for="${prefix}-evidence">${copy.evidence}</label>
+        <select id="${prefix}-evidence" name="evidence">
+          ${Object.values(EvidenceClass).map(
+            (evidenceClass) =>
+              markup`<option${evidence.evidenceClass === evidenceClass ? " selected" : ""} value="${evidenceClass}">${evidenceLabel(evidenceClass)}</option>`,
+          )}
+        </select>
+        <label for="${prefix}-source">${copy.source}</label>
+        <input id="${prefix}-source" name="source" type="text" />
+        <button class="button" type="submit">${copy.save}</button>
+      </form>
+      <h3>${copy.fieldHistory}</h3>
+      <ol class="activity">
+        ${entry.history.map(
+          (version) =>
+            markup`<li>
+              ${formatDateTime(version.createdAt)} · ${fieldValueText(entry.field, version.value)} ·
+              ${evidenceLabel(version.evidence.evidenceClass)} · ${version.evidence.source} ·
+              ${version.authorName}
+            </li>`,
+        )}
+      </ol>
+    </details>
+  </li>`;
+}
+
+function fieldInput(field: LotField, value: LotFieldValue, id: string): SafeHtml {
+  if (field === LotField.SALE_TYPE) {
+    return markup`<select id="${id}" name="value">
+      <option value="">-</option>
+      ${Object.values(SaleType).map(
+        (saleType) =>
+          markup`<option${value === saleType ? " selected" : ""} value="${saleType}">${saleTypeLabel(saleType)}</option>`,
+      )}
+    </select>`;
+  }
+  return markup`<input id="${id}" inputmode="decimal" name="value" type="text" value="${typeof value === "number" ? centsToInput(value) : ""}" />`;
+}
+
+function fieldValueText(field: LotField, value: LotFieldValue): string {
+  if (value == null) {
+    return "-";
+  }
+  if (typeof value === "string") {
+    return saleTypeLabel(value);
+  }
+  switch (field) {
+    case LotField.APPRAISAL_VALUE:
+    case LotField.PRICE: {
+      return formatMoney(value);
+    }
+    case LotField.DISCOUNT: {
+      return formatPercent(value);
+    }
+    case LotField.PRIVATE_AREA:
+    case LotField.TOTAL_AREA: {
+      return formatArea(value);
+    }
+    case LotField.SALE_TYPE: {
+      return String(value);
+    }
+  }
+}
+
 function documentsPanel(view: LotView, base: string): SafeHtml {
   return markup`<section aria-labelledby="documents-title" class="panel">
     <h2 id="documents-title">${copy.documents}</h2>
@@ -787,6 +879,7 @@ export function dossierBody(view: LotView, generatedAt: string): SafeHtml {
 <p class="muted">${copy.breakEvenNote}</p>
 ${resultsPanel(view)}
 <section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}${view.analysis.debtLine == null ? "" : markup`<tr><th scope="row">${copy.buyerDebts}</th><td>${costKindLabel(view.analysis.debtLine.kind)}</td><td>${evidenceLabel(view.analysis.debtLine.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.debtLine.amountInCents)}</td></tr>`}</tbody></table></section>
+<section class="panel"><h2>${copy.lotFacts}</h2><table class="sheet"><thead><tr><th scope="col">${copy.label}</th><th scope="col">${copy.value}</th><th scope="col">${copy.evidence}</th><th scope="col">${copy.source}</th></tr></thead><tbody>${view.fields.map((entry) => markup`<tr><th scope="row">${lotFieldLabel(entry.field)}</th><td>${fieldValueText(entry.field, entry.current?.value ?? null)}</td><td>${evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}</td><td>${entry.current?.evidence.source ?? ""}</td></tr>`)}</tbody></table></section>
 ${tasksPanel(view)}
 ${checklistPanel(view, `/opportunities/${view.opportunity.id}`)}
 <section class="panel"><h2>${copy.debtList}</h2>${debtsSummary(view, null)}</section>

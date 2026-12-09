@@ -342,6 +342,48 @@ test("records a debt, adds it to the cost sheet, and removes it", async () => {
   await expect(ports.debts.forOpportunity(opportunity?.id ?? "")).resolves.toEqual([]);
 });
 
+test("confirms a lot value with its source and refuses a value without evidence", async () => {
+  const ports = testPorts();
+  const browser = client(ports);
+  const groupPath = await startGroup(ports);
+  const created = await browser.post(
+    `${groupPath}/opportunities`,
+    form({ address: "Rua F, 6", kind: "house", price: "90000.00", state: "SE" }),
+  );
+  const lotPath = created.headers.get("Location") ?? "";
+  const confirmed = await browser.post(
+    `${lotPath}/fields`,
+    form({ evidence: "confirmed", field: "price", source: "Auction notice", value: "85000.00" }),
+  );
+  expect(confirmed.status).toBe(HttpStatus.SEE_OTHER);
+  const saleType = await browser.post(
+    `${lotPath}/fields`,
+    form({ evidence: "reported", field: "sale-type", source: "", value: "judicial" }),
+  );
+  expect(saleType.status).toBe(HttpStatus.SEE_OTHER);
+  const lotPage = await browser.get(lotPath);
+  const lotMarkup = await lotPage.text();
+  expect(lotMarkup).toContain("Price: R$85,000.00");
+  expect(lotMarkup).toContain("Auction notice");
+  expectCleanMarkup(lotMarkup);
+  const dossier = await browser.get(`${lotPath}/dossier`);
+  await expect(dossier.text()).resolves.toContain("Lot values and their evidence");
+  const invalid = await Promise.all([
+    browser.post(`${lotPath}/fields`, form({ evidence: "confirmed", field: "color" })),
+    browser.post(
+      `${lotPath}/fields`,
+      form({ evidence: "reported", field: "price", source: "", value: "cheap" }),
+    ),
+    browser.post(
+      `${lotPath}/fields`,
+      form({ evidence: "confirmed", field: "price", source: "", value: "1.00" }),
+    ),
+  ]);
+  expect(invalid.map((response) => response.status)).toEqual(
+    invalid.map(() => HttpStatus.BAD_REQUEST),
+  );
+});
+
 test("refuses strangers, cross-origin posts, unknown pages, and invalid forms", async () => {
   const ports = testPorts();
   const browser = client(ports);
