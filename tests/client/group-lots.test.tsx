@@ -115,9 +115,15 @@ test("filters the lots and pages through a long list", async () => {
     `/groups/${groupId}?kind=apartment`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "discount" } });
+  await waitFor(() => {
+    expect(window.location.search).toBe("?kind=apartment&order=discount");
+  });
+  expect(screen.getByLabelText("Ordenar por")).toHaveValue("discount");
   fireEvent.change(screen.getByLabelText("Tipo de imóvel"), { target: { value: "house" } });
   fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
+  expect(window.location.search).toBe("?kind=house&order=discount");
 });
 
 test("undoes an automatic move from the feed", async () => {

@@ -16,6 +16,7 @@ test("drags a card forward to the column under the pointer", async () => {
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/board`);
   const handle = await screen.findByRole("button", { name: /^Mover .*Rua Exemplo/u });
+  expect(handle.closest("li")).toHaveTextContent(/Vale a pena|Abaixo da meta|Não vale|Falta dado/u);
   pointAt("in-analysis");
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });

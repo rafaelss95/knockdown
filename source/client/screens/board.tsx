@@ -14,6 +14,7 @@ import {
   movedText,
   moveCardLabel,
   moveReasonQuestion,
+  verdictLabel,
 } from "#source/client/copy.ts";
 import { enumValue } from "#source/client/enums.ts";
 import { formText, submittedForm } from "#source/client/forms.ts";
@@ -24,6 +25,7 @@ import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
 import { lotPath } from "#source/client/paths.ts";
+import { verdictTone } from "#source/client/verdict-summary.ts";
 import { boardColumns, manualMoveProblem } from "#source/domain/board.ts";
 
 export function BoardScreen(): JSX.Element {
@@ -102,6 +104,11 @@ function BoardCard(props: BoardCardProps): JSX.Element {
           </svg>
         </button>
       </div>
+      <p class="verdict-line">
+        <span class="badge" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
+          {verdictLabel(props.item.analysis.judgment.verdict)}
+        </span>
+      </p>
       <StageDeadline
         showsMissing={false}
         showsPrice={false}

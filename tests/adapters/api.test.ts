@@ -91,6 +91,7 @@ test("reads the lots of a group with the filters, the page, and the feed", async
     column: null,
     isAwaitingMyVote: false,
     kind: PropertyKind.HOUSE,
+    order: "verdict",
   });
   expect(view.list.matchCount).toBe(1);
   expect(view.list.totalCount).toBe(LOT_COUNT);

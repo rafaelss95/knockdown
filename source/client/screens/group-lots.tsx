@@ -7,7 +7,7 @@ import { copy, filteredCountText } from "#source/client/copy.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
 import { ActivityFeed } from "#source/client/parts/activity-feed.tsx";
 import { DigestPanel } from "#source/client/parts/digest-panel.tsx";
-import { LotFilters } from "#source/client/parts/lot-filters.tsx";
+import { LotFilters, LotSort } from "#source/client/parts/lot-filters.tsx";
 import { LotRow } from "#source/client/parts/lot-row.tsx";
 import { PageLinks } from "#source/client/parts/page-links.tsx";
 import { newLotPath } from "#source/client/paths.ts";
@@ -50,6 +50,7 @@ function FilteredLots(props: FilteredLotsProps): JSX.Element {
   return (
     <>
       <LotFilters filter={props.list.filter} groupId={props.groupId} />
+      <LotSort filter={props.list.filter} groupId={props.groupId} />
       <Show when={isFiltering(props.list.filter)}>
         <p class="muted">{filteredCountText(props.list.matchCount, props.list.totalCount)}</p>
       </Show>

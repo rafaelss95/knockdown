@@ -277,6 +277,13 @@ a {
   margin: 0;
 }
 
+.sort-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .button {
   align-items: center;
   background: var(--color-brand);

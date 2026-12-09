@@ -3,6 +3,7 @@ import type { MissingInput } from "#source/domain/scenario.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { enumValue } from "#source/client/enums.ts";
 import { RowProblem } from "#source/contract/list-import.ts";
+import { LotOrder } from "#source/contract/list-query.ts";
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contract/shared.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
@@ -287,6 +288,7 @@ export const copy = {
   simulationNote: "Nada aqui altera o negócio salvo.",
   simulationResult: "Grupo simulado",
   skipLink: "Pular para o conteúdo",
+  sortLots: "Ordenar por",
   source: "Fonte",
   sourceLink: "Link da fonte",
   sourcePending: "Fonte pendente",
@@ -1192,6 +1194,29 @@ export function shareModeLabel(mode: ShareMode): string {
     }
     case ShareMode.TYPED: {
       return "Percentuais digitados";
+    }
+  }
+}
+
+export function lotOrderLabel(order: LotOrder): string {
+  switch (order) {
+    case LotOrder.AUCTION: {
+      return "Leilão mais próximo";
+    }
+    case LotOrder.DISCOUNT: {
+      return "Maior desconto";
+    }
+    case LotOrder.NEWEST: {
+      return "Mais recentes";
+    }
+    case LotOrder.PRICE: {
+      return "Menor preço";
+    }
+    case LotOrder.RETURN: {
+      return "Maior retorno";
+    }
+    case LotOrder.VERDICT: {
+      return "Veredito";
     }
   }
 }

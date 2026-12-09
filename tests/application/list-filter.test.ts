@@ -3,11 +3,12 @@ import type { ListFilter } from "#source/application/list-filter.ts";
 import type { OpportunityListItem } from "#source/application/opportunities.ts";
 import { moveCard } from "#source/application/board-moves.ts";
 import {
-  byVerdict,
   emptyListFilter,
   filterOpportunities,
   isFiltering,
+  LotOrder,
   pageOf,
+  sortedLots,
 } from "#source/application/list-filter.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { listOpportunities } from "#source/application/opportunities.ts";
@@ -22,6 +23,12 @@ const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;
 const LAST_PAGE_NUMBER = 3;
 const LATER_DAY_COUNT = 9;
+const LOW_RETURN = 800;
+const HIGH_RETURN = 2500;
+const LOW_DISCOUNT = 2000;
+const HIGH_DISCOUNT = 4500;
+const LOW_PRICE = 9_000_000;
+const HIGH_PRICE = 15_000_000;
 
 async function listedLots(): Promise<OpportunityListItem[]> {
   const ports = testPorts();
@@ -102,21 +109,111 @@ test("lists worthwhile lots first and losses last, then the nearest auction firs
   if (apartment == null || house == null || land == null) {
     return;
   }
-  const judged = (item: OpportunityListItem, verdict: Verdict): OpportunityListItem => ({
-    ...item,
-    analysis: { ...item.analysis, judgment: { ...item.analysis.judgment, verdict } },
-  });
   expect(
     identifiers(
-      byVerdict([
-        judged(apartment, Verdict.LOSS),
-        judged(house, Verdict.INCOMPLETE),
-        judged(land, Verdict.WORTHWHILE),
-      ]),
+      sortedLots(
+        [
+          judged(apartment, Verdict.LOSS),
+          judged(house, Verdict.INCOMPLETE),
+          judged(land, Verdict.WORTHWHILE),
+        ],
+        LotOrder.VERDICT,
+      ),
     ),
   ).toEqual(["land", "house", "apartment"]);
-  expect(identifiers(byVerdict(items))).toEqual(identifiers(items));
-  const dated = (item: OpportunityListItem, dayCount: number): OpportunityListItem => ({
+  expect(identifiers(sortedLots(items, LotOrder.VERDICT))).toEqual(identifiers(items));
+  expect(
+    identifiers(
+      sortedLots([house, dated(land, LATER_DAY_COUNT), dated(apartment, 1)], LotOrder.VERDICT),
+    ),
+  ).toEqual(["apartment", "land", "house"]);
+});
+
+test("sorts by the auction, the return, the discount, the price, or the newest", async () => {
+  const items = await listedLots();
+  const [apartment, house, land] = items;
+  if (apartment == null || house == null || land == null) {
+    return;
+  }
+  const auctions = [
+    judged(house, Verdict.WORTHWHILE),
+    dated(land, LATER_DAY_COUNT),
+    dated(apartment, 1),
+  ];
+  expect(identifiers(sortedLots(auctions, LotOrder.AUCTION))).toEqual([
+    "apartment",
+    "land",
+    "house",
+  ]);
+  const returns = [
+    returning(apartment, null),
+    returning(house, LOW_RETURN),
+    returning(land, HIGH_RETURN),
+  ];
+  expect(identifiers(sortedLots(returns, LotOrder.RETURN))).toEqual(["land", "house", "apartment"]);
+  const discounts = [
+    discounted(apartment, LOW_DISCOUNT),
+    discounted(house, null),
+    discounted(land, HIGH_DISCOUNT),
+  ];
+  expect(identifiers(sortedLots(discounts, LotOrder.DISCOUNT))).toEqual([
+    "land",
+    "apartment",
+    "house",
+  ]);
+  const prices = [priced(apartment, HIGH_PRICE), priced(house, LOW_PRICE), priced(land, null)];
+  expect(identifiers(sortedLots(prices, LotOrder.PRICE))).toEqual(["house", "apartment", "land"]);
+  const created = [
+    {
+      ...apartment,
+      opportunity: { ...apartment.opportunity, createdAt: "2026-12-01T10:00:00.000Z" },
+    },
+    { ...house, opportunity: { ...house.opportunity, createdAt: "2026-12-03T10:00:00.000Z" } },
+    { ...land, opportunity: { ...land.opportunity, createdAt: "2026-12-02T10:00:00.000Z" } },
+  ];
+  expect(identifiers(sortedLots(created, LotOrder.NEWEST))).toEqual(["house", "land", "apartment"]);
+});
+
+function judged(item: OpportunityListItem, verdict: Verdict): OpportunityListItem {
+  return {
+    ...item,
+    analysis: { ...item.analysis, judgment: { ...item.analysis.judgment, verdict } },
+  };
+}
+
+function returning(
+  item: OpportunityListItem,
+  returnInBasisPoints: number | null,
+): OpportunityListItem {
+  return {
+    ...item,
+    analysis: {
+      ...item.analysis,
+      judgment: { ...item.analysis.judgment, returnOnTotalCostInBasisPoints: returnInBasisPoints },
+    },
+  };
+}
+
+function discounted(
+  item: OpportunityListItem,
+  discountInBasisPoints: number | null,
+): OpportunityListItem {
+  return {
+    ...item,
+    opportunity: { ...item.opportunity, lot: { ...item.opportunity.lot, discountInBasisPoints } },
+  };
+}
+
+function priced(item: OpportunityListItem, priceInCents: number | null): OpportunityListItem {
+  return {
+    ...item,
+    analysis: { ...item.analysis, judgment: { ...item.analysis.judgment, bidInCents: null } },
+    opportunity: { ...item.opportunity, lot: { ...item.opportunity.lot, priceInCents } },
+  };
+}
+
+function dated(item: OpportunityListItem, dayCount: number): OpportunityListItem {
+  return {
     ...item,
     analysis: {
       ...item.analysis,
@@ -128,8 +225,5 @@ test("lists worthwhile lots first and losses last, then the nearest auction firs
         startsOn: "2026-12-20",
       },
     },
-  });
-  expect(
-    identifiers(byVerdict([house, dated(land, LATER_DAY_COUNT), dated(apartment, 1)])),
-  ).toEqual(["apartment", "land", "house"]);
-});
+  };
+}
