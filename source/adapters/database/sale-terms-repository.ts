@@ -127,6 +127,7 @@ function stagesFrom(text: string): AuctionStage[] {
     const stage = parseObject(JSON.stringify(item));
     return {
       minimumPriceInCents: nullableIntegerColumn(stage, "minimumPriceInCents"),
+      startsAt: nullableTextColumn(stage, "startsAt"),
       startsOn: textColumn(stage, "startsOn"),
     };
   });

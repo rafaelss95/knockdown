@@ -37,7 +37,7 @@ export function digestText(digest: Digest, applicationUrl: string): string {
     lines.push("Praças nos próximos 7 dias:");
     for (const auction of digest.auctions) {
       lines.push(
-        `- ${dateFormat.format(new Date(`${auction.startsOn}T00:00:00.000Z`))}: ${auction.address}, lance mínimo ${money(auction.bidInCents)} (${verdictText(auction.verdict)})`,
+        `- ${dateFormat.format(new Date(`${auction.startsOn}T00:00:00.000Z`))}${auction.startsAt == null ? "" : ` às ${auction.startsAt}`}: ${auction.address}, lance mínimo ${money(auction.bidInCents)} (${verdictText(auction.verdict)})`,
       );
     }
     lines.push("");

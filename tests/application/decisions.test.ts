@@ -4,6 +4,7 @@ import { runDailyJob } from "#source/application/board-automation.ts";
 import { listOpportunities, updateDocuments } from "#source/application/opportunities.ts";
 import { ruleFor, saveDecisionRule } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
+import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
@@ -16,8 +17,10 @@ import {
   defaultRule,
   VoteChoice,
 } from "#source/domain/decision.ts";
+import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 
+const AUCTION_DATE = "2027-01-15";
 const NOTICE_LINK = "https://example.test/notice.pdf";
 const RECORD_LINK = "https://example.test/record.pdf";
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
@@ -49,6 +52,10 @@ test("walks a lot from triage to won with automatic moves", async () => {
     sourceLink: "",
   });
   expect(documented.boardColumn).toBe(BoardColumn.DILIGENCE);
+  await saveSaleTerms(ports, first, opportunity.id, {
+    ...emptySaleTerms(),
+    stages: [{ minimumPriceInCents: null, startsAt: "10:00", startsOn: AUCTION_DATE }],
+  });
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
   }
@@ -143,7 +150,7 @@ test("settles every card in the daily job and logs the run", async () => {
   });
   const [latest] = await ports.activities.recent(opportunity.groupId, 1);
   expect(latest).toMatchObject({
-    detail: { checked: 1, criticalTasks: 2, moved: 1 },
+    detail: { checked: 1, criticalTasks: 3, moved: 1 },
     kind: ActivityKind.DAILY_RUN,
   });
 });

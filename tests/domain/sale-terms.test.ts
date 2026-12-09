@@ -10,18 +10,21 @@ import {
   saleTermsChanges,
   SaleTermsProblem,
   saleTermsProblems,
+  upcomingStages,
 } from "#source/domain/sale-terms.ts";
 
 const FIRST_STAGE_PRICE_IN_CENTS = 13_093_000;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_855_678;
+const DAYS_FROM_FIRST_TO_SECOND_STAGE = 15;
+const SECOND_STAGE_NUMBER = 2;
 
 function terms(overrides: Partial<SaleTerms> = {}): SaleTerms {
   return {
     ...emptySaleTerms(),
     auctioneer: "Licensed auctioneer",
     stages: [
-      { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-15" },
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-30" },
+      { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-15" },
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-30" },
     ],
     ...overrides,
   };
@@ -43,9 +46,9 @@ test("asks for a source before accepting financing and checks the stages", () =>
       terms({
         financingAcceptance: Acceptance.ACCEPTED,
         stages: [
-          { minimumPriceInCents: -1, startsOn: "2026-12-30" },
-          { minimumPriceInCents: null, startsOn: "2026-12-15" },
-          { minimumPriceInCents: null, startsOn: "next week" },
+          { minimumPriceInCents: -1, startsAt: null, startsOn: "2026-12-30" },
+          { minimumPriceInCents: null, startsAt: null, startsOn: "2026-12-15" },
+          { minimumPriceInCents: null, startsAt: "10h", startsOn: "next week" },
         ],
       }),
     ),
@@ -54,6 +57,7 @@ test("asks for a source before accepting financing and checks the stages", () =>
     SaleTermsProblem.STAGE_DATE,
     SaleTermsProblem.STAGE_ORDER,
     SaleTermsProblem.STAGE_PRICE,
+    SaleTermsProblem.STAGE_TIME,
   ]);
   expect(
     saleTermsProblems(terms({ fgtsAcceptance: Acceptance.REFUSED, source: "Auction notice" })),
@@ -65,6 +69,38 @@ test("finds the next stage on or after a day", () => {
   expect(nextStage(terms(), "2026-12-15")?.startsOn).toBe("2026-12-15");
   expect(nextStage(terms(), "2026-12-16")?.startsOn).toBe("2026-12-30");
   expect(nextStage(terms(), "2027-01-01")).toBeNull();
+});
+
+test("lists the stages still open with the days left in Brazilian official time", () => {
+  const timed = [
+    { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsAt: "10:00", startsOn: "2026-12-15" },
+    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-30" },
+  ];
+  expect(upcomingStages(timed, "2026-12-14T23:30:00.000Z")).toEqual([
+    {
+      dayCount: 1,
+      minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS,
+      stageNumber: 1,
+      startsAt: "10:00",
+      startsOn: "2026-12-15",
+    },
+    {
+      dayCount: DAYS_FROM_FIRST_TO_SECOND_STAGE + 1,
+      minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS,
+      stageNumber: 2,
+      startsAt: null,
+      startsOn: "2026-12-30",
+    },
+  ]);
+  expect(upcomingStages(timed, "2026-12-15T12:59:00.000Z").map((stage) => stage.dayCount)).toEqual([
+    0,
+    DAYS_FROM_FIRST_TO_SECOND_STAGE,
+  ]);
+  expect(
+    upcomingStages(timed, "2026-12-15T13:01:00.000Z").map((stage) => stage.stageNumber),
+  ).toEqual([SECOND_STAGE_NUMBER]);
+  expect(upcomingStages(timed, "2026-12-31T02:59:00.000Z")).toHaveLength(1);
+  expect(upcomingStages(timed, "2026-12-31T03:00:00.000Z")).toEqual([]);
 });
 
 test("names the parts of the terms that changed", () => {
@@ -100,7 +136,9 @@ test("names the parts of the terms that changed", () => {
 });
 
 test("asks for a fresh check only in the week of the next stage and only once", () => {
-  const upcoming = terms({ stages: [{ minimumPriceInCents: null, startsOn: "2026-12-12" }] });
+  const upcoming = terms({
+    stages: [{ minimumPriceInCents: null, startsAt: null, startsOn: "2026-12-12" }],
+  });
   expect(needsFreshCheck(upcoming, "2026-12-01", "2026-12-04")).toBe(false);
   expect(needsFreshCheck(upcoming, "2026-12-01", "2026-12-05")).toBe(true);
   expect(needsFreshCheck(upcoming, "2026-12-05", "2026-12-09")).toBe(false);

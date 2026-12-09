@@ -13,6 +13,7 @@ import { sqliteDatabase } from "#tests/support/sqlite-database.ts";
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
+const DAYS_TO_STAGE = 21;
 const FEED_LENGTH = 20;
 
 test("records the sale terms of a lot and shows the next auction stage", async () => {
@@ -27,21 +28,26 @@ test("records the sale terms of a lot and shows the next auction stage", async (
   const id = opportunity?.id ?? "";
   const empty = await showLot(ports, owner, id, null);
   expect(empty.saleTerms).toEqual(emptySaleTerms());
-  expect(empty.upcomingStage).toBeNull();
+  expect(empty.analysis.upcomingStage).toBeNull();
+  expect(empty.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.RECORD_AUCTION_DATES);
   const saved = await saveSaleTerms(ports, owner, id, {
     ...emptySaleTerms(),
     auctioneer: " Licensed auctioneer ",
     financingAcceptance: Acceptance.REFUSED,
     source: " Auction notice ",
-    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsOn: "2026-12-30" }],
+    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-30" }],
   });
   expect(saved).toMatchObject({ auctioneer: "Licensed auctioneer", source: "Auction notice" });
   const view = await showLot(ports, owner, id, null);
   expect(view.saleTerms).toEqual(saved);
-  expect(view.upcomingStage).toEqual({
+  expect(view.analysis.upcomingStage).toEqual({
+    dayCount: DAYS_TO_STAGE,
     minimumPriceInCents: STAGE_PRICE_IN_CENTS,
+    stageNumber: 1,
+    startsAt: null,
     startsOn: "2026-12-30",
   });
+  expect(view.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.RECORD_AUCTION_DATES);
   await expect(saveSaleTerms(ports, owner, id, { ...saved, source: "" })).rejects.toThrow(
     new ValidationError([SaleTermsProblem.ACCEPTANCE_WITHOUT_SOURCE]),
   );
@@ -67,13 +73,15 @@ test("keeps every version of the sale terms with its source, author, and time", 
   const first = await saveSaleTerms(ports, owner, id, {
     ...emptySaleTerms(),
     source: "Auction notice",
-    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsOn: "2026-12-30" }],
+    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-30" }],
   });
   await saveSaleTerms(ports, owner, id, first);
   await saveSaleTerms(ports, owner, id, {
     ...first,
     source: "Notice addendum",
-    stages: [{ minimumPriceInCents: LOWER_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-30" }],
+    stages: [
+      { minimumPriceInCents: LOWER_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-30" },
+    ],
   });
   const view = await showLot(ports, owner, id, null);
   expect(
@@ -113,7 +121,7 @@ test("asks for a fresh check of the sale terms in the week of the auction", asyn
   const terms = await saveSaleTerms(ports, owner, id, {
     ...emptySaleTerms(),
     source: "Auction notice",
-    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsOn: "2026-12-12" }],
+    stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-12" }],
   });
   const recheckKinds = async (): Promise<TaskKind[]> => {
     const view = await showLot(ports, owner, id, null);

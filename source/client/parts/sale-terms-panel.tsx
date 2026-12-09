@@ -7,6 +7,7 @@ import { saveSaleTerms } from "#source/client/api/lots.ts";
 import {
   acceptanceLabel,
   copy,
+  momentText,
   occupancyLabel,
   saleTermsPartLabel,
   stageLabel,
@@ -68,6 +69,13 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): JSX.Element {
                   id={`stage-date-${String(index())}`}
                   name="stageDate"
                   type="date"
+                />
+                <label for={`stage-time-${String(index())}`}>{copy.stageTime}</label>
+                <input
+                  defaultValue={stage?.startsAt ?? ""}
+                  id={`stage-time-${String(index())}`}
+                  name="stageTime"
+                  type="time"
                 />
                 <label for={`stage-price-${String(index())}`}>{copy.stagePrice}</label>
                 <input
@@ -132,7 +140,7 @@ export function SaleTermsFigures(props: SaleTermsFiguresProps): JSX.Element {
         {(stage, index) => (
           <Figure
             label={`${copy.stageDate} ${String(index() + 1)}`}
-            value={`${formatCalendarDate(stage.startsOn)} · ${formatMoney(stage.minimumPriceInCents)}`}
+            value={`${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)} · ${formatMoney(stage.minimumPriceInCents)}`}
           />
         )}
       </For>
@@ -220,7 +228,7 @@ function stagesText(terms: SaleTerms): string {
         stage.minimumPriceInCents == null
           ? copy.pricePending
           : formatMoney(stage.minimumPriceInCents);
-      return `${stageLabel(index + 1)}: ${formatCalendarDate(stage.startsOn)}, ${price}`;
+      return `${stageLabel(index + 1)}: ${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)}, ${price}`;
     })
     .join(" · ");
 }
@@ -251,6 +259,7 @@ function saleTermsFrom(form: FormData): SaleTermsRequest {
 
 function stagesFrom(form: FormData): AuctionStage[] {
   const prices = formTexts(form, "stagePrice");
+  const times = formTexts(form, "stageTime");
   const stages: AuctionStage[] = [];
   for (const [index, date] of formTexts(form, "stageDate").entries()) {
     if (date.trim().length === 0) {
@@ -261,7 +270,12 @@ function stagesFrom(form: FormData): AuctionStage[] {
     if (priceText.length > 0 && minimumPriceInCents == null) {
       throw new FormError([SaleTermsProblem.STAGE_PRICE]);
     }
-    stages.push({ minimumPriceInCents, startsOn: date.trim() });
+    const time = (times[index] ?? "").trim();
+    stages.push({
+      minimumPriceInCents,
+      startsAt: time.length === 0 ? null : time,
+      startsOn: date.trim(),
+    });
   }
   return stages;
 }

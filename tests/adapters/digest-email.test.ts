@@ -12,6 +12,7 @@ const auction: DigestAuction = {
   address: "Rua B, 2",
   bidInCents: BID_IN_CENTS,
   opportunityId: "lot-2",
+  startsAt: "10:00",
   startsOn: "2026-12-12",
   verdict: Verdict.BELOW_TARGET,
 };
@@ -42,7 +43,10 @@ test("writes the subject and the text of the daily summary", () => {
   expect(text).toContain("20,40%");
   expect(text).toMatch(/R\$\s78\.930,57/u);
   expect(text).toContain(`${APPLICATION_URL}/opportunities/lot-1`);
-  expect(text).toContain("Rua B, 2");
+  expect(text).toContain("às 10:00: Rua B, 2");
+  expect(
+    digestText(digest({ auctions: [{ ...auction, startsAt: null }] }), APPLICATION_URL),
+  ).toMatch(/2026: Rua B, 2/u);
   const sparse = digestText(
     digest({
       auctions: [],

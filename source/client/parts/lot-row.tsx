@@ -8,6 +8,7 @@ import { formatMoney, formatPercent } from "#source/client/format.ts";
 import { lotFactsText, lotTitle } from "#source/client/lot-summary.ts";
 import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
 import { lotPath } from "#source/client/paths.ts";
 import { verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
 import { DecisionOutcome, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
@@ -39,6 +40,11 @@ export function LotRow(props: LotRowProps): JSX.Element {
         </a>
         <p class="muted">{lotFactsText(props.item.opportunity.lot)}</p>
         <LotPrice item={props.item} />
+        <StageDeadline
+          showsMissing={false}
+          showsPrice={false}
+          stage={props.item.analysis.upcomingStage}
+        />
         <p class="verdict-line">
           <span class="badge" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
             {verdictLabel(props.item.analysis.judgment.verdict)}

@@ -1,6 +1,14 @@
-import { isCalendarDate, shiftedDate } from "#source/domain/calendar.ts";
+import {
+  auctionDateOf,
+  auctionInstant,
+  dayCountBetween,
+  isCalendarDate,
+  isClockTime,
+  shiftedDate,
+} from "#source/domain/calendar.ts";
 
 const FRESH_CHECK_DAY_COUNT = 7;
+const LAST_MINUTE_OF_DAY = "23:59";
 
 export enum Acceptance {
   ACCEPTED = "accepted",
@@ -31,6 +39,7 @@ export enum SaleTermsProblem {
   STAGE_DATE = "stage-date",
   STAGE_ORDER = "stage-order",
   STAGE_PRICE = "stage-price",
+  STAGE_TIME = "stage-time",
 }
 
 export function emptySaleTerms(): SaleTerms {
@@ -66,6 +75,9 @@ export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
   }
   if (terms.stages.some((stage) => (stage.minimumPriceInCents ?? 0) < 0)) {
     problems.push(SaleTermsProblem.STAGE_PRICE);
+  }
+  if (terms.stages.some((stage) => stage.startsAt != null && !isClockTime(stage.startsAt))) {
+    problems.push(SaleTermsProblem.STAGE_TIME);
   }
   return problems;
 }
@@ -121,8 +133,29 @@ export function nextStage(terms: SaleTerms, today: string): AuctionStage | null 
   return terms.stages.find((stage) => stage.startsOn >= today) ?? null;
 }
 
+export function upcomingStages(stages: readonly AuctionStage[], now: string): UpcomingStage[] {
+  const nowInstant = Date.parse(now);
+  const today = auctionDateOf(now);
+  const upcoming: UpcomingStage[] = [];
+  for (const [index, stage] of stages.entries()) {
+    const closesAt = auctionInstant(stage.startsOn, stage.startsAt ?? LAST_MINUTE_OF_DAY);
+    if (closesAt < nowInstant) {
+      continue;
+    }
+    upcoming.push({
+      dayCount: dayCountBetween(today, stage.startsOn),
+      minimumPriceInCents: stage.minimumPriceInCents,
+      stageNumber: index + 1,
+      startsAt: stage.startsAt,
+      startsOn: stage.startsOn,
+    });
+  }
+  return upcoming;
+}
+
 export type AuctionStage = {
   minimumPriceInCents: number | null;
+  startsAt: string | null;
   startsOn: string;
 };
 
@@ -136,4 +169,12 @@ export type SaleTerms = {
   paymentRules: string;
   source: string;
   stages: readonly AuctionStage[];
+};
+
+export type UpcomingStage = {
+  dayCount: number;
+  minimumPriceInCents: number | null;
+  stageNumber: number;
+  startsAt: string | null;
+  startsOn: string;
 };

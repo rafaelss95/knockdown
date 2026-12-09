@@ -80,7 +80,7 @@ A member creates an opportunity from any source by typing the fields of FR-04 an
 An opportunity holds the source and its identifier, the address, district, city, state, property kind, private and total areas, bedrooms, parking spaces, sale type, auctioneer, auction dates and stages, the appraisal value, the minimum price per stage, the discount, the commission rule, payment rules, financing and FGTS acceptance, declared occupancy, declared debts, and the links to the auction notice and the property record.
 
 - Financing and FGTS acceptance stay "not confirmed" unless a source for that specific lot says otherwise.
-- A member records the sale terms with their source: the auctioneer, the date and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. The lot page shows the next auction stage, and the dossier lists the terms.
+- A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded. The lot page, every row of the lot list, and every board card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
 - The original address text is kept next to any normalized city.
 
 ### FR-05 Evidence on every value
@@ -269,7 +269,7 @@ The group records its assumptions once: the target return on total cost, the sha
 
 ### FR-30 Verdict
 
-Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last.
+Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last. Lots with the same verdict are listed by the nearest open auction stage, and lots without a recorded stage come last.
 
 - With a target of 20.00%, the reference example is worthwhile, and the largest bid for the target is R$ 78,930.57.
 - With a target of 25.00%, the reference example is below the target, and the largest bid for the target is R$ 74,430.21.

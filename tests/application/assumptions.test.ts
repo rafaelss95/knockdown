@@ -217,10 +217,10 @@ test("judges every upcoming auction stage and heads with the cheapest one", asyn
     ...emptySaleTerms(),
     source: "Auction notice",
     stages: [
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-11-30" },
-      { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-20" },
-      { minimumPriceInCents: null, startsOn: "2026-12-27" },
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2027-01-05" },
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-11-30" },
+      { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-20" },
+      { minimumPriceInCents: null, startsAt: null, startsOn: "2026-12-27" },
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2027-01-05" },
     ],
   });
   const { analysis } = await showLot(ports, owner, opportunityId, null);
@@ -307,7 +307,9 @@ test("the daily job counts the worthwhile lots and e-mails the summary to every 
   await saveSaleTerms(ports, owner, opportunityId, {
     ...emptySaleTerms(),
     source: "Auction notice",
-    stages: [{ minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-12" }],
+    stages: [
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-12" },
+    ],
   });
   const mails: DigestMail[] = [];
   const notifier: Notifier = {

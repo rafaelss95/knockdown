@@ -22,6 +22,7 @@ import { usePageTitle } from "#source/client/page-title.ts";
 import { createCardDrag } from "#source/client/parts/card-drag.ts";
 import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
 import { lotPath } from "#source/client/paths.ts";
 import { boardColumns, manualMoveProblem } from "#source/domain/board.ts";
 
@@ -101,6 +102,11 @@ function BoardCard(props: BoardCardProps): JSX.Element {
           </svg>
         </button>
       </div>
+      <StageDeadline
+        showsMissing={false}
+        showsPrice={false}
+        stage={props.item.analysis.upcomingStage}
+      />
       <MiniRuler analysis={props.item.analysis} />
       <Show when={props.moves.chooserId() === opportunityId()}>
         <MoveChooser item={props.item} moves={props.moves} />

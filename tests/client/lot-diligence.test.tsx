@@ -62,7 +62,9 @@ test("saves the sale terms and lists their versions", async () => {
   await openNewLot();
   const terms = section("Condições de venda");
   type(within(terms).getByLabelText("Leiloeiro"), "Leilões Sergipe");
+  expect(screen.getByText("Sem data de leilão")).toBeVisible();
   type(within(terms).getByLabelText("Data da praça 1"), "2027-01-10");
+  type(within(terms).getAllByLabelText("Horário da praça").at(0) ?? terms, "10:00");
   type(within(terms).getAllByLabelText("Lance mínimo").at(0) ?? terms, "x");
   fireEvent.click(within(terms).getByRole("button", { name: "Salvar" }));
   await expect(within(terms).findByRole("alert")).resolves.toHaveTextContent(
@@ -76,7 +78,10 @@ test("saves the sale terms and lists their versions", async () => {
     );
   });
   expect(section("Condições de venda")).toHaveTextContent("Leilões Sergipe");
-  expect(screen.getByText(/Próxima praça/u)).toHaveTextContent("R$ 80.000,00");
+  const deadline = screen.getByText(/Próximo leilão/u).closest("p") ?? document.body;
+  expect(deadline).toHaveTextContent("Praça 1 · 10 de jan. de 2027 às 10:00 em 32 dias");
+  expect(deadline).toHaveTextContent("R$ 80.000,00");
+  expect(section("Condições de venda")).toHaveTextContent("10 de jan. de 2027 às 10:00");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

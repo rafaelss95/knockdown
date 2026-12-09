@@ -3,11 +3,13 @@ import { recordBid } from "#source/application/bids.ts";
 import { resumeAutomaticMoves, undoAutomaticMove } from "#source/application/board-moves.ts";
 import { updateDocuments } from "#source/application/opportunities.ts";
 import { groupPilotMetrics } from "#source/application/pilot.ts";
+import { saveSaleTerms } from "#source/application/sale-terms.ts";
 import { saveScenarioInputs } from "#source/application/scenario-editing.ts";
 import { castVote } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
+import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 import {
   REFERENCE_BID_IN_CENTS,
@@ -15,6 +17,7 @@ import {
   REFERENCE_SALE_PRICE_IN_CENTS,
 } from "#tests/support/reference-example.ts";
 
+const AUCTION_DATE = "2027-01-15";
 const APPRAISAL_LINK = "https://example.test/appraisal.pdf";
 const CURRENT_WEEK_START = "2026-12-07";
 const DOUBLE = 2;
@@ -70,6 +73,10 @@ test("counts the inputs of the decided lots and only the first triage of each lo
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
     sourceLink: "",
+  });
+  await saveSaleTerms(ports, first, opportunity.id, {
+    ...emptySaleTerms(),
+    stages: [{ minimumPriceInCents: null, startsAt: "10:00", startsOn: AUCTION_DATE }],
   });
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);

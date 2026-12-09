@@ -250,13 +250,13 @@ test("records documents, the checklist, debts, values, sale terms, and reviews",
       paymentRules: "Cash in 24 hours",
       source: "Auction notice",
       stages: [
-        { minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsOn: "2026-12-30" },
-        { minimumPriceInCents: null, startsOn: "" },
+        { minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: "14:30", startsOn: "2026-12-30" },
+        { minimumPriceInCents: null, startsAt: null, startsOn: "" },
       ],
     }),
   );
   expect(terms.saleTerms.stages).toEqual([
-    { minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsOn: "2026-12-30" },
+    { minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: "14:30", startsOn: "2026-12-30" },
   ]);
   await expect(
     problemsOf(client.post(`${lotPath}/sale-terms`, { fgtsAcceptance: "maybe" })),

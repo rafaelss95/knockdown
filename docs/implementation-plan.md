@@ -74,50 +74,51 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 These parts of the requirements were still missing after M5. Each one is a task of its own. Later rows came from a second pass over every acceptance criterion, and the last five from a check of accessibility, layout, and printing in a browser.
 
-| Task                                                                                                                                          | Requirement | Status |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------ |
-| Edit the decision rule of each subject per group                                                                                              | FR-19       | Done   |
-| Record evidence for each lot field, not only for scenario inputs and cost lines                                                               | FR-05       | Done   |
-| IPTU and other debt lines with years, amounts, status, and the payer hypothesis                                                               | FR-09       | Done   |
-| Checklist answers with a status, a note, and a source, and professional reviews with the assumptions they cover                               | FR-07       | Done   |
-| Purchase structure and exit rule of each deal                                                                                                 | FR-16       | Done   |
-| A "My bids" page across every opportunity of the person                                                                                       | FR-22       | Done   |
-| Undo the last automatic move from the activity feed, and hold a card a member moved back                                                      | FR-21       | Done   |
-| Auction dates and stages, the minimum price per stage, and the other sale terms of FR-04                                                      | FR-04       | Done   |
-| Show debts before and after the acquisition date                                                                                              | FR-09       | Done   |
-| A task to add the source link of a manual lot                                                                                                 | FR-03       | Done   |
-| Each task shows its reason, the evidence it needs, a suggested person, and the results it affects                                             | FR-08       | Done   |
-| Split the aggregate line and show how much is itemized and how much is left                                                                   | FR-10       | Done   |
-| The dossier names its author                                                                                                                  | FR-28       | Done   |
-| Tables become lists on phones                                                                                                                 | FR-26       | Done   |
-| Simulate another member count, share mode, or contributions without saving                                                                    | FR-18       | Done   |
-| Read every lot of a group in a fixed number of queries (D-46)                                                                                 | Section 8   | Done   |
-| Write a whole import in one transaction and a fixed number of queries (D-47)                                                                  | Section 8   | Done   |
-| A regression test renders the list, the board, and My bids of 500 lots under 300 ms                                                           | Section 8   | Done   |
-| The import lists the expected columns of a refused file and the reason for each row it could not read                                         | FR-02       | Done   |
-| A refused form explains each problem in plain words from the copy module, never with an internal code                                         | D-61        | Done   |
-| Filter the lot list by board column, property kind, city, and the lots waiting for my vote                                                    | Section 10  | Done   |
-| A new sale type drops the checklist items of the previous one and keeps the answers to the shared items                                       | FR-07       | Done   |
-| Typed shares that do not add up to 100.00% show the amount missing or over                                                                    | FR-16       | Done   |
-| My bids shows the bidder's name and the person's own share of each group bid                                                                  | FR-22       | Done   |
-| A bid keeps its auction stage, deposit, and payment method                                                                                    | FR-22       | Done   |
-| The sale terms keep every version with its source, author, and time, and the lot page lists them                                              | FR-06       | Done   |
-| Every change to a lot, a deal, or the group settings is logged with its author, and the lot page lists it (D-19)                              | FR-27       | Done   |
-| In the week of an auction, a critical task asks for a fresh check of the sale terms                                                           | Section 8   | Done   |
-| Each lot value shows its author and date next to its class and source, without opening it                                                     | FR-05       | Done   |
-| An open decision lists who voted for, who voted against, and who has not voted, on the list and the lot page                                  | FR-19       | Done   |
-| Each import logs its file, its states, and its counts, including the unchanged lots and the rows not read                                     | Section 9   | Done   |
-| The members page shows the pilot metrics: weekly triage, triage within two days, time to decide, confirmed inputs, and bids above the ceiling | Section 11  | Done   |
-| A regression test keeps every text color at a contrast of 4.5 to 1 in both themes                                                             | FR-25       | Done   |
-| An unexpected failure answers with a page that says what happened and what to do, and logs the error                                          | Section 8   | Done   |
-| The lot list shows fifty lots per page, and the page links keep the filters                                                                   | Section 8   | Done   |
-| Every form field on a rendered page has a label, and every id is the target of a label or an aria reference                                   | Section 8   | Done   |
-| The triage buttons tell assistive technology which choice is the person's vote                                                                | Section 8   | Done   |
-| The focus ring keeps a contrast of 3 to 1 on both grounds of both themes                                                                      | Section 8   | Done   |
-| No page is wider than the screen at 360, 768, 1024, 1280, and 1600 pixels                                                                     | FR-26       | Done   |
-| A printed dossier keeps each section whole on its page                                                                                        | FR-28       | Done   |
-| The interface reads in Brazilian Portuguese, with Brazilian money, date, and number formats                                                   | D-61        | Done   |
-| A state list goes up in parts of 100 lines, so an import fits the CPU limit of the Workers Free plan                                          | FR-02, D-49 | Done   |
+| Task                                                                                                                                              | Requirement | Status |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------ |
+| Edit the decision rule of each subject per group                                                                                                  | FR-19       | Done   |
+| Record evidence for each lot field, not only for scenario inputs and cost lines                                                                   | FR-05       | Done   |
+| IPTU and other debt lines with years, amounts, status, and the payer hypothesis                                                                   | FR-09       | Done   |
+| Checklist answers with a status, a note, and a source, and professional reviews with the assumptions they cover                                   | FR-07       | Done   |
+| Purchase structure and exit rule of each deal                                                                                                     | FR-16       | Done   |
+| A "My bids" page across every opportunity of the person                                                                                           | FR-22       | Done   |
+| Undo the last automatic move from the activity feed, and hold a card a member moved back                                                          | FR-21       | Done   |
+| Auction dates and stages, the minimum price per stage, and the other sale terms of FR-04                                                          | FR-04       | Done   |
+| Show debts before and after the acquisition date                                                                                                  | FR-09       | Done   |
+| A task to add the source link of a manual lot                                                                                                     | FR-03       | Done   |
+| Each task shows its reason, the evidence it needs, a suggested person, and the results it affects                                                 | FR-08       | Done   |
+| Split the aggregate line and show how much is itemized and how much is left                                                                       | FR-10       | Done   |
+| The dossier names its author                                                                                                                      | FR-28       | Done   |
+| Tables become lists on phones                                                                                                                     | FR-26       | Done   |
+| Simulate another member count, share mode, or contributions without saving                                                                        | FR-18       | Done   |
+| Read every lot of a group in a fixed number of queries (D-46)                                                                                     | Section 8   | Done   |
+| Write a whole import in one transaction and a fixed number of queries (D-47)                                                                      | Section 8   | Done   |
+| A regression test renders the list, the board, and My bids of 500 lots under 300 ms                                                               | Section 8   | Done   |
+| The import lists the expected columns of a refused file and the reason for each row it could not read                                             | FR-02       | Done   |
+| A refused form explains each problem in plain words from the copy module, never with an internal code                                             | D-61        | Done   |
+| Filter the lot list by board column, property kind, city, and the lots waiting for my vote                                                        | Section 10  | Done   |
+| A new sale type drops the checklist items of the previous one and keeps the answers to the shared items                                           | FR-07       | Done   |
+| Typed shares that do not add up to 100.00% show the amount missing or over                                                                        | FR-16       | Done   |
+| My bids shows the bidder's name and the person's own share of each group bid                                                                      | FR-22       | Done   |
+| A bid keeps its auction stage, deposit, and payment method                                                                                        | FR-22       | Done   |
+| The sale terms keep every version with its source, author, and time, and the lot page lists them                                                  | FR-06       | Done   |
+| Every change to a lot, a deal, or the group settings is logged with its author, and the lot page lists it (D-19)                                  | FR-27       | Done   |
+| In the week of an auction, a critical task asks for a fresh check of the sale terms                                                               | Section 8   | Done   |
+| Every stage has a time, the next open stage shows the days left on the lot, the list, and the board, and a lot without stages has a critical task | Section 8   | Done   |
+| Each lot value shows its author and date next to its class and source, without opening it                                                         | FR-05       | Done   |
+| An open decision lists who voted for, who voted against, and who has not voted, on the list and the lot page                                      | FR-19       | Done   |
+| Each import logs its file, its states, and its counts, including the unchanged lots and the rows not read                                         | Section 9   | Done   |
+| The members page shows the pilot metrics: weekly triage, triage within two days, time to decide, confirmed inputs, and bids above the ceiling     | Section 11  | Done   |
+| A regression test keeps every text color at a contrast of 4.5 to 1 in both themes                                                                 | FR-25       | Done   |
+| An unexpected failure answers with a page that says what happened and what to do, and logs the error                                              | Section 8   | Done   |
+| The lot list shows fifty lots per page, and the page links keep the filters                                                                       | Section 8   | Done   |
+| Every form field on a rendered page has a label, and every id is the target of a label or an aria reference                                       | Section 8   | Done   |
+| The triage buttons tell assistive technology which choice is the person's vote                                                                    | Section 8   | Done   |
+| The focus ring keeps a contrast of 3 to 1 on both grounds of both themes                                                                          | Section 8   | Done   |
+| No page is wider than the screen at 360, 768, 1024, 1280, and 1600 pixels                                                                         | FR-26       | Done   |
+| A printed dossier keeps each section whole on its page                                                                                            | FR-28       | Done   |
+| The interface reads in Brazilian Portuguese, with Brazilian money, date, and number formats                                                       | D-61        | Done   |
+| A state list goes up in parts of 100 lines, so an import fits the CPU limit of the Workers Free plan                                              | FR-02, D-49 | Done   |
 
 ## M7 Later requirements
 

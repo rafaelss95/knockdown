@@ -18,6 +18,7 @@ const settled: TaskFacts = {
   concerns: [],
   conflictingFields: [],
   groupProblems: [],
+  hasAuctionDates: true,
   hasNoticeLink: true,
   hasPropertyRecordLink: true,
   hasSourceLink: true,

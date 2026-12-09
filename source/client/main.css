@@ -272,6 +272,11 @@ a {
   color: var(--color-warning);
 }
 
+.deadline {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
 .button {
   align-items: center;
   background: var(--color-brand);

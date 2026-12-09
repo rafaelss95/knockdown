@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { Digest } from "#source/contract/shared.ts";
-import { copy, verdictLabel } from "#source/client/copy.ts";
+import { copy, momentText, verdictLabel } from "#source/client/copy.ts";
 import { formatCalendarDate, formatMoney, formatPercent } from "#source/client/format.ts";
 import { lotPath } from "#source/client/paths.ts";
 import { verdictTone } from "#source/client/verdict-summary.ts";
@@ -37,7 +37,7 @@ export function DigestPanel(props: DigestPanelProps): JSX.Element {
           <For each={props.digest.auctions}>
             {(auction) => (
               <li>
-                {formatCalendarDate(auction.startsOn)} ·{" "}
+                {momentText(formatCalendarDate(auction.startsOn), auction.startsAt)} ·{" "}
                 <a href={lotPath(auction.opportunityId)}>{auction.address}</a> ·{" "}
                 {formatMoney(auction.bidInCents)}{" "}
                 <span class="badge" data-tone={verdictTone(auction.verdict)}>

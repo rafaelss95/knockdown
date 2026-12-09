@@ -103,8 +103,8 @@ test("lists the verdict of each upcoming auction stage", async () => {
     paymentRules: "",
     source: "Edital",
     stages: [
-      { minimumPriceInCents: PRICE_IN_CENTS, startsOn: "2027-01-10" },
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2027-01-25" },
+      { minimumPriceInCents: PRICE_IN_CENTS, startsAt: null, startsOn: "2027-01-10" },
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2027-01-25" },
     ],
   });
   openApplication(`/opportunities/${opportunityId}`);
@@ -139,7 +139,9 @@ test("sums up the lots worth buying at the top of the list", async () => {
     occupancy: "unknown",
     paymentRules: "",
     source: "Edital",
-    stages: [{ minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsOn: "2026-12-12" }],
+    stages: [
+      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: "2026-12-12" },
+    ],
   });
   openApplication(`/groups/${groupId}`);
   await screen.findByRole("heading", { level: 2, name: "Resumo de hoje" });

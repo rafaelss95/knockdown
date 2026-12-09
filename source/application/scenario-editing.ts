@@ -13,7 +13,7 @@ import type { DecisionView } from "#source/application/votes.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
-import type { AuctionStage, SaleTerms } from "#source/domain/sale-terms.ts";
+import type { SaleTerms } from "#source/domain/sale-terms.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
 import { memberActivity } from "#source/application/audit.ts";
@@ -24,9 +24,7 @@ import { decisionViews } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { canItemize } from "#source/domain/cost-line.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
-import { emptySaleTerms, nextStage } from "#source/domain/sale-terms.ts";
-
-const ISO_DATE_LENGTH = 10;
+import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 
 export async function showLot(
   ports: Ports,
@@ -51,7 +49,6 @@ export async function showLot(
     people,
     saleTerms,
     saleTermsHistory: await ports.saleTerms.history(opportunity.id),
-    upcomingStage: nextStage(saleTerms, ports.clock().slice(0, ISO_DATE_LENGTH)),
     versions: await ports.opportunities.versions(opportunity.id),
   };
 }
@@ -200,7 +197,6 @@ export type LotView = {
   people: readonly Person[];
   saleTerms: SaleTerms;
   saleTermsHistory: readonly SaleTermsVersion[];
-  upcomingStage: AuctionStage | null;
   versions: readonly LotVersion[];
 };
 

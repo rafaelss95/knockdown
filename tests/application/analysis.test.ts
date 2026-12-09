@@ -47,6 +47,7 @@ test("opens a new lot with the cost template and a task for every missing input"
       { length: view.analysis.scenario.costLines.length },
       () => TaskKind.FILL_COST_LINE,
     ),
+    TaskKind.RECORD_AUCTION_DATES,
     TaskKind.CHECK_PROPERTY_TAX,
     TaskKind.REQUEST_REVIEW,
   ]);

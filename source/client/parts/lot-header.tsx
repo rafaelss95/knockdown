@@ -3,9 +3,9 @@ import { Show } from "solid-js";
 import type { LotPageView } from "#source/contract/api.ts";
 import { costsCsvPath, resumeMoves } from "#source/client/api/lots.ts";
 import { boardColumnLabel, copy } from "#source/client/copy.ts";
-import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
 import { lotFactsText, lotPricesText, lotTitle } from "#source/client/lot-summary.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
+import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
 import { createViewAction } from "#source/client/parts/view-action.ts";
 import { dossierPath } from "#source/client/paths.ts";
 
@@ -31,14 +31,7 @@ export function LotHeader(props: LotHeaderProps): JSX.Element {
       <h1>{lotTitle(props.view.opportunity.lot)}</h1>
       <p class="muted">{lotFactsText(props.view.opportunity.lot)}</p>
       <p>{lotPricesText(props.view.opportunity.lot)}</p>
-      <Show when={props.view.upcomingStage}>
-        {(stage) => (
-          <p>
-            {copy.nextStage}: {formatCalendarDate(stage().startsOn)} ·{" "}
-            {formatMoney(stage().minimumPriceInCents)}
-          </p>
-        )}
-      </Show>
+      <StageDeadline showsMissing showsPrice stage={props.view.analysis.upcomingStage} />
       <p>
         <Show when={props.view.opportunity.lot.link.length > 0}>
           <a href={props.view.opportunity.lot.link} rel="noreferrer" target="_blank">

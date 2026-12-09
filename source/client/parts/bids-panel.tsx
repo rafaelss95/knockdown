@@ -86,10 +86,8 @@ function BidForm(props: BidFormProps): JSX.Element {
       { length: Math.max(props.view.saleTerms.stages.length, DEFAULT_STAGE_COUNT) },
       (_, index) => index + 1,
     );
-  const upcomingStageNumber = (): number | null => {
-    const upcoming = props.view.upcomingStage;
-    return upcoming == null ? null : props.view.saleTerms.stages.indexOf(upcoming) + 1;
-  };
+  const upcomingStageNumber = (): number | null =>
+    props.view.analysis.upcomingStage?.stageNumber ?? null;
   return (
     <form class="form form-inline" onSubmit={(event) => props.onSubmit(event)}>
       <label for="bid-amount">{copy.bidAmount}</label>

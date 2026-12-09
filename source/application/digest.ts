@@ -37,19 +37,26 @@ export function buildDigest(entries: readonly DigestEntry[], today: string): Dig
         address: opportunity.lot.address,
         bidInCents: stage.judgment.bidInCents,
         opportunityId: opportunity.id,
+        startsAt: stage.startsAt,
         startsOn: stage.startsOn,
         verdict: stage.judgment.verdict,
       });
     }
   }
   return {
-    auctions: auctions.toSorted((one, other) => one.startsOn.localeCompare(other.startsOn)),
+    auctions: auctions.toSorted((one, other) =>
+      auctionMoment(one).localeCompare(auctionMoment(other)),
+    ),
     belowTargetCount,
     worthwhile: worthwhile.toSorted(
       (one, other) =>
         (other.returnOnTotalCostInBasisPoints ?? 0) - (one.returnOnTotalCostInBasisPoints ?? 0),
     ),
   };
+}
+
+function auctionMoment(auction: DigestAuction): string {
+  return `${auction.startsOn} ${auction.startsAt ?? ""}`;
 }
 
 export function hasNews(digest: Digest): boolean {

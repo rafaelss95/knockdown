@@ -142,6 +142,7 @@ export type DigestAuction = {
   address: string;
   bidInCents: number | null;
   opportunityId: string;
+  startsAt: string | null;
   startsOn: string;
   verdict: Verdict;
 };

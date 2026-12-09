@@ -6,6 +6,7 @@ import { normalizedPlaceName } from "#source/domain/lot.ts";
 import { verdictRank } from "#source/domain/verdict.ts";
 
 const LOTS_PER_PAGE = 50;
+const UNDATED_DAY_COUNT = Number.MAX_SAFE_INTEGER;
 
 export function emptyListFilter(): ListFilter {
   return { city: "", column: null, isAwaitingMyVote: false, kind: null };
@@ -48,8 +49,13 @@ export function filterOpportunities(
 export function byVerdict(items: readonly OpportunityListItem[]): OpportunityListItem[] {
   return items.toSorted(
     (one, other) =>
-      verdictRank(one.analysis.judgment.verdict) - verdictRank(other.analysis.judgment.verdict),
+      verdictRank(one.analysis.judgment.verdict) - verdictRank(other.analysis.judgment.verdict) ||
+      daysToAuction(one) - daysToAuction(other),
   );
+}
+
+function daysToAuction(item: OpportunityListItem): number {
+  return item.analysis.upcomingStage?.dayCount ?? UNDATED_DAY_COUNT;
 }
 
 export function pageOf<T>(items: readonly T[], requestedPageNumber: number): ListPage<T> {

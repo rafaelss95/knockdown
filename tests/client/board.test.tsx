@@ -1,8 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
+import { cleanup, fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { expect, test, vi } from "vitest";
+import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 import { markupProblems } from "#tests/client/clean-markup.ts";
 import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
+import { apiClient } from "#tests/support/api-client.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 
 const FIRST_EMAIL = "first@example.test";
@@ -118,3 +120,22 @@ function pointAt(column: string): void {
     },
   });
 }
+
+test("shows on the card and in the list how long until the next auction", async () => {
+  const { opportunity, ports } = await referenceDeal();
+  await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/sale-terms`, {
+    ...emptySaleTerms(),
+    stages: [{ minimumPriceInCents: null, startsAt: "10:00", startsOn: "2026-12-11" }],
+  });
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/board`);
+  const deadline = await screen.findByText("em 2 dias");
+  expect(deadline).toHaveAttribute("data-tone", "warning");
+  expect(deadline.closest("p")).toHaveTextContent(
+    "Próximo leilão Praça 1 · 11 de dez. de 2026 às 10:00",
+  );
+  cleanup();
+  openApplication(`/groups/${opportunity.groupId}`);
+  await expect(screen.findByText("em 2 dias")).resolves.toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});

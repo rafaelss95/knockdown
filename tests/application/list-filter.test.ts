@@ -21,6 +21,7 @@ import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;
 const LAST_PAGE_NUMBER = 3;
+const LATER_DAY_COUNT = 9;
 
 async function listedLots(): Promise<OpportunityListItem[]> {
   const ports = testPorts();
@@ -95,7 +96,7 @@ test("splits a long list into pages of fifty and keeps the page inside the list"
   expect(pageOf([], 1)).toEqual({ items: [], pageCount: 1, pageNumber: 1 });
 });
 
-test("lists worthwhile lots first and losses last, keeping the order of equal verdicts", async () => {
+test("lists worthwhile lots first and losses last, then the nearest auction first", async () => {
   const items = await listedLots();
   const [apartment, house, land] = items;
   if (apartment == null || house == null || land == null) {
@@ -115,4 +116,20 @@ test("lists worthwhile lots first and losses last, keeping the order of equal ve
     ),
   ).toEqual(["land", "house", "apartment"]);
   expect(identifiers(byVerdict(items))).toEqual(identifiers(items));
+  const dated = (item: OpportunityListItem, dayCount: number): OpportunityListItem => ({
+    ...item,
+    analysis: {
+      ...item.analysis,
+      upcomingStage: {
+        dayCount,
+        minimumPriceInCents: null,
+        stageNumber: 1,
+        startsAt: null,
+        startsOn: "2026-12-20",
+      },
+    },
+  });
+  expect(
+    identifiers(byVerdict([house, dated(land, LATER_DAY_COUNT), dated(apartment, 1)])),
+  ).toEqual(["apartment", "land", "house"]);
 });

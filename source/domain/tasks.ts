@@ -24,6 +24,7 @@ export enum TaskKind {
   FILL_SALE_PRICE = "fill-sale-price",
   FIX_PURCHASE_GROUP = "fix-purchase-group",
   RECHECK_SALE_TERMS = "recheck-sale-terms",
+  RECORD_AUCTION_DATES = "record-auction-dates",
   REQUEST_REVIEW = "request-review",
   RESOLVE_CONCERN = "resolve-concern",
   RESOLVE_SOURCE_CONFLICT = "resolve-source-conflict",
@@ -49,6 +50,9 @@ export function derivedTasks(facts: TaskFacts): Task[] {
   }
   for (const field of facts.conflictingFields) {
     add(TaskKind.RESOLVE_SOURCE_CONFLICT, true, field, facts.lotOwnerId);
+  }
+  if (!facts.hasAuctionDates) {
+    add(TaskKind.RECORD_AUCTION_DATES, true, "", facts.lotOwnerId);
   }
   if (facts.needsSaleTermsCheck) {
     add(TaskKind.RECHECK_SALE_TERMS, true, "", dealOwnerId);
@@ -76,6 +80,7 @@ export function taskEffects(task: Task): TaskEffect[] {
   switch (task.kind) {
     case TaskKind.ADD_NOTICE_LINK:
     case TaskKind.ADD_PROPERTY_RECORD_LINK:
+    case TaskKind.RECORD_AUCTION_DATES:
     case TaskKind.RESOLVE_CONCERN: {
       return effects;
     }
@@ -128,6 +133,7 @@ export type TaskFacts = {
   concerns: readonly ChecklistItem[];
   conflictingFields: readonly LotField[];
   groupProblems: readonly GroupProblem[];
+  hasAuctionDates: boolean;
   hasNoticeLink: boolean;
   hasPropertyRecordLink: boolean;
   hasSourceLink: boolean;

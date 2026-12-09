@@ -1,5 +1,9 @@
 const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/u;
+const clockTimePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const CALENDAR_DATE_LENGTH = 10;
+const AUCTION_TIME_ZONE = "-03:00";
+const AUCTION_OFFSET_IN_MILLISECONDS = -10_800_000;
+const DAY_IN_MILLISECONDS = 86_400_000;
 
 export function isCalendarDate(text: string): boolean {
   if (!calendarDatePattern.test(text)) {
@@ -7,6 +11,26 @@ export function isCalendarDate(text: string): boolean {
   }
   const date = new Date(`${text}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
+
+export function isClockTime(text: string): boolean {
+  return clockTimePattern.test(text);
+}
+
+export function auctionDateOf(isoTime: string): string {
+  return calendarDateOf(
+    new Date(Date.parse(isoTime) + AUCTION_OFFSET_IN_MILLISECONDS).toISOString(),
+  );
+}
+
+export function auctionInstant(date: string, time: string): number {
+  return Date.parse(`${date}T${time}:00${AUCTION_TIME_ZONE}`);
+}
+
+export function dayCountBetween(from: string, to: string): number {
+  return Math.round(
+    (Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / DAY_IN_MILLISECONDS,
+  );
 }
 
 export function calendarDateOf(isoTime: string): string {

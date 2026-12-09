@@ -56,6 +56,7 @@ export const copy = {
     "Preço de venda do m² por cidade ou por bairro. Deixe o bairro vazio para valer na cidade toda. O preço do bairro vale mais que o da cidade, e quando o lote tem área vale o menor entre este preço e a parte da avaliação.",
   assumptionsHelp:
     "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa.",
+  auctionDatesPending: "Sem data de leilão",
   auctionStage: "Praça",
   auctioneer: "Leiloeiro",
   author: "Registrado por",
@@ -206,8 +207,8 @@ export const copy = {
   myShare: "Minha cota",
   neededReviews: "Revisões que este lote precisa",
   needsLawyer: "Precisa de advogado",
+  nextAuction: "Próximo leilão",
   nextPage: "Próxima",
-  nextStage: "Próxima praça",
   note: "Observação",
   noticeLink: "Link do edital",
   occupancy: "Ocupação declarada",
@@ -291,6 +292,7 @@ export const copy = {
   sourcePending: "Fonte pendente",
   stageDate: "Data da praça",
   stagePrice: "Lance mínimo",
+  stageTime: "Horário da praça",
   stagesPending: "Nenhuma praça registrada",
   state: "Estado",
   states: "Estados, separados por vírgula",
@@ -391,6 +393,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   "stage-date": "Digite uma data válida para cada praça.",
   "stage-order": "Coloque as praças em ordem de data.",
   "stage-price": "O lance mínimo de uma praça não pode ser negativo.",
+  "stage-time": "Digite um horário válido para cada praça.",
   state: "Digite o estado com duas letras, como SE.",
   status: "Escolha uma situação que combine com este lance.",
   subjects: "Escolha só assuntos que esta profissão cobre neste lote.",
@@ -1193,6 +1196,20 @@ export function shareModeLabel(mode: ShareMode): string {
   }
 }
 
+export function momentText(dateText: string, time: string | null): string {
+  return time == null ? dateText : `${dateText} às ${time}`;
+}
+
+export function dayCountText(dayCount: number): string {
+  if (dayCount === 0) {
+    return "hoje";
+  }
+  if (dayCount === 1) {
+    return "amanhã";
+  }
+  return `em ${String(dayCount)} dias`;
+}
+
 export function stageLabel(stageNumber: number): string {
   return `Praça ${String(stageNumber)}`;
 }
@@ -1228,6 +1245,9 @@ export function taskLabel(kind: TaskKind): string {
     }
     case TaskKind.RECHECK_SALE_TERMS: {
       return "Conferir de novo as condições de venda";
+    }
+    case TaskKind.RECORD_AUCTION_DATES: {
+      return "Registrar as datas do leilão";
     }
     case TaskKind.REQUEST_REVIEW: {
       return "Pedir uma revisão profissional";
@@ -1273,6 +1293,9 @@ export function taskReasonText(kind: TaskKind): string {
     case TaskKind.RECHECK_SALE_TERMS: {
       return "O leilão é nesta semana, e as datas e os valores foram conferidos antes disso.";
     }
+    case TaskKind.RECORD_AUCTION_DATES: {
+      return "Sem a data de cada praça não dá para saber até quando dar o lance.";
+    }
     case TaskKind.REQUEST_REVIEW: {
       return "Um profissional precisa revisar as hipóteses da área dele.";
     }
@@ -1316,6 +1339,9 @@ export function taskEvidenceText(kind: TaskKind): string {
     }
     case TaskKind.RECHECK_SALE_TERMS: {
       return "Abra o edital e salve as condições de venda de novo, mesmo que nada tenha mudado.";
+    }
+    case TaskKind.RECORD_AUCTION_DATES: {
+      return "As datas, os horários e os lances mínimos das praças, copiados do edital ou do site do leiloeiro.";
     }
     case TaskKind.REQUEST_REVIEW: {
       return "Nome, número de registro, data e escopo do profissional.";
@@ -1381,7 +1407,8 @@ function taskSubjectLabel(task: Task): string {
       const problem = enumValue(Object.values(GroupProblem), task.subject);
       return problem == null ? task.subject : groupProblemLabel(problem);
     }
-    case TaskKind.RECHECK_SALE_TERMS: {
+    case TaskKind.RECHECK_SALE_TERMS:
+    case TaskKind.RECORD_AUCTION_DATES: {
       return "";
     }
     case TaskKind.REQUEST_REVIEW: {

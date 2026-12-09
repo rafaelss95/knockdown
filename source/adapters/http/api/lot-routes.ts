@@ -486,7 +486,12 @@ function stagesFrom(body: JsonBody): AuctionStage[] {
     if (startsOn.length === 0) {
       continue;
     }
-    stages.push({ minimumPriceInCents: bodyInteger(stage, "minimumPriceInCents"), startsOn });
+    const startsAt = bodyText(stage, "startsAt");
+    stages.push({
+      minimumPriceInCents: bodyInteger(stage, "minimumPriceInCents"),
+      startsAt: startsAt.length === 0 ? null : startsAt,
+      startsOn,
+    });
   }
   return stages;
 }

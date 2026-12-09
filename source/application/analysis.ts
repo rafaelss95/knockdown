@@ -16,7 +16,7 @@ import type { DistrictBenchmarks, DistrictComparison } from "#source/domain/dist
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
 import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
-import type { AuctionStage } from "#source/domain/sale-terms.ts";
+import type { UpcomingStage } from "#source/domain/sale-terms.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
@@ -38,7 +38,7 @@ import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
-import { needsFreshCheck } from "#source/domain/sale-terms.ts";
+import { needsFreshCheck, upcomingStages } from "#source/domain/sale-terms.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
@@ -162,10 +162,10 @@ export async function analyzeOpportunity(
     debts: await ports.debts.forOpportunity(opportunity.id),
     fieldRecords: await ports.lotFields.forOpportunity(opportunity.id),
     members: await ports.deals.members(opportunity.id),
+    now: ports.clock(),
     reviews: await ports.reviews.forOpportunity(opportunity.id),
     saleTerms: await ports.saleTerms.checked(opportunity.id),
     stored: await storedScenario(ports, opportunity, actorId),
-    today: calendarDateOf(ports.clock()),
     versions: await ports.opportunities.versions(opportunity.id),
   };
   return analyzeRecords(opportunity, records, requestedBidInCents);
@@ -192,7 +192,7 @@ export async function groupRecords(ports: Ports, groupId: string): Promise<Group
   const saleTerms = await ports.saleTerms.checkedForGroup(groupId);
   const scenarios = await ports.scenarios.forGroup(groupId);
   const versions = await ports.opportunities.versionsForGroup(groupId);
-  const today = calendarDateOf(ports.clock());
+  const now = ports.clock();
   return {
     recordsOf: (opportunity) => ({
       answers: answers.get(opportunity.id) ?? [],
@@ -201,10 +201,10 @@ export async function groupRecords(ports: Ports, groupId: string): Promise<Group
       debts: debts.get(opportunity.id) ?? [],
       fieldRecords: fieldRecords.get(opportunity.id) ?? [],
       members: members.get(opportunity.id) ?? [],
+      now,
       reviews: reviews.get(opportunity.id) ?? [],
       saleTerms: saleTerms.get(opportunity.id) ?? null,
       stored: scenarios.get(opportunity.id) ?? defaultScenario(opportunity, ports.identifiers),
-      today,
       versions: versions.get(opportunity.id) ?? [],
     }),
   };
@@ -220,7 +220,11 @@ export function analyzeRecords(
   const fields = fieldViews(records.versions, records.fieldRecords);
   const needsSaleTermsCheck =
     saleTerms != null &&
-    needsFreshCheck(saleTerms.terms, calendarDateOf(saleTerms.checkedAt), records.today);
+    needsFreshCheck(
+      saleTerms.terms,
+      calendarDateOf(saleTerms.checkedAt),
+      calendarDateOf(records.now),
+    );
   const stages = saleTerms?.terms.stages ?? [];
   return analyze(
     {
@@ -228,11 +232,12 @@ export function analyzeRecords(
       debts,
       districtComparison: compareWithDistrict(opportunity.lot, benchmarks),
       fields,
+      hasAuctionDates: stages.length > 0,
       members,
       needsSaleTermsCheck,
       opportunity,
       reviews,
-      stages: stages.filter((stage) => stage.startsOn >= records.today),
+      stages: upcomingStages(stages, records.now),
       stored,
       targetReturnInBasisPoints: assumptions.targetReturnInBasisPoints,
     },
@@ -299,6 +304,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       concerns: concernsOf(answers),
       conflictingFields: conflictingFields(fields),
       groupProblems: problems,
+      hasAuctionDates: inputs.hasAuctionDates,
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
       hasSourceLink: opportunity.lot.link.length > 0,
@@ -310,6 +316,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       professionsToAsk: professionsToAsk(uncovered),
     }),
     uncoveredReviews: uncovered,
+    upcomingStage: inputs.stages[0] ?? null,
   };
 }
 
@@ -321,6 +328,8 @@ function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment
     }
     judged.push({
       judgment: judgeLot(scenario, stage.minimumPriceInCents, inputs.targetReturnInBasisPoints),
+      stageNumber: stage.stageNumber,
+      startsAt: stage.startsAt,
       startsOn: stage.startsOn,
     });
   }
@@ -342,11 +351,12 @@ type AnalysisInputs = {
   debts: readonly StoredDebt[];
   districtComparison: DistrictComparison | null;
   fields: readonly FieldView[];
+  hasAuctionDates: boolean;
   members: readonly DealMember[];
   needsSaleTermsCheck: boolean;
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
-  stages: readonly AuctionStage[];
+  stages: readonly UpcomingStage[];
   stored: StoredScenario;
   targetReturnInBasisPoints: number | null;
 };
@@ -378,6 +388,7 @@ export type LotAnalysis = {
   stageJudgments: readonly StageJudgment[];
   tasks: readonly Task[];
   uncoveredReviews: readonly ReviewSubject[];
+  upcomingStage: UpcomingStage | null;
 };
 
 type OpportunityRecords = {
@@ -387,15 +398,17 @@ type OpportunityRecords = {
   debts: readonly StoredDebt[];
   fieldRecords: readonly FieldVersion[];
   members: readonly DealMember[];
+  now: string;
   reviews: readonly StoredReview[];
   saleTerms: CheckedSaleTerms | null;
   stored: StoredScenario;
-  today: string;
   versions: readonly LotVersion[];
 };
 
 type StageJudgment = {
   judgment: Judgment;
+  stageNumber: number;
+  startsAt: string | null;
   startsOn: string;
 };
 
