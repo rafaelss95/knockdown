@@ -108,6 +108,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | An open decision lists who voted for, who voted against, and who has not voted, on the list and the lot page                                  | FR-19       | Done   |
 | Each import logs its file, its states, and its counts, including the unchanged lots and the rows not read                                     | Section 9   | Done   |
 | The members page shows the pilot metrics: weekly triage, triage within two days, time to decide, confirmed inputs, and bids above the ceiling | Section 11  | Done   |
+| A regression test keeps every text color at a contrast of 4.5 to 1 in both themes                                                             | FR-25       | Done   |
 
 ## M7 Later requirements
 
