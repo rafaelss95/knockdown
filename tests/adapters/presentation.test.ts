@@ -103,7 +103,7 @@ test("formats money, percentages, areas, and dates for the interface", () => {
     emptyArea: "",
     emptyMoney: "",
     emptyPercent: "",
-    money: "R$\u00a022.869,11",
+    money: "R$\u00A022.869,11",
     percent: "20,40%",
   });
 });

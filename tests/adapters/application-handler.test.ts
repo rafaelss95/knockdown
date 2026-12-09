@@ -182,7 +182,7 @@ test("edits a lot until it reproduces the reference example", async () => {
   );
   const page = await browser.get(lotPath);
   const markup = await page.text();
-  expect(markup).toContain("R$\u00a022.869,11");
+  expect(markup).toContain("R$\u00A022.869,11");
   expect(markup).toContain("20,40%");
   expect(markup).toContain("16,94%");
   expectCleanMarkup(markup);
@@ -209,8 +209,8 @@ test("edits a lot until it reproduces the reference example", async () => {
   );
   const itemizedPage = await browser.get(lotPath);
   const itemizedMarkup = await itemizedPage.text();
-  expect(itemizedMarkup).toContain("Falta detalhar R$\u00a032.574,11");
-  expect(itemizedMarkup).toContain("R$\u00a022.869,11");
+  expect(itemizedMarkup).toContain("Falta detalhar R$\u00A032.574,11");
+  expect(itemizedMarkup).toContain("R$\u00A022.869,11");
   expectCleanMarkup(itemizedMarkup);
 });
 
@@ -367,7 +367,7 @@ test("runs the group decisions through forms", async () => {
   );
   const confirmationMarkup = await confirmation.text();
   expect(confirmationMarkup).toContain("Registrar o lance dado");
-  expect(confirmationMarkup).toContain("Praça 1 · Caução R$\u00a05.000,00 · À vista");
+  expect(confirmationMarkup).toContain("Praça 1 · Caução R$\u00A05.000,00 · À vista");
   expectCleanMarkup(confirmationMarkup);
   const badDeposit = await browser.post(
     `${lotPath}/bids`,
@@ -382,7 +382,7 @@ test("runs the group decisions through forms", async () => {
   );
   const lotWithBid = await browser.get(lotPath);
   const lotWithBidMarkup = await lotWithBid.text();
-  expect(lotWithBidMarkup).toContain("Praça 1 · Caução R$\u00a05.000,00 · À vista");
+  expect(lotWithBidMarkup).toContain("Praça 1 · Caução R$\u00A05.000,00 · À vista");
   expect(lotWithBidMarkup).toMatch(/8 de dez\. de 2026 · Advogado ·\s+Ana Souza/u);
   expect(lotWithBidMarkup).toMatch(/Ônus na matrícula[^·]*·\s+Sem problema · None found · Record/u);
   const dossierWithAnswer = await browser.get(`${lotPath}/dossier`);
@@ -395,9 +395,9 @@ test("runs the group decisions through forms", async () => {
   const [opportunity] = await ports.opportunities.forGroup(groupId);
   const bidsPage = await browser.get(`${groupPath}/bids`);
   const bidsMarkup = await bidsPage.text();
-  expect(bidsMarkup).toContain("R$\u00a040.000,00");
+  expect(bidsMarkup).toContain("R$\u00A040.000,00");
   expect(bidsMarkup).toContain('<td data-label="Titular do lance">owner</td>');
-  expect(bidsMarkup).toContain('<td class="number" data-label="Minha cota">R$\u00a040.000,00</td>');
+  expect(bidsMarkup).toContain('<td class="number" data-label="Minha cota">R$\u00A040.000,00</td>');
   expectCleanMarkup(bidsMarkup);
   const [placed] = await ports.bids.forOpportunity(opportunity?.id ?? "");
   await browser.post(`${lotPath}/bids/${placed?.id ?? ""}/status`, form({ status: "outbid" }));
@@ -477,7 +477,7 @@ test("records a debt, adds it to the cost sheet, and removes it", async () => {
   const lotPage = await browser.get(lotPath);
   const lotMarkup = await lotPage.text();
   expect(lotMarkup).toContain("Dívidas que o comprador paga");
-  expect(lotMarkup).toContain("R$\u00a01.260,00");
+  expect(lotMarkup).toContain("R$\u00A01.260,00");
   expect(lotMarkup).toContain("Data de referência 8 de dez. de 2026");
   expectCleanMarkup(lotMarkup);
   const csv = await browser.get(`${lotPath}/costs.csv`);
@@ -529,7 +529,7 @@ test("confirms a lot value with its source and refuses a value without evidence"
   expect(saleType.status).toBe(HttpStatus.SEE_OTHER);
   const lotPage = await browser.get(lotPath);
   const lotMarkup = await lotPage.text();
-  expect(lotMarkup).toContain("Preço: R$\u00a085.000,00");
+  expect(lotMarkup).toContain("Preço: R$\u00A085.000,00");
   expect(lotMarkup).toContain("Auction notice");
   expectCleanMarkup(lotMarkup);
   const dossier = await browser.get(`${lotPath}/dossier`);
@@ -587,7 +587,7 @@ test("records the sale terms and shows the next auction stage", async () => {
   const lotPage = await browser.get(lotPath);
   const lotMarkup = await lotPage.text();
   expect(lotMarkup).toContain("Próxima praça: 30 de dez. de 2026");
-  expect(lotMarkup).toContain("Praça 1: 30 de dez. de 2026, R$\u00a078.556,78");
+  expect(lotMarkup).toContain("Praça 1: 30 de dez. de 2026, R$\u00A078.556,78");
   expect(lotMarkup).toContain("<dt>Regras de pagamento</dt><dd>Cash in 24 hours</dd>");
   expect(lotMarkup).toMatch(/<details>\s*<summary>Alterar as condições de venda<\/summary>/u);
   expect(lotMarkup).toContain('<span class="muted">· owner, 9 de dez. de 2026</span>');
@@ -753,7 +753,7 @@ test("simulates another group without changing the saved deal", async () => {
   ]);
   const simulated = await browser.get(`${lotPath}/group-simulation?${query.toString()}`);
   const simulatedMarkup = await simulated.text();
-  expect(simulatedMarkup).toContain("R$\u00a0120.000,00");
+  expect(simulatedMarkup).toContain("R$\u00A0120.000,00");
   expectCleanMarkup(simulatedMarkup);
   await expect(ports.opportunities.find(opportunity?.id ?? "")).resolves.toMatchObject({
     shareMode: "equal",
