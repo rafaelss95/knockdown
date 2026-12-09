@@ -15,6 +15,7 @@ import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
 import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
+import type { AuctionStage } from "#source/domain/sale-terms.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
@@ -210,6 +211,7 @@ export function analyzeRecords(
   const needsSaleTermsCheck =
     saleTerms != null &&
     needsFreshCheck(saleTerms.terms, calendarDateOf(saleTerms.checkedAt), records.today);
+  const stages = saleTerms?.terms.stages ?? [];
   return analyze(
     {
       answers,
@@ -219,6 +221,7 @@ export function analyzeRecords(
       needsSaleTermsCheck,
       opportunity,
       reviews,
+      stages: stages.filter((stage) => stage.startsOn >= records.today),
       stored,
       targetReturnInBasisPoints: assumptions.targetReturnInBasisPoints,
     },
@@ -252,6 +255,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     needed,
     reviews.map((entry) => entry.review),
   );
+  const stageJudgments = judgedStages(scenario, inputs);
   return {
     bidInCents,
     breakEven: breakEvenPoints(scenario, bidInCents),
@@ -263,11 +267,13 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     fields,
     groupPlan: plan,
     groupProblems: problems,
-    judgment: judgeLot(
-      scenario,
-      opportunity.lot.priceInCents ?? stored.plannedBidInCents,
-      inputs.targetReturnInBasisPoints,
-    ),
+    judgment:
+      headlineJudgment(stageJudgments) ??
+      judgeLot(
+        scenario,
+        opportunity.lot.priceInCents ?? stored.plannedBidInCents,
+        inputs.targetReturnInBasisPoints,
+      ),
     members,
     monthsRows: monthsSensitivity(scenario, bidInCents),
     neededReviews: needed,
@@ -275,6 +281,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     reviews,
     salePriceRows: salePriceSensitivity(scenario, bidInCents),
     scenario: stored,
+    stageJudgments,
     tasks: derivedTasks({
       bidderId: members.find((member) => member.role === MemberRole.BIDDER)?.personId ?? null,
       concerns: concernsOf(answers),
@@ -294,6 +301,30 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
   };
 }
 
+function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment[] {
+  const judged: StageJudgment[] = [];
+  for (const stage of inputs.stages) {
+    if (stage.minimumPriceInCents == null) {
+      continue;
+    }
+    judged.push({
+      judgment: judgeLot(scenario, stage.minimumPriceInCents, inputs.targetReturnInBasisPoints),
+      startsOn: stage.startsOn,
+    });
+  }
+  return judged;
+}
+
+function headlineJudgment(stageJudgments: readonly StageJudgment[]): Judgment | null {
+  let cheapest: Judgment | null = null;
+  for (const { judgment } of stageJudgments) {
+    if (cheapest == null || (judgment.bidInCents ?? 0) < (cheapest.bidInCents ?? 0)) {
+      cheapest = judgment;
+    }
+  }
+  return cheapest;
+}
+
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
@@ -302,6 +333,7 @@ type AnalysisInputs = {
   needsSaleTermsCheck: boolean;
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
+  stages: readonly AuctionStage[];
   stored: StoredScenario;
   targetReturnInBasisPoints: number | null;
 };
@@ -329,6 +361,7 @@ export type LotAnalysis = {
   reviews: readonly StoredReview[];
   salePriceRows: readonly SensitivityRow[];
   scenario: StoredScenario;
+  stageJudgments: readonly StageJudgment[];
   tasks: readonly Task[];
   uncoveredReviews: readonly ReviewSubject[];
 };
@@ -344,6 +377,11 @@ type OpportunityRecords = {
   stored: StoredScenario;
   today: string;
   versions: readonly LotVersion[];
+};
+
+export type StageJudgment = {
+  judgment: Judgment;
+  startsOn: string;
 };
 
 type PricedScenario = {
