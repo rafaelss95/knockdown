@@ -72,7 +72,7 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 ## M6 Gaps in the first release
 
-These parts of the requirements were still missing after M5. Each one became a task of its own, and every one is done.
+These parts of the requirements were still missing after M5. Each one is a task of its own. The last rows came from a second pass over every acceptance criterion.
 
 | Task                                                                                                            | Requirement | Status |
 | --------------------------------------------------------------------------------------------------------------- | ----------- | ------ |
@@ -86,6 +86,11 @@ These parts of the requirements were still missing after M5. Each one became a t
 | Auction dates and stages, the minimum price per stage, and the other sale terms of FR-04                        | FR-04       | Done   |
 | Show debts before and after the acquisition date                                                                | FR-09       | Done   |
 | A task to add the source link of a manual lot                                                                   | FR-03       | Done   |
+| Each task shows its reason, the evidence it needs, a suggested person, and the results it affects               | FR-08       |        |
+| Split the aggregate line and show how much is itemized and how much is left                                     | FR-10       |        |
+| The dossier names its author                                                                                    | FR-28       | Done   |
+| Tables become lists on phones                                                                                   | FR-26       |        |
+| Simulate another member count, share mode, or contributions without saving                                      | FR-18       |        |
 
 ## M7 Later requirements
 

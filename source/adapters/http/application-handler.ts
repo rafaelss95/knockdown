@@ -443,7 +443,7 @@ async function dossier(context: RequestContext): Promise<Response> {
     context,
     view.opportunity.groupId,
     copy.dossier,
-    dossierBody(view, context.ports.clock()),
+    dossierBody(view, context.ports.clock(), context.actor.displayName),
   );
 }
 

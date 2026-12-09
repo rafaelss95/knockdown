@@ -1010,11 +1010,11 @@ function historyPanel(view: LotView): SafeHtml {
   </section>`;
 }
 
-export function dossierBody(view: LotView, generatedAt: string): SafeHtml {
+export function dossierBody(view: LotView, generatedAt: string, authorName: string): SafeHtml {
   const { lot } = view.opportunity;
   return markup`<article class="dossier">
 <h1>${copy.dossier} · ${propertyKindLabel(lot.kind)} · ${lot.address}</h1>
-<p class="muted">${formatDateTime(generatedAt)} · ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state}</p>
+<p class="muted">${copy.generatedBy} ${authorName} · ${formatDateTime(generatedAt)} · ${lot.district}, ${lot.city ?? copy.locationPending} - ${lot.state}</p>
 <p class="muted">${copy.breakEvenNote}</p>
 ${resultsPanel(view)}
 <section class="panel"><h2>${copy.costSheet}</h2><table class="sheet"><thead><tr><th scope="col">${copy.metric}</th><th scope="col">${copy.formula}</th><th scope="col">${copy.evidence}</th><th class="number" scope="col">${copy.result}</th></tr></thead><tbody>${view.analysis.scenario.costLines.map((line, index) => markup`<tr><th scope="row">${line.label}</th><td>${costKindLabel(line.kind)}</td><td>${evidenceLabel(line.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null)}</td></tr>`)}${view.analysis.debtLine == null ? "" : markup`<tr><th scope="row">${copy.buyerDebts}</th><td>${costKindLabel(view.analysis.debtLine.kind)}</td><td>${evidenceLabel(view.analysis.debtLine.evidence.evidenceClass)}</td><td class="number">${formatMoney(view.analysis.debtLine.amountInCents)}</td></tr>`}</tbody></table></section>
