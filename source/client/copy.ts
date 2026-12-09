@@ -48,9 +48,12 @@ export const copy = {
   assumedDeed: "Escritura e registro (R$)",
   assumedIncomeTax: "Imposto de renda sobre o ganho (%)",
   assumedPropertyTax: "IPTU por mês (R$)",
-  assumedRenovation: "Reforma (R$)",
+  assumedRenovation: "Reforma por lote, quando o lote não tem área (R$)",
+  assumedRenovationPerSquareMeter: "Reforma por m² (R$)",
   assumedTransferTax: "ITBI (% do lance)",
   assumptions: "Premissas do grupo",
+  assumptionsCityPrices:
+    "Preço de venda do m² por cidade. Quando o lote tem área, vale o menor entre este preço e a parte da avaliação.",
   assumptionsHelp:
     "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa.",
   auctionStage: "Praça",
@@ -205,6 +208,7 @@ export const copy = {
   previousPage: "Anterior",
   price: "Preço",
   pricePending: "Preço pendente",
+  pricePerSquareMeter: "Preço do m² (R$)",
   principal: "Principal",
   productName: "Knockdown",
   profession: "Profissão",
@@ -322,6 +326,8 @@ export const problemTexts: Readonly<Record<string, string>> = {
   "bid-stage": "Escolha uma praça válida.",
   checklist: "Escolha um item do checklist e a situação dele.",
   "checklist-item": "Esse item do checklist não vale para a modalidade de venda deste lote.",
+  "city-price":
+    "Cada cidade precisa de nome, UF com duas letras e um valor de zero ou mais por m².",
   "class-without-value": "Digite o valor ou marque que ele está faltando.",
   column: "Escolha a coluna para onde o card vai.",
   "confirmation-without-source": "Um valor confirmado precisa da fonte.",

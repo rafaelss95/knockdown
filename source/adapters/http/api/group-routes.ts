@@ -24,6 +24,7 @@ import {
   bodyEnum,
   bodyEnums,
   bodyInteger,
+  bodyObjects,
   bodyText,
   bodyTexts,
   jsonBody,
@@ -242,6 +243,11 @@ function assumptionsFrom(body: JsonBody): AssumptionsRequest {
     appraisalShareInBasisPoints: bodyInteger(body, "appraisalShareInBasisPoints"),
     auctioneerCommissionInBasisPoints: bodyInteger(body, "auctioneerCommissionInBasisPoints"),
     brokerageInBasisPoints: bodyInteger(body, "brokerageInBasisPoints"),
+    cityPrices: bodyObjects(body, "cityPrices").map((price) => ({
+      city: bodyText(price, "city"),
+      pricePerSquareMeterInCents: bodyInteger(price, "pricePerSquareMeterInCents") ?? -1,
+      state: bodyText(price, "state"),
+    })),
     condominiumFeePerMonthInCents: bodyInteger(body, "condominiumFeePerMonthInCents"),
     deedAndRegistrationInCents: bodyInteger(body, "deedAndRegistrationInCents"),
     incomeTaxInBasisPoints: bodyInteger(body, "incomeTaxInBasisPoints"),
@@ -249,6 +255,7 @@ function assumptionsFrom(body: JsonBody): AssumptionsRequest {
     municipalPropertyTaxPerMonthInCents: bodyInteger(body, "municipalPropertyTaxPerMonthInCents"),
     propertyTransferTaxInBasisPoints: bodyInteger(body, "propertyTransferTaxInBasisPoints"),
     renovationInCents: bodyInteger(body, "renovationInCents"),
+    renovationPerSquareMeterInCents: bodyInteger(body, "renovationPerSquareMeterInCents"),
     targetReturnInBasisPoints: bodyInteger(body, "targetReturnInBasisPoints"),
   };
 }

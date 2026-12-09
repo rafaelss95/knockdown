@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { useParams } from "@solidjs/router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { AssumptionsRequest, SettingsView } from "#source/contract/api.ts";
+import type { CityPrice } from "#source/contract/shared.ts";
 import {
   addMember,
   loadSettings,
@@ -22,6 +23,7 @@ import { enumValue } from "#source/client/enums.ts";
 import {
   basisPointsToField,
   centsToField,
+  parseCents,
   formatCalendarDate,
   formatPercent,
 } from "#source/client/format.ts";
@@ -62,6 +64,11 @@ const assumptionFields: readonly AssumptionField[] = [
     unit: AssumptionUnit.PERCENT,
   },
   { label: copy.assumedDeed, name: "deedAndRegistrationInCents", unit: AssumptionUnit.MONEY },
+  {
+    label: copy.assumedRenovationPerSquareMeter,
+    name: "renovationPerSquareMeterInCents",
+    unit: AssumptionUnit.MONEY,
+  },
   { label: copy.assumedRenovation, name: "renovationInCents", unit: AssumptionUnit.MONEY },
   {
     label: copy.assumedCondominiumFee,
@@ -141,6 +148,7 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
     for (const field of assumptionFields) {
       request[field.name] = typedAssumption(form, field);
     }
+    request.cityPrices = typedCityPrices(form);
     const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
     if (isSaved) {
       await settleBoard(props.groupId);
@@ -167,6 +175,35 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
                 </>
               )}
             </For>
+            <fieldset class="choices">
+              <legend>{copy.assumptionsCityPrices}</legend>
+              <For each={[...saved.cityPrices, null]}>
+                {(price) => (
+                  <div class="form-inline">
+                    <input
+                      aria-label={copy.city}
+                      defaultValue={price?.city ?? ""}
+                      name="pricedCity"
+                      type="text"
+                    />
+                    <input
+                      aria-label={copy.state}
+                      defaultValue={price?.state ?? ""}
+                      maxlength="2"
+                      name="pricedState"
+                      type="text"
+                    />
+                    <input
+                      aria-label={copy.pricePerSquareMeter}
+                      defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
+                      inputmode="decimal"
+                      name="cityPricePerSquareMeter"
+                      type="text"
+                    />
+                  </div>
+                )}
+              </For>
+            </fieldset>
             <ProblemList problems={action.problems()} />
             <button class="button" disabled={action.isSaving()} type="submit">
               {copy.save}
@@ -176,6 +213,23 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
       </Show>
     </section>
   );
+}
+
+function typedCityPrices(form: FormData): CityPrice[] {
+  const states = formTexts(form, "pricedState");
+  const prices = formTexts(form, "cityPricePerSquareMeter");
+  const cityPrices: CityPrice[] = [];
+  for (const [index, city] of formTexts(form, "pricedCity").entries()) {
+    if (city.trim().length === 0) {
+      continue;
+    }
+    cityPrices.push({
+      city,
+      pricePerSquareMeterInCents: parseCents(prices[index] ?? "") ?? -1,
+      state: states[index] ?? "",
+    });
+  }
+  return cityPrices;
 }
 
 function typedAssumption(form: FormData, field: AssumptionField): number | null {
@@ -397,9 +451,11 @@ function membersOf<T extends string>(members: readonly T[], texts: readonly stri
 
 type AssumptionField = {
   label: string;
-  name: keyof AssumptionsRequest;
+  name: NumericAssumption;
   unit: AssumptionUnit;
 };
+
+type NumericAssumption = Exclude<keyof AssumptionsRequest, "cityPrices">;
 
 type PilotFigure = {
   label: string;
