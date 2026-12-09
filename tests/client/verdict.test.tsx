@@ -214,6 +214,7 @@ test("saves a sale price per square meter for a city", async () => {
   const panel = section("Premissas do grupo");
   fireEvent.input(within(panel).getByLabelText("Cidade"), { target: { value: "Aracaju" } });
   fireEvent.input(within(panel).getByLabelText("Estado"), { target: { value: "se" } });
+  fireEvent.input(within(panel).getByLabelText("Bairro"), { target: { value: "Jabotiana" } });
   fireEvent.input(within(panel).getByLabelText("Preço do m² (R$)"), {
     target: { value: "2.500,00" },
   });
@@ -229,6 +230,7 @@ test("saves a sale price per square meter for a city", async () => {
   const saved = section("Premissas do grupo");
   const [state] = within(saved).getAllByLabelText("Estado");
   expect(state).toHaveValue("SE");
+  expect(within(saved).getAllByLabelText("Bairro")[0]).toHaveValue("Jabotiana");
   expect(within(saved).getAllByLabelText("Preço do m² (R$)")[0]).toHaveValue("2500,00");
   expect(within(saved).getByLabelText("Reforma por m² (R$)")).toHaveValue("300,00");
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

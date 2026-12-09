@@ -248,6 +248,7 @@ function assumptionsFrom(body: JsonBody): AssumptionsRequest {
     brokerageInBasisPoints: bodyInteger(body, "brokerageInBasisPoints"),
     cityPrices: bodyObjects(body, "cityPrices").map((price) => ({
       city: bodyText(price, "city"),
+      district: bodyText(price, "district"),
       pricePerSquareMeterInCents: bodyInteger(price, "pricePerSquareMeterInCents") ?? -1,
       state: bodyText(price, "state"),
     })),
