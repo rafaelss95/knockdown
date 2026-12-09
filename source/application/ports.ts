@@ -77,7 +77,14 @@ export type GroupRepository = {
   find: (groupId: string) => Promise<PurchaseGroup | null>;
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
   members: (groupId: string) => Promise<readonly Person[]>;
+  rules: (groupId: string) => Promise<readonly GroupRule[]>;
+  saveRule: (groupId: string, rule: GroupRule) => Promise<void>;
   saveSearch: (groupId: string, search: SavedSearch) => Promise<void>;
+};
+
+export type GroupRule = {
+  rule: DecisionRule;
+  subject: DecisionSubject;
 };
 
 type Identified = {

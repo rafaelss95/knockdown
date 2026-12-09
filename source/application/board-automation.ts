@@ -1,14 +1,10 @@
 import type { Activity, ActivityDetail, Opportunity, Ports } from "#source/application/ports.ts";
 import type { CardFacts } from "#source/domain/board.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
+import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { settleColumn } from "#source/domain/board.ts";
-import {
-  DecisionOutcome,
-  DecisionSubject,
-  defaultRule,
-  tallyVotes,
-} from "#source/domain/decision.ts";
+import { DecisionOutcome, DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { criticalTaskCount } from "#source/domain/tasks.ts";
 
 async function cardFacts(ports: Ports, opportunity: Opportunity): Promise<CardFacts> {
@@ -18,7 +14,9 @@ async function cardFacts(ports: Ports, opportunity: Opportunity): Promise<CardFa
   const triageVotes = await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE);
   const auctionVotes = await ports.votes.latest(opportunity.id, DecisionSubject.ENTER_AUCTION);
   const bids = await ports.bids.forOpportunity(opportunity.id);
-  const auction = tallyVotes(defaultRule(DecisionSubject.ENTER_AUCTION), voters, auctionVotes);
+  const auctionRule = await ruleFor(ports, opportunity.groupId, DecisionSubject.ENTER_AUCTION);
+  const triageRule = await ruleFor(ports, opportunity.groupId, DecisionSubject.TRIAGE);
+  const auction = tallyVotes(auctionRule, voters, auctionVotes);
   return {
     bidStatus: bids.at(-1)?.status ?? null,
     criticalTaskCount: criticalTaskCount(analysis.tasks),
@@ -26,7 +24,7 @@ async function cardFacts(ports: Ports, opportunity: Opportunity): Promise<CardFa
     hasCeiling: analysis.ceilingInCents != null,
     hasNoticeLink: opportunity.noticeLink.length > 0,
     hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
-    triageOutcome: tallyVotes(defaultRule(DecisionSubject.TRIAGE), voters, triageVotes).outcome,
+    triageOutcome: tallyVotes(triageRule, voters, triageVotes).outcome,
   };
 }
 

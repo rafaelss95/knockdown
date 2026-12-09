@@ -1,9 +1,16 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
 import type { ImportSummary } from "#source/application/opportunities.ts";
-import type { Person, PurchaseGroup } from "#source/application/ports.ts";
-import { copy, propertyKindLabel, saleTypeLabel } from "#source/adapters/http/copy.ts";
+import type { GroupRule, Person, PurchaseGroup } from "#source/application/ports.ts";
+import {
+  copy,
+  decisionRuleLabel,
+  decisionSubjectLabel,
+  propertyKindLabel,
+  saleTypeLabel,
+} from "#source/adapters/http/copy.ts";
 import { centsToInput, basisPointsToInput } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
+import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
 
@@ -26,7 +33,11 @@ export function groupsBody(groups: readonly PurchaseGroup[]): SafeHtml {
     </form>`;
 }
 
-export function settingsBody(group: PurchaseGroup, members: readonly Person[]): SafeHtml {
+export function settingsBody(
+  group: PurchaseGroup,
+  members: readonly Person[],
+  rules: readonly GroupRule[],
+): SafeHtml {
   const search = group.savedSearch;
   return markup`<h1>${group.name}</h1>
     <section aria-labelledby="members-title" class="panel">
@@ -42,6 +53,24 @@ export function settingsBody(group: PurchaseGroup, members: readonly Person[]): 
         <input id="member-email" name="email" required type="email" />
         <button class="button" type="submit">${copy.addMember}</button>
       </form>
+    </section>
+    <section aria-labelledby="rules-title" class="panel">
+      <h2 id="rules-title">${copy.decisionRules}</h2>
+      ${rules.map(
+        (
+          item,
+        ) => markup`<form action="/groups/${group.id}/rules" class="form form-inline" method="post">
+          <input name="subject" type="hidden" value="${item.subject}" />
+          <label for="rule-${item.subject}">${decisionSubjectLabel(item.subject)}</label>
+          <select id="rule-${item.subject}" name="rule">
+            ${Object.values(DecisionRule).map(
+              (rule) =>
+                markup`<option${item.rule === rule ? " selected" : ""} value="${rule}">${decisionRuleLabel(rule)}</option>`,
+            )}
+          </select>
+          <button class="button" type="submit">${copy.save}</button>
+        </form>`,
+      )}
     </section>
     <section aria-labelledby="search-title" class="panel">
       <h2 id="search-title">${copy.savedSearch}</h2>

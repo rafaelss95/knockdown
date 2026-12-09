@@ -1,7 +1,9 @@
-import type { Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
+import type { GroupRule, Person, Ports, PurchaseGroup } from "#source/application/ports.ts";
+import type { DecisionRule } from "#source/domain/decision.ts";
 import type { SavedSearch } from "#source/domain/lot.ts";
 import { requireGroup } from "#source/application/access.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
+import { DecisionSubject, defaultRule } from "#source/domain/decision.ts";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
@@ -72,11 +74,34 @@ export async function showGroup(
   groupId: string,
 ): Promise<GroupDetails> {
   const group = await requireGroup(ports, actor.id, groupId);
-  return { group, members: await ports.groups.members(groupId) };
+  const rules: GroupRule[] = [];
+  for (const subject of Object.values(DecisionSubject)) {
+    rules.push({ rule: await ruleFor(ports, groupId, subject), subject });
+  }
+  return { group, members: await ports.groups.members(groupId), rules };
 }
 
 export async function groupsOf(ports: Ports, actor: Person): Promise<readonly PurchaseGroup[]> {
   return ports.groups.forPerson(actor.id);
+}
+
+export async function ruleFor(
+  ports: Ports,
+  groupId: string,
+  subject: DecisionSubject,
+): Promise<DecisionRule> {
+  const rules = await ports.groups.rules(groupId);
+  return rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
+}
+
+export async function saveDecisionRule(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  rule: GroupRule,
+): Promise<void> {
+  await requireGroup(ports, actor.id, groupId);
+  await ports.groups.saveRule(groupId, rule);
 }
 
 export async function saveSearch(
@@ -92,4 +117,5 @@ export async function saveSearch(
 export type GroupDetails = {
   group: PurchaseGroup;
   members: readonly Person[];
+  rules: readonly GroupRule[];
 };

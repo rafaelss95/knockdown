@@ -5,10 +5,11 @@ import type { Lot } from "#source/domain/lot.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity } from "#source/application/analysis.ts";
 import { automaticActivity, settleOpportunity } from "#source/application/board-automation.ts";
+import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn, manualMoveProblem } from "#source/domain/board.ts";
-import { DecisionSubject, defaultRule, tallyVotes } from "#source/domain/decision.ts";
+import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { ShareMode } from "#source/domain/group.ts";
 import { lotChanges, LotSource, matchesSearch } from "#source/domain/lot.ts";
 
@@ -134,6 +135,7 @@ export async function listOpportunities(
   await requireGroup(ports, actor.id, groupId);
   const people = await ports.groups.members(groupId);
   const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
   const items: OpportunityListItem[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
     const votes = await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE);
@@ -141,7 +143,7 @@ export async function listOpportunities(
       analysis: await analyzeOpportunity(ports, opportunity, null, null),
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
-      triage: tallyVotes(defaultRule(DecisionSubject.TRIAGE), voters, votes),
+      triage: tallyVotes(triageRule, voters, votes),
     });
   }
   return items;

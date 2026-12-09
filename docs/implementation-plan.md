@@ -76,7 +76,7 @@ These parts of the requirements are not built yet. Each one is a task of its own
 
 | Task                                                                            | Requirement | Status |
 | ------------------------------------------------------------------------------- | ----------- | ------ |
-| Edit the decision rule of each subject per group                                | FR-19       |        |
+| Edit the decision rule of each subject per group                                | FR-19       | Done   |
 | Record evidence for each lot field, not only for scenario inputs and cost lines | FR-05       |        |
 | IPTU and other debt lines with years, amounts, and status                       | FR-09       |        |
 | Checklist answers with evidence and professional reviews with name and scope    | FR-07       |        |

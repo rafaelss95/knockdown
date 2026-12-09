@@ -2,7 +2,7 @@ import { ActivityKind } from "#source/application/ports.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { DecisionOutcome, DecisionSubject } from "#source/domain/decision.ts";
+import { DecisionOutcome, DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { ChecklistItem, SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { BindingLimit, GroupProblem, MemberRole, ShareMode } from "#source/domain/group.ts";
@@ -38,6 +38,7 @@ export const copy = {
   costSheet: "Cost sheet",
   createGroup: "Create the group",
   crossOriginRefused: "Cross-origin requests cannot change data.",
+  decisionRules: "Decision rules",
   description: "Description",
   discount: "Discount",
   district: "District",
@@ -362,6 +363,20 @@ export function costKindLabel(kind: CostLineKind): string {
     }
     case CostLineKind.PERCENTAGE_OF_SALE: {
       return "Percentage of the sale price";
+    }
+  }
+}
+
+export function decisionRuleLabel(rule: DecisionRule): string {
+  switch (rule) {
+    case DecisionRule.EVERYONE: {
+      return "Everyone";
+    }
+    case DecisionRule.MAJORITY_OF_PEOPLE: {
+      return "Majority of people";
+    }
+    case DecisionRule.MAJORITY_OF_SHARES: {
+      return "Majority of shares";
     }
   }
 }

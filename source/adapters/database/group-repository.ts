@@ -2,7 +2,8 @@ import type { Database, Row } from "#source/adapters/database/database.ts";
 import type { GroupRepository, PurchaseGroup } from "#source/application/ports.ts";
 import { savedSearchFromJson } from "#source/adapters/database/lot-json.ts";
 import { personFrom } from "#source/adapters/database/people-repository.ts";
-import { textColumn } from "#source/adapters/database/rows.ts";
+import { enumMember, textColumn } from "#source/adapters/database/rows.ts";
+import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 
 export function groupRepository(database: Database): GroupRepository {
   return {
@@ -52,6 +53,24 @@ export function groupRepository(database: Database): GroupRepository {
         .bind(groupId)
         .all();
       return results.map((row) => personFrom(row));
+    },
+    rules: async (groupId) => {
+      const { results } = await database
+        .prepare("SELECT subject, rule FROM decision_rules WHERE group_id = ? ORDER BY subject")
+        .bind(groupId)
+        .all();
+      return results.map((row) => ({
+        rule: enumMember(Object.values(DecisionRule), textColumn(row, "rule")),
+        subject: enumMember(Object.values(DecisionSubject), textColumn(row, "subject")),
+      }));
+    },
+    saveRule: async (groupId, rule) => {
+      await database
+        .prepare(
+          "INSERT INTO decision_rules (group_id, subject, rule) VALUES (?, ?, ?) ON CONFLICT (group_id, subject) DO UPDATE SET rule = excluded.rule",
+        )
+        .bind(groupId, rule.subject, rule.rule)
+        .run();
     },
     saveSearch: async (groupId, search) => {
       await database

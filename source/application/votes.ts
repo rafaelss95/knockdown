@@ -2,8 +2,9 @@ import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
 import type { DecisionSubject, Tally, VoteChoice } from "#source/domain/decision.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
+import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
-import { defaultRule, tallyVotes } from "#source/domain/decision.ts";
+import { tallyVotes } from "#source/domain/decision.ts";
 
 export async function castVote(
   ports: Ports,
@@ -13,7 +14,7 @@ export async function castVote(
   choice: VoteChoice,
 ): Promise<VoteResult> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const rule = defaultRule(subject);
+  const rule = await ruleFor(ports, opportunity.groupId, subject);
   const now = ports.clock();
   await ports.votes.add(opportunity.id, {
     choice,

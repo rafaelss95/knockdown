@@ -73,6 +73,16 @@ test("signs a person in, starts a group, and imports the CAIXA list", async () =
   expectCleanMarkup(listMarkup);
   const boardPage = await browser.get(`${groupPath}/board`);
   expectCleanMarkup(await boardPage.text());
+  const ruleSaved = await browser.post(
+    `${groupPath}/rules`,
+    form({ rule: "everyone", subject: "triage" }),
+  );
+  expect(ruleSaved.headers.get("Location")).toBe(`${groupPath}/settings`);
+  const ruleRejected = await browser.post(
+    `${groupPath}/rules`,
+    form({ rule: "dice", subject: "triage" }),
+  );
+  expect(ruleRejected.status).toBe(HttpStatus.BAD_REQUEST);
   const settingsPage = await browser.get(`${groupPath}/settings`);
   expectCleanMarkup(await settingsPage.text());
   const importPage = await browser.get(`${groupPath}/import`);

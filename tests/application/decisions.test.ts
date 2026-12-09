@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
 import { updateDocuments } from "#source/application/opportunities.ts";
+import { ruleFor, saveDecisionRule } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { castVote } from "#source/application/votes.ts";
@@ -9,6 +10,7 @@ import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import {
   DecisionOutcome,
+  DecisionRule,
   DecisionSubject,
   defaultRule,
   VoteChoice,
@@ -139,4 +141,28 @@ test("settles every card in the daily job and logs the run", async () => {
   });
   const [latest] = await ports.activities.recent(opportunity.groupId, 1);
   expect(latest).toMatchObject({ detail: { checked: 1, moved: 1 }, kind: ActivityKind.DAILY_RUN });
+});
+
+test("follows a group rule that needs everyone in triage", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second] = people;
+  if (first == null || second == null) {
+    return;
+  }
+  await saveDecisionRule(ports, first, opportunity.groupId, {
+    rule: DecisionRule.EVERYONE,
+    subject: DecisionSubject.TRIAGE,
+  });
+  await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+  const result = await castVote(
+    ports,
+    second,
+    opportunity.id,
+    DecisionSubject.TRIAGE,
+    VoteChoice.FOR,
+  );
+  expect(result.tally.outcome).toBe(DecisionOutcome.OPEN);
+  await expect(ruleFor(ports, opportunity.groupId, DecisionSubject.ENTER_AUCTION)).resolves.toBe(
+    DecisionRule.EVERYONE,
+  );
 });

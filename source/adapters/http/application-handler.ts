@@ -49,6 +49,7 @@ import {
   addGroupMember,
   createGroup,
   groupsOf,
+  saveDecisionRule,
   saveSearch,
   showGroup,
   signIn,
@@ -64,7 +65,7 @@ import { castVote } from "#source/application/votes.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
-import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, ShareMode } from "#source/domain/group.ts";
@@ -84,6 +85,7 @@ const routes = [
   { handler: settings, method: HttpMethod.GET, pattern: "/groups/:groupId/settings" },
   { handler: newMember, method: HttpMethod.POST, pattern: "/groups/:groupId/members" },
   { handler: search, method: HttpMethod.POST, pattern: "/groups/:groupId/search" },
+  { handler: rule, method: HttpMethod.POST, pattern: "/groups/:groupId/rules" },
   { handler: importPage, method: HttpMethod.GET, pattern: "/groups/:groupId/import" },
   { handler: importList, method: HttpMethod.POST, pattern: "/groups/:groupId/import" },
   {
@@ -246,7 +248,12 @@ async function bids(context: RequestContext): Promise<Response> {
 async function settings(context: RequestContext): Promise<Response> {
   const groupId = parameter(context, "groupId");
   const details = await showGroup(context.ports, context.actor, groupId);
-  return render(context, groupId, copy.members, settingsBody(details.group, details.members));
+  return render(
+    context,
+    groupId,
+    copy.members,
+    settingsBody(details.group, details.members, details.rules),
+  );
 }
 
 async function newMember(context: RequestContext): Promise<Response> {
@@ -267,6 +274,18 @@ async function search(context: RequestContext): Promise<Response> {
     saleTypes: enumList(Object.values(SaleType), formTexts(form, "saleTypes")),
     states: formList(form, "states").map((state) => state.toUpperCase()),
   });
+  return redirect(`/groups/${groupId}/settings`);
+}
+
+async function rule(context: RequestContext): Promise<Response> {
+  const groupId = parameter(context, "groupId");
+  const form = await context.request.formData();
+  const subject = enumValue(Object.values(DecisionSubject), formText(form, "subject"));
+  const decisionRule = enumValue(Object.values(DecisionRule), formText(form, "rule"));
+  if (subject == null || decisionRule == null) {
+    throw new ValidationError(["rule"]);
+  }
+  await saveDecisionRule(context.ports, context.actor, groupId, { rule: decisionRule, subject });
   return redirect(`/groups/${groupId}/settings`);
 }
 
