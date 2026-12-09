@@ -92,15 +92,20 @@ Each step is a vertical slice: the API calls with router tests that read JSON, t
 
 The session that started this plan could not install packages, so it built the API of each step first. The screens follow in a session that can install them.
 
-| Step              | API                                                                       | Screen      |
-| ----------------- | ------------------------------------------------------------------------- | ----------- |
-| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer | Not started |
-| Groups            | `GET` and `POST /api/groups`                                              | Not started |
-| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed              | Not started |
-| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                              | Not started |
-| Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules      | Not started |
+| Step              | API                                                                                         | Screen      |
+| ----------------- | ------------------------------------------------------------------------------------------- | ----------- |
+| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Not started |
+| Groups            | `GET` and `POST /api/groups`                                                                | Not started |
+| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Not started |
+| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Not started |
+| Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Not started |
+| Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Not started |
+| Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Not started |
+| Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Not started |
+| New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Not started |
+| Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Not started |
 
-An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, so the screen needs no second request.
+An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 
 ## Tests
 
