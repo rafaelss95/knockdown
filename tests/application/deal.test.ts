@@ -9,11 +9,14 @@ import {
 } from "#source/application/deal.ts";
 import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
 import { simulateGroup } from "#source/application/group-simulation.ts";
+import { recordLotField } from "#source/application/lot-fields.ts";
 import { signIn } from "#source/application/people.ts";
 import { showLot } from "#source/application/scenario-editing.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { ChecklistItem, ChecklistStatus } from "#source/domain/diligence.ts";
+import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
+import { EvidenceClass } from "#source/domain/evidence.ts";
 import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
+import { LotField } from "#source/domain/lot.ts";
 import { DealAssumption, Profession, ReviewProblem } from "#source/domain/review.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
@@ -153,6 +156,32 @@ test("turns a checklist concern into a critical task until it is cleared", async
       status: ChecklistStatus.CLEAR,
     }),
   ).rejects.toThrow(ValidationError);
+});
+
+test("keeps the shared checklist answers and drops the others when the sale type changes", async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  for (const item of [ChecklistItem.EVICTION_STEPS, ChecklistItem.LIENS]) {
+    await answerChecklistItem(ports, first, opportunity.id, {
+      item,
+      note: "",
+      source: "Property record",
+      status: ChecklistStatus.CONCERN,
+    });
+  }
+  await recordLotField(ports, first, opportunity.id, LotField.SALE_TYPE, SaleType.JUDICIAL, {
+    evidenceClass: EvidenceClass.CONFIRMED,
+    source: "Auction notice",
+  });
+  const judicial = await showLot(ports, first, opportunity.id, null);
+  expect(judicial.analysis.checklistAnswers.map((answer) => answer.item)).toEqual([
+    ChecklistItem.LIENS,
+  ]);
+  const concerns = judicial.analysis.tasks.filter((task) => task.kind === TaskKind.RESOLVE_CONCERN);
+  expect(concerns.map((task) => task.subject)).toEqual([ChecklistItem.LIENS]);
 });
 
 test("asks for a professional review until a member records one for every subject", async () => {

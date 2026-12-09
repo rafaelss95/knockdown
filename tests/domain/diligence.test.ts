@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { checklist, ChecklistItem, SaleType, specificItems } from "#source/domain/diligence.ts";
+import type { ChecklistAnswer } from "#source/domain/diligence.ts";
+import {
+  applicableAnswers,
+  checklist,
+  ChecklistItem,
+  ChecklistStatus,
+  SaleType,
+  specificItems,
+} from "#source/domain/diligence.ts";
 
 const SHARED_ITEM_COUNT = 11;
 
@@ -44,4 +52,27 @@ test("adds the items of each sale type", () => {
     ],
     [SaleType.OPEN_BIDDING, [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES]],
   ]);
+});
+
+test("keeps the answers to shared items and drops the items of another sale type", () => {
+  const answer = (item: ChecklistItem): ChecklistAnswer => ({
+    item,
+    note: "",
+    source: "Property record",
+    status: ChecklistStatus.CONCERN,
+  });
+  const answers = [
+    answer(ChecklistItem.COURT_CASE),
+    answer(ChecklistItem.EVICTION_STEPS),
+    answer(ChecklistItem.LIENS),
+  ];
+  expect(applicableAnswers(answers, SaleType.JUDICIAL)).toEqual([
+    answer(ChecklistItem.COURT_CASE),
+    answer(ChecklistItem.LIENS),
+  ]);
+  expect(applicableAnswers(answers, SaleType.EXTRAJUDICIAL)).toEqual([
+    answer(ChecklistItem.EVICTION_STEPS),
+    answer(ChecklistItem.LIENS),
+  ]);
+  expect(applicableAnswers(answers, null)).toEqual([answer(ChecklistItem.LIENS)]);
 });

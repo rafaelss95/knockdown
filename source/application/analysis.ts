@@ -19,7 +19,12 @@ import type { Task } from "#source/domain/tasks.ts";
 import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
-import { ChecklistItem, ChecklistStatus, concernsOf } from "#source/domain/diligence.ts";
+import {
+  applicableAnswers,
+  ChecklistItem,
+  ChecklistStatus,
+  concernsOf,
+} from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
@@ -234,7 +239,8 @@ export function analyzeRecords(
 }
 
 function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): LotAnalysis {
-  const { answers, debts, fields, members, opportunity, reviews, stored } = inputs;
+  const { debts, fields, members, opportunity, reviews, stored } = inputs;
+  const answers = applicableAnswers(inputs.answers, opportunity.lot.saleType);
   const debtLine = buyerDebtLine(debts);
   const scenario = toScenario(stored, debtLine);
   const bidInCents =

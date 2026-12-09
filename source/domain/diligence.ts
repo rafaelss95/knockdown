@@ -104,11 +104,21 @@ export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
 }
 
 export function checklist(saleType: SaleType): ChecklistEntry[] {
-  return [...sharedItems, ...specificItems(saleType)].map((item) => ({
+  return [sharedItems, specificItems(saleType)].flat().map((item) => ({
     isCritical: criticalItems.has(item),
     item,
     needsLawyer: lawyerItems.has(item),
   }));
+}
+
+export function applicableAnswers(
+  answers: readonly ChecklistAnswer[],
+  saleType: SaleType | null,
+): ChecklistAnswer[] {
+  const items = new Set<ChecklistItem>(
+    saleType == null ? sharedItems : [sharedItems, specificItems(saleType)].flat(),
+  );
+  return answers.filter((answer) => items.has(answer.item));
 }
 
 export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[] {

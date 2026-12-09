@@ -97,6 +97,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | The import lists the expected columns of a refused file and the reason for each row it could not read           | FR-02       | Done   |
 | A refused form explains each problem in plain words from the copy module, never with an internal code           | D-61        | Done   |
 | Filter the lot list by board column, property kind, city, and the lots waiting for my vote                      | Section 10  | Done   |
+| A new sale type drops the checklist items of the previous one and keeps the answers to the shared items         | FR-07       | Done   |
 
 ## M7 Later requirements
 
