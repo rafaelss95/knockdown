@@ -1,5 +1,6 @@
-import type { Database, Row } from "#source/adapters/database/database.ts";
+import type { Database, PreparedStatement, Row } from "#source/adapters/database/database.ts";
 import type { LotVersion, Opportunity, OpportunityRepository } from "#source/application/ports.ts";
+import { activityStatement } from "#source/adapters/database/activity-repository.ts";
 import { lotFromJson } from "#source/adapters/database/lot-json.ts";
 import {
   booleanColumn,
@@ -96,6 +97,23 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .bind(JSON.stringify(opportunityIds))
         .all();
       return new Map(results.map((row) => [textColumn(row, "opportunity_id"), versionFrom(row)]));
+    },
+    settleCards: async (cards) => {
+      const statements: PreparedStatement[] = [];
+      for (const card of cards) {
+        statements.push(
+          database
+            .prepare("UPDATE opportunities SET board_column = ?, updated_at = ? WHERE id = ?")
+            .bind(card.boardColumn, card.updatedAt, card.id),
+        );
+        for (const activity of card.activities) {
+          statements.push(activityStatement(database, activity));
+        }
+      }
+      if (statements.length === 0) {
+        return;
+      }
+      await database.batch(statements);
     },
     update: async (opportunity) => {
       await database

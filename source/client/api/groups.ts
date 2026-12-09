@@ -16,6 +16,7 @@ import type {
   RuleRequest,
   SearchRequest,
   SettingsView,
+  SettleView,
 } from "#source/contract/api.ts";
 import { getJson, postJson } from "#source/client/api/transport.ts";
 
@@ -81,6 +82,15 @@ export async function finishListImport(
   request: ImportFinishRequest,
 ): Promise<ImportResultView> {
   return postJson<ImportResultView>(`${GROUPS_PATH}/${groupId}/import/finish`, request);
+}
+
+export async function settleBoard(groupId: string): Promise<boolean> {
+  try {
+    await postJson<SettleView>(`${GROUPS_PATH}/${groupId}/settle`, {});
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {

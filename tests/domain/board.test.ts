@@ -18,6 +18,7 @@ import { Verdict } from "#source/domain/verdict.ts";
 const quiet: CardFacts = {
   bidStatus: null,
   criticalTaskCount: 0,
+  discardReason: null,
   hasBidDecision: false,
   hasCeiling: false,
   hasNoticeLink: false,
@@ -47,11 +48,50 @@ test("discards an open triage card whose verdict is a loss, but never against th
     }),
     inAnalysis: automaticMove(BoardColumn.IN_ANALYSIS, loss),
     open: automaticMove(BoardColumn.DISCOVERED, loss),
+    worthwhile: automaticMove(BoardColumn.DISCOVERED, { ...quiet, verdict: Verdict.WORTHWHILE }),
   }).toEqual({
     approved: { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS },
     belowTarget: null,
     inAnalysis: null,
     open: { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED },
+    worthwhile: { reason: MoveReason.VERDICT_WORTHWHILE, to: BoardColumn.IN_ANALYSIS },
+  });
+});
+
+test("brings back a card the verdict discarded once it stops losing money", () => {
+  const discarded = { ...quiet, discardReason: MoveReason.VERDICT_LOSS };
+  expect({
+    belowTarget: settleColumn(BoardColumn.DISCARDED, {
+      ...discarded,
+      verdict: Verdict.BELOW_TARGET,
+    }),
+    byVotes: automaticMove(BoardColumn.DISCARDED, {
+      ...quiet,
+      discardReason: MoveReason.TRIAGE_REJECTED,
+      verdict: Verdict.WORTHWHILE,
+    }),
+    incomplete: automaticMove(BoardColumn.DISCARDED, discarded),
+    rejected: automaticMove(BoardColumn.DISCARDED, {
+      ...discarded,
+      triageOutcome: DecisionOutcome.REJECTED,
+      verdict: Verdict.WORTHWHILE,
+    }),
+    worthwhile: settleColumn(BoardColumn.DISCARDED, { ...discarded, verdict: Verdict.WORTHWHILE }),
+  }).toEqual({
+    belowTarget: {
+      column: BoardColumn.DISCOVERED,
+      moves: [{ reason: MoveReason.VERDICT_RECOVERED, to: BoardColumn.DISCOVERED }],
+    },
+    byVotes: null,
+    incomplete: null,
+    rejected: null,
+    worthwhile: {
+      column: BoardColumn.IN_ANALYSIS,
+      moves: [
+        { reason: MoveReason.VERDICT_RECOVERED, to: BoardColumn.DISCOVERED },
+        { reason: MoveReason.VERDICT_WORTHWHILE, to: BoardColumn.IN_ANALYSIS },
+      ],
+    },
   });
 });
 

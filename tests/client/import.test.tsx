@@ -8,6 +8,7 @@ import { apiClient, newGroupPath } from "#tests/support/api-client.ts";
 const { readFileSync } = process.getBuiltinModule("node:fs");
 const { join } = process.getBuiltinModule("node:path");
 const RETRY_WAIT_IN_MILLISECONDS = 5000;
+const LAST_REQUEST_COUNT = 2;
 const FAILURE_COUNT = 4;
 
 async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
@@ -37,7 +38,10 @@ test("imports the CAIXA list in parts and shows what changed", async () => {
   ).resolves.toBeVisible();
   expect(document.body).toHaveTextContent("Linha 8: Falta o número do imóvel");
   expect(worker.requests.filter((request) => request.endsWith("/import/parts"))).toHaveLength(1);
-  expect(worker.requests.at(-1)).toMatch(/\/import\/finish$/u);
+  expect(worker.requests.slice(-LAST_REQUEST_COUNT)).toEqual([
+    expect.stringMatching(/\/import\/finish$/u),
+    expect.stringMatching(/\/settle$/u),
+  ]);
   expect(document.querySelector("progress")).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

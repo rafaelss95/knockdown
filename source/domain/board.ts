@@ -26,6 +26,8 @@ export enum MoveReason {
   TRIAGE_REJECTED = "triage-rejected",
   UNDONE = "undone",
   VERDICT_LOSS = "verdict-loss",
+  VERDICT_RECOVERED = "verdict-recovered",
+  VERDICT_WORTHWHILE = "verdict-worthwhile",
 }
 
 const columnOrder = [
@@ -62,9 +64,10 @@ export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove 
         ? { reason: MoveReason.READY_FOR_BID, to: BoardColumn.READY_TO_BID }
         : null;
     }
-    case BoardColumn.DISCARDED:
-    case BoardColumn.WON: {
-      return null;
+    case BoardColumn.DISCARDED: {
+      return isRecovered(facts)
+        ? { reason: MoveReason.VERDICT_RECOVERED, to: BoardColumn.DISCOVERED }
+        : null;
     }
     case BoardColumn.DISCOVERED: {
       return triageMove(facts.triageOutcome, facts.verdict);
@@ -79,15 +82,24 @@ export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove 
         ? { reason: MoveReason.BID_PLACED, to: BoardColumn.BID_PLACED }
         : null;
     }
+    case BoardColumn.WON: {
+      return null;
+    }
   }
+}
+
+export function isSettlingColumn(column: BoardColumn): boolean {
+  return column !== BoardColumn.WON;
 }
 
 export function settleColumn(column: BoardColumn, facts: CardFacts): Settlement {
   const moves: BoardMove[] = [];
+  const visited = new Set([column]);
   let current = column;
   let move = automaticMove(current, facts);
-  while (move != null) {
+  while (move != null && !visited.has(move.to)) {
     moves.push(move);
+    visited.add(move.to);
     current = move.to;
     move = automaticMove(current, facts);
   }
@@ -112,6 +124,15 @@ export function isHoldingMove(from: BoardColumn, to: BoardColumn): boolean {
   return columnOrder.indexOf(to) < columnOrder.indexOf(from) || to === BoardColumn.DISCARDED;
 }
 
+function isRecovered(facts: CardFacts): boolean {
+  const hasProfit = facts.verdict === Verdict.WORTHWHILE || facts.verdict === Verdict.BELOW_TARGET;
+  return (
+    facts.discardReason === MoveReason.VERDICT_LOSS &&
+    hasProfit &&
+    facts.triageOutcome !== DecisionOutcome.REJECTED
+  );
+}
+
 function isReadyForBid(facts: CardFacts): boolean {
   return facts.criticalTaskCount === 0 && facts.hasCeiling && facts.hasBidDecision;
 }
@@ -122,12 +143,25 @@ function triageMove(outcome: DecisionOutcome, verdict: Verdict): BoardMove | nul
       return { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS };
     }
     case DecisionOutcome.OPEN: {
-      return verdict === Verdict.LOSS
-        ? { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED }
-        : null;
+      return verdictMove(verdict);
     }
     case DecisionOutcome.REJECTED: {
       return { reason: MoveReason.TRIAGE_REJECTED, to: BoardColumn.DISCARDED };
+    }
+  }
+}
+
+function verdictMove(verdict: Verdict): BoardMove | null {
+  switch (verdict) {
+    case Verdict.BELOW_TARGET:
+    case Verdict.INCOMPLETE: {
+      return null;
+    }
+    case Verdict.LOSS: {
+      return { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED };
+    }
+    case Verdict.WORTHWHILE: {
+      return { reason: MoveReason.VERDICT_WORTHWHILE, to: BoardColumn.IN_ANALYSIS };
     }
   }
 }
@@ -140,6 +174,7 @@ export type BoardMove = {
 export type CardFacts = {
   bidStatus: BidStatus | null;
   criticalTaskCount: number;
+  discardReason: MoveReason | null;
   hasBidDecision: boolean;
   hasCeiling: boolean;
   hasNoticeLink: boolean;

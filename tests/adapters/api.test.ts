@@ -7,6 +7,7 @@ import type {
   GroupLotsView,
   GroupsView,
   SettingsView,
+  SettleView,
 } from "#source/contract/api.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
 import { importLots } from "#source/application/list-import.ts";
@@ -123,6 +124,9 @@ test("saves the group assumptions and refuses a negative one", async () => {
   });
   const negative = await client.post(`${groupPath}/assumptions`, { monthsToSale: -1 });
   await expect(negative.json()).resolves.toEqual({ problems: ["amount"] });
+  await expect(jsonOf<SettleView>(client.post(`${groupPath}/settle`, {}))).resolves.toEqual({
+    moved: 0,
+  });
 });
 
 test("changes the members, the saved search, and a decision rule", async () => {

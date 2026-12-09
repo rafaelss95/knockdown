@@ -1,5 +1,5 @@
 import type { ImportPartView, ImportResultView } from "#source/contract/api.ts";
-import { finishListImport, sendListPart } from "#source/client/api/groups.ts";
+import { finishListImport, sendListPart, settleBoard } from "#source/client/api/groups.ts";
 import { HEAD_LINE_COUNT, PART_LINE_COUNT } from "#source/contract/list-import.ts";
 
 const MAXIMUM_FAILURE_COUNT = 4;
@@ -49,6 +49,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
     origin: job.origin,
     states: [...new Set(totals.states)],
   });
+  await settleBoard(job.groupId);
   return { end: ImportEnd.FINISHED, problem: null, result };
 }
 

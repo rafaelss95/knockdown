@@ -1,4 +1,4 @@
-import type { Database, Row } from "#source/adapters/database/database.ts";
+import type { Database, PreparedStatement, Row } from "#source/adapters/database/database.ts";
 import type { Activity, ActivityDetail, ActivityRepository } from "#source/application/ports.ts";
 import {
   booleanColumn,
@@ -9,23 +9,26 @@ import {
 } from "#source/adapters/database/rows.ts";
 import { ActivityKind } from "#source/application/ports.ts";
 
+export function activityStatement(database: Database, activity: Activity): PreparedStatement {
+  return database
+    .prepare(
+      "INSERT INTO activities (group_id, opportunity_id, kind, detail, is_automatic, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(
+      activity.groupId,
+      activity.opportunityId,
+      activity.kind,
+      JSON.stringify(activity.detail),
+      activity.isAutomatic ? 1 : 0,
+      activity.createdAt,
+      activity.createdBy,
+    );
+}
+
 export function activityRepository(database: Database): ActivityRepository {
   return {
     add: async (activity) => {
-      await database
-        .prepare(
-          "INSERT INTO activities (group_id, opportunity_id, kind, detail, is_automatic, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(
-          activity.groupId,
-          activity.opportunityId,
-          activity.kind,
-          JSON.stringify(activity.detail),
-          activity.isAutomatic ? 1 : 0,
-          activity.createdAt,
-          activity.createdBy,
-        )
-        .run();
+      await activityStatement(database, activity).run();
     },
     feed: async (groupId, kinds, limit) => {
       const { results } = await database
@@ -51,6 +54,23 @@ export function activityRepository(database: Database): ActivityRepository {
         .bind(opportunityId, kind)
         .first();
       return row == null ? null : activityFrom(row);
+    },
+    latestForGroup: async (groupId, kind) => {
+      const { results } = await database
+        .prepare(
+          "SELECT * FROM activities WHERE id IN (SELECT MAX(id) FROM activities WHERE group_id = ? AND kind = ? AND opportunity_id IS NOT NULL GROUP BY opportunity_id)",
+        )
+        .bind(groupId, kind)
+        .all();
+      const latest = new Map<string, Activity>();
+      for (const row of results) {
+        const activity = activityFrom(row);
+        if (activity.opportunityId == null) {
+          continue;
+        }
+        latest.set(activity.opportunityId, activity);
+      }
+      return latest;
     },
     recent: async (groupId, limit) => {
       const { results } = await database

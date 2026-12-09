@@ -901,6 +901,12 @@ export function moveReasonLabel(reason: MoveReason): string {
     case MoveReason.VERDICT_LOSS: {
       return "Pelas premissas do grupo, dá prejuízo já no lance mínimo";
     }
+    case MoveReason.VERDICT_RECOVERED: {
+      return "O veredito mudou e o lote deixou de dar prejuízo";
+    }
+    case MoveReason.VERDICT_WORTHWHILE: {
+      return "Pelas premissas do grupo, vale a pena";
+    }
   }
 }
 
