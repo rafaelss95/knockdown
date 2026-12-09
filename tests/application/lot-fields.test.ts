@@ -6,6 +6,7 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { FieldProblem } from "#source/domain/lot-evidence.ts";
 import { LotField } from "#source/domain/lot.ts";
+import { TaskKind } from "#source/domain/tasks.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
@@ -63,4 +64,44 @@ test("keeps a confirmed correction through later lists and shows every version",
       source: "",
     }),
   ).rejects.toThrow(new ValidationError([FieldProblem.CLASS_WITHOUT_VALUE]));
+});
+
+test("never lets a later list overwrite a confirmed value and asks the group to settle it", async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await importLots(ports, owner, group.id, [sampleLot()], "first.csv");
+  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const id = opportunity?.id ?? "";
+  const confirmedPrice = sampleLot().priceInCents;
+  await recordLotField(ports, owner, id, LotField.PRICE, confirmedPrice, {
+    evidenceClass: EvidenceClass.CONFIRMED,
+    source: "Auction notice",
+  });
+  await importLots(
+    ports,
+    owner,
+    group.id,
+    [sampleLot({ priceInCents: LOWER_PRICE_IN_CENTS })],
+    "second.csv",
+  );
+  const contradicted = await showLot(ports, owner, id, null);
+  expect(contradicted.opportunity.lot.priceInCents).toBe(confirmedPrice);
+  expect(contradicted.analysis.tasks).toContainEqual({
+    isCritical: true,
+    kind: TaskKind.RESOLVE_SOURCE_CONFLICT,
+    subject: LotField.PRICE,
+  });
+  await recordLotField(ports, owner, id, LotField.PRICE, LOWER_PRICE_IN_CENTS, {
+    evidenceClass: EvidenceClass.CONFIRMED,
+    source: "Second auction stage of the notice",
+  });
+  const settled = await showLot(ports, owner, id, null);
+  expect(settled.opportunity.lot.priceInCents).toBe(LOWER_PRICE_IN_CENTS);
+  expect(settled.analysis.tasks.map((task) => task.kind)).not.toContain(
+    TaskKind.RESOLVE_SOURCE_CONFLICT,
+  );
 });

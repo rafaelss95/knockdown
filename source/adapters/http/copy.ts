@@ -796,6 +796,9 @@ export function taskLabel(kind: TaskKind): string {
     case TaskKind.RESOLVE_CONCERN: {
       return "Resolve the concern";
     }
+    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+      return "Settle the value the latest list contradicts";
+    }
   }
 }
 
@@ -838,6 +841,10 @@ function taskSubjectLabel(task: Task): string {
     case TaskKind.RESOLVE_CONCERN: {
       const item = enumValue(Object.values(ChecklistItem), task.subject);
       return item == null ? task.subject : checklistLabel(item);
+    }
+    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+      const field = enumValue(Object.values(LotField), task.subject);
+      return field == null ? task.subject : lotFieldLabel(field);
     }
   }
 }

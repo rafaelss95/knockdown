@@ -11,6 +11,7 @@ import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { ShareMode } from "#source/domain/group.ts";
+import { confirmedFields } from "#source/domain/lot-evidence.ts";
 import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from "#source/domain/lot.ts";
 
 const MANUAL_ORIGIN = "manual";
@@ -179,10 +180,15 @@ async function recordChanges(
     return false;
   }
   const now = ports.clock();
+  const confirmed = confirmedFields(await ports.lotFields.forOpportunity(existing.id));
   await ports.opportunities.update({
     ...existing,
     isInLatestList: true,
-    lot: mergeReportedLot(existing.lot, lot, changes),
+    lot: mergeReportedLot(
+      existing.lot,
+      lot,
+      changes.filter((field) => !confirmed.includes(field)),
+    ),
     updatedAt: now,
   });
   await ports.opportunities.addVersion(existing.id, {

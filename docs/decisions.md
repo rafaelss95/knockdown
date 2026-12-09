@@ -102,11 +102,11 @@ Each debt line records who pays it as a hypothesis: the buyer, the seller, or th
 
 Why: a debt the buyer inherits is a cost like any other, and the group must see it in the ceiling without typing it twice.
 
-### D-18 A list change wins over a member's version, and only then
+### D-18 A list change never overwrites a confirmed value
 
-Each import compares the new list with the previous list, not with the values members recorded. A field the list did not change keeps the member's version. A field the list changed takes the new reported value, and the member's version stays in the history.
+Each import compares the new list with the previous list, not with the values members recorded. A field the list did not change keeps the member's version. A field the list changed takes the new reported value, unless a member confirmed that field. A confirmed field keeps its value, its history shows both values with their sources, and a critical task asks the group to settle the difference (FR-06).
 
-Why: the source changing a value is news the group must see, while a list that repeats an old value must not undo a member's work.
+Why: the source changing a value is news the group must see, while a value a member confirmed with a source changes only by a person's decision.
 
 ## Calculations
 

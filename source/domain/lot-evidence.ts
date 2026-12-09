@@ -34,6 +34,48 @@ export function fieldProblems(field: LotField, value: LotFieldValue, evidence: E
   return problems;
 }
 
+export function fieldViews(
+  reported: readonly ReportedVersion[],
+  recorded: readonly FieldVersion[],
+): FieldView[] {
+  return Object.values(LotField).map((field) => {
+    const history = fieldHistory(field, reported, recorded);
+    const confirmation = latestConfirmation(history);
+    return {
+      current: confirmation ?? history.at(-1) ?? null,
+      field,
+      hasConflict:
+        confirmation != null &&
+        history.some(
+          (entry) =>
+            entry.isFromList &&
+            entry.createdAt > confirmation.createdAt &&
+            entry.value !== confirmation.value,
+        ),
+      history,
+    };
+  });
+}
+
+export function confirmedFields(recorded: readonly FieldVersion[]): LotField[] {
+  return Object.values(LotField).filter(
+    (field) =>
+      recorded.findLast((entry) => entry.field === field)?.evidence.evidenceClass ===
+      EvidenceClass.CONFIRMED,
+  );
+}
+
+export function conflictingFields(views: readonly FieldView[]): LotField[] {
+  const fields: LotField[] = [];
+  for (const view of views) {
+    if (!view.hasConflict) {
+      continue;
+    }
+    fields.push(view.field);
+  }
+  return fields;
+}
+
 export function fieldHistory(
   field: LotField,
   reported: readonly ReportedVersion[],
@@ -55,6 +97,11 @@ export function fieldHistory(
   return history.toSorted((one, other) => one.createdAt.localeCompare(other.createdAt));
 }
 
+function latestConfirmation(history: readonly FieldVersion[]): FieldVersion | null {
+  const latest = history.findLast((entry) => !entry.isFromList) ?? null;
+  return latest?.evidence.evidenceClass === EvidenceClass.CONFIRMED ? latest : null;
+}
+
 function reportedValue(field: LotField, version: ReportedVersion): FieldVersion {
   const value = lotFieldValue(version.lot, field);
   return {
@@ -65,6 +112,7 @@ function reportedValue(field: LotField, version: ReportedVersion): FieldVersion 
       source: version.origin,
     },
     field,
+    isFromList: true,
     value,
   };
 }
@@ -78,7 +126,15 @@ export type FieldVersion = {
   createdAt: string;
   evidence: Evidence;
   field: LotField;
+  isFromList: boolean;
   value: LotFieldValue;
+};
+
+export type FieldView = {
+  current: FieldVersion | null;
+  field: LotField;
+  hasConflict: boolean;
+  history: readonly FieldVersion[];
 };
 
 export type ReportedVersion = {

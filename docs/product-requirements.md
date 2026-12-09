@@ -90,13 +90,14 @@ Every value has an evidence class, confirmed, reported, hypothesis, or missing, 
 - A missing value is never used as zero. A result that needs it shows "not calculated" and names the input.
 - The history of a value lists every version with its class, source, author, and time.
 - Each lot value shows its current class, source, author, and time. A member records a new version of a value with its class and source, and the dossier lists every lot value with its evidence.
-- A value a member recorded stays when a later list does not change it. A list that changes it brings the new value back as reported, and the history keeps the member's version (D-18).
+- A value a member recorded stays when a later list does not change it. A list that changes it brings the new value back as reported, unless a member confirmed it, and the history keeps every version (D-18).
 
 ### FR-06 Changes and alerts
 
 A new version of a price, a date, a payment rule, or the auction notice creates an alert in the activity feed and a comparison in the opportunity history. A later import never overwrites a confirmed value. It records the difference and opens a task.
 
 - Changing the minimum price from R$ 100,000.00 to R$ 90,000.00 shows both values, the source of each, and the time of the change.
+- When a list contradicts a confirmed value, the value stays, both versions show in its history, and a critical task asks the group to settle it.
 
 ### FR-07 Diligence by sale type
 

@@ -1,5 +1,4 @@
 import type { LotAnalysis } from "#source/application/analysis.ts";
-import type { LotFieldView } from "#source/application/lot-fields.ts";
 import type {
   Bid,
   LotVersion,
@@ -10,11 +9,11 @@ import type {
 } from "#source/application/ports.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
+import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { AuctionStage, SaleTerms } from "#source/domain/sale-terms.ts";
 import { requireOpportunity } from "#source/application/access.ts";
 import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
 import { settleOpportunity } from "#source/application/board-automation.ts";
-import { lotFieldViews } from "#source/application/lot-fields.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BidStatus } from "#source/domain/bid.ts";
 import { evidenceProblem } from "#source/domain/evidence.ts";
@@ -32,11 +31,12 @@ export async function showLot(
   const saleTerms = (await ports.saleTerms.find(opportunity.id)) ?? emptySaleTerms();
   const bids = await ports.bids.forOpportunity(opportunity.id);
   const won = bids.findLast((bid) => bid.status === BidStatus.WON) ?? null;
+  const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
   return {
     acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
-    analysis: await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
+    analysis,
     bids,
-    fields: await lotFieldViews(ports, opportunity),
+    fields: analysis.fields,
     opportunity,
     saleTerms,
     upcomingStage: nextStage(saleTerms, ports.clock().slice(0, ISO_DATE_LENGTH)),
@@ -139,7 +139,7 @@ export type LotView = {
   acquisitionYear: number | null;
   analysis: LotAnalysis;
   bids: readonly Bid[];
-  fields: readonly LotFieldView[];
+  fields: readonly FieldView[];
   opportunity: Opportunity;
   saleTerms: SaleTerms;
   upcomingStage: AuctionStage | null;

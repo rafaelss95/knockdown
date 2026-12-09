@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { ChecklistItem } from "#source/domain/diligence.ts";
 import { GroupProblem } from "#source/domain/group.ts";
+import { LotField } from "#source/domain/lot.ts";
 import { Profession } from "#source/domain/review.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
 import { criticalTaskCount, derivedTasks, TaskKind } from "#source/domain/tasks.ts";
@@ -8,6 +9,7 @@ import { criticalTaskCount, derivedTasks, TaskKind } from "#source/domain/tasks.
 test("turns every gap into a task and counts the critical ones", () => {
   const tasks = derivedTasks({
     concerns: [ChecklistItem.LIENS],
+    conflictingFields: [LotField.PRICE],
     groupProblems: [GroupProblem.BIDDER_COUNT],
     hasNoticeLink: false,
     hasPropertyRecordLink: false,
@@ -28,19 +30,21 @@ test("turns every gap into a task and counts the critical ones", () => {
     { isCritical: true, kind: TaskKind.FILL_MONTHS_TO_SALE, subject: "" },
     { isCritical: true, kind: TaskKind.FILL_COST_LINE, subject: "Renovation" },
     { isCritical: true, kind: TaskKind.RESOLVE_CONCERN, subject: ChecklistItem.LIENS },
+    { isCritical: true, kind: TaskKind.RESOLVE_SOURCE_CONFLICT, subject: LotField.PRICE },
     { isCritical: false, kind: TaskKind.ADD_SOURCE_LINK, subject: "" },
     { isCritical: false, kind: TaskKind.CHECK_PROPERTY_TAX, subject: "" },
     { isCritical: false, kind: TaskKind.CHOOSE_PURCHASE_STRUCTURE, subject: "" },
     { isCritical: false, kind: TaskKind.REQUEST_REVIEW, subject: Profession.LAWYER },
     { isCritical: false, kind: TaskKind.FIX_PURCHASE_GROUP, subject: GroupProblem.BIDDER_COUNT },
   ]);
-  expect({ critical: criticalTaskCount(tasks) }).toEqual({ critical: 6 });
+  expect({ critical: criticalTaskCount(tasks) }).toEqual({ critical: 7 });
 });
 
 test("opens no task when nothing is missing", () => {
   expect(
     derivedTasks({
       concerns: [],
+      conflictingFields: [],
       groupProblems: [],
       hasNoticeLink: true,
       hasPropertyRecordLink: true,

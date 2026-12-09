@@ -1,7 +1,7 @@
 import type { SafeHtml } from "#source/adapters/http/html.ts";
-import type { LotFieldView } from "#source/application/lot-fields.ts";
 import type { StoredCostLine, StoredDebt } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
+import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
 import {
   acceptanceLabel,
@@ -597,7 +597,7 @@ function factsPanel(view: LotView, base: string): SafeHtml {
   </section>`;
 }
 
-function factItem(entry: LotFieldView, base: string): SafeHtml {
+function factItem(entry: FieldView, base: string): SafeHtml {
   const evidence = entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: "" };
   const value = entry.current?.value ?? null;
   const prefix = `field-${entry.field}`;

@@ -72,7 +72,7 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 ## M6 Gaps in the first release
 
-These parts of the requirements are not built yet. Each one is a task of its own, in this order.
+These parts of the requirements were still missing after M5. Each one became a task of its own, and every one is done.
 
 | Task                                                                                                            | Requirement | Status |
 | --------------------------------------------------------------------------------------------------------------- | ----------- | ------ |

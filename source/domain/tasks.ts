@@ -1,5 +1,6 @@
 import type { ChecklistItem } from "#source/domain/diligence.ts";
 import type { GroupProblem } from "#source/domain/group.ts";
+import type { LotField } from "#source/domain/lot.ts";
 import type { Profession } from "#source/domain/review.ts";
 import type { MissingInput } from "#source/domain/scenario.ts";
 import { ScenarioInput } from "#source/domain/scenario.ts";
@@ -16,6 +17,7 @@ export enum TaskKind {
   FIX_PURCHASE_GROUP = "fix-purchase-group",
   REQUEST_REVIEW = "request-review",
   RESOLVE_CONCERN = "resolve-concern",
+  RESOLVE_SOURCE_CONFLICT = "resolve-source-conflict",
 }
 
 export function derivedTasks(facts: TaskFacts): Task[] {
@@ -31,6 +33,9 @@ export function derivedTasks(facts: TaskFacts): Task[] {
   }
   for (const concern of facts.concerns) {
     tasks.push({ isCritical: true, kind: TaskKind.RESOLVE_CONCERN, subject: concern });
+  }
+  for (const field of facts.conflictingFields) {
+    tasks.push({ isCritical: true, kind: TaskKind.RESOLVE_SOURCE_CONFLICT, subject: field });
   }
   if (!facts.hasSourceLink) {
     tasks.push({ isCritical: false, kind: TaskKind.ADD_SOURCE_LINK, subject: "" });
@@ -76,6 +81,7 @@ export type Task = {
 
 export type TaskFacts = {
   concerns: readonly ChecklistItem[];
+  conflictingFields: readonly LotField[];
   groupProblems: readonly GroupProblem[];
   hasNoticeLink: boolean;
   hasPropertyRecordLink: boolean;

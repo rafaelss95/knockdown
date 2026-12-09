@@ -46,6 +46,7 @@ function recordFrom(row: Row): FieldVersion {
       source: textColumn(row, "source"),
     },
     field: enumMember(Object.values(LotField), textColumn(row, "field")),
+    isFromList: false,
     value: valueFrom(textColumn(row, "value")),
   };
 }

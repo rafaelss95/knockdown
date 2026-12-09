@@ -10,6 +10,7 @@ import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
 import type { CostLine } from "#source/domain/cost-line.ts";
 import type { ChecklistAnswer } from "#source/domain/diligence.ts";
 import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
+import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { ReviewSubject } from "#source/domain/review.ts";
 import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
@@ -20,6 +21,7 @@ import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
 import { ChecklistItem, ChecklistStatus, concernsOf } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
 import { groupPlan, groupProblems } from "#source/domain/group.ts";
+import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
@@ -175,11 +177,18 @@ export async function analyzeOpportunity(
   const answers = await ports.checklists.answers(opportunity.id);
   const reviews = await ports.reviews.forOpportunity(opportunity.id);
   const debts = await ports.debts.forOpportunity(opportunity.id);
-  return analyze({ answers, debts, members, opportunity, reviews, stored }, requestedBidInCents);
+  const fields = fieldViews(
+    await ports.opportunities.versions(opportunity.id),
+    await ports.lotFields.forOpportunity(opportunity.id),
+  );
+  return analyze(
+    { answers, debts, fields, members, opportunity, reviews, stored },
+    requestedBidInCents,
+  );
 }
 
 function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): LotAnalysis {
-  const { answers, debts, members, opportunity, reviews, stored } = inputs;
+  const { answers, debts, fields, members, opportunity, reviews, stored } = inputs;
   const debtLine = buyerDebtLine(debts);
   const scenario = toScenario(stored, debtLine);
   const bidInCents =
@@ -211,6 +220,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     debtLine,
     debts,
     evaluation: evaluateScenario(scenario, bidInCents),
+    fields,
     groupPlan: plan,
     groupProblems: problems,
     members,
@@ -222,6 +232,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     scenario: stored,
     tasks: derivedTasks({
       concerns: concernsOf(answers),
+      conflictingFields: conflictingFields(fields),
       groupProblems: problems,
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
@@ -245,6 +256,7 @@ type TemplateLine = {
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
+  fields: readonly FieldView[];
   members: readonly DealMember[];
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
@@ -259,6 +271,7 @@ export type LotAnalysis = {
   debtLine: CostLine | null;
   debts: readonly StoredDebt[];
   evaluation: ScenarioEvaluation;
+  fields: readonly FieldView[];
   groupPlan: GroupPlan | null;
   groupProblems: readonly GroupProblem[];
   members: readonly DealMember[];
