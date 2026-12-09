@@ -82,6 +82,6 @@ test("keeps every version of the sale terms with its source, author, and time", 
     { author: owner.displayName, price: STAGE_PRICE_IN_CENTS, source: "Auction notice" },
     { author: owner.displayName, price: LOWER_STAGE_PRICE_IN_CENTS, source: "Notice addendum" },
   ]);
-  const [older, newer] = view.saleTermsHistory.map((version) => version.createdAt);
-  expect((older ?? "") < (newer ?? "")).toBe(true);
+  const [older, newer] = view.saleTermsHistory.map((version) => Date.parse(version.createdAt));
+  expect(older).toBeLessThan(newer ?? 0);
 });
