@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
-import { analyzeOpportunity, analyzeRecords, groupRecords } from "#source/application/analysis.ts";
+import {
+  AnalysisDepth,
+  analyzeOpportunity,
+  analyzeRecords,
+  groupRecords,
+} from "#source/application/analysis.ts";
 import { groupBids, recordBid } from "#source/application/bids.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
 import { recordDebt } from "#source/application/debts.ts";
@@ -117,11 +122,11 @@ test("analyzes every lot of a group read at once exactly as it analyzes one lot"
     if (each.id === unopened.id) {
       continue;
     }
-    expect(analyzeRecords(each, records.recordsOf(each), null)).toEqual(
+    expect(analyzeRecords(each, records.recordsOf(each), null, AnalysisDepth.FULL)).toEqual(
       await analyzeOpportunity(ports, each, null, null),
     );
   }
-  const fresh = analyzeRecords(unopened, records.recordsOf(unopened), null);
+  const fresh = analyzeRecords(unopened, records.recordsOf(unopened), null, AnalysisDepth.FULL);
   const alone = await analyzeOpportunity(ports, unopened, null, null);
   expect(fresh.scenario.costLines.map((line) => line.label)).toEqual(
     alone.scenario.costLines.map((line) => line.label),
@@ -168,3 +173,34 @@ type GroupQueryCounts = {
   dailyJobQueryCount: number;
   listQueryCount: number;
 };
+
+test("leaves the sensitivity tables out of a summary for the lists", async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
+  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  if (opportunity == null) {
+    return;
+  }
+  const records = await groupRecords(ports, group.id);
+  const summary = analyzeRecords(
+    opportunity,
+    records.recordsOf(opportunity),
+    null,
+    AnalysisDepth.SUMMARY,
+  );
+  const full = analyzeRecords(
+    opportunity,
+    records.recordsOf(opportunity),
+    null,
+    AnalysisDepth.FULL,
+  );
+  expect(summary.monthsRows).toEqual([]);
+  expect(summary.salePriceRows).toEqual([]);
+  expect(full.monthsRows.length).toBeGreaterThan(0);
+  expect(summary.judgment).toEqual({ ...full.judgment, maximumBidInCents: null });
+});

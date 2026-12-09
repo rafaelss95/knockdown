@@ -1,5 +1,5 @@
 import type { Scenario, ScenarioResult } from "#source/domain/scenario.ts";
-import { largestSatisfying } from "#source/domain/bisection.ts";
+import { largestAtLeast } from "#source/domain/bisection.ts";
 import { ratioInBasisPoints } from "#source/domain/money.ts";
 import {
   evaluateScenario,
@@ -14,10 +14,8 @@ export function returnCeiling(scenario: Scenario): number | null {
   if (salePriceInCents == null || missingInputs(scenario).length > 0) {
     return null;
   }
-  return largestSatisfying(
-    0,
-    salePriceInCents,
-    (bidInCents) => profitAt(scenario, bidInCents) >= scenario.targetProfitInCents,
+  return largestAtLeast(0, salePriceInCents, scenario.targetProfitInCents, (bidInCents) =>
+    profitAt(scenario, bidInCents),
   );
 }
 
@@ -38,14 +36,8 @@ export function breakEvenPoints(scenario: Scenario, bidInCents: number): BreakEv
 }
 
 function saleDrop(scenario: Scenario, result: ScenarioResult): number | null {
-  const drop = largestSatisfying(
-    0,
-    result.salePriceInCents,
-    (amountInCents) =>
-      profitAt(
-        withSalePrice(scenario, result.salePriceInCents - amountInCents),
-        result.bidInCents,
-      ) >= 0,
+  const drop = largestAtLeast(0, result.salePriceInCents, 0, (amountInCents) =>
+    profitAt(withSalePrice(scenario, result.salePriceInCents - amountInCents), result.bidInCents),
   );
   if (drop == null) {
     return null;
@@ -54,10 +46,8 @@ function saleDrop(scenario: Scenario, result: ScenarioResult): number | null {
 }
 
 function costRise(scenario: Scenario, result: ScenarioResult): number | null {
-  const extra = largestSatisfying(
-    0,
-    result.salePriceInCents,
-    (amountInCents) => profitAt(withExtraCost(scenario, amountInCents), result.bidInCents) >= 0,
+  const extra = largestAtLeast(0, result.salePriceInCents, 0, (amountInCents) =>
+    profitAt(withExtraCost(scenario, amountInCents), result.bidInCents),
   );
   if (extra == null) {
     return null;

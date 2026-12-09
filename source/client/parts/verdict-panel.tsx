@@ -15,6 +15,9 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
         {verdictLabel(judgment().verdict)}
       </p>
       <p>{verdictReason(judgment())}</p>
+      <Show when={props.analysis.usesDefaultTarget}>
+        <p class="muted">{copy.defaultsNotice}</p>
+      </Show>
       <Show when={judgment().maximumBidInCents}>
         {(maximumBidInCents) => (
           <p>

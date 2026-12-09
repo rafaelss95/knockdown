@@ -3,7 +3,7 @@ import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
 import type { Tally, VoteChoice } from "#source/domain/decision.ts";
 import type { Lot } from "#source/domain/lot.ts";
 import { requireGroup, requireOpportunity } from "#source/application/access.ts";
-import { analyzeRecords, groupRecords } from "#source/application/analysis.ts";
+import { AnalysisDepth, analyzeRecords, groupRecords } from "#source/application/analysis.ts";
 import { automaticActivity, settleOpportunity } from "#source/application/board-automation.ts";
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
@@ -103,7 +103,12 @@ export async function listOpportunities(
     const votes = triageVotes.get(opportunity.id) ?? [];
     const triage = tallyVotes(triageRule, voters, votes);
     items.push({
-      analysis: analyzeRecords(opportunity, records.recordsOf(opportunity), null),
+      analysis: analyzeRecords(
+        opportunity,
+        records.recordsOf(opportunity),
+        null,
+        AnalysisDepth.SUMMARY,
+      ),
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
       triage,

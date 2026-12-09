@@ -13,6 +13,7 @@ import {
 } from "#source/client/api/groups.ts";
 import {
   copy,
+  defaultPlaceholder,
   decisionRuleLabel,
   decisionSubjectLabel,
   hoursText,
@@ -39,6 +40,7 @@ import {
 import { usePageTitle } from "#source/client/page-title.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { createViewAction } from "#source/client/parts/view-action.ts";
+import { defaultAssumptions } from "#source/contract/shared.ts";
 import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
@@ -170,6 +172,7 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
                     id={`assumption-${field.name}`}
                     inputmode={field.unit === AssumptionUnit.MONTHS ? "numeric" : "decimal"}
                     name={field.name}
+                    placeholder={defaultText(field) ?? undefined}
                     type="text"
                   />
                 </>
@@ -252,6 +255,11 @@ function typedAssumption(form: FormData, field: AssumptionField): number | null 
       return optionalBasisPoints(form, field.name);
     }
   }
+}
+
+function defaultText(field: AssumptionField): string | null {
+  const value = defaultAssumptions()[field.name];
+  return value == null ? null : defaultPlaceholder(assumptionText(value, field.unit));
 }
 
 function assumptionText(value: number | null, unit: AssumptionUnit): string {

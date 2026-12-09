@@ -15,7 +15,12 @@ import type {
 import type { CardFacts } from "#source/domain/board.ts";
 import type { DecisionRule, Voter } from "#source/domain/decision.ts";
 import { requireGroup } from "#source/application/access.ts";
-import { analyzeOpportunity, analyzeRecords, groupRecords } from "#source/application/analysis.ts";
+import {
+  AnalysisDepth,
+  analyzeOpportunity,
+  analyzeRecords,
+  groupRecords,
+} from "#source/application/analysis.ts";
 import { buildDigest, hasNews } from "#source/application/digest.ts";
 import { ruleFor } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
@@ -29,6 +34,7 @@ import {
 import { calendarDateOf } from "#source/domain/calendar.ts";
 import { DecisionOutcome, DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
 import { criticalTaskCount } from "#source/domain/tasks.ts";
+import { Verdict } from "#source/domain/verdict.ts";
 
 const triageColumns: ReadonlySet<BoardColumn> = new Set([
   BoardColumn.DISCARDED,
@@ -149,7 +155,12 @@ async function settleGroup(
       continue;
     }
     run.checkedCount += 1;
-    const analysis = analyzeRecords(opportunity, records.recordsOf(opportunity), null);
+    const analysis = analyzeRecords(
+      opportunity,
+      records.recordsOf(opportunity),
+      null,
+      AnalysisDepth.SUMMARY,
+    );
     const facts = factsFrom(opportunity, analysis, context, {
       auctionVotes: auctionVotes.get(opportunity.id) ?? [],
       bids: bids.get(opportunity.id) ?? [],
@@ -212,7 +223,7 @@ function factsFrom(
     hasNoticeLink: opportunity.noticeLink.length > 0,
     hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
     triageOutcome: tallyVotes(context.triageRule, context.voters, card.triageVotes).outcome,
-    verdict: analysis.judgment.verdict,
+    verdict: analysis.usesDefaultTarget ? Verdict.INCOMPLETE : analysis.judgment.verdict,
   };
 }
 

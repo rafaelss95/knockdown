@@ -21,10 +21,15 @@ import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
 import type { SensitivityRow } from "#source/domain/sensitivity.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import type { Judgment } from "#source/domain/verdict.ts";
-import { assumedScenario, emptyAssumptions } from "#source/application/assumptions.ts";
+import {
+  assumedScenario,
+  emptyAssumptions,
+  targetReturnOf,
+  usesDefaultTarget,
+} from "#source/application/assumptions.ts";
 import { costTemplate, debtLineText } from "#source/application/cost-template.ts";
 import { calendarDateOf } from "#source/domain/calendar.ts";
-import { breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
+import { bidLimit, breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
 import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
 import {
@@ -42,7 +47,7 @@ import { needsFreshCheck, upcomingStages } from "#source/domain/sale-terms.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
 import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
 import { derivedTasks } from "#source/domain/tasks.ts";
-import { judgeLot } from "#source/domain/verdict.ts";
+import { judgeLot, quickJudgment, Verdict } from "#source/domain/verdict.ts";
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
 
@@ -117,6 +122,11 @@ function toMembers(members: readonly DealMember[]): Member[] {
   }));
 }
 
+export enum AnalysisDepth {
+  FULL = "full",
+  SUMMARY = "summary",
+}
+
 export async function opportunityScenario(
   ports: Ports,
   opportunity: Opportunity,
@@ -168,7 +178,7 @@ export async function analyzeOpportunity(
     stored: await storedScenario(ports, opportunity, actorId),
     versions: await ports.opportunities.versions(opportunity.id),
   };
-  return analyzeRecords(opportunity, records, requestedBidInCents);
+  return analyzeRecords(opportunity, records, requestedBidInCents, AnalysisDepth.FULL);
 }
 
 async function groupBenchmarks(ports: Ports, groupId: string): Promise<DistrictBenchmarks> {
@@ -214,6 +224,7 @@ export function analyzeRecords(
   opportunity: Opportunity,
   records: OpportunityRecords,
   requestedBidInCents: number | null,
+  depth: AnalysisDepth,
 ): LotAnalysis {
   const { answers, assumptions, benchmarks, debts, members, reviews, saleTerms } = records;
   const stored = assumedScenario(records.stored, opportunity.lot, assumptions);
@@ -230,6 +241,7 @@ export function analyzeRecords(
     {
       answers,
       debts,
+      depth,
       districtComparison: compareWithDistrict(opportunity.lot, benchmarks),
       fields,
       hasAuctionDates: stages.length > 0,
@@ -239,7 +251,8 @@ export function analyzeRecords(
       reviews,
       stages: upcomingStages(stages, records.now),
       stored,
-      targetReturnInBasisPoints: assumptions.targetReturnInBasisPoints,
+      targetReturnInBasisPoints: targetReturnOf(assumptions),
+      usesDefaultTarget: usesDefaultTarget(assumptions),
     },
     requestedBidInCents,
   );
@@ -272,9 +285,12 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     reviews.map((entry) => entry.review),
   );
   const stageJudgments = judgedStages(scenario, inputs);
+  const isFull = inputs.depth === AnalysisDepth.FULL;
   return {
     bidInCents,
-    breakEven: breakEvenPoints(scenario, bidInCents),
+    breakEven: isFull
+      ? breakEvenPoints(scenario, bidInCents)
+      : bidLimitOnly(scenario, bidInCents, returnLimit),
     ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
     checklistAnswers: answers,
     debtLine,
@@ -286,17 +302,13 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     groupProblems: problems,
     judgment:
       headlineJudgment(stageJudgments) ??
-      judgeLot(
-        scenario,
-        opportunity.lot.priceInCents ?? stored.plannedBidInCents,
-        inputs.targetReturnInBasisPoints,
-      ),
+      judgmentAt(scenario, opportunity.lot.priceInCents ?? stored.plannedBidInCents, inputs),
     members,
-    monthsRows: monthsSensitivity(scenario, bidInCents),
+    monthsRows: isFull ? monthsSensitivity(scenario, bidInCents) : [],
     neededReviews: needed,
     returnCeilingInCents: returnLimit,
     reviews,
-    salePriceRows: salePriceSensitivity(scenario, bidInCents),
+    salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
     scenario: stored,
     stageJudgments,
     tasks: derivedTasks({
@@ -317,7 +329,36 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     }),
     uncoveredReviews: uncovered,
     upcomingStage: inputs.stages[0] ?? null,
+    usesDefaultTarget: inputs.usesDefaultTarget,
   };
+}
+
+function bidLimitOnly(
+  scenario: Scenario,
+  bidInCents: number,
+  returnLimit: number | null,
+): BreakEvenPoints | null {
+  if (evaluateScenario(scenario, bidInCents).result == null) {
+    return null;
+  }
+  return {
+    bidLimitInCents: scenario.targetProfitInCents === 0 ? returnLimit : bidLimit(scenario),
+    costRiseInBasisPoints: null,
+    saleDropInBasisPoints: null,
+  };
+}
+
+function judgmentAt(
+  scenario: Scenario,
+  bidInCents: number | null,
+  inputs: AnalysisInputs,
+): Judgment {
+  const target = inputs.targetReturnInBasisPoints;
+  if (inputs.depth === AnalysisDepth.FULL) {
+    return judgeLot(scenario, bidInCents, target);
+  }
+  const quick = quickJudgment(scenario, bidInCents, target);
+  return quick.verdict === Verdict.WORTHWHILE ? judgeLot(scenario, bidInCents, target) : quick;
 }
 
 function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment[] {
@@ -327,7 +368,7 @@ function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment
       continue;
     }
     judged.push({
-      judgment: judgeLot(scenario, stage.minimumPriceInCents, inputs.targetReturnInBasisPoints),
+      judgment: judgmentAt(scenario, stage.minimumPriceInCents, inputs),
       stageNumber: stage.stageNumber,
       startsAt: stage.startsAt,
       startsOn: stage.startsOn,
@@ -349,6 +390,7 @@ function headlineJudgment(stageJudgments: readonly StageJudgment[]): Judgment | 
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
+  depth: AnalysisDepth;
   districtComparison: DistrictComparison | null;
   fields: readonly FieldView[];
   hasAuctionDates: boolean;
@@ -359,6 +401,7 @@ type AnalysisInputs = {
   stages: readonly UpcomingStage[];
   stored: StoredScenario;
   targetReturnInBasisPoints: number | null;
+  usesDefaultTarget: boolean;
 };
 
 type GroupRecords = {
@@ -389,6 +432,7 @@ export type LotAnalysis = {
   tasks: readonly Task[];
   uncoveredReviews: readonly ReviewSubject[];
   upcomingStage: UpcomingStage | null;
+  usesDefaultTarget: boolean;
 };
 
 type OpportunityRecords = {

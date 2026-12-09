@@ -173,6 +173,14 @@ test("saves the group assumptions on the members page and refuses a negative one
   await screen.findByRole("heading", { level: 2, name: "Premissas do grupo" });
   const panel = section("Premissas do grupo");
   const target = within(panel).getByLabelText("Retorno mínimo sobre o custo total (%)");
+  expect(target).toHaveAttribute("placeholder", "Padrão: 20,00");
+  expect(within(panel).getByLabelText("Meses até a venda")).toHaveAttribute(
+    "placeholder",
+    "Padrão: 12",
+  );
+  expect(
+    within(panel).getByLabelText("Reforma por lote, quando o lote não tem área (R$)"),
+  ).not.toHaveAttribute("placeholder");
   fireEvent.input(target, { target: { value: "20" } });
   fireEvent.input(
     within(panel).getByLabelText("Reforma por lote, quando o lote não tem área (R$)"),
@@ -267,5 +275,20 @@ test("compares the appraisal of a lot with its district", async () => {
   expect(verdict).toHaveTextContent("mediana do bairro (3 lotes)");
   expect(verdict).toHaveTextContent("(+100,00%)");
   expect(verdict).toHaveTextContent("bem acima da dos vizinhos");
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("warns that the verdicts use the system defaults until the group sets its target", async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace("/api/groups/", "");
+  const owner = await signIn(worker.ports, "owner@example.test");
+  await importLots(worker.ports, owner, groupId, [sampleLot()], "list.csv");
+  openApplication(`/groups/${groupId}`);
+  await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
+  expect(screen.getByRole("link", { name: "Ajustar as premissas" })).toHaveAttribute(
+    "href",
+    `/groups/${groupId}/settings`,
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

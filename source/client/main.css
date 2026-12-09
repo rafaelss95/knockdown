@@ -277,6 +277,14 @@ a {
   margin: 0;
 }
 
+.notice {
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+  border: 0.0625rem solid var(--color-warning);
+  border-radius: var(--radius-panel);
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
 .sort-row {
   align-items: center;
   display: flex;

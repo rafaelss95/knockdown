@@ -56,7 +56,7 @@ export const copy = {
   assumptionsCityPrices:
     "Preço de venda do m² por cidade ou por bairro. Deixe o bairro vazio para valer na cidade toda. O preço do bairro vale mais que o da cidade, e quando o lote tem área vale o menor entre este preço e a parte da avaliação.",
   assumptionsHelp:
-    "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa.",
+    "O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa. Um campo vazio usa o padrão do sistema mostrado nele: a comissão padrão é zero na venda direta da CAIXA e o condomínio padrão é zero fora de apartamentos. Os cards só andam sozinhos pelo veredito depois que o grupo salva a sua meta de retorno.",
   auctionDatesPending: "Sem data de leilão",
   auctionStage: "Praça",
   auctioneer: "Leiloeiro",
@@ -110,6 +110,8 @@ export const copy = {
   debtYear: "Ano",
   decisionRules: "Regras de decisão",
   declaredDebts: "Dívidas que o edital declara",
+  defaultsNotice:
+    "Os vereditos usam os valores padrão do sistema, e os cards ainda não andam sozinhos por eles. Ajuste as premissas e salve a meta de retorno do grupo.",
   deposit: "Caução",
   description: "Descrição",
   digestAuctions: "Praças nos próximos 7 dias",
@@ -213,6 +215,7 @@ export const copy = {
   note: "Observação",
   noticeLink: "Link do edital",
   occupancy: "Ocupação declarada",
+  openAssumptions: "Ajustar as premissas",
   openGroups: "Abrir seus grupos",
   outsideDeal: "Fora deste negócio",
   pages: "Páginas",
@@ -1219,6 +1222,10 @@ export function lotOrderLabel(order: LotOrder): string {
       return "Veredito";
     }
   }
+}
+
+export function defaultPlaceholder(text: string): string {
+  return `Padrão: ${text}`;
 }
 
 export function momentText(dateText: string, time: string | null): string {

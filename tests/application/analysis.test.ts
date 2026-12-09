@@ -24,7 +24,7 @@ import {
 const FIXED_COST_IN_CENTS = 100_000;
 const PLAN_BID_IN_CENTS = 5_642_589;
 
-test("opens a new lot with the cost template and a task for every missing input", async () => {
+test("opens a new lot with the cost template filled from the system defaults", async () => {
   const ports = testPorts();
   const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
   const [owner] = people;
@@ -34,21 +34,16 @@ test("opens a new lot with the cost template and a task for every missing input"
   await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   const view = await showLot(ports, owner, opportunity?.id ?? "", null);
-  expect(view.analysis.evaluation.result).toBeNull();
+  expect(view.analysis.evaluation.result).not.toBeNull();
   expect(view.analysis.scenario.costLines.map((line) => line.label)).toEqual(
     costTemplate().map((line) => line.label),
   );
   expect(view.analysis.tasks.map((task) => task.kind)).toEqual([
     TaskKind.ADD_NOTICE_LINK,
     TaskKind.ADD_PROPERTY_RECORD_LINK,
-    TaskKind.FILL_SALE_PRICE,
-    TaskKind.FILL_MONTHS_TO_SALE,
-    ...Array.from(
-      { length: view.analysis.scenario.costLines.length },
-      () => TaskKind.FILL_COST_LINE,
-    ),
     TaskKind.RECORD_AUCTION_DATES,
     TaskKind.CHECK_PROPERTY_TAX,
+    TaskKind.REQUEST_REVIEW,
     TaskKind.REQUEST_REVIEW,
   ]);
   expect(view.versions).toHaveLength(1);

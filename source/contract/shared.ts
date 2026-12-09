@@ -21,3 +21,5 @@ export { DealChange } from "#source/application/deal.ts";
 export { LinkKind } from "#source/application/opportunities.ts";
 export { SettingsPart } from "#source/application/people.ts";
 export { ActivityKind } from "#source/application/ports.ts";
+
+export { defaultAssumptions } from "#source/application/assumptions.ts";

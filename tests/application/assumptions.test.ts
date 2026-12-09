@@ -6,11 +6,18 @@ import type {
   Notifier,
   Person,
   Ports,
+  StoredCostLine,
 } from "#source/application/ports.ts";
-import { emptyAssumptions } from "#source/application/assumptions.ts";
+import type { Lot } from "#source/domain/lot.ts";
+import { defaultAssumptions, emptyAssumptions } from "#source/application/assumptions.ts";
 import { runDailyJob, settleTriage } from "#source/application/board-automation.ts";
 import { undoAutomaticMove } from "#source/application/board-moves.ts";
-import { assumptionSource } from "#source/application/cost-template.ts";
+import {
+  assumptionSource,
+  costTemplate,
+  defaultSource,
+  TemplateItem,
+} from "#source/application/cost-template.ts";
 import { importLots } from "#source/application/list-import.ts";
 import { openSearch, saveAssumptions, saveSearch } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
@@ -19,12 +26,15 @@ import { saveScenarioInputs, showLot } from "#source/application/scenario-editin
 import { ValidationError } from "#source/application/validation-error.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup } from "#source/domain/cost-line.ts";
+import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
+import { PropertyKind } from "#source/domain/lot.ts";
 import { emptySaleTerms } from "#source/domain/sale-terms.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
 
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
+const LOSING_PRICE_IN_CENTS = 13_093_000;
 const COMMISSION_IN_BASIS_POINTS = 500;
 const TRANSFER_TAX_IN_BASIS_POINTS = 300;
 const DEED_IN_CENTS = 250_000;
@@ -65,7 +75,10 @@ function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssum
   };
 }
 
-async function importedLot(assumptions: GroupAssumptions): Promise<ImportedLot> {
+async function importedLot(
+  assumptions: GroupAssumptions,
+  lot: Lot = sampleLot(),
+): Promise<ImportedLot> {
   const ports = testPorts();
   const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
   const [owner] = people;
@@ -73,7 +86,7 @@ async function importedLot(assumptions: GroupAssumptions): Promise<ImportedLot> 
     throw new RangeError("the group needs an owner");
   }
   await saveAssumptions(ports, owner, group.id, assumptions);
-  await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
+  await importLots(ports, owner, group.id, [lot], "list.csv");
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   if (opportunity == null) {
     throw new RangeError("the import creates one lot");
@@ -134,8 +147,52 @@ test("calls a lot a loss when the estimated sale price does not cover the costs"
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
 });
 
-test("leaves a lot incomplete while the group has no assumptions", async () => {
+test("judges with the marked system defaults while the group has no assumptions", async () => {
   const { opportunityId, owner, ports } = await importedLot(emptyAssumptions());
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.usesDefaultTarget).toBe(true);
+  expect(analysis.judgment.targetReturnInBasisPoints).toBe(
+    defaultAssumptions().targetReturnInBasisPoints,
+  );
+  expect(analysis.scenario.salePriceEvidence.source).toBe(defaultSource());
+  expect(
+    analysis.scenario.costLines.every((line) => line.evidence.source === defaultSource()),
+  ).toBe(true);
+  expect(
+    lineOf(analysis.scenario.costLines, TemplateItem.AUCTIONEER_COMMISSION)?.rateInBasisPoints,
+  ).toBe(defaultAssumptions().auctioneerCommissionInBasisPoints);
+  expect(analysis.scenario.monthsToSale).toBe(defaultAssumptions().monthsToSale);
+});
+
+test("skips the commission of a direct sale and the condominium of a house by default", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    emptyAssumptions(),
+    sampleLot({ kind: PropertyKind.HOUSE, saleType: SaleType.DIRECT_SALE }),
+  );
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const lines = analysis.scenario.costLines;
+  expect(lineOf(lines, TemplateItem.AUCTIONEER_COMMISSION)?.rateInBasisPoints).toBe(0);
+  expect(lineOf(lines, TemplateItem.CONDOMINIUM_FEE)?.amountInCents).toBe(0);
+});
+
+test("keeps the cards still while the verdict rests on the default target", async () => {
+  const { groupId, opportunityId, owner, ports } = await importedLot(
+    emptyAssumptions(),
+    sampleLot({ priceInCents: LOSING_PRICE_IN_CENTS }),
+  );
+  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
+  await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
+  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
+    boardColumn: BoardColumn.DISCOVERED,
+  });
+});
+
+test("leaves a lot incomplete when not even the defaults can price it", async () => {
+  const { opportunityId, owner, ports } = await importedLot(
+    emptyAssumptions(),
+    sampleLot({ appraisalValueInCents: null, privateAreaInSquareDecimeters: null }),
+  );
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(analysis.judgment.verdict).toBe(Verdict.INCOMPLETE);
   expect(analysis.judgment.missingInputs.length).toBeGreaterThan(0);
@@ -159,6 +216,11 @@ test("stores the assumptions, logs the change, and refuses negative values", asy
     saveAssumptions(ports, owner, group.id, groupAssumptions({ renovationInCents: -1 })),
   ).rejects.toThrow(ValidationError);
 });
+
+function lineOf(lines: readonly StoredCostLine[], item: TemplateItem): StoredCostLine | null {
+  const index = costTemplate().findIndex((line) => line.item === item);
+  return lines[index] ?? null;
+}
 
 type ImportedLot = {
   groupId: string;

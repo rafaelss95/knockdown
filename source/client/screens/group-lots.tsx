@@ -10,7 +10,7 @@ import { DigestPanel } from "#source/client/parts/digest-panel.tsx";
 import { LotFilters, LotSort } from "#source/client/parts/lot-filters.tsx";
 import { LotRow } from "#source/client/parts/lot-row.tsx";
 import { PageLinks } from "#source/client/parts/page-links.tsx";
-import { newLotPath } from "#source/client/paths.ts";
+import { membersPath, newLotPath } from "#source/client/paths.ts";
 import { isFiltering } from "#source/contract/list-query.ts";
 
 export function GroupLotsScreen(): JSX.Element {
@@ -37,6 +37,11 @@ export function GroupLotsScreen(): JSX.Element {
           fallback={<p class="empty">{copy.emptyOpportunities}</p>}
           when={view().list.totalCount > 0}
         >
+          <Show when={view().group.assumptions.targetReturnInBasisPoints == null}>
+            <p class="notice">
+              {copy.defaultsNotice} <a href={membersPath(groupId())}>{copy.openAssumptions}</a>
+            </p>
+          </Show>
           <DigestPanel digest={view().digest} />
           <FilteredLots groupId={groupId()} list={view().list} onChanged={reload} />
         </Show>

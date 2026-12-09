@@ -6,17 +6,50 @@ import type {
 } from "#source/application/ports.ts";
 import type { Evidence } from "#source/domain/evidence.ts";
 import type { Lot } from "#source/domain/lot.ts";
-import { assumptionSource, costTemplate, TemplateItem } from "#source/application/cost-template.ts";
+import {
+  assumptionSource,
+  costTemplate,
+  defaultSource,
+  TemplateItem,
+} from "#source/application/cost-template.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
 import { isRateKind } from "#source/domain/cost-line.ts";
+import { SaleType } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { normalizedPlaceName } from "#source/domain/lot.ts";
+import { normalizedPlaceName, PropertyKind } from "#source/domain/lot.ts";
 import { percentageOfAmount, roundedQuotient } from "#source/domain/money.ts";
 
 const AMOUNT_PROBLEM = "amount";
 const CITY_PRICE_PROBLEM = "city-price";
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const statePattern = /^[A-Z]{2}$/u;
+const systemDefaults: GroupAssumptions = {
+  appraisalShareInBasisPoints: 9000,
+  auctioneerCommissionInBasisPoints: 500,
+  brokerageInBasisPoints: 600,
+  cityPrices: [],
+  condominiumFeePerMonthInCents: 30_000,
+  deedAndRegistrationInCents: 300_000,
+  incomeTaxInBasisPoints: 1500,
+  monthsToSale: 12,
+  municipalPropertyTaxPerMonthInCents: 8000,
+  propertyTransferTaxInBasisPoints: 300,
+  renovationInCents: null,
+  renovationPerSquareMeterInCents: 20_000,
+  targetReturnInBasisPoints: 2000,
+};
+
+export function defaultAssumptions(): GroupAssumptions {
+  return systemDefaults;
+}
+
+export function targetReturnOf(assumptions: GroupAssumptions): number | null {
+  return assumptions.targetReturnInBasisPoints ?? systemDefaults.targetReturnInBasisPoints;
+}
+
+export function usesDefaultTarget(assumptions: GroupAssumptions): boolean {
+  return assumptions.targetReturnInBasisPoints == null;
+}
 
 export function emptyAssumptions(): GroupAssumptions {
   return {
@@ -70,29 +103,40 @@ export function assumedScenario(
   assumptions: GroupAssumptions,
 ): StoredScenario {
   const isSalePriceMissing = stored.salePriceEvidence.evidenceClass === EvidenceClass.MISSING;
-  const estimatedSalePrice = isSalePriceMissing ? estimatedSalePriceOf(lot, assumptions) : null;
+  const estimate = isSalePriceMissing ? estimatedSalePriceOf(lot, assumptions) : null;
   return {
     ...stored,
     costLines: stored.costLines.map((line) => assumedLine(line, lot, assumptions)),
-    monthsToSale: stored.monthsToSale ?? assumptions.monthsToSale,
-    salePriceEvidence: estimatedSalePrice == null ? stored.salePriceEvidence : assumedEvidence(),
-    salePriceInCents: estimatedSalePrice ?? stored.salePriceInCents,
+    monthsToSale: stored.monthsToSale ?? assumptions.monthsToSale ?? systemDefaults.monthsToSale,
+    salePriceEvidence:
+      estimate == null ? stored.salePriceEvidence : assumedEvidence(estimate.isDefault),
+    salePriceInCents: estimate?.value ?? stored.salePriceInCents,
   };
 }
 
-function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): number | null {
-  const estimates: number[] = [];
-  const { appraisalShareInBasisPoints } = assumptions;
-  if (appraisalShareInBasisPoints != null && lot.appraisalValueInCents != null) {
-    estimates.push(percentageOfAmount(lot.appraisalValueInCents, appraisalShareInBasisPoints));
+function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedValue | null {
+  const estimates: AssumedValue[] = [];
+  const share = assumptions.appraisalShareInBasisPoints;
+  const appliedShare = share ?? systemDefaults.appraisalShareInBasisPoints;
+  if (appliedShare != null && lot.appraisalValueInCents != null) {
+    estimates.push({
+      isDefault: share == null,
+      value: percentageOfAmount(lot.appraisalValueInCents, appliedShare),
+    });
   }
   const cityPrice = cityPriceOf(lot, assumptions.cityPrices);
   const cityEstimate =
     cityPrice == null ? null : areaAmount(cityPrice.pricePerSquareMeterInCents, lot);
   if (cityEstimate != null) {
-    estimates.push(cityEstimate);
+    estimates.push({ isDefault: false, value: cityEstimate });
   }
-  return estimates.length === 0 ? null : Math.min(...estimates);
+  let lowest: AssumedValue | null = null;
+  for (const estimate of estimates) {
+    if (lowest == null || estimate.value < lowest.value) {
+      lowest = estimate;
+    }
+  }
+  return lowest;
 }
 
 function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | null {
@@ -138,13 +182,47 @@ function assumedLine(
     return line;
   }
   const item = templateItemOf(line);
-  const parameter = item == null ? null : assumedParameter(assumptions, item, lot);
+  if (item == null) {
+    return line;
+  }
+  const own = assumedParameter(assumptions, item, lot);
+  const parameter = own == null ? defaultParameter(item, lot) : { isDefault: false, value: own };
   if (parameter == null) {
     return line;
   }
+  const evidence = assumedEvidence(parameter.isDefault);
   return isRateKind(line.kind)
-    ? { ...line, evidence: assumedEvidence(), rateInBasisPoints: parameter }
-    : { ...line, amountInCents: parameter, evidence: assumedEvidence() };
+    ? { ...line, evidence, rateInBasisPoints: parameter.value }
+    : { ...line, amountInCents: parameter.value, evidence };
+}
+
+function defaultParameter(item: TemplateItem, lot: Lot): AssumedValue | null {
+  const value = defaultValue(item, lot);
+  return value == null ? null : { isDefault: true, value };
+}
+
+function defaultValue(item: TemplateItem, lot: Lot): number | null {
+  switch (item) {
+    case TemplateItem.AUCTIONEER_COMMISSION: {
+      return lot.saleType === SaleType.DIRECT_SALE
+        ? 0
+        : systemDefaults.auctioneerCommissionInBasisPoints;
+    }
+    case TemplateItem.CONDOMINIUM_FEE: {
+      return lot.kind === PropertyKind.APARTMENT ? systemDefaults.condominiumFeePerMonthInCents : 0;
+    }
+    case TemplateItem.RENOVATION: {
+      const perSquareMeterInCents = systemDefaults.renovationPerSquareMeterInCents;
+      return perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
+    }
+    case TemplateItem.BROKERAGE:
+    case TemplateItem.DEED_AND_REGISTRATION:
+    case TemplateItem.INCOME_TAX:
+    case TemplateItem.MUNICIPAL_PROPERTY_TAX:
+    case TemplateItem.PROPERTY_TRANSFER_TAX: {
+      return assumedParameter(systemDefaults, item, lot);
+    }
+  }
 }
 
 function templateItemOf(line: StoredCostLine): TemplateItem | null {
@@ -192,6 +270,14 @@ function assumedParameter(
   }
 }
 
-function assumedEvidence(): Evidence {
-  return { evidenceClass: EvidenceClass.HYPOTHESIS, source: assumptionSource() };
+function assumedEvidence(isDefault: boolean): Evidence {
+  return {
+    evidenceClass: EvidenceClass.HYPOTHESIS,
+    source: isDefault ? defaultSource() : assumptionSource(),
+  };
 }
+
+type AssumedValue = {
+  isDefault: boolean;
+  value: number;
+};

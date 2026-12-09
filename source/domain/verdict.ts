@@ -1,5 +1,5 @@
 import type { MissingInput, Scenario, ScenarioResult } from "#source/domain/scenario.ts";
-import { largestSatisfying } from "#source/domain/bisection.ts";
+import { largestAtLeast } from "#source/domain/bisection.ts";
 import { evaluateScenario } from "#source/domain/scenario.ts";
 
 export enum Verdict {
@@ -25,6 +25,22 @@ export function judgeLot(
   bidInCents: number | null,
   targetReturnInBasisPoints: number | null,
 ): Judgment {
+  const judgment = quickJudgment(scenario, bidInCents, targetReturnInBasisPoints);
+  const { result } = evaluateScenario(scenario, bidInCents ?? 0);
+  if (bidInCents == null || result == null) {
+    return judgment;
+  }
+  return {
+    ...judgment,
+    maximumBidInCents: maximumBidForTarget(scenario, result, targetReturnInBasisPoints),
+  };
+}
+
+export function quickJudgment(
+  scenario: Scenario,
+  bidInCents: number | null,
+  targetReturnInBasisPoints: number | null,
+): Judgment {
   const judgment: Judgment = {
     bidInCents,
     maximumBidInCents: null,
@@ -42,7 +58,6 @@ export function judgeLot(
   }
   return {
     ...judgment,
-    maximumBidInCents: maximumBidForTarget(scenario, evaluation.result, targetReturnInBasisPoints),
     returnOnTotalCostInBasisPoints: evaluation.result.returnOnTotalCostInBasisPoints,
     verdict: verdictOf(evaluation.result, targetReturnInBasisPoints),
   };
@@ -69,10 +84,8 @@ function maximumBidForTarget(
   if (targetReturnInBasisPoints == null) {
     return null;
   }
-  return largestSatisfying(
-    0,
-    result.salePriceInCents,
-    (candidateInCents) => returnAt(scenario, candidateInCents) >= targetReturnInBasisPoints,
+  return largestAtLeast(0, result.salePriceInCents, targetReturnInBasisPoints, (candidateInCents) =>
+    returnAt(scenario, candidateInCents),
   );
 }
 
