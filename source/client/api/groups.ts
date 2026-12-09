@@ -1,4 +1,6 @@
 import type {
+  BidsView,
+  BoardView,
   CreatedGroup,
   GroupLotsView,
   GroupsView,
@@ -23,4 +25,12 @@ export async function loadGroupLots(
   const search = query.toString();
   const path = `${GROUPS_PATH}/${groupId}`;
   return getJson<GroupLotsView>(search.length === 0 ? path : `${path}?${search}`);
+}
+
+export async function loadBoard(groupId: string): Promise<BoardView> {
+  return getJson<BoardView>(`${GROUPS_PATH}/${groupId}/board`);
+}
+
+export async function loadBids(groupId: string): Promise<BidsView> {
+  return getJson<BidsView>(`${GROUPS_PATH}/${groupId}/bids`);
 }

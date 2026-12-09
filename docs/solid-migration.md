@@ -104,7 +104,7 @@ The session that started this plan could not install packages, so it built the A
 | Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done        |
 | Groups            | `GET` and `POST /api/groups`                                                                | Done        |
 | Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done        |
-| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Not started |
+| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Done        |
 | Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Not started |
 | Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done        |
 | Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Not started |
@@ -158,6 +158,10 @@ The session that started this plan could not install packages, so it built the A
 - The lot screen has the open tasks, the deal with its members, shares, and pocket limits, the purchase structure and exit rule, the vote to enter the auction, the bids, the manual move, the version history, and every activity of the lot.
 - A placed bid first asks `GET /api/opportunities/:opportunityId?bid=` for the lot at that value and shows the bid, the profit, the pocket bid limit, and the ceiling. Only the confirmation sends `isConfirmed: true`. "Voltar sem registrar" goes back to the form.
 - The lot screen now has every section, so `lotPath` opens it in the app, from the lot list and from the feed. The dossier and the group simulation still open their HTML pages.
+
+### What the board step added
+
+- `/app/groups/:groupId/board` shows every column with its rule and the cards in it, each with its mini ruler, and `/app/groups/:groupId/bids` lists the bids of the group with the bidder, my share, the ceiling, and the profit. The navigation links to both in the app.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

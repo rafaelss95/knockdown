@@ -1,5 +1,7 @@
 import { createRouter } from "@solidjs/router";
 import { applicationBase } from "#source/client/paths.ts";
+import { BidsScreen } from "#source/client/screens/bids.tsx";
+import { BoardScreen } from "#source/client/screens/board.tsx";
 import { GroupLotsScreen } from "#source/client/screens/group-lots.tsx";
 import { GroupsScreen } from "#source/client/screens/groups.tsx";
 import { HomeScreen } from "#source/client/screens/home.tsx";
@@ -12,6 +14,8 @@ export const Router = createRouter({
     { component: HomeScreen, path: "/" },
     { component: GroupsScreen, path: "/groups" },
     { component: GroupLotsScreen, path: "/groups/:groupId" },
+    { component: BoardScreen, path: "/groups/:groupId/board" },
+    { component: BidsScreen, path: "/groups/:groupId/bids" },
     { component: LotScreen, path: "/opportunities/:opportunityId" },
     { component: MissingScreen, path: "*404" },
   ],

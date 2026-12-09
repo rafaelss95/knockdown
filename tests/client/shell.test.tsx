@@ -27,8 +27,8 @@ test("links every screen of the group the page belongs to", async () => {
   expect(links).toEqual(
     expect.arrayContaining([
       "/app/groups/group-one",
-      "/groups/group-one/board",
-      "/groups/group-one/bids",
+      "/app/groups/group-one/board",
+      "/app/groups/group-one/bids",
       "/groups/group-one/import",
       "/groups/group-one/settings",
     ]),

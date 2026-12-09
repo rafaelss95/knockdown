@@ -30,11 +30,11 @@ export function lotPath(opportunityId: string): string {
 }
 
 export function boardPath(groupId: string): string {
-  return `/groups/${groupId}/board`;
+  return `${APPLICATION_BASE}/groups/${groupId}/board`;
 }
 
 export function bidsPath(groupId: string): string {
-  return `/groups/${groupId}/bids`;
+  return `${APPLICATION_BASE}/groups/${groupId}/bids`;
 }
 
 export function importPath(groupId: string): string {
