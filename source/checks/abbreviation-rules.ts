@@ -72,6 +72,7 @@ function forbiddenWordsIn(text: string): readonly string[] {
     .replace(/https?:\/\/\S+/gu, " ")
     .replace(/\bwa\\?\.me\b/gu, " ")
     .replace(/\.(?:cjs|css|html|js|json|jsx|md|mjs|svg|ts|tsx)\b/gu, " ")
+    .replace(/\bimg-src\b/gu, " ")
     .replace(/<img\b/gu, "< ")
     .replace(/<\/img\b/gu, "< ")
     .replace(/<nav\b/gu, "< ")

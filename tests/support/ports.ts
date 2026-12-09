@@ -45,6 +45,7 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
     kind: PropertyKind.APARTMENT,
     link: "https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=8444411404840",
     parkingSpaceCount: 1,
+    photoLink: null,
     priceInCents: SAMPLE_PRICE_IN_CENTS,
     privateAreaInSquareDecimeters: SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS,
     saleType: SaleType.EXTRAJUDICIAL,

@@ -6,6 +6,7 @@ import { problemsOf } from "#source/client/api/transport.ts";
 import { boardColumnLabel, copy, outcomeLabel, verdictLabel } from "#source/client/copy.ts";
 import { formatMoney, formatPercent } from "#source/client/format.ts";
 import { lotFactsText, lotTitle } from "#source/client/lot-summary.ts";
+import { LotPhoto } from "#source/client/parts/lot-photo.tsx";
 import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
@@ -35,10 +36,15 @@ export function LotRow(props: LotRowProps): JSX.Element {
   return (
     <li class="lot">
       <div class="lot-main">
-        <a class="lot-title" href={lotPath(props.item.opportunity.id)}>
-          {lotTitle(props.item.opportunity.lot)}
-        </a>
-        <p class="muted">{lotFactsText(props.item.opportunity.lot)}</p>
+        <div class="lot-heading">
+          <LotPhoto isLarge={false} lot={props.item.opportunity.lot} />
+          <div>
+            <a class="lot-title" href={lotPath(props.item.opportunity.id)}>
+              {lotTitle(props.item.opportunity.lot)}
+            </a>
+            <p class="muted">{lotFactsText(props.item.opportunity.lot)}</p>
+          </div>
+        </div>
         <LotPrice item={props.item} />
         <StageDeadline
           showsMissing={false}

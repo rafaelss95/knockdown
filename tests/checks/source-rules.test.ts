@@ -210,6 +210,21 @@ describe("source rules", () => {
       true,
     );
   });
+  test("accepts the image directive of a content security policy", () => {
+    const shortName = ["i", "mg"].join("");
+    const policy = writeTree({
+      "headers.ts": `export const policy = "default-src 'self'; ${shortName}-src 'self';";\n`,
+    });
+    const abbreviated = writeTree({
+      "screen.ts": `export const ${shortName}Size = 1;\n`,
+    });
+    expect(checkSourceRules(policy).some((problem) => problem.includes("abbreviation"))).toBe(
+      false,
+    );
+    expect(checkSourceRules(abbreviated).some((problem) => problem.includes("abbreviation"))).toBe(
+      true,
+    );
+  });
   test("rejects an abbreviated class name", () => {
     const name = ["b", "tn"].join("");
     const root = writeTree({

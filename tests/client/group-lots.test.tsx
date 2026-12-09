@@ -20,6 +20,7 @@ const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
 const RANGE_TOP_IN_CENTS = 10_000_000;
+const PHOTO_LINK = "https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg";
 
 async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
   const groupPath = await newGroupPath(apiClient(worker.ports));
@@ -232,5 +233,30 @@ test("filters the lots by a price range and shows the chosen values", async () =
     expect(window.location.search).toBe("?maximumPrice=100000");
   });
   await expect(screen.findByText(/1 de 2/u)).resolves.toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test("shows the CAIXA photo of a lot, hides it when it fails, and links the map", async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await importLots(
+    worker.ports,
+    owner,
+    groupId,
+    [sampleLot({ photoLink: PHOTO_LINK })],
+    "photo.csv",
+  );
+  openApplication(`/groups/${groupId}`);
+  const photo = await screen.findByAltText(/^Foto da CAIXA de Apartamento/u);
+  expect(photo).toHaveAttribute("src", PHOTO_LINK);
+  fireEvent.error(photo);
+  flush();
+  expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: "Apartamento · Rua Exemplo, 100, Apto 201" }));
+  const map = await screen.findByRole("link", { name: "Ver no mapa" });
+  expect(map.getAttribute("href")).toMatch(
+    /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Rua%20Exemplo/u,
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

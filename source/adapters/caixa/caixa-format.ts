@@ -16,6 +16,12 @@ export enum CaixaColumn {
 }
 
 const listUrlPrefix = "https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_";
+const photoUrlPrefix = "https://venda-imoveis.caixa.gov.br/fotos/F";
+const photoUrlSuffix = "21.jpg";
+
+export function caixaPhotoUrl(identifier: string): string {
+  return `${photoUrlPrefix}${identifier}${photoUrlSuffix}`;
+}
 
 export function caixaListUrl(state: string): string {
   return `${listUrlPrefix}${state}.csv`;

@@ -117,11 +117,64 @@ a {
 }
 
 .logo-mark {
-  background: var(--color-hammer);
-  display: inline-block;
-  height: 0.5rem;
-  transform: skewX(-20deg);
-  width: 1.25rem;
+  flex: none;
+  height: 2rem;
+  overflow: visible;
+  width: 2rem;
+}
+
+.gavel-block {
+  fill: var(--color-brand);
+}
+
+.gavel-head,
+.gavel-band,
+.gavel-handle {
+  stroke: var(--color-text);
+  stroke-width: 1.2;
+}
+
+.gavel-head {
+  fill: var(--color-hammer);
+}
+
+.gavel-band,
+.gavel-handle {
+  fill: var(--color-chosen);
+}
+
+.gavel-swing {
+  animation: gavel-strike 0.6s ease-out 0.2s;
+  transform-box: view-box;
+  transform-origin: 62.5% 81.25%;
+  transition: transform 0.15s ease-out;
+}
+
+.logo:hover .gavel-swing,
+.logo:focus-visible .gavel-swing {
+  transform: rotate(-14deg);
+}
+
+.logo:active .gavel-swing {
+  transform: rotate(6deg);
+}
+
+@keyframes gavel-strike {
+  0% {
+    transform: rotate(0);
+  }
+
+  40% {
+    transform: rotate(-22deg);
+  }
+
+  70% {
+    transform: rotate(6deg);
+  }
+
+  100% {
+    transform: rotate(0);
+  }
 }
 
 .links {
@@ -665,6 +718,26 @@ a {
   grid-area: main;
 }
 
+.lot-heading {
+  align-items: start;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.lot-photo {
+  aspect-ratio: 4 / 3;
+  background: var(--color-neutral-100);
+  border-radius: var(--radius-control);
+  flex: none;
+  object-fit: cover;
+  width: 6rem;
+}
+
+.lot-photo[data-large="true"] {
+  max-width: 100%;
+  width: 24rem;
+}
+
 .lot-side {
   grid-area: side;
 }
@@ -1058,6 +1131,7 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gavel-swing,
   .hammer-mark,
   .card[data-arrived="true"] {
     animation: none;

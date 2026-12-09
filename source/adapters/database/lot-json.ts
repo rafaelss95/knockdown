@@ -2,6 +2,7 @@ import type { Row } from "#source/adapters/database/database.ts";
 import type { CityPrice, GroupAssumptions } from "#source/application/ports.ts";
 import type { Lot, SavedSearch } from "#source/domain/lot.ts";
 import type { RecordReading } from "#source/domain/record-reading.ts";
+import { caixaPhotoUrl } from "#source/adapters/caixa/caixa-format.ts";
 import {
   enumArray,
   enumMember,
@@ -75,6 +76,8 @@ function cityPricesOf(value: unknown): CityPrice[] {
 
 export function lotFromJson(text: string): Lot {
   const record = parseObject(text);
+  const source = enumMember(Object.values(LotSource), textColumn(record, "source"));
+  const sourceIdentifier = textColumn(record, "sourceIdentifier");
   return {
     address: textColumn(record, "address"),
     appraisalValueInCents: nullableIntegerColumn(record, "appraisalValueInCents"),
@@ -89,14 +92,21 @@ export function lotFromJson(text: string): Lot {
     kind: enumMember(Object.values(PropertyKind), textColumn(record, "kind")),
     link: textColumn(record, "link"),
     parkingSpaceCount: nullableIntegerColumn(record, "parkingSpaceCount"),
+    photoLink: Object.hasOwn(record, "photoLink")
+      ? nullableTextColumn(record, "photoLink")
+      : savedPhotoLink(source, sourceIdentifier),
     priceInCents: nullableIntegerColumn(record, "priceInCents"),
     privateAreaInSquareDecimeters: nullableIntegerColumn(record, "privateAreaInSquareDecimeters"),
     saleType: nullableEnumColumn(Object.values(SaleType), record, "saleType"),
-    source: enumMember(Object.values(LotSource), textColumn(record, "source")),
-    sourceIdentifier: textColumn(record, "sourceIdentifier"),
+    source,
+    sourceIdentifier,
     state: textColumn(record, "state"),
     totalAreaInSquareDecimeters: nullableIntegerColumn(record, "totalAreaInSquareDecimeters"),
   };
+}
+
+function savedPhotoLink(source: LotSource, sourceIdentifier: string): string | null {
+  return source === LotSource.CAIXA ? caixaPhotoUrl(sourceIdentifier) : null;
 }
 
 export function savedSearchFromJson(text: string): SavedSearch {

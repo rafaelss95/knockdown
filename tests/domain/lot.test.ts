@@ -32,6 +32,7 @@ const lot: Lot = {
   kind: PropertyKind.APARTMENT,
   link: "https://example.test/lot",
   parkingSpaceCount: 1,
+  photoLink: null,
   priceInCents: PRICE_IN_CENTS,
   privateAreaInSquareDecimeters: 4425,
   saleType: SaleType.EXTRAJUDICIAL,

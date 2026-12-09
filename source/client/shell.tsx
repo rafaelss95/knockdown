@@ -26,7 +26,7 @@ export function Shell(props: ShellProps): JSX.Element {
       </a>
       <header class="top">
         <a class="logo" href={homePath()}>
-          <span class="logo-mark" />
+          <GavelMark />
           {copy.productName}
         </a>
         <Show when={!isSignedOut()}>
@@ -132,6 +132,22 @@ function GroupLinks(props: GroupLinksProps): JSX.Element {
       <a href={bidsPath(props.groupId)}>{copy.bids}</a>
       <a href={importPath(props.groupId)}>{copy.import}</a>
     </>
+  );
+}
+
+function GavelMark(): JSX.Element {
+  return (
+    <svg aria-hidden="true" class="logo-mark" viewBox="0 0 32 32">
+      <rect class="gavel-block" height="4" rx="1.5" width="17" x="2" y="26" />
+      <g class="gavel-swing">
+        <g transform="rotate(-40 16 13)">
+          <rect class="gavel-handle" height="16" rx="1.4" width="3" x="14.5" y="11" />
+          <rect class="gavel-head" height="8" rx="2.2" width="16" x="8" y="4" />
+          <rect class="gavel-band" height="10" rx="1.2" width="2.6" x="10.2" y="3" />
+          <rect class="gavel-band" height="10" rx="1.2" width="2.6" x="19.2" y="3" />
+        </g>
+      </g>
+    </svg>
   );
 }
 

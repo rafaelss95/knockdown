@@ -3,7 +3,8 @@ import { Show } from "solid-js";
 import type { LotPageView } from "#source/contract/api.ts";
 import { costsCsvPath, resumeMoves } from "#source/client/api/lots.ts";
 import { boardColumnLabel, copy } from "#source/client/copy.ts";
-import { lotFactsText, lotPricesText, lotTitle } from "#source/client/lot-summary.ts";
+import { lotFactsText, lotPricesText, lotTitle, mapLink } from "#source/client/lot-summary.ts";
+import { LotPhoto } from "#source/client/parts/lot-photo.tsx";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
 import { createViewAction } from "#source/client/parts/view-action.ts";
@@ -28,6 +29,7 @@ export function LotHeader(props: LotHeaderProps): JSX.Element {
         </p>
         <ProblemList problems={action.problems()} />
       </Show>
+      <LotPhoto isLarge lot={props.view.opportunity.lot} />
       <h1>{lotTitle(props.view.opportunity.lot)}</h1>
       <p class="muted">{lotFactsText(props.view.opportunity.lot)}</p>
       <p>{lotPricesText(props.view.opportunity.lot)}</p>
@@ -39,7 +41,10 @@ export function LotHeader(props: LotHeaderProps): JSX.Element {
           </a>{" "}
           ·{" "}
         </Show>
-        <a href={dossierPath(props.view.opportunity.id)}>{copy.dossier}</a> ·{" "}
+        <a href={mapLink(props.view.opportunity.lot)} rel="noreferrer" target="_blank">
+          {copy.openMap}
+        </a>{" "}
+        · <a href={dossierPath(props.view.opportunity.id)}>{copy.dossier}</a> ·{" "}
         <a href={costsCsvPath(props.view.opportunity.id)}>{copy.downloadCosts}</a>
       </p>
     </header>

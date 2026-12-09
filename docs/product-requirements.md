@@ -281,6 +281,8 @@ The lot list filters by any mix of verdicts, board columns, property kinds, and 
 
 The CAIXA list gives a plot only its land area, which becomes its total area. It gives the bathrooms only when it counts them, and the floor of an apartment comes from the unit number in the address: a unit of three or more digits starts with its floor, and a unit that starts with zero or an address that says ground floor means the ground floor. The list never says whether a building has an elevator. A member records bathrooms, floor, and elevator on the lot with their evidence, and a later list keeps what a member confirmed.
 
+A lot from the CAIXA list shows the photo that CAIXA publishes for it, on the list and on the lot page. The browser loads it straight from CAIXA, and a photo that fails to load disappears. The lot page links its address to a map search.
+
 - With a target of 20.00%, the reference example is worthwhile, and the largest bid for the target is R$ 78,930.57.
 - With a target of 25.00%, the reference example is below the target, and the largest bid for the target is R$ 74,430.21.
 - A lot that loses money at its minimum price is a loss even when the group has no target.

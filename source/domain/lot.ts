@@ -172,6 +172,7 @@ export type Lot = {
   kind: PropertyKind;
   link: string;
   parkingSpaceCount: number | null;
+  photoLink: string | null;
   priceInCents: number | null;
   privateAreaInSquareDecimeters: number | null;
   saleType: SaleType | null;

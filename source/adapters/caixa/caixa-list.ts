@@ -2,6 +2,7 @@ import type { Lot } from "#source/domain/lot.ts";
 import {
   addressPatterns,
   CaixaColumn,
+  caixaPhotoUrl,
   descriptionPatterns,
   kindFromDescription,
   saleTypeFromText,
@@ -136,6 +137,7 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
     kind,
     link: read(CaixaColumn.LINK),
     parkingSpaceCount: wholeNumber(normalizedDescription, descriptionPatterns.parking),
+    photoLink: caixaPhotoUrl(identifierOf(row, columns)),
     priceInCents: brazilianAmount(read(CaixaColumn.PRICE)),
     privateAreaInSquareDecimeters: area(normalizedDescription, descriptionPatterns.privateArea),
     saleType: saleTypeFromText(normalizedPlaceName(read(CaixaColumn.SALE_TYPE))),
