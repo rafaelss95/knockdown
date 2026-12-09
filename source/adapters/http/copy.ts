@@ -19,7 +19,7 @@ import {
 import { LotField, PropertyKind } from "#source/domain/lot.ts";
 import { DealAssumption, isDealAssumption, Profession } from "#source/domain/review.ts";
 import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
-import { TaskKind } from "#source/domain/tasks.ts";
+import { TaskEffect, TaskKind } from "#source/domain/tasks.ts";
 
 export const copy = {
   activityTitle: "Done on its own",
@@ -177,7 +177,11 @@ export const copy = {
   stageDate: "Date of stage",
   stagePrice: "Minimum price",
   states: "States, separated by commas",
+  suggestedPerson: "Suggested person",
   targetProfit: "Target profit",
+  taskAffects: "Affects",
+  taskNeeds: "Needs",
+  taskReason: "Why",
   tasks: "Open tasks",
   theme: "Theme",
   timing: "Paid",
@@ -799,6 +803,108 @@ export function taskLabel(kind: TaskKind): string {
     }
     case TaskKind.RESOLVE_SOURCE_CONFLICT: {
       return "Settle the value the latest list contradicts";
+    }
+  }
+}
+
+export function taskReasonText(kind: TaskKind): string {
+  switch (kind) {
+    case TaskKind.ADD_NOTICE_LINK: {
+      return "The auction notice sets the rules of the sale.";
+    }
+    case TaskKind.ADD_PROPERTY_RECORD_LINK: {
+      return "The property record shows the owner and the liens.";
+    }
+    case TaskKind.ADD_SOURCE_LINK: {
+      return "Every value of the lot needs a source.";
+    }
+    case TaskKind.CHECK_PROPERTY_TAX: {
+      return "Unpaid property tax can become a cost of the buyer.";
+    }
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
+      return "A group purchase needs a structure a lawyer approved.";
+    }
+    case TaskKind.FILL_COST_LINE: {
+      return "A cost without an amount leaves the results not calculated.";
+    }
+    case TaskKind.FILL_MONTHS_TO_SALE: {
+      return "Monthly costs need the time until the sale.";
+    }
+    case TaskKind.FILL_SALE_PRICE: {
+      return "Every result starts from the sale price.";
+    }
+    case TaskKind.FIX_PURCHASE_GROUP: {
+      return "The roles, shares, or contributions of the group do not fit together.";
+    }
+    case TaskKind.REQUEST_REVIEW: {
+      return "A professional must review the assumptions of this profession.";
+    }
+    case TaskKind.RESOLVE_CONCERN: {
+      return "A member marked this diligence item as a concern.";
+    }
+    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+      return "The latest list disagrees with a value a member confirmed.";
+    }
+  }
+}
+
+export function taskEvidenceText(kind: TaskKind): string {
+  switch (kind) {
+    case TaskKind.ADD_NOTICE_LINK: {
+      return "A link to the notice of this lot.";
+    }
+    case TaskKind.ADD_PROPERTY_RECORD_LINK: {
+      return "A link to a recent copy of the property record.";
+    }
+    case TaskKind.ADD_SOURCE_LINK: {
+      return "The link to the page of the lot.";
+    }
+    case TaskKind.CHECK_PROPERTY_TAX: {
+      return "The debt of each year from the city hall portal, or the checklist answer.";
+    }
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
+      return "The structure the group chose with its lawyer.";
+    }
+    case TaskKind.FILL_COST_LINE: {
+      return "An amount or a rate with its evidence.";
+    }
+    case TaskKind.FILL_MONTHS_TO_SALE: {
+      return "The number of months until the sale.";
+    }
+    case TaskKind.FILL_SALE_PRICE: {
+      return "A sale price with its evidence.";
+    }
+    case TaskKind.FIX_PURCHASE_GROUP: {
+      return "One bidder, a maximum contribution for each member, and shares that add up.";
+    }
+    case TaskKind.REQUEST_REVIEW: {
+      return "The professional's name, registration number, date, and scope.";
+    }
+    case TaskKind.RESOLVE_CONCERN: {
+      return "A note and a source that clear the concern.";
+    }
+    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+      return "A new version of the value with its source.";
+    }
+  }
+}
+
+export function taskEffectLabel(effect: TaskEffect): string {
+  switch (effect) {
+    case TaskEffect.BID_CEILING: {
+      return "the bid ceiling";
+    }
+    case TaskEffect.EVIDENCE: {
+      return "the evidence of the lot";
+    }
+    case TaskEffect.GROUP_SHARES: {
+      return "the shares of the group";
+    }
+    case TaskEffect.PROFIT: {
+      return "the profit";
+    }
+    case TaskEffect.READY_TO_BID: {
+      return "the move to Ready to bid";
     }
   }
 }

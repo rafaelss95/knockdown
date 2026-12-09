@@ -132,6 +132,7 @@ export type LotVersion = {
 export type Opportunity = {
   boardColumn: BoardColumn;
   createdAt: string;
+  createdBy: string;
   exitRule: string;
   groupId: string;
   id: string;

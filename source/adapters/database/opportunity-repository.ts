@@ -113,6 +113,7 @@ function opportunityFrom(row: Row): Opportunity {
   return {
     boardColumn: enumMember(Object.values(BoardColumn), textColumn(row, "board_column")),
     createdAt: textColumn(row, "created_at"),
+    createdBy: textColumn(row, "created_by"),
     exitRule: textColumn(row, "exit_rule"),
     groupId: textColumn(row, "group_id"),
     id: textColumn(row, "id"),

@@ -86,7 +86,7 @@ These parts of the requirements were still missing after M5. Each one is a task 
 | Auction dates and stages, the minimum price per stage, and the other sale terms of FR-04                        | FR-04       | Done   |
 | Show debts before and after the acquisition date                                                                | FR-09       | Done   |
 | A task to add the source link of a manual lot                                                                   | FR-03       | Done   |
-| Each task shows its reason, the evidence it needs, a suggested person, and the results it affects               | FR-08       |        |
+| Each task shows its reason, the evidence it needs, a suggested person, and the results it affects               | FR-08       | Done   |
 | Split the aggregate line and show how much is itemized and how much is left                                     | FR-10       |        |
 | The dossier names its author                                                                                    | FR-28       | Done   |
 | Tables become lists on phones                                                                                   | FR-26       |        |

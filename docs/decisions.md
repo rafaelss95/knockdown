@@ -216,7 +216,7 @@ Why: the partners look at many lots together but fund each purchase with a diffe
 
 ### D-39 Tasks are derived, not stored
 
-Open tasks come from the data on every read: missing links, missing inputs, and deal problems. Nothing has to remember to close them.
+Open tasks come from the data on every read: missing links, missing inputs, concerns, contradicted values, missing reviews, and deal problems. Nothing has to remember to close them. Each task names its reason, the evidence it needs, and the results it affects. It suggests the bidder for deal tasks and reviews, and the member who added the lot for the rest.
 
 Why: a stored task can go stale, a derived one cannot.
 

@@ -38,6 +38,7 @@ export async function showLot(
     bids,
     fields: analysis.fields,
     opportunity,
+    people: await ports.groups.members(opportunity.groupId),
     saleTerms,
     upcomingStage: nextStage(saleTerms, ports.clock().slice(0, ISO_DATE_LENGTH)),
     versions: await ports.opportunities.versions(opportunity.id),
@@ -141,6 +142,7 @@ export type LotView = {
   bids: readonly Bid[];
   fields: readonly FieldView[];
   opportunity: Opportunity;
+  people: readonly Person[];
   saleTerms: SaleTerms;
   upcomingStage: AuctionStage | null;
   versions: readonly LotVersion[];

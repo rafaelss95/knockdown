@@ -20,7 +20,7 @@ import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts
 import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
 import { ChecklistItem, ChecklistStatus, concernsOf } from "#source/domain/diligence.ts";
 import { EvidenceClass } from "#source/domain/evidence.ts";
-import { groupPlan, groupProblems } from "#source/domain/group.ts";
+import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
 import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
 import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
 import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
@@ -231,12 +231,14 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     salePriceRows: salePriceSensitivity(scenario, bidInCents),
     scenario: stored,
     tasks: derivedTasks({
+      bidderId: members.find((member) => member.role === MemberRole.BIDDER)?.personId ?? null,
       concerns: concernsOf(answers),
       conflictingFields: conflictingFields(fields),
       groupProblems: problems,
       hasNoticeLink: opportunity.noticeLink.length > 0,
       hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
       hasSourceLink: opportunity.lot.link.length > 0,
+      lotOwnerId: opportunity.createdBy,
       missingInputs: missingInputs(scenario),
       needsPropertyTaxCheck: !isPropertyTaxChecked(debts, answers),
       needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,

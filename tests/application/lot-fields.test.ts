@@ -94,6 +94,7 @@ test("never lets a later list overwrite a confirmed value and asks the group to 
     isCritical: true,
     kind: TaskKind.RESOLVE_SOURCE_CONFLICT,
     subject: LotField.PRICE,
+    suggestedPersonId: owner.id,
   });
   await recordLotField(ports, owner, id, LotField.PRICE, LOWER_PRICE_IN_CENTS, {
     evidenceClass: EvidenceClass.CONFIRMED,

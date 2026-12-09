@@ -118,6 +118,7 @@ test("turns a checklist concern into a critical task until it is cleared", async
     isCritical: true,
     kind: TaskKind.RESOLVE_CONCERN,
     subject: ChecklistItem.LIENS,
+    suggestedPersonId: first.id,
   });
   expect(concerned.analysis.checklistAnswers).toEqual([
     {
@@ -156,6 +157,7 @@ test("asks for a professional review until a member records one for every subjec
     isCritical: false,
     kind: TaskKind.REQUEST_REVIEW,
     subject: Profession.LAWYER,
+    suggestedPersonId: first.id,
   });
   const stored = await recordReview(ports, first, opportunity.id, {
     profession: Profession.LAWYER,

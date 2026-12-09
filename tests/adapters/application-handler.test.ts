@@ -542,6 +542,8 @@ test("answers every invalid form with the problem instead of a change", async ()
   const markup = await lotPage.text();
   expect(markup).toContain("Location pending");
   expect(markup).toContain("Add the link to the source of this lot");
+  expect(markup).toContain("The link to the page of the lot.");
+  expect(markup).toContain("Suggested person:");
   expectCleanMarkup(markup);
   const groupId = groupPath.split("/").at(-1) ?? "";
   const list = await browser.get(groupPath);

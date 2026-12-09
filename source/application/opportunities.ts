@@ -136,6 +136,7 @@ async function addOpportunity(
   const opportunity = {
     boardColumn: BoardColumn.DISCOVERED,
     createdAt: now,
+    createdBy: actor.id,
     exitRule: "",
     groupId,
     id: ports.identifiers(),

@@ -3,6 +3,7 @@ import type { StoredCostLine, StoredDebt } from "#source/application/ports.ts";
 import type { LotView } from "#source/application/scenario-editing.ts";
 import type { FieldView } from "#source/domain/lot-evidence.ts";
 import type { LotFieldValue } from "#source/domain/lot.ts";
+import type { Task } from "#source/domain/tasks.ts";
 import {
   acceptanceLabel,
   bidStatusLabel,
@@ -28,6 +29,9 @@ import {
   roleLabel,
   saleTypeLabel,
   shareModeLabel,
+  taskEffectLabel,
+  taskEvidenceText,
+  taskReasonText,
   taskText,
   timingLabel,
 } from "#source/adapters/http/copy.ts";
@@ -65,6 +69,7 @@ import {
   reviewSubjects,
 } from "#source/domain/review.ts";
 import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
+import { taskEffects } from "#source/domain/tasks.ts";
 
 const STAGE_ROW_COUNT = 3;
 const periodOrder = [
@@ -392,17 +397,32 @@ function scenarioForm(view: LotView, base: string): SafeHtml {
 
 function tasksPanel(view: LotView): SafeHtml {
   const { tasks } = view.analysis;
+  const names = new Map(view.people.map((person) => [person.id, person.displayName]));
   return markup`<section aria-labelledby="tasks-title" class="panel">
     <h2 id="tasks-title">${copy.tasks}</h2>
     <ul class="stack">
       ${tasks.map(
         (task) =>
-          markup`<li data-critical="${task.isCritical}">
-            ${taskText(task)}
+          markup`<li>
+            <p data-critical="${task.isCritical}">${taskText(task)}</p>
+            <p class="muted">
+              ${copy.taskReason}: ${taskReasonText(task.kind)} ${copy.taskNeeds}:
+              ${taskEvidenceText(task.kind)} ${copy.suggestedPerson}:
+              ${names.get(task.suggestedPersonId) ?? ""}.
+              ${taskEffectsText(task)}
+            </p>
           </li>`,
       )}
     </ul>
   </section>`;
+}
+
+function taskEffectsText(task: Task): string {
+  const effects = taskEffects(task);
+  if (effects.length === 0) {
+    return "";
+  }
+  return `${copy.taskAffects}: ${effects.map((effect) => taskEffectLabel(effect)).join(", ")}.`;
 }
 
 function dealPanel(view: LotView, base: string): SafeHtml {
