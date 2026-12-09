@@ -604,4 +604,14 @@ a {
   .form {
     display: none;
   }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .panel,
+  tr {
+    break-inside: avoid;
+  }
 }
