@@ -5,7 +5,7 @@ import {
   kindFromDescription,
   saleTypeFromText,
 } from "#source/adapters/caixa/caixa-format.ts";
-import { ListProblem, RowProblem } from "#source/contract/list-problems.ts";
+import { ListProblem, RowProblem } from "#source/contract/list-import.ts";
 import { LotSource, normalizedPlaceName } from "#source/domain/lot.ts";
 
 const CENTS_PER_REAL = 100;

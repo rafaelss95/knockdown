@@ -42,7 +42,7 @@ import { DealChange } from "#source/application/deal.ts";
 import { LinkKind } from "#source/application/opportunities.ts";
 import { SettingsPart } from "#source/application/people.ts";
 import { ActivityKind } from "#source/application/ports.ts";
-import { RowProblem } from "#source/contract/list-problems.ts";
+import { RowProblem } from "#source/contract/list-import.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
 import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";

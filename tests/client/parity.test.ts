@@ -1,11 +1,12 @@
 import { expect, test } from "vitest";
 import type { GroupLotsView } from "#source/contract/api.ts";
 import type { Activity } from "#source/contract/shared.ts";
+import { caixaHeadings } from "#source/adapters/caixa/caixa-format.ts";
 import { activityDetail as pageActivityDetail } from "#source/adapters/http/views/activity.ts";
 import { rulerGeometry as pageRulerGeometry } from "#source/adapters/http/views/ruler.ts";
 import { activityDetail } from "#source/client/activity.ts";
 import { rulerGeometry } from "#source/client/ruler-geometry.ts";
-import { RowProblem } from "#source/contract/list-problems.ts";
+import { RowProblem } from "#source/contract/list-import.ts";
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contract/shared.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
@@ -160,6 +161,7 @@ test("keeps every text and label of the pages in the copy of the app", async () 
   expect(differences(pages, client, cases)).toEqual([]);
   expect(client["copy"]).toMatchObject(pages["copy"] ?? {});
   expect(client["problemTexts"]).toMatchObject(pages["problemTexts"] ?? {});
+  expect(client["caixaHeadings"]).toEqual(caixaHeadings);
 });
 
 test("formats and reads amounts, rates, areas, and dates the way the pages do", async () => {

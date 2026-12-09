@@ -13,7 +13,7 @@ import {
   readCaixaList,
   readCaixaRows,
 } from "#source/adapters/caixa/caixa-list.ts";
-import { ListProblem, RowProblem } from "#source/contract/list-problems.ts";
+import { ListProblem, RowProblem } from "#source/contract/list-import.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { LotSource, PropertyKind } from "#source/domain/lot.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";

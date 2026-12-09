@@ -12,10 +12,8 @@ import {
 import { parseWholeNumber } from "#source/adapters/http/format.ts";
 import { enumValue, formText } from "#source/adapters/http/forms.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { RowProblem } from "#source/contract/list-problems.ts";
+import { HEAD_LINE_COUNT, RowProblem } from "#source/contract/list-import.ts";
 
-export const HEAD_LINE_COUNT = 20;
-export const PART_LINE_COUNT = 100;
 const MAXIMUM_PART_LINE_COUNT = 200;
 const MAXIMUM_LINE_LENGTH = 5000;
 const MAXIMUM_PART_BODY_LENGTH = 1_200_000;

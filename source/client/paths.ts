@@ -38,7 +38,7 @@ export function bidsPath(groupId: string): string {
 }
 
 export function importPath(groupId: string): string {
-  return `/groups/${groupId}/import`;
+  return `${APPLICATION_BASE}/groups/${groupId}/import`;
 }
 
 export function membersPath(groupId: string): string {

@@ -13,9 +13,9 @@ import type {
 } from "#source/contract/api.ts";
 import type { ApiClient } from "#tests/support/api-client.ts";
 import { decodeListFile } from "#source/adapters/caixa/caixa-list.ts";
-import { HEAD_LINE_COUNT } from "#source/adapters/http/list-parts.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
+import { HEAD_LINE_COUNT } from "#source/contract/list-import.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
 import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
 import { testPorts } from "#tests/support/ports.ts";

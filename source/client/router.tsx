@@ -5,6 +5,7 @@ import { BoardScreen } from "#source/client/screens/board.tsx";
 import { GroupLotsScreen } from "#source/client/screens/group-lots.tsx";
 import { GroupsScreen } from "#source/client/screens/groups.tsx";
 import { HomeScreen } from "#source/client/screens/home.tsx";
+import { ImportScreen } from "#source/client/screens/import.tsx";
 import { LotScreen } from "#source/client/screens/lot.tsx";
 import { MembersScreen } from "#source/client/screens/members.tsx";
 import { MissingScreen } from "#source/client/screens/missing.tsx";
@@ -18,6 +19,7 @@ export const Router = createRouter({
     { component: BoardScreen, path: "/groups/:groupId/board" },
     { component: BidsScreen, path: "/groups/:groupId/bids" },
     { component: MembersScreen, path: "/groups/:groupId/settings" },
+    { component: ImportScreen, path: "/groups/:groupId/import" },
     { component: LotScreen, path: "/opportunities/:opportunityId" },
     { component: MissingScreen, path: "*404" },
   ],

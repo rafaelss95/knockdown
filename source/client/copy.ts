@@ -2,7 +2,7 @@ import type { ReviewSubject } from "#source/domain/review.ts";
 import type { MissingInput } from "#source/domain/scenario.ts";
 import type { Task } from "#source/domain/tasks.ts";
 import { enumValue } from "#source/client/enums.ts";
-import { RowProblem } from "#source/contract/list-problems.ts";
+import { RowProblem } from "#source/contract/list-import.ts";
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from "#source/contract/shared.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn, MoveReason } from "#source/domain/board.ts";
@@ -999,6 +999,20 @@ export function roleLabel(role: MemberRole): string {
     }
   }
 }
+
+export const caixaHeadings = [
+  "N° do imóvel",
+  "UF",
+  "Cidade",
+  "Bairro",
+  "Endereço",
+  "Preço",
+  "Valor de avaliação",
+  "Desconto",
+  "Descrição",
+  "Modalidade de venda",
+  "Link de acesso",
+] as const;
 
 export function pageTitle(title: string): string {
   return `${title} · ${copy.productName}`;

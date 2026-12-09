@@ -9,7 +9,6 @@ import {
 } from "#source/adapters/access/authentication.ts";
 import { decodeListFile } from "#source/adapters/caixa/caixa-list.ts";
 import { handleRequest } from "#source/adapters/http/application-handler.ts";
-import { HEAD_LINE_COUNT } from "#source/adapters/http/list-parts.ts";
 import { HttpStatus } from "#source/adapters/http/responses.ts";
 import { runDailyJob } from "#source/application/board-automation.ts";
 import { importLots } from "#source/application/list-import.ts";
@@ -17,6 +16,7 @@ import { classProblems } from "#source/checks/class-rules.ts";
 import { hrefProblems } from "#source/checks/href-rules.ts";
 import { pageIdentifierProblems } from "#source/checks/identifier-rules.ts";
 import { labelProblems } from "#source/checks/label-rules.ts";
+import { HEAD_LINE_COUNT } from "#source/contract/list-import.ts";
 import { repositoryRoot } from "#tests/repository-root.ts";
 import { referenceDeal } from "#tests/support/deal-setup.ts";
 import { sampleLot, testPorts } from "#tests/support/ports.ts";

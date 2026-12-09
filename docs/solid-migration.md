@@ -108,7 +108,7 @@ The session that started this plan could not install packages, so it built the A
 | Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Done        |
 | Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done        |
 | Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Not started |
-| Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Not started |
+| Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done        |
 | New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Not started |
 | Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Not started |
 
@@ -135,7 +135,7 @@ The session that started this plan could not install packages, so it built the A
 ### What the lots step added
 
 - `source/contract/list-query.ts` holds the names of the lot list query, its builder, and its reader, and the Worker and the app both use it. A query leaves out the empty filters and the first page.
-- `source/contract/list-problems.ts` holds the problems of a CAIXA list, so the import screen can name them later.
+- `source/contract/list-import.ts` holds the problems of a CAIXA list, so the import screen can name them later.
 - `source/contract/shared.ts` passes the app the types and enums it takes from the application layer: the activity kinds, the deal changes, the link kinds, and the settings parts.
 - `source/client/copy.ts` is now a full copy of `source/adapters/http/copy.ts` plus the text of the app, and `source/client/format.ts`, `source/client/activity.ts`, `source/client/lot-summary.ts`, and `source/client/ruler-geometry.ts` copy the formats, the activity details, the lot summary, and the ruler geometry of the pages. `tests/client/parity.test.ts` checks that every label, text, format, and geometry gives the same result as the pages, so the two copies cannot drift before the cutover removes the old ones.
 - The lot list screen votes in the triage and undoes an automatic move from the feed, then asks for the list again. The links to a lot and to a new lot still open the HTML pages.
@@ -168,6 +168,12 @@ The session that started this plan could not install packages, so it built the A
 - `/app/groups/:groupId/settings` adds members, changes the decision rules and the saved search, and shows the pilot metrics. Each action answers the new settings view.
 - The saved search form mounts again with every saved view, so it shows the states in capitals and the lists without blanks, as the server stored them.
 - `source/client/parts/view-action.ts` runs an action for any view, the lot view or the settings view.
+
+### What the import step added
+
+- `source/client/list-import-job.ts` runs the parts protocol of D-49 in the app: it reads the file as UTF-8 or Latin-1, sends parts of 100 lines with the first 20 lines, sends a part again at half its size after a pause that grows with each failure, stops after four failures in a row, and ends with `POST .../import/finish` as JSON.
+- `/app/groups/:groupId/import` shows the progress, the result with the rejected rows, a file that is not a CAIXA list with the headings it needs, and an import that stopped in the middle.
+- `source/contract/list-import.ts` holds the list problems and the part sizes that the Worker and the app share, and `source/client/copy.ts` copies the CAIXA headings, checked against `caixa-format.ts` by the parity test.
 
 An API error answers `{ "problems": [...] }` with the same problem codes as the forms, plus `signed-out` (401), `cross-origin` (403), `missing` (404), `request-body` (400), and `failed` (500). An action on the members page answers the new settings view, and an action on a lot answers the new lot view, so a screen needs no second request. A placed bid needs `isConfirmed: true`, or the API answers `bid-confirmation`, so the screen shows the bid at that value before the person confirms it.
 

@@ -1,12 +1,7 @@
 import { expect, test } from "vitest";
-import {
-  finishedListFrom,
-  HEAD_LINE_COUNT,
-  listPartFrom,
-  partResult,
-} from "#source/adapters/http/list-parts.ts";
+import { finishedListFrom, listPartFrom, partResult } from "#source/adapters/http/list-parts.ts";
 import { ValidationError } from "#source/application/validation-error.ts";
-import { ListProblem, RowProblem } from "#source/contract/list-problems.ts";
+import { HEAD_LINE_COUNT, ListProblem, RowProblem } from "#source/contract/list-import.ts";
 import { sampleLot } from "#tests/support/ports.ts";
 
 const LATER_LINE_NUMBER = 41;

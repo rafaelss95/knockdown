@@ -21,8 +21,8 @@ import {
   formatPercent,
 } from "#source/adapters/http/format.ts";
 import { markup } from "#source/adapters/http/html.ts";
-import { FinishField, HEAD_LINE_COUNT, PART_LINE_COUNT } from "#source/adapters/http/list-parts.ts";
-import { ListProblem } from "#source/contract/list-problems.ts";
+import { FinishField } from "#source/adapters/http/list-parts.ts";
+import { HEAD_LINE_COUNT, ListProblem, PART_LINE_COUNT } from "#source/contract/list-import.ts";
 import { DecisionRule } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";

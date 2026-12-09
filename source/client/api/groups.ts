@@ -4,6 +4,10 @@ import type {
   CreatedGroup,
   GroupLotsView,
   GroupsView,
+  ImportFinishRequest,
+  ImportPartRequest,
+  ImportPartView,
+  ImportResultView,
   MemberRequest,
   NewGroupRequest,
   RuleRequest,
@@ -53,4 +57,18 @@ export async function saveRule(groupId: string, request: RuleRequest): Promise<S
 
 export async function saveSearch(groupId: string, request: SearchRequest): Promise<SettingsView> {
   return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/search`, request);
+}
+
+export async function sendListPart(
+  groupId: string,
+  request: ImportPartRequest,
+): Promise<ImportPartView> {
+  return postJson<ImportPartView>(`${GROUPS_PATH}/${groupId}/import/parts`, request);
+}
+
+export async function finishListImport(
+  groupId: string,
+  request: ImportFinishRequest,
+): Promise<ImportResultView> {
+  return postJson<ImportResultView>(`${GROUPS_PATH}/${groupId}/import/finish`, request);
 }
