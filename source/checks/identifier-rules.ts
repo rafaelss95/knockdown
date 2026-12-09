@@ -3,12 +3,6 @@ import { isCssFile, isMarkupFile, isScriptWithCjsFile } from "#source/checks/fil
 import { listFiles } from "#source/checks/files.ts";
 
 const skipLinkTarget = "content";
-const sectionLinkTargets = [
-  "como-funciona",
-  "duvidas-frequentes",
-  "feedbacks",
-  "nossa-historia",
-] as const;
 const referenceAttributes = [
   "aria-controls",
   "aria-describedby",
@@ -17,25 +11,24 @@ const referenceAttributes = [
   "for",
 ] as const;
 
-type SourceText = {
-  filePath: string;
-  text: string;
-};
-
 export function identifierProblems(root: string): readonly string[] {
   const texts = listFiles(root)
     .filter((filePath) => isChecked(filePath))
     .map((filePath) => ({ filePath, text: readFileSync(filePath, "utf8") }));
   const allowed = referencedIdentifiers(texts);
   allowed.add(skipLinkTarget);
-  sectionLinkTargets.forEach((name) => {
-    allowed.add(name);
-  });
   const problems: string[] = [];
   texts.forEach((file) => {
     problems.push(...fileIdentifierProblems(file, allowed));
   });
   return problems;
+}
+
+export function pageIdentifierProblems(filePath: string, text: string): readonly string[] {
+  const page = { filePath, text };
+  const allowed = referencedIdentifiers([page]);
+  allowed.add(skipLinkTarget);
+  return fileIdentifierProblems(page, allowed);
 }
 
 function referencedIdentifiers(texts: readonly SourceText[]): Set<string> {
@@ -119,3 +112,8 @@ function isHexColor(name: string): boolean {
 function isChecked(filePath: string): boolean {
   return isMarkupFile(filePath) || isScriptWithCjsFile(filePath) || isCssFile(filePath);
 }
+
+type SourceText = {
+  filePath: string;
+  text: string;
+};
