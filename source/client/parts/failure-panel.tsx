@@ -26,7 +26,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
           title={copy.sessionExpiredTitle}
           tone={EmptyTone.QUIET}
         >
-          <ButtonLink href={window.location.pathname}>{copy.signInWithGoogle}</ButtonLink>
+          <Button onClick={() => window.location.reload()}>{copy.signInWithGoogle}</Button>
         </EmptyState>
       </div>
     );

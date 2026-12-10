@@ -63,9 +63,6 @@ test('tells the person the session expired after a call had worked', async () =>
   openApplication('/groups');
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent('Sua sessão expirou');
-  expect(within(alert).getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute(
-    'href',
-    '/groups',
-  );
+  expect(within(alert).getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
   vi.stubGlobal('fetch', working);
 });

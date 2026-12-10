@@ -96,6 +96,7 @@ export const copy = {
     'Preço de venda do m² por cidade ou por bairro. Deixe o bairro vazio para valer na cidade toda. O preço do bairro vale mais que o da cidade, e quando o lote tem área vale o menor entre este preço e a parte da avaliação.',
   assumptionsHelp:
     'O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa. Um campo vazio usa o padrão do sistema mostrado nele: a comissão padrão é zero na venda direta da CAIXA e o condomínio padrão é zero fora de apartamentos. Os cards só andam sozinhos pelo veredito depois que o grupo salva a sua meta de retorno.',
+  assumptionsSaved: 'Premissas salvas.',
   attachmentCount: 'Penhoras na matrícula',
   auctionDatesPending: 'Sem data de leilão',
   auctionStage: 'Praça',
@@ -372,6 +373,7 @@ export const copy = {
   maximumPrice: 'Preço máximo',
   medianDecision: 'Tempo mediano da importação à decisão da triagem',
   member: 'Membro',
+  memberAdded: 'Pessoa adicionada ao grupo.',
   members: 'Membros',
   menu: 'Menu',
   metric: 'Item',
@@ -582,6 +584,7 @@ export const copy = {
   tabDecide: 'Decidir',
   targetProfit: 'Lucro desejado',
   targetReturn: 'Retorno mínimo sobre o custo total (%)',
+  targetSaved: 'Alvo do grupo salvo.',
   targetShort: 'meta',
   taskAffects: 'Afeta',
   taskNeeds: 'Precisa de',

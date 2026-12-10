@@ -51,7 +51,7 @@ test('rejects packages, built-ins, unknown layers, and other roots outside the c
   expect(architectureProblems(root)).toEqual([
     'source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins',
     'source/client/ruler.ts imports #source/application/open.ts, but the client layer may only depend on client, contract, or domain',
-    'source/client/screen.tsx imports solid-js, but the client layer may only use @base-ui/react/checkbox, @base-ui/react/collapsible, @base-ui/react/dialog, @base-ui/react/drawer, @base-ui/react/field, @base-ui/react/input, @base-ui/react/menu, @base-ui/react/popover, @base-ui/react/radio, @base-ui/react/radio-group, @base-ui/react/select, @base-ui/react/slider, @base-ui/react/tabs, @base-ui/react/tooltip, motion/react, react, react-dom/client, or react-router',
+    'source/client/screen.tsx imports solid-js, but the client layer may only use @base-ui/react/checkbox, @base-ui/react/collapsible, @base-ui/react/dialog, @base-ui/react/drawer, @base-ui/react/field, @base-ui/react/input, @base-ui/react/menu, @base-ui/react/popover, @base-ui/react/radio, @base-ui/react/radio-group, @base-ui/react/select, @base-ui/react/slider, @base-ui/react/tabs, @base-ui/react/toast, @base-ui/react/tooltip, motion/react, react, react-dom/client, or react-router',
     'source/domain/money.ts imports #tests/helper.ts, but only the checks layer may use packages or other import roots',
     'source/helpers.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers',
     'source/infrastructure/worker.ts imports library, but only the checks layer may use packages or other import roots',

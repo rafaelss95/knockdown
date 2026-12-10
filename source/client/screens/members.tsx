@@ -156,6 +156,7 @@ function InviteDialog(props: SettingsPartProps): ReactNode {
     action.run(async () => addMember(props.groupId, { email: formText(form, 'email') }));
   return (
     <FormDialog
+      doneText={copy.memberAdded}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
@@ -200,6 +201,7 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
       <div className="panel-head">
         <h2 id="assumptions-title">{copy.assumptions}</h2>
         <FormDialog
+          doneText={copy.assumptionsSaved}
           isSaving={action.isSaving()}
           onSubmit={submit}
           problems={action.problems()}

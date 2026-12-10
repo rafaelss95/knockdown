@@ -6,8 +6,10 @@ import { submittedForm } from '#source/client/forms.ts';
 import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { useNotify } from '#source/client/parts/toast.tsx';
 
 export function FormDialog(props: FormDialogProps): ReactNode {
+  const notify = useNotify();
   return (
     <Dialog
       description={props.description}
@@ -26,6 +28,9 @@ export function FormDialog(props: FormDialogProps): ReactNode {
             const form = submittedForm(event);
             if (await props.onSubmit(form)) {
               close();
+              if (props.doneText != null) {
+                notify(props.doneText);
+              }
             }
           }}
         >
@@ -49,6 +54,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
 type FormDialogProps = {
   children: ReactNode;
   description?: string | undefined;
+  doneText?: string | undefined;
   isSaving: boolean;
   onSubmit: (form: FormData) => Promise<boolean>;
   problems: readonly string[];

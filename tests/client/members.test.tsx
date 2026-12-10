@@ -38,6 +38,12 @@ test('adds a member and refuses an invalid e-mail', async () => {
   await waitFor(() => {
     expect(section('Sócios')).toHaveTextContent('partner@example.test');
   });
+  const toast = await screen.findByText('Pessoa adicionada ao grupo.');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(toast.closest('.toast')?.querySelector('.toast-close') ?? toast);
+  await waitFor(() => {
+    expect(screen.queryByText('Pessoa adicionada ao grupo.')).toBeNull();
+  });
   expect(within(section('Sócios')).getByText('Admin')).toHaveAttribute('data-example', 'true');
   expect(within(section('Sócios')).getByText('sócio')).toHaveAttribute('data-example', 'true');
   expect(section('Métricas do piloto')).toHaveTextContent('Não calculado');

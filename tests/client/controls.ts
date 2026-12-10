@@ -43,7 +43,7 @@ export async function openDialog(
 
 export async function dialogClosed(): Promise<void> {
   await waitFor(() => {
-    const open = screen.queryByRole('dialog');
+    const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));
     if (open != null) {
       throw new TypeError(`The dialog ${open.textContent ?? ''} is still open.`);
     }

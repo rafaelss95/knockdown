@@ -30,6 +30,7 @@ export function TargetDialog(props: TargetDialogProps): ReactNode {
   return (
     <FormDialog
       description={copy.pausedRule}
+      doneText={copy.targetSaved}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}

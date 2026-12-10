@@ -44,6 +44,7 @@ const allowedPackagesByLayer: PackageRules = {
     '@base-ui/react/select',
     '@base-ui/react/slider',
     '@base-ui/react/tabs',
+    '@base-ui/react/toast',
     '@base-ui/react/tooltip',
     'motion/react',
     'react',

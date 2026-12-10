@@ -5,7 +5,7 @@ import { labelProblems } from '#source/checks/label-rules.ts';
 
 const openingTag = /<[a-z][^<>]*>/gu;
 const libraryMarker =
-  /\s(?:data-base-ui-[a-z-]+|data-side|data-orientation|aria-orientation|aria-owns)=/u;
+  /\s(?:data-base-ui-[a-z-]+|data-side|data-orientation|aria-orientation|aria-owns|class="toast(?:-viewport)?")=?/u;
 const libraryAttribute = /\s(?:id|style)="[^"]*"/gu;
 const libraryIdentifier = /\sid="base-ui-[^"]*"/gu;
 const motionStyle =

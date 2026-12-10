@@ -3641,6 +3641,66 @@ textarea.field-control {
   margin: 0;
 }
 
+.toast-viewport {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: fixed;
+  right: 1.5rem;
+  top: 4.75rem;
+  width: min(26.25rem, calc(100vw - 2.5rem));
+  z-index: 40;
+}
+
+.toast {
+  align-items: center;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: var(--radius-dialog);
+  box-shadow: 0 0.5rem 1.25rem var(--color-shadow);
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  transition: opacity var(--motion-quick) ease-out, transform var(--motion-quick) ease-out;
+}
+
+.toast[data-starting-style],
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+
+.toast > .icon {
+  color: var(--color-success);
+  flex: none;
+  height: 1rem;
+  width: 1rem;
+}
+
+.toast-text {
+  flex: 1;
+  font-size: 0.8125rem;
+}
+
+.toast-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-chip);
+  color: var(--color-text-soft);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  height: 1.75rem;
+  justify-content: center;
+  width: 1.75rem;
+}
+
+.toast-close .icon {
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
 .tooltip-positioner {
   z-index: 60;
 }
@@ -4881,6 +4941,14 @@ li:last-child > .row-trigger {
 }
 
 @media (--small-screen) {
+  .toast-viewport {
+    bottom: 5.5rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: auto;
+    width: auto;
+  }
+
   .dialog-actions {
     align-self: stretch;
     grid-auto-flow: row;
