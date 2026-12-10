@@ -25,7 +25,7 @@ import { LotHeader } from '#source/client/parts/lot-header.tsx';
 import { HistoryPanel, LotActivityPanel } from '#source/client/parts/lot-records.tsx';
 import { MovePanel } from '#source/client/parts/move-panel.tsx';
 import { RecordReadingPanel } from '#source/client/parts/record-reading-panel.tsx';
-import { ResultsPanel } from '#source/client/parts/results-panel.tsx';
+import { ResultsPanel, ScenarioCasesPanel } from '#source/client/parts/results-panel.tsx';
 import { ReviewsPanel } from '#source/client/parts/reviews-panel.tsx';
 import { SaleTermsPanel } from '#source/client/parts/sale-terms-panel.tsx';
 import { ScenarioForm } from '#source/client/parts/scenario-form.tsx';
@@ -99,7 +99,7 @@ function LotContent(props: LotContentProps): ReactNode {
           <aside aria-label={copy.tabDecide} className="lot-side">
             <LotFacts onView={props.onView} view={props.view} />
             <DocumentsPanel onView={props.onView} view={props.view} />
-            <ResultsPanel analysis={props.view.analysis} />
+            <ScenarioCasesPanel analysis={props.view.analysis} />
             <ScenarioForm
               onView={props.onView}
               opportunityId={props.opportunityId}
@@ -116,6 +116,7 @@ function LotContent(props: LotContentProps): ReactNode {
       ) : (
         <div className="lot-columns">
           <div className="lot-main">
+            <ResultsPanel analysis={props.view.analysis} />
             <CostSheet
               analysis={props.view.analysis}
               onView={props.onView}

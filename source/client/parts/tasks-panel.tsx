@@ -9,6 +9,7 @@ import {
   taskText,
 } from '#source/client/copy.ts';
 import { contentKey } from '#source/client/keys.ts';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { taskEffects } from '#source/domain/tasks.ts';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
@@ -17,15 +18,18 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
   return (
     <section aria-labelledby="tasks-title" className="panel">
       <h2 id="tasks-title">{copy.tasks}</h2>
-      <ul className="stack">
+      <ul className="task-list">
         {props.view.analysis.tasks.map((task) => (
-          <li key={contentKey(task)}>
-            <p data-critical={String(task.isCritical)}>{taskText(task)}</p>
-            <p className="muted">
-              {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
-              {taskEvidenceText(task.kind)} {copy.suggestedPerson}: {nameOf(task.suggestedPersonId)}
-              . {taskEffectsText(task)}
-            </p>
+          <li className="task-row" data-critical={String(task.isCritical)} key={contentKey(task)}>
+            <Icon kind={IconKind.ALERT} />
+            <div className="task-text">
+              <p className="task-title">{taskText(task)}</p>
+              <p className="task-note">
+                {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
+                {taskEvidenceText(task.kind)} {copy.suggestedPerson}:{' '}
+                {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}
+              </p>
+            </div>
           </li>
         ))}
       </ul>

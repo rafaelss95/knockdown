@@ -65,14 +65,18 @@ export function DealRuler(props: DealRulerProps): ReactNode {
   );
   return props.analysis.evaluation.result ? (
     <section aria-labelledby="ruler-title" className="panel ruler-panel">
-      <h2 id="ruler-title">{copy.ruler}</h2>
+      <div className="ruler-head">
+        <h2 id="ruler-title">{copy.ruler}</h2>
+        <p className="panel-note">{copy.rulerHelp}</p>
+      </div>
       <RulerDrawing analysis={shown} />
-      <p className="muted">
+      <p className="ruler-legend">
         {copy.pocketBidLimit} {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)}{' '}
         · {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{' '}
         {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{' '}
         {copy.salePrice} {formatMoney(props.analysis.evaluation.result.salePriceInCents)}
       </p>
+      <RulerFigures analysis={shown} />
       <form
         className="hammer-form"
         onSubmit={(event) => {
@@ -80,6 +84,9 @@ export function DealRuler(props: DealRulerProps): ReactNode {
           void simulate(bidInReais);
         }}
       >
+        <output className="hammer-value">
+          {formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}
+        </output>
         <Slider.Root
           className="slider hammer"
           largeStep={LARGE_STEP_IN_REAIS}
@@ -100,12 +107,10 @@ export function DealRuler(props: DealRulerProps): ReactNode {
             </Slider.Track>
           </Slider.Control>
         </Slider.Root>
-        <p className="field-hint">{copy.rulerHelp}</p>
         <Button isSubmit size={ButtonSize.SMALL} tone={ButtonTone.SECONDARY}>
           {copy.simulate}
         </Button>
       </form>
-      <RulerFigures analysis={shown} />
     </section>
   ) : (
     <p className="muted">{copy.calculationPending}</p>

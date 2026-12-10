@@ -86,6 +86,12 @@ test('joins the deal, sets the shares, and changes a member', async () => {
       'Proporcional ao aporte máximo',
     );
   });
+  await chooseOption(within(section('Membros')).getByLabelText('Cotas'), 'Percentuais digitados');
+  await waitFor(() => {
+    expect(section('Membros')).toHaveTextContent(
+      'As cotas digitadas precisam somar 100,00%. Faltam:',
+    );
+  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

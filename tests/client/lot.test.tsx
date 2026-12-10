@@ -62,7 +62,13 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   const ruler = section('Régua do negócio');
   expect(ruler.querySelectorAll('rect.tick')).toHaveLength(TICK_COUNT);
   expect(within(ruler).getByRole('slider', { name: 'Lance' })).toHaveValue('78556.78');
-  const results = section('Pontos de equilíbrio').textContent ?? '';
+  const sideCases = section('Cenários');
+  for (const name of ['Otimista', 'Provável', 'Pessimista']) {
+    expect(within(sideCases).getByRole('rowheader', { name })).toBeInTheDocument();
+  }
+  fireEvent.click(screen.getByRole('tab', { name: 'Conferir' }));
+  const breakEven = await screen.findByText('Pontos de equilíbrio');
+  const results = breakEven.textContent ?? '';
   expect(document.body).toHaveTextContent('16,94%');
   expect(document.body).toHaveTextContent('68,12%');
   expect(document.body).toHaveTextContent('R$ 101.425,89');

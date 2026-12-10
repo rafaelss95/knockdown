@@ -69,6 +69,12 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
       <Sensitivity analysis={props.analysis} />
     </section>
   ) : (
+    <MissingResults analysis={props.analysis} />
+  );
+}
+
+function MissingResults(props: ResultsPanelProps): ReactNode {
+  return (
     <section className="panel">
       <h2>{copy.scenario}</h2>
       <p>
@@ -79,6 +85,43 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
       </p>
     </section>
   );
+}
+
+export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
+  if (props.analysis.evaluation.result == null) {
+    return <MissingResults analysis={props.analysis} />;
+  }
+  return props.analysis.scenarioCases.length > 0 ? (
+    <section aria-labelledby="cases-title" className="panel">
+      <h2 id="cases-title">{copy.scenarioCases}</h2>
+      <table className="case-table">
+        <thead>
+          <tr>
+            <th scope="col">{copy.scenarioCase}</th>
+            <th scope="col">{copy.caseSale}</th>
+            <th scope="col">{copy.profit}</th>
+            <th scope="col">{copy.caseReturn}</th>
+            <th scope="col">{copy.caseYear}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {props.analysis.scenarioCases.map((row) => (
+            <tr
+              data-tone={(row.profitInCents ?? 0) < 0 ? 'loss' : undefined}
+              key={row.scenarioCase}
+            >
+              <th scope="row">{scenarioCaseLabel(row.scenarioCase)}</th>
+              <td>{formatMoney(row.salePriceInCents)}</td>
+              <td>{formatMoney(row.profitInCents)}</td>
+              <td>{formatPercent(row.returnOnTotalCostInBasisPoints)}</td>
+              <td>{formatPercent(row.annualizedReturnInBasisPoints)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="panel-note">{scenarioCasesNote(caseSettings())}</p>
+    </section>
+  ) : null;
 }
 
 function ScenarioCases(props: ResultsPanelProps): ReactNode {

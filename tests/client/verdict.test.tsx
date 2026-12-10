@@ -91,10 +91,13 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
   expect(verdict).toHaveTextContent('abaixo do alvo');
   expect(verdict).toHaveTextContent('retorno 15,92% no lance de R$ 90.000,00');
   expect(verdict).toHaveTextContent('alvo 20,00%');
-  expect(screen.getByText(/O IR incide sobre o ganho sem abater condomínio/u)).toBeVisible();
   expect(verdict).toHaveTextContent('Lance máximo para a meta');
   expect(verdict).toHaveTextContent('não uma recomendação');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(screen.getByRole('tab', { name: 'Conferir' }));
+  await expect(
+    screen.findByText(/O IR incide sobre o ganho sem abater condomínio/u),
+  ).resolves.toBeVisible();
 });
 
 test('lists the verdict of each upcoming auction stage', async () => {
