@@ -325,7 +325,6 @@ export const copy = {
   linkPending: 'falta o link',
   listAvailable: 'A lista pode ser baixada sem upload',
   listLayout: 'Ver em lista',
-  listNote: 'veredito é cálculo sobre as premissas do grupo, não recomendação · FR-30',
   listRefused: 'A CAIXA recusou o download. Continue enviando o arquivo à mão',
   loading: 'Carregando…',
   locationPending: 'Localização pendente',
@@ -438,7 +437,6 @@ export const copy = {
   pocketCeiling: 'Teto pelo bolso',
   postalCode: 'CEP',
   postalCodePending: 'Exemplo: o CEP ainda não é gravado.',
-  previousPage: 'Anterior',
   price: 'Preço',
   pricePending: 'Preço pendente',
   pricePerSquareMeter: 'Preço do m² (R$)',
@@ -512,7 +510,6 @@ export const copy = {
   sharesMissing: 'Faltam:',
   sharesOver: 'Sobram:',
   shortfall: 'Falta',
-  showMore: 'Mostrar mais',
   showcaseNote:
     'Tela de teste com o visual novo. Os filtros, a ordem e os votos são os mesmos da lista.',
   signInHelp:
@@ -1418,14 +1415,6 @@ export function lotNumberText(identifier: string): string {
 
 export function confirmedCountText(confirmedCount: number, fieldCount: number): string {
   return `${String(confirmedCount)} de ${String(fieldCount)} confirmados`;
-}
-
-export function shownLotsText(shownCount: number, totalCount: number): string {
-  return `${String(shownCount)} de ${String(totalCount)} lotes`;
-}
-
-export function showingLotsText(shownCount: number, totalCount: number): string {
-  return `Mostrando ${String(shownCount)} de ${String(totalCount)} lotes`;
 }
 
 export function calculatedAtText(stage: string, price: string): string {

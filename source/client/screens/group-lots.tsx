@@ -5,14 +5,7 @@ import type { FormSubmit } from '#source/client/forms.ts';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import type { FeedEntry, ListFilter } from '#source/contract/shared.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
-import {
-  copy,
-  importedAtText,
-  lotsSummaryText,
-  showingLotsText,
-  shownLotsText,
-  todayWorthwhileText,
-} from '#source/client/copy.ts';
+import { copy, importedAtText, lotsSummaryText, todayWorthwhileText } from '#source/client/copy.ts';
 import { formatShortDate, formatShortMoment } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
@@ -22,6 +15,7 @@ import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.
 import { Sheet } from '#source/client/parts/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import { useInfiniteList } from '#source/client/parts/infinite-list.ts';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { FilterBar } from '#source/client/parts/lot-filters.tsx';
 import { LotCards, LotTable } from '#source/client/parts/lot-list.tsx';
@@ -41,7 +35,6 @@ import { listQuery } from '#source/contract/list-query.ts';
 import { ActivityKind } from '#source/contract/shared.ts';
 
 const LOTS_SCREEN = 'lots';
-const LOTS_PER_PAGE = 50;
 const FIRST_PAGE_NUMBER = 1;
 const SKELETON_ROW_COUNT = 6;
 const SKELETON_COLUMN_COUNT = 5;
@@ -89,6 +82,18 @@ function LotsContent(props: LotsContentProps): ReactNode {
   const isPaused: boolean = props.view.group.assumptions.targetReturnInBasisPoints == null;
   const isPhone = usePhoneScreen();
   const shownView: ListView = isPhone ? ListView.CARDS : listView;
+  const list = useInfiniteList({
+    firstItems: props.view.list.page.items,
+    firstPageNumber: props.view.list.page.pageNumber,
+    load: async (pageNumber) => {
+      const next = await loadGroupLots(
+        props.groupId,
+        listQuery(props.view.list.filter, pageNumber),
+      );
+      return next.list.page.items;
+    },
+    pageCount: props.view.list.page.pageCount,
+  });
   return (
     <>
       <PageHeader
@@ -134,11 +139,14 @@ function LotsContent(props: LotsContentProps): ReactNode {
             ranges={props.view.list.ranges}
           />
           {props.view.list.page.items.length > 0 ? (
-            <LotList
-              items={props.view.list.page.items}
-              onChanged={props.onChanged}
-              view={shownView}
-            />
+            <>
+              <LotList items={list.items} onChanged={props.onChanged} view={shownView} />
+              {list.hasMore ? (
+                <div aria-busy={list.isLoading} className="list-sentinel" ref={list.sentinel}>
+                  <span className="skeleton-bar" />
+                </div>
+              ) : null}
+            </>
           ) : (
             <EmptyState
               icon={IconKind.SEARCH}
@@ -151,14 +159,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
               </ButtonLink>
             </EmptyState>
           )}
-          <div className="list-footer">
-            <span>
-              {shownLotsText(props.view.list.page.items.length, props.view.list.totalCount)}
-            </span>
-            <NewLotDialog groupId={props.groupId} triggerTone={ButtonTone.TEXT} />
-            <span className="list-note">{copy.listNote}</span>
-          </div>
-          <ShowMore filter={props.view.list.filter} listPath={listPath} view={props.view} />
         </>
       ) : (
         <EmptyState
@@ -278,31 +278,6 @@ function SearchField(props: SearchFieldProps): ReactNode {
   );
 }
 
-function ShowMore(props: ShowMoreProps): ReactNode {
-  const page = (): GroupLotsView['list']['page'] => props.view.list.page;
-  const shownCount = (): number => (page().pageNumber - 1) * LOTS_PER_PAGE + page().items.length;
-  return (
-    <div className="show-more">
-      <span>{showingLotsText(shownCount(), props.view.list.matchCount)}</span>
-      <span className="show-more-actions">
-        {page().pageNumber > 1 ? (
-          <ButtonLink
-            href={props.listPath(listQuery(props.filter, page().pageNumber - 1))}
-            tone={ButtonTone.SECONDARY}
-          >
-            {copy.previousPage}
-          </ButtonLink>
-        ) : null}
-        {page().pageNumber < page().pageCount ? (
-          <ButtonLink href={props.listPath(listQuery(props.filter, page().pageNumber + 1))}>
-            {copy.showMore}
-          </ButtonLink>
-        ) : null}
-      </span>
-    </div>
-  );
-}
-
 type LotsContentProps = {
   groupId: string;
   onChanged: () => void;
@@ -321,12 +296,6 @@ type ChangesStripProps = {
 type SearchFieldProps = {
   filter: ListFilter;
   listPath: (query: URLSearchParams) => string;
-};
-
-type ShowMoreProps = {
-  filter: ListFilter;
-  listPath: (query: URLSearchParams) => string;
-  view: GroupLotsView;
 };
 
 type LotListProps = {

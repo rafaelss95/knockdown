@@ -4187,6 +4187,13 @@ textarea.field-control {
   color: var(--color-emphasis);
 }
 
+.list-sentinel {
+  display: flex;
+  flex-direction: column;
+  min-height: 2.5rem;
+  padding: 0.75rem 0;
+}
+
 .dialog-form {
   border: 0;
   display: flex;

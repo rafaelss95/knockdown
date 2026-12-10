@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
@@ -15,7 +15,6 @@ const OWNER_EMAIL = 'owner@example.test';
 const PRICE_IN_CENTS = 9_000_000;
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
-const LOTS_PER_PAGE = 50;
 const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
@@ -112,6 +111,7 @@ test('filters the lots and pages through a long list', async () => {
     sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
   );
   await importLots(worker.ports, owner, groupId, lots, 'long.csv');
+  vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros' }));
   const kinds = await screen.findByLabelText('Tipo de imóvel');
@@ -130,17 +130,11 @@ test('filters the lots and pages through a long list', async () => {
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
   });
-  await expect(screen.findByText('50 de 52 lotes')).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('link', { name: 'Mostrar mais' }));
-  await expect(screen.findByText('Mostrando 52 de 52 lotes')).resolves.toBeVisible();
-  expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2&page=2');
-  expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(
-    LONG_LIST_COUNT - LOTS_PER_PAGE,
-  );
-  expect(screen.getByRole('link', { name: 'Anterior' })).toHaveAttribute(
-    'href',
-    `/groups/${groupId}?kind=apartment&minimumDiscount=30&bedrooms=2`,
-  );
+  await waitFor(() => {
+    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+  });
+  expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
+  expect(document.querySelector('.list-sentinel')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await chooseOption(screen.getByRole('combobox', { name: 'Ordenar por' }), 'maior desconto');
   await waitFor(() => {
@@ -263,7 +257,9 @@ test('filters the lots by a price range and shows the chosen values', async () =
   await waitFor(() => {
     expect(window.location.search).toBe('?maximumPrice=100000');
   });
-  await expect(screen.findByText(/1 de 2/u)).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(1);
+  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -296,3 +292,25 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+class ReachedObserver {
+  private readonly callback: ObserverCallback;
+
+  public constructor(callback: ObserverCallback) {
+    this.callback = callback;
+  }
+
+  public observe(): void {
+    this.callback([{ isIntersecting: true }]);
+  }
+
+  public unobserve(): number {
+    return this.callback.length;
+  }
+}
+
+type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
+
+type ObserverEntry = {
+  isIntersecting: boolean;
+};
