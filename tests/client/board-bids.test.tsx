@@ -1,7 +1,7 @@
 import { cleanup, screen, within } from '@solidjs/testing-library';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
@@ -19,7 +19,7 @@ test('shows every column of the board with the lot in its own', async () => {
   const column = card.closest('section') ?? document.body;
   expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent('Descoberto');
   expect(column.querySelector('svg.ruler-small')).not.toBeNull();
-  expect(screen.getByRole('link', { name: 'Quadro' })).toHaveAttribute(
+  expect(within(appBar()).getByRole('link', { name: 'Triagem' })).toHaveAttribute(
     'href',
     `/groups/${opportunity.groupId}/board`,
   );
@@ -44,6 +44,6 @@ test('lists no bid at first and then the bids of the group with my share', async
   expect(row).toHaveTextContent('R$ 120.000,00');
   expect(row).toHaveTextContent('Dado');
   expect(row).toHaveTextContent('Este lance está acima do teto do grupo.');
-  expect(document.title).toBe('Meus lances · Knockdown');
+  expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

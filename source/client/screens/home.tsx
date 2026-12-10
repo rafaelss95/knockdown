@@ -1,14 +1,18 @@
 import type { JSX } from '@solidjs/web';
 import { useNavigate } from '@solidjs/router';
 import { createEffect, createMemo, Show } from 'solid-js';
-import { loadGroups } from '#source/client/api/groups.ts';
-import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
+import { useAccount } from '#source/client/account.ts';
+import { hasFinishedOnboarding } from '#source/client/onboarding.ts';
+import { groupLotsPath, groupsPath, onboardingPath } from '#source/client/paths.ts';
 
 export function HomeScreen(): JSX.Element {
-  const view = createMemo(async () => loadGroups());
+  const account = useAccount();
   const firstPath = createMemo(() => {
-    const groupId = view().groups[0]?.id ?? null;
-    return groupId == null ? groupsPath() : groupLotsPath(groupId);
+    const groupId = account.view().groups[0]?.id ?? null;
+    if (groupId == null) {
+      return groupsPath();
+    }
+    return hasFinishedOnboarding() ? groupLotsPath(groupId) : onboardingPath();
   });
   return <Show when={firstPath()}>{(path) => <Redirect path={path()} />}</Show>;
 }

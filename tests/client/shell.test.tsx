@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { expect, test } from 'vitest';
+import { createGroup, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication as open } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker.tsx';
 
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');
@@ -10,13 +11,13 @@ test('shows the missing page inside the shell with the links to the groups', asy
     'href',
     '#content',
   );
-  expect(screen.getByRole('link', { name: 'Knockdown' })).toHaveAttribute('href', '/');
-  expect(screen.getByRole('navigation')).toHaveTextContent('Grupos');
+  expect(within(appBar()).getByRole('link', { name: 'knockdown' })).toHaveAttribute('href', '/');
+  expect(within(appBar()).getByRole('navigation')).toHaveTextContent('Grupos');
   expect(screen.getByRole('link', { name: 'Abrir seus grupos' })).toHaveAttribute(
     'href',
     '/groups',
   );
-  expect(document.title).toBe('Não encontrado · Knockdown');
+  expect(document.title).toBe('Não encontrado · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -35,23 +36,47 @@ test('links every screen of the group the page belongs to', async () => {
   );
 });
 
-test('cycles the theme and keeps the choice in the browser', async () => {
+test('toggles between the light and the dark theme and keeps the choice', async () => {
   document.documentElement.setAttribute('data-theme', 'light');
   open('/nowhere');
-  const button = await screen.findByRole('button', { name: 'Tema' });
-  fireEvent.click(button);
-  expect(document.documentElement).toHaveAttribute('data-theme', 'system');
+  const button = await within(appBar()).findByRole('button', { name: 'Tema' });
   fireEvent.click(button);
   expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  expect(window.localStorage.getItem('theme')).toBe('dark');
   fireEvent.click(button);
   expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   expect(window.localStorage.getItem('theme')).toBe('light');
 });
 
+test('lets the person follow the device theme from the account menu', async () => {
+  serveLocalWorker();
+  document.documentElement.setAttribute('data-theme', 'dark');
+  open('/nowhere');
+  await screen.findByRole('heading', { name: 'Não encontrado' });
+  const menu = appBar().querySelector('.account-menu') ?? appBar();
+  await waitFor(() => {
+    expect(within(menu as HTMLElement).getAllByText('OW').length).toBeGreaterThan(0);
+  });
+  menu.setAttribute('open', '');
+  fireEvent.click(within(menu as HTMLElement).getByRole('button', { name: 'Dispositivo' }));
+  expect(document.documentElement).toHaveAttribute('data-theme', 'system');
+  await waitFor(() => {
+    expect(
+      within(menu as HTMLElement).getByRole('button', { name: 'Dispositivo' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+  expect(within(menu as HTMLElement).getByText('owner@example.test')).toBeVisible();
+  expect(within(menu as HTMLElement).getByRole('link', { name: 'Sair' })).toHaveAttribute(
+    'href',
+    '/cdn-cgi/access/logout',
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
 test('marks the link of the screen the page shows', async () => {
   open('/groups/group-one/board');
-  const navigation = await screen.findByRole('navigation');
-  const board = within(navigation).getByRole('link', { name: 'Quadro' });
+  const navigation = within(appBar()).getByRole('navigation');
+  const board = within(navigation).getByRole('link', { name: 'Triagem' });
   await waitFor(() => {
     expect(board).toHaveAttribute('aria-current', 'page');
   });
@@ -62,49 +87,59 @@ test('marks the link of the screen the page shows', async () => {
 
 test('marks the lots link on the list, filtered or not, and on a lot', async () => {
   open('/groups/group-one?verdict=worthwhile');
-  const navigation = await screen.findByRole('navigation');
-  expect(within(navigation).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
-  expect(within(navigation).getByRole('link', { name: 'Quadro' })).not.toHaveAttribute(
+  const navigation = within(appBar()).getByRole('navigation');
+  await waitFor(() => {
+    expect(within(navigation).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+  expect(within(navigation).getByRole('link', { name: 'Triagem' })).not.toHaveAttribute(
     'aria-current',
   );
 });
 
-test('opens the navigation from the menu button and closes it on a link', async () => {
-  open('/groups/group-one/board');
-  const button = await screen.findByRole('button', { name: 'Menu' });
-  const navigation = screen.getByRole('navigation');
-  expect(button).toHaveAttribute('aria-expanded', 'false');
-  expect(navigation).not.toHaveAttribute('data-open');
-  fireEvent.click(button);
+test('repeats the main screens in the tab bar for the phone', async () => {
+  open('/groups/group-one/bids');
+  const tabBar = document.querySelector('.tab-bar') ?? document.body;
+  const tabs = within(tabBar as HTMLElement).getAllByRole('link');
+  expect(tabs.map((tab) => tab.textContent)).toEqual([
+    'Lotes',
+    'Triagem',
+    'Meus lances',
+    'Grupos',
+    'Importações',
+  ]);
   await waitFor(() => {
-    expect(navigation).toHaveAttribute('data-open', 'true');
+    expect(
+      within(tabBar as HTMLElement).getByRole('link', { name: 'Meus lances' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
-  expect(button).toHaveAttribute('aria-expanded', 'true');
-  fireEvent.click(navigation);
-  expect(navigation).toHaveAttribute('data-open', 'true');
-  fireEvent.click(within(navigation).getByRole('link', { name: 'Meus lances' }));
-  await waitFor(() => {
-    expect(navigation).not.toHaveAttribute('data-open');
-  });
+});
+
+test('lists the groups in the groups menu and closes it on a click outside', async () => {
+  const worker = serveLocalWorker();
+  const owner = await signIn(worker.ports, 'owner@example.test');
+  const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
+  await createGroup(worker.ports, owner, 'Família');
+  open(`/groups/${first.id}/board`);
+  const navigation = within(appBar()).getByRole('navigation');
+  const menu = navigation.querySelector('details') ?? navigation;
+  menu.setAttribute('open', '');
+  fireEvent(menu, new Event('toggle'));
+  const current = await within(navigation).findByRole('link', { name: 'Sócios de Aracaju' });
+  expect(current).toHaveAttribute('aria-current', 'true');
+  expect(current).toHaveAttribute('href', `/groups/${first.id}/settings`);
+  expect(within(navigation).getByRole('link', { name: 'Família' })).not.toHaveAttribute(
+    'aria-current',
+  );
+  expect(within(navigation).getByRole('link', { name: 'Entrar ou criar grupo' })).toHaveAttribute(
+    'href',
+    '/groups',
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
-test('closes the menus when the person clicks outside them', async () => {
-  open('/groups/group-one/board');
-  const button = await screen.findByRole('button', { name: 'Menu' });
-  const navigation = screen.getByRole('navigation');
-  fireEvent.click(button);
-  await waitFor(() => {
-    expect(navigation).toHaveAttribute('data-open', 'true');
-  });
-  const groups = navigation.querySelector('details') ?? navigation;
-  groups.setAttribute('open', '');
   fireEvent.click(document.body);
   await waitFor(() => {
-    expect(navigation).not.toHaveAttribute('data-open');
+    expect(menu).not.toHaveAttribute('open');
   });
-  expect(groups).not.toHaveAttribute('open');
 });

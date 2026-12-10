@@ -21,10 +21,7 @@ test('adds a member and refuses an invalid e-mail', async () => {
   const groupId = await openMembers();
   const members = section('Membros');
   expect(members).toHaveTextContent('owner@example.test');
-  expect(screen.getByRole('link', { name: 'Membros e premissas' })).toHaveAttribute(
-    'href',
-    `/groups/${groupId}/settings`,
-  );
+  expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   const email = within(members).getByLabelText('E-mail');
   fireEvent.input(email, { target: { value: 'nobody' } });
   fireEvent.submit(email.closest('form') ?? members);

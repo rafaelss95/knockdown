@@ -6,7 +6,7 @@ import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 import { sampleLot } from '#tests/support/ports.ts';
@@ -55,8 +55,11 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
     `/groups/${groupId}/opportunities/new`,
   );
   expect(screen.getByRole('complementary')).toHaveTextContent('O que mudou');
-  expect(screen.getByRole('link', { name: 'Lotes' })).toHaveAttribute('href', `/groups/${groupId}`);
-  expect(document.title).toBe('Partners · Knockdown');
+  expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+    'href',
+    `/groups/${groupId}`,
+  );
+  expect(document.title).toBe('Partners · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -78,7 +81,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   expect(analyze).toHaveAttribute('aria-pressed', 'true');
   expect(analyze).toHaveAttribute('aria-busy', 'true');
   await waitFor(() => {
-    expect(worker.requests).toEqual([
+    expect(worker.requests.filter((request) => request !== 'GET /api/groups')).toEqual([
       `GET /api/groups/${groupId}`,
       `POST /api/opportunities/${opportunityId}/votes`,
       `GET /api/groups/${groupId}`,
@@ -191,6 +194,7 @@ test('shows the missing page for a group the person cannot see', async () => {
 test('opens the lots of the first group from the start page', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
+  window.localStorage.setItem('onboarding', 'finished');
   openApplication('/');
   await expect(screen.findByText(/Ainda não há lotes/u)).resolves.toBeVisible();
   expect(window.location.pathname).toBe(`/groups/${groupId}`);

@@ -31,6 +31,14 @@ export function serveLocalWorker(
   return { ports, requests };
 }
 
+export function appBar(): HTMLElement {
+  const bar = document.querySelector('.app-bar');
+  if (!(bar instanceof HTMLElement)) {
+    throw new TypeError('The app bar is not on the page.');
+  }
+  return bar;
+}
+
 export function openApplication(path: string): void {
   window.history.pushState({}, '', path);
   render(() => <Application />);

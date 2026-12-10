@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { expect, test, vi } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 
 test('shows the failure and tries the call again when the person asks', async () => {
   const worker = serveLocalWorker();
@@ -10,8 +10,10 @@ test('shows the failure and tries the call again when the person asks', async ()
     throw new TypeError('offline');
   });
   openApplication('/groups');
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent('Este pedido não terminou');
-  expect(screen.getByRole('navigation')).toBeVisible();
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
+    'Algo deu errado do nosso lado',
+  );
+  expect(within(appBar()).getByRole('navigation')).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   vi.stubGlobal('fetch', working);
   fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
@@ -47,5 +49,5 @@ test('shows the navigation again once a call reaches the Worker with a session',
   vi.stubGlobal('fetch', working);
   openApplication('/groups');
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
-  expect(screen.getByRole('navigation')).toBeVisible();
+  expect(within(appBar()).getByRole('navigation')).toBeVisible();
 });

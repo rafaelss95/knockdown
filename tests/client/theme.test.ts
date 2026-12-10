@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { saveTheme, storedTheme, Theme } from '#source/client/theme.ts';
+import { isDarkShown, saveTheme, storedTheme, Theme, toggledTheme } from '#source/client/theme.ts';
 
 test('reads the stored theme and falls back to the device theme', () => {
   expect(storedTheme()).toBe(Theme.SYSTEM);
@@ -17,4 +17,13 @@ test('follows the device when the browser refuses its storage', () => {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse);
   expect(storedTheme()).toBe(Theme.SYSTEM);
   expect(saveTheme(Theme.LIGHT)).toBe(false);
+});
+
+test('reads the device theme when the person follows the device', () => {
+  expect(isDarkShown(Theme.SYSTEM)).toBe(false);
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('dark') }));
+  expect(isDarkShown(Theme.SYSTEM)).toBe(true);
+  expect(toggledTheme(Theme.SYSTEM)).toBe(Theme.LIGHT);
+  expect(toggledTheme(Theme.LIGHT)).toBe(Theme.DARK);
+  expect(isDarkShown(Theme.DARK)).toBe(true);
 });

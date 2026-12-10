@@ -20,28 +20,43 @@ const CHANNEL_DIGIT_COUNT = 2;
 const CHANNEL_COUNT = 3;
 const RATIO_DIGIT_COUNT = 2;
 const textTokens = [
-  '--color-brand',
-  '--color-hypothesis',
-  '--color-loss',
-  '--color-profit',
+  '--color-danger',
+  '--color-emphasis',
+  '--color-highlight',
+  '--color-muted',
+  '--color-secondary',
+  '--color-success',
   '--color-text',
-  '--color-text-muted',
-  '--color-warning',
+  '--color-text-faint',
+  '--color-text-soft',
+  '--color-warning-text',
 ] as const;
 const grounds = ['--color-background', '--color-surface'] as const;
 
 function themeBlocks(): Map<string, Map<string, string>> {
   const style = readFileSync(join(repositoryRoot(), 'source', 'client', 'main.css'), 'utf8');
   const blocks = new Map<string, Map<string, string>>();
+  const references = new Map<string, string>();
   for (const [name, selector] of [
-    ['dark', ':root[data-theme="dark"] {'],
     ['light', ':root {'],
+    ['dark', ':root[data-theme="dark"] {'],
   ] as const) {
     const start = style.indexOf(selector);
     const body = style.slice(start, style.indexOf('}', start));
     const tokens = new Map<string, string>();
-    for (const [, token, value] of body.matchAll(/(--color-[a-z-]+): (#[0-9a-f]{6});/gu)) {
+    for (const [, token, value] of body.matchAll(/(--color-[a-z0-9-]+): (#[0-9a-f]{6});/gu)) {
       tokens.set(token ?? '', value ?? '');
+    }
+    for (const [, token, reference] of body.matchAll(
+      /(--color-[a-z0-9-]+): var\((--color-[a-z0-9-]+)\);/gu,
+    )) {
+      references.set(token ?? '', reference ?? '');
+    }
+    for (const [token, reference] of references) {
+      const value = tokens.get(reference);
+      if (value != null && !body.includes(`${token}: #`)) {
+        tokens.set(token, value);
+      }
     }
     blocks.set(name, tokens);
   }
@@ -92,11 +107,14 @@ test('keeps every text color, the focus ring, the chosen vote, and field borders
         check(token, ground, TEXT_CONTRAST);
       }
       check('--color-chosen', ground, GRAPHIC_CONTRAST);
-      check('--color-line-strong', ground, GRAPHIC_CONTRAST);
+      check('--color-control-border', ground, GRAPHIC_CONTRAST);
       check('--color-focus', ground, GRAPHIC_CONTRAST);
     }
+    check('--color-on-button', '--color-button', TEXT_CONTRAST);
+    check('--color-on-pill', '--color-pill', TEXT_CONTRAST);
     check('--color-on-brand', '--color-brand', TEXT_CONTRAST);
-    check('--color-cost', '--color-surface', GRAPHIC_CONTRAST);
+    check('--color-warning-text', '--color-warning-background', TEXT_CONTRAST);
+    check('--color-danger', '--color-danger-background', TEXT_CONTRAST);
   }
   expect(failures).toEqual([]);
 });

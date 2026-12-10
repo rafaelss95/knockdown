@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 import { sampleLot } from '#tests/support/ports.ts';
 
@@ -38,7 +38,10 @@ test('opens the test screen from the list and back with the same filters', async
   fireEvent.click(link);
   const back = await screen.findByRole('link', { name: 'Voltar ao visual atual' });
   expect(back).toHaveAttribute('href', `/groups/${groupId}?bedrooms=2`);
-  expect(screen.getByRole('link', { name: 'Lotes' })).toHaveAttribute('aria-current', 'page');
+  expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 });
 
 test('shows each lot as a card with its facts, its verdict, and the triage votes', async () => {

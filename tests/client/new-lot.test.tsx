@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 
 const PRICE_IN_CENTS = 12_000_000;
@@ -16,7 +16,10 @@ test('adds a lot by hand and opens it', async () => {
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: 'Adicionar um lote à mão' });
-  expect(screen.getByRole('link', { name: 'Lotes' })).toHaveAttribute('href', `/groups/${groupId}`);
+  expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+    'href',
+    `/groups/${groupId}`,
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type('Endereço', 'Rua Nova, 9');
   type('Estado', 'Sergipe');

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
 const FIRST_EMAIL = 'first@example.test';
@@ -31,7 +31,7 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   expect(section('Dívidas')).toHaveTextContent('Nenhuma dívida registrada ainda.');
   expect(section('Histórico')).toHaveTextContent('list.csv');
   await waitFor(() => {
-    expect(screen.getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+    expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
       'href',
       `/groups/${groupId}`,
     );

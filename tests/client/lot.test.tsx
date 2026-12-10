@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { runDailyJob } from '#source/application/board-automation.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
@@ -45,7 +45,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Apartamento · Rua Exemplo, 100, Apto 201',
   );
-  expect(document.title).toBe('Apartamento · Rua Exemplo, 100, Apto 201 · Knockdown');
+  expect(document.title).toBe('Apartamento · Rua Exemplo, 100, Apto 201 · knockdown');
   expect(screen.getByRole('link', { name: 'Dossiê' })).toHaveAttribute(
     'href',
     `/opportunities/${lot.opportunityId}/dossier`,
@@ -55,7 +55,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
     `/api/opportunities/${lot.opportunityId}/costs.csv`,
   );
   await waitFor(() => {
-    expect(screen.getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+    expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
       'href',
       `/groups/${lot.groupId}`,
     );

@@ -12,12 +12,14 @@ import { LotScreen } from '#source/client/screens/lot.tsx';
 import { MembersScreen } from '#source/client/screens/members.tsx';
 import { MissingScreen } from '#source/client/screens/missing.tsx';
 import { NewLotScreen } from '#source/client/screens/new-lot.tsx';
+import { OnboardingScreen } from '#source/client/screens/onboarding.tsx';
 import { ShowcaseScreen } from '#source/client/screens/showcase.tsx';
 
 export const Router = createRouter({
   base: applicationBase(),
   routes: [
     { component: HomeScreen, path: '/' },
+    { component: OnboardingScreen, path: '/onboarding' },
     { component: GroupsScreen, path: '/groups' },
     { component: GroupLotsScreen, path: '/groups/:groupId' },
     { component: BoardScreen, path: '/groups/:groupId/board' },

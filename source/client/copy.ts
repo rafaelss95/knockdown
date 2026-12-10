@@ -47,6 +47,7 @@ import { Verdict } from '#source/domain/verdict.ts';
 const CHOICE_SUMMARY_LENGTH = 26;
 const BASIS_POINTS_PER_PERCENT = 100;
 export const copy = {
+  accessIdentity: 'identidade do Cloudflare Access',
   activeFilters: 'Filtros ativos',
   activityTitle: 'O que mudou',
   addComparable: 'Registrar o anúncio',
@@ -102,6 +103,7 @@ export const copy = {
   awaitingMyVote: 'Só os lotes esperando meu voto',
   awaitingMyVoteChip: 'Esperando meu voto',
   backToList: 'Voltar ao visual atual',
+  backToLots: 'Voltar para os lotes',
   bidAboveCeiling: 'Este lance está acima do teto do grupo.',
   bidAmount: 'Lance',
   bidLimit: 'Lance limite',
@@ -148,12 +150,14 @@ export const copy = {
     'Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.',
   confirmBid: 'Registrar o lance dado',
   confirmedInputs: 'Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance',
+  continueStep: 'Continuar',
   contractBalance: 'Saldo do contrato, se for leilão de direitos (R$)',
   costGroup: 'Grupo de custo',
   costRise: 'Custos podem subir',
   costSheet: 'Planilha de custos',
   coveredAssumptions: 'Hipóteses cobertas',
   createGroup: 'Criar o grupo',
+  createGroupShort: 'Criar grupo',
   criticalTasksOpen: 'Pendências críticas abertas',
   crossOriginRefused: 'Pedidos de outro site não podem alterar dados.',
   dealTerms: 'Estrutura da compra e regra de saída',
@@ -201,10 +205,12 @@ export const copy = {
   emptyReviews: 'Nenhuma revisão registrada ainda.',
   estimatedSale: 'Venda estimada',
   evidence: 'Evidência',
+  exampleNote: 'Exemplo de estado, valores ilustrativos.',
+  exampleShort: 'Valores ilustrativos.',
   exitRule: 'Regra para sair antes da venda',
   failedHelp:
-    'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',
-  failedTitle: 'Este pedido não terminou',
+    'Seus lances e os dados do grupo estão salvos. Nada foi alterado no lote. Se o problema continuar, tente de novo ou volte para a lista de lotes.',
+  failedTitle: 'Algo deu errado do nosso lado',
   fgtsAcceptance: 'FGTS',
   fieldHistory: 'Todas as versões deste valor',
   fileLine: 'Linha',
@@ -232,6 +238,9 @@ export const copy = {
   filters: 'Filtros',
   financingAcceptance: 'Financiamento',
   fine: 'Multa',
+  firstGroupText:
+    'Um grupo reúne sócios que dividem a compra. Você entra num grupo por convite enviado por um sócio, para o seu e-mail. Não há página pública.',
+  firstGroupTitle: 'Você ainda não está em nenhum grupo',
   floor: 'Andar',
   foreignListHelp:
     'O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:',
@@ -255,10 +264,13 @@ export const copy = {
   importStoppedHelp:
     'As partes já enviadas foram salvas. Envie o mesmo arquivo de novo para terminar. Os lotes que já estão no Knockdown não se repetem.',
   importStoppedTitle: 'A importação parou no meio',
+  imports: 'Importações',
   incomeTaxNote:
     'O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.',
   interest: 'Juros',
   join: 'Entrar neste negócio',
+  joinOrCreateGroup: 'Entrar ou criar grupo',
+  joinWithInvite: 'Entrar com convite',
   kind: 'Tipo de imóvel',
   kinds: 'Tipos de imóvel',
   label: 'Nome',
@@ -314,6 +326,45 @@ export const copy = {
   noticeKind: 'Tipo de edital',
   noticeLink: 'Link do edital',
   occupancy: 'Ocupação declarada',
+  onboardingAccess:
+    'Seu acesso é a sua conta Google, não há senha para criar. Você vê só os lotes deste grupo: o Knockdown não tem página pública e ninguém de fora vê estes números.',
+  onboardingClassAbsent: 'Ausente',
+  onboardingClassAbsentNote: 'vira “não calculado”',
+  onboardingClassConfirmed: 'Confirmado',
+  onboardingClassConfirmedNote: 'tem fonte, autor e data',
+  onboardingClassFooter:
+    'Cálculo é outro eixo: o veredito é cálculo sobre hipóteses, não recomendação.',
+  onboardingClassLabel: 'Os números têm classe',
+  onboardingClassTitle: 'Antes de acreditar, veja a forma.',
+  onboardingClassUnconfirmed: 'Não confirmado',
+  onboardingClassUnconfirmedNote: 'relato, premissa ou padrão',
+  onboardingIdentity: 'Identidade',
+  onboardingInvitation: 'Ana Ribeiro te convidou por e-mail em 12/03.',
+  onboardingLimitAdvice: 'Não dá parecer',
+  onboardingLimitAdviceText: 'advogado e contador são registrados por um sócio, com nome e escopo',
+  onboardingLimitBid: 'Não dá lance',
+  onboardingLimitBidText:
+    'o titular registra o lance depois que ele acontece, no site do leiloeiro',
+  onboardingLimitMoney: 'Não guarda dinheiro',
+  onboardingLimitMoneyText: 'o dinheiro fica na conta que o grupo escolher, fora do produto',
+  onboardingNextClasses: 'Cada número tem classe',
+  onboardingNextClassesNote: 'e o veredito diz a regra do grupo e o preço em que foi calculado',
+  onboardingNextFirstStep: 'O primeiro passo destrava tudo',
+  onboardingNextFirstStepNote:
+    'sem premissas salvas, todo veredito fica incompleto e a automação não move card',
+  onboardingNextGroups: 'Você só vê os seus grupos',
+  onboardingNextGroupsNote:
+    'cada lote é uma oportunidade, com edital, matrícula e evidência por valor',
+  onboardingNextLabel: 'O que vem depois',
+  onboardingSkip: 'ver o grupo primeiro',
+  onboardingSource: 'D-35 · §13 · §2',
+  onboardingStepFirst: 'O primeiro passo',
+  onboardingStepGroup: 'Você no grupo',
+  onboardingStepNumbers: 'Como ler os números',
+  onboardingStepView: 'O que você vê',
+  onboardingWhy: 'por que o passo 4 importa',
+  onboardingWhyText:
+    'Com as premissas vazias, os 293 lotes apareceram como “incompleto” e nenhum card se move (D-67).',
   openAssumptions: 'Ajustar as premissas',
   openGroups: 'Abrir seus grupos',
   openListing: 'Ver anúncio',
@@ -335,7 +386,7 @@ export const copy = {
   pricePending: 'Preço pendente',
   pricePerSquareMeter: 'Preço do m² (R$)',
   principal: 'Principal',
-  productName: 'Knockdown',
+  productName: 'knockdown',
   profession: 'Profissão',
   professionalName: 'Nome do profissional',
   professionalReviews: 'Revisões profissionais',
@@ -431,6 +482,9 @@ export const copy = {
   taskReason: 'Por quê',
   tasks: 'Pendências abertas',
   theme: 'Tema',
+  themeDark: 'Escuro',
+  themeDevice: 'Dispositivo',
+  themeLight: 'Claro',
   timing: 'Quando é pago',
   total: 'Total',
   totalCost: 'Custo total',
@@ -460,6 +514,7 @@ export const copy = {
     'A conta fecha, mas a matrícula ou o edital trazem um risco que pede advogado. Veja os alertas.',
   verdictStages: 'Próximas praças',
   verdictTarget: 'Meta do grupo',
+  vocabulary: 'Vocabulário',
   vote: 'Votação',
   voteAgainst: 'Contra',
   voteFor: 'A favor',
@@ -1260,6 +1315,18 @@ export const caixaHeadings = [
   'Modalidade de venda',
   'Link de acesso',
 ] as const;
+
+export function onboardingStepLabel(stepNumber: number, stepCount: number, topic: string): string {
+  return `Passo ${String(stepNumber)} de ${String(stepCount)} · ${topic}`;
+}
+
+export function joinedGroupText(groupName: string): string {
+  return `Você entrou no grupo ${groupName}`;
+}
+
+export function numberedText(stepNumber: number, text: string): string {
+  return `${String(stepNumber)} · ${text}`;
+}
 
 export function pageTitle(title: string): string {
   return `${title} · ${copy.productName}`;

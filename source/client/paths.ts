@@ -8,6 +8,14 @@ export function homePath(): string {
   return `${APPLICATION_BASE}/`;
 }
 
+export function onboardingPath(): string {
+  return `${APPLICATION_BASE}/onboarding`;
+}
+
+export function signOutPath(): string {
+  return `${APPLICATION_BASE}/cdn-cgi/access/logout`;
+}
+
 export function groupsPath(): string {
   return `${APPLICATION_BASE}/groups`;
 }
