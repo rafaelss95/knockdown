@@ -7,6 +7,7 @@ import { ButtonSize } from '#source/client/parts/button.tsx';
 import { TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
@@ -30,15 +31,17 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
             <Icon kind={IconKind.FILE} />
             <span className="document-name">{document.label}</span>
             {document.link.length > 0 ? (
-              <a
-                aria-label={document.label}
-                className="document-link"
-                href={document.link}
-                rel="noreferrer"
-                target="_blank"
-              >
-                <Icon kind={IconKind.ARROW_UP_RIGHT} />
-              </a>
+              <Tooltip label={document.label}>
+                <a
+                  aria-label={document.label}
+                  className="document-link"
+                  href={document.link}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <Icon kind={IconKind.ARROW_UP_RIGHT} />
+                </a>
+              </Tooltip>
             ) : (
               <span className="document-pending">{copy.linkPending}</span>
             )}
