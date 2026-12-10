@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { fireEvent, render, screen, within } from "@solidjs/testing-library";
 import { expect, test, vi } from "vitest";
 import { Application } from "#source/client/application.tsx";
 import { copy, onboardingTitle } from "#source/client/copy.ts";
@@ -102,6 +102,28 @@ test("opens one lot with its record flags", async () => {
   }
   await vi.waitFor(() => {
     expect(screen.queryByLabelText(copy.bidAmount)).toBeNull();
+  });
+  fireEvent.click(screen.getByRole("button", { name: copy.lotCheckRecord }));
+  const recordDialog = await screen.findByRole("dialog", { name: copy.lotCheckRecord });
+  await expect(within(recordDialog).findByText(/Hipoteca sem a intimação/)).resolves.toBeVisible();
+  fireEvent.click(within(recordDialog).getByText(copy.changeRecordReading));
+  const recordForm = within(recordDialog).getByRole("button", { name: copy.save }).closest("form");
+  if (recordForm != null) {
+    await settleAfter(() => {
+      fireEvent.submit(recordForm);
+    });
+  }
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("dialog", { name: copy.lotCheckRecord })).toBeNull();
+    expect(document.querySelector(".skeleton")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Rua do Lote" })).toBeVisible();
+  });
+  fireEvent.click(screen.getByRole("button", { name: copy.lotCheckDebts }));
+  const debtsDialog = await screen.findByRole("dialog", { name: copy.lotCheckDebts });
+  expect(debtsDialog.textContent ?? "").toContain("IPTU");
+  fireEvent.click(within(debtsDialog).getByRole("button", { name: copy.remove }));
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("dialog", { name: copy.lotCheckDebts })).toBeNull();
   });
 });
 
@@ -289,6 +311,23 @@ test("shows a problem when the group is not created", async () => {
 
 function groupsPage(): unknown {
   return { groups: [group()], person: { displayName: "Ana", email: "a@b.c", id: "p" } };
+}
+
+async function settleAfter(work: () => void): Promise<void> {
+  const calls = vi.mocked(fetch).mock.calls.length;
+  work();
+  await vi.waitFor(() => {
+    expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThan(calls);
+  });
+  const pending = vi
+    .mocked(fetch)
+    .mock.results.slice(calls)
+    .map((result) => result.value);
+  await Promise.all(pending);
+  await vi.waitFor(() => {
+    expect(document.querySelector(".skeleton")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Rua do Lote" })).toBeVisible();
+  });
 }
 
 function stubFetch(isEmpty: boolean): void {
@@ -616,6 +655,23 @@ function lotView(): unknown {
     analysis: {
       bidInCents: 100_000,
       ceilingInCents: 120_000,
+      debts: [
+        {
+          debt: {
+            description: "IPTU",
+            fineInCents: 0,
+            interestInCents: 0,
+            kind: "municipal-property-tax",
+            payer: "buyer",
+            principalInCents: 1000,
+            referenceDate: "2026-03-01",
+            source: "edital",
+            status: "open",
+            year: 2024,
+          },
+          id: "debt-1",
+        },
+      ],
       evaluation: {
         result: {
           profitInCents: 10_000,
@@ -624,6 +680,7 @@ function lotView(): unknown {
         },
       },
       judgment: judgment(),
+      recordAlerts: [{ alert: "mortgage-unnotified", weight: "warning" }],
       scenario: {
         costLines: [{ amountInCents: 1000, kind: "fixed", label: "", rateInBasisPoints: null }],
       },

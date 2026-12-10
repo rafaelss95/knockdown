@@ -28,19 +28,19 @@ export function bidStatusTone(status: BidStatus): BadgeTone {
 export function verdictTone(verdict: Verdict): BadgeTone {
   switch (verdict) {
     case Verdict.WORTHWHILE: {
-      return BadgeTone.GREEN;
+      return BadgeTone.PROFIT;
     }
     case Verdict.AT_RISK: {
-      return BadgeTone.GOLD;
+      return BadgeTone.WARNING;
     }
     case Verdict.BELOW_TARGET: {
-      return BadgeTone.GOLD;
+      return BadgeTone.WARNING;
     }
     case Verdict.INCOMPLETE: {
       return BadgeTone.NEUTRAL;
     }
     case Verdict.LOSS: {
-      return BadgeTone.RED;
+      return BadgeTone.LOSS;
     }
   }
 }

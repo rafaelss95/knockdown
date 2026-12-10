@@ -20,6 +20,8 @@ import {
 import { formatArea, formatMoney, formatPercent, formatShortDate } from "#source/client/format.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
 import { BidForm } from "#source/client/parts/bid-form.tsx";
+import { DebtsPanel } from "#source/client/parts/debts.tsx";
+import { RecordReadingPanel } from "#source/client/parts/record-reading.tsx";
 import { verdictWordTone } from "#source/client/parts/tone.ts";
 import { dossierPath, lotPath, lotsPath } from "#source/client/paths.ts";
 import { recordFlags } from "#source/domain/record-reading.ts";
@@ -46,6 +48,13 @@ function LotFrame(props: ViewProps): JSX.Element {
   const location = useLocation();
   const checking = () => location.search.includes("conferir");
   const [showBid, setShowBid] = createSignal(false);
+  const [showRecord, setShowRecord] = createSignal(false);
+  const [showDebts, setShowDebts] = createSignal(false);
+  const saved = (): void => {
+    setShowRecord(false);
+    setShowDebts(false);
+    props.onRefresh();
+  };
   return (
     <article class="page lot">
       <LotHeader onRegisterBid={() => setShowBid(true)} view={props.view} />
@@ -65,7 +74,16 @@ function LotFrame(props: ViewProps): JSX.Element {
           {copy.checkTab}
         </a>
       </div>
-      <Show when={checking()} fallback={<DecidePanel view={props.view} />}>
+      <Show
+        when={checking()}
+        fallback={
+          <DecidePanel
+            onOpenDebts={() => setShowDebts(true)}
+            onOpenRecord={() => setShowRecord(true)}
+            view={props.view}
+          />
+        }
+      >
         <CheckPanel view={props.view} />
       </Show>
       <Dialog
@@ -82,6 +100,22 @@ function LotFrame(props: ViewProps): JSX.Element {
           opportunityId={props.view.opportunity.id}
           view={props.view}
         />
+      </Dialog>
+      <Dialog
+        closeLabel={copy.close}
+        onClose={() => setShowRecord(false)}
+        open={showRecord()}
+        title={copy.lotCheckRecord}
+      >
+        <RecordReadingPanel onView={saved} view={props.view} />
+      </Dialog>
+      <Dialog
+        closeLabel={copy.close}
+        onClose={() => setShowDebts(false)}
+        open={showDebts()}
+        title={copy.lotCheckDebts}
+      >
+        <DebtsPanel onView={saved} view={props.view} />
       </Dialog>
     </article>
   );
@@ -210,10 +244,10 @@ function DecidePanel(props: DecidePanelProps): JSX.Element {
       <section>
         <p class="label">{copy.lotManualChecks}</p>
         <div class="lot-actions">
-          <button class="button example" data-tone="secondary" type="button">
+          <button class="button" data-tone="secondary" onClick={props.onOpenRecord} type="button">
             {copy.lotCheckRecord}
           </button>
-          <button class="button example" data-tone="secondary" type="button">
+          <button class="button" data-tone="secondary" onClick={props.onOpenDebts} type="button">
             {copy.lotCheckDebts}
           </button>
         </div>
@@ -456,6 +490,8 @@ type CheckPanelProps = {
 };
 
 type DecidePanelProps = {
+  onOpenDebts: () => void;
+  onOpenRecord: () => void;
   view: LotPageView;
 };
 

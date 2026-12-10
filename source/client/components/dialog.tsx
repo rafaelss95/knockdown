@@ -30,9 +30,11 @@ export function Dialog(props: DialogProps): JSX.Element {
           }
         }}
       >
-        <div aria-modal="true" class="dialog" role="dialog">
+        <div aria-labelledby="dialog-title" aria-modal="true" class="dialog" role="dialog">
           <div class="heading-row">
-            <h2 class="dialog-title">{props.title}</h2>
+            <h2 class="dialog-title" id="dialog-title">
+              {props.title}
+            </h2>
             <button
               aria-label={props.closeLabel}
               class="icon-button"

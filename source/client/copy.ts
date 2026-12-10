@@ -2,11 +2,24 @@ import type { Task } from "#source/domain/tasks.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostLineKind } from "#source/domain/cost-line.ts";
-import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from "#source/domain/debt.ts";
+import {
+  DebtKind,
+  DebtLikelihood,
+  DebtPayer,
+  DebtPeriod,
+  DebtStatus,
+  LikelihoodReason,
+} from "#source/domain/debt.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
-import { RecordFlag } from "#source/domain/record-reading.ts";
+import {
+  NoticeKind,
+  RecordAlert,
+  RecordFlag,
+  RiskLevel,
+  SaleObject,
+} from "#source/domain/record-reading.ts";
 import { Acceptance, Occupancy } from "#source/domain/sale-terms.ts";
 import { ScenarioCase } from "#source/domain/scenario-cases.ts";
 import { TaskKind } from "#source/domain/tasks.ts";
@@ -1338,3 +1351,207 @@ export function debtStatusLabel(status: DebtStatus): string {
     }
   }
 }
+
+export function riskLevelLabel(level: RiskLevel): string {
+  switch (level) {
+    case RiskLevel.HIGH: {
+      return "Alto";
+    }
+    case RiskLevel.LOW: {
+      return "Baixo";
+    }
+    case RiskLevel.MEDIUM: {
+      return "Médio";
+    }
+  }
+}
+
+export function riskLevelReason(level: RiskLevel): string {
+  switch (level) {
+    case RiskLevel.HIGH: {
+      return "Há um alerta que pode anular a compra ou tirar a posse; só siga com o advogado.";
+    }
+    case RiskLevel.LOW: {
+      return "Nada do que foi registrado pede cuidado especial; confira os originais antes do lance.";
+    }
+    case RiskLevel.MEDIUM: {
+      return "Há pontos de atenção que mudam custo ou prazo; confira cada alerta antes do lance.";
+    }
+  }
+}
+
+export function debtLikelihoodLabel(likelihood: DebtLikelihood): string {
+  switch (likelihood) {
+    case DebtLikelihood.HIGH: {
+      return "alta";
+    }
+    case DebtLikelihood.LOW: {
+      return "baixa";
+    }
+    case DebtLikelihood.MEDIUM: {
+      return "média";
+    }
+  }
+}
+
+export function likelihoodReasonText(reason: LikelihoodReason): string {
+  switch (reason) {
+    case LikelihoodReason.FOLLOWS_PROPERTY: {
+      return "a dívida acompanha o imóvel, e o credor pode cobrar do novo dono se o antigo não pagar";
+    }
+    case LikelihoodReason.NOTICE_NAMES_BUYER: {
+      return "o edital põe a dívida no comprador";
+    }
+    case LikelihoodReason.PAID_FROM_PRICE: {
+      return "a dívida sai do valor do lance";
+    }
+    case LikelihoodReason.SELLER_PAYS: {
+      return "o edital põe a dívida no vendedor";
+    }
+    case LikelihoodReason.TAX_IN_PRICE: {
+      return "no leilão judicial o IPTU anterior sai do valor do lance (art. 130 do CTN)";
+    }
+    case LikelihoodReason.TRANSFER_NEEDS_IT: {
+      return "o cartório pode exigir o laudêmio quitado para registrar";
+    }
+  }
+}
+
+export function saleObjectLabel(saleObject: SaleObject): string {
+  switch (saleObject) {
+    case SaleObject.BARE_OWNERSHIP: {
+      return "Nua-propriedade";
+    }
+    case SaleObject.FULL_OWNERSHIP: {
+      return "Propriedade plena";
+    }
+    case SaleObject.IDEAL_FRACTION: {
+      return "Parte ideal";
+    }
+    case SaleObject.RIGHTS: {
+      return "Direitos do devedor ou do comprador";
+    }
+  }
+}
+
+export function noticeKindLabel(kind: NoticeKind): string {
+  switch (kind) {
+    case NoticeKind.CREDITORS_RANKING: {
+      return "Cita CTN 130 e CPC 908, sem dizer quem paga o que o lance não cobrir";
+    }
+    case NoticeKind.FREE_OF_LIENS: {
+      return "Livre de ônus: o que o lance não cobrir é do devedor";
+    }
+    case NoticeKind.OTHER_DEBTS_TO_BUYER: {
+      return "Só CTN 130, e outros débitos ficam com o arrematante";
+    }
+    case NoticeKind.PAID_FROM_PRICE: {
+      return "IPTU e condomínio saem do lance, e a diferença fica com o arrematante";
+    }
+  }
+}
+
+export function recordAlertText(alert: RecordAlert): string {
+  switch (alert) {
+    case RecordAlert.ADVERSE_POSSESSION: {
+      return "Usucapião na matrícula: o curso desaconselha participar.";
+    }
+    case RecordAlert.ATTACHMENTS: {
+      return "Penhoras na matrícula: monte a ordem de pagamento (trabalhista, tributos, garantia real e as demais por data). A baixa vem depois da arrematação.";
+    }
+    case RecordAlert.BARE_OWNERSHIP: {
+      return "Nua-propriedade: sem uso nem aluguel enquanto durar o usufruto, que pode ser vitalício.";
+    }
+    case RecordAlert.CREDITORS_RANKING: {
+      return "O edital não diz quem paga a dívida que o lance não cobrir: monte o concurso de credores.";
+    }
+    case RecordAlert.DATES_UNNOTIFIED: {
+      return "O devedor não foi avisado das datas do leilão (art. 27, § 2º-A, da Lei 9.514). Se isso anula o leilão é tema para o advogado.";
+    }
+    case RecordAlert.DEBTOR_NOTICES_UNKNOWN: {
+      return "Leilão extrajudicial: confira se a intimação para purgar a mora foi registrada e se o devedor foi avisado das datas do leilão.";
+    }
+    case RecordAlert.DEBTOR_UNNOTIFIED: {
+      return "O devedor não foi intimado para purgar a mora: a falta dessa intimação pode anular a consolidação e o leilão (art. 26 e art. 30 da Lei 9.514).";
+    }
+    case RecordAlert.FOREIRO: {
+      return "Imóvel foreiro: a transferência paga laudêmio e o imóvel paga foro todo ano. Confira os valores com a SPU ou com o senhorio antes do lance.";
+    }
+    case RecordAlert.FIDUCIARY_LIEN: {
+      return "Alienação fiduciária: no leilão judicial vai só o direito do devedor, e o saldo pode ficar com você.";
+    }
+    case RecordAlert.IDEAL_FRACTION: {
+      return "Parte ideal: você vira dono junto com outras pessoas e não decide sozinho sobre o imóvel.";
+    }
+    case RecordAlert.INALIENABILITY: {
+      return "Inalienabilidade: não impede o leilão, e o juiz a cancela depois da arrematação.";
+    }
+    case RecordAlert.LEASE: {
+      return "Locação na matrícula: um contrato com vigência e averbado pode valer contra você.";
+    }
+    case RecordAlert.LOW_PRICE: {
+      return "Lance abaixo de 50% da avaliação: risco de preço vil no leilão judicial. Na Justiça do Trabalho a regra pode ser outra.";
+    }
+    case RecordAlert.MORTGAGE_UNNOTIFIED: {
+      return "Hipoteca sem a intimação do credor confirmada: não a trate como cancelada sem ler o processo com advogado.";
+    }
+    case RecordAlert.OTHER_DEBTS_TO_BUYER: {
+      return "Outros débitos ficam com o arrematante: o condomínio pode passar a você.";
+    }
+    case RecordAlert.PAID_FROM_PRICE: {
+      return "IPTU e condomínio saem do lance e a diferença é sua: some as dívidas e compare com o lance.";
+    }
+    case RecordAlert.RIGHTS: {
+      return "Leilão de direitos: o saldo do contrato pode ficar com você, e ITBI e registro podem sair em dobro.";
+    }
+    case RecordAlert.SEPARATE_PARKING: {
+      return "Vaga com matrícula própria: confira se a vaga vai junto no leilão.";
+    }
+    case RecordAlert.SETTLEMENT_IN_KIND: {
+      return "Dação em pagamento: o dono atual recebeu o imóvel por uma dívida. Confira as dívidas dele.";
+    }
+    case RecordAlert.STALE_APPRAISAL: {
+      return "Laudo com mais de um ano: atualize a avaliação pelo índice do tribunal antes de calcular o lance.";
+    }
+    case RecordAlert.UNAVAILABILITY: {
+      return "Indisponibilidade: não impede o leilão. Peça o cancelamento em cada processo depois da arrematação.";
+    }
+    case RecordAlert.USUFRUCT: {
+      return "Usufruto: quem tem o direito precisa ser intimado da data do leilão.";
+    }
+  }
+}
+
+export function recordFlagPatterns(): readonly RecordFlagPattern[] {
+  return [
+    { flag: RecordFlag.MORTGAGE, pattern: /\bhipoteca/u },
+    { flag: RecordFlag.FIDUCIARY_LIEN, pattern: /alienacao fiduciaria/u },
+    { flag: RecordFlag.UNAVAILABILITY, pattern: /\bindisponibilidade/u },
+    { flag: RecordFlag.INALIENABILITY, pattern: /\binalienabilidade/u },
+    { flag: RecordFlag.USUFRUCT, pattern: /\busufruto/u },
+    { flag: RecordFlag.ADVERSE_POSSESSION, pattern: /\busucapiao/u },
+    { flag: RecordFlag.SETTLEMENT_IN_KIND, pattern: /dacao em pagamento/u },
+    { flag: RecordFlag.LEASE, pattern: /\blocacao\b/u },
+    {
+      flag: RecordFlag.FOREIRO,
+      pattern: /\bforeir|\baforamento|\benfiteuse|terreno de marinha|\blaudemio/u,
+    },
+  ];
+}
+
+export function attachmentPatterns(): AttachmentPatterns {
+  return {
+    canceled: /cancelamento d[ae] penhora|penhora[^.]{0,60}cancelad/gu,
+    mentioned: /\bpenhora\b/gu,
+  };
+}
+
+export type AttachmentPatterns = {
+  canceled: RegExp;
+  mentioned: RegExp;
+};
+
+export type RecordFlagPattern = {
+  flag: RecordFlag;
+  pattern: RegExp;
+};
