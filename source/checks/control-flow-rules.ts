@@ -1,5 +1,5 @@
-import ts from "typescript";
-import { isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
+import ts from 'typescript';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
 
 const minimumChainLength = 2;
 
@@ -63,14 +63,14 @@ function isNegatedLogicalCondition(expression: ts.Expression): boolean {
 
 function equalityChain(statement: ts.IfStatement, source: ts.SourceFile): string | null {
   let count = 0;
-  let compared = "";
+  let compared = '';
   let current: ts.Statement | undefined = statement;
   while (current != null && ts.isIfStatement(current)) {
     const name = comparedName(current.expression, source);
     if (name == null) {
       return null;
     }
-    if (compared === "") {
+    if (compared === '') {
       compared = name;
     }
     if (name !== compared) {
@@ -117,7 +117,7 @@ function exclusiveIfProblems(
     index += 1;
   }
   let run = 0;
-  let compared = "";
+  let compared = '';
   for (let cursor = index; cursor < statements.length; cursor += 1) {
     const statement = statements[cursor];
     if (
@@ -127,7 +127,7 @@ function exclusiveIfProblems(
       !isGuard(statement)
     ) {
       const name = comparedName(statement.expression, source);
-      if (name != null && (compared === "" || compared === name)) {
+      if (name != null && (compared === '' || compared === name)) {
         compared = name;
         run += 1;
         continue;
@@ -137,7 +137,7 @@ function exclusiveIfProblems(
       problems.push(`${filePath} compares ${compared} with separate if statements`);
     }
     run = 0;
-    compared = "";
+    compared = '';
   }
   if (run >= minimumChainLength) {
     problems.push(`${filePath} compares ${compared} with separate if statements`);

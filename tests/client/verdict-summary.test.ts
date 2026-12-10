@@ -1,10 +1,10 @@
-import { expect, test } from "vitest";
-import { verdictReason } from "#source/client/verdict-summary.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import { expect, test } from 'vitest';
+import { verdictReason } from '#source/client/verdict-summary.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const LOSS_IN_CENTS = -207_411;
 
-test("explains a risk to weigh by the pessimistic case or by the record", () => {
+test('explains a risk to weigh by the pessimistic case or by the record', () => {
   const judgment = {
     bidInCents: 1,
     maximumBidInCents: null,

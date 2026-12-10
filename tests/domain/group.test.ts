@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   BindingLimit,
   GroupProblem,
@@ -11,7 +11,7 @@ import {
   ShareMode,
   shareWeights,
   typedShareGap,
-} from "#source/domain/group.ts";
+} from '#source/domain/group.ts';
 import {
   FIRST_CONTRIBUTION_IN_CENTS,
   FOURTH_CONTRIBUTION_IN_CENTS,
@@ -20,7 +20,7 @@ import {
   referenceScenario,
   SECOND_CONTRIBUTION_IN_CENTS,
   THIRD_CONTRIBUTION_IN_CENTS,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const MATCHING_CONTRIBUTION_IN_CENTS = 4_500_000;
 const LARGE_CONTRIBUTION_IN_CENTS = 6_000_000;
@@ -33,7 +33,7 @@ const LARGER_THIRD_IN_BASIS_POINTS = 3334;
 const SMALLER_THIRD_IN_BASIS_POINTS = 3333;
 const LAST_REFERENCE_MEMBER_INDEX = 2;
 
-test("reproduces the group example of the requirements to the cent", () => {
+test('reproduces the group example of the requirements to the cent', () => {
   expect(
     groupPlan(referenceScenario(), REFERENCE_BID_IN_CENTS, referenceMembers(), ShareMode.EQUAL),
   ).toEqual({
@@ -71,7 +71,7 @@ test("reproduces the group example of the requirements to the cent", () => {
   });
 });
 
-test("raises the pocket ceiling with proportional shares", () => {
+test('raises the pocket ceiling with proportional shares', () => {
   expect(
     groupPlan(
       referenceScenario(),
@@ -87,7 +87,7 @@ test("raises the pocket ceiling with proportional shares", () => {
   });
 });
 
-test("adds a fourth member in equal shares", () => {
+test('adds a fourth member in equal shares', () => {
   const members = referenceMembers([
     FIRST_CONTRIBUTION_IN_CENTS,
     SECOND_CONTRIBUTION_IN_CENTS,
@@ -107,7 +107,7 @@ test("adds a fourth member in equal shares", () => {
   });
 });
 
-test("says which limit binds the group ceiling", () => {
+test('says which limit binds the group ceiling', () => {
   const generous = referenceMembers([HUGE_CONTRIBUTION_IN_CENTS, HUGE_CONTRIBUTION_IN_CENTS]);
   const matching = referenceMembers([
     MATCHING_CONTRIBUTION_IN_CENTS,
@@ -128,7 +128,7 @@ test("says which limit binds the group ceiling", () => {
   });
 });
 
-test("reads typed shares and reports the gap to a whole", () => {
+test('reads typed shares and reports the gap to a whole', () => {
   const typedShares = [
     HALF_SHARE_IN_BASIS_POINTS,
     THIRD_OF_TYPED_SHARES_IN_BASIS_POINTS,
@@ -148,7 +148,7 @@ test("reads typed shares and reports the gap to a whole", () => {
   ]);
 });
 
-test("reports group problems", () => {
+test('reports group problems', () => {
   const bidder = {
     maximumContributionInCents: FIRST_CONTRIBUTION_IN_CENTS,
     role: MemberRole.BIDDER,
@@ -164,7 +164,7 @@ test("reports group problems", () => {
   ]);
 });
 
-test("cannot plan without every contribution or a complete scenario", () => {
+test('cannot plan without every contribution or a complete scenario', () => {
   const members = [
     ...referenceMembers(),
     { maximumContributionInCents: null, role: MemberRole.MEMBER, typedShareInBasisPoints: null },
@@ -182,10 +182,10 @@ test("cannot plan without every contribution or a complete scenario", () => {
   ).toBeNull();
 });
 
-test("ignores a member with no share in the pocket ceiling", () => {
+test('ignores a member with no share in the pocket ceiling', () => {
   expect({ ceiling: pocketCeiling(referenceMembers(), [0, 1, 1]) }).toEqual({ ceiling: 6_000_000 });
 });
 
-test("rejects shares that add up to nothing", () => {
+test('rejects shares that add up to nothing', () => {
   expect(shareWeights(referenceMembers(), ShareMode.TYPED)).toBeNull();
 });

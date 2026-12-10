@@ -1,20 +1,20 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { ComparableRequest, LotPageView } from "#source/contract/api.ts";
-import { recordComparable, removeComparable, useComparablePrice } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { ComparableRequest, LotPageView } from '#source/contract/api.ts';
+import { recordComparable, removeComparable, useComparablePrice } from '#source/client/api/lots.ts';
 import {
   comparableReachLabel,
   comparableSummaryText,
   copy,
   suggestedSaleNote,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formatArea, formatCalendarDate, formatMoney } from "#source/client/format.ts";
-import { formText, optionalCents, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { auctionDateOf } from "#source/domain/calendar.ts";
-import { ComparableReach, pricePerSquareMeter } from "#source/domain/comparable.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format.ts';
+import { formText, optionalCents, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { auctionDateOf } from '#source/domain/calendar.ts';
+import { ComparableReach, pricePerSquareMeter } from '#source/domain/comparable.ts';
 
 const reachOrder = [
   ComparableReach.BUILDING,
@@ -87,14 +87,14 @@ export function ComparablesPanel(props: ComparablesPanelProps): JSX.Element {
             {(entry) => (
               <li>
                 <p>
-                  <strong>{comparableReachLabel(entry.comparable.reach)}</strong> ·{" "}
-                  {formatMoney(entry.comparable.priceInCents)} ·{" "}
-                  {formatArea(entry.comparable.areaInSquareDecimeters)} ·{" "}
+                  <strong>{comparableReachLabel(entry.comparable.reach)}</strong> ·{' '}
+                  {formatMoney(entry.comparable.priceInCents)} ·{' '}
+                  {formatArea(entry.comparable.areaInSquareDecimeters)} ·{' '}
                   {formatMoney(pricePerSquareMeter(entry.comparable))}
                   {copy.perSquareMeter}
                 </p>
                 <p class="muted">
-                  {formatCalendarDate(entry.comparable.observedOn)} ·{" "}
+                  {formatCalendarDate(entry.comparable.observedOn)} ·{' '}
                   <a href={entry.comparable.link} rel="noreferrer" target="_blank">
                     {copy.openListing}
                   </a>
@@ -148,12 +148,12 @@ export function ComparablesPanel(props: ComparablesPanelProps): JSX.Element {
 
 function comparableFrom(form: FormData): ComparableRequest {
   return {
-    areaInSquareDecimeters: optionalCents(form, "area") ?? 0,
-    link: formText(form, "link"),
-    observedOn: formText(form, "observedOn"),
-    priceInCents: optionalCents(form, "price") ?? 0,
+    areaInSquareDecimeters: optionalCents(form, 'area') ?? 0,
+    link: formText(form, 'link'),
+    observedOn: formText(form, 'observedOn'),
+    priceInCents: optionalCents(form, 'price') ?? 0,
     reach:
-      enumValue(Object.values(ComparableReach), formText(form, "reach")) ??
+      enumValue(Object.values(ComparableReach), formText(form, 'reach')) ??
       ComparableReach.DISTRICT,
   };
 }

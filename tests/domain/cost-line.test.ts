@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   canItemize,
   CostLineKind,
@@ -6,14 +6,14 @@ import {
   isRateKind,
   lineAmountBeforeTax,
   lineParameter,
-} from "#source/domain/cost-line.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
+} from '#source/domain/cost-line.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
 import {
   costLine,
   REFERENCE_BID_IN_CENTS,
   REFERENCE_MONTHS_TO_SALE,
   REFERENCE_SALE_PRICE_IN_CENTS,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const FIXED_COST_IN_CENTS = 100_000;
 const MONTHLY_COST_IN_CENTS = 50_000;
@@ -27,7 +27,7 @@ const context = {
   salePriceInCents: REFERENCE_SALE_PRICE_IN_CENTS,
 };
 
-test("knows which kinds hold a rate", () => {
+test('knows which kinds hold a rate', () => {
   expect(Object.values(CostLineKind).filter((kind) => isRateKind(kind))).toEqual([
     CostLineKind.INCOME_TAX,
     CostLineKind.PERCENTAGE_OF_BID,
@@ -35,7 +35,7 @@ test("knows which kinds hold a rate", () => {
   ]);
 });
 
-test("lets every line but the aggregate and the income tax itemize the aggregate", () => {
+test('lets every line but the aggregate and the income tax itemize the aggregate', () => {
   expect(Object.values(CostLineKind).filter((kind) => canItemize(kind))).toEqual([
     CostLineKind.FIXED,
     CostLineKind.MONTHLY,
@@ -44,7 +44,7 @@ test("lets every line but the aggregate and the income tax itemize the aggregate
   ]);
 });
 
-test("computes the amount of each kind of line before tax", () => {
+test('computes the amount of each kind of line before tax', () => {
   const amount = (kind: CostLineKind, amountInCents: number | null, rate: number | null): number =>
     lineAmountBeforeTax(costLine({ amountInCents, kind, rateInBasisPoints: rate }), context);
   expect({
@@ -64,17 +64,17 @@ test("computes the amount of each kind of line before tax", () => {
   });
 });
 
-test("reads the parameter of a line unless its evidence is missing", () => {
+test('reads the parameter of a line unless its evidence is missing', () => {
   const missing = costLine({
     amountInCents: FIXED_COST_IN_CENTS,
-    evidence: { evidenceClass: EvidenceClass.MISSING, source: "" },
+    evidence: { evidenceClass: EvidenceClass.MISSING, source: '' },
   });
   expect(lineParameter(missing)).toBeNull();
   expect(lineAmountBeforeTax(missing, context)).toBe(0);
   expect(lineParameter(costLine({ amountInCents: FIXED_COST_IN_CENTS }))).toBe(FIXED_COST_IN_CENTS);
 });
 
-test("taxes only a positive profit and only on an income tax line", () => {
+test('taxes only a positive profit and only on an income tax line', () => {
   const tax = costLine({
     kind: CostLineKind.INCOME_TAX,
     rateInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,

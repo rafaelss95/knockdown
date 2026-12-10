@@ -4,7 +4,7 @@ import type {
   ActivityKind,
   Opportunity,
   Person,
-} from "#source/application/ports.ts";
+} from '#source/application/ports.ts';
 
 export function memberActivity(
   actor: Person,

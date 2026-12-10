@@ -1,20 +1,20 @@
-import { expect, test } from "vitest";
-import { HttpStatus } from "#source/adapters/http/responses.ts";
-import { dependencies, keyFetcher } from "#source/infrastructure/composition.ts";
-import worker from "#source/infrastructure/worker.ts";
-import { sqliteDatabase } from "#tests/support/sqlite-database.ts";
+import { expect, test } from 'vitest';
+import { HttpStatus } from '#source/adapters/http/responses.ts';
+import { dependencies, keyFetcher } from '#source/infrastructure/composition.ts';
+import worker from '#source/infrastructure/worker.ts';
+import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
 
-const LOCAL_URL = "http://localhost/api/groups";
+const LOCAL_URL = 'http://localhost/api/groups';
 
-test("signs the development person in only on localhost", async () => {
+test('signs the development person in only on localhost', async () => {
   const environment = {
-    AUTHENTICATION_MODE: "development",
+    AUTHENTICATION_MODE: 'development',
     DATABASE: sqliteDatabase(),
-    DEVELOPMENT_EMAIL: "owner@example.test",
+    DEVELOPMENT_EMAIL: 'owner@example.test',
   };
   const local = await worker.fetch(new Request(LOCAL_URL), environment);
   const remote = await worker.fetch(
-    new Request("https://knockdown.example.test/api/groups"),
+    new Request('https://knockdown.example.test/api/groups'),
     environment,
   );
   expect({ local: local.status, remote: remote.status }).toEqual({
@@ -23,37 +23,37 @@ test("signs the development person in only on localhost", async () => {
   });
 });
 
-test("refuses everyone when Access is not configured and needs a token when it is", async () => {
+test('refuses everyone when Access is not configured and needs a token when it is', async () => {
   const database = sqliteDatabase();
   const unconfigured = dependencies({ DATABASE: database });
   const configured = dependencies({
-    ACCESS_AUDIENCE: "audience",
-    ACCESS_TEAM_DOMAIN: "https://team.cloudflareaccess.com",
+    ACCESS_AUDIENCE: 'audience',
+    ACCESS_TEAM_DOMAIN: 'https://team.cloudflareaccess.com',
     DATABASE: database,
   });
   await expect(unconfigured.authenticate(new Request(LOCAL_URL))).resolves.toBeNull();
   await expect(configured.authenticate(new Request(LOCAL_URL))).resolves.toBeNull();
   await expect(
     configured.authenticate(
-      new Request(LOCAL_URL, { headers: { "Cf-Access-Jwt-Assertion": "a.b.c" } }),
+      new Request(LOCAL_URL, { headers: { 'Cf-Access-Jwt-Assertion': 'a.b.c' } }),
     ),
   ).resolves.toBeNull();
 });
 
-test("reads only identified keys from the team key set", async () => {
+test('reads only identified keys from the team key set', async () => {
   const fetchKeys = keyFetcher(async () =>
-    Response.json({ keys: [{ kid: "one", kty: "RSA" }, { kty: "RSA" }, null] }),
+    Response.json({ keys: [{ kid: 'one', kty: 'RSA' }, { kty: 'RSA' }, null] }),
   );
   await expect(
-    fetchKeys("https://team.cloudflareaccess.com/cdn-cgi/access/certs"),
-  ).resolves.toEqual([{ kid: "one", kty: "RSA" }]);
-  const empty = keyFetcher(async () => Response.json({ keys: "none" }));
-  await expect(empty("https://team.cloudflareaccess.com/cdn-cgi/access/certs")).resolves.toEqual(
+    fetchKeys('https://team.cloudflareaccess.com/cdn-cgi/access/certs'),
+  ).resolves.toEqual([{ kid: 'one', kty: 'RSA' }]);
+  const empty = keyFetcher(async () => Response.json({ keys: 'none' }));
+  await expect(empty('https://team.cloudflareaccess.com/cdn-cgi/access/certs')).resolves.toEqual(
     [],
   );
 });
 
-test("runs the daily job from the cron trigger", async () => {
+test('runs the daily job from the cron trigger', async () => {
   const waited: Promise<unknown>[] = [];
   await worker.scheduled(
     { scheduledTime: 0 },
@@ -63,7 +63,7 @@ test("runs the daily job from the cron trigger", async () => {
   await expect(Promise.all(waited)).resolves.toEqual([0]);
 });
 
-test("e-mails the summary only when the binding and the sender exist", async () => {
+test('e-mails the summary only when the binding and the sender exist', async () => {
   const sent: string[] = [];
   const binding = {
     send: async (message: EmailRecipient): Promise<null> => {
@@ -73,19 +73,19 @@ test("e-mails the summary only when the binding and the sender exist", async () 
   };
   const mail = {
     digest: { auctions: [], belowTargetCount: 0, worthwhile: [] },
-    groupName: "Partners",
-    recipients: ["owner@example.test"],
+    groupName: 'Partners',
+    recipients: ['owner@example.test'],
   };
   const unsigned = dependencies({ DATABASE: sqliteDatabase(), DIGEST_EMAIL: binding });
   await expect(unsigned.ports.notifier.sendDigest(mail)).resolves.toBe(0);
   const configured = dependencies({
-    APPLICATION_URL: "https://knockdown.example.test",
+    APPLICATION_URL: 'https://knockdown.example.test',
     DATABASE: sqliteDatabase(),
     DIGEST_EMAIL: binding,
-    DIGEST_SENDER: "knockdown@example.test",
+    DIGEST_SENDER: 'knockdown@example.test',
   });
   await expect(configured.ports.notifier.sendDigest(mail)).resolves.toBe(1);
-  expect(sent).toEqual(["owner@example.test"]);
+  expect(sent).toEqual(['owner@example.test']);
 });
 
 type EmailRecipient = {

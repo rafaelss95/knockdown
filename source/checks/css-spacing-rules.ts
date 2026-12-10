@@ -1,17 +1,17 @@
-import { isOxfmtConfigFile } from "#source/checks/file-kinds.ts";
+import { isOxfmtConfigFile } from '#source/checks/file-kinds.ts';
 
 const COMMENT_MARK_LENGTH = 2;
 enum Kind {
-  AT_RULE = "at-rule",
-  COMMENT = "comment",
-  DECLARATION = "declaration",
-  RULE = "rule",
+  AT_RULE = 'at-rule',
+  COMMENT = 'comment',
+  DECLARATION = 'declaration',
+  RULE = 'rule',
 }
 
 enum GapMode {
-  KEEP = "keep",
-  NONE = "none",
-  ONE = "one",
+  KEEP = 'keep',
+  NONE = 'none',
+  ONE = 'one',
 }
 
 type CssSlice = {
@@ -41,7 +41,7 @@ export function formatterCssProblems(filePath: string, text: string): readonly s
     return [];
   }
   const patterns = ignorePatterns(text);
-  if (patterns.includes("*.css")) {
+  if (patterns.includes('*.css')) {
     return [];
   }
   return [`${filePath} lets the formatter change CSS blank lines`];
@@ -52,14 +52,14 @@ function normalizeCssSpacing(text: string): string {
 }
 
 function normalizeList(text: string, index: number, isNested: boolean): CssSlice {
-  let output = "";
+  let output = '';
   let cursor = index;
-  let previousKind = "";
+  let previousKind = '';
   let hasSeenChild = false;
   while (cursor < text.length) {
     const gapStart = cursor;
     cursor = skipWhitespace(text, cursor);
-    if (cursor >= text.length || (isNested && text.charAt(cursor) === "}")) {
+    if (cursor >= text.length || (isNested && text.charAt(cursor) === '}')) {
       output += formatGap(text.slice(gapStart, cursor), GapMode.KEEP);
       break;
     }
@@ -77,7 +77,7 @@ function normalizeList(text: string, index: number, isNested: boolean): CssSlice
 }
 
 function normalizeBlock(text: string, node: Parsed): string {
-  const open = text.indexOf("{", node.start);
+  const open = text.indexOf('{', node.start);
   const header = text.slice(node.start, open + 1);
   const inner = normalizeList(text, open + 1, true);
   return `${header}${inner.text}}`;
@@ -115,7 +115,7 @@ function formatGap(gap: string, mode: GapMode): string {
   if (emptyLineCount(gap) > 0) {
     return `\n\n${indent}`;
   }
-  if (gap.includes("\n")) {
+  if (gap.includes('\n')) {
     return `\n${indent}`;
   }
   return gap;
@@ -132,14 +132,14 @@ function emptyLineCount(gap: string): number {
 function trailingIndent(gap: string): string {
   const match = /\n([ \t]*)$/u.exec(gap);
   if (match == null) {
-    return "";
+    return '';
   }
-  return match[1] ?? "";
+  return match[1] ?? '';
 }
 
 function readNode(text: string, index: number): Parsed {
-  if (text.startsWith("/*", index)) {
-    const end = text.indexOf("*/", index + COMMENT_MARK_LENGTH);
+  if (text.startsWith('/*', index)) {
+    const end = text.indexOf('*/', index + COMMENT_MARK_LENGTH);
     return {
       end: end === -1 ? text.length : end + COMMENT_MARK_LENGTH,
       hasBlock: false,
@@ -148,34 +148,34 @@ function readNode(text: string, index: number): Parsed {
     };
   }
   const headerEnd = readUntilBraceOrSemicolon(text, index);
-  if (text.charAt(headerEnd) === "{") {
+  if (text.charAt(headerEnd) === '{') {
     return {
       end: matchingBrace(text, headerEnd) + 1,
       hasBlock: true,
-      kind: text.charAt(index) === "@" ? Kind.AT_RULE : Kind.RULE,
+      kind: text.charAt(index) === '@' ? Kind.AT_RULE : Kind.RULE,
       start: index,
     };
   }
-  const end = text.charAt(headerEnd) === ";" ? headerEnd + 1 : headerEnd;
+  const end = text.charAt(headerEnd) === ';' ? headerEnd + 1 : headerEnd;
   return {
     end,
     hasBlock: false,
-    kind: text.charAt(index) === "@" ? Kind.AT_RULE : Kind.DECLARATION,
+    kind: text.charAt(index) === '@' ? Kind.AT_RULE : Kind.DECLARATION,
     start: index,
   };
 }
 
 function readUntilBraceOrSemicolon(text: string, index: number): number {
   let cursor = index;
-  let quote = "";
+  let quote = '';
   while (cursor < text.length) {
     const character = text.charAt(cursor);
     if (quote.length > 0) {
-      if (character === "\\") {
+      if (character === '\\') {
         cursor += COMMENT_MARK_LENGTH;
         continue;
       } else if (character === quote) {
-        quote = "";
+        quote = '';
       }
       cursor += 1;
       continue;
@@ -185,12 +185,12 @@ function readUntilBraceOrSemicolon(text: string, index: number): number {
       cursor += 1;
       continue;
     }
-    if (character === "/" && text.charAt(cursor + 1) === "*") {
-      const end = text.indexOf("*/", cursor + COMMENT_MARK_LENGTH);
+    if (character === '/' && text.charAt(cursor + 1) === '*') {
+      const end = text.indexOf('*/', cursor + COMMENT_MARK_LENGTH);
       cursor = end === -1 ? text.length : end + COMMENT_MARK_LENGTH;
       continue;
     }
-    if (character === "{" || character === ";") {
+    if (character === '{' || character === ';') {
       return cursor;
     }
     cursor += 1;
@@ -201,15 +201,15 @@ function readUntilBraceOrSemicolon(text: string, index: number): number {
 function matchingBrace(text: string, open: number): number {
   let depth = 0;
   let cursor = open;
-  let quote = "";
+  let quote = '';
   while (cursor < text.length) {
     const character = text.charAt(cursor);
     if (quote.length > 0) {
-      if (character === "\\") {
+      if (character === '\\') {
         cursor += COMMENT_MARK_LENGTH;
         continue;
       } else if (character === quote) {
-        quote = "";
+        quote = '';
       }
       cursor += 1;
       continue;
@@ -219,17 +219,17 @@ function matchingBrace(text: string, open: number): number {
       cursor += 1;
       continue;
     }
-    if (character === "/" && text.charAt(cursor + 1) === "*") {
-      const end = text.indexOf("*/", cursor + COMMENT_MARK_LENGTH);
+    if (character === '/' && text.charAt(cursor + 1) === '*') {
+      const end = text.indexOf('*/', cursor + COMMENT_MARK_LENGTH);
       cursor = end === -1 ? text.length : end + COMMENT_MARK_LENGTH;
       continue;
     }
     switch (character) {
-      case "{": {
+      case '{': {
         depth += 1;
         break;
       }
-      case "}": {
+      case '}': {
         depth -= 1;
         if (depth === 0) {
           return cursor;
@@ -251,8 +251,8 @@ function skipWhitespace(text: string, index: number): number {
 }
 
 function firstDifferentLine(left: string, right: string): number {
-  const leftLines = left.split("\n");
-  const rightLines = right.split("\n");
+  const leftLines = left.split('\n');
+  const rightLines = right.split('\n');
   const limit = Math.min(leftLines.length, rightLines.length);
   let line = 0;
   while (line < limit && leftLines[line] === rightLines[line]) {
@@ -267,7 +267,7 @@ function ignorePatterns(text: string): readonly string[] {
     return [];
   }
   const patterns: string[] = [];
-  const body = match[1] ?? "";
+  const body = match[1] ?? '';
   for (const item of body.matchAll(/"([^"]+)"/gu)) {
     const pattern = item[1];
     if (pattern != null) {

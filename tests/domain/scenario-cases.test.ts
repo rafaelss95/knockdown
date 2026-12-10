@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   annualizedReturn,
   caseScenario,
@@ -6,9 +6,9 @@ import {
   pessimisticProfit,
   ScenarioCase,
   scenarioCases,
-} from "#source/domain/scenario-cases.ts";
-import { judgeLot, losesInPessimisticCase, Verdict } from "#source/domain/verdict.ts";
-import { REFERENCE_BID_IN_CENTS, referenceScenario } from "#tests/support/reference-example.ts";
+} from '#source/domain/scenario-cases.ts';
+import { judgeLot, losesInPessimisticCase, Verdict } from '#source/domain/verdict.ts';
+import { REFERENCE_BID_IN_CENTS, referenceScenario } from '#tests/support/reference-example.ts';
 
 const YEAR = 12;
 const TWO_YEARS = 24;
@@ -18,7 +18,7 @@ const WHOLE = 10_000;
 const RISKY_BID_IN_CENTS = 9_000_000;
 const PESSIMISTIC_LOSS_IN_CENTS = -207_411;
 
-test("shows the optimistic, likely, and pessimistic cases of the reference example", () => {
+test('shows the optimistic, likely, and pessimistic cases of the reference example', () => {
   expect(scenarioCases(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual([
     {
       annualizedReturnInBasisPoints: 3668,
@@ -56,7 +56,7 @@ test("shows the optimistic, likely, and pessimistic cases of the reference examp
   });
 });
 
-test("keeps missing values missing and never goes below one month", () => {
+test('keeps missing values missing and never goes below one month', () => {
   const short = caseScenario(referenceScenario({ monthsToSale: 2 }), ScenarioCase.OPTIMISTIC);
   expect(short.monthsToSale).toBe(1);
   const unknown = referenceScenario({ monthsToSale: null, salePriceInCents: null });
@@ -68,7 +68,7 @@ test("keeps missing values missing and never goes below one month", () => {
   expect(pessimisticProfit(unknown, REFERENCE_BID_IN_CENTS)).toBeNull();
 });
 
-test("compounds the return into a yearly rate", () => {
+test('compounds the return into a yearly rate', () => {
   expect(annualizedReturn(TWENTY_ONE_PERCENT, YEAR)).toBe(TWENTY_ONE_PERCENT);
   expect(annualizedReturn(TWENTY_ONE_PERCENT, TWO_YEARS)).toBe(TEN_PERCENT);
   expect(annualizedReturn(null, YEAR)).toBeNull();
@@ -77,7 +77,7 @@ test("compounds the return into a yearly rate", () => {
   expect(annualizedReturn(-WHOLE, YEAR)).toBeNull();
 });
 
-test("calls a worthwhile lot that loses money in the pessimistic case a risk to weigh", () => {
+test('calls a worthwhile lot that loses money in the pessimistic case a risk to weigh', () => {
   const judgment = judgeLot(referenceScenario(), RISKY_BID_IN_CENTS, 0);
   expect(judgment).toMatchObject({
     pessimisticProfitInCents: PESSIMISTIC_LOSS_IN_CENTS,

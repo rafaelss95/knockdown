@@ -1,6 +1,6 @@
-import { ValidationError } from "#source/application/validation-error.ts";
+import { ValidationError } from '#source/application/validation-error.ts';
 
-const BODY_PROBLEM = "request-body";
+const BODY_PROBLEM = 'request-body';
 
 export async function jsonBody(request: Request): Promise<JsonBody> {
   let parsed: unknown = null;
@@ -13,8 +13,8 @@ export async function jsonBody(request: Request): Promise<JsonBody> {
 }
 
 export function bodyText(body: JsonBody, name: string): string {
-  const value = body.get(name) ?? "";
-  if (typeof value !== "string") {
+  const value = body.get(name) ?? '';
+  if (typeof value !== 'string') {
     throw new ValidationError([BODY_PROBLEM]);
   }
   return value.trim();
@@ -27,7 +27,7 @@ export function bodyTexts(body: JsonBody, name: string): string[] {
   }
   const texts: string[] = [];
   for (const item of value) {
-    if (typeof item !== "string") {
+    if (typeof item !== 'string') {
       throw new ValidationError([BODY_PROBLEM]);
     }
     texts.push(item.trim());
@@ -40,7 +40,7 @@ export function bodyInteger(body: JsonBody, name: string): number | null {
   if (value == null) {
     return null;
   }
-  if (typeof value !== "number" || !Number.isSafeInteger(value)) {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
     throw new ValidationError([BODY_PROBLEM]);
   }
   return value;
@@ -53,7 +53,7 @@ export function bodyIntegers(body: JsonBody, name: string): (number | null)[] {
   }
   const numbers: (number | null)[] = [];
   for (const item of value) {
-    if (item != null && (typeof item !== "number" || !Number.isSafeInteger(item))) {
+    if (item != null && (typeof item !== 'number' || !Number.isSafeInteger(item))) {
       throw new ValidationError([BODY_PROBLEM]);
     }
     numbers.push(item ?? null);
@@ -63,7 +63,7 @@ export function bodyIntegers(body: JsonBody, name: string): (number | null)[] {
 
 export function bodyBoolean(body: JsonBody, name: string): boolean {
   const value = body.get(name) ?? false;
-  if (typeof value !== "boolean") {
+  if (typeof value !== 'boolean') {
     throw new ValidationError([BODY_PROBLEM]);
   }
   return value;
@@ -107,7 +107,7 @@ export function bodyEnums<T extends string>(
 }
 
 function objectFrom(value: unknown): JsonBody {
-  if (typeof value !== "object" || value == null || Array.isArray(value)) {
+  if (typeof value !== 'object' || value == null || Array.isArray(value)) {
     throw new ValidationError([BODY_PROBLEM]);
   }
   return new Map(Object.entries(value));

@@ -1,7 +1,7 @@
-import type { JSX } from "@solidjs/web";
-import { copy } from "#source/client/copy.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { groupsPath } from "#source/client/paths.ts";
+import type { JSX } from '@solidjs/web';
+import { copy } from '#source/client/copy.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { groupsPath } from '#source/client/paths.ts';
 
 export function MissingScreen(): JSX.Element {
   usePageTitle(() => copy.missingPageTitle);

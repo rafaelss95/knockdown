@@ -1,9 +1,9 @@
-export type { LotAnalysis } from "#source/application/analysis.ts";
-export type { GroupBid } from "#source/application/bids.ts";
-export type { FeedEntry } from "#source/application/board-moves.ts";
-export type { ListFilter, ListRanges } from "#source/application/list-filter.ts";
-export type { OpportunityListItem } from "#source/application/opportunities.ts";
-export type { DecisionView } from "#source/application/votes.ts";
+export type { LotAnalysis } from '#source/application/analysis.ts';
+export type { GroupBid } from '#source/application/bids.ts';
+export type { FeedEntry } from '#source/application/board-moves.ts';
+export type { ListFilter, ListRanges } from '#source/application/list-filter.ts';
+export type { OpportunityListItem } from '#source/application/opportunities.ts';
+export type { DecisionView } from '#source/application/votes.ts';
 export type {
   Activity,
   Bid,
@@ -16,10 +16,10 @@ export type {
   StoredCostLine,
   StoredDebt,
   StoredReview,
-} from "#source/application/ports.ts";
-export { DealChange } from "#source/application/deal.ts";
-export { LinkKind } from "#source/application/opportunities.ts";
-export { SettingsPart } from "#source/application/people.ts";
-export { ActivityKind } from "#source/application/ports.ts";
+} from '#source/application/ports.ts';
+export { DealChange } from '#source/application/deal.ts';
+export { LinkKind } from '#source/application/opportunities.ts';
+export { SettingsPart } from '#source/application/people.ts';
+export { ActivityKind } from '#source/application/ports.ts';
 
-export { defaultAssumptions } from "#source/application/assumptions.ts";
+export { defaultAssumptions } from '#source/application/assumptions.ts';

@@ -1,55 +1,55 @@
-import { isAbbreviationCheckedFile } from "#source/checks/file-kinds.ts";
+import { isAbbreviationCheckedFile } from '#source/checks/file-kinds.ts';
 
 const forbiddenWords = [
-  "act",
-  "bg",
-  "btn",
-  "cap",
-  "cfg",
-  "cta",
-  "del",
-  "desc",
-  "el",
-  "evt",
-  "hl",
-  "ig",
-  "img",
-  "info",
-  "init",
-  "js",
-  "lg",
-  "md",
-  "msg",
-  "nav",
-  "num",
-  "prev",
-  "qty",
-  "sm",
-  "wa",
-  "wpp",
+  'act',
+  'bg',
+  'btn',
+  'cap',
+  'cfg',
+  'cta',
+  'del',
+  'desc',
+  'el',
+  'evt',
+  'hl',
+  'ig',
+  'img',
+  'info',
+  'init',
+  'js',
+  'lg',
+  'md',
+  'msg',
+  'nav',
+  'num',
+  'prev',
+  'qty',
+  'sm',
+  'wa',
+  'wpp',
 ];
 
 const allowedAbbreviations = new Set([
-  "alt",
-  "css",
-  "faq",
-  "href",
-  "html",
-  "id",
-  "json",
-  "og",
-  "src",
-  "url",
+  'alt',
+  'css',
+  'faq',
+  'href',
+  'html',
+  'id',
+  'json',
+  'og',
+  'src',
+  'url',
 ]);
 
-const htmlTags = new Set(["img", "nav"]);
+const htmlTags = new Set(['img', 'nav']);
 const packageNamePattern = /\bsolid-js\b/gu;
 
 export function abbreviationProblems(filePath: string, text: string): readonly string[] {
   if (
     !isAbbreviationCheckedFile(filePath) ||
-    filePath.endsWith("abbreviation-rules.ts") ||
-    filePath.endsWith("copy.ts")
+    filePath.endsWith('abbreviation-rules.ts') ||
+    filePath.endsWith('copy.ts')
   ) {
     return [];
   }
@@ -67,28 +67,28 @@ export function abbreviationProblems(filePath: string, text: string): readonly s
 
 function forbiddenWordsIn(text: string): readonly string[] {
   const withoutAddresses = text
-    .replace(packageNamePattern, " ")
-    .replace(/copy\.text\.[A-Za-z0-9]+/gu, " ")
-    .replace(/https?:\/\/\S+/gu, " ")
-    .replace(/\bwa\\?\.me\b/gu, " ")
-    .replace(/\.(?:cjs|css|html|js|json|jsx|md|mjs|svg|ts|tsx)\b/gu, " ")
-    .replace(/\bimg-src\b/gu, " ")
-    .replace(/<img\b/gu, "< ")
-    .replace(/<\/img\b/gu, "< ")
-    .replace(/<nav\b/gu, "< ")
-    .replace(/<\/nav\b/gu, "< ")
-    .replace(/(["'`])img\1/gu, " ")
-    .replace(/(["'`])nav\1/gu, " ");
+    .replace(packageNamePattern, ' ')
+    .replace(/copy\.text\.[A-Za-z0-9]+/gu, ' ')
+    .replace(/https?:\/\/\S+/gu, ' ')
+    .replace(/\bwa\\?\.me\b/gu, ' ')
+    .replace(/\.(?:cjs|css|html|js|json|jsx|md|mjs|svg|ts|tsx)\b/gu, ' ')
+    .replace(/\bimg-src\b/gu, ' ')
+    .replace(/<img\b/gu, '< ')
+    .replace(/<\/img\b/gu, '< ')
+    .replace(/<nav\b/gu, '< ')
+    .replace(/<\/nav\b/gu, '< ')
+    .replace(/(["'`])img\1/gu, ' ')
+    .replace(/(["'`])nav\1/gu, ' ');
   const words: string[] = [];
   for (const token of withoutAddresses.match(/[A-Za-z][A-Za-z0-9_-]*/gu) ?? []) {
-    if (htmlTags.has(token) && !token.includes("-") && !token.includes("_")) {
+    if (htmlTags.has(token) && !token.includes('-') && !token.includes('_')) {
       continue;
     }
     for (const word of tokenWords(token)) {
       if (!forbiddenWords.includes(word) || allowedAbbreviations.has(word)) {
         continue;
       }
-      if (word === "init" && !isInitAbbreviation(token)) {
+      if (word === 'init' && !isInitAbbreviation(token)) {
         continue;
       }
       words.push(word);
@@ -98,7 +98,7 @@ function forbiddenWordsIn(text: string): readonly string[] {
 }
 
 function isInitAbbreviation(token: string): boolean {
-  return /^init[A-Z]/u.test(token) || token === "init";
+  return /^init[A-Z]/u.test(token) || token === 'init';
 }
 
 function tokenWords(token: string): readonly string[] {

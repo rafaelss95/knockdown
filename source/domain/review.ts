@@ -1,26 +1,26 @@
-import type { SaleType } from "#source/domain/diligence.ts";
-import { isCalendarDate } from "#source/domain/calendar.ts";
-import { checklist, ChecklistItem } from "#source/domain/diligence.ts";
+import type { SaleType } from '#source/domain/diligence.ts';
+import { isCalendarDate } from '#source/domain/calendar.ts';
+import { checklist, ChecklistItem } from '#source/domain/diligence.ts';
 
 export enum DealAssumption {
-  DEBT_PAYER = "debt-payer",
-  INCOME_TAX_RATE = "income-tax-rate",
-  PURCHASE_STRUCTURE = "purchase-structure",
-  RENOVATION_COST = "renovation-cost",
+  DEBT_PAYER = 'debt-payer',
+  INCOME_TAX_RATE = 'income-tax-rate',
+  PURCHASE_STRUCTURE = 'purchase-structure',
+  RENOVATION_COST = 'renovation-cost',
 }
 
 export enum Profession {
-  ACCOUNTANT = "accountant",
-  ENGINEER = "engineer",
-  LAWYER = "lawyer",
+  ACCOUNTANT = 'accountant',
+  ENGINEER = 'engineer',
+  LAWYER = 'lawyer',
 }
 
 export enum ReviewProblem {
-  PROFESSIONAL_NAME = "professional-name",
-  REGISTRATION_NUMBER = "registration-number",
-  REVIEW_DATE = "review-date",
-  SCOPE = "scope",
-  SUBJECTS = "subjects",
+  PROFESSIONAL_NAME = 'professional-name',
+  REGISTRATION_NUMBER = 'registration-number',
+  REVIEW_DATE = 'review-date',
+  SCOPE = 'scope',
+  SUBJECTS = 'subjects',
 }
 
 export function allReviewSubjects(): ReviewSubject[] {

@@ -1,5 +1,5 @@
-import type { Database } from "#source/adapters/database/database.ts";
-import type { EmailBinding } from "#source/adapters/email/notifier.ts";
+import type { Database } from '#source/adapters/database/database.ts';
+import type { EmailBinding } from '#source/adapters/email/notifier.ts';
 
 export type Environment = {
   ACCESS_AUDIENCE?: string;

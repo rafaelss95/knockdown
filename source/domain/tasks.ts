@@ -1,33 +1,33 @@
-import type { ChecklistItem } from "#source/domain/diligence.ts";
-import type { GroupProblem } from "#source/domain/group.ts";
-import type { LotField } from "#source/domain/lot.ts";
-import type { Profession } from "#source/domain/review.ts";
-import type { MissingInput } from "#source/domain/scenario.ts";
-import { ScenarioInput } from "#source/domain/scenario.ts";
+import type { ChecklistItem } from '#source/domain/diligence.ts';
+import type { GroupProblem } from '#source/domain/group.ts';
+import type { LotField } from '#source/domain/lot.ts';
+import type { Profession } from '#source/domain/review.ts';
+import type { MissingInput } from '#source/domain/scenario.ts';
+import { ScenarioInput } from '#source/domain/scenario.ts';
 
 export enum TaskEffect {
-  BID_CEILING = "bid-ceiling",
-  EVIDENCE = "evidence",
-  GROUP_SHARES = "group-shares",
-  PROFIT = "profit",
-  READY_TO_BID = "ready-to-bid",
+  BID_CEILING = 'bid-ceiling',
+  EVIDENCE = 'evidence',
+  GROUP_SHARES = 'group-shares',
+  PROFIT = 'profit',
+  READY_TO_BID = 'ready-to-bid',
 }
 
 export enum TaskKind {
-  ADD_NOTICE_LINK = "add-notice-link",
-  ADD_PROPERTY_RECORD_LINK = "add-property-record-link",
-  ADD_SOURCE_LINK = "add-source-link",
-  CHECK_PROPERTY_TAX = "check-property-tax",
-  CHOOSE_PURCHASE_STRUCTURE = "choose-purchase-structure",
-  FILL_COST_LINE = "fill-cost-line",
-  FILL_MONTHS_TO_SALE = "fill-months-to-sale",
-  FILL_SALE_PRICE = "fill-sale-price",
-  FIX_PURCHASE_GROUP = "fix-purchase-group",
-  RECHECK_SALE_TERMS = "recheck-sale-terms",
-  RECORD_AUCTION_DATES = "record-auction-dates",
-  REQUEST_REVIEW = "request-review",
-  RESOLVE_CONCERN = "resolve-concern",
-  RESOLVE_SOURCE_CONFLICT = "resolve-source-conflict",
+  ADD_NOTICE_LINK = 'add-notice-link',
+  ADD_PROPERTY_RECORD_LINK = 'add-property-record-link',
+  ADD_SOURCE_LINK = 'add-source-link',
+  CHECK_PROPERTY_TAX = 'check-property-tax',
+  CHOOSE_PURCHASE_STRUCTURE = 'choose-purchase-structure',
+  FILL_COST_LINE = 'fill-cost-line',
+  FILL_MONTHS_TO_SALE = 'fill-months-to-sale',
+  FILL_SALE_PRICE = 'fill-sale-price',
+  FIX_PURCHASE_GROUP = 'fix-purchase-group',
+  RECHECK_SALE_TERMS = 'recheck-sale-terms',
+  RECORD_AUCTION_DATES = 'record-auction-dates',
+  REQUEST_REVIEW = 'request-review',
+  RESOLVE_CONCERN = 'resolve-concern',
+  RESOLVE_SOURCE_CONFLICT = 'resolve-source-conflict',
 }
 
 export function derivedTasks(facts: TaskFacts): Task[] {
@@ -37,10 +37,10 @@ export function derivedTasks(facts: TaskFacts): Task[] {
     tasks.push({ isCritical, kind, subject, suggestedPersonId: personId });
   };
   if (!facts.hasNoticeLink) {
-    add(TaskKind.ADD_NOTICE_LINK, true, "", facts.lotOwnerId);
+    add(TaskKind.ADD_NOTICE_LINK, true, '', facts.lotOwnerId);
   }
   if (!facts.hasPropertyRecordLink) {
-    add(TaskKind.ADD_PROPERTY_RECORD_LINK, true, "", facts.lotOwnerId);
+    add(TaskKind.ADD_PROPERTY_RECORD_LINK, true, '', facts.lotOwnerId);
   }
   for (const missing of facts.missingInputs) {
     add(taskKindFor(missing.input), true, missing.label, facts.lotOwnerId);
@@ -52,19 +52,19 @@ export function derivedTasks(facts: TaskFacts): Task[] {
     add(TaskKind.RESOLVE_SOURCE_CONFLICT, true, field, facts.lotOwnerId);
   }
   if (!facts.hasAuctionDates) {
-    add(TaskKind.RECORD_AUCTION_DATES, true, "", facts.lotOwnerId);
+    add(TaskKind.RECORD_AUCTION_DATES, true, '', facts.lotOwnerId);
   }
   if (facts.needsSaleTermsCheck) {
-    add(TaskKind.RECHECK_SALE_TERMS, true, "", dealOwnerId);
+    add(TaskKind.RECHECK_SALE_TERMS, true, '', dealOwnerId);
   }
   if (!facts.hasSourceLink) {
-    add(TaskKind.ADD_SOURCE_LINK, false, "", facts.lotOwnerId);
+    add(TaskKind.ADD_SOURCE_LINK, false, '', facts.lotOwnerId);
   }
   if (facts.needsPropertyTaxCheck) {
-    add(TaskKind.CHECK_PROPERTY_TAX, false, "", facts.lotOwnerId);
+    add(TaskKind.CHECK_PROPERTY_TAX, false, '', facts.lotOwnerId);
   }
   if (facts.needsPurchaseStructure) {
-    add(TaskKind.CHOOSE_PURCHASE_STRUCTURE, false, "", dealOwnerId);
+    add(TaskKind.CHOOSE_PURCHASE_STRUCTURE, false, '', dealOwnerId);
   }
   for (const profession of facts.professionsToAsk) {
     add(TaskKind.REQUEST_REVIEW, false, profession, dealOwnerId);

@@ -1,4 +1,4 @@
-import type { Lot } from "#source/domain/lot.ts";
+import type { Lot } from '#source/domain/lot.ts';
 import {
   addressPatterns,
   CaixaColumn,
@@ -6,14 +6,14 @@ import {
   descriptionPatterns,
   kindFromDescription,
   saleTypeFromText,
-} from "#source/adapters/caixa/caixa-format.ts";
-import { ListProblem, RowProblem } from "#source/contract/list-import.ts";
-import { LotSource, normalizedPlaceName, PropertyKind } from "#source/domain/lot.ts";
+} from '#source/adapters/caixa/caixa-format.ts';
+import { ListProblem, RowProblem } from '#source/contract/list-import.ts';
+import { LotSource, normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
 
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
-const SEPARATOR = ";";
+const SEPARATOR = ';';
 const FRACTION_DIGIT_COUNT = 2;
 const FIRST_LINE_NUMBER = 1;
 const UNIT_WITH_FLOOR_LENGTH = 3;
@@ -22,9 +22,9 @@ const requiredColumns = Object.values(CaixaColumn);
 
 export function decodeListFile(bytes: Uint8Array): string {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    return Array.from(bytes, (byte) => String.fromCodePoint(byte)).join("");
+    return Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('');
   }
 }
 
@@ -47,7 +47,7 @@ export function readCaixaRows(
     return { lots: [], problem: ListProblem.MISSING_HEADER, rejectedRows: [] };
   }
   const columnIndexes = new Map(
-    columnNames(headLines[headerIndex] ?? "").map((name, index) => [name, index]),
+    columnNames(headLines[headerIndex] ?? '').map((name, index) => [name, index]),
   );
   const headerLineNumber = headerIndex + FIRST_LINE_NUMBER;
   const lots: Lot[] = [];
@@ -76,7 +76,7 @@ function isHeader(line: string): boolean {
 function columnNames(line: string): string[] {
   return cells(line).map((cell) =>
     normalizedPlaceName(cell)
-      .replaceAll(/[^a-z ]/gu, "")
+      .replaceAll(/[^a-z ]/gu, '')
       .trim(),
   );
 }
@@ -99,7 +99,7 @@ function rowProblem(
 }
 
 function identifierOf(row: readonly string[], columns: ReadonlyMap<string, number>): string {
-  return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(/\D/gu, "");
+  return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(/\D/gu, '');
 }
 
 function stateOf(row: readonly string[], columns: ReadonlyMap<string, number>): string {
@@ -111,7 +111,7 @@ function cellOf(
   columns: ReadonlyMap<string, number>,
   column: CaixaColumn,
 ): string {
-  return row[columns.get(column) ?? -1] ?? "";
+  return row[columns.get(column) ?? -1] ?? '';
 }
 
 function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): Lot {
@@ -154,7 +154,7 @@ export function brazilianAmount(text: string): number | null {
     return null;
   }
   const [, whole, cents] = match;
-  return Number((whole ?? "").replaceAll(".", "")) * CENTS_PER_REAL + Number(cents);
+  return Number((whole ?? '').replaceAll('.', '')) * CENTS_PER_REAL + Number(cents);
 }
 
 function percentage(text: string): number | null {
@@ -165,7 +165,7 @@ function percentage(text: string): number | null {
   const [, whole, fraction] = match;
   return (
     Number(whole) * BASIS_POINTS_PER_PERCENT +
-    Number((fraction ?? "").padEnd(FRACTION_DIGIT_COUNT, "0"))
+    Number((fraction ?? '').padEnd(FRACTION_DIGIT_COUNT, '0'))
   );
 }
 
@@ -187,7 +187,7 @@ function floorOf(address: string): number | null {
   if (unit == null) {
     return null;
   }
-  if (unit.length === UNIT_WITH_FLOOR_LENGTH - 1 && unit.startsWith("0")) {
+  if (unit.length === UNIT_WITH_FLOOR_LENGTH - 1 && unit.startsWith('0')) {
     return 0;
   }
   return unit.length >= UNIT_WITH_FLOOR_LENGTH ? Math.floor(Number(unit) / UNITS_PER_FLOOR) : null;

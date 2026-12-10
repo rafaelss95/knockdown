@@ -1,9 +1,9 @@
-import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { GroupPlan, GroupProblem, Member, ShareMode } from "#source/domain/group.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { opportunityScenario } from "#source/application/analysis.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
+import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { GroupPlan, GroupProblem, Member, ShareMode } from '#source/domain/group.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { opportunityScenario } from '#source/application/analysis.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { groupPlan, groupProblems, MemberRole } from '#source/domain/group.ts';
 
 export async function simulateGroup(
   ports: Ports,
@@ -14,7 +14,7 @@ export async function simulateGroup(
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const contributions = simulation.contributionsInCents;
   if (contributions.length === 0 || contributions.some((amount) => amount < 0)) {
-    throw new ValidationError(["contributions"]);
+    throw new ValidationError(['contributions']);
   }
   const members: Member[] = contributions.map((amount, index) => ({
     maximumContributionInCents: amount,

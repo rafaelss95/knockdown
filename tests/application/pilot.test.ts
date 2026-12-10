@@ -1,33 +1,33 @@
-import { expect, test } from "vitest";
-import { recordBid } from "#source/application/bids.ts";
-import { resumeAutomaticMoves, undoAutomaticMove } from "#source/application/board-moves.ts";
-import { updateDocuments } from "#source/application/opportunities.ts";
-import { groupPilotMetrics } from "#source/application/pilot.ts";
-import { saveSaleTerms } from "#source/application/sale-terms.ts";
-import { saveScenarioInputs } from "#source/application/scenario-editing.ts";
-import { castVote } from "#source/application/votes.ts";
-import { BidStatus } from "#source/domain/bid.ts";
-import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { emptySaleTerms } from "#source/domain/sale-terms.ts";
-import { referenceDeal } from "#tests/support/deal-setup.ts";
+import { expect, test } from 'vitest';
+import { recordBid } from '#source/application/bids.ts';
+import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/board-moves.ts';
+import { updateDocuments } from '#source/application/opportunities.ts';
+import { groupPilotMetrics } from '#source/application/pilot.ts';
+import { saveSaleTerms } from '#source/application/sale-terms.ts';
+import { saveScenarioInputs } from '#source/application/scenario-editing.ts';
+import { castVote } from '#source/application/votes.ts';
+import { BidStatus } from '#source/domain/bid.ts';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { emptySaleTerms } from '#source/domain/sale-terms.ts';
+import { referenceDeal } from '#tests/support/deal-setup.ts';
 import {
   REFERENCE_BID_IN_CENTS,
   REFERENCE_MONTHS_TO_SALE,
   REFERENCE_SALE_PRICE_IN_CENTS,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
-const AUCTION_DATE = "2027-01-15";
-const APPRAISAL_LINK = "https://example.test/appraisal.pdf";
-const CURRENT_WEEK_START = "2026-12-07";
+const AUCTION_DATE = '2027-01-15';
+const APPRAISAL_LINK = 'https://example.test/appraisal.pdf';
+const CURRENT_WEEK_START = '2026-12-07';
 const DOUBLE = 2;
 const HALF_IN_BASIS_POINTS = 5000;
-const NOTICE_LINK = "https://example.test/notice.pdf";
+const NOTICE_LINK = 'https://example.test/notice.pdf';
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
-const RECORD_LINK = "https://example.test/record.pdf";
+const RECORD_LINK = 'https://example.test/record.pdf';
 const WHOLE_IN_BASIS_POINTS = 10_000;
 
-test("measures the pilot from the triage moves, the scenarios, and the bids", async () => {
+test('measures the pilot from the triage moves, the scenarios, and the bids', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
@@ -45,7 +45,7 @@ test("measures the pilot from the triage moves, the scenarios, and the bids", as
   });
 });
 
-test("counts the inputs of the decided lots and only the first triage of each lot", async () => {
+test('counts the inputs of the decided lots and only the first triage of each lot', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -72,11 +72,11 @@ test("counts the inputs of the decided lots and only the first triage of each lo
   await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
-    sourceLink: "",
+    sourceLink: '',
   });
   await saveSaleTerms(ports, first, opportunity.id, {
     ...emptySaleTerms(),
-    stages: [{ minimumPriceInCents: null, startsAt: "10:00", startsOn: AUCTION_DATE }],
+    stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: AUCTION_DATE }],
   });
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);

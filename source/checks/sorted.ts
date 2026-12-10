@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import ts from "typescript";
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
 import {
   isJavaScriptFile,
   isJsonFile,
@@ -8,14 +8,14 @@ import {
   isPackageLockJsonFile,
   isTypeScriptSourceFile,
   scriptKindForPath,
-} from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
-import { stripJsonComments } from "#source/checks/oxlint-rules.ts";
-import { isSemanticLiteralOrderBinding } from "#source/checks/sorted-literal-allowlist.ts";
+} from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
+import { stripJsonComments } from '#source/checks/oxlint-rules.ts';
+import { isSemanticLiteralOrderBinding } from '#source/checks/sorted-literal-allowlist.ts';
 
 const LIST_MARKER_LENGTH = 2;
 const MIN_SORTABLE_LITERAL_COUNT = 2;
-const sortedLiteralRoots = new Set(["scripts", "source"]);
+const sortedLiteralRoots = new Set(['scripts', 'source']);
 
 export function checkSorted(root: string): readonly string[] {
   const problems: string[] = [];
@@ -24,14 +24,14 @@ export function checkSorted(root: string): readonly string[] {
       problems.push(...jsonFileProblems(filePath));
     }
     if (isTypeScriptSourceFile(filePath)) {
-      problems.push(...structureProblems(filePath, readFileSync(filePath, "utf8")));
+      problems.push(...structureProblems(filePath, readFileSync(filePath, 'utf8')));
     }
     if (isSortedLiteralScope(filePath, root) && isLiteralCollectionFile(filePath)) {
-      problems.push(...literalCollectionProblems(filePath, readFileSync(filePath, "utf8"), root));
+      problems.push(...literalCollectionProblems(filePath, readFileSync(filePath, 'utf8'), root));
     }
   }
-  problems.push(...pathTextProblems(join(root, ".gitignore"), gitignoreProblems));
-  problems.push(...pathTextProblems(join(root, "README.md"), readmeListProblems));
+  problems.push(...pathTextProblems(join(root, '.gitignore'), gitignoreProblems));
+  problems.push(...pathTextProblems(join(root, 'README.md'), readmeListProblems));
   return problems;
 }
 
@@ -42,15 +42,15 @@ function pathTextProblems(
   if (!existsSync(filePath)) {
     return [`${filePath} is missing`];
   }
-  return inspect(readFileSync(filePath, "utf8"));
+  return inspect(readFileSync(filePath, 'utf8'));
 }
 
 function jsonFileProblems(filePath: string): readonly string[] {
-  const text = readFileSync(filePath, "utf8");
+  const text = readFileSync(filePath, 'utf8');
   const source = isOxlintConfigFile(filePath) ? stripJsonComments(text) : text;
   try {
     const value: unknown = JSON.parse(source);
-    return jsonKeyProblems(filePath, value, "$");
+    return jsonKeyProblems(filePath, value, '$');
   } catch {
     return [`${filePath} is not valid JSON`];
   }
@@ -64,7 +64,7 @@ function jsonKeyProblems(filePath: string, value: unknown, pointer: string): str
     }
     return problems;
   }
-  if (typeof value !== "object" || value == null) {
+  if (typeof value !== 'object' || value == null) {
     return [];
   }
   const entries = Object.entries(value);
@@ -102,8 +102,8 @@ function structureProblems(filePath: string, text: string): string[] {
 }
 
 function isSortedLiteralScope(filePath: string, root: string): boolean {
-  const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
-  const top = relativePath.split("/")[0] ?? "";
+  const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+  const top = relativePath.split('/')[0] ?? '';
   return sortedLiteralRoots.has(top);
 }
 
@@ -112,7 +112,7 @@ function isLiteralCollectionFile(filePath: string): boolean {
 }
 
 function literalCollectionProblems(filePath: string, text: string, root: string): string[] {
-  const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
+  const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
   const sourceFile = ts.createSourceFile(
     filePath,
     text,
@@ -165,7 +165,7 @@ function literalCollectionBindingProblems(
   if (isSorted(values)) {
     return [];
   }
-  return [`${filePath} ${binding} entries are not sorted: ${values.join(", ")}`];
+  return [`${filePath} ${binding} entries are not sorted: ${values.join(', ')}`];
 }
 
 function literalStringValues(initializer: ts.Expression): string[] | null {
@@ -176,7 +176,7 @@ function literalStringValues(initializer: ts.Expression): string[] | null {
   if (!ts.isNewExpression(expression) || expression.arguments == null) {
     return null;
   }
-  if (!ts.isIdentifier(expression.expression) || expression.expression.text !== "Set") {
+  if (!ts.isIdentifier(expression.expression) || expression.expression.text !== 'Set') {
     return null;
   }
   const argument = expression.arguments[0];
@@ -205,7 +205,7 @@ function stringLiteralElements(node: ts.ArrayLiteralExpression): string[] {
 }
 
 function isSortableLiteralList(values: readonly string[]): boolean {
-  if (values.some((value) => value.startsWith("--"))) {
+  if (values.some((value) => value.startsWith('--'))) {
     return false;
   }
   return values.every((value) => sortableLiteralPattern.test(value));
@@ -218,7 +218,7 @@ function enumMemberProblems(
 ): string[] {
   const names = members.map((member) => staticPropertyName(member.name));
   if (!isSorted(names)) {
-    return [`${filePath} ${enumName} members are not sorted: ${names.join(", ")}`];
+    return [`${filePath} ${enumName} members are not sorted: ${names.join(', ')}`];
   }
   return [];
 }
@@ -232,7 +232,7 @@ function typeFieldProblems(filePath: string, typeName: string, node: ts.TypeLite
     names.push(staticPropertyName(member.name));
   }
   if (!isSorted(names)) {
-    return [`${filePath} ${typeName} fields are not sorted: ${names.join(", ")}`];
+    return [`${filePath} ${typeName} fields are not sorted: ${names.join(', ')}`];
   }
   return [];
 }
@@ -245,12 +245,12 @@ function staticPropertyName(name: ts.PropertyName): string {
 }
 
 function gitignoreProblems(text: string): readonly string[] {
-  const entries = text.split("\n").filter((line) => {
+  const entries = text.split('\n').filter((line) => {
     const trimmed = line.trim();
-    return trimmed.length > 0 && !trimmed.startsWith("#");
+    return trimmed.length > 0 && !trimmed.startsWith('#');
   });
   if (!isSorted(entries)) {
-    return [".gitignore entries are not sorted"];
+    return ['.gitignore entries are not sorted'];
   }
   return [];
 }
@@ -260,7 +260,7 @@ function readmeListProblems(text: string): readonly string[] {
   const pattern = /<!-- sort:([a-z0-9-]+) -->/gu;
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
-    const name = match[0].slice("<!-- sort:".length, -" -->".length);
+    const name = match[0].slice('<!-- sort:'.length, -' -->'.length);
     const bodyStart = text.indexOf(match[0], cursor) + match[0].length;
     cursor = bodyStart;
     const endMarker = `<!-- /sort:${name} -->`;
@@ -271,7 +271,7 @@ function readmeListProblems(text: string): readonly string[] {
     }
     const items = readmeItems(text.slice(bodyStart, endIndex));
     if (!isSorted(items)) {
-      problems.push(`README ${name} is not sorted: ${items.join(", ")}`);
+      problems.push(`README ${name} is not sorted: ${items.join(', ')}`);
     }
   }
   return problems;
@@ -279,21 +279,21 @@ function readmeListProblems(text: string): readonly string[] {
 
 function readmeItems(body: string): string[] {
   const items: string[] = [];
-  for (const line of body.split("\n")) {
+  for (const line of body.split('\n')) {
     const trimmed = line.trim();
-    if (trimmed.startsWith("- ")) {
+    if (trimmed.startsWith('- ')) {
       items.push(trimmed.slice(LIST_MARKER_LENGTH).trim());
       continue;
     }
-    if (!trimmed.startsWith("|") || trimmed.startsWith("| ---") || trimmed.startsWith("| Source")) {
+    if (!trimmed.startsWith('|') || trimmed.startsWith('| ---') || trimmed.startsWith('| Source')) {
       continue;
     }
-    let cell = "";
-    for (const piece of trimmed.replace(/^\|/u, "").split("|")) {
+    let cell = '';
+    for (const piece of trimmed.replace(/^\|/u, '').split('|')) {
       cell = piece.trim();
       break;
     }
-    if (cell.length > 0 && cell !== "Source") {
+    if (cell.length > 0 && cell !== 'Source') {
       items.push(cell);
     }
   }

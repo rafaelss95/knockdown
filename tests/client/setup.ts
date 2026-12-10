@@ -1,8 +1,8 @@
-import { cleanup } from "@solidjs/testing-library";
-import { afterEach, beforeEach, vi } from "vitest";
+import { cleanup } from '@solidjs/testing-library';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 beforeEach(() => {
-  vi.spyOn(window, "scrollTo").mockImplementation(() => null);
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => null);
 });
 
 afterEach(() => {

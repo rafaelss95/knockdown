@@ -1,6 +1,6 @@
-import type { ListCheck, ListProbe } from "#source/application/ports.ts";
-import { caixaListUrl } from "#source/adapters/caixa/caixa-format.ts";
-import { decodeListFile, hasCaixaHeader } from "#source/adapters/caixa/caixa-list.ts";
+import type { ListCheck, ListProbe } from '#source/application/ports.ts';
+import { caixaListUrl } from '#source/adapters/caixa/caixa-format.ts';
+import { decodeListFile, hasCaixaHeader } from '#source/adapters/caixa/caixa-list.ts';
 
 const HEAD_BYTE_COUNT = 4096;
 const UNANSWERED_STATUS = 0;
@@ -10,7 +10,7 @@ export function caixaListProbe(fetcher: typeof fetch): ListProbe {
     check: async (state) => {
       try {
         const response = await fetcher(caixaListUrl(state), {
-          headers: { "User-Agent": "Knockdown" },
+          headers: { 'User-Agent': 'Knockdown' },
         });
         if (!response.ok || response.body == null) {
           return { isAvailable: false, status: response.status };

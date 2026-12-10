@@ -1,14 +1,14 @@
-import type { MissingInput, Scenario, ScenarioResult } from "#source/domain/scenario.ts";
-import { largestAtLeast } from "#source/domain/bisection.ts";
-import { pessimisticProfit } from "#source/domain/scenario-cases.ts";
-import { evaluateScenario } from "#source/domain/scenario.ts";
+import type { MissingInput, Scenario, ScenarioResult } from '#source/domain/scenario.ts';
+import { largestAtLeast } from '#source/domain/bisection.ts';
+import { pessimisticProfit } from '#source/domain/scenario-cases.ts';
+import { evaluateScenario } from '#source/domain/scenario.ts';
 
 export enum Verdict {
-  AT_RISK = "at-risk",
-  BELOW_TARGET = "below-target",
-  INCOMPLETE = "incomplete",
-  LOSS = "loss",
-  WORTHWHILE = "worthwhile",
+  AT_RISK = 'at-risk',
+  BELOW_TARGET = 'below-target',
+  INCOMPLETE = 'incomplete',
+  LOSS = 'loss',
+  WORTHWHILE = 'worthwhile',
 }
 
 const verdictOrder = [

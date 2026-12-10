@@ -1,13 +1,13 @@
-import type { JSX } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
-import type { FeedEntry } from "#source/contract/shared.ts";
-import { activityDetail } from "#source/client/activity.ts";
-import { undoMove } from "#source/client/api/lots.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
-import { activityLabel, copy } from "#source/client/copy.ts";
-import { formatDateTime } from "#source/client/format.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { lotPath } from "#source/client/paths.ts";
+import type { JSX } from '@solidjs/web';
+import { createSignal, For, Show } from 'solid-js';
+import type { FeedEntry } from '#source/contract/shared.ts';
+import { activityDetail } from '#source/client/activity.ts';
+import { undoMove } from '#source/client/api/lots.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { activityLabel, copy } from '#source/client/copy.ts';
+import { formatDateTime } from '#source/client/format.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { lotPath } from '#source/client/paths.ts';
 
 export function ActivityFeed(props: ActivityFeedProps): JSX.Element {
   const [problems, setProblems] = createSignal<readonly string[]>([]);
@@ -36,16 +36,16 @@ export function ActivityFeed(props: ActivityFeedProps): JSX.Element {
 function FeedItem(props: FeedItemProps): JSX.Element {
   return (
     <li>
-      <span>{activityLabel(props.entry.activity.kind)}</span>{" "}
+      <span>{activityLabel(props.entry.activity.kind)}</span>{' '}
       <Show when={props.entry.opportunity}>
         {(opportunity) => <a href={lotPath(opportunity().id)}>{opportunity().lot.address}</a>}
-      </Show>{" "}
-      <span>{activityDetail(props.entry.activity)}</span>{" "}
+      </Show>{' '}
+      <span>{activityDetail(props.entry.activity)}</span>{' '}
       <span class="muted">{formatDateTime(props.entry.activity.createdAt)}</span>
       <Show when={props.entry.canUndo ? props.entry.activity.opportunityId : null}>
         {(opportunityId) => (
           <>
-            {" "}
+            {' '}
             <button
               class="button button-quiet"
               onClick={() => props.onUndo(opportunityId())}

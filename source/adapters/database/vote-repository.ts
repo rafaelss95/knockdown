@@ -1,19 +1,19 @@
-import type { Database, Row } from "#source/adapters/database/database.ts";
-import type { StoredVote, VoteRepository } from "#source/application/ports.ts";
+import type { Database, Row } from '#source/adapters/database/database.ts';
+import type { StoredVote, VoteRepository } from '#source/application/ports.ts';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   textColumn,
-} from "#source/adapters/database/rows.ts";
-import { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+} from '#source/adapters/database/rows.ts';
+import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 
 export function voteRepository(database: Database): VoteRepository {
   return {
     add: async (opportunityId, vote) => {
       await database
         .prepare(
-          "INSERT INTO votes (opportunity_id, subject, person_id, choice, rule, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+          'INSERT INTO votes (opportunity_id, subject, person_id, choice, rule, created_at) VALUES (?, ?, ?, ?, ?, ?)',
         )
         .bind(opportunityId, vote.subject, vote.personId, vote.choice, vote.rule, vote.createdAt)
         .run();
@@ -21,7 +21,7 @@ export function voteRepository(database: Database): VoteRepository {
     latest: async (opportunityId, subject) => {
       const { results } = await database
         .prepare(
-          "SELECT votes.* FROM votes WHERE votes.id IN (SELECT MAX(id) FROM votes WHERE opportunity_id = ? AND subject = ? GROUP BY person_id) ORDER BY votes.id",
+          'SELECT votes.* FROM votes WHERE votes.id IN (SELECT MAX(id) FROM votes WHERE opportunity_id = ? AND subject = ? GROUP BY person_id) ORDER BY votes.id',
         )
         .bind(opportunityId, subject)
         .all();
@@ -41,10 +41,10 @@ export function voteRepository(database: Database): VoteRepository {
 
 function voteFrom(row: Row): StoredVote {
   return {
-    choice: enumMember(Object.values(VoteChoice), textColumn(row, "choice")),
-    createdAt: textColumn(row, "created_at"),
-    personId: textColumn(row, "person_id"),
-    rule: enumMember(Object.values(DecisionRule), textColumn(row, "rule")),
-    subject: enumMember(Object.values(DecisionSubject), textColumn(row, "subject")),
+    choice: enumMember(Object.values(VoteChoice), textColumn(row, 'choice')),
+    createdAt: textColumn(row, 'created_at'),
+    personId: textColumn(row, 'person_id'),
+    rule: enumMember(Object.values(DecisionRule), textColumn(row, 'rule')),
+    subject: enumMember(Object.values(DecisionSubject), textColumn(row, 'subject')),
   };
 }

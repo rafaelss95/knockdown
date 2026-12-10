@@ -1,28 +1,28 @@
-import type { Database } from "#source/adapters/database/database.ts";
+import type { Database } from '#source/adapters/database/database.ts';
 import type {
   Clock,
   IdentifierSource,
   ListProbe,
   Notifier,
   Ports,
-} from "#source/application/ports.ts";
-import { unreachableListProbe } from "#source/adapters/caixa/caixa-download.ts";
-import { activityRepository } from "#source/adapters/database/activity-repository.ts";
-import { bidRepository } from "#source/adapters/database/bid-repository.ts";
-import { checklistRepository } from "#source/adapters/database/checklist-repository.ts";
-import { comparableRepository } from "#source/adapters/database/comparable-repository.ts";
-import { dealRepository } from "#source/adapters/database/deal-repository.ts";
-import { debtRepository } from "#source/adapters/database/debt-repository.ts";
-import { groupRepository } from "#source/adapters/database/group-repository.ts";
-import { importRepository } from "#source/adapters/database/import-repository.ts";
-import { lotFieldRepository } from "#source/adapters/database/lot-field-repository.ts";
-import { opportunityRepository } from "#source/adapters/database/opportunity-repository.ts";
-import { peopleRepository } from "#source/adapters/database/people-repository.ts";
-import { reviewRepository } from "#source/adapters/database/review-repository.ts";
-import { saleTermsRepository } from "#source/adapters/database/sale-terms-repository.ts";
-import { scenarioRepository } from "#source/adapters/database/scenario-repository.ts";
-import { voteRepository } from "#source/adapters/database/vote-repository.ts";
-import { silentNotifier } from "#source/adapters/email/notifier.ts";
+} from '#source/application/ports.ts';
+import { unreachableListProbe } from '#source/adapters/caixa/caixa-download.ts';
+import { activityRepository } from '#source/adapters/database/activity-repository.ts';
+import { bidRepository } from '#source/adapters/database/bid-repository.ts';
+import { checklistRepository } from '#source/adapters/database/checklist-repository.ts';
+import { comparableRepository } from '#source/adapters/database/comparable-repository.ts';
+import { dealRepository } from '#source/adapters/database/deal-repository.ts';
+import { debtRepository } from '#source/adapters/database/debt-repository.ts';
+import { groupRepository } from '#source/adapters/database/group-repository.ts';
+import { importRepository } from '#source/adapters/database/import-repository.ts';
+import { lotFieldRepository } from '#source/adapters/database/lot-field-repository.ts';
+import { opportunityRepository } from '#source/adapters/database/opportunity-repository.ts';
+import { peopleRepository } from '#source/adapters/database/people-repository.ts';
+import { reviewRepository } from '#source/adapters/database/review-repository.ts';
+import { saleTermsRepository } from '#source/adapters/database/sale-terms-repository.ts';
+import { scenarioRepository } from '#source/adapters/database/scenario-repository.ts';
+import { voteRepository } from '#source/adapters/database/vote-repository.ts';
+import { silentNotifier } from '#source/adapters/email/notifier.ts';
 
 export function databasePorts(
   database: Database,

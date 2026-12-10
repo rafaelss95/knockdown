@@ -1,4 +1,4 @@
-import type { CostLine } from "#source/domain/cost-line.ts";
+import type { CostLine } from '#source/domain/cost-line.ts';
 import {
   CostGroup,
   CostLineKind,
@@ -6,24 +6,24 @@ import {
   incomeTaxAmount,
   lineAmountBeforeTax,
   lineParameter,
-} from "#source/domain/cost-line.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { ratioInBasisPoints } from "#source/domain/money.ts";
+} from '#source/domain/cost-line.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { ratioInBasisPoints } from '#source/domain/money.ts';
 
 export enum ScenarioInput {
-  COST_LINE = "cost-line",
-  MONTHS_TO_SALE = "months-to-sale",
-  SALE_PRICE = "sale-price",
+  COST_LINE = 'cost-line',
+  MONTHS_TO_SALE = 'months-to-sale',
+  SALE_PRICE = 'sale-price',
 }
 
 export function missingInputs(scenario: Scenario): readonly MissingInput[] {
   const missing: MissingInput[] = [];
   if (scenario.salePriceInCents == null) {
-    missing.push({ input: ScenarioInput.SALE_PRICE, label: "" });
+    missing.push({ input: ScenarioInput.SALE_PRICE, label: '' });
   }
   const hasMonthlyLine = scenario.costLines.some((line) => line.kind === CostLineKind.MONTHLY);
   if (hasMonthlyLine && scenario.monthsToSale == null) {
-    missing.push({ input: ScenarioInput.MONTHS_TO_SALE, label: "" });
+    missing.push({ input: ScenarioInput.MONTHS_TO_SALE, label: '' });
   }
   for (const line of scenario.costLines) {
     if (lineParameter(line) == null) {
@@ -53,11 +53,11 @@ export function withSalePrice(scenario: Scenario, salePriceInCents: number): Sce
 export function withExtraCost(scenario: Scenario, amountInCents: number): Scenario {
   const extraLine: CostLine = {
     amountInCents,
-    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: "" },
+    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: '' },
     group: CostGroup.RENOVATION,
     isItemized: false,
     kind: CostLineKind.FIXED,
-    label: "",
+    label: '',
     rateInBasisPoints: null,
     timing: CostTiming.BEFORE_SALE,
   };

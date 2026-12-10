@@ -12,7 +12,7 @@ export function jsonChunks(
     const text = JSON.stringify(row);
     const rowByteCount = encoder.encode(text).length + 1;
     if (texts.length > 0 && byteCount + rowByteCount > maximumBytes) {
-      chunks.push(`[${texts.join(",")}]`);
+      chunks.push(`[${texts.join(',')}]`);
       texts = [];
       byteCount = 0;
     }
@@ -20,11 +20,11 @@ export function jsonChunks(
     byteCount += rowByteCount;
   }
   if (texts.length > 0) {
-    chunks.push(`[${texts.join(",")}]`);
+    chunks.push(`[${texts.join(',')}]`);
   }
   return chunks;
 }
 
 export function jsonFields(names: readonly string[]): string {
-  return names.map((name) => `json_extract(value, '$.${name}')`).join(", ");
+  return names.map((name) => `json_extract(value, '$.${name}')`).join(', ');
 }

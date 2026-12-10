@@ -1,7 +1,7 @@
-import { expect, test } from "vitest";
-import { labelProblems } from "#source/checks/label-rules.ts";
+import { expect, test } from 'vitest';
+import { labelProblems } from '#source/checks/label-rules.ts';
 
-test("accepts a field with a label, a wrapping label, or an accessible name", () => {
+test('accepts a field with a label, a wrapping label, or an accessible name', () => {
   const markup = [
     '<label for="name">Name</label><input id="name" name="name" type="text" />',
     '<label><input name="kinds" type="checkbox" value="house" /> House</label>',
@@ -10,14 +10,14 @@ test("accepts a field with a label, a wrapping label, or an accessible name", ()
     '<input name="back" type="hidden" value="/groups" /><input type="submit" value="Save" />',
     '<label for="status">Status</label\n><select id="status" name="status"></select>',
     '<label for="reason">Reason</label\n><input id="reason" name="reason" type="text" />',
-  ].join("\n");
-  expect(labelProblems("page.html", markup)).toEqual([]);
+  ].join('\n');
+  expect(labelProblems('page.html', markup)).toEqual([]);
 });
 
-test("reports a field that nothing names", () => {
+test('reports a field that nothing names', () => {
   const markup = '<label for="other">Other</label><input id="name" name="name" />';
-  expect(labelProblems("page.html", markup)).toEqual([
+  expect(labelProblems('page.html', markup)).toEqual([
     'page.html has a form field without a label: <input id="name" name="name" />',
   ]);
-  expect(labelProblems("page.ts", markup)).toEqual([]);
+  expect(labelProblems('page.ts', markup)).toEqual([]);
 });

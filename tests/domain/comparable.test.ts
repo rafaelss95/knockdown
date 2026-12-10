@@ -1,12 +1,12 @@
-import { expect, test } from "vitest";
-import type { Comparable } from "#source/domain/comparable.ts";
+import { expect, test } from 'vitest';
+import type { Comparable } from '#source/domain/comparable.ts';
 import {
   comparableProblems,
   ComparableProblem,
   ComparableReach,
   comparableSummary,
   pricePerSquareMeter,
-} from "#source/domain/comparable.ts";
+} from '#source/domain/comparable.ts';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;
@@ -19,16 +19,16 @@ const LOT_AREA_IN_SQUARE_DECIMETERS = 5000;
 function listing(priceInCents: number, area = AREA_IN_SQUARE_DECIMETERS): Comparable {
   return {
     areaInSquareDecimeters: area,
-    link: "https://www.olx.com.br/anuncio/1",
-    observedOn: "2026-12-09",
+    link: 'https://www.olx.com.br/anuncio/1',
+    observedOn: '2026-12-09',
     priceInCents,
     reach: ComparableReach.BUILDING,
   };
 }
 
-test("checks the link, the price, the area, and the date of a listing", () => {
+test('checks the link, the price, the area, and the date of a listing', () => {
   expect(comparableProblems(listing(MIDDLE_PRICE_IN_CENTS))).toEqual([]);
-  expect(comparableProblems({ ...listing(0, 0), link: "olx", observedOn: "ontem" })).toEqual([
+  expect(comparableProblems({ ...listing(0, 0), link: 'olx', observedOn: 'ontem' })).toEqual([
     ComparableProblem.LINK,
     ComparableProblem.PRICE,
     ComparableProblem.AREA,
@@ -36,7 +36,7 @@ test("checks the link, the price, the area, and the date of a listing", () => {
   ]);
 });
 
-test("takes the median price per square meter and discounts the negotiation", () => {
+test('takes the median price per square meter and discounts the negotiation', () => {
   expect(pricePerSquareMeter(listing(MIDDLE_PRICE_IN_CENTS))).toBe(
     MIDDLE_PER_SQUARE_METER_IN_CENTS,
   );

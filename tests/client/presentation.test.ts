@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   activityLabel,
   bidStatusLabel,
@@ -23,7 +23,7 @@ import {
   shareModeLabel,
   taskLabel,
   timingLabel,
-} from "#source/client/copy.ts";
+} from '#source/client/copy.ts';
 import {
   basisPointsToField,
   centsToInput,
@@ -34,18 +34,18 @@ import {
   parseBasisPoints,
   parseCents,
   parseWholeNumber,
-} from "#source/client/format.ts";
-import { RowProblem } from "#source/contract/list-import.ts";
-import { ActivityKind, DealChange, SettingsPart } from "#source/contract/shared.ts";
-import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
-import { BoardColumn, MoveReason } from "#source/domain/board.ts";
-import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { DecisionOutcome, DecisionSubject } from "#source/domain/decision.ts";
-import { ChecklistItem, SaleType } from "#source/domain/diligence.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { BindingLimit, GroupProblem, MemberRole, ShareMode } from "#source/domain/group.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
-import { TaskKind } from "#source/domain/tasks.ts";
+} from '#source/client/format.ts';
+import { RowProblem } from '#source/contract/list-import.ts';
+import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared.ts';
+import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
+import { BoardColumn, MoveReason } from '#source/domain/board.ts';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
+import { DecisionOutcome, DecisionSubject } from '#source/domain/decision.ts';
+import { ChecklistItem, SaleType } from '#source/domain/diligence.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { BindingLimit, GroupProblem, MemberRole, ShareMode } from '#source/domain/group.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
+import { TaskKind } from '#source/domain/tasks.ts';
 
 const AREA_IN_SQUARE_DECIMETERS = 4425;
 const AMOUNT_IN_CENTS = 2_286_911;
@@ -56,7 +56,7 @@ function labelsOf<T extends string>(members: readonly T[], label: (member: T) =>
   return members.map((member) => label(member));
 }
 
-test("names every member of every enum shown in the interface", () => {
+test('names every member of every enum shown in the interface', () => {
   const labels = [
     ...labelsOf(Object.values(ActivityKind), activityLabel),
     ...labelsOf(Object.values(BidStatus), bidStatusLabel),
@@ -85,48 +85,48 @@ test("names every member of every enum shown in the interface", () => {
   expect(labels.every((label) => label.length > 0)).toBe(true);
 });
 
-test("formats money, percentages, areas, and dates for the interface", () => {
+test('formats money, percentages, areas, and dates for the interface', () => {
   expect({
     area: formatArea(AREA_IN_SQUARE_DECIMETERS),
-    date: formatDateTime("2026-12-09T09:00:00.000Z"),
+    date: formatDateTime('2026-12-09T09:00:00.000Z'),
     emptyArea: formatArea(null),
     emptyMoney: formatMoney(null),
     emptyPercent: formatPercent(null),
     money: formatMoney(AMOUNT_IN_CENTS),
     percent: formatPercent(RATE_IN_BASIS_POINTS),
   }).toEqual({
-    area: "44,25 m²",
-    date: "9 de dez. de 2026, 06:00",
-    emptyArea: "",
-    emptyMoney: "",
-    emptyPercent: "",
-    money: "R$\u00A022.869,11",
-    percent: "20,40%",
+    area: '44,25 m²',
+    date: '9 de dez. de 2026, 06:00',
+    emptyArea: '',
+    emptyMoney: '',
+    emptyPercent: '',
+    money: 'R$\u00A022.869,11',
+    percent: '20,40%',
   });
 });
 
-test("reads and writes the amounts typed in forms", () => {
+test('reads and writes the amounts typed in forms', () => {
   expect({
-    comma: parseCents("1234,5"),
+    comma: parseCents('1234,5'),
     empty: centsToInput(null),
-    grouped: parseCents("1.234,56"),
-    invalid: parseCents("12.3456"),
-    negative: parseCents("-1.05"),
+    grouped: parseCents('1.234,56'),
+    invalid: parseCents('12.3456'),
+    negative: parseCents('-1.05'),
     negativeInput: centsToInput(NEGATIVE_AMOUNT_IN_CENTS),
-    percent: parseBasisPoints("20.4"),
+    percent: parseBasisPoints('20.4'),
     rateField: basisPointsToField(RATE_IN_BASIS_POINTS),
-    thousands: parseCents("12.345"),
-    whole: parseWholeNumber(" 12 "),
-    wrongWhole: parseWholeNumber("1.5"),
+    thousands: parseCents('12.345'),
+    whole: parseWholeNumber(' 12 '),
+    wrongWhole: parseWholeNumber('1.5'),
   }).toEqual({
     comma: 123_450,
-    empty: "",
+    empty: '',
     grouped: 123_456,
     invalid: null,
     negative: -105,
-    negativeInput: "-1.05",
+    negativeInput: '-1.05',
     percent: 2040,
-    rateField: "20,40",
+    rateField: '20,40',
     thousands: 1_234_500,
     whole: 12,
     wrongWhole: null,

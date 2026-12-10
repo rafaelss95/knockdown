@@ -1,17 +1,17 @@
-import solid from "@solidjs/vite-plugin";
-import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import solid from '@solidjs/vite-plugin';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: "/",
+  base: '/',
   build: {
     emptyOutDir: true,
-    outDir: fileURLToPath(new URL("dist", import.meta.url)),
+    outDir: fileURLToPath(new URL('dist', import.meta.url)),
   },
   css: {
     lightningcss: { drafts: { customMedia: true } },
-    transformer: "lightningcss",
+    transformer: 'lightningcss',
   },
   plugins: [solid()],
-  root: fileURLToPath(new URL("source/client", import.meta.url)),
+  root: fileURLToPath(new URL('source/client', import.meta.url)),
 });

@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { expect, test } from "vitest";
-import { repositoryRoot } from "#tests/repository-root.ts";
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { repositoryRoot } from '#tests/repository-root.ts';
 
 const TEXT_CONTRAST = 4.5;
 const GRAPHIC_CONTRAST = 3;
@@ -20,28 +20,28 @@ const CHANNEL_DIGIT_COUNT = 2;
 const CHANNEL_COUNT = 3;
 const RATIO_DIGIT_COUNT = 2;
 const textTokens = [
-  "--color-brand",
-  "--color-hypothesis",
-  "--color-loss",
-  "--color-profit",
-  "--color-text",
-  "--color-text-muted",
-  "--color-warning",
+  '--color-brand',
+  '--color-hypothesis',
+  '--color-loss',
+  '--color-profit',
+  '--color-text',
+  '--color-text-muted',
+  '--color-warning',
 ] as const;
-const grounds = ["--color-background", "--color-surface"] as const;
+const grounds = ['--color-background', '--color-surface'] as const;
 
 function themeBlocks(): Map<string, Map<string, string>> {
-  const style = readFileSync(join(repositoryRoot(), "source", "client", "main.css"), "utf8");
+  const style = readFileSync(join(repositoryRoot(), 'source', 'client', 'main.css'), 'utf8');
   const blocks = new Map<string, Map<string, string>>();
   for (const [name, selector] of [
-    ["dark", ':root[data-theme="dark"] {'],
-    ["light", ":root {"],
+    ['dark', ':root[data-theme="dark"] {'],
+    ['light', ':root {'],
   ] as const) {
     const start = style.indexOf(selector);
-    const body = style.slice(start, style.indexOf("}", start));
+    const body = style.slice(start, style.indexOf('}', start));
     const tokens = new Map<string, string>();
     for (const [, token, value] of body.matchAll(/(--color-[a-z-]+): (#[0-9a-f]{6});/gu)) {
-      tokens.set(token ?? "", value ?? "");
+      tokens.set(token ?? '', value ?? '');
     }
     blocks.set(name, tokens);
   }
@@ -70,7 +70,7 @@ function contrast(foreground: string, background: string): number {
   return ((lighter ?? 0) + LUMINANCE_FLARE) / ((darker ?? 0) + LUMINANCE_FLARE);
 }
 
-test("keeps every text color, the focus ring, the chosen vote, and field borders readable in both themes", () => {
+test('keeps every text color, the focus ring, the chosen vote, and field borders readable in both themes', () => {
   const failures: string[] = [];
   for (const [theme, tokens] of themeBlocks()) {
     const check = (foreground: string, background: string, minimum: number): void => {
@@ -91,12 +91,12 @@ test("keeps every text color, the focus ring, the chosen vote, and field borders
       for (const token of textTokens) {
         check(token, ground, TEXT_CONTRAST);
       }
-      check("--color-chosen", ground, GRAPHIC_CONTRAST);
-      check("--color-line-strong", ground, GRAPHIC_CONTRAST);
-      check("--color-focus", ground, GRAPHIC_CONTRAST);
+      check('--color-chosen', ground, GRAPHIC_CONTRAST);
+      check('--color-line-strong', ground, GRAPHIC_CONTRAST);
+      check('--color-focus', ground, GRAPHIC_CONTRAST);
     }
-    check("--color-on-brand", "--color-brand", TEXT_CONTRAST);
-    check("--color-cost", "--color-surface", GRAPHIC_CONTRAST);
+    check('--color-on-brand', '--color-brand', TEXT_CONTRAST);
+    check('--color-cost', '--color-surface', GRAPHIC_CONTRAST);
   }
   expect(failures).toEqual([]);
 });

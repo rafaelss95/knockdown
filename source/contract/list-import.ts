@@ -1,10 +1,10 @@
 export enum ListProblem {
-  MISSING_HEADER = "missing-header",
+  MISSING_HEADER = 'missing-header',
 }
 
 export enum RowProblem {
-  INVALID_STATE = "invalid-state",
-  MISSING_IDENTIFIER = "missing-identifier",
+  INVALID_STATE = 'invalid-state',
+  MISSING_IDENTIFIER = 'missing-identifier',
 }
 
 export const HEAD_LINE_COUNT = 20;

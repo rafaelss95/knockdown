@@ -1,21 +1,21 @@
 export enum BidStatus {
-  LOST = "lost",
-  OUTBID = "outbid",
-  PLACED = "placed",
-  PLANNED = "planned",
-  WITHDRAWN = "withdrawn",
-  WON = "won",
+  LOST = 'lost',
+  OUTBID = 'outbid',
+  PLACED = 'placed',
+  PLANNED = 'planned',
+  WITHDRAWN = 'withdrawn',
+  WON = 'won',
 }
 
 export enum BidProblem {
-  DEPOSIT = "bid-deposit",
-  STAGE = "bid-stage",
+  DEPOSIT = 'bid-deposit',
+  STAGE = 'bid-stage',
 }
 
 export enum PaymentMethod {
-  CASH = "cash",
-  FINANCING = "financing",
-  INSTALLMENTS = "installments",
+  CASH = 'cash',
+  FINANCING = 'financing',
+  INSTALLMENTS = 'installments',
 }
 
 export function openBidTerms(): BidTerms {

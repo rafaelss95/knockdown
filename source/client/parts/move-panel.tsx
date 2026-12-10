@@ -1,24 +1,24 @@
-import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import { moveCard } from "#source/client/api/lots.ts";
-import { boardColumnLabel, copy } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { FormError, formText, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { boardColumns } from "#source/domain/board.ts";
+import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import { moveCard } from '#source/client/api/lots.ts';
+import { boardColumnLabel, copy } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { FormError, formText, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { boardColumns } from '#source/domain/board.ts';
 
 export function MovePanel(props: MovePanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () => {
-      const to = enumValue(boardColumns(), formText(form, "to"));
+      const to = enumValue(boardColumns(), formText(form, 'to'));
       if (to == null) {
-        throw new FormError(["column"]);
+        throw new FormError(['column']);
       }
-      return moveCard(props.view.opportunity.id, { reason: formText(form, "reason"), to });
+      return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });
   };
   return (

@@ -1,60 +1,60 @@
-import { expect, test } from "vitest";
-import { architectureProblems } from "#source/checks/architecture-rules.ts";
-import { writeTree } from "#tests/temporary-files.ts";
+import { expect, test } from 'vitest';
+import { architectureProblems } from '#source/checks/architecture-rules.ts';
+import { writeTree } from '#tests/temporary-files.ts';
 
-test("accepts imports that follow the dependency rule", () => {
+test('accepts imports that follow the dependency rule', () => {
   const root = writeTree({
-    "source/adapters/repository.ts":
+    'source/adapters/repository.ts':
       'import { open } from "#source/application/open.ts";\nimport { money } from "#source/domain/money.ts";\nexport const value = [open, money];\n',
-    "source/application/open.ts":
+    'source/application/open.ts':
       'import { money } from "#source/domain/money.ts";\nexport const open = money;\n',
-    "source/checks/rule.ts":
+    'source/checks/rule.ts':
       'import { readFileSync } from "node:fs";\nimport ts from "typescript";\nexport const rule = [readFileSync, ts];\n',
-    "source/client/screen.tsx":
+    'source/client/screen.tsx':
       'import { useParams } from "@solidjs/router";\nimport { render } from "@solidjs/web";\nimport { createSignal } from "solid-js";\nimport type { GroupsView } from "#source/contract/api.ts";\nimport "#source/client/main.css";\nexport const screen = [useParams, render, createSignal];\n',
-    "source/domain/money.ts": "export const money = 1;\n",
-    "source/infrastructure/setup.ts": "export const setup = 1;\n",
-    "source/infrastructure/worker.ts":
+    'source/domain/money.ts': 'export const money = 1;\n',
+    'source/infrastructure/setup.ts': 'export const setup = 1;\n',
+    'source/infrastructure/worker.ts':
       'export { value } from "#source/adapters/repository.ts";\nimport "#source/infrastructure/setup.ts";\n',
-    "tests/money.test.ts": 'import { money } from "#source/domain/money.ts";\n',
+    'tests/money.test.ts': 'import { money } from "#source/domain/money.ts";\n',
   });
   expect(architectureProblems(root)).toEqual([]);
 });
 
-test("rejects an inner layer that imports an outer layer", () => {
+test('rejects an inner layer that imports an outer layer', () => {
   const root = writeTree({
-    "source/application/open.ts":
+    'source/application/open.ts':
       'import { route } from "#source/adapters/route.ts";\nexport const open = route;\n',
-    "source/domain/money.ts":
+    'source/domain/money.ts':
       'import { open } from "#source/application/open.ts";\nexport const money = open;\n',
   });
   expect(architectureProblems(root)).toEqual([
-    "source/application/open.ts imports #source/adapters/route.ts, but the application layer may only depend on application or domain",
-    "source/domain/money.ts imports #source/application/open.ts, but the domain layer may only depend on domain",
+    'source/application/open.ts imports #source/adapters/route.ts, but the application layer may only depend on application or domain',
+    'source/domain/money.ts imports #source/application/open.ts, but the domain layer may only depend on domain',
   ]);
 });
 
-test("rejects packages, built-ins, unknown layers, and other roots outside the checks layer", () => {
+test('rejects packages, built-ins, unknown layers, and other roots outside the checks layer', () => {
   const root = writeTree({
-    "source/adapters/clock.ts":
+    'source/adapters/clock.ts':
       'import { setTimeout } from "node:timers";\nexport const wait = setTimeout;\n',
-    "source/client/ruler.ts":
+    'source/client/ruler.ts':
       'import { open } from "#source/application/open.ts";\nexport const ruler = open;\n',
-    "source/client/screen.tsx":
+    'source/client/screen.tsx':
       'import { useState } from "react";\nexport const screen = useState;\n',
-    "source/domain/money.ts":
+    'source/domain/money.ts':
       'import { helper } from "#tests/helper.ts";\nexport const money = helper;\n',
-    "source/helpers.ts": "export const helper = 1;\n",
-    "source/infrastructure/worker.ts": 'import library from "library";\nexport default library;\n',
-    "source/views/page.ts": "export const page = 1;\n",
+    'source/helpers.ts': 'export const helper = 1;\n',
+    'source/infrastructure/worker.ts': 'import library from "library";\nexport default library;\n',
+    'source/views/page.ts': 'export const page = 1;\n',
   });
   expect(architectureProblems(root)).toEqual([
-    "source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins",
-    "source/client/ruler.ts imports #source/application/open.ts, but the client layer may only depend on client, contract, or domain",
-    "source/client/screen.tsx imports react, but the client layer may only use @solidjs/router, @solidjs/web, or solid-js",
-    "source/domain/money.ts imports #tests/helper.ts, but only the checks layer may use packages or other import roots",
-    "source/helpers.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers",
-    "source/infrastructure/worker.ts imports library, but only the checks layer may use packages or other import roots",
-    "source/views/page.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers",
+    'source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins',
+    'source/client/ruler.ts imports #source/application/open.ts, but the client layer may only depend on client, contract, or domain',
+    'source/client/screen.tsx imports react, but the client layer may only use @solidjs/router, @solidjs/web, or solid-js',
+    'source/domain/money.ts imports #tests/helper.ts, but only the checks layer may use packages or other import roots',
+    'source/helpers.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers',
+    'source/infrastructure/worker.ts imports library, but only the checks layer may use packages or other import roots',
+    'source/views/page.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers',
   ]);
 });

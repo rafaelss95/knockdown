@@ -1,8 +1,8 @@
-import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
-import type { UpcomingStage } from "#source/domain/sale-terms.ts";
-import { copy, dayCountText, momentText, stageLabel } from "#source/client/copy.ts";
-import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
+import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
+import type { UpcomingStage } from '#source/domain/sale-terms.ts';
+import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy.ts';
+import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
 
 const SOON_DAY_COUNT = 2;
 
@@ -18,19 +18,19 @@ export function StageDeadline(props: StageDeadlineProps): JSX.Element {
     >
       {(stage) => (
         <p class="deadline">
-          <span class="label">{copy.nextAuction}</span>{" "}
+          <span class="label">{copy.nextAuction}</span>{' '}
           <time datetime={dateTimeOf(stage())}>
-            {stageLabel(stage().stageNumber)} ·{" "}
+            {stageLabel(stage().stageNumber)} ·{' '}
             {momentText(formatCalendarDate(stage().startsOn), stage().startsAt)}
-          </time>{" "}
+          </time>{' '}
           <span
             class="badge"
-            data-tone={stage().dayCount <= SOON_DAY_COUNT ? "warning" : undefined}
+            data-tone={stage().dayCount <= SOON_DAY_COUNT ? 'warning' : undefined}
           >
             {dayCountText(stage().dayCount)}
           </span>
           <Show when={props.showsPrice && stage().minimumPriceInCents != null}>
-            {" "}
+            {' '}
             <span class="muted">
               {copy.stagePrice} {formatMoney(stage().minimumPriceInCents)}
             </span>

@@ -6,9 +6,9 @@ export type SemanticLiteralOrderBinding = {
 
 const SEMANTIC_LITERAL_ORDER_ALLOWLIST = [
   {
-    binding: "commitLogCommand",
-    path: "source/checks/commit-range.ts",
-    reason: "git argv must stay in execution order",
+    binding: 'commitLogCommand',
+    path: 'source/checks/commit-range.ts',
+    reason: 'git argv must stay in execution order',
   },
 ] as const satisfies readonly SemanticLiteralOrderBinding[];
 

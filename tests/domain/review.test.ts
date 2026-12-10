@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
-import type { ProfessionalReview } from "#source/domain/review.ts";
-import { ChecklistItem, SaleType } from "#source/domain/diligence.ts";
+import { expect, test } from 'vitest';
+import type { ProfessionalReview } from '#source/domain/review.ts';
+import { ChecklistItem, SaleType } from '#source/domain/diligence.ts';
 import {
   allReviewSubjects,
   DealAssumption,
@@ -13,21 +13,21 @@ import {
   reviewProblems,
   reviewSubjects,
   uncoveredSubjects,
-} from "#source/domain/review.ts";
+} from '#source/domain/review.ts';
 
 function lawyerReview(overrides: Partial<ProfessionalReview> = {}): ProfessionalReview {
   return {
     profession: Profession.LAWYER,
-    professionalName: "Ana Souza",
-    registrationNumber: "OAB/SE 1234",
-    reviewedOn: "2026-12-08",
-    scope: "Read the notice and the property record. No lien survives the sale.",
+    professionalName: 'Ana Souza',
+    registrationNumber: 'OAB/SE 1234',
+    reviewedOn: '2026-12-08',
+    scope: 'Read the notice and the property record. No lien survives the sale.',
     subjects: [ChecklistItem.LIENS],
     ...overrides,
   };
 }
 
-test("asks a lawyer for every legal item, the structure, and an accountant for the tax", () => {
+test('asks a lawyer for every legal item, the structure, and an accountant for the tax', () => {
   expect(
     neededReviews({
       hasDebts: true,
@@ -55,7 +55,7 @@ test("asks a lawyer for every legal item, the structure, and an accountant for t
   ).toEqual([]);
 });
 
-test("offers the legal items of the sale type and every deal assumption", () => {
+test('offers the legal items of the sale type and every deal assumption', () => {
   expect(reviewSubjects(SaleType.EXTRAJUDICIAL)).toEqual([
     ChecklistItem.LIENS,
     ChecklistItem.EVICTION_STEPS,
@@ -71,7 +71,7 @@ test("offers the legal items of the sale type and every deal assumption", () => 
   );
 });
 
-test("names the profession that reviews each subject", () => {
+test('names the profession that reviews each subject', () => {
   expect(allReviewSubjects().filter((subject) => isDealAssumption(subject))).toEqual(
     Object.values(DealAssumption),
   );
@@ -92,7 +92,7 @@ test("names the profession that reviews each subject", () => {
   ]);
 });
 
-test("keeps only the subjects no review covers and the professions to ask", () => {
+test('keeps only the subjects no review covers and the professions to ask', () => {
   const needed = [
     ChecklistItem.LIENS,
     ChecklistItem.EVICTION_STEPS,
@@ -104,17 +104,17 @@ test("keeps only the subjects no review covers and the professions to ask", () =
   expect(professionsToAsk([])).toEqual([]);
 });
 
-test("accepts a complete review and names every gap of an incomplete one", () => {
+test('accepts a complete review and names every gap of an incomplete one', () => {
   const allowed = reviewSubjects(SaleType.EXTRAJUDICIAL);
   expect(reviewProblems(lawyerReview(), allowed)).toEqual([]);
   expect(reviewProblems(lawyerReview({ subjects: [] }), allowed)).toEqual([]);
   expect(
     reviewProblems(
       lawyerReview({
-        professionalName: " ",
-        registrationNumber: "",
-        reviewedOn: "2026-02-30",
-        scope: "",
+        professionalName: ' ',
+        registrationNumber: '',
+        reviewedOn: '2026-02-30',
+        scope: '',
         subjects: [DealAssumption.INCOME_TAX_RATE],
       }),
       allowed,
@@ -128,7 +128,7 @@ test("accepts a complete review and names every gap of an incomplete one", () =>
   ]);
   expect(
     reviewProblems(
-      lawyerReview({ reviewedOn: "08/12/2026", subjects: [ChecklistItem.COURT_CASE] }),
+      lawyerReview({ reviewedOn: '08/12/2026', subjects: [ChecklistItem.COURT_CASE] }),
       allowed,
     ),
   ).toEqual([ReviewProblem.REVIEW_DATE, ReviewProblem.SUBJECTS]);

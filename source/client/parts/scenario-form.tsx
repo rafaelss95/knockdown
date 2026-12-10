@@ -1,20 +1,20 @@
-import type { JSX } from "@solidjs/web";
-import type { LotPageView, ScenarioRequest } from "#source/contract/api.ts";
-import type { LotAnalysis } from "#source/contract/shared.ts";
-import { saveScenario } from "#source/client/api/lots.ts";
-import { copy } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { centsToField } from "#source/client/format.ts";
+import type { JSX } from '@solidjs/web';
+import type { LotPageView, ScenarioRequest } from '#source/contract/api.ts';
+import type { LotAnalysis } from '#source/contract/shared.ts';
+import { saveScenario } from '#source/client/api/lots.ts';
+import { copy } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { centsToField } from '#source/client/format.ts';
 import {
   formText,
   optionalCents,
   optionalWholeNumber,
   submittedForm,
-} from "#source/client/forms.ts";
-import { EvidenceFields } from "#source/client/parts/evidence-fields.tsx";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
+} from '#source/client/forms.ts';
+import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export function ScenarioForm(props: ScenarioFormProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -42,7 +42,7 @@ export function ScenarioForm(props: ScenarioFormProps): JSX.Element {
         <label for="months">{copy.monthsToSale}</label>
         <input
           defaultValue={
-            props.scenario.monthsToSale == null ? "" : String(props.scenario.monthsToSale)
+            props.scenario.monthsToSale == null ? '' : String(props.scenario.monthsToSale)
           }
           id="months"
           inputmode="numeric"
@@ -76,21 +76,21 @@ export function ScenarioForm(props: ScenarioFormProps): JSX.Element {
 
 function scenarioFrom(form: FormData): ScenarioRequest {
   return {
-    monthsToSale: optionalWholeNumber(form, "monthsToSale"),
-    plannedBidInCents: optionalCents(form, "plannedBid"),
+    monthsToSale: optionalWholeNumber(form, 'monthsToSale'),
+    plannedBidInCents: optionalCents(form, 'plannedBid'),
     salePriceEvidence: {
       evidenceClass:
-        enumValue(Object.values(EvidenceClass), formText(form, "evidence")) ??
+        enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
         EvidenceClass.MISSING,
-      source: formText(form, "source"),
+      source: formText(form, 'source'),
     },
-    salePriceInCents: optionalCents(form, "salePrice"),
-    targetProfitInCents: optionalCents(form, "targetProfit") ?? 0,
+    salePriceInCents: optionalCents(form, 'salePrice'),
+    targetProfitInCents: optionalCents(form, 'targetProfit') ?? 0,
   };
 }
 
 type ScenarioFormProps = {
   onView: (view: LotPageView) => void;
   opportunityId: string;
-  scenario: LotAnalysis["scenario"];
+  scenario: LotAnalysis['scenario'];
 };

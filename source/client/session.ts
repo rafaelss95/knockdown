@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal } from 'solid-js';
 
 const [hasSessionEnded, setSessionEnded] = createSignal(false);
 

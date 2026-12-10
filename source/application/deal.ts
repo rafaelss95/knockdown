@@ -1,18 +1,18 @@
-import type { DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { PurchaseStructure, ShareMode } from "#source/domain/group.ts";
-import { requireGroup, requireOpportunity } from "#source/application/access.ts";
-import { memberActivity } from "#source/application/audit.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { MemberRole } from "#source/domain/group.ts";
+import type { DealMember, Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import { requireGroup, requireOpportunity } from '#source/application/access.ts';
+import { memberActivity } from '#source/application/audit.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { MemberRole } from '#source/domain/group.ts';
 
 export enum DealChange {
-  JOINED = "joined",
-  LEFT = "left",
-  MEMBER_UPDATED = "member-updated",
-  SHARE_MODE = "share-mode",
-  TERMS = "terms",
+  JOINED = 'joined',
+  LEFT = 'left',
+  MEMBER_UPDATED = 'member-updated',
+  SHARE_MODE = 'share-mode',
+  TERMS = 'terms',
 }
 
 export async function joinDeal(ports: Ports, actor: Person, opportunityId: string): Promise<void> {
@@ -30,7 +30,7 @@ export async function addDealMember(
   const people = await ports.groups.members(opportunity.groupId);
   const person = people.find((item) => item.id === personId) ?? null;
   if (person == null) {
-    throw new ValidationError(["person"]);
+    throw new ValidationError(['person']);
   }
   await addToDeal(ports, actor, opportunity, person);
 }
@@ -45,7 +45,7 @@ export async function updateDealMember(
   const members = await ports.deals.members(opportunity.id);
   const member = members.find((item) => item.personId === update.personId) ?? null;
   if (member == null || !isAmountOrNull(update.maximumContributionInCents)) {
-    throw new ValidationError(["member"]);
+    throw new ValidationError(['member']);
   }
   if (update.role === MemberRole.BIDDER) {
     for (const other of members.filter((item) => item.role === MemberRole.BIDDER)) {

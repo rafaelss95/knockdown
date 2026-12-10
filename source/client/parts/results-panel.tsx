@@ -1,15 +1,15 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotAnalysis } from "#source/contract/shared.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotAnalysis } from '#source/contract/shared.ts';
 import {
   copy,
   missingInputLabel,
   saleInMonthsText,
   scenarioCaseLabel,
   scenarioCasesNote,
-} from "#source/client/copy.ts";
-import { formatMoney, formatPercent } from "#source/client/format.ts";
-import { annualizedReturn, caseSettings } from "#source/domain/scenario-cases.ts";
+} from '#source/client/copy.ts';
+import { formatMoney, formatPercent } from '#source/client/format.ts';
+import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases.ts';
 
 export function ResultsPanel(props: ResultsPanelProps): JSX.Element {
   return (
@@ -18,10 +18,10 @@ export function ResultsPanel(props: ResultsPanelProps): JSX.Element {
         <section class="panel">
           <h2>{copy.scenario}</h2>
           <p>
-            {copy.missingInput}:{" "}
+            {copy.missingInput}:{' '}
             {props.analysis.evaluation.missingInputs
               .map((missing) => missingInputLabel(missing))
-              .join(", ")}
+              .join(', ')}
           </p>
         </section>
       }
@@ -119,7 +119,7 @@ function ScenarioCases(props: ResultsPanelProps): JSX.Element {
               <tr>
                 <th scope="row">{scenarioCaseLabel(row.scenarioCase)}</th>
                 <td class="number" data-label={copy.monthsColumn}>
-                  {row.monthsToSale == null ? "" : String(row.monthsToSale)}
+                  {row.monthsToSale == null ? '' : String(row.monthsToSale)}
                 </td>
                 <td class="number" data-label={copy.salePrice}>
                   {formatMoney(row.salePriceInCents)}
@@ -148,7 +148,7 @@ function annualizedFormula(
   monthsToSale: number | null,
 ): string {
   if (returnInBasisPoints == null || monthsToSale == null) {
-    return "";
+    return '';
   }
   return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }

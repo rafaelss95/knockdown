@@ -1,7 +1,7 @@
 const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const clockTimePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const CALENDAR_DATE_LENGTH = 10;
-const AUCTION_TIME_ZONE = "-03:00";
+const AUCTION_TIME_ZONE = '-03:00';
 const AUCTION_OFFSET_IN_MILLISECONDS = -10_800_000;
 const DAY_IN_MILLISECONDS = 86_400_000;
 

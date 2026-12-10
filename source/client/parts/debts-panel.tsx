@@ -1,10 +1,10 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { DebtRequest, LotPageView } from "#source/contract/api.ts";
-import type { StoredDebt } from "#source/contract/shared.ts";
-import type { LikelihoodEntry } from "#source/domain/debt.ts";
-import type { SaleType } from "#source/domain/diligence.ts";
-import { recordDebt, removeDebt } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { DebtRequest, LotPageView } from '#source/contract/api.ts';
+import type { StoredDebt } from '#source/contract/shared.ts';
+import type { LikelihoodEntry } from '#source/domain/debt.ts';
+import type { SaleType } from '#source/domain/diligence.ts';
+import { recordDebt, removeDebt } from '#source/client/api/lots.ts';
 import {
   copy,
   debtKindLabel,
@@ -13,9 +13,9 @@ import {
   debtPeriodLabel,
   debtStatusLabel,
   likelihoodReasonText,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formatCalendarDate, formatMoney, parseWholeNumber } from "#source/client/format.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format.ts';
 import {
   centsOrZero,
   clearTypedFields,
@@ -23,9 +23,9 @@ import {
   formText,
   optionalCents,
   submittedForm,
-} from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
+} from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
 import {
   DebtKind,
   DebtLikelihood,
@@ -36,7 +36,7 @@ import {
   DebtProblem,
   DebtStatus,
   debtTotalInCents,
-} from "#source/domain/debt.ts";
+} from '#source/domain/debt.ts';
 
 const periodOrder = [
   DebtPeriod.BEFORE_ACQUISITION,
@@ -156,22 +156,22 @@ function DebtItem(props: DebtItemProps): JSX.Element {
     <li>
       <p>
         <strong>
-          {debtKindLabel(props.entry.debt.kind)}{" "}
-          {props.entry.debt.year == null ? "" : String(props.entry.debt.year)}
-        </strong>{" "}
-        {props.entry.debt.description}{" "}
+          {debtKindLabel(props.entry.debt.kind)}{' '}
+          {props.entry.debt.year == null ? '' : String(props.entry.debt.year)}
+        </strong>{' '}
+        {props.entry.debt.description}{' '}
         <span class="number">{formatMoney(debtTotalInCents(props.entry.debt))}</span>
       </p>
       <p class="muted">
-        {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{" "}
-        {formatMoney(props.entry.debt.fineInCents)} · {copy.interest}{" "}
-        {formatMoney(props.entry.debt.interestInCents)} · {debtStatusLabel(props.entry.debt.status)}{" "}
-        · {copy.debtPayer}: {debtPayerLabel(props.entry.debt.payer)} · {copy.referenceDate}{" "}
-        {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{" "}
+        {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{' '}
+        {formatMoney(props.entry.debt.fineInCents)} · {copy.interest}{' '}
+        {formatMoney(props.entry.debt.interestInCents)} · {debtStatusLabel(props.entry.debt.status)}{' '}
+        · {copy.debtPayer}: {debtPayerLabel(props.entry.debt.payer)} · {copy.referenceDate}{' '}
+        {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{' '}
         {props.entry.debt.source}
       </p>
       <p class="debt-likelihood" data-tone={likelihoodTone(likelihood().likelihood)}>
-        {copy.debtLikelihood}: <strong>{debtLikelihoodLabel(likelihood().likelihood)}</strong>,{" "}
+        {copy.debtLikelihood}: <strong>{debtLikelihoodLabel(likelihood().likelihood)}</strong>,{' '}
         {likelihoodReasonText(likelihood().reason)}.
       </p>
       <Show when={props.onRemove}>
@@ -192,13 +192,13 @@ function DebtItem(props: DebtItemProps): JSX.Element {
 function likelihoodTone(likelihood: DebtLikelihood): string {
   switch (likelihood) {
     case DebtLikelihood.HIGH: {
-      return "loss";
+      return 'loss';
     }
     case DebtLikelihood.LOW: {
-      return "quiet";
+      return 'quiet';
     }
     case DebtLikelihood.MEDIUM: {
-      return "warning";
+      return 'warning';
     }
   }
 }
@@ -219,32 +219,32 @@ function debtGroups(debts: readonly StoredDebt[], acquisitionYear: number | null
 }
 
 function debtFrom(form: FormData): DebtRequest {
-  const kind = enumValue(Object.values(DebtKind), formText(form, "kind"));
-  const status = enumValue(Object.values(DebtStatus), formText(form, "status"));
-  const payer = enumValue(Object.values(DebtPayer), formText(form, "payer"));
+  const kind = enumValue(Object.values(DebtKind), formText(form, 'kind'));
+  const status = enumValue(Object.values(DebtStatus), formText(form, 'status'));
+  const payer = enumValue(Object.values(DebtPayer), formText(form, 'payer'));
   if (kind == null || status == null || payer == null) {
-    throw new FormError(["debt"]);
+    throw new FormError(['debt']);
   }
-  const principalInCents = optionalCents(form, "principal");
-  const fineInCents = centsOrZero(form, "fine");
-  const interestInCents = centsOrZero(form, "interest");
+  const principalInCents = optionalCents(form, 'principal');
+  const fineInCents = centsOrZero(form, 'fine');
+  const interestInCents = centsOrZero(form, 'interest');
   if (principalInCents == null || fineInCents == null || interestInCents == null) {
     throw new FormError([DebtProblem.AMOUNTS]);
   }
-  const yearText = formText(form, "year");
+  const yearText = formText(form, 'year');
   const year = yearText.length === 0 ? null : parseWholeNumber(yearText);
   if (yearText.length > 0 && year == null) {
     throw new FormError([DebtProblem.YEAR]);
   }
   return {
-    description: formText(form, "description"),
+    description: formText(form, 'description'),
     fineInCents,
     interestInCents,
     kind,
     payer,
     principalInCents,
-    referenceDate: formText(form, "referenceDate"),
-    source: formText(form, "source"),
+    referenceDate: formText(form, 'referenceDate'),
+    source: formText(form, 'source'),
     status,
     year,
   };

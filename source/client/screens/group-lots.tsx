@@ -1,22 +1,22 @@
-import type { JSX } from "@solidjs/web";
-import { useLocation, useParams } from "@solidjs/router";
-import { createMemo, For, refresh, Show } from "solid-js";
-import type { GroupLotsView } from "#source/contract/api.ts";
-import { loadGroupLots } from "#source/client/api/groups.ts";
-import { copy, filteredCountText } from "#source/client/copy.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ActivityFeed } from "#source/client/parts/activity-feed.tsx";
-import { DigestPanel } from "#source/client/parts/digest-panel.tsx";
-import { LotFilters, LotSort } from "#source/client/parts/lot-filters.tsx";
-import { LotRow } from "#source/client/parts/lot-row.tsx";
-import { PageLinks } from "#source/client/parts/page-links.tsx";
-import { groupLotsPath, membersPath, newLotPath, showcasePath } from "#source/client/paths.ts";
-import { isFiltering } from "#source/contract/list-query.ts";
+import type { JSX } from '@solidjs/web';
+import { useLocation, useParams } from '@solidjs/router';
+import { createMemo, For, refresh, Show } from 'solid-js';
+import type { GroupLotsView } from '#source/contract/api.ts';
+import { loadGroupLots } from '#source/client/api/groups.ts';
+import { copy, filteredCountText } from '#source/client/copy.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
+import { DigestPanel } from '#source/client/parts/digest-panel.tsx';
+import { LotFilters, LotSort } from '#source/client/parts/lot-filters.tsx';
+import { LotRow } from '#source/client/parts/lot-row.tsx';
+import { PageLinks } from '#source/client/parts/page-links.tsx';
+import { groupLotsPath, membersPath, newLotPath, showcasePath } from '#source/client/paths.ts';
+import { isFiltering } from '#source/contract/list-query.ts';
 
 export function GroupLotsScreen(): JSX.Element {
   const params = useParams();
   const location = useLocation();
-  const groupId = createMemo(() => params["groupId"] ?? "");
+  const groupId = createMemo(() => params['groupId'] ?? '');
   const view = createMemo(async () =>
     loadGroupLots(groupId(), new URLSearchParams(location.search)),
   );
@@ -94,6 +94,6 @@ function FilteredLots(props: FilteredLotsProps): JSX.Element {
 
 type FilteredLotsProps = {
   groupId: string;
-  list: GroupLotsView["list"];
+  list: GroupLotsView['list'];
   onChanged: () => void;
 };

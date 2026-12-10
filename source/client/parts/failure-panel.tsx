@@ -1,9 +1,9 @@
-import type { JSX } from "@solidjs/web";
-import { Match, Switch } from "solid-js";
-import { problemsOf } from "#source/client/api/transport.ts";
-import { copy } from "#source/client/copy.ts";
-import { MissingScreen } from "#source/client/screens/missing.tsx";
-import { ApiProblem } from "#source/contract/api.ts";
+import type { JSX } from '@solidjs/web';
+import { Match, Switch } from 'solid-js';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { copy } from '#source/client/copy.ts';
+import { MissingScreen } from '#source/client/screens/missing.tsx';
+import { ApiProblem } from '#source/contract/api.ts';
 
 export function FailurePanel(props: FailurePanelProps): JSX.Element {
   const hasProblem = (problem: ApiProblem): boolean => problemsOf(props.error).includes(problem);

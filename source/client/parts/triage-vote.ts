@@ -1,9 +1,9 @@
-import { createSignal } from "solid-js";
-import type { OpportunityListItem } from "#source/contract/shared.ts";
-import type { VoteChoice } from "#source/domain/decision.ts";
-import { castVote } from "#source/client/api/lots.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
-import { DecisionSubject } from "#source/domain/decision.ts";
+import { createSignal } from 'solid-js';
+import type { OpportunityListItem } from '#source/contract/shared.ts';
+import type { VoteChoice } from '#source/domain/decision.ts';
+import { castVote } from '#source/client/api/lots.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { DecisionSubject } from '#source/domain/decision.ts';
 
 export function createTriageVote(
   item: () => OpportunityListItem,

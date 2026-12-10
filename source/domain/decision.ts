@@ -1,26 +1,26 @@
 export enum DecisionOutcome {
-  APPROVED = "approved",
-  OPEN = "open",
-  REJECTED = "rejected",
+  APPROVED = 'approved',
+  OPEN = 'open',
+  REJECTED = 'rejected',
 }
 
 export enum DecisionRule {
-  EVERYONE = "everyone",
-  MAJORITY_OF_PEOPLE = "majority-of-people",
-  MAJORITY_OF_SHARES = "majority-of-shares",
+  EVERYONE = 'everyone',
+  MAJORITY_OF_PEOPLE = 'majority-of-people',
+  MAJORITY_OF_SHARES = 'majority-of-shares',
 }
 
 export enum DecisionSubject {
-  ACCEPT_OFFER = "accept-offer",
-  ENTER_AUCTION = "enter-auction",
-  RENOVATION_OVER_BUDGET = "renovation-over-budget",
-  SET_CEILING = "set-ceiling",
-  TRIAGE = "triage",
+  ACCEPT_OFFER = 'accept-offer',
+  ENTER_AUCTION = 'enter-auction',
+  RENOVATION_OVER_BUDGET = 'renovation-over-budget',
+  SET_CEILING = 'set-ceiling',
+  TRIAGE = 'triage',
 }
 
 export enum VoteChoice {
-  AGAINST = "against",
-  FOR = "for",
+  AGAINST = 'against',
+  FOR = 'for',
 }
 
 const MAJORITY_FACTOR = 2;

@@ -1,25 +1,25 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   emptyListFilter,
   LotOrder,
   listFilterFrom,
   listQuery,
   pageNumberFrom,
-} from "#source/contract/list-query.ts";
-import { BoardColumn } from "#source/domain/board.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+} from '#source/contract/list-query.ts';
+import { BoardColumn } from '#source/domain/board.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const THIRD_PAGE_NUMBER = 3;
 
-test("writes every filter and the page into the query and reads them back", () => {
+test('writes every filter and the page into the query and reads them back', () => {
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: 7,
-    city: "Aracaju",
+    city: 'Aracaju',
     columns: [BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE],
-    district: "Jabotiana",
+    district: 'Jabotiana',
     hasElevator: true,
     isAwaitingMyVote: true,
     isGroundFloor: true,
@@ -38,16 +38,16 @@ test("writes every filter and the page into the query and reads them back", () =
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    "verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&city=Aracaju&district=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&auctionDays=7&groundFloor=true&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3",
+    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&city=Aracaju&district=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&auctionDays=7&groundFloor=true&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
 });
 
-test("leaves the empty filter and the first page out of the query", () => {
-  expect(listQuery({ ...emptyListFilter(), city: "  " }, 1).toString()).toBe("");
+test('leaves the empty filter and the first page out of the query', () => {
+  expect(listQuery({ ...emptyListFilter(), city: '  ' }, 1).toString()).toBe('');
   const unknown = new URLSearchParams(
-    "column=nowhere&kind=castle&order=random&page=none&bedrooms=many&minimumPrice=-5",
+    'column=nowhere&kind=castle&order=random&page=none&bedrooms=many&minimumPrice=-5',
   );
   expect(listFilterFrom(unknown)).toEqual(emptyListFilter());
   expect(pageNumberFrom(unknown)).toBe(1);

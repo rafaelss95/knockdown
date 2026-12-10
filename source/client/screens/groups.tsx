@@ -1,14 +1,14 @@
-import type { JSX } from "@solidjs/web";
-import { useNavigate } from "@solidjs/router";
-import { createMemo, createSignal, For, Show } from "solid-js";
-import type { GroupsView } from "#source/contract/api.ts";
-import { createGroup, loadGroups } from "#source/client/api/groups.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
-import { copy } from "#source/client/copy.ts";
-import { formText, submittedForm } from "#source/client/forms.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { groupLotsPath } from "#source/client/paths.ts";
+import type { JSX } from '@solidjs/web';
+import { useNavigate } from '@solidjs/router';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { GroupsView } from '#source/contract/api.ts';
+import { createGroup, loadGroups } from '#source/client/api/groups.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { copy } from '#source/client/copy.ts';
+import { formText, submittedForm } from '#source/client/forms.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { groupLotsPath } from '#source/client/paths.ts';
 
 export function GroupsScreen(): JSX.Element {
   usePageTitle(() => copy.groups);
@@ -47,7 +47,7 @@ function NewGroupForm(): JSX.Element {
   const [problems, setProblems] = createSignal<readonly string[]>([]);
   const [isSaving, setSaving] = createSignal(false);
   const submit = async (event: SubmitEvent): Promise<void> => {
-    const name = formText(submittedForm(event), "name");
+    const name = formText(submittedForm(event), 'name');
     setSaving(true);
     try {
       const created = await createGroup({ name });
@@ -70,5 +70,5 @@ function NewGroupForm(): JSX.Element {
 }
 
 type GroupListProps = {
-  groups: GroupsView["groups"];
+  groups: GroupsView['groups'];
 };

@@ -1,10 +1,10 @@
-import type { Person, Ports } from "#source/application/ports.ts";
-import type { SaleTerms } from "#source/domain/sale-terms.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { memberActivity } from "#source/application/audit.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { emptySaleTerms, saleTermsChanges, saleTermsProblems } from "#source/domain/sale-terms.ts";
+import type { Person, Ports } from '#source/application/ports.ts';
+import type { SaleTerms } from '#source/domain/sale-terms.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { memberActivity } from '#source/application/audit.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { emptySaleTerms, saleTermsChanges, saleTermsProblems } from '#source/domain/sale-terms.ts';
 
 export async function saveSaleTerms(
   ports: Ports,
@@ -36,7 +36,7 @@ export async function saveSaleTerms(
     changes.length === 0
       ? memberActivity(actor, opportunity, ActivityKind.SALE_TERMS_CHECKED, now, {})
       : memberActivity(actor, opportunity, ActivityKind.SALE_TERMS_CHANGED, now, {
-          parts: changes.join(" "),
+          parts: changes.join(' '),
         }),
   );
   return cleaned;

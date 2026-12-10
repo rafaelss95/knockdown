@@ -1,9 +1,9 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView, SaleTermsRequest } from "#source/contract/api.ts";
-import type { SaleTermsVersion } from "#source/contract/shared.ts";
-import type { AuctionStage, SaleTerms, SaleTermsPart } from "#source/domain/sale-terms.ts";
-import { saveSaleTerms } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView, SaleTermsRequest } from '#source/contract/api.ts';
+import type { SaleTermsVersion } from '#source/contract/shared.ts';
+import type { AuctionStage, SaleTerms, SaleTermsPart } from '#source/domain/sale-terms.ts';
+import { saveSaleTerms } from '#source/client/api/lots.ts';
 import {
   acceptanceLabel,
   copy,
@@ -11,25 +11,25 @@ import {
   occupancyLabel,
   saleTermsPartLabel,
   stageLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
 import {
   centsToField,
   formatCalendarDate,
   formatDateTime,
   formatMoney,
   parseCents,
-} from "#source/client/format.ts";
-import { FormError, formText, formTexts, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
+} from '#source/client/format.ts';
+import { FormError, formText, formTexts, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
 import {
   Acceptance,
   emptySaleTerms,
   Occupancy,
   SaleTermsProblem,
   saleTermsChanges,
-} from "#source/domain/sale-terms.ts";
+} from '#source/domain/sale-terms.ts';
 
 const STAGE_ROW_COUNT = 3;
 
@@ -65,14 +65,14 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): JSX.Element {
                   {copy.stageDate} {index() + 1}
                 </label>
                 <input
-                  defaultValue={stage?.startsOn ?? ""}
+                  defaultValue={stage?.startsOn ?? ''}
                   id={`stage-date-${String(index())}`}
                   name="stageDate"
                   type="date"
                 />
                 <label for={`stage-time-${String(index())}`}>{copy.stageTime}</label>
                 <input
-                  defaultValue={stage?.startsAt ?? ""}
+                  defaultValue={stage?.startsAt ?? ''}
                   id={`stage-time-${String(index())}`}
                   name="stageTime"
                   type="time"
@@ -199,7 +199,7 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): JSX.Element {
           {(entry) => (
             <li>
               <p>
-                {formatDateTime(entry.version.createdAt)} · {entry.version.authorName} ·{" "}
+                {formatDateTime(entry.version.createdAt)} · {entry.version.authorName} ·{' '}
                 {entry.version.terms.source.length === 0
                   ? copy.sourcePending
                   : entry.version.terms.source}
@@ -208,7 +208,7 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): JSX.Element {
               <p class="muted">
                 {entry.parts.length === 0
                   ? copy.checkedAgain
-                  : `${copy.changedParts}: ${entry.parts.map((part) => saleTermsPartLabel(part)).join(", ")}`}
+                  : `${copy.changedParts}: ${entry.parts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
               </p>
             </li>
           )}
@@ -230,7 +230,7 @@ function stagesText(terms: SaleTerms): string {
           : formatMoney(stage.minimumPriceInCents);
       return `${stageLabel(index + 1)}: ${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)}, ${price}`;
     })
-    .join(" · ");
+    .join(' · ');
 }
 
 function filledText(text: string): string {
@@ -238,39 +238,39 @@ function filledText(text: string): string {
 }
 
 function saleTermsFrom(form: FormData): SaleTermsRequest {
-  const financingAcceptance = enumValue(Object.values(Acceptance), formText(form, "financing"));
-  const fgtsAcceptance = enumValue(Object.values(Acceptance), formText(form, "fgts"));
-  const occupancy = enumValue(Object.values(Occupancy), formText(form, "occupancy"));
+  const financingAcceptance = enumValue(Object.values(Acceptance), formText(form, 'financing'));
+  const fgtsAcceptance = enumValue(Object.values(Acceptance), formText(form, 'fgts'));
+  const occupancy = enumValue(Object.values(Occupancy), formText(form, 'occupancy'));
   if (financingAcceptance == null || fgtsAcceptance == null || occupancy == null) {
-    throw new FormError(["sale-terms"]);
+    throw new FormError(['sale-terms']);
   }
   return {
-    auctioneer: formText(form, "auctioneer"),
-    commissionRule: formText(form, "commissionRule"),
-    declaredDebts: formText(form, "declaredDebts"),
+    auctioneer: formText(form, 'auctioneer'),
+    commissionRule: formText(form, 'commissionRule'),
+    declaredDebts: formText(form, 'declaredDebts'),
     fgtsAcceptance,
     financingAcceptance,
     occupancy,
-    paymentRules: formText(form, "paymentRules"),
-    source: formText(form, "source"),
+    paymentRules: formText(form, 'paymentRules'),
+    source: formText(form, 'source'),
     stages: stagesFrom(form),
   };
 }
 
 function stagesFrom(form: FormData): AuctionStage[] {
-  const prices = formTexts(form, "stagePrice");
-  const times = formTexts(form, "stageTime");
+  const prices = formTexts(form, 'stagePrice');
+  const times = formTexts(form, 'stageTime');
   const stages: AuctionStage[] = [];
-  for (const [index, date] of formTexts(form, "stageDate").entries()) {
+  for (const [index, date] of formTexts(form, 'stageDate').entries()) {
     if (date.trim().length === 0) {
       continue;
     }
-    const priceText = (prices[index] ?? "").trim();
+    const priceText = (prices[index] ?? '').trim();
     const minimumPriceInCents = priceText.length === 0 ? null : parseCents(priceText);
     if (priceText.length > 0 && minimumPriceInCents == null) {
       throw new FormError([SaleTermsProblem.STAGE_PRICE]);
     }
-    const time = (times[index] ?? "").trim();
+    const time = (times[index] ?? '').trim();
     stages.push({
       minimumPriceInCents,
       startsAt: time.length === 0 ? null : time,

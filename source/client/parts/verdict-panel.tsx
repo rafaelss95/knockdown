@@ -1,18 +1,18 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotAnalysis } from "#source/contract/shared.ts";
-import { copy, verdictLabel } from "#source/client/copy.ts";
-import { formatCalendarDate, formatMoney } from "#source/client/format.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotAnalysis } from '#source/contract/shared.ts';
+import { copy, verdictLabel } from '#source/client/copy.ts';
+import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
 import {
   signedPercent,
   stageWaitSummary,
   verdictReason,
   verdictTone,
-} from "#source/client/verdict-summary.ts";
-import { isWellAboveDistrict } from "#source/domain/district.ts";
+} from '#source/client/verdict-summary.ts';
+import { isWellAboveDistrict } from '#source/domain/district.ts';
 
 export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
-  const judgment = (): LotAnalysis["judgment"] => props.analysis.judgment;
+  const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
   return (
     <section aria-labelledby="verdict-title" class="panel verdict">
       <h2 id="verdict-title">{copy.verdict}</h2>
@@ -38,7 +38,7 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
           <>
             <p class="muted">
               {copy.districtAppraisal} {formatMoney(comparison().lotPerSquareMeterInCents)}
-              {copy.perSquareMeter} · {copy.districtMedian} ({String(comparison().lotCount)}{" "}
+              {copy.perSquareMeter} · {copy.districtMedian} ({String(comparison().lotCount)}{' '}
               {copy.districtLots}) {formatMoney(comparison().medianPerSquareMeterInCents)}
               {copy.perSquareMeter} ({signedPercent(comparison().differenceInBasisPoints)})
             </p>
@@ -54,7 +54,7 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
           <For each={props.analysis.stageJudgments}>
             {(stage) => (
               <li>
-                {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)} ·{" "}
+                {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)} ·{' '}
                 <span class="badge" data-tone={verdictTone(stage.judgment.verdict)}>
                   {verdictLabel(stage.judgment.verdict)}
                 </span>

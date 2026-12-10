@@ -1,23 +1,23 @@
-import type { Database, Row } from "#source/adapters/database/database.ts";
-import type { LotFieldRepository } from "#source/application/ports.ts";
-import type { FieldVersion } from "#source/domain/lot-evidence.ts";
-import type { LotFieldValue } from "#source/domain/lot.ts";
+import type { Database, Row } from '#source/adapters/database/database.ts';
+import type { LotFieldRepository } from '#source/application/ports.ts';
+import type { FieldVersion } from '#source/domain/lot-evidence.ts';
+import type { LotFieldValue } from '#source/domain/lot.ts';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   textColumn,
-} from "#source/adapters/database/rows.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { LotField } from "#source/domain/lot.ts";
+} from '#source/adapters/database/rows.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { LotField } from '#source/domain/lot.ts';
 
 export function lotFieldRepository(database: Database): LotFieldRepository {
   return {
     add: async (opportunityId, record) => {
       await database
         .prepare(
-          "INSERT INTO lot_field_records (opportunity_id, field, value, evidence_class, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          'INSERT INTO lot_field_records (opportunity_id, field, value, evidence_class, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunityId,
@@ -42,7 +42,7 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
     forOpportunities: async (opportunityIds) => {
       const { results } = await database
         .prepare(
-          "SELECT lot_field_records.*, people.display_name FROM lot_field_records JOIN people ON people.id = lot_field_records.created_by WHERE opportunity_id IN (SELECT value FROM json_each(?)) ORDER BY lot_field_records.id",
+          'SELECT lot_field_records.*, people.display_name FROM lot_field_records JOIN people ON people.id = lot_field_records.created_by WHERE opportunity_id IN (SELECT value FROM json_each(?)) ORDER BY lot_field_records.id',
         )
         .bind(JSON.stringify(opportunityIds))
         .all();
@@ -51,7 +51,7 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
     forOpportunity: async (opportunityId) => {
       const { results } = await database
         .prepare(
-          "SELECT lot_field_records.*, people.display_name FROM lot_field_records JOIN people ON people.id = lot_field_records.created_by WHERE opportunity_id = ? ORDER BY lot_field_records.id",
+          'SELECT lot_field_records.*, people.display_name FROM lot_field_records JOIN people ON people.id = lot_field_records.created_by WHERE opportunity_id = ? ORDER BY lot_field_records.id',
         )
         .bind(opportunityId)
         .all();
@@ -62,22 +62,22 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
 
 function recordFrom(row: Row): FieldVersion {
   return {
-    authorName: textColumn(row, "display_name"),
-    createdAt: textColumn(row, "created_at"),
+    authorName: textColumn(row, 'display_name'),
+    createdAt: textColumn(row, 'created_at'),
     evidence: {
-      evidenceClass: enumMember(Object.values(EvidenceClass), textColumn(row, "evidence_class")),
-      source: textColumn(row, "source"),
+      evidenceClass: enumMember(Object.values(EvidenceClass), textColumn(row, 'evidence_class')),
+      source: textColumn(row, 'source'),
     },
-    field: enumMember(Object.values(LotField), textColumn(row, "field")),
+    field: enumMember(Object.values(LotField), textColumn(row, 'field')),
     isFromList: false,
-    value: valueFrom(textColumn(row, "value")),
+    value: valueFrom(textColumn(row, 'value')),
   };
 }
 
 function valueFrom(text: string): LotFieldValue {
   const parsed: unknown = JSON.parse(text);
-  if (typeof parsed === "number") {
+  if (typeof parsed === 'number') {
     return parsed;
   }
-  return typeof parsed === "string" ? enumMember(Object.values(SaleType), parsed) : null;
+  return typeof parsed === 'string' ? enumMember(Object.values(SaleType), parsed) : null;
 }

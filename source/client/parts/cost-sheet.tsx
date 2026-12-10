@@ -1,30 +1,30 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { CostLineRequest, LotPageView } from "#source/contract/api.ts";
-import type { LotAnalysis, StoredCostLine } from "#source/contract/shared.ts";
-import type { CostLine } from "#source/domain/cost-line.ts";
-import { removeCostLine, saveCostLine } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { CostLineRequest, LotPageView } from '#source/contract/api.ts';
+import type { LotAnalysis, StoredCostLine } from '#source/contract/shared.ts';
+import type { CostLine } from '#source/domain/cost-line.ts';
+import { removeCostLine, saveCostLine } from '#source/client/api/lots.ts';
 import {
   copy,
   costGroupLabel,
   costKindLabel,
   evidenceLabel,
   timingLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { basisPointsToField, centsToField, formatMoney } from "#source/client/format.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { basisPointsToField, centsToField, formatMoney } from '#source/client/format.ts';
 import {
   clearTypedFields,
   formText,
   optionalBasisPoints,
   optionalCents,
   submittedForm,
-} from "#source/client/forms.ts";
-import { EvidenceFields } from "#source/client/parts/evidence-fields.tsx";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { CostGroup, CostLineKind, CostTiming, isRateKind } from "#source/domain/cost-line.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
+} from '#source/client/forms.ts';
+import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export function CostSheet(props: CostSheetProps): JSX.Element {
   const amountAt = (index: number): number | null =>
@@ -59,22 +59,22 @@ function CostLineItem(props: CostLineItemProps): JSX.Element {
   return (
     <li class="cost-line" data-evidence={props.line.evidence.evidenceClass}>
       <p>
-        <strong>{props.line.label}</strong>{" "}
+        <strong>{props.line.label}</strong>{' '}
         <Show when={props.line.isItemized}>
-          <span class="badge">{copy.partOfAggregate}</span>{" "}
+          <span class="badge">{copy.partOfAggregate}</span>{' '}
         </Show>
         <span class="muted">
-          {costGroupLabel(props.line.group)} · {costKindLabel(props.line.kind)} ·{" "}
+          {costGroupLabel(props.line.group)} · {costKindLabel(props.line.kind)} ·{' '}
           {timingLabel(props.line.timing)} · {evidenceLabel(props.line.evidence.evidenceClass)}
-        </span>{" "}
+        </span>{' '}
         <span class="number">
           {props.amountInCents == null ? copy.calculationPending : formatMoney(props.amountInCents)}
         </span>
       </p>
       <Show when={props.line.kind === CostLineKind.AGGREGATE}>
         <p class="muted">
-          {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{" "}
-          {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{" "}
+          {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
+          {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{' '}
           {formatMoney(props.amountInCents)}
         </p>
       </Show>
@@ -99,10 +99,10 @@ function DebtCostLine(props: DebtCostLineProps): JSX.Element {
   return (
     <li class="cost-line" data-evidence={props.line.evidence.evidenceClass}>
       <p>
-        <strong>{copy.buyerDebts}</strong>{" "}
+        <strong>{copy.buyerDebts}</strong>{' '}
         <span class="muted">
           {costGroupLabel(props.line.group)} · {evidenceLabel(props.line.evidence.evidenceClass)}
-        </span>{" "}
+        </span>{' '}
         <span class="number">{formatMoney(props.line.amountInCents)}</span>
       </p>
     </li>
@@ -111,7 +111,7 @@ function DebtCostLine(props: DebtCostLineProps): JSX.Element {
 
 function CostLineForm(props: CostLineFormProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
-  const prefix = (): string => props.line?.id ?? "new";
+  const prefix = (): string => props.line?.id ?? 'new';
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = event.currentTarget;
     const isSaved = await action.run(async () =>
@@ -125,7 +125,7 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
     <form class="form form-inline" onSubmit={submit}>
       <label for={`${prefix()}-label`}>{copy.label}</label>
       <input
-        defaultValue={props.line?.label ?? ""}
+        defaultValue={props.line?.label ?? ''}
         id={`${prefix()}-label`}
         name="label"
         required
@@ -155,7 +155,7 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
         {copy.amount} / {copy.rate}
       </label>
       <input
-        defaultValue={props.line == null ? "" : parameterText(props.line)}
+        defaultValue={props.line == null ? '' : parameterText(props.line)}
         id={`${prefix()}-parameter`}
         inputmode="decimal"
         name="parameter"
@@ -174,7 +174,7 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
       <EvidenceFields
         evidenceClass={props.line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS}
         prefix={prefix()}
-        source={props.line?.evidence.source ?? ""}
+        source={props.line?.evidence.source ?? ''}
       />
       <label class="check">
         <input
@@ -194,25 +194,25 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
 }
 
 function costLineFrom(form: FormData): CostLineRequest {
-  const kind = enumValue(Object.values(CostLineKind), formText(form, "kind")) ?? CostLineKind.FIXED;
+  const kind = enumValue(Object.values(CostLineKind), formText(form, 'kind')) ?? CostLineKind.FIXED;
   const parameter = isRateKind(kind)
-    ? optionalBasisPoints(form, "parameter")
-    : optionalCents(form, "parameter");
+    ? optionalBasisPoints(form, 'parameter')
+    : optionalCents(form, 'parameter');
   return {
     amountInCents: isRateKind(kind) ? null : parameter,
     evidence: {
       evidenceClass:
-        enumValue(Object.values(EvidenceClass), formText(form, "evidence")) ??
+        enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
         EvidenceClass.HYPOTHESIS,
-      source: formText(form, "source"),
+      source: formText(form, 'source'),
     },
-    group: enumValue(Object.values(CostGroup), formText(form, "group")) ?? CostGroup.ACQUISITION,
-    isItemized: formText(form, "itemized") === "yes",
+    group: enumValue(Object.values(CostGroup), formText(form, 'group')) ?? CostGroup.ACQUISITION,
+    isItemized: formText(form, 'itemized') === 'yes',
     kind,
-    label: formText(form, "label"),
+    label: formText(form, 'label'),
     rateInBasisPoints: isRateKind(kind) ? parameter : null,
     timing:
-      enumValue(Object.values(CostTiming), formText(form, "timing")) ?? CostTiming.BEFORE_SALE,
+      enumValue(Object.values(CostTiming), formText(form, 'timing')) ?? CostTiming.BEFORE_SALE,
   };
 }
 

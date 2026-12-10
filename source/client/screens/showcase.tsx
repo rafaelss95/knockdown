@@ -1,29 +1,29 @@
-import type { JSX } from "@solidjs/web";
-import { useLocation, useParams } from "@solidjs/router";
-import { createMemo, createSignal, For, refresh, Show } from "solid-js";
-import type { GroupLotsView } from "#source/contract/api.ts";
-import { loadGroupLots } from "#source/client/api/groups.ts";
-import { copy, lotCountText } from "#source/client/copy.ts";
-import { filterChips } from "#source/client/filter-chips.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { Icon, IconKind } from "#source/client/parts/icon.tsx";
-import { LotFilters, LotSort } from "#source/client/parts/lot-filters.tsx";
-import { PageLinks } from "#source/client/parts/page-links.tsx";
-import { ShowcaseCard } from "#source/client/parts/showcase-card.tsx";
-import { groupLotsPath, showcasePath } from "#source/client/paths.ts";
-import { listFilterFrom, listQuery } from "#source/contract/list-query.ts";
+import type { JSX } from '@solidjs/web';
+import { useLocation, useParams } from '@solidjs/router';
+import { createMemo, createSignal, For, refresh, Show } from 'solid-js';
+import type { GroupLotsView } from '#source/contract/api.ts';
+import { loadGroupLots } from '#source/client/api/groups.ts';
+import { copy, lotCountText } from '#source/client/copy.ts';
+import { filterChips } from '#source/client/filter-chips.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import { LotFilters, LotSort } from '#source/client/parts/lot-filters.tsx';
+import { PageLinks } from '#source/client/parts/page-links.tsx';
+import { ShowcaseCard } from '#source/client/parts/showcase-card.tsx';
+import { groupLotsPath, showcasePath } from '#source/client/paths.ts';
+import { listFilterFrom, listQuery } from '#source/contract/list-query.ts';
 
 const FIRST_PAGE_NUMBER = 1;
 
 enum ShowcaseLayout {
-  GRID = "grid",
-  LIST = "list",
+  GRID = 'grid',
+  LIST = 'list',
 }
 
 export function ShowcaseScreen(): JSX.Element {
   const params = useParams();
   const location = useLocation();
-  const groupId = createMemo(() => params["groupId"] ?? "");
+  const groupId = createMemo(() => params['groupId'] ?? '');
   const view = createMemo(async () =>
     loadGroupLots(groupId(), new URLSearchParams(location.search)),
   );
@@ -71,7 +71,7 @@ function ShowcaseLots(props: ShowcaseLotsProps): JSX.Element {
       <aside
         aria-label={copy.filterLots}
         class="showcase-filters"
-        data-open={isFilterOpen() ? "true" : undefined}
+        data-open={isFilterOpen() ? 'true' : undefined}
         id="showcase-filters"
       >
         <LotFilters
@@ -88,7 +88,7 @@ function ShowcaseLots(props: ShowcaseLotsProps): JSX.Element {
           </p>
           <button
             aria-controls="showcase-filters"
-            aria-expanded={isFilterOpen() ? "true" : "false"}
+            aria-expanded={isFilterOpen() ? 'true' : 'false'}
             class="pill-button filter-toggle"
             onClick={() => setFilterOpen(!isFilterOpen())}
             type="button"
@@ -123,7 +123,7 @@ function ShowcaseLots(props: ShowcaseLotsProps): JSX.Element {
             <div aria-label={copy.layoutChoice} class="view-toggle" role="group">
               <button
                 aria-label={copy.listLayout}
-                aria-pressed={layout() === ShowcaseLayout.LIST ? "true" : "false"}
+                aria-pressed={layout() === ShowcaseLayout.LIST ? 'true' : 'false'}
                 class="icon-pill"
                 onClick={() => setLayout(ShowcaseLayout.LIST)}
                 type="button"
@@ -132,7 +132,7 @@ function ShowcaseLots(props: ShowcaseLotsProps): JSX.Element {
               </button>
               <button
                 aria-label={copy.gridLayout}
-                aria-pressed={layout() === ShowcaseLayout.GRID ? "true" : "false"}
+                aria-pressed={layout() === ShowcaseLayout.GRID ? 'true' : 'false'}
                 class="icon-pill"
                 onClick={() => setLayout(ShowcaseLayout.GRID)}
                 type="button"
@@ -167,6 +167,6 @@ function ShowcaseLots(props: ShowcaseLotsProps): JSX.Element {
 
 type ShowcaseLotsProps = {
   groupId: string;
-  list: GroupLotsView["list"];
+  list: GroupLotsView['list'];
   onChanged: () => void;
 };

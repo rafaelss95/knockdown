@@ -1,10 +1,10 @@
-import type { Opportunity, Person, Ports, StoredVote } from "#source/application/ports.ts";
-import type { DecisionOutcome, DecisionRule, Tally } from "#source/domain/decision.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ruleFor } from "#source/application/people.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { DecisionSubject, defaultRule, tallyVotes, VoteChoice } from "#source/domain/decision.ts";
+import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports.ts';
+import type { DecisionOutcome, DecisionRule, Tally } from '#source/domain/decision.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ruleFor } from '#source/application/people.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { DecisionSubject, defaultRule, tallyVotes, VoteChoice } from '#source/domain/decision.ts';
 
 export async function castVote(
   ports: Ports,
@@ -45,7 +45,7 @@ export async function decisionViews(
 ): Promise<DecisionView[]> {
   const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
   const names = new Map(people.map((person) => [person.id, person.displayName]));
-  const nameOf = (personId: string): string => names.get(personId) ?? "";
+  const nameOf = (personId: string): string => names.get(personId) ?? '';
   const rules = await ports.groups.rules(opportunity.groupId);
   const views: DecisionView[] = [];
   for (const subject of [DecisionSubject.TRIAGE, DecisionSubject.ENTER_AUCTION]) {

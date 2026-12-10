@@ -1,7 +1,7 @@
-import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
-import { copy, evidenceLabel } from "#source/client/copy.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
+import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
+import { copy, evidenceLabel } from '#source/client/copy.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export function EvidenceFields(props: EvidenceFieldsProps): JSX.Element {
   return (

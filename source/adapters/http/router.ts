@@ -1,6 +1,6 @@
 export enum HttpMethod {
-  GET = "GET",
-  POST = "POST",
+  GET = 'GET',
+  POST = 'POST',
 }
 
 export function matchRoute<T>(
@@ -30,8 +30,8 @@ function matchPattern(
   }
   const parameters: Record<string, string> = {};
   for (const [index, segment] of pattern.entries()) {
-    const part = parts[index] ?? "";
-    if (segment.startsWith(":")) {
+    const part = parts[index] ?? '';
+    if (segment.startsWith(':')) {
       parameters[segment.slice(1)] = decodeURIComponent(part);
       continue;
     }
@@ -43,7 +43,7 @@ function matchPattern(
 }
 
 function segments(pathname: string): string[] {
-  return pathname.split("/").filter((segment) => segment.length > 0);
+  return pathname.split('/').filter((segment) => segment.length > 0);
 }
 
 export type Route<T> = {

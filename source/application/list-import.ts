@@ -8,14 +8,14 @@ import type {
   Ports,
   PurchaseGroup,
   VersionRecord,
-} from "#source/application/ports.ts";
-import type { Lot, LotField } from "#source/domain/lot.ts";
-import { requireGroup } from "#source/application/access.ts";
-import { automaticActivity } from "#source/application/board-automation.ts";
-import { newOpportunity } from "#source/application/opportunities.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { confirmedFields } from "#source/domain/lot-evidence.ts";
-import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from "#source/domain/lot.ts";
+} from '#source/application/ports.ts';
+import type { Lot, LotField } from '#source/domain/lot.ts';
+import { requireGroup } from '#source/application/access.ts';
+import { automaticActivity } from '#source/application/board-automation.ts';
+import { newOpportunity } from '#source/application/opportunities.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { confirmedFields } from '#source/domain/lot-evidence.ts';
+import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from '#source/domain/lot.ts';
 
 export async function importLots(
   ports: Ports,
@@ -165,7 +165,7 @@ function updateLot(work: ImportWork, known: KnownLot, lot: Lot): void {
   });
   work.activities.push(
     automaticActivity(opportunity, ActivityKind.LOT_CHANGED, now, {
-      fields: changes.join(" "),
+      fields: changes.join(' '),
       origin: work.origin,
     }),
   );
@@ -228,7 +228,7 @@ function listActivity(
       ...work.summary,
       origin: work.origin,
       rejected: rejectedRowCount,
-      states: [...new Set(states)].toSorted((one, other) => one.localeCompare(other)).join(" "),
+      states: [...new Set(states)].toSorted((one, other) => one.localeCompare(other)).join(' '),
     },
     groupId,
     isAutomatic: true,

@@ -1,8 +1,8 @@
-import { commitTypeTokens, isConventionalCommitSubject } from "#source/checks/commit-type.ts";
+import { commitTypeTokens, isConventionalCommitSubject } from '#source/checks/commit-type.ts';
 
 export function commitMessageProblems(text: string): readonly string[] {
-  let firstLine = "";
-  for (const line of text.split("\n")) {
+  let firstLine = '';
+  for (const line of text.split('\n')) {
     firstLine = line;
     break;
   }
@@ -11,8 +11,8 @@ export function commitMessageProblems(text: string): readonly string[] {
     return [];
   }
   return [
-    "Commit subject must be a Conventional Commit.",
-    `Allowed types: ${commitTypeTokens().join(", ")}`,
+    'Commit subject must be a Conventional Commit.',
+    `Allowed types: ${commitTypeTokens().join(', ')}`,
     `Got: ${subject}`,
   ];
 }

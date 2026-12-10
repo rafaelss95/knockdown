@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   flooredQuotient,
   percentageOfAmount,
@@ -6,11 +6,11 @@ import {
   roundedQuotient,
   splitByWeights,
   wholeInBasisPoints,
-} from "#source/domain/money.ts";
+} from '#source/domain/money.ts';
 import {
   REFERENCE_AGGREGATE_COST_IN_CENTS,
   REFERENCE_BID_IN_CENTS,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const COMMISSION_IN_BASIS_POINTS = 500;
 const HALF_IN_BASIS_POINTS = 5000;
@@ -33,7 +33,7 @@ const RANDOM_MODULUS = 2_147_483_648;
 const MAXIMUM_RANDOM_WEIGHT = 9;
 const MAXIMUM_RANDOM_AMOUNT_IN_CENTS = 99_999_999;
 
-test("rounds a percentage of an amount half away from zero", () => {
+test('rounds a percentage of an amount half away from zero', () => {
   expect({
     commission: percentageOfAmount(REFERENCE_BID_IN_CENTS, COMMISSION_IN_BASIS_POINTS),
     half: percentageOfAmount(1, HALF_IN_BASIS_POINTS),
@@ -42,7 +42,7 @@ test("rounds a percentage of an amount half away from zero", () => {
   }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1, whole: 10_000 });
 });
 
-test("rounds ratios to basis points and refuses an empty denominator", () => {
+test('rounds ratios to basis points and refuses an empty denominator', () => {
   expect({
     loss: ratioInBasisPoints(-PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
     profit: ratioInBasisPoints(PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
@@ -50,7 +50,7 @@ test("rounds ratios to basis points and refuses an empty denominator", () => {
   }).toEqual({ loss: -2040, profit: 2040, zero: null });
 });
 
-test("floors and rounds big integer quotients", () => {
+test('floors and rounds big integer quotients', () => {
   expect({
     floorNegative: flooredQuotient(-DIVIDEND, DIVISOR),
     floorPositive: flooredQuotient(DIVIDEND, DIVISOR),
@@ -59,7 +59,7 @@ test("floors and rounds big integer quotients", () => {
   }).toEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
 });
 
-test("splits the reference bid and profit with the largest remainder method", () => {
+test('splits the reference bid and profit with the largest remainder method', () => {
   expect(splitByWeights(REFERENCE_BID_IN_CENTS, [1, 1, 1])).toEqual([
     LARGER_BID_SHARE_IN_CENTS,
     SMALLER_BID_SHARE_IN_CENTS,
@@ -82,13 +82,13 @@ test("splits the reference bid and profit with the largest remainder method", ()
   ]);
 });
 
-test("rejects weights that cannot split an amount", () => {
+test('rejects weights that cannot split an amount', () => {
   expect(() => splitByWeights(1, [])).toThrow(RangeError);
   expect(() => splitByWeights(1, [0, 0])).toThrow(RangeError);
   expect(() => splitByWeights(1, [-1, 1, 1])).toThrow(RangeError);
 });
 
-test("keeps every split equal to its total", () => {
+test('keeps every split equal to its total', () => {
   let seed = RANDOM_SEED;
   const next = (limit: number): number => {
     seed = (seed * RANDOM_MULTIPLIER + RANDOM_INCREMENT) % RANDOM_MODULUS;

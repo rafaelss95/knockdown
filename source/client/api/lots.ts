@@ -21,8 +21,8 @@ import type {
   ShareModeRequest,
   SimulationView,
   VoteRequest,
-} from "#source/contract/api.ts";
-import { getJson, postJson } from "#source/client/api/transport.ts";
+} from '#source/contract/api.ts';
+import { getJson, postJson } from '#source/client/api/transport.ts';
 
 function lotApiPath(opportunityId: string): string {
   return `/api/opportunities/${opportunityId}`;

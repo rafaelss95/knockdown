@@ -1,17 +1,17 @@
-import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
-import { createMemo, For, Show } from "solid-js";
-import type { GroupBid } from "#source/contract/shared.ts";
-import { loadBids } from "#source/client/api/groups.ts";
-import { bidStatusLabel, copy } from "#source/client/copy.ts";
-import { formatMoney } from "#source/client/format.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { lotPath } from "#source/client/paths.ts";
-import { isAboveCeiling } from "#source/domain/bid.ts";
+import type { JSX } from '@solidjs/web';
+import { useParams } from '@solidjs/router';
+import { createMemo, For, Show } from 'solid-js';
+import type { GroupBid } from '#source/contract/shared.ts';
+import { loadBids } from '#source/client/api/groups.ts';
+import { bidStatusLabel, copy } from '#source/client/copy.ts';
+import { formatMoney } from '#source/client/format.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { lotPath } from '#source/client/paths.ts';
+import { isAboveCeiling } from '#source/domain/bid.ts';
 
 export function BidsScreen(): JSX.Element {
   const params = useParams();
-  const view = createMemo(async () => loadBids(params["groupId"] ?? ""));
+  const view = createMemo(async () => loadBids(params['groupId'] ?? ''));
   usePageTitle(() => copy.bids);
   return (
     <>
@@ -58,7 +58,7 @@ function BidRow(props: BidRowProps): JSX.Element {
       <td data-label={copy.bidStatus}>
         {bidStatusLabel(props.item.bid.status)}
         <Show when={isAboveCeiling(props.item.bid.amountInCents, props.item.bid.ceilingInCents)}>
-          {" "}
+          {' '}
           <span class="badge">{copy.bidAboveCeiling}</span>
         </Show>
       </td>

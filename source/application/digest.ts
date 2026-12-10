@@ -1,8 +1,8 @@
-import type { LotAnalysis } from "#source/application/analysis.ts";
-import type { Digest, DigestAuction, DigestLot, Opportunity } from "#source/application/ports.ts";
-import { isActiveColumn } from "#source/domain/board.ts";
-import { shiftedDate } from "#source/domain/calendar.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import type { LotAnalysis } from '#source/application/analysis.ts';
+import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports.ts';
+import { isActiveColumn } from '#source/domain/board.ts';
+import { shiftedDate } from '#source/domain/calendar.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const AUCTION_WINDOW_DAY_COUNT = 7;
 
@@ -57,7 +57,7 @@ export function buildDigest(entries: readonly DigestEntry[], today: string): Dig
 }
 
 function auctionMoment(auction: DigestAuction): string {
-  return `${auction.startsOn} ${auction.startsAt ?? ""}`;
+  return `${auction.startsOn} ${auction.startsAt ?? ''}`;
 }
 
 export function hasNews(digest: Digest): boolean {

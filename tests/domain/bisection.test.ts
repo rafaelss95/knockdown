@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import { largestAtLeast, largestSatisfying } from "#source/domain/bisection.ts";
+import { expect, test } from 'vitest';
+import { largestAtLeast, largestSatisfying } from '#source/domain/bisection.ts';
 
 const LIMIT = 37;
 const HIGHEST = 100;
@@ -10,7 +10,7 @@ const LINEAR_HIGHEST = 1_178_370_000;
 const KINK = 400_000_000;
 const BISECTION_PROBE_COUNT = 30;
 
-test("finds the largest integer that satisfies a monotonic condition", () => {
+test('finds the largest integer that satisfies a monotonic condition', () => {
   expect({
     always: largestSatisfying(0, HIGHEST, () => true),
     boundary: largestSatisfying(0, HIGHEST, (candidate) => candidate <= LIMIT),
@@ -19,7 +19,7 @@ test("finds the largest integer that satisfies a monotonic condition", () => {
   }).toEqual({ always: 100, boundary: 37, never: null, single: 5 });
 });
 
-test("finds the largest candidate whose value reaches a threshold with few probes", () => {
+test('finds the largest candidate whose value reaches a threshold with few probes', () => {
   let probeCount = 0;
   const valueAt = (candidate: number): number => {
     probeCount += 1;

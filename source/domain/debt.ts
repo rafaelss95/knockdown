@@ -1,54 +1,54 @@
-import { isCalendarDate } from "#source/domain/calendar.ts";
-import { SaleType } from "#source/domain/diligence.ts";
+import { isCalendarDate } from '#source/domain/calendar.ts';
+import { SaleType } from '#source/domain/diligence.ts';
 
 export enum DebtKind {
-  CONDOMINIUM = "condominium",
-  CONSTRUCTION_SOCIAL_SECURITY = "construction-social-security",
-  FIRE_SAFETY_FEE = "fire-safety-fee",
-  LAUDEMIUM = "laudemium",
-  MUNICIPAL_PROPERTY_TAX = "municipal-property-tax",
-  OTHER = "other",
+  CONDOMINIUM = 'condominium',
+  CONSTRUCTION_SOCIAL_SECURITY = 'construction-social-security',
+  FIRE_SAFETY_FEE = 'fire-safety-fee',
+  LAUDEMIUM = 'laudemium',
+  MUNICIPAL_PROPERTY_TAX = 'municipal-property-tax',
+  OTHER = 'other',
 }
 
 export enum DebtLikelihood {
-  HIGH = "high",
-  LOW = "low",
-  MEDIUM = "medium",
+  HIGH = 'high',
+  LOW = 'low',
+  MEDIUM = 'medium',
 }
 
 export enum LikelihoodReason {
-  FOLLOWS_PROPERTY = "follows-property",
-  NOTICE_NAMES_BUYER = "notice-names-buyer",
-  PAID_FROM_PRICE = "paid-from-price",
-  SELLER_PAYS = "seller-pays",
-  TAX_IN_PRICE = "tax-in-price",
-  TRANSFER_NEEDS_IT = "transfer-needs-it",
+  FOLLOWS_PROPERTY = 'follows-property',
+  NOTICE_NAMES_BUYER = 'notice-names-buyer',
+  PAID_FROM_PRICE = 'paid-from-price',
+  SELLER_PAYS = 'seller-pays',
+  TAX_IN_PRICE = 'tax-in-price',
+  TRANSFER_NEEDS_IT = 'transfer-needs-it',
 }
 
 export enum DebtPeriod {
-  ACQUISITION_YEAR = "acquisition-year",
-  AFTER_ACQUISITION = "after-acquisition",
-  BEFORE_ACQUISITION = "before-acquisition",
-  WITHOUT_YEAR = "without-year",
+  ACQUISITION_YEAR = 'acquisition-year',
+  AFTER_ACQUISITION = 'after-acquisition',
+  BEFORE_ACQUISITION = 'before-acquisition',
+  WITHOUT_YEAR = 'without-year',
 }
 
 export enum DebtPayer {
-  BUYER = "buyer",
-  SALE_PROCEEDS = "sale-proceeds",
-  SELLER = "seller",
+  BUYER = 'buyer',
+  SALE_PROCEEDS = 'sale-proceeds',
+  SELLER = 'seller',
 }
 
 export enum DebtProblem {
-  AMOUNTS = "debt-amounts",
-  REFERENCE_DATE = "reference-date",
-  SOURCE = "debt-source",
-  YEAR = "debt-year",
+  AMOUNTS = 'debt-amounts',
+  REFERENCE_DATE = 'reference-date',
+  SOURCE = 'debt-source',
+  YEAR = 'debt-year',
 }
 
 export enum DebtStatus {
-  ACTIVE_DEBT = "active-debt",
-  INSTALLMENTS = "installments",
-  OPEN = "open",
+  ACTIVE_DEBT = 'active-debt',
+  INSTALLMENTS = 'installments',
+  OPEN = 'open',
 }
 
 const MINIMUM_DEBT_YEAR = 1900;

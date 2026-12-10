@@ -1,4 +1,4 @@
-const APPLICATION_BASE = "";
+const APPLICATION_BASE = '';
 
 export function applicationBase(): string {
   return APPLICATION_BASE;
@@ -21,7 +21,7 @@ export function groupLotsPath(
   return search.length === 0 ? path : `${path}?${search}`;
 }
 
-export function showcasePath(groupId: string, search = ""): string {
+export function showcasePath(groupId: string, search = ''): string {
   const query = new URLSearchParams(search).toString();
   const path = `${APPLICATION_BASE}/groups/${groupId}/showcase`;
   return query.length === 0 ? path : `${path}?${query}`;

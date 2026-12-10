@@ -1,47 +1,47 @@
 const allowedBorderWords = new Set([
-  "currentcolor",
-  "dashed",
-  "dotted",
-  "double",
-  "groove",
-  "hidden",
-  "inset",
-  "none",
-  "outset",
-  "ridge",
-  "solid",
-  "transparent",
+  'currentcolor',
+  'dashed',
+  'dotted',
+  'double',
+  'groove',
+  'hidden',
+  'inset',
+  'none',
+  'outset',
+  'ridge',
+  'solid',
+  'transparent',
 ]);
 
 const allowedColorWords = new Set([
-  "currentcolor",
-  "inherit",
-  "initial",
-  "none",
-  "revert",
-  "revert-layer",
-  "transparent",
-  "unset",
+  'currentcolor',
+  'inherit',
+  'initial',
+  'none',
+  'revert',
+  'revert-layer',
+  'transparent',
+  'unset',
 ]);
 
 const colorPropertyNames = new Set([
-  "accent-color",
-  "background",
-  "background-color",
-  "border-color",
-  "caret-color",
-  "color",
-  "column-rule-color",
-  "fill",
-  "outline-color",
-  "stroke",
-  "text-decoration-color",
+  'accent-color',
+  'background',
+  'background-color',
+  'border-color',
+  'caret-color',
+  'color',
+  'column-rule-color',
+  'fill',
+  'outline-color',
+  'stroke',
+  'text-decoration-color',
 ]);
 
 enum FrameKind {
-  CONDITIONAL = "conditional",
-  KEYFRAMES = "keyframes",
-  RULE = "rule",
+  CONDITIONAL = 'conditional',
+  KEYFRAMES = 'keyframes',
+  RULE = 'rule',
 }
 
 type CompoundStep = {
@@ -77,24 +77,24 @@ export function cssProblems(filePath: string, text: string): readonly string[] {
 }
 
 const animationKeywords = new Set([
-  "alternate",
-  "alternate-reverse",
-  "backwards",
-  "both",
-  "ease",
-  "ease-in",
-  "ease-in-out",
-  "ease-out",
-  "forwards",
-  "infinite",
-  "linear",
-  "none",
-  "normal",
-  "paused",
-  "reverse",
-  "running",
-  "step-end",
-  "step-start",
+  'alternate',
+  'alternate-reverse',
+  'backwards',
+  'both',
+  'ease',
+  'ease-in',
+  'ease-in-out',
+  'ease-out',
+  'forwards',
+  'infinite',
+  'linear',
+  'none',
+  'normal',
+  'paused',
+  'reverse',
+  'running',
+  'step-end',
+  'step-start',
 ]);
 
 export function missingKeyframeNames(text: string): readonly string[] {
@@ -117,8 +117,8 @@ export function missingKeyframeNames(text: string): readonly string[] {
       const name = token.trim().toLowerCase();
       if (
         name.length === 0 ||
-        name.startsWith("!") ||
-        name.includes("(") ||
+        name.startsWith('!') ||
+        name.includes('(') ||
         animationKeywords.has(name) ||
         /^[\d.-]/u.test(name)
       ) {
@@ -150,7 +150,7 @@ function colorProblems(filePath: string, text: string): readonly string[] {
 function fontProblems(filePath: string, text: string): readonly string[] {
   const values: string[] = [];
   for (const declaration of declarations(text)) {
-    if (declaration.property === "font-family") {
+    if (declaration.property === 'font-family') {
       values.push(declaration.value.trim().toLowerCase());
     }
   }
@@ -160,7 +160,7 @@ function fontProblems(filePath: string, text: string): readonly string[] {
     problems.push(`${filePath} uses more than one font`);
   }
   for (const value of distinct) {
-    if (!value.startsWith("var(")) {
+    if (!value.startsWith('var(')) {
       problems.push(`${filePath} font-family must use a CSS variable`);
       break;
     }
@@ -181,14 +181,14 @@ function borderProblems(filePath: string, text: string): readonly string[] {
 }
 
 function isBorderDeclaration(property: string): boolean {
-  return property === "border" || (property.startsWith("border-") && !property.endsWith("-radius"));
+  return property === 'border' || (property.startsWith('border-') && !property.endsWith('-radius'));
 }
 
 function selectorProblems(filePath: string, text: string): readonly string[] {
   const problems: string[] = [];
   const prepared = stripCssComments(stripCssStrings(text));
   for (const selector of collectSelectors(prepared)) {
-    if (selector.includes(":global(")) {
+    if (selector.includes(':global(')) {
       continue;
     }
     if (!selectorIsClassBased(selector)) {
@@ -214,19 +214,19 @@ function declarations(text: string): readonly CssDeclaration[] {
 
 function colorValueIsVariable(property: string, value: string): boolean {
   const normalized = value.trim().toLowerCase();
-  if (normalized.startsWith("var(") || allowedColorWords.has(normalized)) {
+  if (normalized.startsWith('var(') || allowedColorWords.has(normalized)) {
     return true;
   }
-  if (property === "background" && normalized.startsWith("url(")) {
+  if (property === 'background' && normalized.startsWith('url(')) {
     return true;
   }
   if (
-    normalized.startsWith("linear-gradient(") ||
-    normalized.startsWith("radial-gradient(") ||
-    normalized.startsWith("conic-gradient(") ||
-    normalized.startsWith("color-mix(")
+    normalized.startsWith('linear-gradient(') ||
+    normalized.startsWith('radial-gradient(') ||
+    normalized.startsWith('conic-gradient(') ||
+    normalized.startsWith('color-mix(')
   ) {
-    const withoutVariables = value.replace(/var\([^)]*\)/gu, " ");
+    const withoutVariables = value.replace(/var\([^)]*\)/gu, ' ');
     return (
       !/#[0-9a-f]{3,8}\b/iu.test(withoutVariables) &&
       !/\b(?:hwb|lab|lch|oklab|oklch|rgb|rgba|hsl|hsla)\(/iu.test(withoutVariables)
@@ -236,8 +236,8 @@ function colorValueIsVariable(property: string, value: string): boolean {
 }
 
 function borderValueIsInvalid(value: string): boolean {
-  const withoutVariables = value.replace(/var\([^)]*\)/gu, " ");
-  const withoutLengths = withoutVariables.replace(/\d*\.?\d+rem\b/giu, " ");
+  const withoutVariables = value.replace(/var\([^)]*\)/gu, ' ');
+  const withoutLengths = withoutVariables.replace(/\d*\.?\d+rem\b/giu, ' ');
   if (/#[0-9a-f]{3,8}\b/iu.test(withoutLengths)) {
     return true;
   }
@@ -253,7 +253,7 @@ function borderValueIsInvalid(value: string): boolean {
 
 function hasCssComment(text: string): boolean {
   const stripped = stripCssStrings(text);
-  return stripped.includes("/*") || /(^|[^:])\/\//mu.test(stripped);
+  return stripped.includes('/*') || /(^|[^:])\/\//mu.test(stripped);
 }
 
 function hasPixelOrEm(text: string): boolean {
@@ -262,20 +262,20 @@ function hasPixelOrEm(text: string): boolean {
 }
 
 function stripCssStrings(text: string): string {
-  let result = "";
-  let quote = "";
+  let result = '';
+  let quote = '';
   for (let index = 0; index < text.length; index += 1) {
     const character = text.charAt(index);
     if (quote.length > 0) {
-      result += " ";
-      if (character === quote && text.charAt(index - 1) !== "\\") {
-        quote = "";
+      result += ' ';
+      if (character === quote && text.charAt(index - 1) !== '\\') {
+        quote = '';
       }
       continue;
     }
     if (character === '"' || character === "'") {
       quote = character;
-      result += " ";
+      result += ' ';
       continue;
     }
     result += character;
@@ -284,36 +284,36 @@ function stripCssStrings(text: string): string {
 }
 
 function stripCssComments(text: string): string {
-  return text.replace(/\/\*[\s\S]*?\*\//gu, " ");
+  return text.replace(/\/\*[\s\S]*?\*\//gu, ' ');
 }
 
 function collectSelectors(text: string): readonly string[] {
   const selectors: string[] = [];
   const frames: FrameKind[] = [];
-  let buffer = "";
+  let buffer = '';
   for (let index = 0; index < text.length; index += 1) {
     const character = text.charAt(index);
-    if (character === "{") {
+    if (character === '{') {
       const prelude = buffer.trim();
-      buffer = "";
+      buffer = '';
       const parent = currentFrame(frames);
       const next = frameForPrelude(prelude, parent);
       if (
         next === FrameKind.RULE &&
         parent !== FrameKind.KEYFRAMES &&
-        !prelude.startsWith("@") &&
+        !prelude.startsWith('@') &&
         prelude.length > 0
       ) {
         selectors.push(prelude);
       }
       frames.push(next);
       continue;
-    } else if (character === "}") {
+    } else if (character === '}') {
       frames.pop();
-      buffer = "";
+      buffer = '';
       continue;
-    } else if (character === ";" && currentFrame(frames) !== FrameKind.RULE) {
-      buffer = "";
+    } else if (character === ';' && currentFrame(frames) !== FrameKind.RULE) {
+      buffer = '';
       continue;
     }
     if (currentFrame(frames) === FrameKind.RULE || currentFrame(frames) === FrameKind.KEYFRAMES) {
@@ -325,13 +325,13 @@ function collectSelectors(text: string): readonly string[] {
 }
 
 function frameForPrelude(prelude: string, parent: FrameKind | null): FrameKind {
-  if (prelude.startsWith("@")) {
+  if (prelude.startsWith('@')) {
     const separator = prelude.search(/[\s(]/u);
     const name = (separator === -1 ? prelude : prelude.slice(0, separator)).toLowerCase();
-    if (name === "@keyframes") {
+    if (name === '@keyframes') {
       return FrameKind.KEYFRAMES;
     }
-    if (name === "@font-face" || name === "@page") {
+    if (name === '@font-face' || name === '@page') {
       return FrameKind.RULE;
     }
     return FrameKind.CONDITIONAL;
@@ -351,10 +351,10 @@ function currentFrame(frames: readonly FrameKind[]): FrameKind | null {
 }
 
 function selectorIsClassBased(selector: string): boolean {
-  if (selector.replaceAll(/\s+/gu, " ").trim() === "*, *::before, *::after") {
+  if (selector.replaceAll(/\s+/gu, ' ').trim() === '*, *::before, *::after') {
     return true;
   }
-  const complexes = splitTopLevel(selector, ",");
+  const complexes = splitTopLevel(selector, ',');
   if (complexes.length === 0) {
     return false;
   }
@@ -369,14 +369,14 @@ function selectorIsClassBased(selector: string): boolean {
 
 function splitTopLevel(text: string, separator: string): string[] {
   const parts: string[] = [];
-  let buffer = "";
+  let buffer = '';
   let depth = 0;
   for (const character of text) {
-    if (character === "(") {
+    if (character === '(') {
       depth += 1;
       buffer += character;
       continue;
-    } else if (character === ")") {
+    } else if (character === ')') {
       depth -= 1;
       buffer += character;
       continue;
@@ -384,7 +384,7 @@ function splitTopLevel(text: string, separator: string): string[] {
       if (buffer.trim().length > 0) {
         parts.push(buffer);
       }
-      buffer = "";
+      buffer = '';
       continue;
     }
     buffer += character;
@@ -397,37 +397,37 @@ function splitTopLevel(text: string, separator: string): string[] {
 
 function splitCompounds(selector: string): string[] {
   const parts: string[] = [];
-  let buffer = "";
+  let buffer = '';
   let depth = 0;
   for (const character of selector) {
     switch (character) {
-      case "(": {
+      case '(': {
         depth += 1;
         buffer += character;
         continue;
       }
-      case ")": {
+      case ')': {
         depth -= 1;
         buffer += character;
         continue;
       }
-      case "[": {
+      case '[': {
         depth += 1;
         buffer += character;
         continue;
       }
-      case "]": {
+      case ']': {
         depth -= 1;
         buffer += character;
         continue;
       }
     }
-    const isCombinator = character === ">" || character === "+" || character === "~";
+    const isCombinator = character === '>' || character === '+' || character === '~';
     if (depth === 0 && (isCombinator || /\s/u.test(character))) {
       if (buffer.trim().length > 0) {
         parts.push(buffer.trim());
       }
-      buffer = "";
+      buffer = '';
       continue;
     }
     buffer += character;
@@ -458,22 +458,22 @@ function readCompoundStep(
   hasSeenAnchor: boolean,
 ): CompoundStep | null {
   const character = compound.charAt(index);
-  if (character === ".") {
+  if (character === '.') {
     return readClassStep(compound, index);
   }
-  if (character === "&") {
+  if (character === '&') {
     return { hasSeenAnchor: true, index: index + 1 };
   }
-  if (character === "#" || character === "*") {
+  if (character === '#' || character === '*') {
     return null;
   }
   if (/[a-z]/iu.test(character)) {
     return readElementStep(compound, index);
   }
-  if (character === ":") {
+  if (character === ':') {
     return readPseudoStep(compound, index, hasSeenAnchor);
   }
-  if (character === "[") {
+  if (character === '[') {
     return readAttributeStep(compound, index);
   }
   return null;
@@ -511,7 +511,7 @@ function readPseudoStep(
     }
     return { hasSeenAnchor: true, index: pseudo.nextIndex };
   }
-  if (statePseudo(pseudo.name) || pseudo.name.startsWith("view-transition")) {
+  if (statePseudo(pseudo.name) || pseudo.name.startsWith('view-transition')) {
     return { hasSeenAnchor: true, index: pseudo.nextIndex };
   }
   if (!hasSeenAnchor) {
@@ -521,7 +521,7 @@ function readPseudoStep(
 }
 
 function readAttributeStep(compound: string, index: number): CompoundStep | null {
-  const end = compound.indexOf("]", index);
+  const end = compound.indexOf(']', index);
   if (end === -1) {
     return null;
   }
@@ -530,31 +530,31 @@ function readAttributeStep(compound: string, index: number): CompoundStep | null
 
 function statePseudo(name: string): boolean {
   return (
-    name === "active" ||
-    name === "after" ||
-    name === "before" ||
-    name === "checked" ||
-    name === "disabled" ||
-    name === "empty" ||
-    name === "focus" ||
-    name === "focus-visible" ||
-    name === "focus-within" ||
-    name === "hover" ||
-    name === "optional" ||
-    name === "placeholder-shown" ||
-    name === "required" ||
-    name === "root" ||
-    name === "target"
+    name === 'active' ||
+    name === 'after' ||
+    name === 'before' ||
+    name === 'checked' ||
+    name === 'disabled' ||
+    name === 'empty' ||
+    name === 'focus' ||
+    name === 'focus-visible' ||
+    name === 'focus-within' ||
+    name === 'hover' ||
+    name === 'optional' ||
+    name === 'placeholder-shown' ||
+    name === 'required' ||
+    name === 'root' ||
+    name === 'target'
   );
 }
 
 function isLogicalPseudo(name: string): boolean {
-  return name === "has" || name === "is" || name === "not" || name === "where";
+  return name === 'has' || name === 'is' || name === 'not' || name === 'where';
 }
 
 function readPseudo(text: string, start: number): PseudoRead | null {
   let index = start + 1;
-  if (text.charAt(index) === ":") {
+  if (text.charAt(index) === ':') {
     index += 1;
   }
   const nameStart = index;
@@ -563,8 +563,8 @@ function readPseudo(text: string, start: number): PseudoRead | null {
     return null;
   }
   const name = text.slice(nameStart, index).toLowerCase();
-  if (text.charAt(index) !== "(") {
-    return { argument: "", functional: false, name, nextIndex: index };
+  if (text.charAt(index) !== '(') {
+    return { argument: '', functional: false, name, nextIndex: index };
   }
   const argumentStart = index + 1;
   let depth = 1;
@@ -572,11 +572,11 @@ function readPseudo(text: string, start: number): PseudoRead | null {
   while (index < text.length && depth > 0) {
     const character = text.charAt(index);
     switch (character) {
-      case "(": {
+      case '(': {
         depth += 1;
         break;
       }
-      case ")": {
+      case ')': {
         depth -= 1;
         break;
       }

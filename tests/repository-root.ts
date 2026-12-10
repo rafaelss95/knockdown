@@ -1,5 +1,5 @@
-const { join } = process.getBuiltinModule("node:path");
+const { join } = process.getBuiltinModule('node:path');
 
 export function repositoryRoot(): string {
-  return join(import.meta.dirname, "..");
+  return join(import.meta.dirname, '..');
 }

@@ -1,4 +1,4 @@
-import { isCssFile } from "#source/checks/file-kinds.ts";
+import { isCssFile } from '#source/checks/file-kinds.ts';
 
 const commentMarkLength = 2;
 const maximumOrderPasses = 8;
@@ -55,7 +55,7 @@ function scan(text: string, start: number, end: number, isSafe: boolean): string
       break;
     }
     const stop = readUntilBraceOrSemicolon(text, cursor, end);
-    if (text.charAt(stop) === "{") {
+    if (text.charAt(stop) === '{') {
       const close = matchingBrace(text, stop);
       const inner = scan(text, stop + 1, close, isSafe);
       pieces.push({
@@ -65,10 +65,10 @@ function scan(text: string, start: number, end: number, isSafe: boolean): string
       cursor = close + 1;
       continue;
     }
-    const declarationEnd = text.charAt(stop) === ";" ? stop + 1 : stop;
+    const declarationEnd = text.charAt(stop) === ';' ? stop + 1 : stop;
     pieces.push({ custom: false, text: text.slice(gapStart, cursor) });
     const declaration = text.slice(cursor, declarationEnd);
-    pieces.push({ custom: propertyName(declaration).startsWith("--"), text: declaration });
+    pieces.push({ custom: propertyName(declaration).startsWith('--'), text: declaration });
     cursor = declarationEnd;
   }
   const customPieces = pieces.filter((piece) => piece.custom).map((piece) => piece.text);
@@ -93,41 +93,41 @@ function scan(text: string, start: number, end: number, isSafe: boolean): string
     return { custom: true, text: next };
   });
   const ordered = isSafe ? sortSafePieces(customSorted) : customSorted;
-  return ordered.map((piece) => piece.text).join("");
+  return ordered.map((piece) => piece.text).join('');
 }
 
 const shorthandLonghands: Readonly<Record<string, readonly string[]>> = {
-  animation: ["animation-delay", "animation-name", "animation-play-state"],
-  background: ["background-color"],
+  animation: ['animation-delay', 'animation-name', 'animation-play-state'],
+  background: ['background-color'],
   border: [
-    "border-bottom",
-    "border-bottom-color",
-    "border-color",
-    "border-left",
-    "border-right",
-    "border-style",
-    "border-top",
-    "border-top-color",
+    'border-bottom',
+    'border-bottom-color',
+    'border-color',
+    'border-left',
+    'border-right',
+    'border-style',
+    'border-top',
+    'border-top-color',
   ],
-  "border-bottom": ["border-bottom-color"],
-  "border-radius": [],
-  "border-top": ["border-top-color"],
-  flex: ["flex-basis", "flex-direction", "flex-shrink", "flex-wrap"],
+  'border-bottom': ['border-bottom-color'],
+  'border-radius': [],
+  'border-top': ['border-top-color'],
+  flex: ['flex-basis', 'flex-direction', 'flex-shrink', 'flex-wrap'],
   font: [
-    "font-family",
-    "font-size",
-    "font-style",
-    "font-variant-numeric",
-    "font-weight",
-    "line-height",
+    'font-family',
+    'font-size',
+    'font-style',
+    'font-variant-numeric',
+    'font-weight',
+    'line-height',
   ],
-  gap: ["column-gap", "row-gap"],
-  inset: ["bottom", "left", "right", "top"],
-  margin: ["margin-bottom", "margin-left", "margin-right", "margin-top"],
-  overflow: ["overflow-x", "overflow-y"],
-  padding: ["padding-bottom", "padding-inline", "padding-left", "padding-right", "padding-top"],
-  "text-decoration": ["text-decoration-color", "text-decoration-line", "text-decoration-thickness"],
-  transition: ["transition-delay"],
+  gap: ['column-gap', 'row-gap'],
+  inset: ['bottom', 'left', 'right', 'top'],
+  margin: ['margin-bottom', 'margin-left', 'margin-right', 'margin-top'],
+  overflow: ['overflow-x', 'overflow-y'],
+  padding: ['padding-bottom', 'padding-inline', 'padding-left', 'padding-right', 'padding-top'],
+  'text-decoration': ['text-decoration-color', 'text-decoration-line', 'text-decoration-thickness'],
+  transition: ['transition-delay'],
 };
 
 function sortSafePieces(pieces: readonly Piece[]): Piece[] {
@@ -142,8 +142,8 @@ function sortSafePieces(pieces: readonly Piece[]): Piece[] {
   const flush = (segmentEnd: number): void => {
     const segment = indexes.slice(segmentStart, segmentEnd);
     const sorted = [...segment].sort((left, right) => {
-      const leftName = declarationName(next[left]?.text ?? "");
-      const rightName = declarationName(next[right]?.text ?? "");
+      const leftName = declarationName(next[left]?.text ?? '');
+      const rightName = declarationName(next[right]?.text ?? '');
       if (leftName < rightName) {
         return -1;
       }
@@ -152,7 +152,7 @@ function sortSafePieces(pieces: readonly Piece[]): Piece[] {
       }
       return 0;
     });
-    const texts = sorted.map((index) => next[index]?.text ?? "");
+    const texts = sorted.map((index) => next[index]?.text ?? '');
     segment.forEach((index, order) => {
       const piece = next[index];
       if (piece != null) {
@@ -162,7 +162,7 @@ function sortSafePieces(pieces: readonly Piece[]): Piece[] {
   };
   let previous: string[] = [];
   indexes.forEach((index, position) => {
-    const name = declarationName(next[index]?.text ?? "");
+    const name = declarationName(next[index]?.text ?? '');
     if (previous.some((earlier) => propertiesConflict(earlier, name))) {
       flush(position);
       segmentStart = position;
@@ -203,38 +203,38 @@ function declarationName(declaration: string): string {
   }
   const match = /^\s*(-?[a-z]+(?:-[a-z]+)*)\s*:/u.exec(declaration);
   if (match == null) {
-    return "";
+    return '';
   }
-  return match[1] ?? "";
+  return match[1] ?? '';
 }
 
 function propertyName(declaration: string): string {
   const match = /^\s*(--[A-Za-z0-9_-]+)\s*:/u.exec(declaration);
   if (match == null) {
-    return "";
+    return '';
   }
-  return match[1] ?? "";
+  return match[1] ?? '';
 }
 
 function matchingBrace(text: string, open: number): number {
   let depth = 0;
   let cursor = open;
-  let quote = "";
+  let quote = '';
   while (cursor < text.length) {
     const character = text.charAt(cursor);
     if (quote.length > 0) {
-      if (character === "\\") {
+      if (character === '\\') {
         cursor += commentMarkLength;
         continue;
       }
       if (character === quote) {
-        quote = "";
+        quote = '';
       }
       cursor += 1;
       continue;
     }
-    if (text.startsWith("/*", cursor)) {
-      const end = text.indexOf("*/", cursor + commentMarkLength);
+    if (text.startsWith('/*', cursor)) {
+      const end = text.indexOf('*/', cursor + commentMarkLength);
       cursor = end === -1 ? text.length : end + commentMarkLength;
       continue;
     }
@@ -244,11 +244,11 @@ function matchingBrace(text: string, open: number): number {
       continue;
     }
     switch (character) {
-      case "{": {
+      case '{': {
         depth += 1;
         break;
       }
-      case "}": {
+      case '}': {
         depth -= 1;
         if (depth === 0) {
           return cursor;
@@ -263,23 +263,23 @@ function matchingBrace(text: string, open: number): number {
 
 function readUntilBraceOrSemicolon(text: string, index: number, end: number): number {
   let cursor = index;
-  let quote = "";
+  let quote = '';
   let depth = 0;
   while (cursor < end) {
     const character = text.charAt(cursor);
     if (quote.length > 0) {
-      if (character === "\\") {
+      if (character === '\\') {
         cursor += commentMarkLength;
         continue;
       }
       if (character === quote) {
-        quote = "";
+        quote = '';
       }
       cursor += 1;
       continue;
     }
-    if (text.startsWith("/*", cursor)) {
-      const commentEnd = text.indexOf("*/", cursor + commentMarkLength);
+    if (text.startsWith('/*', cursor)) {
+      const commentEnd = text.indexOf('*/', cursor + commentMarkLength);
       cursor = commentEnd === -1 ? end : commentEnd + commentMarkLength;
       continue;
     }
@@ -288,11 +288,11 @@ function readUntilBraceOrSemicolon(text: string, index: number, end: number): nu
       cursor += 1;
       continue;
     }
-    if (character === "(") {
+    if (character === '(') {
       depth += 1;
-    } else if (character === ")") {
+    } else if (character === ')') {
       depth -= 1;
-    } else if (depth === 0 && (character === "{" || character === ";" || character === "}")) {
+    } else if (depth === 0 && (character === '{' || character === ';' || character === '}')) {
       return cursor;
     }
     cursor += 1;
@@ -304,12 +304,12 @@ function skipGap(text: string, index: number, end: number): number {
   let cursor = index;
   while (cursor < end) {
     const character = text.charAt(cursor);
-    if (character === " " || character === "\n" || character === "\t" || character === "\r") {
+    if (character === ' ' || character === '\n' || character === '\t' || character === '\r') {
       cursor += 1;
       continue;
     }
-    if (text.startsWith("/*", cursor)) {
-      const commentEnd = text.indexOf("*/", cursor + commentMarkLength);
+    if (text.startsWith('/*', cursor)) {
+      const commentEnd = text.indexOf('*/', cursor + commentMarkLength);
       cursor = commentEnd === -1 ? end : commentEnd + commentMarkLength;
       continue;
     }

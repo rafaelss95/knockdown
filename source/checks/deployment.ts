@@ -1,19 +1,19 @@
-import { stripJsonComments } from "#source/checks/oxlint-rules.ts";
+import { stripJsonComments } from '#source/checks/oxlint-rules.ts';
 
-const DATABASE_NAME = "knockdown";
+const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;
 
 export function deploySettings(
   environment: Readonly<Record<string, string | undefined>>,
 ): DeploySettings | null {
-  const token = environment["CLOUDFLARE_API_TOKEN"] ?? "";
-  const accountId = environment["CLOUDFLARE_ACCOUNT_ID"] ?? "";
+  const token = environment['CLOUDFLARE_API_TOKEN'] ?? '';
+  const accountId = environment['CLOUDFLARE_ACCOUNT_ID'] ?? '';
   if (token.length === 0 || accountId.length === 0) {
     return null;
   }
   return {
-    accessAudience: environment["ACCESS_AUDIENCE"] ?? "",
-    accessTeamDomain: environment["ACCESS_TEAM_DOMAIN"] ?? "",
+    accessAudience: environment['ACCESS_AUDIENCE'] ?? '',
+    accessTeamDomain: environment['ACCESS_TEAM_DOMAIN'] ?? '',
   };
 }
 
@@ -27,12 +27,12 @@ export function databaseIdFrom(listOutput: string): string | null {
     return null;
   }
   for (const entry of parsed) {
-    if (typeof entry !== "object" || entry == null) {
+    if (typeof entry !== 'object' || entry == null) {
       continue;
     }
     const record: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(entry));
-    if (record["name"] === DATABASE_NAME && typeof record["uuid"] === "string") {
-      return record["uuid"];
+    if (record['name'] === DATABASE_NAME && typeof record['uuid'] === 'string') {
+      return record['uuid'];
     }
   }
   return null;
@@ -44,22 +44,22 @@ export function deployConfiguration(
   settings: DeploySettings,
 ): string {
   const base: unknown = JSON.parse(stripJsonComments(baseText));
-  if (typeof base !== "object" || base == null) {
-    throw new TypeError("wrangler.json is not an object");
+  if (typeof base !== 'object' || base == null) {
+    throw new TypeError('wrangler.json is not an object');
   }
   const configuration: Record<string, unknown> = Object.fromEntries(Object.entries(base));
-  configuration["d1_databases"] = [
+  configuration['d1_databases'] = [
     {
-      binding: "DATABASE",
+      binding: 'DATABASE',
       database_id: databaseId,
       database_name: DATABASE_NAME,
-      migrations_dir: "migrations",
+      migrations_dir: 'migrations',
     },
   ];
-  configuration["vars"] = {
+  configuration['vars'] = {
     ACCESS_AUDIENCE: settings.accessAudience,
     ACCESS_TEAM_DOMAIN: settings.accessTeamDomain,
-    AUTHENTICATION_MODE: "access",
+    AUTHENTICATION_MODE: 'access',
   };
   return `${JSON.stringify(configuration, null, JSON_INDENT_IN_SPACES)}\n`;
 }

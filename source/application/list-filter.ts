@@ -1,23 +1,23 @@
-import type { OpportunityListItem } from "#source/application/opportunities.ts";
-import type { BoardColumn } from "#source/domain/board.ts";
-import type { SaleType } from "#source/domain/diligence.ts";
-import type { Lot } from "#source/domain/lot.ts";
-import type { Verdict } from "#source/domain/verdict.ts";
-import { DecisionOutcome } from "#source/domain/decision.ts";
-import { normalizedPlaceName, PropertyKind } from "#source/domain/lot.ts";
-import { verdictRank } from "#source/domain/verdict.ts";
+import type { OpportunityListItem } from '#source/application/opportunities.ts';
+import type { BoardColumn } from '#source/domain/board.ts';
+import type { SaleType } from '#source/domain/diligence.ts';
+import type { Lot } from '#source/domain/lot.ts';
+import type { Verdict } from '#source/domain/verdict.ts';
+import { DecisionOutcome } from '#source/domain/decision.ts';
+import { normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
+import { verdictRank } from '#source/domain/verdict.ts';
 
 const LOTS_PER_PAGE = 50;
 const ASCENDING = 1;
 const DESCENDING = -1;
 
 export enum LotOrder {
-  AUCTION = "auction",
-  DISCOUNT = "discount",
-  NEWEST = "newest",
-  PRICE = "price",
-  RETURN = "return",
-  VERDICT = "verdict",
+  AUCTION = 'auction',
+  DISCOUNT = 'discount',
+  NEWEST = 'newest',
+  PRICE = 'price',
+  RETURN = 'return',
+  VERDICT = 'verdict',
 }
 
 const lotOrders = [
@@ -36,9 +36,9 @@ export function lotOrderList(): readonly LotOrder[] {
 export function emptyListFilter(): ListFilter {
   return {
     auctionDayCount: null,
-    city: "",
+    city: '',
     columns: [],
-    district: "",
+    district: '',
     hasElevator: false,
     isAwaitingMyVote: false,
     isGroundFloor: false,
@@ -96,7 +96,7 @@ export function filterOpportunities(
     if (!isListed(item.analysis.judgment.verdict, filter.verdicts)) {
       continue;
     }
-    if (!contains(lot.city ?? "", filter.city) || !contains(lot.district, filter.district)) {
+    if (!contains(lot.city ?? '', filter.city) || !contains(lot.district, filter.district)) {
       continue;
     }
     if (filter.isAwaitingMyVote && !isAwaitingVote(item)) {

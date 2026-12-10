@@ -1,20 +1,20 @@
-import type { Bid, DealMember, Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { BidTerms } from "#source/domain/bid.ts";
-import type { ShareMode } from "#source/domain/group.ts";
-import { requireGroup, requireOpportunity } from "#source/application/access.ts";
-import { analyzeOpportunity } from "#source/application/analysis.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
+import type { Bid, DealMember, Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { BidTerms } from '#source/domain/bid.ts';
+import type { ShareMode } from '#source/domain/group.ts';
+import { requireGroup, requireOpportunity } from '#source/application/access.ts';
+import { analyzeOpportunity } from '#source/application/analysis.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
 import {
   bidTermsProblems,
   BidStatus,
   canChangeStatus,
   isAboveCeiling,
   openBidTerms,
-} from "#source/domain/bid.ts";
-import { MemberRole, shareWeights } from "#source/domain/group.ts";
-import { splitByWeights } from "#source/domain/money.ts";
+} from '#source/domain/bid.ts';
+import { MemberRole, shareWeights } from '#source/domain/group.ts';
+import { splitByWeights } from '#source/domain/money.ts';
 
 export async function recordBid(
   ports: Ports,
@@ -26,10 +26,10 @@ export async function recordBid(
 ): Promise<BidRecord> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
-    throw new ValidationError(["amount"]);
+    throw new ValidationError(['amount']);
   }
   if (status !== BidStatus.PLANNED && status !== BidStatus.PLACED) {
-    throw new ValidationError(["status"]);
+    throw new ValidationError(['status']);
   }
   const problems = bidTermsProblems(terms);
   if (problems.length > 0) {
@@ -76,7 +76,7 @@ export async function changeBidStatus(
   const bids = await ports.bids.forOpportunity(opportunity.id);
   const bid = bids.find((item) => item.id === bidId) ?? null;
   if (bid == null || !canChangeStatus(bid.status, status)) {
-    throw new ValidationError(["status"]);
+    throw new ValidationError(['status']);
   }
   await ports.bids.updateStatus(bid.id, status, ports.clock());
   await settleOpportunity(ports, opportunity);
@@ -92,7 +92,7 @@ export async function undoBid(
   const bids = await ports.bids.forOpportunity(opportunity.id);
   const bid = bids.find((item) => item.id === bidId) ?? null;
   if (bid == null || bid.createdBy !== actor.id) {
-    throw new ValidationError(["bid-owner"]);
+    throw new ValidationError(['bid-owner']);
   }
   await ports.bids.remove(bid.id);
   await ports.activities.add({

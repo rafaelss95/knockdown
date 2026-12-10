@@ -1,26 +1,26 @@
-import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
-import { createMemo, createSignal, For, Show } from "solid-js";
-import type { DossierView, LotPageView } from "#source/contract/api.ts";
-import { loadDossier } from "#source/client/api/lots.ts";
-import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from "#source/client/copy.ts";
-import { useCurrentGroup } from "#source/client/current-group.ts";
-import { formatDateTime, formatMoney } from "#source/client/format.ts";
-import { lotTitle } from "#source/client/lot-summary.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ChecklistPanel } from "#source/client/parts/checklist-panel.tsx";
-import { DebtsSummary } from "#source/client/parts/debts-panel.tsx";
-import { fieldValueText } from "#source/client/parts/lot-facts.tsx";
-import { HistoryPanel } from "#source/client/parts/lot-records.tsx";
-import { ResultsPanel } from "#source/client/parts/results-panel.tsx";
-import { ReviewsSummary } from "#source/client/parts/reviews-panel.tsx";
-import { SaleTermsFigures } from "#source/client/parts/sale-terms-panel.tsx";
-import { TasksPanel } from "#source/client/parts/tasks-panel.tsx";
-import { EvidenceClass } from "#source/domain/evidence.ts";
+import type { JSX } from '@solidjs/web';
+import { useParams } from '@solidjs/router';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { DossierView, LotPageView } from '#source/contract/api.ts';
+import { loadDossier } from '#source/client/api/lots.ts';
+import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy.ts';
+import { useCurrentGroup } from '#source/client/current-group.ts';
+import { formatDateTime, formatMoney } from '#source/client/format.ts';
+import { lotTitle } from '#source/client/lot-summary.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
+import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
+import { fieldValueText } from '#source/client/parts/lot-facts.tsx';
+import { HistoryPanel } from '#source/client/parts/lot-records.tsx';
+import { ResultsPanel } from '#source/client/parts/results-panel.tsx';
+import { ReviewsSummary } from '#source/client/parts/reviews-panel.tsx';
+import { SaleTermsFigures } from '#source/client/parts/sale-terms-panel.tsx';
+import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
+import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export function DossierScreen(): JSX.Element {
   const params = useParams();
-  const opportunityId = createMemo(() => params["opportunityId"] ?? "");
+  const opportunityId = createMemo(() => params['opportunityId'] ?? '');
   const [view, setView] = createSignal(async () => loadDossier(opportunityId()));
   const showLot = (lot: LotPageView): void => {
     setView((current: DossierView) => ({ ...current, lot }));
@@ -33,9 +33,9 @@ export function DossierScreen(): JSX.Element {
         {copy.dossier} · {lotTitle(view().lot.opportunity.lot)}
       </h1>
       <p class="muted">
-        {copy.generatedBy} {view().generatedBy} · {formatDateTime(view().generatedAt)} ·{" "}
-        {view().lot.opportunity.lot.district},{" "}
-        {view().lot.opportunity.lot.city ?? copy.locationPending} -{" "}
+        {copy.generatedBy} {view().generatedBy} · {formatDateTime(view().generatedAt)} ·{' '}
+        {view().lot.opportunity.lot.district},{' '}
+        {view().lot.opportunity.lot.city ?? copy.locationPending} -{' '}
         {view().lot.opportunity.lot.state}
       </p>
       <p class="muted">{copy.breakEvenNote}</p>
@@ -133,7 +133,7 @@ function FactsTable(props: DossierPartProps): JSX.Element {
                 <td data-label={copy.evidence}>
                   {evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}
                 </td>
-                <td data-label={copy.source}>{entry.current?.evidence.source ?? ""}</td>
+                <td data-label={copy.source}>{entry.current?.evidence.source ?? ''}</td>
               </tr>
             )}
           </For>

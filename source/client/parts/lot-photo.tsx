@@ -1,8 +1,8 @@
-import type { JSX } from "@solidjs/web";
-import { createSignal, Show } from "solid-js";
-import type { Lot } from "#source/domain/lot.ts";
-import { copy } from "#source/client/copy.ts";
-import { lotTitle } from "#source/client/lot-summary.ts";
+import type { JSX } from '@solidjs/web';
+import { createSignal, Show } from 'solid-js';
+import type { Lot } from '#source/domain/lot.ts';
+import { copy } from '#source/client/copy.ts';
+import { lotTitle } from '#source/client/lot-summary.ts';
 
 export function LotPhoto(props: LotPhotoProps): JSX.Element {
   const [isBroken, setBroken] = createSignal(false);
@@ -13,7 +13,7 @@ export function LotPhoto(props: LotPhotoProps): JSX.Element {
         <img
           alt={`${copy.lotPhoto} ${lotTitle(props.lot)}`}
           class="lot-photo"
-          data-large={props.isLarge ? "true" : undefined}
+          data-large={props.isLarge ? 'true' : undefined}
           loading="lazy"
           onError={() => setBroken(true)}
           referrerpolicy="no-referrer"

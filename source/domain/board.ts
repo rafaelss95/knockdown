@@ -1,33 +1,33 @@
-import { BidStatus } from "#source/domain/bid.ts";
-import { DecisionOutcome } from "#source/domain/decision.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import { BidStatus } from '#source/domain/bid.ts';
+import { DecisionOutcome } from '#source/domain/decision.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 export enum BoardColumn {
-  BID_PLACED = "bid-placed",
-  DILIGENCE = "diligence",
-  DISCARDED = "discarded",
-  DISCOVERED = "discovered",
-  IN_ANALYSIS = "in-analysis",
-  READY_TO_BID = "ready-to-bid",
-  WON = "won",
+  BID_PLACED = 'bid-placed',
+  DILIGENCE = 'diligence',
+  DISCARDED = 'discarded',
+  DISCOVERED = 'discovered',
+  IN_ANALYSIS = 'in-analysis',
+  READY_TO_BID = 'ready-to-bid',
+  WON = 'won',
 }
 
 export enum ManualMoveProblem {
-  REASON_REQUIRED = "reason-required",
-  SAME_COLUMN = "same-column",
+  REASON_REQUIRED = 'reason-required',
+  SAME_COLUMN = 'same-column',
 }
 
 export enum MoveReason {
-  BID_PLACED = "bid-placed",
-  BID_WON = "bid-won",
-  DOCUMENTS_RECORDED = "documents-recorded",
-  READY_FOR_BID = "ready-for-bid",
-  TRIAGE_APPROVED = "triage-approved",
-  TRIAGE_REJECTED = "triage-rejected",
-  UNDONE = "undone",
-  VERDICT_LOSS = "verdict-loss",
-  VERDICT_RECOVERED = "verdict-recovered",
-  VERDICT_WORTHWHILE = "verdict-worthwhile",
+  BID_PLACED = 'bid-placed',
+  BID_WON = 'bid-won',
+  DOCUMENTS_RECORDED = 'documents-recorded',
+  READY_FOR_BID = 'ready-for-bid',
+  TRIAGE_APPROVED = 'triage-approved',
+  TRIAGE_REJECTED = 'triage-rejected',
+  UNDONE = 'undone',
+  VERDICT_LOSS = 'verdict-loss',
+  VERDICT_RECOVERED = 'verdict-recovered',
+  VERDICT_WORTHWHILE = 'verdict-worthwhile',
 }
 
 const columnOrder = [

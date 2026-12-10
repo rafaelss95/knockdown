@@ -1,15 +1,15 @@
-import type { Activity, Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { BoardColumn } from "#source/domain/board.ts";
-import { requireGroup, requireOpportunity } from "#source/application/access.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
+import type { Activity, Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { BoardColumn } from '#source/domain/board.ts';
+import { requireGroup, requireOpportunity } from '#source/application/access.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
 import {
   boardColumnNamed,
   isHoldingMove,
   manualMoveProblem,
   MoveReason,
-} from "#source/domain/board.ts";
+} from '#source/domain/board.ts';
 
 const feedKinds = [
   ActivityKind.BID_RECORDED,
@@ -53,7 +53,7 @@ export async function undoAutomaticMove(
   const latest = await ports.activities.latest(opportunity.id, ActivityKind.CARD_MOVED);
   const previous = latest == null ? null : undoTarget(latest, opportunity);
   if (previous == null) {
-    throw new ValidationError(["undo"]);
+    throw new ValidationError(['undo']);
   }
   return recordManualMove(ports, actor, opportunity, previous, MoveReason.UNDONE, true);
 }
@@ -83,7 +83,7 @@ export async function activityFeed(
   const movedIds = new Set<string>();
   const entries: FeedEntry[] = [];
   for (const activity of await ports.activities.feed(groupId, feedKinds, limit)) {
-    const opportunity = opportunities.get(activity.opportunityId ?? "") ?? null;
+    const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
     const isLatestMove =
       activity.kind === ActivityKind.CARD_MOVED &&
       opportunity != null &&
@@ -101,11 +101,11 @@ export async function activityFeed(
 }
 
 function undoTarget(activity: Activity, opportunity: Opportunity): BoardColumn | null {
-  const to = boardColumnNamed(String(activity.detail["to"] ?? ""));
+  const to = boardColumnNamed(String(activity.detail['to'] ?? ''));
   if (!activity.isAutomatic || to !== opportunity.boardColumn) {
     return null;
   }
-  return boardColumnNamed(String(activity.detail["from"] ?? ""));
+  return boardColumnNamed(String(activity.detail['from'] ?? ''));
 }
 
 async function recordManualMove(

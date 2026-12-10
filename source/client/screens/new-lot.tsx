@@ -1,17 +1,17 @@
-import type { JSX } from "@solidjs/web";
-import { useNavigate, useParams } from "@solidjs/router";
-import { createSignal, For } from "solid-js";
-import type { NewLotRequest } from "#source/contract/api.ts";
-import { createLot } from "#source/client/api/groups.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
-import { copy, propertyKindLabel, saleTypeLabel } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { FormError, formText, optionalCents, submittedForm } from "#source/client/forms.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { lotPath } from "#source/client/paths.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
+import type { JSX } from '@solidjs/web';
+import { useNavigate, useParams } from '@solidjs/router';
+import { createSignal, For } from 'solid-js';
+import type { NewLotRequest } from '#source/contract/api.ts';
+import { createLot } from '#source/client/api/groups.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { copy, propertyKindLabel, saleTypeLabel } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { FormError, formText, optionalCents, submittedForm } from '#source/client/forms.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { lotPath } from '#source/client/paths.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
 
@@ -25,7 +25,7 @@ export function NewLotScreen(): JSX.Element {
     const form = submittedForm(event);
     setSaving(true);
     try {
-      const created = await createLot(params["groupId"] ?? "", newLotFrom(form));
+      const created = await createLot(params['groupId'] ?? '', newLotFrom(form));
       navigate(lotPath(created.opportunity.id));
     } catch (error) {
       setProblems(problemsOf(error));
@@ -74,20 +74,20 @@ export function NewLotScreen(): JSX.Element {
 }
 
 function newLotFrom(form: FormData): NewLotRequest {
-  const state = formText(form, "state").toUpperCase();
+  const state = formText(form, 'state').toUpperCase();
   if (state.length !== STATE_CODE_LENGTH) {
-    throw new FormError(["state"]);
+    throw new FormError(['state']);
   }
   return {
-    address: formText(form, "address"),
-    appraisalValueInCents: optionalCents(form, "appraisal"),
-    city: formText(form, "city"),
-    description: formText(form, "description"),
-    district: formText(form, "district"),
-    kind: enumValue(Object.values(PropertyKind), formText(form, "kind")),
-    link: formText(form, "link"),
-    priceInCents: optionalCents(form, "price"),
-    saleType: enumValue(Object.values(SaleType), formText(form, "saleType")),
+    address: formText(form, 'address'),
+    appraisalValueInCents: optionalCents(form, 'appraisal'),
+    city: formText(form, 'city'),
+    description: formText(form, 'description'),
+    district: formText(form, 'district'),
+    kind: enumValue(Object.values(PropertyKind), formText(form, 'kind')),
+    link: formText(form, 'link'),
+    priceInCents: optionalCents(form, 'price'),
+    saleType: enumValue(Object.values(SaleType), formText(form, 'saleType')),
     state,
   };
 }

@@ -1,78 +1,78 @@
-import { auctionDateOf, isCalendarDate, shiftedDate } from "#source/domain/calendar.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { ratioInBasisPoints } from "#source/domain/money.ts";
+import { auctionDateOf, isCalendarDate, shiftedDate } from '#source/domain/calendar.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { ratioInBasisPoints } from '#source/domain/money.ts';
 
 const STALE_APPRAISAL_DAY_COUNT = 365;
 const LOW_PRICE_IN_BASIS_POINTS = 5000;
 
 export enum SaleObject {
-  BARE_OWNERSHIP = "bare-ownership",
-  FULL_OWNERSHIP = "full-ownership",
-  IDEAL_FRACTION = "ideal-fraction",
-  RIGHTS = "rights",
+  BARE_OWNERSHIP = 'bare-ownership',
+  FULL_OWNERSHIP = 'full-ownership',
+  IDEAL_FRACTION = 'ideal-fraction',
+  RIGHTS = 'rights',
 }
 
 export enum RecordFlag {
-  ADVERSE_POSSESSION = "adverse-possession",
-  FIDUCIARY_LIEN = "fiduciary-lien",
-  FOREIRO = "foreiro",
-  INALIENABILITY = "inalienability",
-  LEASE = "lease",
-  MORTGAGE = "mortgage",
-  SEPARATE_PARKING = "separate-parking",
-  SETTLEMENT_IN_KIND = "settlement-in-kind",
-  UNAVAILABILITY = "unavailability",
-  USUFRUCT = "usufruct",
+  ADVERSE_POSSESSION = 'adverse-possession',
+  FIDUCIARY_LIEN = 'fiduciary-lien',
+  FOREIRO = 'foreiro',
+  INALIENABILITY = 'inalienability',
+  LEASE = 'lease',
+  MORTGAGE = 'mortgage',
+  SEPARATE_PARKING = 'separate-parking',
+  SETTLEMENT_IN_KIND = 'settlement-in-kind',
+  UNAVAILABILITY = 'unavailability',
+  USUFRUCT = 'usufruct',
 }
 
 export enum NoticeKind {
-  CREDITORS_RANKING = "creditors-ranking",
-  FREE_OF_LIENS = "free-of-liens",
-  OTHER_DEBTS_TO_BUYER = "other-debts-to-buyer",
-  PAID_FROM_PRICE = "paid-from-price",
+  CREDITORS_RANKING = 'creditors-ranking',
+  FREE_OF_LIENS = 'free-of-liens',
+  OTHER_DEBTS_TO_BUYER = 'other-debts-to-buyer',
+  PAID_FROM_PRICE = 'paid-from-price',
 }
 
 export enum RecordAlert {
-  ADVERSE_POSSESSION = "adverse-possession",
-  ATTACHMENTS = "attachments",
-  BARE_OWNERSHIP = "bare-ownership",
-  CREDITORS_RANKING = "creditors-ranking",
-  DATES_UNNOTIFIED = "dates-unnotified",
-  DEBTOR_NOTICES_UNKNOWN = "debtor-notices-unknown",
-  DEBTOR_UNNOTIFIED = "debtor-unnotified",
-  FIDUCIARY_LIEN = "fiduciary-lien",
-  FOREIRO = "foreiro",
-  IDEAL_FRACTION = "ideal-fraction",
-  INALIENABILITY = "inalienability",
-  LEASE = "lease",
-  LOW_PRICE = "low-price",
-  MORTGAGE_UNNOTIFIED = "mortgage-unnotified",
-  OTHER_DEBTS_TO_BUYER = "other-debts-to-buyer",
-  PAID_FROM_PRICE = "paid-from-price",
-  RIGHTS = "rights",
-  SEPARATE_PARKING = "separate-parking",
-  SETTLEMENT_IN_KIND = "settlement-in-kind",
-  STALE_APPRAISAL = "stale-appraisal",
-  UNAVAILABILITY = "unavailability",
-  USUFRUCT = "usufruct",
+  ADVERSE_POSSESSION = 'adverse-possession',
+  ATTACHMENTS = 'attachments',
+  BARE_OWNERSHIP = 'bare-ownership',
+  CREDITORS_RANKING = 'creditors-ranking',
+  DATES_UNNOTIFIED = 'dates-unnotified',
+  DEBTOR_NOTICES_UNKNOWN = 'debtor-notices-unknown',
+  DEBTOR_UNNOTIFIED = 'debtor-unnotified',
+  FIDUCIARY_LIEN = 'fiduciary-lien',
+  FOREIRO = 'foreiro',
+  IDEAL_FRACTION = 'ideal-fraction',
+  INALIENABILITY = 'inalienability',
+  LEASE = 'lease',
+  LOW_PRICE = 'low-price',
+  MORTGAGE_UNNOTIFIED = 'mortgage-unnotified',
+  OTHER_DEBTS_TO_BUYER = 'other-debts-to-buyer',
+  PAID_FROM_PRICE = 'paid-from-price',
+  RIGHTS = 'rights',
+  SEPARATE_PARKING = 'separate-parking',
+  SETTLEMENT_IN_KIND = 'settlement-in-kind',
+  STALE_APPRAISAL = 'stale-appraisal',
+  UNAVAILABILITY = 'unavailability',
+  USUFRUCT = 'usufruct',
 }
 
 export enum AlertWeight {
-  BLOCKING = "blocking",
-  NOTE = "note",
-  WARNING = "warning",
+  BLOCKING = 'blocking',
+  NOTE = 'note',
+  WARNING = 'warning',
 }
 
 export enum RiskLevel {
-  HIGH = "high",
-  LOW = "low",
-  MEDIUM = "medium",
+  HIGH = 'high',
+  LOW = 'low',
+  MEDIUM = 'medium',
 }
 
 export enum RecordProblem {
-  APPRAISAL_DATE = "appraisal-date",
-  ATTACHMENT_COUNT = "attachment-count",
-  CONTRACT_BALANCE = "contract-balance",
+  APPRAISAL_DATE = 'appraisal-date',
+  ATTACHMENT_COUNT = 'attachment-count',
+  CONTRACT_BALANCE = 'contract-balance',
 }
 
 const flagOrder = [
@@ -103,7 +103,7 @@ export function emptyRecordReading(): RecordReading {
     isMortgageCreditorNotified: null,
     noticeKind: null,
     saleObject: SaleObject.FULL_OWNERSHIP,
-    source: "",
+    source: '',
   };
 }
 

@@ -1,10 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, normalize } from "node:path";
-import { isScriptFile } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
+import { existsSync, readFileSync } from 'node:fs';
+import { join, normalize } from 'node:path';
+import { isScriptFile } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
 
 const hashImportPattern = /(?:\bfrom\s+|\bimport\s+)["'](#[^"']+)["']/gu;
-const cycleRoots = new Set(["scripts", "source"]);
+const cycleRoots = new Set(['scripts', 'source']);
 
 export function relativeImportProblems(filePath: string, text: string): readonly string[] {
   const pattern =
@@ -21,7 +21,7 @@ export function relativeImportProblems(filePath: string, text: string): readonly
 }
 
 export function importCycleProblems(root: string): readonly string[] {
-  if (!existsSync(join(root, "package.json"))) {
+  if (!existsSync(join(root, 'package.json'))) {
     return [];
   }
   const aliases = readImportAliases(root);
@@ -33,7 +33,7 @@ export function importCycleProblems(root: string): readonly string[] {
       continue;
     }
     modulePaths.add(normalizedPath);
-    const text = readFileSync(filePath, "utf8");
+    const text = readFileSync(filePath, 'utf8');
     const neighbors = new Set<string>();
     for (const match of text.matchAll(hashImportPattern)) {
       const specifier = match[1];
@@ -50,15 +50,15 @@ export function importCycleProblems(root: string): readonly string[] {
   }
   const cycles = findCycles(modulePaths, edges);
   return cycles.map((cycle) => {
-    const chain = cycle.map((path) => path.replace(`${root}/`, ""));
-    return `import cycle: ${chain.join(" -> ")}`;
+    const chain = cycle.map((path) => path.replace(`${root}/`, ''));
+    return `import cycle: ${chain.join(' -> ')}`;
   });
 }
 
 function isCycleModule(filePath: string, root: string): boolean {
-  const relative = filePath.replace(`${root}/`, "");
-  const top = relative.split("/")[0];
-  if (!cycleRoots.has(top ?? "")) {
+  const relative = filePath.replace(`${root}/`, '');
+  const top = relative.split('/')[0];
+  if (!cycleRoots.has(top ?? '')) {
     return false;
   }
   return isScriptFile(relative);
@@ -76,13 +76,13 @@ type PackageImportsField = {
 };
 
 function readImportAliases(root: string): ImportAliases {
-  const packagePath = join(root, "package.json");
-  const packageText = readFileSync(packagePath, "utf8");
+  const packagePath = join(root, 'package.json');
+  const packageText = readFileSync(packagePath, 'utf8');
   const packageJson = JSON.parse(packageText) as PackageImportsField;
   const imports = packageJson.imports ?? {};
   return Object.entries(imports)
     .map(([key, target]) => ({
-      prefix: key.replace(/\*$/u, ""),
+      prefix: key.replace(/\*$/u, ''),
       target,
     }))
     .sort((left, right) => right.prefix.length - left.prefix.length);

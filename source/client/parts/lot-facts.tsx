@@ -1,17 +1,17 @@
-import type { JSX } from "@solidjs/web";
-import { For, Match, Show, Switch } from "solid-js";
-import type { FieldRequest, LotPageView } from "#source/contract/api.ts";
-import type { FieldView } from "#source/domain/lot-evidence.ts";
-import type { LotFieldValue } from "#source/domain/lot.ts";
-import { recordField } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Match, Show, Switch } from 'solid-js';
+import type { FieldRequest, LotPageView } from '#source/contract/api.ts';
+import type { FieldView } from '#source/domain/lot-evidence.ts';
+import type { LotFieldValue } from '#source/domain/lot.ts';
+import { recordField } from '#source/client/api/lots.ts';
 import {
   copy,
   evidenceLabel,
   floorText,
   lotFieldLabel,
   saleTypeLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
 import {
   centsToField,
   formatArea,
@@ -20,15 +20,15 @@ import {
   formatMoney,
   formatPercent,
   parseCents,
-} from "#source/client/format.ts";
-import { FormError, formText, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { calendarDateOf } from "#source/domain/calendar.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { FieldProblem } from "#source/domain/lot-evidence.ts";
-import { LotField } from "#source/domain/lot.ts";
+} from '#source/client/format.ts';
+import { FormError, formText, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { calendarDateOf } from '#source/domain/calendar.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { FieldProblem } from '#source/domain/lot-evidence.ts';
+import { LotField } from '#source/domain/lot.ts';
 
 export function LotFacts(props: LotFactsProps): JSX.Element {
   return (
@@ -52,7 +52,7 @@ export function LotFacts(props: LotFactsProps): JSX.Element {
 function FactItem(props: FactItemProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
   const evidence = (): FieldEvidence =>
-    props.entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: "" };
+    props.entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: '' };
   const value = (): LotFieldValue => props.entry.current?.value ?? null;
   const prefix = (): string => `field-${props.entry.field}`;
   const submit = async (event: SubmitEvent): Promise<void> => {
@@ -65,15 +65,15 @@ function FactItem(props: FactItemProps): JSX.Element {
     <li>
       <details>
         <summary>
-          {lotFieldLabel(props.entry.field)}: {fieldValueText(props.entry.field, value())} ·{" "}
+          {lotFieldLabel(props.entry.field)}: {fieldValueText(props.entry.field, value())} ·{' '}
           {evidenceLabel(evidence().evidenceClass)}
-          {evidence().source.length > 0 ? ` · ${evidence().source}` : ""}
+          {evidence().source.length > 0 ? ` · ${evidence().source}` : ''}
           <Show when={props.entry.current}>
             {(current) => (
               <>
-                {" "}
+                {' '}
                 <span class="muted">
-                  · {current().authorName},{" "}
+                  · {current().authorName},{' '}
                   {formatCalendarDate(calendarDateOf(current().createdAt))}
                 </span>
               </>
@@ -105,9 +105,9 @@ function FactItem(props: FactItemProps): JSX.Element {
           <For each={props.entry.history}>
             {(version) => (
               <li>
-                {formatDateTime(version.createdAt)} ·{" "}
-                {fieldValueText(props.entry.field, version.value)} ·{" "}
-                {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{" "}
+                {formatDateTime(version.createdAt)} ·{' '}
+                {fieldValueText(props.entry.field, version.value)} ·{' '}
+                {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
                 {version.authorName}
               </li>
             )}
@@ -123,7 +123,7 @@ function FieldInput(props: FieldInputProps): JSX.Element {
     <Switch
       fallback={
         <input
-          defaultValue={typeof props.value === "number" ? centsToField(props.value) : ""}
+          defaultValue={typeof props.value === 'number' ? centsToField(props.value) : ''}
           id={props.id}
           inputmode="decimal"
           name="value"
@@ -144,7 +144,7 @@ function FieldInput(props: FieldInputProps): JSX.Element {
       </Match>
       <Match when={isCountField(props.field)}>
         <input
-          defaultValue={typeof props.value === "number" ? String(props.value) : ""}
+          defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
           id={props.id}
           inputmode="numeric"
           name="value"
@@ -180,14 +180,14 @@ function isCountField(field: LotField): boolean {
 }
 
 function fieldRequestFrom(field: LotField, form: FormData): FieldRequest {
-  const evidenceClass = enumValue(Object.values(EvidenceClass), formText(form, "evidence"));
+  const evidenceClass = enumValue(Object.values(EvidenceClass), formText(form, 'evidence'));
   if (evidenceClass == null) {
-    throw new FormError(["field"]);
+    throw new FormError(['field']);
   }
   return {
-    evidence: { evidenceClass, source: formText(form, "source") },
+    evidence: { evidenceClass, source: formText(form, 'source') },
     field,
-    value: fieldValueFrom(field, formText(form, "value")),
+    value: fieldValueFrom(field, formText(form, 'value')),
   };
 }
 
@@ -214,9 +214,9 @@ function parsedFieldValue(field: LotField, text: string): LotFieldValue {
 
 export function fieldValueText(field: LotField, value: LotFieldValue): string {
   if (value == null) {
-    return "-";
+    return '-';
   }
-  if (typeof value === "string") {
+  if (typeof value === 'string') {
     return saleTypeLabel(value);
   }
   switch (field) {
@@ -252,7 +252,7 @@ type FactItemProps = {
   opportunityId: string;
 };
 
-type FieldEvidence = FieldRequest["evidence"];
+type FieldEvidence = FieldRequest['evidence'];
 
 type SaleTypeSelectProps = {
   id: string;

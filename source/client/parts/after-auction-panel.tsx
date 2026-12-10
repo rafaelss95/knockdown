@@ -1,14 +1,14 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
 import {
   afterAuctionStepLabel,
   afterAuctionStepText,
   copy,
   resaleDocumentLabel,
-} from "#source/client/copy.ts";
-import { formatCalendarDate } from "#source/client/format.ts";
-import { resaleChecklist } from "#source/domain/after-auction.ts";
+} from '#source/client/copy.ts';
+import { formatCalendarDate } from '#source/client/format.ts';
+import { resaleChecklist } from '#source/domain/after-auction.ts';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): JSX.Element {
   return (
@@ -25,7 +25,7 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): JSX.Element {
                     <Show when={entry.dueOn}>
                       {(dueOn) => (
                         <>
-                          {" "}
+                          {' '}
                           <span class="badge">
                             {copy.dueOn} {formatCalendarDate(dueOn())}
                           </span>

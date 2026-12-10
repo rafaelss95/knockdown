@@ -1,39 +1,39 @@
-import { expect, test } from "vitest";
-import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { costTemplate } from "#source/application/cost-template.ts";
-import { importLots } from "#source/application/list-import.ts";
-import { signIn } from "#source/application/people.ts";
+import { expect, test } from 'vitest';
+import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { costTemplate } from '#source/application/cost-template.ts';
+import { importLots } from '#source/application/list-import.ts';
+import { signIn } from '#source/application/people.ts';
 import {
   removeCostLine,
   saveCostLine,
   saveScenarioInputs,
   showLot,
-} from "#source/application/scenario-editing.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { BindingLimit } from "#source/domain/group.ts";
-import { TaskKind } from "#source/domain/tasks.ts";
-import { referenceDeal } from "#tests/support/deal-setup.ts";
-import { groupWithPeople, sampleLot, testPorts } from "#tests/support/ports.ts";
+} from '#source/application/scenario-editing.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { BindingLimit } from '#source/domain/group.ts';
+import { TaskKind } from '#source/domain/tasks.ts';
+import { referenceDeal } from '#tests/support/deal-setup.ts';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
 import {
   aggregateLine,
   costLine,
   REFERENCE_BID_IN_CENTS,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const FIXED_COST_IN_CENTS = 100_000;
 const PLAN_BID_IN_CENTS = 5_642_589;
 
-test("opens a new lot with the cost template filled from the system defaults", async () => {
+test('opens a new lot with the cost template filled from the system defaults', async () => {
   const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ["owner@example.test"]);
+  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
   const [owner] = people;
   if (owner == null) {
     return;
   }
-  await importLots(ports, owner, group.id, [sampleLot()], "list.csv");
+  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
   const [opportunity] = await ports.opportunities.forGroup(group.id);
-  const view = await showLot(ports, owner, opportunity?.id ?? "", null);
+  const view = await showLot(ports, owner, opportunity?.id ?? '', null);
   expect(view.analysis.evaluation.result).not.toBeNull();
   expect(view.analysis.scenario.costLines.map((line) => line.label)).toEqual(
     costTemplate().map((line) => line.label),
@@ -47,13 +47,13 @@ test("opens a new lot with the cost template filled from the system defaults", a
     TaskKind.REQUEST_REVIEW,
   ]);
   expect(view.versions).toHaveLength(1);
-  const again = await showLot(ports, owner, opportunity?.id ?? "", null);
+  const again = await showLot(ports, owner, opportunity?.id ?? '', null);
   expect(again.analysis.scenario.costLines.map((line) => line.id)).toEqual(
     view.analysis.scenario.costLines.map((line) => line.id),
   );
 });
 
-test("reproduces the reference deal through the use cases", async () => {
+test('reproduces the reference deal through the use cases', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -81,7 +81,7 @@ test("reproduces the reference deal through the use cases", async () => {
   expect(simulated.analysis.bidInCents).toBe(REFERENCE_BID_IN_CENTS + 1);
 });
 
-test("edits and removes cost lines and refuses invalid input", async () => {
+test('edits and removes cost lines and refuses invalid input', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -91,7 +91,7 @@ test("edits and removes cost lines and refuses invalid input", async () => {
     ports,
     first,
     opportunity.id,
-    costLine({ amountInCents: FIXED_COST_IN_CENTS, label: "Paint" }),
+    costLine({ amountInCents: FIXED_COST_IN_CENTS, label: 'Paint' }),
     null,
   );
   const withPaint = await ports.scenarios.find(opportunity.id);
@@ -100,12 +100,12 @@ test("edits and removes cost lines and refuses invalid input", async () => {
     ports,
     first,
     opportunity.id,
-    costLine({ amountInCents: FIXED_COST_IN_CENTS, label: "Paint and floor" }),
+    costLine({ amountInCents: FIXED_COST_IN_CENTS, label: 'Paint and floor' }),
     added?.id ?? null,
   );
   const edited = await ports.scenarios.find(opportunity.id);
-  expect(edited?.costLines.at(-1)?.label).toBe("Paint and floor");
-  await removeCostLine(ports, first, opportunity.id, added?.id ?? "");
+  expect(edited?.costLines.at(-1)?.label).toBe('Paint and floor');
+  await removeCostLine(ports, first, opportunity.id, added?.id ?? '');
   const removed = await ports.scenarios.find(opportunity.id);
   expect(removed?.costLines).toHaveLength(1);
   await expect(
@@ -115,8 +115,8 @@ test("edits and removes cost lines and refuses invalid input", async () => {
       opportunity.id,
       costLine({
         amountInCents: -1,
-        evidence: { evidenceClass: EvidenceClass.CONFIRMED, source: "" },
-        label: " ",
+        evidence: { evidenceClass: EvidenceClass.CONFIRMED, source: '' },
+        label: ' ',
       }),
       null,
     ),
@@ -125,20 +125,20 @@ test("edits and removes cost lines and refuses invalid input", async () => {
     saveScenarioInputs(ports, first, opportunity.id, {
       monthsToSale: Number.NaN,
       plannedBidInCents: -1,
-      salePriceEvidence: { evidenceClass: EvidenceClass.CONFIRMED, source: "" },
+      salePriceEvidence: { evidenceClass: EvidenceClass.CONFIRMED, source: '' },
       salePriceInCents: null,
       targetProfitInCents: Number.NaN,
     }),
   ).rejects.toThrow(ValidationError);
 });
 
-test("hides a lot from people outside its group", async () => {
+test('hides a lot from people outside its group', async () => {
   const { opportunity, ports } = await referenceDeal();
-  const stranger = await signIn(ports, "stranger@example.test");
+  const stranger = await signIn(ports, 'stranger@example.test');
   await expect(showLot(ports, stranger, opportunity.id, null)).rejects.toThrow(AbsentResourceError);
 });
 
-test("refuses to mark the aggregate itself as an itemized part", async () => {
+test('refuses to mark the aggregate itself as an itemized part', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -146,5 +146,5 @@ test("refuses to mark the aggregate itself as an itemized part", async () => {
   }
   await expect(
     saveCostLine(ports, first, opportunity.id, { ...aggregateLine(), isItemized: true }, null),
-  ).rejects.toThrow(new ValidationError(["itemized-kind"]));
+  ).rejects.toThrow(new ValidationError(['itemized-kind']));
 });

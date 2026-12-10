@@ -1,5 +1,5 @@
-import { isCalendarDate } from "#source/domain/calendar.ts";
-import { percentageOfAmount, roundedQuotient, wholeInBasisPoints } from "#source/domain/money.ts";
+import { isCalendarDate } from '#source/domain/calendar.ts';
+import { percentageOfAmount, roundedQuotient, wholeInBasisPoints } from '#source/domain/money.ts';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const NEGOTIATION_DISCOUNT_IN_BASIS_POINTS = 1000;
@@ -8,16 +8,16 @@ const HALVES = 2;
 const linkPattern = /^https?:\/\/\S+$/u;
 
 export enum ComparableReach {
-  BUILDING = "building",
-  DISTRICT = "district",
-  STREET = "street",
+  BUILDING = 'building',
+  DISTRICT = 'district',
+  STREET = 'street',
 }
 
 export enum ComparableProblem {
-  AREA = "comparable-area",
-  DATE = "comparable-date",
-  LINK = "comparable-link",
-  PRICE = "comparable-price",
+  AREA = 'comparable-area',
+  DATE = 'comparable-date',
+  LINK = 'comparable-link',
+  PRICE = 'comparable-price',
 }
 
 export function comparableProblems(comparable: Comparable): ComparableProblem[] {

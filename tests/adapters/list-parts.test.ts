@@ -1,14 +1,14 @@
-import { expect, test } from "vitest";
-import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
-import { jsonBody } from "#source/adapters/http/api/json-body.ts";
+import { expect, test } from 'vitest';
+import type { JsonBody } from '#source/adapters/http/api/json-body.ts';
+import { jsonBody } from '#source/adapters/http/api/json-body.ts';
 import {
   finishedListFromJson,
   listPartFrom,
   partResult,
-} from "#source/adapters/http/list-parts.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { HEAD_LINE_COUNT, ListProblem, RowProblem } from "#source/contract/list-import.ts";
-import { sampleLot } from "#tests/support/ports.ts";
+} from '#source/adapters/http/list-parts.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { HEAD_LINE_COUNT, ListProblem, RowProblem } from '#source/contract/list-import.ts';
+import { sampleLot } from '#tests/support/ports.ts';
 
 const LATER_LINE_NUMBER = 41;
 const REJECTED_LINE_NUMBER = 8;
@@ -22,72 +22,72 @@ const UNCHANGED_COUNT = 2;
 function partBody(overrides: Readonly<Record<string, unknown>> = {}): string {
   return JSON.stringify({
     firstLineNumber: LATER_LINE_NUMBER,
-    head: ["header"],
-    lines: ["row"],
-    origin: " list.csv ",
+    head: ['header'],
+    lines: ['row'],
+    origin: ' list.csv ',
     ...overrides,
   });
 }
 
 async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Promise<JsonBody> {
   return jsonBody(
-    new Request("http://localhost", {
+    new Request('http://localhost', {
       body: JSON.stringify({
         changed: 1,
         created: CREATED_COUNT,
-        listedIdentifiers: ["8444411404840", "8444405066113"],
-        origin: "list.csv",
-        rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: "missing-identifier" }],
+        listedIdentifiers: ['8444411404840', '8444405066113'],
+        origin: 'list.csv',
+        rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
         skipped: 0,
-        states: ["SE"],
+        states: ['SE'],
         unchanged: UNCHANGED_COUNT,
         ...overrides,
       }),
-      method: "POST",
+      method: 'POST',
     }),
   );
 }
 
-test("reads a part sent by the browser module", () => {
+test('reads a part sent by the browser module', () => {
   expect(listPartFrom(partBody())).toEqual({
     firstLineNumber: LATER_LINE_NUMBER,
-    head: ["header"],
-    lines: ["row"],
-    origin: "list.csv",
+    head: ['header'],
+    lines: ['row'],
+    origin: 'list.csv',
   });
 });
 
-test("refuses a part that the browser module would never send", () => {
+test('refuses a part that the browser module would never send', () => {
   const bodies = [
-    "not json",
-    "[]",
-    "null",
+    'not json',
+    '[]',
+    'null',
     partBody({ firstLineNumber: 0 }),
     partBody({ firstLineNumber: 1.5 }),
-    partBody({ firstLineNumber: "1" }),
+    partBody({ firstLineNumber: '1' }),
     partBody({ head: [] }),
-    partBody({ head: Array.from({ length: HEAD_LINE_COUNT + 1 }, () => "line") }),
-    partBody({ lines: Array.from({ length: TOO_MANY_LINE_COUNT }, () => "line") }),
-    partBody({ lines: ["a".repeat(TOO_LONG_LINE_LENGTH)] }),
+    partBody({ head: Array.from({ length: HEAD_LINE_COUNT + 1 }, () => 'line') }),
+    partBody({ lines: Array.from({ length: TOO_MANY_LINE_COUNT }, () => 'line') }),
+    partBody({ lines: ['a'.repeat(TOO_LONG_LINE_LENGTH)] }),
     partBody({ lines: [1] }),
-    partBody({ lines: "row" }),
-    partBody({ origin: " " }),
-    partBody({ origin: "a".repeat(TOO_LONG_ORIGIN_LENGTH) }),
+    partBody({ lines: 'row' }),
+    partBody({ origin: ' ' }),
+    partBody({ origin: 'a'.repeat(TOO_LONG_ORIGIN_LENGTH) }),
     partBody({ origin: null }),
-    " ".repeat(TOO_LONG_BODY_LENGTH),
+    ' '.repeat(TOO_LONG_BODY_LENGTH),
   ];
   for (const body of bodies) {
     expect(() => listPartFrom(body)).toThrow(ValidationError);
   }
 });
 
-test("answers a part with its counts, identifiers, states, and rejected rows", () => {
+test('answers a part with its counts, identifiers, states, and rejected rows', () => {
   const rejectedRows = [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.INVALID_STATE }];
   const list = {
     lots: [
       sampleLot(),
-      sampleLot({ sourceIdentifier: "8444400000002", state: "AL" }),
-      sampleLot({ sourceIdentifier: "8444400000003" }),
+      sampleLot({ sourceIdentifier: '8444400000002', state: 'AL' }),
+      sampleLot({ sourceIdentifier: '8444400000003' }),
     ],
     problem: null,
     rejectedRows,
@@ -96,11 +96,11 @@ test("answers a part with its counts, identifiers, states, and rejected rows", (
   expect(partResult(list, summary)).toEqual({
     changed: 0,
     created: CREATED_COUNT,
-    listedIdentifiers: ["8444411404840", "8444400000002", "8444400000003"],
+    listedIdentifiers: ['8444411404840', '8444400000002', '8444400000003'],
     problem: null,
     rejectedRows,
     skipped: 0,
-    states: ["SE", "AL"],
+    states: ['SE', 'AL'],
     unchanged: 0,
   });
   const foreign = { lots: [], problem: ListProblem.MISSING_HEADER, rejectedRows: [] };
@@ -110,14 +110,14 @@ test("answers a part with its counts, identifiers, states, and rejected rows", (
   });
 });
 
-test("reads the summary the app sends at the end of an import", async () => {
+test('reads the summary the app sends at the end of an import', async () => {
   expect(finishedListFromJson(await finishBody())).toEqual({
     rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER }],
     report: {
-      listedIdentifiers: ["8444411404840", "8444405066113"],
-      origin: "list.csv",
+      listedIdentifiers: ['8444411404840', '8444405066113'],
+      origin: 'list.csv',
       rejectedRowCount: 1,
-      states: ["SE"],
+      states: ['SE'],
       summary: {
         changed: 1,
         created: CREATED_COUNT,
@@ -135,13 +135,13 @@ test("reads the summary the app sends at the end of an import", async () => {
   });
 });
 
-test("refuses a summary that the app would never send", async () => {
+test('refuses a summary that the app would never send', async () => {
   const overrides = [
-    { origin: "" },
-    { listedIdentifiers: ["84444a"] },
-    { states: ["Sergipe"] },
-    { rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: "unknown" }] },
-    { rejectedRows: [{ lineNumber: 0, problem: "missing-identifier" }] },
+    { origin: '' },
+    { listedIdentifiers: ['84444a'] },
+    { states: ['Sergipe'] },
+    { rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'unknown' }] },
+    { rejectedRows: [{ lineNumber: 0, problem: 'missing-identifier' }] },
     { created: null },
     { changed: -1 },
   ];

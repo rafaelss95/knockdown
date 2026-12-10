@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import type {
   ApiError,
   BidsView,
@@ -8,17 +8,17 @@ import type {
   GroupsView,
   SettingsView,
   SettleView,
-} from "#source/contract/api.ts";
-import { HttpStatus } from "#source/adapters/http/responses.ts";
-import { emptyListFilter } from "#source/application/list-filter.ts";
-import { importLots } from "#source/application/list-import.ts";
-import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
-import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
-import { sampleLot, testPorts } from "#tests/support/ports.ts";
+} from '#source/contract/api.ts';
+import { HttpStatus } from '#source/adapters/http/responses.ts';
+import { emptyListFilter } from '#source/application/list-filter.ts';
+import { importLots } from '#source/application/list-import.ts';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import { sampleLot, testPorts } from '#tests/support/ports.ts';
 
-const OWNER_EMAIL = "owner@example.test";
+const OWNER_EMAIL = 'owner@example.test';
 const MAXIMUM_PRICE_IN_CENTS = 15_000_000;
 const MINIMUM_DISCOUNT_IN_BASIS_POINTS = 3000;
 const LOT_COUNT = 3;
@@ -27,50 +27,50 @@ const APPRAISAL_SHARE_IN_BASIS_POINTS = 8500;
 const ASSUMED_MONTHS_TO_SALE = 12;
 const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 
-test("answers every refused API request with JSON problems", async () => {
+test('answers every refused API request with JSON problems', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
-  const signedOut = await apiClient(ports, null).get("/api/groups");
+  const signedOut = await apiClient(ports, null).get('/api/groups');
   expect(signedOut.status).toBe(HttpStatus.UNAUTHORIZED);
-  await expect(signedOut.json()).resolves.toEqual({ problems: ["signed-out"] });
-  const foreign = await client.post("/api/groups", { name: "x" }, "https://evil.example.test");
+  await expect(signedOut.json()).resolves.toEqual({ problems: ['signed-out'] });
+  const foreign = await client.post('/api/groups', { name: 'x' }, 'https://evil.example.test');
   expect(foreign.status).toBe(HttpStatus.FORBIDDEN);
-  await expect(foreign.json()).resolves.toEqual({ problems: ["cross-origin"] });
-  const unknown = await client.get("/api/nowhere");
+  await expect(foreign.json()).resolves.toEqual({ problems: ['cross-origin'] });
+  const unknown = await client.get('/api/nowhere');
   expect(unknown.status).toBe(HttpStatus.MISSING);
-  await expect(unknown.json()).resolves.toEqual({ problems: ["missing"] });
-  for (const body of ["not json", "[]", JSON.stringify({ name: 1 })]) {
-    const broken = await client.post("/api/groups", body);
+  await expect(unknown.json()).resolves.toEqual({ problems: ['missing'] });
+  for (const body of ['not json', '[]', JSON.stringify({ name: 1 })]) {
+    const broken = await client.post('/api/groups', body);
     expect(broken.status).toBe(HttpStatus.BAD_REQUEST);
     const error: ApiError = await broken.json();
-    expect(error.problems).toEqual(["request-body"]);
+    expect(error.problems).toEqual(['request-body']);
   }
-  const blank = await client.post("/api/groups", { name: " " });
-  await expect(blank.json()).resolves.toEqual({ problems: ["name"] });
+  const blank = await client.post('/api/groups', { name: ' ' });
+  await expect(blank.json()).resolves.toEqual({ problems: ['name'] });
   const groupPath = await newGroupPath(client);
-  const stranger = await apiClient(ports, "stranger@example.test").get(groupPath);
+  const stranger = await apiClient(ports, 'stranger@example.test').get(groupPath);
   expect(stranger.status).toBe(HttpStatus.MISSING);
 });
 
-test("creates a group and lists it with the person who asked", async () => {
+test('creates a group and lists it with the person who asked', async () => {
   const client = apiClient(testPorts());
-  const created = await client.post("/api/groups", { name: " Partners " });
+  const created = await client.post('/api/groups', { name: ' Partners ' });
   expect(created.status).toBe(HttpStatus.CREATED);
   const { group } = await jsonOf<CreatedGroup>(Promise.resolve(created));
-  expect(group.name).toBe("Partners");
-  const listed = await jsonOf<GroupsView>(client.get("/api/groups"));
+  expect(group.name).toBe('Partners');
+  const listed = await jsonOf<GroupsView>(client.get('/api/groups'));
   expect(listed.groups.map((item) => item.id)).toEqual([group.id]);
   expect(listed.person.email).toBe(OWNER_EMAIL);
 });
 
-test("reads the lots of a group with the filters, the page, and the feed", async () => {
+test('reads the lots of a group with the filters, the page, and the feed', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const groupPath = await newGroupPath(client);
-  const groupId = groupPath.replace("/api/groups/", "");
+  const groupId = groupPath.replace('/api/groups/', '');
   const owner = await ports.people.findByEmail(OWNER_EMAIL);
   if (owner == null) {
-    throw new RangeError("missing owner");
+    throw new RangeError('missing owner');
   }
   await importLots(
     ports,
@@ -78,10 +78,10 @@ test("reads the lots of a group with the filters, the page, and the feed", async
     groupId,
     [
       sampleLot(),
-      sampleLot({ kind: PropertyKind.HOUSE, sourceIdentifier: "8444400000002" }),
-      sampleLot({ sourceIdentifier: "8444400000003" }),
+      sampleLot({ kind: PropertyKind.HOUSE, sourceIdentifier: '8444400000002' }),
+      sampleLot({ sourceIdentifier: '8444400000003' }),
     ],
-    "list.csv",
+    'list.csv',
   );
   const response = await client.get(`${groupPath}?kind=house&page=9`);
   expect(response.status).toBe(HttpStatus.OK);
@@ -101,7 +101,7 @@ test("reads the lots of a group with the filters, the page, and the feed", async
   expect(bids.bids).toEqual([]);
 });
 
-test("saves the group assumptions and refuses a negative one", async () => {
+test('saves the group assumptions and refuses a negative one', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const groupPath = await newGroupPath(client);
@@ -109,16 +109,16 @@ test("saves the group assumptions and refuses a negative one", async () => {
     client.post(`${groupPath}/assumptions`, {
       appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
       cityPrices: [
-        { city: "Aracaju", district: "Jabotiana", pricePerSquareMeterInCents: 1, state: "SE" },
-        { city: "Aracaju", pricePerSquareMeterInCents: 1, state: "SE" },
+        { city: 'Aracaju', district: 'Jabotiana', pricePerSquareMeterInCents: 1, state: 'SE' },
+        { city: 'Aracaju', pricePerSquareMeterInCents: 1, state: 'SE' },
       ],
       monthsToSale: ASSUMED_MONTHS_TO_SALE,
       targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
     }),
   );
   expect(saved.details.group.assumptions.cityPrices.map((price) => price.district)).toEqual([
-    "Jabotiana",
-    "",
+    'Jabotiana',
+    '',
   ]);
   expect(saved.details.group.assumptions).toMatchObject({
     appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
@@ -127,13 +127,13 @@ test("saves the group assumptions and refuses a negative one", async () => {
     targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
   });
   const negative = await client.post(`${groupPath}/assumptions`, { monthsToSale: -1 });
-  await expect(negative.json()).resolves.toEqual({ problems: ["amount"] });
+  await expect(negative.json()).resolves.toEqual({ problems: ['amount'] });
   await expect(jsonOf<SettleView>(client.post(`${groupPath}/settle`, {}))).resolves.toEqual({
     moved: 0,
   });
 });
 
-test("changes the members, the saved search, and a decision rule", async () => {
+test('changes the members, the saved search, and a decision rule', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const groupPath = await newGroupPath(client);
@@ -141,26 +141,26 @@ test("changes the members, the saved search, and a decision rule", async () => {
   expect(before.details.members.map((person) => person.email)).toEqual([OWNER_EMAIL]);
   expect(before.metrics).toBeDefined();
   const joined = await jsonOf<SettingsView>(
-    client.post(`${groupPath}/members`, { email: "second@example.test" }),
+    client.post(`${groupPath}/members`, { email: 'second@example.test' }),
   );
-  expect(joined.details.members.map((person) => person.email)).toContain("second@example.test");
+  expect(joined.details.members.map((person) => person.email)).toContain('second@example.test');
   const searched = await jsonOf<SettingsView>(
     client.post(`${groupPath}/search`, {
-      cities: ["Aracaju", " "],
+      cities: ['Aracaju', ' '],
       kinds: [PropertyKind.APARTMENT],
       maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
       minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
       saleTypes: [SaleType.DIRECT_SALE],
-      states: ["se", ""],
+      states: ['se', ''],
     }),
   );
   expect(searched.details.group.savedSearch).toEqual({
-    cities: ["Aracaju"],
+    cities: ['Aracaju'],
     kinds: [PropertyKind.APARTMENT],
     maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
     saleTypes: [SaleType.DIRECT_SALE],
-    states: ["SE"],
+    states: ['SE'],
   });
   const ruled = await jsonOf<SettingsView>(
     client.post(`${groupPath}/rules`, {
@@ -172,14 +172,14 @@ test("changes the members, the saved search, and a decision rule", async () => {
     rule: DecisionRule.EVERYONE,
     subject: DecisionSubject.TRIAGE,
   });
-  const badRule = await client.post(`${groupPath}/rules`, { rule: "dice", subject: "triage" });
-  await expect(badRule.json()).resolves.toEqual({ problems: ["rule"] });
-  const badKind = await client.post(`${groupPath}/search`, { kinds: ["castle"] });
-  await expect(badKind.json()).resolves.toEqual({ problems: ["request-body"] });
+  const badRule = await client.post(`${groupPath}/rules`, { rule: 'dice', subject: 'triage' });
+  await expect(badRule.json()).resolves.toEqual({ problems: ['rule'] });
+  const badKind = await client.post(`${groupPath}/search`, { kinds: ['castle'] });
+  await expect(badKind.json()).resolves.toEqual({ problems: ['request-body'] });
   const badPrice = await client.post(`${groupPath}/search`, { maximumPriceInCents: 1.5 });
-  await expect(badPrice.json()).resolves.toEqual({ problems: ["request-body"] });
-  const badCities = await client.post(`${groupPath}/search`, { cities: "Aracaju" });
-  await expect(badCities.json()).resolves.toEqual({ problems: ["request-body"] });
+  await expect(badPrice.json()).resolves.toEqual({ problems: ['request-body'] });
+  const badCities = await client.post(`${groupPath}/search`, { cities: 'Aracaju' });
+  await expect(badCities.json()).resolves.toEqual({ problems: ['request-body'] });
   const badCity = await client.post(`${groupPath}/search`, { cities: [1] });
-  await expect(badCity.json()).resolves.toEqual({ problems: ["request-body"] });
+  await expect(badCity.json()).resolves.toEqual({ problems: ['request-body'] });
 });

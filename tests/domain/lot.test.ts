@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
-import type { Lot, SavedSearch } from "#source/domain/lot.ts";
-import { SaleType } from "#source/domain/diligence.ts";
+import { expect, test } from 'vitest';
+import type { Lot, SavedSearch } from '#source/domain/lot.ts';
+import { SaleType } from '#source/domain/diligence.ts';
 import {
   LotField,
   lotChanges,
@@ -11,7 +11,7 @@ import {
   normalizedPlaceName,
   PropertyKind,
   withFieldValue,
-} from "#source/domain/lot.ts";
+} from '#source/domain/lot.ts';
 
 const PRICE_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 4000;
@@ -19,26 +19,26 @@ const APPRAISAL_IN_CENTS = 16_666_667;
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 9_000_000;
 const lot: Lot = {
-  address: "Rua Exemplo, 100",
+  address: 'Rua Exemplo, 100',
   appraisalValueInCents: APPRAISAL_IN_CENTS,
   bathroomCount: 1,
   bedroomCount: 2,
-  city: "Aracaju",
-  description: "Apartment",
+  city: 'Aracaju',
+  description: 'Apartment',
   discountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
-  district: "Jabotiana",
+  district: 'Jabotiana',
   floorNumber: 0,
   hasElevator: false,
   kind: PropertyKind.APARTMENT,
-  link: "https://example.test/lot",
+  link: 'https://example.test/lot',
   parkingSpaceCount: 1,
   photoLink: null,
   priceInCents: PRICE_IN_CENTS,
   privateAreaInSquareDecimeters: 4425,
   saleType: SaleType.EXTRAJUDICIAL,
   source: LotSource.CAIXA,
-  sourceIdentifier: "8444411404840",
-  state: "SE",
+  sourceIdentifier: '8444411404840',
+  state: 'SE',
   totalAreaInSquareDecimeters: null,
 };
 const open: SavedSearch = {
@@ -50,13 +50,13 @@ const open: SavedSearch = {
   states: [],
 };
 
-test("normalizes place names without accents or extra spaces", () => {
-  expect(normalizedPlaceName("  São   Cristóvão ")).toBe("sao cristovao");
+test('normalizes place names without accents or extra spaces', () => {
+  expect(normalizedPlaceName('  São   Cristóvão ')).toBe('sao cristovao');
 });
 
-test("matches a lot against each saved search filter", () => {
+test('matches a lot against each saved search filter', () => {
   expect({
-    city: matchesSearch(lot, { ...open, cities: ["ARACAJU"] }),
+    city: matchesSearch(lot, { ...open, cities: ['ARACAJU'] }),
     discount: matchesSearch(lot, {
       ...open,
       minimumDiscountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
@@ -65,7 +65,7 @@ test("matches a lot against each saved search filter", () => {
     open: matchesSearch(lot, open),
     price: matchesSearch(lot, { ...open, maximumPriceInCents: PRICE_IN_CENTS }),
     saleType: matchesSearch(lot, { ...open, saleTypes: [SaleType.EXTRAJUDICIAL] }),
-    state: matchesSearch(lot, { ...open, states: ["se"] }),
+    state: matchesSearch(lot, { ...open, states: ['se'] }),
   }).toEqual({
     city: true,
     discount: true,
@@ -77,7 +77,7 @@ test("matches a lot against each saved search filter", () => {
   });
 });
 
-test("rejects a lot that misses a filter or lacks the value a filter needs", () => {
+test('rejects a lot that misses a filter or lacks the value a filter needs', () => {
   const unknown = {
     ...lot,
     city: null,
@@ -87,9 +87,9 @@ test("rejects a lot that misses a filter or lacks the value a filter needs", () 
   };
   expect(
     [
-      matchesSearch(lot, { ...open, cities: ["Lagarto"] }),
-      matchesSearch(unknown, { ...open, cities: ["Aracaju"] }),
-      matchesSearch(lot, { ...open, states: ["SP"] }),
+      matchesSearch(lot, { ...open, cities: ['Lagarto'] }),
+      matchesSearch(unknown, { ...open, cities: ['Aracaju'] }),
+      matchesSearch(lot, { ...open, states: ['SP'] }),
       matchesSearch(lot, { ...open, kinds: [PropertyKind.HOUSE] }),
       matchesSearch(lot, { ...open, saleTypes: [SaleType.DIRECT_SALE] }),
       matchesSearch(unknown, { ...open, saleTypes: [SaleType.DIRECT_SALE] }),
@@ -102,7 +102,7 @@ test("rejects a lot that misses a filter or lacks the value a filter needs", () 
   expect(matchesSearch(unknown, open)).toBe(true);
 });
 
-test("lists the tracked fields that changed between two versions", () => {
+test('lists the tracked fields that changed between two versions', () => {
   expect(lotChanges(lot, lot)).toEqual([]);
   expect(
     lotChanges(lot, {
@@ -115,7 +115,7 @@ test("lists the tracked fields that changed between two versions", () => {
   ).toEqual([LotField.APPRAISAL_VALUE, LotField.DISCOUNT, LotField.PRICE, LotField.SALE_TYPE]);
 });
 
-test("reads and writes every tracked field of a lot", () => {
+test('reads and writes every tracked field of a lot', () => {
   const values = [
     PRICE_IN_CENTS,
     0,
@@ -147,9 +147,9 @@ test("reads and writes every tracked field of a lot", () => {
   expect(withFieldValue(lot, LotField.SALE_TYPE, PRICE_IN_CENTS).saleType).toBeNull();
 });
 
-test("keeps a member correction when a later list changes another field", () => {
+test('keeps a member correction when a later list changes another field', () => {
   const corrected = withFieldValue(lot, LotField.PRIVATE_AREA, MEASURED_AREA_IN_SQUARE_DECIMETERS);
-  const reported = { ...lot, description: "New text", priceInCents: LOWER_PRICE_IN_CENTS };
+  const reported = { ...lot, description: 'New text', priceInCents: LOWER_PRICE_IN_CENTS };
   expect(mergeReportedLot(corrected, reported, [LotField.PRICE])).toEqual({
     ...reported,
     privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,

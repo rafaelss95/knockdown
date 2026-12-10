@@ -1,14 +1,14 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import { costsCsvPath, resumeMoves } from "#source/client/api/lots.ts";
-import { boardColumnLabel, copy } from "#source/client/copy.ts";
-import { lotFactsText, lotPricesText, lotTitle, mapLink } from "#source/client/lot-summary.ts";
-import { LotPhoto } from "#source/client/parts/lot-photo.tsx";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { dossierPath, lotPath } from "#source/client/paths.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import { costsCsvPath, resumeMoves } from '#source/client/api/lots.ts';
+import { boardColumnLabel, copy } from '#source/client/copy.ts';
+import { lotFactsText, lotPricesText, lotTitle, mapLink } from '#source/client/lot-summary.ts';
+import { LotPhoto } from '#source/client/parts/lot-photo.tsx';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { StageDeadline } from '#source/client/parts/stage-deadline.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { dossierPath, lotPath } from '#source/client/paths.ts';
 
 export function LotHeader(props: LotHeaderProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -17,7 +17,7 @@ export function LotHeader(props: LotHeaderProps): JSX.Element {
       <p class="label">{boardColumnLabel(props.view.opportunity.boardColumn)}</p>
       <Show when={props.view.opportunity.isHeld}>
         <p class="inline-form">
-          <span class="muted">{copy.heldNote}</span>{" "}
+          <span class="muted">{copy.heldNote}</span>{' '}
           <button
             class="button button-quiet"
             disabled={action.isSaving()}
@@ -36,11 +36,11 @@ export function LotHeader(props: LotHeaderProps): JSX.Element {
       <StageDeadline showsMissing showsPrice stage={props.view.analysis.upcomingStage} />
       <Show when={props.view.clashingLots.length > 0}>
         <p class="warning">
-          {copy.clashingLots}{" "}
+          {copy.clashingLots}{' '}
           <For each={props.view.clashingLots}>
             {(lot, index) => (
               <>
-                {index() > 0 ? ", " : ""}
+                {index() > 0 ? ', ' : ''}
                 <a href={lotPath(lot.opportunityId)}>{lot.address}</a>
               </>
             )}
@@ -51,13 +51,13 @@ export function LotHeader(props: LotHeaderProps): JSX.Element {
         <Show when={props.view.opportunity.lot.link.length > 0}>
           <a href={props.view.opportunity.lot.link} rel="noreferrer" target="_blank">
             {copy.source}
-          </a>{" "}
-          ·{" "}
+          </a>{' '}
+          ·{' '}
         </Show>
         <a href={mapLink(props.view.opportunity.lot)} rel="noreferrer" target="_blank">
           {copy.openMap}
-        </a>{" "}
-        · <a href={dossierPath(props.view.opportunity.id)}>{copy.dossier}</a> ·{" "}
+        </a>{' '}
+        · <a href={dossierPath(props.view.opportunity.id)}>{copy.dossier}</a> ·{' '}
         <a href={costsCsvPath(props.view.opportunity.id)}>{copy.downloadCosts}</a>
       </p>
     </header>

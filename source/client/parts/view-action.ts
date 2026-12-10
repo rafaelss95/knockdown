@@ -1,5 +1,5 @@
-import { createSignal } from "solid-js";
-import { problemsOf } from "#source/client/api/transport.ts";
+import { createSignal } from 'solid-js';
+import { problemsOf } from '#source/client/api/transport.ts';
 
 export function createViewAction<T>(show: (view: T) => void): ViewAction<T> {
   const [problems, setProblems] = createSignal<readonly string[]>([]);

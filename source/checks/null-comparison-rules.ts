@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
-import ts from "typescript";
-import { isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
 
-const scopedRoots = ["scripts", "source"];
+const scopedRoots = ['scripts', 'source'];
 
 export function nullComparisonProblems(root: string): readonly string[] {
   const problems: string[] = [];
@@ -11,15 +11,15 @@ export function nullComparisonProblems(root: string): readonly string[] {
     if (!isScopedComparisonFile(filePath, root)) {
       continue;
     }
-    const text = readFileSync(filePath, "utf8");
+    const text = readFileSync(filePath, 'utf8');
     problems.push(...undefinedEqualityProblems(filePath, text));
   }
   return problems;
 }
 
 function isScopedComparisonFile(filePath: string, root: string): boolean {
-  const relative = filePath.slice(root.length + 1).replaceAll("\\", "/");
-  const top = relative.split("/")[0] ?? "";
+  const relative = filePath.slice(root.length + 1).replaceAll('\\', '/');
+  const top = relative.split('/')[0] ?? '';
   if (!scopedRoots.includes(top)) {
     return false;
   }
@@ -27,7 +27,7 @@ function isScopedComparisonFile(filePath: string, root: string): boolean {
 }
 
 function undefinedEqualityProblems(filePath: string, text: string): readonly string[] {
-  if (filePath.endsWith("null-comparison-rules.ts")) {
+  if (filePath.endsWith('null-comparison-rules.ts')) {
     return [];
   }
   if (!isScriptFile(filePath)) {
@@ -60,5 +60,5 @@ function isStrictUndefinedComparison(node: ts.BinaryExpression): boolean {
 }
 
 function isUndefinedIdentifier(node: ts.Node): boolean {
-  return ts.isIdentifier(node) && node.text === "undefined";
+  return ts.isIdentifier(node) && node.text === 'undefined';
 }

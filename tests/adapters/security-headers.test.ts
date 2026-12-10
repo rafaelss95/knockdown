@@ -1,33 +1,33 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { expect, test } from "vitest";
-import { jsonResponse } from "#source/adapters/http/responses.ts";
-import { repositoryRoot } from "#tests/repository-root.ts";
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { jsonResponse } from '#source/adapters/http/responses.ts';
+import { repositoryRoot } from '#tests/repository-root.ts';
 
 const headerLinePattern = /^\s+([A-Za-z-]+): (.+)$/u;
 
 function staticFileHeaders(): Map<string, string> {
-  const text = readFileSync(join(repositoryRoot(), "source/client/public/_headers"), "utf8");
+  const text = readFileSync(join(repositoryRoot(), 'source/client/public/_headers'), 'utf8');
   const headers = new Map<string, string>();
-  for (const line of text.split("\n")) {
+  for (const line of text.split('\n')) {
     const match = headerLinePattern.exec(line);
     if (match == null) {
       continue;
     }
-    const [, name = "", value = ""] = match;
+    const [, name = '', value = ''] = match;
     headers.set(name.toLowerCase(), value);
   }
   return headers;
 }
 
-test("sends the app with the same security headers as the API", () => {
+test('sends the app with the same security headers as the API', () => {
   const apiHeaders = jsonResponse({}).headers;
   const headers = staticFileHeaders();
   expect([...headers.keys()]).toEqual([
-    "content-security-policy",
-    "referrer-policy",
-    "x-content-type-options",
-    "x-frame-options",
+    'content-security-policy',
+    'referrer-policy',
+    'x-content-type-options',
+    'x-frame-options',
   ]);
   for (const [name, value] of headers) {
     expect(value).toBe(apiHeaders.get(name));

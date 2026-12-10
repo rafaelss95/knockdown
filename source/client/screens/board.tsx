@@ -1,12 +1,12 @@
-import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
-import type { CardDrag } from "#source/client/parts/card-drag.ts";
-import type { OpportunityListItem } from "#source/contract/shared.ts";
-import type { BoardColumn } from "#source/domain/board.ts";
-import { loadBoard } from "#source/client/api/groups.ts";
-import { moveCard } from "#source/client/api/lots.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
+import type { JSX } from '@solidjs/web';
+import { useParams } from '@solidjs/router';
+import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
+import type { CardDrag } from '#source/client/parts/card-drag.ts';
+import type { OpportunityListItem } from '#source/contract/shared.ts';
+import type { BoardColumn } from '#source/domain/board.ts';
+import { loadBoard } from '#source/client/api/groups.ts';
+import { moveCard } from '#source/client/api/lots.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
 import {
   boardColumnLabel,
   boardRuleLabel,
@@ -15,22 +15,22 @@ import {
   moveCardLabel,
   moveReasonQuestion,
   verdictLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formText, submittedForm } from "#source/client/forms.ts";
-import { lotTitle } from "#source/client/lot-summary.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { createCardDrag } from "#source/client/parts/card-drag.ts";
-import { MiniRuler } from "#source/client/parts/mini-ruler.tsx";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { StageDeadline } from "#source/client/parts/stage-deadline.tsx";
-import { lotPath } from "#source/client/paths.ts";
-import { verdictTone } from "#source/client/verdict-summary.ts";
-import { boardColumns, manualMoveProblem } from "#source/domain/board.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formText, submittedForm } from '#source/client/forms.ts';
+import { lotTitle } from '#source/client/lot-summary.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { createCardDrag } from '#source/client/parts/card-drag.ts';
+import { MiniRuler } from '#source/client/parts/mini-ruler.tsx';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { StageDeadline } from '#source/client/parts/stage-deadline.tsx';
+import { lotPath } from '#source/client/paths.ts';
+import { verdictTone } from '#source/client/verdict-summary.ts';
+import { boardColumns, manualMoveProblem } from '#source/domain/board.ts';
 
 export function BoardScreen(): JSX.Element {
   const params = useParams();
-  const view = createMemo(async () => loadBoard(params["groupId"] ?? ""));
+  const view = createMemo(async () => loadBoard(params['groupId'] ?? ''));
   const moves = createBoardMoves(() => view().items);
   usePageTitle(() => view().group.name);
   return (
@@ -39,13 +39,13 @@ export function BoardScreen(): JSX.Element {
       <p aria-live="polite" class="visually-hidden">
         {moves.announcement()}
       </p>
-      <div class="board" data-dragging={moves.drag.draggedId() == null ? undefined : "true"}>
+      <div class="board" data-dragging={moves.drag.draggedId() == null ? undefined : 'true'}>
         <For each={boardColumns()}>
           {(column) => (
             <section
               class="board-column"
               data-column={column}
-              data-drop-target={moves.isDropTarget(column) ? "true" : undefined}
+              data-drop-target={moves.isDropTarget(column) ? 'true' : undefined}
             >
               <h2>{boardColumnLabel(column)}</h2>
               <p class="muted">{boardRuleLabel(column)}</p>
@@ -78,16 +78,16 @@ function BoardCard(props: BoardCardProps): JSX.Element {
   };
   return (
     <li
-      aria-busy={props.moves.busyId() === opportunityId() ? "true" : "false"}
+      aria-busy={props.moves.busyId() === opportunityId() ? 'true' : 'false'}
       class="card"
-      data-arrived={props.moves.arrivedId() === opportunityId() ? "true" : undefined}
+      data-arrived={props.moves.arrivedId() === opportunityId() ? 'true' : undefined}
       data-card={opportunityId()}
-      data-dragging={props.moves.drag.draggedId() === opportunityId() ? "true" : undefined}
+      data-dragging={props.moves.drag.draggedId() === opportunityId() ? 'true' : undefined}
     >
       <div class="card-top">
         <a href={lotPath(opportunityId())}>{title()}</a>
         <button
-          aria-expanded={props.moves.chooserId() === opportunityId() ? "true" : "false"}
+          aria-expanded={props.moves.chooserId() === opportunityId() ? 'true' : 'false'}
           aria-label={moveCardLabel(title())}
           class="icon-button card-handle"
           onClick={choose}
@@ -131,7 +131,7 @@ function MoveChooser(props: BoardCardProps): JSX.Element {
   const current = (): BoardColumn => props.moves.columnOf(props.item);
   const submit = (event: SubmitEvent): void => {
     const form = submittedForm(event);
-    const to = enumValue(boardColumns(), formText(form, "to"));
+    const to = enumValue(boardColumns(), formText(form, 'to'));
     if (to == null) {
       return;
     }
@@ -171,7 +171,7 @@ function ReasonForm(props: BoardCardProps): JSX.Element {
     if (column == null) {
       return;
     }
-    await props.moves.move(props.item, column, formText(form, "reason"));
+    await props.moves.move(props.item, column, formText(form, 'reason'));
   };
   onSettled(() => {
     field?.focus();
@@ -208,7 +208,7 @@ function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMov
   const [busyId, setBusyId] = createSignal<string | null>(null);
   const [arrivedId, setArrivedId] = createSignal<string | null>(null);
   const [problems, setProblems] = createSignal<CardProblems | null>(null);
-  const [announcement, setAnnouncement] = createSignal("");
+  const [announcement, setAnnouncement] = createSignal('');
   const columnOf = (item: OpportunityListItem): BoardColumn =>
     placedColumns().get(item.opportunity.id) ?? item.opportunity.boardColumn;
   const place = (opportunityId: string, column: BoardColumn | null): void => {
@@ -254,9 +254,9 @@ function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMov
     }
   };
   const request = (item: OpportunityListItem, to: BoardColumn): void => {
-    const problem = manualMoveProblem(columnOf(item), to, "");
+    const problem = manualMoveProblem(columnOf(item), to, '');
     if (problem == null) {
-      void move(item, to, "");
+      void move(item, to, '');
       return;
     }
     setChooserId(null);

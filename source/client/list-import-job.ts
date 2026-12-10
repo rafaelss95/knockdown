@@ -1,6 +1,6 @@
-import type { ImportPartView, ImportResultView } from "#source/contract/api.ts";
-import { finishListImport, sendListPart, settleBoard } from "#source/client/api/groups.ts";
-import { HEAD_LINE_COUNT, PART_LINE_COUNT } from "#source/contract/list-import.ts";
+import type { ImportPartView, ImportResultView } from '#source/contract/api.ts';
+import { finishListImport, sendListPart, settleBoard } from '#source/client/api/groups.ts';
+import { HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import.ts';
 
 const MAXIMUM_FAILURE_COUNT = 4;
 const MINIMUM_PART_LINE_COUNT = 1;
@@ -8,9 +8,9 @@ const PART_DIVISOR_AFTER_FAILURE = 2;
 const RETRY_DELAY_IN_MILLISECONDS = 1000;
 
 export enum ImportEnd {
-  FINISHED = "finished",
-  REFUSED = "refused",
-  STOPPED = "stopped",
+  FINISHED = 'finished',
+  REFUSED = 'refused',
+  STOPPED = 'stopped',
 }
 
 export async function importListInParts(job: ListImportJob): Promise<ImportOutcome> {
@@ -63,9 +63,9 @@ async function sentPart(job: ListImportJob, part: SentPart): Promise<ImportPartV
 
 function decodedText(bytes: Uint8Array): string {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    return Array.from(bytes, (byte) => String.fromCodePoint(byte)).join("");
+    return Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('');
   }
 }
 
@@ -101,7 +101,7 @@ type ImportTotals = {
   changed: number;
   created: number;
   listedIdentifiers: string[];
-  rejectedRows: ImportPartView["rejectedRows"][number][];
+  rejectedRows: ImportPartView['rejectedRows'][number][];
   skipped: number;
   states: string[];
   unchanged: number;

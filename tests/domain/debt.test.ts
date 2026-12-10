@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
-import type { Debt } from "#source/domain/debt.ts";
-import { isCalendarDate } from "#source/domain/calendar.ts";
+import { expect, test } from 'vitest';
+import type { Debt } from '#source/domain/debt.ts';
+import { isCalendarDate } from '#source/domain/calendar.ts';
 import {
   buyerDebtInCents,
   DebtKind,
@@ -12,7 +12,7 @@ import {
   DebtStatus,
   debtTotalInCents,
   hasPropertyTaxDebt,
-} from "#source/domain/debt.ts";
+} from '#source/domain/debt.ts';
 
 const PRINCIPAL_IN_CENTS = 120_000;
 const FINE_IN_CENTS = 2400;
@@ -26,21 +26,21 @@ const LATER_YEAR = 2026;
 
 function propertyTax(overrides: Partial<Debt> = {}): Debt {
   return {
-    description: "",
+    description: '',
     fineInCents: FINE_IN_CENTS,
     interestInCents: INTEREST_IN_CENTS,
     kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
     payer: DebtPayer.BUYER,
     principalInCents: PRINCIPAL_IN_CENTS,
-    referenceDate: "2026-12-08",
-    source: "City hall portal",
+    referenceDate: '2026-12-08',
+    source: 'City hall portal',
     status: DebtStatus.ACTIVE_DEBT,
     year: TAX_YEAR,
     ...overrides,
   };
 }
 
-test("adds principal, fine, and interest, and counts only what the buyer pays", () => {
+test('adds principal, fine, and interest, and counts only what the buyer pays', () => {
   const condominium = propertyTax({
     fineInCents: 0,
     interestInCents: 0,
@@ -58,7 +58,7 @@ test("adds principal, fine, and interest, and counts only what the buyer pays", 
   ]);
 });
 
-test("names every gap of a debt line", () => {
+test('names every gap of a debt line', () => {
   expect(debtProblems(propertyTax())).toEqual([]);
   expect(
     debtProblems(
@@ -66,8 +66,8 @@ test("names every gap of a debt line", () => {
         fineInCents: 0,
         interestInCents: 0,
         principalInCents: 0,
-        referenceDate: "2026-13-01",
-        source: " ",
+        referenceDate: '2026-13-01',
+        source: ' ',
         year: FAR_PAST_YEAR,
       }),
     ),
@@ -80,13 +80,13 @@ test("names every gap of a debt line", () => {
   expect(debtProblems(propertyTax({ fineInCents: -1 }))).toEqual([DebtProblem.AMOUNTS]);
 });
 
-test("reads only real calendar dates", () => {
-  expect(["2028-02-29", "2026-02-29", "2026-1-01", ""].map((text) => isCalendarDate(text))).toEqual(
+test('reads only real calendar dates', () => {
+  expect(['2028-02-29', '2026-02-29', '2026-1-01', ''].map((text) => isCalendarDate(text))).toEqual(
     [true, false, false, false],
   );
 });
 
-test("places each debt before, in, or after the year of the acquisition", () => {
+test('places each debt before, in, or after the year of the acquisition', () => {
   expect(
     [
       propertyTax(),

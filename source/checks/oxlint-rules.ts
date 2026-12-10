@@ -1,9 +1,9 @@
-import { isOxlintConfigFile } from "#source/checks/file-kinds.ts";
-import { formatList } from "#source/checks/format-list.ts";
+import { isOxlintConfigFile } from '#source/checks/file-kinds.ts';
+import { formatList } from '#source/checks/format-list.ts';
 
 const commentMarkerLength = 2;
-const recommendedCategories = ["correctness", "pedantic", "perf", "style", "suspicious"];
-const requiredPlugins = ["import", "jest", "oxc", "typescript", "unicorn", "vitest"];
+const recommendedCategories = ['correctness', 'pedantic', 'perf', 'style', 'suspicious'];
+const requiredPlugins = ['import', 'jest', 'oxc', 'typescript', 'unicorn', 'vitest'];
 const OXLINT_IGNORED_MAGIC_NUMBERS = [-1, 0, 1] as const;
 
 export function oxlintIgnoredMagicNumberListMessage(): string {
@@ -22,22 +22,22 @@ export function oxlintConfigProblems(filePath: string, text: string): readonly s
     return [`${filePath} oxlint config is not valid JSON`];
   }
   const problems = [
-    ...categoryProblems(config["categories"]),
-    ...pluginProblems(config["plugins"]),
-    ...magicNumberProblems(config["rules"]),
-    ...disabledRuleProblems(text, config["rules"]),
+    ...categoryProblems(config['categories']),
+    ...pluginProblems(config['plugins']),
+    ...magicNumberProblems(config['rules']),
+    ...disabledRuleProblems(text, config['rules']),
   ];
   return problems.map((problem) => `${filePath} ${problem}`);
 }
 
 export function stripJsonComments(text: string): string {
-  let result = "";
+  let result = '';
   let isInString = false;
   let hasEscaped = false;
   let index = 0;
   while (index < text.length) {
-    const current = text[index] ?? "";
-    const next = text[index + 1] ?? "";
+    const current = text[index] ?? '';
+    const next = text[index + 1] ?? '';
     if (isInString) {
       result += current;
       if (hasEscaped) {
@@ -46,7 +46,7 @@ export function stripJsonComments(text: string): string {
         continue;
       }
       switch (current) {
-        case "\\": {
+        case '\\': {
           hasEscaped = true;
           break;
         }
@@ -64,16 +64,16 @@ export function stripJsonComments(text: string): string {
       index += 1;
       continue;
     }
-    if (current === "/" && next === "/") {
+    if (current === '/' && next === '/') {
       index += commentMarkerLength;
-      while (index < text.length && text[index] !== "\n") {
+      while (index < text.length && text[index] !== '\n') {
         index += 1;
       }
       continue;
     }
-    if (current === "/" && next === "*") {
+    if (current === '/' && next === '*') {
       index += commentMarkerLength;
-      while (index < text.length && !(text[index] === "*" && text[index + 1] === "/")) {
+      while (index < text.length && !(text[index] === '*' && text[index + 1] === '/')) {
         index += 1;
       }
       index += commentMarkerLength;
@@ -99,11 +99,11 @@ function parsedConfig(text: string): JsonRecord | null {
 
 function categoryProblems(categories: unknown): readonly string[] {
   if (!isRecord(categories)) {
-    return ["recommended categories are missing"];
+    return ['recommended categories are missing'];
   }
   const problems: string[] = [];
   for (const category of recommendedCategories) {
-    if (categories[category] !== "error") {
+    if (categories[category] !== 'error') {
       problems.push(`category ${category} is not error`);
     }
   }
@@ -112,7 +112,7 @@ function categoryProblems(categories: unknown): readonly string[] {
 
 function pluginProblems(plugins: unknown): readonly string[] {
   if (!Array.isArray(plugins)) {
-    return ["required plugins are missing"];
+    return ['required plugins are missing'];
   }
   const problems: string[] = [];
   for (const plugin of requiredPlugins) {
@@ -125,42 +125,42 @@ function pluginProblems(plugins: unknown): readonly string[] {
 
 function magicNumberProblems(rules: unknown): readonly string[] {
   if (!isRecord(rules)) {
-    return ["no-magic-numbers is not an error"];
+    return ['no-magic-numbers is not an error'];
   }
-  const rule = rules["no-magic-numbers"];
-  if (!Array.isArray(rule) || rule[0] !== "error") {
-    return ["no-magic-numbers is not an error"];
+  const rule = rules['no-magic-numbers'];
+  if (!Array.isArray(rule) || rule[0] !== 'error') {
+    return ['no-magic-numbers is not an error'];
   }
   const options: unknown = rule[1];
   if (!isRecord(options)) {
-    return ["no-magic-numbers is missing its options"];
+    return ['no-magic-numbers is missing its options'];
   }
   const problems: string[] = [];
-  if (options["detectObjects"] !== false) {
-    problems.push("no-magic-numbers must allow object values");
+  if (options['detectObjects'] !== false) {
+    problems.push('no-magic-numbers must allow object values');
   }
-  if (options["ignoreArrayIndexes"] !== true) {
-    problems.push("no-magic-numbers does not ignore array indexes");
+  if (options['ignoreArrayIndexes'] !== true) {
+    problems.push('no-magic-numbers does not ignore array indexes');
   }
-  if (options["ignoreEnums"] !== true) {
-    problems.push("no-magic-numbers does not ignore enums");
+  if (options['ignoreEnums'] !== true) {
+    problems.push('no-magic-numbers does not ignore enums');
   }
-  if (options["ignoreDefaultValues"] !== true) {
-    problems.push("no-magic-numbers does not ignore default values");
+  if (options['ignoreDefaultValues'] !== true) {
+    problems.push('no-magic-numbers does not ignore default values');
   }
-  if (options["ignoreClassFieldInitialValues"] !== true) {
-    problems.push("no-magic-numbers does not ignore class field initial values");
+  if (options['ignoreClassFieldInitialValues'] !== true) {
+    problems.push('no-magic-numbers does not ignore class field initial values');
   }
-  if (options["ignoreNumericLiteralTypes"] !== true) {
-    problems.push("no-magic-numbers does not ignore numeric literal types");
+  if (options['ignoreNumericLiteralTypes'] !== true) {
+    problems.push('no-magic-numbers does not ignore numeric literal types');
   }
-  if (options["ignoreReadonlyClassProperties"] !== true) {
-    problems.push("no-magic-numbers does not ignore readonly class properties");
+  if (options['ignoreReadonlyClassProperties'] !== true) {
+    problems.push('no-magic-numbers does not ignore readonly class properties');
   }
-  if (options["ignoreTypeIndexes"] !== true) {
-    problems.push("no-magic-numbers does not ignore type indexes");
+  if (options['ignoreTypeIndexes'] !== true) {
+    problems.push('no-magic-numbers does not ignore type indexes');
   }
-  const ignore = options["ignore"];
+  const ignore = options['ignore'];
   if (!Array.isArray(ignore) || !sameNumbers(ignore, [...OXLINT_IGNORED_MAGIC_NUMBERS])) {
     problems.push(oxlintIgnoredMagicNumberListMessage());
   }
@@ -173,17 +173,17 @@ function magicNumberProblems(rules: unknown): readonly string[] {
 }
 
 function extraIgnore(key: string, value: unknown): boolean {
-  if (!key.startsWith("ignore") || key === "ignore") {
+  if (!key.startsWith('ignore') || key === 'ignore') {
     return false;
   }
   if (
-    key === "ignoreArrayIndexes" ||
-    key === "ignoreEnums" ||
-    key === "ignoreDefaultValues" ||
-    key === "ignoreClassFieldInitialValues" ||
-    key === "ignoreNumericLiteralTypes" ||
-    key === "ignoreReadonlyClassProperties" ||
-    key === "ignoreTypeIndexes"
+    key === 'ignoreArrayIndexes' ||
+    key === 'ignoreEnums' ||
+    key === 'ignoreDefaultValues' ||
+    key === 'ignoreClassFieldInitialValues' ||
+    key === 'ignoreNumericLiteralTypes' ||
+    key === 'ignoreReadonlyClassProperties' ||
+    key === 'ignoreTypeIndexes'
   ) {
     return false;
   }
@@ -220,20 +220,20 @@ function disabledRuleProblems(text: string, rules: unknown): readonly string[] {
 function justifiedOffRules(text: string): ReadonlySet<string> {
   const justified = new Set<string>();
   let isPending = false;
-  for (const line of text.split("\n")) {
+  for (const line of text.split('\n')) {
     const trimmed = line.trim();
     if (trimmed.length === 0) {
       continue;
     }
     if (isComment(trimmed)) {
-      if (trimmed.includes("because")) {
+      if (trimmed.includes('because')) {
         isPending = true;
       }
       continue;
     }
     const matched = /^"([^"]+)"\s*:/u.exec(trimmed);
-    if (matched && (isPending || trimmed.includes("because")) && isOffText(trimmed)) {
-      justified.add(matched[1] ?? "");
+    if (matched && (isPending || trimmed.includes('because')) && isOffText(trimmed)) {
+      justified.add(matched[1] ?? '');
     }
     isPending = false;
   }
@@ -241,14 +241,14 @@ function justifiedOffRules(text: string): ReadonlySet<string> {
 }
 
 function isComment(trimmed: string): boolean {
-  return trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*");
+  return trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*');
 }
 
 function isOff(value: unknown): boolean {
-  if (value === "off") {
+  if (value === 'off') {
     return true;
   }
-  return Array.isArray(value) && value[0] === "off";
+  return Array.isArray(value) && value[0] === 'off';
 }
 
 function isOffText(trimmed: string): boolean {
@@ -256,5 +256,5 @@ function isOffText(trimmed: string): boolean {
 }
 
 function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === "object" && value != null && !Array.isArray(value);
+  return typeof value === 'object' && value != null && !Array.isArray(value);
 }

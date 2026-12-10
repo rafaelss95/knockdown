@@ -1,16 +1,16 @@
-import { expect, test } from "vitest";
-import { CostLineKind } from "#source/domain/cost-line.ts";
-import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
+import { expect, test } from 'vitest';
+import { CostLineKind } from '#source/domain/cost-line.ts';
+import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity.ts';
 import {
   aggregateLine,
   costLine,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const MONTHLY_COST_IN_CENTS = 100_000;
 
-test("shows the reference result at four sale prices", () => {
+test('shows the reference result at four sale prices', () => {
   expect(salePriceSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual([
     {
       monthsToSale: 12,
@@ -43,7 +43,7 @@ test("shows the reference result at four sale prices", () => {
   ]);
 });
 
-test("shows months only when a line is monthly", () => {
+test('shows months only when a line is monthly', () => {
   const scenario = referenceScenario({
     costLines: [
       aggregateLine(),
@@ -58,7 +58,7 @@ test("shows months only when a line is monthly", () => {
   expect(monthsSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual([]);
 });
 
-test("shows nothing when the scenario is incomplete", () => {
+test('shows nothing when the scenario is incomplete', () => {
   expect(
     salePriceSensitivity(referenceScenario({ salePriceInCents: null }), REFERENCE_BID_IN_CENTS),
   ).toEqual([]);

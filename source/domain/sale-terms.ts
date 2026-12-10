@@ -5,53 +5,53 @@ import {
   isCalendarDate,
   isClockTime,
   shiftedDate,
-} from "#source/domain/calendar.ts";
+} from '#source/domain/calendar.ts';
 
 const FRESH_CHECK_DAY_COUNT = 7;
-const LAST_MINUTE_OF_DAY = "23:59";
+const LAST_MINUTE_OF_DAY = '23:59';
 
 export enum Acceptance {
-  ACCEPTED = "accepted",
-  PENDING = "pending",
-  REFUSED = "refused",
+  ACCEPTED = 'accepted',
+  PENDING = 'pending',
+  REFUSED = 'refused',
 }
 
 export enum Occupancy {
-  OCCUPIED = "occupied",
-  UNKNOWN = "unknown",
-  VACANT = "vacant",
+  OCCUPIED = 'occupied',
+  UNKNOWN = 'unknown',
+  VACANT = 'vacant',
 }
 
 export enum SaleTermsPart {
-  AUCTIONEER = "auctioneer",
-  COMMISSION_RULE = "commission-rule",
-  DECLARED_DEBTS = "declared-debts",
-  FGTS_ACCEPTANCE = "fgts-acceptance",
-  FINANCING_ACCEPTANCE = "financing-acceptance",
-  OCCUPANCY = "occupancy",
-  PAYMENT_RULES = "payment-rules",
-  SOURCE = "source",
-  STAGES = "stages",
+  AUCTIONEER = 'auctioneer',
+  COMMISSION_RULE = 'commission-rule',
+  DECLARED_DEBTS = 'declared-debts',
+  FGTS_ACCEPTANCE = 'fgts-acceptance',
+  FINANCING_ACCEPTANCE = 'financing-acceptance',
+  OCCUPANCY = 'occupancy',
+  PAYMENT_RULES = 'payment-rules',
+  SOURCE = 'source',
+  STAGES = 'stages',
 }
 
 export enum SaleTermsProblem {
-  ACCEPTANCE_WITHOUT_SOURCE = "acceptance-without-source",
-  STAGE_DATE = "stage-date",
-  STAGE_ORDER = "stage-order",
-  STAGE_PRICE = "stage-price",
-  STAGE_TIME = "stage-time",
+  ACCEPTANCE_WITHOUT_SOURCE = 'acceptance-without-source',
+  STAGE_DATE = 'stage-date',
+  STAGE_ORDER = 'stage-order',
+  STAGE_PRICE = 'stage-price',
+  STAGE_TIME = 'stage-time',
 }
 
 export function emptySaleTerms(): SaleTerms {
   return {
-    auctioneer: "",
-    commissionRule: "",
-    declaredDebts: "",
+    auctioneer: '',
+    commissionRule: '',
+    declaredDebts: '',
     fgtsAcceptance: Acceptance.PENDING,
     financingAcceptance: Acceptance.PENDING,
     occupancy: Occupancy.UNKNOWN,
-    paymentRules: "",
-    source: "",
+    paymentRules: '',
+    source: '',
     stages: [],
   };
 }
@@ -68,7 +68,7 @@ export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
     problems.push(SaleTermsProblem.STAGE_DATE);
   }
   const isInOrder = terms.stages.every(
-    (stage, index) => index === 0 || (terms.stages[index - 1]?.startsOn ?? "") < stage.startsOn,
+    (stage, index) => index === 0 || (terms.stages[index - 1]?.startsOn ?? '') < stage.startsOn,
   );
   if (!isInOrder) {
     problems.push(SaleTermsProblem.STAGE_ORDER);

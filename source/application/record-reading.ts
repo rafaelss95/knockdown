@@ -1,11 +1,11 @@
-import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { RecordReading } from "#source/domain/record-reading.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { memberActivity } from "#source/application/audit.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { recordProblems } from "#source/domain/record-reading.ts";
+import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { RecordReading } from '#source/domain/record-reading.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { memberActivity } from '#source/application/audit.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { recordProblems } from '#source/domain/record-reading.ts';
 
 export async function saveRecordReading(
   ports: Ports,

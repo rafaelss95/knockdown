@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   addDealMember,
   joinDeal,
@@ -6,32 +6,32 @@ import {
   setDealTerms,
   setShareMode,
   updateDealMember,
-} from "#source/application/deal.ts";
-import { answerChecklistItem, recordReview } from "#source/application/diligence.ts";
-import { simulateGroup } from "#source/application/group-simulation.ts";
-import { recordLotField } from "#source/application/lot-fields.ts";
-import { signIn } from "#source/application/people.ts";
-import { showLot } from "#source/application/scenario-editing.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { ChecklistItem, ChecklistStatus, SaleType } from "#source/domain/diligence.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
-import { LotField } from "#source/domain/lot.ts";
-import { DealAssumption, Profession, ReviewProblem } from "#source/domain/review.ts";
-import { TaskKind } from "#source/domain/tasks.ts";
-import { referenceDeal } from "#tests/support/deal-setup.ts";
+} from '#source/application/deal.ts';
+import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
+import { simulateGroup } from '#source/application/group-simulation.ts';
+import { recordLotField } from '#source/application/lot-fields.ts';
+import { signIn } from '#source/application/people.ts';
+import { showLot } from '#source/application/scenario-editing.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import { LotField } from '#source/domain/lot.ts';
+import { DealAssumption, Profession, ReviewProblem } from '#source/domain/review.ts';
+import { TaskKind } from '#source/domain/tasks.ts';
+import { referenceDeal } from '#tests/support/deal-setup.ts';
 import {
   FIRST_CONTRIBUTION_IN_CENTS,
   SECOND_CONTRIBUTION_IN_CENTS,
   THIRD_CONTRIBUTION_IN_CENTS,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
 const POCKET_CEILING_IN_CENTS = 9_000_000;
 const PROPORTIONAL_POCKET_CEILING_IN_CENTS = 12_000_000;
 const POCKET_BID_LIMIT_IN_CENTS = 5_642_589;
 
-test("keeps one bidder and lets the group switch the share mode", async () => {
+test('keeps one bidder and lets the group switch the share mode', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second] = people;
   if (first == null || second == null) {
@@ -54,7 +54,7 @@ test("keeps one bidder and lets the group switch the share mode", async () => {
   expect(updated.shareMode).toBe(ShareMode.PROPORTIONAL);
 });
 
-test("plans with proportional shares once every contribution is known", async () => {
+test('plans with proportional shares once every contribution is known', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -65,13 +65,13 @@ test("plans with proportional shares once every contribution is known", async ()
   expect(view.analysis.groupPlan?.groupBidCeilingInCents).toBe(PROPORTIONAL_CEILING_IN_CENTS);
 });
 
-test("adds only group members to a deal and removes them on request", async () => {
+test('adds only group members to a deal and removes them on request', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, , third] = people;
   if (first == null || third == null) {
     return;
   }
-  const stranger = await signIn(ports, "stranger@example.test");
+  const stranger = await signIn(ports, 'stranger@example.test');
   await expect(addDealMember(ports, first, opportunity.id, stranger.id)).rejects.toThrow(
     ValidationError,
   );
@@ -89,7 +89,7 @@ test("adds only group members to a deal and removes them on request", async () =
   ).rejects.toThrow(ValidationError);
 });
 
-test("records the purchase structure and the exit rule and asks for them while missing", async () => {
+test('records the purchase structure and the exit rule and asks for them while missing', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -100,11 +100,11 @@ test("records the purchase structure and the exit rule and asks for them while m
     TaskKind.CHOOSE_PURCHASE_STRUCTURE,
   );
   const updated = await setDealTerms(ports, first, opportunity.id, {
-    exitRule: " The others buy the share at the paid amount ",
+    exitRule: ' The others buy the share at the paid amount ',
     purchaseStructure: PurchaseStructure.ALL_ON_RECORD,
   });
   expect(updated).toMatchObject({
-    exitRule: "The others buy the share at the paid amount",
+    exitRule: 'The others buy the share at the paid amount',
     purchaseStructure: PurchaseStructure.ALL_ON_RECORD,
   });
   const after = await showLot(ports, first, opportunity.id, null);
@@ -113,7 +113,7 @@ test("records the purchase structure and the exit rule and asks for them while m
   );
 });
 
-test("turns a checklist concern into a critical task until it is cleared", async () => {
+test('turns a checklist concern into a critical task until it is cleared', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -121,8 +121,8 @@ test("turns a checklist concern into a critical task until it is cleared", async
   }
   await answerChecklistItem(ports, first, opportunity.id, {
     item: ChecklistItem.LIENS,
-    note: " A lien from the bank ",
-    source: "Property record",
+    note: ' A lien from the bank ',
+    source: 'Property record',
     status: ChecklistStatus.CONCERN,
   });
   const concerned = await showLot(ports, first, opportunity.id, null);
@@ -135,15 +135,15 @@ test("turns a checklist concern into a critical task until it is cleared", async
   expect(concerned.analysis.checklistAnswers).toEqual([
     {
       item: ChecklistItem.LIENS,
-      note: "A lien from the bank",
-      source: "Property record",
+      note: 'A lien from the bank',
+      source: 'Property record',
       status: ChecklistStatus.CONCERN,
     },
   ]);
   await answerChecklistItem(ports, first, opportunity.id, {
     item: ChecklistItem.LIENS,
-    note: "Cleared by the lawyer",
-    source: "Lawyer review",
+    note: 'Cleared by the lawyer',
+    source: 'Lawyer review',
     status: ChecklistStatus.CLEAR,
   });
   const cleared = await showLot(ports, first, opportunity.id, null);
@@ -151,14 +151,14 @@ test("turns a checklist concern into a critical task until it is cleared", async
   await expect(
     answerChecklistItem(ports, first, opportunity.id, {
       item: ChecklistItem.COURT_CASE,
-      note: "",
-      source: "",
+      note: '',
+      source: '',
       status: ChecklistStatus.CLEAR,
     }),
   ).rejects.toThrow(ValidationError);
 });
 
-test("keeps the shared checklist answers and drops the others when the sale type changes", async () => {
+test('keeps the shared checklist answers and drops the others when the sale type changes', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -167,14 +167,14 @@ test("keeps the shared checklist answers and drops the others when the sale type
   for (const item of [ChecklistItem.EVICTION_STEPS, ChecklistItem.LIENS]) {
     await answerChecklistItem(ports, first, opportunity.id, {
       item,
-      note: "",
-      source: "Property record",
+      note: '',
+      source: 'Property record',
       status: ChecklistStatus.CONCERN,
     });
   }
   await recordLotField(ports, first, opportunity.id, LotField.SALE_TYPE, SaleType.JUDICIAL, {
     evidenceClass: EvidenceClass.CONFIRMED,
-    source: "Auction notice",
+    source: 'Auction notice',
   });
   const judicial = await showLot(ports, first, opportunity.id, null);
   expect(judicial.analysis.checklistAnswers.map((answer) => answer.item)).toEqual([
@@ -184,7 +184,7 @@ test("keeps the shared checklist answers and drops the others when the sale type
   expect(concerns.map((task) => task.subject)).toEqual([ChecklistItem.LIENS]);
 });
 
-test("asks for a professional review until a member records one for every subject", async () => {
+test('asks for a professional review until a member records one for every subject', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {
@@ -199,10 +199,10 @@ test("asks for a professional review until a member records one for every subjec
   });
   const stored = await recordReview(ports, first, opportunity.id, {
     profession: Profession.LAWYER,
-    professionalName: " Ana Souza ",
-    registrationNumber: "OAB/SE 1234",
-    reviewedOn: "2026-12-08",
-    scope: "Read the notice and the property record.",
+    professionalName: ' Ana Souza ',
+    registrationNumber: 'OAB/SE 1234',
+    reviewedOn: '2026-12-08',
+    scope: 'Read the notice and the property record.',
     subjects: [
       ChecklistItem.LIENS,
       ChecklistItem.EVICTION_STEPS,
@@ -213,7 +213,7 @@ test("asks for a professional review until a member records one for every subjec
   expect(stored).toMatchObject({
     authorName: first.displayName,
     review: {
-      professionalName: "Ana Souza",
+      professionalName: 'Ana Souza',
       subjects: [
         ChecklistItem.LIENS,
         ChecklistItem.EVICTION_STEPS,
@@ -226,7 +226,7 @@ test("asks for a professional review until a member records one for every subjec
   expect(reviewed.analysis.uncoveredReviews).toEqual([]);
   expect(reviewed.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.REQUEST_REVIEW);
   await setDealTerms(ports, first, opportunity.id, {
-    exitRule: "",
+    exitRule: '',
     purchaseStructure: PurchaseStructure.COMPANY,
   });
   const structured = await showLot(ports, first, opportunity.id, null);
@@ -234,16 +234,16 @@ test("asks for a professional review until a member records one for every subjec
   await expect(
     recordReview(ports, first, opportunity.id, {
       profession: Profession.ACCOUNTANT,
-      professionalName: "",
-      registrationNumber: "CRC/SE 99",
-      reviewedOn: "2026-12-08",
-      scope: "Structure",
+      professionalName: '',
+      registrationNumber: 'CRC/SE 99',
+      reviewedOn: '2026-12-08',
+      scope: 'Structure',
       subjects: [DealAssumption.PURCHASE_STRUCTURE],
     }),
   ).rejects.toThrow(new ValidationError([ReviewProblem.PROFESSIONAL_NAME, ReviewProblem.SUBJECTS]));
 });
 
-test("simulates another share mode or member count and keeps the saved deal", async () => {
+test('simulates another share mode or member count and keeps the saved deal', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first] = people;
   if (first == null) {

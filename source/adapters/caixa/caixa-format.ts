@@ -1,23 +1,23 @@
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
 
 export enum CaixaColumn {
-  ADDRESS = "endereco",
-  APPRAISAL = "valor de avaliacao",
-  CITY = "cidade",
-  DESCRIPTION = "descricao",
-  DISCOUNT = "desconto",
-  DISTRICT = "bairro",
-  IDENTIFIER = "n do imovel",
-  LINK = "link de acesso",
-  PRICE = "preco",
-  SALE_TYPE = "modalidade de venda",
-  STATE = "uf",
+  ADDRESS = 'endereco',
+  APPRAISAL = 'valor de avaliacao',
+  CITY = 'cidade',
+  DESCRIPTION = 'descricao',
+  DISCOUNT = 'desconto',
+  DISTRICT = 'bairro',
+  IDENTIFIER = 'n do imovel',
+  LINK = 'link de acesso',
+  PRICE = 'preco',
+  SALE_TYPE = 'modalidade de venda',
+  STATE = 'uf',
 }
 
-const listUrlPrefix = "https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_";
-const photoUrlPrefix = "https://venda-imoveis.caixa.gov.br/fotos/F";
-const photoUrlSuffix = "21.jpg";
+const listUrlPrefix = 'https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_';
+const photoUrlPrefix = 'https://venda-imoveis.caixa.gov.br/fotos/F';
+const photoUrlSuffix = '21.jpg';
 
 export function caixaPhotoUrl(identifier: string): string {
   return `${photoUrlPrefix}${identifier}${photoUrlSuffix}`;
@@ -28,33 +28,33 @@ export function caixaListUrl(state: string): string {
 }
 
 export const caixaHeadings = [
-  "N° do imóvel",
-  "UF",
-  "Cidade",
-  "Bairro",
-  "Endereço",
-  "Preço",
-  "Valor de avaliação",
-  "Desconto",
-  "Descrição",
-  "Modalidade de venda",
-  "Link de acesso",
+  'N° do imóvel',
+  'UF',
+  'Cidade',
+  'Bairro',
+  'Endereço',
+  'Preço',
+  'Valor de avaliação',
+  'Desconto',
+  'Descrição',
+  'Modalidade de venda',
+  'Link de acesso',
 ] as const;
 
 const kindWords: readonly KindWord[] = [
-  { kind: PropertyKind.APARTMENT, word: "apartamento" },
-  { kind: PropertyKind.HOUSE, word: "casa" },
-  { kind: PropertyKind.LAND, word: "terreno" },
-  { kind: PropertyKind.LAND, word: "gleba" },
-  { kind: PropertyKind.COMMERCIAL, word: "loja" },
-  { kind: PropertyKind.COMMERCIAL, word: "sala" },
-  { kind: PropertyKind.COMMERCIAL, word: "predio" },
-  { kind: PropertyKind.COMMERCIAL, word: "galpao" },
+  { kind: PropertyKind.APARTMENT, word: 'apartamento' },
+  { kind: PropertyKind.HOUSE, word: 'casa' },
+  { kind: PropertyKind.LAND, word: 'terreno' },
+  { kind: PropertyKind.LAND, word: 'gleba' },
+  { kind: PropertyKind.COMMERCIAL, word: 'loja' },
+  { kind: PropertyKind.COMMERCIAL, word: 'sala' },
+  { kind: PropertyKind.COMMERCIAL, word: 'predio' },
+  { kind: PropertyKind.COMMERCIAL, word: 'galpao' },
 ];
 const saleTypeWords: readonly SaleTypeWord[] = [
-  { saleType: SaleType.OPEN_BIDDING, word: "licitacao" },
-  { saleType: SaleType.EXTRAJUDICIAL, word: "leilao" },
-  { saleType: SaleType.DIRECT_SALE, word: "venda" },
+  { saleType: SaleType.OPEN_BIDDING, word: 'licitacao' },
+  { saleType: SaleType.EXTRAJUDICIAL, word: 'leilao' },
+  { saleType: SaleType.DIRECT_SALE, word: 'venda' },
 ];
 
 export const addressPatterns = {

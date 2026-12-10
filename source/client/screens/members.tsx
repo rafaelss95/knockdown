@@ -1,8 +1,8 @@
-import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
-import { createMemo, createSignal, For, Show } from "solid-js";
-import type { AssumptionsRequest, SettingsView } from "#source/contract/api.ts";
-import type { CityPrice } from "#source/contract/shared.ts";
+import type { JSX } from '@solidjs/web';
+import { useParams } from '@solidjs/router';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
+import type { CityPrice } from '#source/contract/shared.ts';
 import {
   addMember,
   loadSettings,
@@ -10,7 +10,7 @@ import {
   saveRule,
   saveSearch,
   settleBoard,
-} from "#source/client/api/groups.ts";
+} from '#source/client/api/groups.ts';
 import {
   copy,
   defaultPlaceholder,
@@ -19,15 +19,15 @@ import {
   hoursText,
   propertyKindLabel,
   saleTypeLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
 import {
   basisPointsToField,
   centsToField,
   parseCents,
   formatCalendarDate,
   formatPercent,
-} from "#source/client/format.ts";
+} from '#source/client/format.ts';
 import {
   clearTypedFields,
   formText,
@@ -36,67 +36,67 @@ import {
   optionalCents,
   optionalWholeNumber,
   submittedForm,
-} from "#source/client/forms.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { defaultAssumptions } from "#source/contract/shared.ts";
-import { DecisionRule } from "#source/domain/decision.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
+} from '#source/client/forms.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { defaultAssumptions } from '#source/contract/shared.ts';
+import { DecisionRule } from '#source/domain/decision.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
 
 enum AssumptionUnit {
-  MONEY = "money",
-  MONTHS = "months",
-  PERCENT = "percent",
+  MONEY = 'money',
+  MONTHS = 'months',
+  PERCENT = 'percent',
 }
 
 const assumptionFields: readonly AssumptionField[] = [
-  { label: copy.targetReturn, name: "targetReturnInBasisPoints", unit: AssumptionUnit.PERCENT },
-  { label: copy.appraisalShare, name: "appraisalShareInBasisPoints", unit: AssumptionUnit.PERCENT },
-  { label: copy.monthsToSale, name: "monthsToSale", unit: AssumptionUnit.MONTHS },
+  { label: copy.targetReturn, name: 'targetReturnInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.appraisalShare, name: 'appraisalShareInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.monthsToSale, name: 'monthsToSale', unit: AssumptionUnit.MONTHS },
   {
     label: copy.assumedCommission,
-    name: "auctioneerCommissionInBasisPoints",
+    name: 'auctioneerCommissionInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
   {
     label: copy.assumedTransferTax,
-    name: "propertyTransferTaxInBasisPoints",
+    name: 'propertyTransferTaxInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.assumedDeed, name: "deedAndRegistrationInCents", unit: AssumptionUnit.MONEY },
+  { label: copy.assumedDeed, name: 'deedAndRegistrationInCents', unit: AssumptionUnit.MONEY },
   {
     label: copy.assumedLegalAdvisory,
-    name: "legalAdvisoryInBasisPoints",
+    name: 'legalAdvisoryInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.assumedDocuments, name: "documentsInCents", unit: AssumptionUnit.MONEY },
+  { label: copy.assumedDocuments, name: 'documentsInCents', unit: AssumptionUnit.MONEY },
   {
     label: copy.assumedRenovationPerSquareMeter,
-    name: "renovationPerSquareMeterInCents",
+    name: 'renovationPerSquareMeterInCents',
     unit: AssumptionUnit.MONEY,
   },
-  { label: copy.assumedRenovation, name: "renovationInCents", unit: AssumptionUnit.MONEY },
+  { label: copy.assumedRenovation, name: 'renovationInCents', unit: AssumptionUnit.MONEY },
   {
     label: copy.assumedCondominiumFee,
-    name: "condominiumFeePerMonthInCents",
+    name: 'condominiumFeePerMonthInCents',
     unit: AssumptionUnit.MONEY,
   },
   {
     label: copy.assumedPropertyTax,
-    name: "municipalPropertyTaxPerMonthInCents",
+    name: 'municipalPropertyTaxPerMonthInCents',
     unit: AssumptionUnit.MONEY,
   },
-  { label: copy.assumedEviction, name: "evictionInCents", unit: AssumptionUnit.MONEY },
-  { label: copy.assumedEvictionFees, name: "evictionFeesInCents", unit: AssumptionUnit.MONEY },
-  { label: copy.assumedBrokerage, name: "brokerageInBasisPoints", unit: AssumptionUnit.PERCENT },
-  { label: copy.assumedIncomeTax, name: "incomeTaxInBasisPoints", unit: AssumptionUnit.PERCENT },
+  { label: copy.assumedEviction, name: 'evictionInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumedEvictionFees, name: 'evictionFeesInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumedBrokerage, name: 'brokerageInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.assumedIncomeTax, name: 'incomeTaxInBasisPoints', unit: AssumptionUnit.PERCENT },
 ];
 
 export function MembersScreen(): JSX.Element {
   const params = useParams();
-  const groupId = createMemo(() => params["groupId"] ?? "");
+  const groupId = createMemo(() => params['groupId'] ?? '');
   const [view, setView] = createSignal(async () => loadSettings(groupId()));
   const show = (next: SettingsView): void => {
     setView(next);
@@ -120,7 +120,7 @@ function MembersPanel(props: SettingsPartProps): JSX.Element {
   const action = createViewAction<SettingsView>((view) => props.onView(view));
   const submit = async (event: SubmitEvent): Promise<void> => {
     const formElement = event.currentTarget;
-    const email = formText(submittedForm(event), "email");
+    const email = formText(submittedForm(event), 'email');
     const isSaved = await action.run(async () => addMember(props.groupId, { email }));
     if (isSaved && formElement instanceof HTMLFormElement) {
       clearTypedFields(formElement);
@@ -178,7 +178,7 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
                   <input
                     defaultValue={assumptionText(saved[field.name], field.unit)}
                     id={`assumption-${field.name}`}
-                    inputmode={field.unit === AssumptionUnit.MONTHS ? "numeric" : "decimal"}
+                    inputmode={field.unit === AssumptionUnit.MONTHS ? 'numeric' : 'decimal'}
                     name={field.name}
                     placeholder={defaultText(field) ?? undefined}
                     type="text"
@@ -193,20 +193,20 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
                   <div class="form-inline">
                     <input
                       aria-label={copy.city}
-                      defaultValue={price?.city ?? ""}
+                      defaultValue={price?.city ?? ''}
                       name="pricedCity"
                       type="text"
                     />
                     <input
                       aria-label={copy.state}
-                      defaultValue={price?.state ?? ""}
+                      defaultValue={price?.state ?? ''}
                       maxlength="2"
                       name="pricedState"
                       type="text"
                     />
                     <input
                       aria-label={copy.district}
-                      defaultValue={price?.district ?? ""}
+                      defaultValue={price?.district ?? ''}
                       name="pricedDistrict"
                       type="text"
                     />
@@ -233,19 +233,19 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
 }
 
 function typedCityPrices(form: FormData): CityPrice[] {
-  const states = formTexts(form, "pricedState");
-  const districts = formTexts(form, "pricedDistrict");
-  const prices = formTexts(form, "cityPricePerSquareMeter");
+  const states = formTexts(form, 'pricedState');
+  const districts = formTexts(form, 'pricedDistrict');
+  const prices = formTexts(form, 'cityPricePerSquareMeter');
   const cityPrices: CityPrice[] = [];
-  for (const [index, city] of formTexts(form, "pricedCity").entries()) {
+  for (const [index, city] of formTexts(form, 'pricedCity').entries()) {
     if (city.trim().length === 0) {
       continue;
     }
     cityPrices.push({
       city,
-      district: districts[index] ?? "",
-      pricePerSquareMeterInCents: parseCents(prices[index] ?? "") ?? -1,
-      state: states[index] ?? "",
+      district: districts[index] ?? '',
+      pricePerSquareMeterInCents: parseCents(prices[index] ?? '') ?? -1,
+      state: states[index] ?? '',
     });
   }
   return cityPrices;
@@ -276,7 +276,7 @@ function assumptionText(value: number | null, unit: AssumptionUnit): string {
       return centsToField(value);
     }
     case AssumptionUnit.MONTHS: {
-      return value == null ? "" : String(value);
+      return value == null ? '' : String(value);
     }
     case AssumptionUnit.PERCENT: {
       return basisPointsToField(value);
@@ -295,7 +295,7 @@ function RulesPanel(props: SettingsPartProps): JSX.Element {
             class="form form-inline"
             onSubmit={async (event) => {
               const rule =
-                enumValue(Object.values(DecisionRule), formText(submittedForm(event), "rule")) ??
+                enumValue(Object.values(DecisionRule), formText(submittedForm(event), 'rule')) ??
                 item.rule;
               await action.run(async () =>
                 saveRule(props.groupId, { rule, subject: item.subject }),
@@ -325,18 +325,18 @@ function RulesPanel(props: SettingsPartProps): JSX.Element {
 
 function SearchPanel(props: SettingsPartProps): JSX.Element {
   const action = createViewAction<SettingsView>((view) => props.onView(view));
-  const search = (): SettingsView["details"]["group"]["savedSearch"] =>
+  const search = (): SettingsView['details']['group']['savedSearch'] =>
     props.view.details.group.savedSearch;
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () =>
       saveSearch(props.groupId, {
-        cities: listOf(formText(form, "cities")),
-        kinds: membersOf(Object.values(PropertyKind), formTexts(form, "kinds")),
-        maximumPriceInCents: optionalCents(form, "maximumPrice"),
-        minimumDiscountInBasisPoints: optionalBasisPoints(form, "minimumDiscount"),
-        saleTypes: membersOf(Object.values(SaleType), formTexts(form, "saleTypes")),
-        states: listOf(formText(form, "states")).map((state) => state.toUpperCase()),
+        cities: listOf(formText(form, 'cities')),
+        kinds: membersOf(Object.values(PropertyKind), formTexts(form, 'kinds')),
+        maximumPriceInCents: optionalCents(form, 'maximumPrice'),
+        minimumDiscountInBasisPoints: optionalBasisPoints(form, 'minimumDiscount'),
+        saleTypes: membersOf(Object.values(SaleType), formTexts(form, 'saleTypes')),
+        states: listOf(formText(form, 'states')).map((state) => state.toUpperCase()),
       }),
     );
   };
@@ -348,14 +348,14 @@ function SearchPanel(props: SettingsPartProps): JSX.Element {
           <form class="form" onSubmit={submit}>
             <label for="search-states">{copy.states}</label>
             <input
-              defaultValue={saved.states.join(", ")}
+              defaultValue={saved.states.join(', ')}
               id="search-states"
               name="states"
               type="text"
             />
             <label for="search-cities">{copy.cities}</label>
             <input
-              defaultValue={saved.cities.join(", ")}
+              defaultValue={saved.cities.join(', ')}
               id="search-cities"
               name="cities"
               type="text"
@@ -370,7 +370,7 @@ function SearchPanel(props: SettingsPartProps): JSX.Element {
                       name="kinds"
                       type="checkbox"
                       value={kind}
-                    />{" "}
+                    />{' '}
                     {propertyKindLabel(kind)}
                   </label>
                 )}
@@ -386,7 +386,7 @@ function SearchPanel(props: SettingsPartProps): JSX.Element {
                       name="saleTypes"
                       type="checkbox"
                       value={saleType}
-                    />{" "}
+                    />{' '}
                     {saleTypeLabel(saleType)}
                   </label>
                 )}
@@ -446,10 +446,10 @@ function PilotPanel(props: PilotPanelProps): JSX.Element {
         </For>
       </dl>
       <p class="muted">
-        {copy.weeklyTriage}:{" "}
+        {copy.weeklyTriage}:{' '}
         {props.view.metrics.weeklyTriageCounts
           .map((week) => `${formatCalendarDate(week.weekStart)}: ${String(week.count)}`)
-          .join(" · ")}
+          .join(' · ')}
       </p>
     </section>
   );
@@ -457,7 +457,7 @@ function PilotPanel(props: PilotPanelProps): JSX.Element {
 
 function listOf(text: string): string[] {
   return text
-    .split(",")
+    .split(',')
     .map((item) => item.trim())
     .filter((item) => item.length > 0);
 }
@@ -479,7 +479,7 @@ type AssumptionField = {
   unit: AssumptionUnit;
 };
 
-type NumericAssumption = Exclude<keyof AssumptionsRequest, "cityPrices">;
+type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
 
 type PilotFigure = {
   label: string;

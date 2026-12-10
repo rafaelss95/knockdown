@@ -2,52 +2,52 @@ import type {
   BoundValue,
   Database,
   PreparedStatement,
-} from "#source/adapters/database/database.ts";
+} from '#source/adapters/database/database.ts';
 import type {
   Activity,
   ImportRepository,
   ListingChange,
   Opportunity,
   VersionRecord,
-} from "#source/application/ports.ts";
-import { jsonChunks, jsonFields } from "#source/adapters/database/json-rows.ts";
+} from '#source/application/ports.ts';
+import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows.ts';
 
 const ACTIVITY_COLUMNS = {
-  createdAt: "created_at",
-  createdBy: "created_by",
-  detail: "detail",
-  groupId: "group_id",
-  isAutomatic: "is_automatic",
-  kind: "kind",
-  opportunityId: "opportunity_id",
+  createdAt: 'created_at',
+  createdBy: 'created_by',
+  detail: 'detail',
+  groupId: 'group_id',
+  isAutomatic: 'is_automatic',
+  kind: 'kind',
+  opportunityId: 'opportunity_id',
 } as const;
 
 const OPPORTUNITY_COLUMNS = {
-  boardColumn: "board_column",
-  createdAt: "created_at",
-  createdBy: "created_by",
-  exitRule: "exit_rule",
-  groupId: "group_id",
-  id: "id",
-  isHeld: "is_held",
-  isInLatestList: "is_in_latest_list",
-  lot: "lot",
-  noticeLink: "notice_link",
-  propertyRecordLink: "property_record_link",
-  purchaseStructure: "purchase_structure",
-  shareMode: "share_mode",
-  source: "source",
-  sourceIdentifier: "source_identifier",
-  updatedAt: "updated_at",
+  boardColumn: 'board_column',
+  createdAt: 'created_at',
+  createdBy: 'created_by',
+  exitRule: 'exit_rule',
+  groupId: 'group_id',
+  id: 'id',
+  isHeld: 'is_held',
+  isInLatestList: 'is_in_latest_list',
+  lot: 'lot',
+  noticeLink: 'notice_link',
+  propertyRecordLink: 'property_record_link',
+  purchaseStructure: 'purchase_structure',
+  shareMode: 'share_mode',
+  source: 'source',
+  sourceIdentifier: 'source_identifier',
+  updatedAt: 'updated_at',
 } as const;
 
 const VERSION_COLUMNS = {
-  changedFields: "changed_fields",
-  createdAt: "created_at",
-  createdBy: "created_by",
-  lot: "lot",
-  opportunityId: "opportunity_id",
-  origin: "origin",
+  changedFields: 'changed_fields',
+  createdAt: 'created_at',
+  createdBy: 'created_by',
+  lot: 'lot',
+  opportunityId: 'opportunity_id',
+  origin: 'origin',
 } as const;
 
 const UPDATE_LISTINGS =
@@ -59,7 +59,7 @@ export function importRepository(database: Database): ImportRepository {
       const statements = [
         chunkStatements(
           database,
-          insertQuery("opportunities", OPPORTUNITY_COLUMNS),
+          insertQuery('opportunities', OPPORTUNITY_COLUMNS),
           changes.createdOpportunities.map((opportunity) => opportunityRow(opportunity)),
         ),
         chunkStatements(
@@ -69,12 +69,12 @@ export function importRepository(database: Database): ImportRepository {
         ),
         chunkStatements(
           database,
-          insertQuery("lot_versions", VERSION_COLUMNS),
+          insertQuery('lot_versions', VERSION_COLUMNS),
           changes.versions.map((record) => versionRow(record)),
         ),
         chunkStatements(
           database,
-          insertQuery("activities", ACTIVITY_COLUMNS),
+          insertQuery('activities', ACTIVITY_COLUMNS),
           changes.activities.map((activity) => activityRow(activity)),
         ),
       ].flat();
@@ -87,7 +87,7 @@ export function importRepository(database: Database): ImportRepository {
 }
 
 function insertQuery(table: string, columns: ColumnNames): string {
-  const names = Object.values(columns).join(", ");
+  const names = Object.values(columns).join(', ');
   return `INSERT INTO ${table} (${names}) SELECT ${jsonFields(Object.keys(columns))} FROM json_each(?) ORDER BY key`;
 }
 

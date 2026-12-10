@@ -1,14 +1,14 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import type { ChecklistAnswer, ChecklistEntry } from "#source/domain/diligence.ts";
-import { answerChecklist } from "#source/client/api/lots.ts";
-import { checklistLabel, checklistStatusLabel, copy } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formText, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { checklist, ChecklistStatus } from "#source/domain/diligence.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence.ts';
+import { answerChecklist } from '#source/client/api/lots.ts';
+import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formText, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { checklist, ChecklistStatus } from '#source/domain/diligence.ts';
 
 export function ChecklistPanel(props: ChecklistPanelProps): JSX.Element {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
@@ -41,12 +41,12 @@ function ChecklistItemView(props: ChecklistItemViewProps): JSX.Element {
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
     const status =
-      enumValue(Object.values(ChecklistStatus), formText(form, "status")) ?? ChecklistStatus.OPEN;
+      enumValue(Object.values(ChecklistStatus), formText(form, 'status')) ?? ChecklistStatus.OPEN;
     await action.run(async () =>
       answerChecklist(props.opportunityId, {
         item: props.entry.item,
-        note: formText(form, "note"),
-        source: formText(form, "source"),
+        note: formText(form, 'note'),
+        source: formText(form, 'source'),
         status,
       }),
     );
@@ -57,9 +57,9 @@ function ChecklistItemView(props: ChecklistItemViewProps): JSX.Element {
         <summary>
           {checklistLabel(props.entry.item)}
           <Show when={props.entry.needsLawyer}>
-            {" "}
+            {' '}
             <span class="badge">{copy.needsLawyer}</span>
-          </Show>{" "}
+          </Show>{' '}
           · {answerText(props.answer)}
         </summary>
         <form class="form form-inline" onSubmit={submit}>
@@ -78,14 +78,14 @@ function ChecklistItemView(props: ChecklistItemViewProps): JSX.Element {
           </select>
           <label for={`note-${props.entry.item}`}>{copy.note}</label>
           <input
-            defaultValue={props.answer?.note ?? ""}
+            defaultValue={props.answer?.note ?? ''}
             id={`note-${props.entry.item}`}
             name="note"
             type="text"
           />
           <label for={`source-${props.entry.item}`}>{copy.source}</label>
           <input
-            defaultValue={props.answer?.source ?? ""}
+            defaultValue={props.answer?.source ?? ''}
             id={`source-${props.entry.item}`}
             name="source"
             type="text"
@@ -103,10 +103,10 @@ function ChecklistItemView(props: ChecklistItemViewProps): JSX.Element {
 function answerText(answer: ChecklistAnswer | null): string {
   const parts = [
     checklistStatusLabel(answer?.status ?? ChecklistStatus.OPEN),
-    answer?.note ?? "",
-    answer?.source ?? "",
+    answer?.note ?? '',
+    answer?.source ?? '',
   ];
-  return parts.filter((part) => part.length > 0).join(" · ");
+  return parts.filter((part) => part.length > 0).join(' · ');
 }
 
 type ChecklistItemViewProps = {

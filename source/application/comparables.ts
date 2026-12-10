@@ -1,18 +1,18 @@
-import type { Opportunity, Person, Ports, StoredComparable } from "#source/application/ports.ts";
-import type { Comparable } from "#source/domain/comparable.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { storedScenario } from "#source/application/analysis.ts";
-import { memberActivity } from "#source/application/audit.ts";
-import { comparablesSource } from "#source/application/cost-template.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { saveScenarioInputs } from "#source/application/scenario-editing.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
+import type { Opportunity, Person, Ports, StoredComparable } from '#source/application/ports.ts';
+import type { Comparable } from '#source/domain/comparable.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { storedScenario } from '#source/application/analysis.ts';
+import { memberActivity } from '#source/application/audit.ts';
+import { comparablesSource } from '#source/application/cost-template.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { saveScenarioInputs } from '#source/application/scenario-editing.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
 import {
   comparableProblems,
   comparableSummary,
   ComparableProblem,
-} from "#source/domain/comparable.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
+} from '#source/domain/comparable.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export async function addComparable(
   ports: Ports,

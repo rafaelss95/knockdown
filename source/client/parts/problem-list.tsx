@@ -1,6 +1,6 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import { problemText } from "#source/client/copy.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import { problemText } from '#source/client/copy.ts';
 
 export function ProblemList(props: ProblemListProps): JSX.Element {
   return (

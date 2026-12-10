@@ -1,14 +1,14 @@
-import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import { saveDealTerms } from "#source/client/api/lots.ts";
-import { copy, purchaseStructureLabel } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formText, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { PurchaseStructure } from "#source/domain/group.ts";
-import { DealAssumption } from "#source/domain/review.ts";
+import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import { saveDealTerms } from '#source/client/api/lots.ts';
+import { copy, purchaseStructureLabel } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formText, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { PurchaseStructure } from '#source/domain/group.ts';
+import { DealAssumption } from '#source/domain/review.ts';
 
 export function DealTermsPanel(props: DealTermsPanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -20,10 +20,10 @@ export function DealTermsPanel(props: DealTermsPanelProps): JSX.Element {
     const form = submittedForm(event);
     await action.run(async () =>
       saveDealTerms(props.view.opportunity.id, {
-        exitRule: formText(form, "exitRule"),
+        exitRule: formText(form, 'exitRule'),
         purchaseStructure: enumValue(
           Object.values(PurchaseStructure),
-          formText(form, "purchaseStructure"),
+          formText(form, 'purchaseStructure'),
         ),
       }),
     );

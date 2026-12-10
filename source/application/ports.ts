@@ -1,44 +1,44 @@
-import type { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
-import type { BoardColumn } from "#source/domain/board.ts";
-import type { Comparable } from "#source/domain/comparable.ts";
-import type { CostLine } from "#source/domain/cost-line.ts";
-import type { Debt } from "#source/domain/debt.ts";
-import type { DecisionRule, DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
-import type { ChecklistAnswer } from "#source/domain/diligence.ts";
-import type { Evidence } from "#source/domain/evidence.ts";
-import type { MemberRole, PurchaseStructure, ShareMode } from "#source/domain/group.ts";
-import type { FieldVersion } from "#source/domain/lot-evidence.ts";
-import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from "#source/domain/lot.ts";
-import type { RecordReading } from "#source/domain/record-reading.ts";
-import type { ProfessionalReview } from "#source/domain/review.ts";
-import type { SaleTerms } from "#source/domain/sale-terms.ts";
-import type { Verdict } from "#source/domain/verdict.ts";
+import type { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
+import type { BoardColumn } from '#source/domain/board.ts';
+import type { Comparable } from '#source/domain/comparable.ts';
+import type { CostLine } from '#source/domain/cost-line.ts';
+import type { Debt } from '#source/domain/debt.ts';
+import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
+import type { ChecklistAnswer } from '#source/domain/diligence.ts';
+import type { Evidence } from '#source/domain/evidence.ts';
+import type { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import type { FieldVersion } from '#source/domain/lot-evidence.ts';
+import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
+import type { RecordReading } from '#source/domain/record-reading.ts';
+import type { ProfessionalReview } from '#source/domain/review.ts';
+import type { SaleTerms } from '#source/domain/sale-terms.ts';
+import type { Verdict } from '#source/domain/verdict.ts';
 
 export enum ActivityKind {
-  BID_RECORDED = "bid-recorded",
-  BID_UNDONE = "bid-undone",
-  CARD_MOVED = "card-moved",
-  CHECKLIST_ANSWERED = "checklist-answered",
-  COMPARABLE_ADDED = "comparable-added",
-  COMPARABLE_REMOVED = "comparable-removed",
-  COST_LINE_REMOVED = "cost-line-removed",
-  COST_LINE_SAVED = "cost-line-saved",
-  DAILY_RUN = "daily-run",
-  DEAL_CHANGED = "deal-changed",
-  DEBT_RECORDED = "debt-recorded",
-  DEBT_REMOVED = "debt-removed",
-  DOCUMENTS_CHANGED = "documents-changed",
-  LIST_CHECKED = "list-checked",
-  LIST_IMPORTED = "list-imported",
-  LOT_CHANGED = "lot-changed",
-  LOT_CREATED = "lot-created",
-  RECORD_READ = "record-read",
-  REVIEW_RECORDED = "review-recorded",
-  SALE_TERMS_CHANGED = "sale-terms-changed",
-  SALE_TERMS_CHECKED = "sale-terms-checked",
-  SCENARIO_CHANGED = "scenario-changed",
-  SETTINGS_CHANGED = "settings-changed",
-  VOTE_CAST = "vote-cast",
+  BID_RECORDED = 'bid-recorded',
+  BID_UNDONE = 'bid-undone',
+  CARD_MOVED = 'card-moved',
+  CHECKLIST_ANSWERED = 'checklist-answered',
+  COMPARABLE_ADDED = 'comparable-added',
+  COMPARABLE_REMOVED = 'comparable-removed',
+  COST_LINE_REMOVED = 'cost-line-removed',
+  COST_LINE_SAVED = 'cost-line-saved',
+  DAILY_RUN = 'daily-run',
+  DEAL_CHANGED = 'deal-changed',
+  DEBT_RECORDED = 'debt-recorded',
+  DEBT_REMOVED = 'debt-removed',
+  DOCUMENTS_CHANGED = 'documents-changed',
+  LIST_CHECKED = 'list-checked',
+  LIST_IMPORTED = 'list-imported',
+  LOT_CHANGED = 'lot-changed',
+  LOT_CREATED = 'lot-created',
+  RECORD_READ = 'record-read',
+  REVIEW_RECORDED = 'review-recorded',
+  SALE_TERMS_CHANGED = 'sale-terms-changed',
+  SALE_TERMS_CHECKED = 'sale-terms-checked',
+  SCENARIO_CHANGED = 'scenario-changed',
+  SETTINGS_CHANGED = 'settings-changed',
+  VOTE_CAST = 'vote-cast',
 }
 
 export type Activity = {

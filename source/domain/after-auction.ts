@@ -1,6 +1,6 @@
-import { auctionDateOf, shiftedDate } from "#source/domain/calendar.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { Occupancy } from "#source/domain/sale-terms.ts";
+import { auctionDateOf, shiftedDate } from '#source/domain/calendar.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { Occupancy } from '#source/domain/sale-terms.ts';
 
 const PAYMENT_DAY_COUNT = 1;
 const CHALLENGE_BUSINESS_DAY_COUNT = 10;
@@ -8,22 +8,22 @@ const SATURDAY = 6;
 const SUNDAY = 0;
 
 export enum AfterAuctionStep {
-  END_LEASE = "end-lease",
-  EVICT = "evict",
-  PAY_BID = "pay-bid",
-  PAY_COMMISSION = "pay-commission",
-  PAY_TRANSFER_TAX = "pay-transfer-tax",
-  REGISTER = "register",
-  REQUEST_TITLE = "request-title",
-  WAIT_CHALLENGE = "wait-challenge",
+  END_LEASE = 'end-lease',
+  EVICT = 'evict',
+  PAY_BID = 'pay-bid',
+  PAY_COMMISSION = 'pay-commission',
+  PAY_TRANSFER_TAX = 'pay-transfer-tax',
+  REGISTER = 'register',
+  REQUEST_TITLE = 'request-title',
+  WAIT_CHALLENGE = 'wait-challenge',
 }
 
 export enum ResaleDocument {
-  CONDOMINIUM_CERTIFICATE = "condominium-certificate",
-  COURT_CERTIFICATES = "court-certificates",
-  MUNICIPAL_TAX_CERTIFICATE = "municipal-tax-certificate",
-  PERSONAL_DOCUMENTS = "personal-documents",
-  PROPERTY_RECORD = "property-record",
+  CONDOMINIUM_CERTIFICATE = 'condominium-certificate',
+  COURT_CERTIFICATES = 'court-certificates',
+  MUNICIPAL_TAX_CERTIFICATE = 'municipal-tax-certificate',
+  PERSONAL_DOCUMENTS = 'personal-documents',
+  PROPERTY_RECORD = 'property-record',
 }
 
 const resaleDocuments = [

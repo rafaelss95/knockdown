@@ -1,25 +1,25 @@
-import type { LotAnalysis } from "#source/application/analysis.ts";
-import type { Opportunity, Person, Ports } from "#source/application/ports.ts";
-import type { Tally, VoteChoice } from "#source/domain/decision.ts";
-import type { Lot } from "#source/domain/lot.ts";
-import { requireGroup, requireOpportunity } from "#source/application/access.ts";
-import { AnalysisDepth, analyzeRecords, groupRecords } from "#source/application/analysis.ts";
-import { automaticActivity, settleOpportunity } from "#source/application/board-automation.ts";
-import { ruleFor } from "#source/application/people.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { BoardColumn } from "#source/domain/board.ts";
-import { DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
-import { ShareMode } from "#source/domain/group.ts";
-import { emptyRecordReading } from "#source/domain/record-reading.ts";
+import type { LotAnalysis } from '#source/application/analysis.ts';
+import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { Tally, VoteChoice } from '#source/domain/decision.ts';
+import type { Lot } from '#source/domain/lot.ts';
+import { requireGroup, requireOpportunity } from '#source/application/access.ts';
+import { AnalysisDepth, analyzeRecords, groupRecords } from '#source/application/analysis.ts';
+import { automaticActivity, settleOpportunity } from '#source/application/board-automation.ts';
+import { ruleFor } from '#source/application/people.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { BoardColumn } from '#source/domain/board.ts';
+import { DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
+import { ShareMode } from '#source/domain/group.ts';
+import { emptyRecordReading } from '#source/domain/record-reading.ts';
 
 export enum LinkKind {
-  NOTICE = "notice",
-  PROPERTY_RECORD = "property-record",
-  SOURCE = "source",
+  NOTICE = 'notice',
+  PROPERTY_RECORD = 'property-record',
+  SOURCE = 'source',
 }
 
-const MANUAL_ORIGIN = "manual";
+const MANUAL_ORIGIN = 'manual';
 
 export async function createOpportunity(
   ports: Ports,
@@ -30,7 +30,7 @@ export async function createOpportunity(
 ): Promise<Opportunity> {
   await requireGroup(ports, actor.id, groupId);
   if ((await ports.opportunities.findBySource(groupId, lot.source, lot.sourceIdentifier)) != null) {
-    throw new ValidationError(["duplicate"]);
+    throw new ValidationError(['duplicate']);
   }
   const opportunity = {
     ...newOpportunity(ports, actor, groupId, lot),
@@ -77,7 +77,7 @@ export async function updateDocuments(
     await ports.activities.add({
       createdAt: now,
       createdBy: actor.id,
-      detail: { documents: changed.join(" ") },
+      detail: { documents: changed.join(' ') },
       groupId: opportunity.groupId,
       isAutomatic: false,
       kind: ActivityKind.DOCUMENTS_CHANGED,
@@ -113,7 +113,7 @@ export async function listOpportunities(
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
       triage,
-      waitingNames: triage.pendingPersonIds.map((personId) => names.get(personId) ?? ""),
+      waitingNames: triage.pendingPersonIds.map((personId) => names.get(personId) ?? ''),
     });
   }
   return items;
@@ -130,14 +130,14 @@ export function newOpportunity(
     boardColumn: BoardColumn.DISCOVERED,
     createdAt: now,
     createdBy: actor.id,
-    exitRule: "",
+    exitRule: '',
     groupId,
     id: ports.identifiers(),
     isHeld: false,
     isInLatestList: true,
     lot,
-    noticeLink: "",
-    propertyRecordLink: "",
+    noticeLink: '',
+    propertyRecordLink: '',
     purchaseStructure: null,
     recordReading: emptyRecordReading(),
     shareMode: ShareMode.EQUAL,

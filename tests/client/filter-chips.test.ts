@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   bathroomCountText,
   bedroomCountText,
@@ -7,13 +7,13 @@ import {
   lotSourceLabel,
   parkingCountText,
   rangeText,
-} from "#source/client/copy.ts";
-import { filterChips } from "#source/client/filter-chips.ts";
-import { emptyListFilter } from "#source/contract/list-query.ts";
-import { BoardColumn } from "#source/domain/board.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { LotSource, PropertyKind } from "#source/domain/lot.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+} from '#source/client/copy.ts';
+import { filterChips } from '#source/client/filter-chips.ts';
+import { emptyListFilter } from '#source/contract/list-query.ts';
+import { BoardColumn } from '#source/domain/board.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { LotSource, PropertyKind } from '#source/domain/lot.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const AUCTION_DAY_COUNT = 7;
 const MINIMUM_AREA = 5000;
@@ -23,13 +23,13 @@ const ROOM_COUNT = 2;
 const FLOOR_NUMBER = 3;
 const MANY = 2;
 
-test("turns every active filter into a chip that removes only itself", () => {
+test('turns every active filter into a chip that removes only itself', () => {
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: AUCTION_DAY_COUNT,
-    city: "Aracaju",
+    city: 'Aracaju',
     columns: [BoardColumn.DISCOVERED],
-    district: "Atalaia",
+    district: 'Atalaia',
     hasElevator: true,
     isAwaitingMyVote: true,
     isGroundFloor: true,
@@ -45,40 +45,40 @@ test("turns every active filter into a chip that removes only itself", () => {
   };
   const chips = filterChips(filter);
   expect(chips.map((chip) => chip.label)).toEqual([
-    "Vale a pena",
-    "Não vale",
+    'Vale a pena',
+    'Não vale',
     expect.any(String),
-    "Apartamento",
+    'Apartamento',
     expect.any(String),
-    "Cidade: Aracaju",
-    "Bairro: Atalaia",
-    "Leilão em até 7 dias",
+    'Cidade: Aracaju',
+    'Bairro: Atalaia',
+    'Leilão em até 7 dias',
     expect.stringMatching(/^Preço: até R\$\s300\.000$/u),
-    "Área: a partir de 50,00 m²",
-    "Desconto: a partir de 30,00%",
-    "Quartos: 2 ou mais",
-    "Banheiros: 2 ou mais",
-    "Térreo",
-    "Com elevador",
-    "Esperando meu voto",
-    "Inclui dados não informados",
+    'Área: a partir de 50,00 m²',
+    'Desconto: a partir de 30,00%',
+    'Quartos: 2 ou mais',
+    'Banheiros: 2 ou mais',
+    'Térreo',
+    'Com elevador',
+    'Esperando meu voto',
+    'Inclui dados não informados',
   ]);
   expect(chips[0]?.remaining.verdicts).toEqual([Verdict.LOSS]);
   expect(chips.at(-1)?.remaining).toEqual({ ...filter, isUnknownKept: false });
   expect(filterChips(emptyListFilter())).toEqual([]);
 });
 
-test("words counts, ranges, floors, and sources", () => {
-  expect(rangeText("A", "B")).toBe("A a B");
-  expect(lotCountText(1)).toBe("1 lote");
-  expect(lotCountText(MANY)).toBe("2 lotes");
-  expect(bedroomCountText(1)).toBe("1 quarto");
-  expect(bathroomCountText(MANY)).toBe("2 banheiros");
-  expect(parkingCountText(1)).toBe("1 vaga");
-  expect(parkingCountText(MANY)).toBe("2 vagas");
-  expect(floorWithElevatorText(FLOOR_NUMBER, null)).toBe("3º andar");
-  expect(floorWithElevatorText(FLOOR_NUMBER, true)).toBe("3º andar · com elevador");
-  expect(floorWithElevatorText(0, false)).toBe("Térreo · sem elevador");
-  expect(lotSourceLabel(LotSource.CAIXA)).toBe("CAIXA");
-  expect(lotSourceLabel(LotSource.MANUAL)).toBe("Lote incluído à mão");
+test('words counts, ranges, floors, and sources', () => {
+  expect(rangeText('A', 'B')).toBe('A a B');
+  expect(lotCountText(1)).toBe('1 lote');
+  expect(lotCountText(MANY)).toBe('2 lotes');
+  expect(bedroomCountText(1)).toBe('1 quarto');
+  expect(bathroomCountText(MANY)).toBe('2 banheiros');
+  expect(parkingCountText(1)).toBe('1 vaga');
+  expect(parkingCountText(MANY)).toBe('2 vagas');
+  expect(floorWithElevatorText(FLOOR_NUMBER, null)).toBe('3º andar');
+  expect(floorWithElevatorText(FLOOR_NUMBER, true)).toBe('3º andar · com elevador');
+  expect(floorWithElevatorText(0, false)).toBe('Térreo · sem elevador');
+  expect(lotSourceLabel(LotSource.CAIXA)).toBe('CAIXA');
+  expect(lotSourceLabel(LotSource.MANUAL)).toBe('Lote incluído à mão');
 });

@@ -1,42 +1,42 @@
-import type { ListFilter } from "#source/application/list-filter.ts";
-import { LotOrder } from "#source/application/list-filter.ts";
-import { BoardColumn } from "#source/domain/board.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import type { ListFilter } from '#source/application/list-filter.ts';
+import { LotOrder } from '#source/application/list-filter.ts';
+import { BoardColumn } from '#source/domain/board.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 export {
   emptyListFilter,
   isFiltering,
   LotOrder,
   lotOrderList,
-} from "#source/application/list-filter.ts";
+} from '#source/application/list-filter.ts';
 
 export enum ListQueryName {
-  AUCTION_DAYS = "auctionDays",
-  AWAITING_MY_VOTE = "awaitingMyVote",
-  BATHROOMS = "bathrooms",
-  BEDROOMS = "bedrooms",
-  CITY = "city",
-  COLUMN = "column",
-  DISTRICT = "district",
-  ELEVATOR = "elevator",
-  GROUND_FLOOR = "groundFloor",
-  KIND = "kind",
-  MAXIMUM_AREA = "maximumArea",
-  MAXIMUM_PRICE = "maximumPrice",
-  MINIMUM_AREA = "minimumArea",
-  MINIMUM_DISCOUNT = "minimumDiscount",
-  MINIMUM_PRICE = "minimumPrice",
-  ORDER = "order",
-  PAGE = "page",
-  SALE_TYPE = "saleType",
-  UNKNOWN_KEPT = "keepUnknown",
-  VERDICT = "verdict",
+  AUCTION_DAYS = 'auctionDays',
+  AWAITING_MY_VOTE = 'awaitingMyVote',
+  BATHROOMS = 'bathrooms',
+  BEDROOMS = 'bedrooms',
+  CITY = 'city',
+  COLUMN = 'column',
+  DISTRICT = 'district',
+  ELEVATOR = 'elevator',
+  GROUND_FLOOR = 'groundFloor',
+  KIND = 'kind',
+  MAXIMUM_AREA = 'maximumArea',
+  MAXIMUM_PRICE = 'maximumPrice',
+  MINIMUM_AREA = 'minimumArea',
+  MINIMUM_DISCOUNT = 'minimumDiscount',
+  MINIMUM_PRICE = 'minimumPrice',
+  ORDER = 'order',
+  PAGE = 'page',
+  SALE_TYPE = 'saleType',
+  UNKNOWN_KEPT = 'keepUnknown',
+  VERDICT = 'verdict',
 }
 
 const FIRST_PAGE_NUMBER = 1;
-const CHECKED_VALUE = "true";
+const CHECKED_VALUE = 'true';
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
@@ -88,9 +88,9 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
 export function listFilterFrom(query: URLSearchParams): ListFilter {
   return {
     auctionDayCount: wholeNumber(query, ListQueryName.AUCTION_DAYS, 1),
-    city: query.get(ListQueryName.CITY) ?? "",
+    city: query.get(ListQueryName.CITY) ?? '',
     columns: membersNamed(Object.values(BoardColumn), query.getAll(ListQueryName.COLUMN)),
-    district: query.get(ListQueryName.DISTRICT) ?? "",
+    district: query.get(ListQueryName.DISTRICT) ?? '',
     hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
     isAwaitingMyVote: query.get(ListQueryName.AWAITING_MY_VOTE) === CHECKED_VALUE,
     isGroundFloor: query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE,
@@ -155,7 +155,7 @@ function appendCheck(query: URLSearchParams, name: ListQueryName, isChecked: boo
 }
 
 function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {
-  const text = (query.get(name) ?? "").trim();
+  const text = (query.get(name) ?? '').trim();
   return /^\d+$/u.test(text) ? Number(text) * unit : null;
 }
 

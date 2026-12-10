@@ -1,28 +1,28 @@
-import type { Evidence } from "#source/domain/evidence.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { percentageOfAmount } from "#source/domain/money.ts";
+import type { Evidence } from '#source/domain/evidence.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { percentageOfAmount } from '#source/domain/money.ts';
 
 export enum CostGroup {
-  ACQUISITION = "acquisition",
-  CARRYING = "carrying",
-  EXIT = "exit",
-  REGULARIZATION = "regularization",
-  RENOVATION = "renovation",
-  TAX = "tax",
+  ACQUISITION = 'acquisition',
+  CARRYING = 'carrying',
+  EXIT = 'exit',
+  REGULARIZATION = 'regularization',
+  RENOVATION = 'renovation',
+  TAX = 'tax',
 }
 
 export enum CostLineKind {
-  AGGREGATE = "aggregate",
-  FIXED = "fixed",
-  INCOME_TAX = "income-tax",
-  MONTHLY = "monthly",
-  PERCENTAGE_OF_BID = "percentage-of-bid",
-  PERCENTAGE_OF_SALE = "percentage-of-sale",
+  AGGREGATE = 'aggregate',
+  FIXED = 'fixed',
+  INCOME_TAX = 'income-tax',
+  MONTHLY = 'monthly',
+  PERCENTAGE_OF_BID = 'percentage-of-bid',
+  PERCENTAGE_OF_SALE = 'percentage-of-sale',
 }
 
 export enum CostTiming {
-  AT_SALE = "at-sale",
-  BEFORE_SALE = "before-sale",
+  AT_SALE = 'at-sale',
+  BEFORE_SALE = 'before-sale',
 }
 
 export function isRateKind(kind: CostLineKind): boolean {

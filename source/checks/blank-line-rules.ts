@@ -1,5 +1,5 @@
-import ts from "typescript";
-import { isAstroFile, isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
+import ts from 'typescript';
+import { isAstroFile, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
 
 const FRONTMATTER_FENCE_LENGTH = 3;
 
@@ -42,7 +42,7 @@ function importGapProblems(filePath: string, text: string, kind: ts.ScriptKind):
     return [];
   }
   const endLine = source.getLineAndCharacterOfPosition(lastImport.end).line;
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const nextLine = lines[endLine + 1];
   if (nextLine != null && nextLine.trim().length === 0) {
     return [];
@@ -105,7 +105,7 @@ function siblingMemberGapProblems(
     }
     if (previous != null && !hasBlankLineBetween(source, previous, statement)) {
       problems.push(
-        `${filePath} must keep a blank line between ${previous.name?.text ?? "function"} and ${statement.name?.text ?? "function"}`,
+        `${filePath} must keep a blank line between ${previous.name?.text ?? 'function'} and ${statement.name?.text ?? 'function'}`,
       );
     }
     previous = statement;
@@ -136,7 +136,7 @@ function objectMemberGapProblems(
 function hasBlankLineBetween(source: ts.SourceFile, left: ts.Node, right: ts.Node): boolean {
   const endLine = source.getLineAndCharacterOfPosition(left.end).line;
   const startLine = source.getLineAndCharacterOfPosition(right.getStart(source)).line;
-  const lines = source.text.split("\n");
+  const lines = source.text.split('\n');
   for (let line = endLine + 1; line < startLine; line += 1) {
     const content = lines[line];
     if (content != null && content.trim().length === 0) {
@@ -147,10 +147,10 @@ function hasBlankLineBetween(source: ts.SourceFile, left: ts.Node, right: ts.Nod
 }
 
 export function formatterBlankLineProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.endsWith("package.json")) {
+  if (!filePath.endsWith('package.json')) {
     return [];
   }
-  if (text.includes("strip-function-blank-lines.ts") && text.includes("--check")) {
+  if (text.includes('strip-function-blank-lines.ts') && text.includes('--check')) {
     return [];
   }
   return [`${filePath} does not check blank lines inside functions`];
@@ -188,7 +188,7 @@ function stripAstro(text: string): string {
 }
 
 function problemsInSource(filePath: string, text: string, kind: ts.ScriptKind): readonly string[] {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const problems: string[] = [];
   for (const line of interiorBlankLines(text, kind)) {
     const content = lines[line];
@@ -200,14 +200,14 @@ function problemsInSource(filePath: string, text: string, kind: ts.ScriptKind): 
 }
 
 function stripSource(text: string, kind: ts.ScriptKind): string {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const blank = new Set(interiorBlankLines(text, kind));
   const kept = lines.filter((line, index) => line.trim().length > 0 || !blank.has(index));
-  return kept.join("\n");
+  return kept.join('\n');
 }
 
 function interiorBlankLines(text: string, kind: ts.ScriptKind): readonly number[] {
-  const source = ts.createSourceFile("snippet.ts", text, ts.ScriptTarget.Latest, true, kind);
+  const source = ts.createSourceFile('snippet.ts', text, ts.ScriptTarget.Latest, true, kind);
   const strings = stringSpans(source);
   const lines: number[] = [];
   const visit = (node: ts.Node): void => {
@@ -267,7 +267,7 @@ function stringSpans(source: ts.SourceFile): readonly LineSpan[] {
 }
 
 function isBlankLine(text: string, line: number): boolean {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const content = lines[line];
   return content != null && content.trim().length === 0;
 }
@@ -276,7 +276,7 @@ function lineStart(text: string, line: number): number {
   let offset = 0;
   let current = 0;
   while (current < line) {
-    const next = text.indexOf("\n", offset);
+    const next = text.indexOf('\n', offset);
     if (next === -1) {
       return text.length;
     }
@@ -311,8 +311,8 @@ function scriptSlices(text: string): readonly ScriptSlice[] {
     if (body == null || index == null) {
       continue;
     }
-    const open = match[0].indexOf(">") + 1;
-    const kind = (match[1] ?? "").includes("tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+    const open = match[0].indexOf('>') + 1;
+    const kind = (match[1] ?? '').includes('tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
     slices.push({
       end: index + open + body.length,
       kind,
@@ -330,10 +330,10 @@ type FrontmatterSlice = {
 };
 
 function frontmatterSlice(text: string): FrontmatterSlice | null {
-  if (!text.startsWith("---")) {
+  if (!text.startsWith('---')) {
     return null;
   }
-  const end = text.indexOf("\n---", FRONTMATTER_FENCE_LENGTH);
+  const end = text.indexOf('\n---', FRONTMATTER_FENCE_LENGTH);
   if (end === -1) {
     return null;
   }

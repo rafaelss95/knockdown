@@ -8,86 +8,86 @@ import {
   isMarkdownFile,
   isMjsFile,
   isTypeScriptSourceFile,
-} from "#source/checks/file-kinds.ts";
+} from '#source/checks/file-kinds.ts';
 
 const COMMENT_MARK_LENGTH = 2;
 const britishSpellings = [
-  "analyse",
-  "apologise",
-  "authorise",
-  "behaviour",
-  "behaviours",
-  "cancelled",
-  "cancelling",
-  "catalogue",
-  "catalogues",
-  "centre",
-  "centres",
-  "colour",
-  "colours",
-  "customise",
-  "emphasise",
-  "favourite",
-  "favourites",
-  "finalise",
-  "grey",
-  "greys",
-  "jewellery",
-  "labelled",
-  "licence",
-  "licences",
-  "maximise",
-  "minimise",
-  "organise",
-  "organised",
-  "organising",
-  "realise",
-  "realised",
-  "recognise",
-  "specialise",
-  "summarise",
-  "travelling",
+  'analyse',
+  'apologise',
+  'authorise',
+  'behaviour',
+  'behaviours',
+  'cancelled',
+  'cancelling',
+  'catalogue',
+  'catalogues',
+  'centre',
+  'centres',
+  'colour',
+  'colours',
+  'customise',
+  'emphasise',
+  'favourite',
+  'favourites',
+  'finalise',
+  'grey',
+  'greys',
+  'jewellery',
+  'labelled',
+  'licence',
+  'licences',
+  'maximise',
+  'minimise',
+  'organise',
+  'organised',
+  'organising',
+  'realise',
+  'realised',
+  'recognise',
+  'specialise',
+  'summarise',
+  'travelling',
 ];
 
 const portugueseWords = [
-  "aporte",
-  "aportes",
-  "arrematacao",
-  "arrematante",
-  "arremate",
-  "avaliacao",
-  "botao",
-  "caucao",
-  "comissao",
-  "condominio",
-  "corretagem",
-  "cota",
-  "cotas",
-  "desconto",
-  "desocupacao",
-  "editais",
-  "edital",
-  "escritura",
-  "imoveis",
-  "imovel",
-  "lance",
-  "lances",
-  "leilao",
-  "leiloeiro",
-  "lote",
-  "lotes",
-  "matricula",
-  "modalidade",
-  "parcela",
-  "prazo",
-  "quadro",
-  "reforma",
-  "triagem",
-  "venda",
-  "vistoria",
+  'aporte',
+  'aportes',
+  'arrematacao',
+  'arrematante',
+  'arremate',
+  'avaliacao',
+  'botao',
+  'caucao',
+  'comissao',
+  'condominio',
+  'corretagem',
+  'cota',
+  'cotas',
+  'desconto',
+  'desocupacao',
+  'editais',
+  'edital',
+  'escritura',
+  'imoveis',
+  'imovel',
+  'lance',
+  'lances',
+  'leilao',
+  'leiloeiro',
+  'lote',
+  'lotes',
+  'matricula',
+  'modalidade',
+  'parcela',
+  'prazo',
+  'quadro',
+  'reforma',
+  'triagem',
+  'venda',
+  'vistoria',
 ];
 
-const brandNames = ["Knockdown"];
+const brandNames = ['Knockdown'];
 
 export function languageProblems(filePath: string, text: string): readonly string[] {
   if (isExempt(filePath) || !isText(filePath)) {
@@ -111,17 +111,17 @@ export function languageProblems(filePath: string, text: string): readonly strin
 }
 
 function isExempt(filePath: string): boolean {
-  const normalized = filePath.replaceAll("\\", "/");
+  const normalized = filePath.replaceAll('\\', '/');
   return (
-    normalized.endsWith("/docs/glossary.md") ||
-    normalized.endsWith("/language-rules.ts") ||
-    normalized.endsWith("/package-lock.json") ||
-    normalized.endsWith("/source/adapters/caixa/caixa-format.ts") ||
-    normalized.endsWith("/source/adapters/email/digest-email.ts") ||
-    normalized.endsWith("/source/application/cost-template.ts") ||
-    normalized.endsWith("/source/client/copy.ts") ||
-    normalized.includes("/tests/client/") ||
-    normalized.includes("/tests/fixtures/")
+    normalized.endsWith('/docs/glossary.md') ||
+    normalized.endsWith('/language-rules.ts') ||
+    normalized.endsWith('/package-lock.json') ||
+    normalized.endsWith('/source/adapters/caixa/caixa-format.ts') ||
+    normalized.endsWith('/source/adapters/email/digest-email.ts') ||
+    normalized.endsWith('/source/application/cost-template.ts') ||
+    normalized.endsWith('/source/client/copy.ts') ||
+    normalized.includes('/tests/client/') ||
+    normalized.includes('/tests/fixtures/')
   );
 }
 
@@ -141,21 +141,21 @@ function isText(filePath: string): boolean {
 function withoutBrand(text: string): string {
   let result = text;
   for (const name of brandNames) {
-    result = result.replaceAll(name, " ");
+    result = result.replaceAll(name, ' ');
   }
   return result;
 }
 
 function markdownProse(text: string): string {
   return withoutBrand(text)
-    .replace(/```[\s\S]*?```/gu, " ")
-    .replace(/`[^`]*`/gu, " ")
-    .replace(/https?:\/\/\S+/gu, " ")
-    .replace(/\/[a-z0-9][a-z0-9-]*/gu, " ");
+    .replace(/```[\s\S]*?```/gu, ' ')
+    .replace(/`[^`]*`/gu, ' ')
+    .replace(/https?:\/\/\S+/gu, ' ')
+    .replace(/\/[a-z0-9][a-z0-9-]*/gu, ' ');
 }
 
 function codeRegions(text: string): string {
-  return `${codeWithoutStrings(text)}\n${testTitles(text).join("\n")}`;
+  return `${codeWithoutStrings(text)}\n${testTitles(text).join('\n')}`;
 }
 
 function testTitles(text: string): readonly string[] {
@@ -170,67 +170,67 @@ function testTitles(text: string): readonly string[] {
 }
 
 function codeWithoutStrings(text: string): string {
-  let result = "";
+  let result = '';
   const stack: string[] = [];
   for (let index = 0; index < text.length; index += 1) {
     const character = text.charAt(index);
-    const quote = stack.at(-1) ?? "";
-    if (quote === "`" && character === "$" && text.charAt(index + 1) === "{") {
-      stack.push("{");
-      result += "  ";
+    const quote = stack.at(-1) ?? '';
+    if (quote === '`' && character === '$' && text.charAt(index + 1) === '{') {
+      stack.push('{');
+      result += '  ';
       index += 1;
       continue;
     }
-    if (quote === "{") {
-      if (character === "{") {
-        stack.push("{");
+    if (quote === '{') {
+      if (character === '{') {
+        stack.push('{');
         result += character;
         continue;
-      } else if (character === "}") {
+      } else if (character === '}') {
         stack.pop();
-        result += " ";
+        result += ' ';
         continue;
-      } else if (character === '"' || character === "'" || character === "`") {
+      } else if (character === '"' || character === "'" || character === '`') {
         stack.push(character);
-        result += " ";
+        result += ' ';
         continue;
       }
       result += character;
       continue;
     }
-    if (quote === '"' || quote === "'" || quote === "`") {
-      if (character === "\\") {
+    if (quote === '"' || quote === "'" || quote === '`') {
+      if (character === '\\') {
         index += 1;
-        result += "  ";
+        result += '  ';
         continue;
       } else if (character === quote) {
         stack.pop();
       }
-      result += " ";
+      result += ' ';
       continue;
     }
-    if (character === "/" && text.charAt(index + 1) === "/") {
-      const end = text.indexOf("\n", index);
+    if (character === '/' && text.charAt(index + 1) === '/') {
+      const end = text.indexOf('\n', index);
       const next = end === -1 ? text.length : end;
       result += text.slice(index, next);
       index = next - 1;
       continue;
     }
-    if (character === "/" && text.charAt(index + 1) === "*") {
-      const end = text.indexOf("*/", index + COMMENT_MARK_LENGTH);
+    if (character === '/' && text.charAt(index + 1) === '*') {
+      const end = text.indexOf('*/', index + COMMENT_MARK_LENGTH);
       const next = end === -1 ? text.length : end + COMMENT_MARK_LENGTH;
       result += text.slice(index, next);
       index = next - 1;
       continue;
     }
-    if (character === "/" && regexCanStart(result)) {
+    if (character === '/' && regexCanStart(result)) {
       index = skipRegex(text, index);
-      result += " ";
+      result += ' ';
       continue;
     }
-    if (character === '"' || character === "'" || character === "`") {
+    if (character === '"' || character === "'" || character === '`') {
       stack.push(character);
-      result += " ";
+      result += ' ';
       continue;
     }
     result += character;
@@ -240,12 +240,12 @@ function codeWithoutStrings(text: string): string {
 
 function regexCanStart(result: string): boolean {
   const trimmed = result.trimEnd();
-  const previous = trimmed.at(-1) ?? "";
+  const previous = trimmed.at(-1) ?? '';
   return (
     previous.length === 0 ||
-    "([{,:;=?&|~!+-*%^".includes(previous) ||
-    trimmed.endsWith("return") ||
-    trimmed.endsWith("case")
+    '([{,:;=?&|~!+-*%^'.includes(previous) ||
+    trimmed.endsWith('return') ||
+    trimmed.endsWith('case')
   );
 }
 
@@ -254,17 +254,17 @@ function skipRegex(text: string, start: number): number {
   let isCharacterClass = false;
   while (index < text.length) {
     const character = text.charAt(index);
-    if (character === "\\") {
+    if (character === '\\') {
       index += COMMENT_MARK_LENGTH;
       continue;
     }
-    if (character === "[") {
+    if (character === '[') {
       isCharacterClass = true;
-    } else if (character === "]") {
+    } else if (character === ']') {
       isCharacterClass = false;
-    } else if (character === "/" && !isCharacterClass) {
+    } else if (character === '/' && !isCharacterClass) {
       return index;
-    } else if (character === "\n") {
+    } else if (character === '\n') {
       return index;
     }
     index += 1;
@@ -287,10 +287,10 @@ function britishSpelling(text: string): string {
 function listedWord(text: string, words: readonly string[]): string {
   const tokens = text.toLowerCase().match(/[a-zà-ÿ]+/gu) ?? [];
   for (const token of tokens) {
-    const plain = token.normalize("NFD").replace(/\p{M}/gu, "");
+    const plain = token.normalize('NFD').replace(/\p{M}/gu, '');
     if (words.includes(plain) || words.includes(token)) {
       return token;
     }
   }
-  return "";
+  return '';
 }

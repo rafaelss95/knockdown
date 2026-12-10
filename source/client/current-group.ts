@@ -1,4 +1,4 @@
-import { createContext, createEffect, createSignal, useContext } from "solid-js";
+import { createContext, createEffect, createSignal, useContext } from 'solid-js';
 
 export const CurrentGroupContext = createContext<CurrentGroup>();
 

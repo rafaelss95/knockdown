@@ -1,4 +1,4 @@
-import type { ListFilter } from "#source/contract/shared.ts";
+import type { ListFilter } from '#source/contract/shared.ts';
 import {
   auctionWithinText,
   boardColumnLabel,
@@ -8,8 +8,8 @@ import {
   rangeText,
   saleTypeLabel,
   verdictLabel,
-} from "#source/client/copy.ts";
-import { formatArea, formatPercent, formatWholeMoney } from "#source/client/format.ts";
+} from '#source/client/copy.ts';
+import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format.ts';
 
 export function filterChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
@@ -44,12 +44,12 @@ export function filterChips(filter: ListFilter): FilterChip[] {
 function textChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filter.city.length > 0) {
-    chips.push({ label: `${copy.city}: ${filter.city}`, remaining: { ...filter, city: "" } });
+    chips.push({ label: `${copy.city}: ${filter.city}`, remaining: { ...filter, city: '' } });
   }
   if (filter.district.length > 0) {
     chips.push({
       label: `${copy.district}: ${filter.district}`,
-      remaining: { ...filter, district: "" },
+      remaining: { ...filter, district: '' },
     });
   }
   if (filter.auctionDayCount != null) {

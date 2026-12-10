@@ -1,8 +1,8 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView, RecordReadingRequest } from "#source/contract/api.ts";
-import type { AlertEntry } from "#source/domain/record-reading.ts";
-import { saveRecordReading } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView, RecordReadingRequest } from '#source/contract/api.ts';
+import type { AlertEntry } from '#source/domain/record-reading.ts';
+import { saveRecordReading } from '#source/client/api/lots.ts';
 import {
   copy,
   noticeKindLabel,
@@ -11,19 +11,19 @@ import {
   riskLevelLabel,
   riskLevelReason,
   saleObjectLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { centsToField } from "#source/client/format.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { centsToField } from '#source/client/format.ts';
 import {
   FormError,
   formText,
   formTexts,
   optionalCents,
   submittedForm,
-} from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { readRecordText } from "#source/client/record-text.ts";
+} from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { readRecordText } from '#source/client/record-text.ts';
 import {
   AlertWeight,
   NoticeKind,
@@ -32,10 +32,10 @@ import {
   recordRiskLevel,
   RiskLevel,
   SaleObject,
-} from "#source/domain/record-reading.ts";
+} from '#source/domain/record-reading.ts';
 
-const NOTIFIED = "true";
-const UNNOTIFIED = "false";
+const NOTIFIED = 'true';
+const UNNOTIFIED = 'false';
 
 export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -46,7 +46,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
     await action.run(async () => saveRecordReading(props.view.opportunity.id, readingFrom(data)));
   };
   const markFromText = (): void => {
-    const textArea = form?.querySelector("textarea");
+    const textArea = form?.querySelector('textarea');
     if (form == null || !(textArea instanceof HTMLTextAreaElement)) {
       return;
     }
@@ -150,7 +150,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
           </select>
           <label for="record-appraisal">{copy.appraisalDate}</label>
           <input
-            defaultValue={reading().appraisalDate ?? ""}
+            defaultValue={reading().appraisalDate ?? ''}
             id="record-appraisal"
             name="appraisalDate"
             type="date"
@@ -200,7 +200,7 @@ function RiskSummary(props: RiskSummaryProps): JSX.Element {
     <p class="record-risk" data-tone={riskTone(level())}>
       <strong>
         {copy.recordRisk}: {riskLevelLabel(level())}.
-      </strong>{" "}
+      </strong>{' '}
       {riskLevelReason(level())}
     </p>
   );
@@ -209,13 +209,13 @@ function RiskSummary(props: RiskSummaryProps): JSX.Element {
 function riskTone(level: RiskLevel): string {
   switch (level) {
     case RiskLevel.HIGH: {
-      return "loss";
+      return 'loss';
     }
     case RiskLevel.LOW: {
-      return "profit";
+      return 'profit';
     }
     case RiskLevel.MEDIUM: {
-      return "warning";
+      return 'warning';
     }
   }
 }
@@ -244,44 +244,44 @@ function AlertList(props: AlertListProps): JSX.Element {
 function toneOf(weight: AlertWeight): string {
   switch (weight) {
     case AlertWeight.BLOCKING: {
-      return "loss";
+      return 'loss';
     }
     case AlertWeight.NOTE: {
-      return "quiet";
+      return 'quiet';
     }
     case AlertWeight.WARNING: {
-      return "warning";
+      return 'warning';
     }
   }
 }
 
 function readingFrom(form: FormData): RecordReadingRequest {
-  const saleObject = enumValue(Object.values(SaleObject), formText(form, "saleObject"));
-  const attachmentText = formText(form, "attachmentCount");
+  const saleObject = enumValue(Object.values(SaleObject), formText(form, 'saleObject'));
+  const attachmentText = formText(form, 'attachmentCount');
   const attachmentCount = attachmentText.length === 0 ? 0 : Number(attachmentText);
   if (saleObject == null || !Number.isSafeInteger(attachmentCount)) {
-    throw new FormError(["record-reading"]);
+    throw new FormError(['record-reading']);
   }
   const flags: RecordFlag[] = [];
-  for (const text of formTexts(form, "flags")) {
+  for (const text of formTexts(form, 'flags')) {
     const flag = enumValue(Object.values(RecordFlag), text);
     if (flag == null) {
       continue;
     }
     flags.push(flag);
   }
-  const appraisalDate = formText(form, "appraisalDate");
+  const appraisalDate = formText(form, 'appraisalDate');
   return {
     appraisalDate: appraisalDate.length === 0 ? null : appraisalDate,
     attachmentCount,
-    contractBalanceInCents: optionalCents(form, "contractBalance"),
+    contractBalanceInCents: optionalCents(form, 'contractBalance'),
     flags,
-    isDebtorNotified: answerOf(form, "record-debtor-notified"),
-    isDebtorToldOfDates: answerOf(form, "record-dates-notified"),
-    isMortgageCreditorNotified: answerOf(form, "notified"),
-    noticeKind: enumValue(Object.values(NoticeKind), formText(form, "noticeKind")),
+    isDebtorNotified: answerOf(form, 'record-debtor-notified'),
+    isDebtorToldOfDates: answerOf(form, 'record-dates-notified'),
+    isMortgageCreditorNotified: answerOf(form, 'notified'),
+    noticeKind: enumValue(Object.values(NoticeKind), formText(form, 'noticeKind')),
     saleObject,
-    source: formText(form, "source"),
+    source: formText(form, 'source'),
   };
 }
 

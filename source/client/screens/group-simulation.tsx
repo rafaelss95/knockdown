@@ -1,12 +1,12 @@
-import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
-import { createMemo, createSignal, For, Show } from "solid-js";
-import type { GroupSimulationRequest, GroupSimulationView } from "#source/contract/api.ts";
-import { loadLot, simulateGroup } from "#source/client/api/lots.ts";
-import { problemsOf } from "#source/client/api/transport.ts";
-import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from "#source/client/copy.ts";
-import { useCurrentGroup } from "#source/client/current-group.ts";
-import { enumValue } from "#source/client/enums.ts";
+import type { JSX } from '@solidjs/web';
+import { useParams } from '@solidjs/router';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { GroupSimulationRequest, GroupSimulationView } from '#source/contract/api.ts';
+import { loadLot, simulateGroup } from '#source/client/api/lots.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy.ts';
+import { useCurrentGroup } from '#source/client/current-group.ts';
+import { enumValue } from '#source/client/enums.ts';
 import {
   basisPointsToField,
   centsToField,
@@ -14,18 +14,18 @@ import {
   formatPercent,
   parseBasisPoints,
   parseCents,
-} from "#source/client/format.ts";
-import { FormError, formText, formTexts, submittedForm } from "#source/client/forms.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { lotPath } from "#source/client/paths.ts";
-import { ShareMode } from "#source/domain/group.ts";
+} from '#source/client/format.ts';
+import { FormError, formText, formTexts, submittedForm } from '#source/client/forms.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { lotPath } from '#source/client/paths.ts';
+import { ShareMode } from '#source/domain/group.ts';
 
 const EXTRA_ROW_COUNT = 2;
 
 export function GroupSimulationScreen(): JSX.Element {
   const params = useParams();
-  const opportunityId = createMemo(() => params["opportunityId"] ?? "");
+  const opportunityId = createMemo(() => params['opportunityId'] ?? '');
   const lot = createMemo(async () => loadLot(opportunityId()));
   const [simulated, setSimulated] = createSignal<GroupSimulationView | null>(null);
   const [problems, setProblems] = createSignal<readonly string[]>([]);
@@ -36,7 +36,7 @@ export function GroupSimulationScreen(): JSX.Element {
       contribution: centsToField(member.maximumContributionInCents),
       share: basisPointsToField(member.typedShareInBasisPoints),
     })),
-    ...Array.from({ length: EXTRA_ROW_COUNT }, () => ({ contribution: "", share: "" })),
+    ...Array.from({ length: EXTRA_ROW_COUNT }, () => ({ contribution: '', share: '' })),
   ];
   const submit = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
@@ -194,22 +194,22 @@ function SimulationResult(props: SimulationResultProps): JSX.Element {
 }
 
 function simulationFrom(form: FormData): GroupSimulationRequest {
-  const shareMode = enumValue(Object.values(ShareMode), formText(form, "shareMode"));
+  const shareMode = enumValue(Object.values(ShareMode), formText(form, 'shareMode'));
   if (shareMode == null) {
-    throw new FormError(["share-mode"]);
+    throw new FormError(['share-mode']);
   }
-  const shares = formTexts(form, "share");
+  const shares = formTexts(form, 'share');
   const contributionsInCents: number[] = [];
   const typedSharesInBasisPoints: (number | null)[] = [];
-  for (const [index, contribution] of formTexts(form, "contribution").entries()) {
+  for (const [index, contribution] of formTexts(form, 'contribution').entries()) {
     if (contribution.trim().length === 0) {
       continue;
     }
     const amountInCents = parseCents(contribution);
     if (amountInCents == null) {
-      throw new FormError(["contributions"]);
+      throw new FormError(['contributions']);
     }
-    const share = (shares[index] ?? "").trim();
+    const share = (shares[index] ?? '').trim();
     contributionsInCents.push(amountInCents);
     typedSharesInBasisPoints.push(share.length === 0 ? null : parseBasisPoints(share));
   }

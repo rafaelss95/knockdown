@@ -1,17 +1,17 @@
-import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import type { DecisionView } from "#source/contract/shared.ts";
-import { castVote } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import type { DecisionView } from '#source/contract/shared.ts';
+import { castVote } from '#source/client/api/lots.ts';
 import {
   copy,
   decisionRuleLabel,
   decisionSubjectLabel,
   outcomeLabel,
-} from "#source/client/copy.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { DecisionSubject, VoteChoice } from "#source/domain/decision.ts";
+} from '#source/client/copy.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 
 export function DecisionPanel(props: DecisionPanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -26,7 +26,7 @@ export function DecisionPanel(props: DecisionPanelProps): JSX.Element {
         {(decision) => (
           <div>
             <p>
-              {decisionSubjectLabel(decision.subject)}: {outcomeLabel(decision.outcome)} ·{" "}
+              {decisionSubjectLabel(decision.subject)}: {outcomeLabel(decision.outcome)} ·{' '}
               {decisionRuleLabel(decision.rule)}
             </p>
             <p class="muted">{votersText(decision)}</p>
@@ -67,11 +67,11 @@ function votersText(decision: DecisionView): string {
     namedGroup(copy.waitingFor, decision.waitingNames),
   ]
     .filter((part) => part.length > 0)
-    .join(" · ");
+    .join(' · ');
 }
 
 function namedGroup(label: string, names: readonly string[]): string {
-  return names.length === 0 ? "" : `${label}: ${names.join(", ")}`;
+  return names.length === 0 ? '' : `${label}: ${names.join(', ')}`;
 }
 
 type DecisionPanelProps = {

@@ -1,16 +1,16 @@
-import { render } from "@solidjs/testing-library";
-import { vi } from "vitest";
-import type { Ports } from "#source/application/ports.ts";
+import { render } from '@solidjs/testing-library';
+import { vi } from 'vitest';
+import type { Ports } from '#source/application/ports.ts';
 import {
   developmentAuthentication,
   refuseEveryone,
-} from "#source/adapters/access/authentication.ts";
-import { handleRequest } from "#source/adapters/http/application-handler.ts";
-import { Application } from "#source/client/application.tsx";
-import { testPorts } from "#tests/support/ports.ts";
+} from '#source/adapters/access/authentication.ts';
+import { handleRequest } from '#source/adapters/http/application-handler.ts';
+import { Application } from '#source/client/application.tsx';
+import { testPorts } from '#tests/support/ports.ts';
 
-const ORIGIN = "http://localhost";
-const OWNER_EMAIL = "owner@example.test";
+const ORIGIN = 'http://localhost';
+const OWNER_EMAIL = 'owner@example.test';
 
 export function serveLocalWorker(
   ports: Ports = testPorts(),
@@ -21,18 +21,18 @@ export function serveLocalWorker(
     ports,
   };
   const requests: string[] = [];
-  vi.stubGlobal("fetch", async (input: string, options: RequestInit = {}) => {
+  vi.stubGlobal('fetch', async (input: string, options: RequestInit = {}) => {
     const url = new URL(input, ORIGIN);
     const headers = new Headers(options.headers);
-    headers.set("Origin", ORIGIN);
-    requests.push(`${options.method ?? "GET"} ${url.pathname}${url.search}`);
+    headers.set('Origin', ORIGIN);
+    requests.push(`${options.method ?? 'GET'} ${url.pathname}${url.search}`);
     return handleRequest(new Request(url, { ...options, headers }), dependencies);
   });
   return { ports, requests };
 }
 
 export function openApplication(path: string): void {
-  window.history.pushState({}, "", path);
+  window.history.pushState({}, '', path);
   render(() => <Application />);
 }
 

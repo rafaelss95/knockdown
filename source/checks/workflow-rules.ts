@@ -1,7 +1,7 @@
-import { isWorkflowFile } from "#source/checks/file-kinds.ts";
+import { isWorkflowFile } from '#source/checks/file-kinds.ts';
 
-const draftCondition = "github.event.pull_request.draft == false";
-const pullRequestTypes = ["opened", "ready_for_review", "reopened", "synchronize"];
+const draftCondition = 'github.event.pull_request.draft == false';
+const pullRequestTypes = ['opened', 'ready_for_review', 'reopened', 'synchronize'];
 
 export function workflowProblems(filePath: string, text: string): readonly string[] {
   if (!isWorkflowFile(filePath)) {
@@ -16,7 +16,7 @@ export function workflowProblems(filePath: string, text: string): readonly strin
       problems.push(`${filePath} pull_request trigger is missing ${type}`);
     }
   }
-  if (!text.includes("cancel-in-progress: true")) {
+  if (!text.includes('cancel-in-progress: true')) {
     problems.push(`${filePath} does not cancel the older run`);
   }
   for (const name of jobNames(text)) {
@@ -32,13 +32,13 @@ function triggersPullRequest(text: string): boolean {
 }
 
 function hasPullRequestType(text: string, type: string): boolean {
-  return new RegExp(`^[ \\t]*-[ \\t]+${type}[ \\t]*$`, "mu").test(text);
+  return new RegExp(`^[ \\t]*-[ \\t]+${type}[ \\t]*$`, 'mu').test(text);
 }
 
 function jobNames(text: string): readonly string[] {
-  const jobs = text.split(/^jobs:\s*$/mu)[1] ?? "";
+  const jobs = text.split(/^jobs:\s*$/mu)[1] ?? '';
   const names: string[] = [];
-  for (const line of jobs.split("\n")) {
+  for (const line of jobs.split('\n')) {
     const match = /^ {2}([a-z0-9-]+):\s*$/u.exec(line);
     if (match?.[1] != null) {
       names.push(match[1]);
@@ -48,10 +48,10 @@ function jobNames(text: string): readonly string[] {
 }
 
 function jobBody(text: string, name: string): string {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const start = lines.indexOf(`  ${name}:`);
   if (start === -1) {
-    return "";
+    return '';
   }
   const body: string[] = [];
   for (const line of lines.slice(start + 1)) {
@@ -60,5 +60,5 @@ function jobBody(text: string, name: string): string {
     }
     body.push(line);
   }
-  return body.join("\n");
+  return body.join('\n');
 }

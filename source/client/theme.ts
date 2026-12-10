@@ -1,10 +1,10 @@
 export enum Theme {
-  DARK = "dark",
-  LIGHT = "light",
-  SYSTEM = "system",
+  DARK = 'dark',
+  LIGHT = 'light',
+  SYSTEM = 'system',
 }
 
-const THEME_STORAGE_KEY = "theme";
+const THEME_STORAGE_KEY = 'theme';
 
 export function storedTheme(): Theme {
   try {
@@ -15,7 +15,7 @@ export function storedTheme(): Theme {
 }
 
 export function shownTheme(): Theme {
-  return themeFrom(document.documentElement.getAttribute("data-theme"));
+  return themeFrom(document.documentElement.getAttribute('data-theme'));
 }
 
 function themeFrom(text: string | null): Theme {
@@ -23,7 +23,7 @@ function themeFrom(text: string | null): Theme {
 }
 
 export function showTheme(theme: Theme): void {
-  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute('data-theme', theme);
 }
 
 export function saveTheme(theme: Theme): boolean {

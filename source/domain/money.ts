@@ -38,7 +38,7 @@ export function flooredQuotient(numerator: bigint, denominator: bigint): bigint 
 export function splitByWeights(amountInCents: number, weights: readonly number[]): number[] {
   const total = weights.reduce((accumulator, weight) => accumulator + BigInt(weight), ZERO_CENTS);
   if (weights.length === 0 || total <= ZERO_CENTS || weights.some((weight) => weight < 0)) {
-    throw new RangeError("weights must be non-negative and add up to more than zero");
+    throw new RangeError('weights must be non-negative and add up to more than zero');
   }
   const amount = BigInt(amountInCents);
   const parts: SplitPart[] = weights.map((weight, index) => {

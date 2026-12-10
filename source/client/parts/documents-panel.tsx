@@ -1,10 +1,10 @@
-import type { JSX } from "@solidjs/web";
-import type { LotPageView } from "#source/contract/api.ts";
-import { saveDocuments } from "#source/client/api/lots.ts";
-import { copy } from "#source/client/copy.ts";
-import { formText, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
+import type { JSX } from '@solidjs/web';
+import type { LotPageView } from '#source/contract/api.ts';
+import { saveDocuments } from '#source/client/api/lots.ts';
+import { copy } from '#source/client/copy.ts';
+import { formText, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
 
 export function DocumentsPanel(props: DocumentsPanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -12,9 +12,9 @@ export function DocumentsPanel(props: DocumentsPanelProps): JSX.Element {
     const form = submittedForm(event);
     await action.run(async () =>
       saveDocuments(props.view.opportunity.id, {
-        noticeLink: formText(form, "noticeLink"),
-        propertyRecordLink: formText(form, "propertyRecordLink"),
-        sourceLink: formText(form, "sourceLink"),
+        noticeLink: formText(form, 'noticeLink'),
+        propertyRecordLink: formText(form, 'propertyRecordLink'),
+        sourceLink: formText(form, 'sourceLink'),
       }),
     );
   };

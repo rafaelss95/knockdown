@@ -3,24 +3,24 @@ const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
 const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
-const moneyFormat = new Intl.NumberFormat("pt-BR", { currency: "BRL", style: "currency" });
-const wholeMoneyFormat = new Intl.NumberFormat("pt-BR", {
-  currency: "BRL",
+const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
+const wholeMoneyFormat = new Intl.NumberFormat('pt-BR', {
+  currency: 'BRL',
   maximumFractionDigits: 0,
-  style: "currency",
+  style: 'currency',
 });
-const decimalFormat = new Intl.NumberFormat("pt-BR", {
+const decimalFormat = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: FRACTION_DIGIT_COUNT,
   minimumFractionDigits: FRACTION_DIGIT_COUNT,
 });
-const calendarDateFormat = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "medium",
-  timeZone: "UTC",
+const calendarDateFormat = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
 });
-const dateFormat = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Sao_Paulo",
+const dateFormat = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
 });
 
 export function formatWholeMoney(amountInCents: number): string {
@@ -28,18 +28,18 @@ export function formatWholeMoney(amountInCents: number): string {
 }
 
 export function formatMoney(amountInCents: number | null): string {
-  return amountInCents == null ? "" : moneyFormat.format(amountInCents / CENTS_PER_REAL);
+  return amountInCents == null ? '' : moneyFormat.format(amountInCents / CENTS_PER_REAL);
 }
 
 export function formatPercent(basisPoints: number | null): string {
   return basisPoints == null
-    ? ""
+    ? ''
     : `${decimalFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
 }
 
 export function formatArea(squareDecimeters: number | null): string {
   if (squareDecimeters == null) {
-    return "";
+    return '';
   }
   return `${decimalFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)} m²`;
 }
@@ -54,17 +54,17 @@ export function formatCalendarDate(isoDate: string): string {
 
 export function centsToInput(amountInCents: number | null): string {
   if (amountInCents == null) {
-    return "";
+    return '';
   }
-  const sign = amountInCents < 0 ? "-" : "";
+  const sign = amountInCents < 0 ? '-' : '';
   const magnitude = Math.abs(amountInCents);
   const reais = Math.trunc(magnitude / CENTS_PER_REAL);
-  const cents = String(magnitude % CENTS_PER_REAL).padStart(FRACTION_DIGIT_COUNT, "0");
+  const cents = String(magnitude % CENTS_PER_REAL).padStart(FRACTION_DIGIT_COUNT, '0');
   return `${sign}${String(reais)}.${cents}`;
 }
 
 export function centsToField(amountInCents: number | null): string {
-  return centsToInput(amountInCents).replace(".", ",");
+  return centsToInput(amountInCents).replace('.', ',');
 }
 
 export function basisPointsToField(basisPoints: number | null): string {
@@ -72,9 +72,9 @@ export function basisPointsToField(basisPoints: number | null): string {
 }
 
 export function parseCents(text: string): number | null {
-  const compact = text.trim().replaceAll(" ", "");
+  const compact = text.trim().replaceAll(' ', '');
   const ungrouped = groupedBrazilianAmount.test(compact)
-    ? compact.replaceAll(".", "").replace(",", ".")
+    ? compact.replaceAll('.', '').replace(',', '.')
     : compact;
   const match = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u.exec(ungrouped);
   if (match == null) {
@@ -82,8 +82,8 @@ export function parseCents(text: string): number | null {
   }
   const [, sign, whole, fraction] = match;
   const cents =
-    Number(whole) * CENTS_PER_REAL + Number((fraction ?? "").padEnd(FRACTION_DIGIT_COUNT, "0"));
-  return sign === "-" ? -cents : cents;
+    Number(whole) * CENTS_PER_REAL + Number((fraction ?? '').padEnd(FRACTION_DIGIT_COUNT, '0'));
+  return sign === '-' ? -cents : cents;
 }
 
 export function parseBasisPoints(text: string): number | null {

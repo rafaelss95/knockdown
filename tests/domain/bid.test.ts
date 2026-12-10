@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from 'vitest';
 import {
   BidProblem,
   BidStatus,
@@ -8,11 +8,11 @@ import {
   nextStatuses,
   openBidTerms,
   PaymentMethod,
-} from "#source/domain/bid.ts";
+} from '#source/domain/bid.ts';
 
 const CEILING_IN_CENTS = 5_642_589;
 
-test("allows only the status changes of a real auction", () => {
+test('allows only the status changes of a real auction', () => {
   expect(Object.values(BidStatus).map((status) => [status, nextStatuses(status)])).toEqual([
     [BidStatus.LOST, []],
     [BidStatus.OUTBID, [BidStatus.LOST, BidStatus.PLACED]],
@@ -25,7 +25,7 @@ test("allows only the status changes of a real auction", () => {
   expect(canChangeStatus(BidStatus.PLANNED, BidStatus.WON)).toBe(false);
 });
 
-test("alerts a bid above the group ceiling", () => {
+test('alerts a bid above the group ceiling', () => {
   expect({
     above: isAboveCeiling(CEILING_IN_CENTS + 1, CEILING_IN_CENTS),
     at: isAboveCeiling(CEILING_IN_CENTS, CEILING_IN_CENTS),
@@ -33,7 +33,7 @@ test("alerts a bid above the group ceiling", () => {
   }).toEqual({ above: true, at: false, unknown: false });
 });
 
-test("accepts open bid terms and refuses a negative deposit or a stage below one", () => {
+test('accepts open bid terms and refuses a negative deposit or a stage below one', () => {
   expect(bidTermsProblems(openBidTerms())).toEqual([]);
   expect(
     bidTermsProblems({ depositInCents: 0, paymentMethod: PaymentMethod.CASH, stageNumber: 1 }),

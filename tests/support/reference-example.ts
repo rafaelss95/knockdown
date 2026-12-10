@@ -1,9 +1,9 @@
-import type { CostLine } from "#source/domain/cost-line.ts";
-import type { Member } from "#source/domain/group.ts";
-import type { Scenario } from "#source/domain/scenario.ts";
-import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { MemberRole } from "#source/domain/group.ts";
+import type { CostLine } from '#source/domain/cost-line.ts';
+import type { Member } from '#source/domain/group.ts';
+import type { Scenario } from '#source/domain/scenario.ts';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { MemberRole } from '#source/domain/group.ts';
 
 export const REFERENCE_BID_IN_CENTS = 7_855_678;
 export const REFERENCE_SALE_PRICE_IN_CENTS = 13_500_000;
@@ -18,18 +18,18 @@ export function aggregateLine(amountInCents: number = REFERENCE_AGGREGATE_COST_I
   return costLine({
     amountInCents,
     kind: CostLineKind.AGGREGATE,
-    label: "Costs, exit, renovation, and income tax",
+    label: 'Costs, exit, renovation, and income tax',
   });
 }
 
 export function costLine(overrides: Partial<CostLine>): CostLine {
   return {
     amountInCents: null,
-    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: "" },
+    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: '' },
     group: CostGroup.ACQUISITION,
     isItemized: false,
     kind: CostLineKind.FIXED,
-    label: "Line",
+    label: 'Line',
     rateInBasisPoints: null,
     timing: CostTiming.BEFORE_SALE,
     ...overrides,

@@ -1,24 +1,24 @@
-import { readFileSync } from "node:fs";
-import { abbreviationProblems } from "#source/checks/abbreviation-rules.ts";
-import { architectureProblems } from "#source/checks/architecture-rules.ts";
+import { readFileSync } from 'node:fs';
+import { abbreviationProblems } from '#source/checks/abbreviation-rules.ts';
+import { architectureProblems } from '#source/checks/architecture-rules.ts';
 import {
   blankLineAfterImportProblems,
   blankLineInsideFunctionProblems,
   formatterBlankLineProblems,
-} from "#source/checks/blank-line-rules.ts";
-import { breakpointProblems } from "#source/checks/breakpoint-rules.ts";
-import { classProblems } from "#source/checks/class-rules.ts";
-import { colorTokenProblems } from "#source/checks/color-token-rules.ts";
-import { controlFlowProblems } from "#source/checks/control-flow-rules.ts";
+} from '#source/checks/blank-line-rules.ts';
+import { breakpointProblems } from '#source/checks/breakpoint-rules.ts';
+import { classProblems } from '#source/checks/class-rules.ts';
+import { colorTokenProblems } from '#source/checks/color-token-rules.ts';
+import { controlFlowProblems } from '#source/checks/control-flow-rules.ts';
 import {
   customPropertyOrderProblems,
   propertyOrderProblems,
-} from "#source/checks/css-order-rules.ts";
-import { cssProblems, missingKeyframeNames } from "#source/checks/css-rules.ts";
-import { cssSpacingProblems, formatterCssProblems } from "#source/checks/css-spacing-rules.ts";
-import { cssVariableProblems } from "#source/checks/css-variable-rules.ts";
-import { cssDepthProblems, folderDepthProblems } from "#source/checks/depth-rules.ts";
-import { fileExtensionProblems } from "#source/checks/file-extension-rules.ts";
+} from '#source/checks/css-order-rules.ts';
+import { cssProblems, missingKeyframeNames } from '#source/checks/css-rules.ts';
+import { cssSpacingProblems, formatterCssProblems } from '#source/checks/css-spacing-rules.ts';
+import { cssVariableProblems } from '#source/checks/css-variable-rules.ts';
+import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules.ts';
+import { fileExtensionProblems } from '#source/checks/file-extension-rules.ts';
 import {
   isConventionScriptFile,
   isCssFile,
@@ -26,29 +26,29 @@ import {
   isOxfmtConfigFile,
   isPackageJsonFile,
   isTypeScriptSourceFile,
-} from "#source/checks/file-kinds.ts";
-import { filenameProblems } from "#source/checks/filename-rules.ts";
-import { listFiles } from "#source/checks/files.ts";
-import { hrefProblems } from "#source/checks/href-rules.ts";
-import { identifierProblems } from "#source/checks/identifier-rules.ts";
-import { importCycleProblems, relativeImportProblems } from "#source/checks/import-rules.ts";
-import { labelProblems } from "#source/checks/label-rules.ts";
-import { languageProblems } from "#source/checks/language-rules.ts";
-import { nullComparisonProblems } from "#source/checks/null-comparison-rules.ts";
-import { oxlintConfigProblems } from "#source/checks/oxlint-rules.ts";
-import { polarityProblems } from "#source/checks/polarity-rules.ts";
-import { quantityNameProblems } from "#source/checks/quantity-rules.ts";
+} from '#source/checks/file-kinds.ts';
+import { filenameProblems } from '#source/checks/filename-rules.ts';
+import { listFiles } from '#source/checks/files.ts';
+import { hrefProblems } from '#source/checks/href-rules.ts';
+import { identifierProblems } from '#source/checks/identifier-rules.ts';
+import { importCycleProblems, relativeImportProblems } from '#source/checks/import-rules.ts';
+import { labelProblems } from '#source/checks/label-rules.ts';
+import { languageProblems } from '#source/checks/language-rules.ts';
+import { nullComparisonProblems } from '#source/checks/null-comparison-rules.ts';
+import { oxlintConfigProblems } from '#source/checks/oxlint-rules.ts';
+import { polarityProblems } from '#source/checks/polarity-rules.ts';
+import { quantityNameProblems } from '#source/checks/quantity-rules.ts';
 import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
-} from "#source/checks/script-conventions-pass.ts";
-import { typescriptProblems } from "#source/checks/typescript-rules.ts";
-import { valueProblems } from "#source/checks/value-rules.ts";
-import { workflowProblems } from "#source/checks/workflow-rules.ts";
+} from '#source/checks/script-conventions-pass.ts';
+import { typescriptProblems } from '#source/checks/typescript-rules.ts';
+import { valueProblems } from '#source/checks/value-rules.ts';
+import { workflowProblems } from '#source/checks/workflow-rules.ts';
 
 export function checkSourceRules(root: string): readonly string[] {
   const problems: string[] = [];
-  let css = "";
+  let css = '';
   problems.push(...architectureProblems(root));
   problems.push(...importCycleProblems(root));
   problems.push(...nullComparisonProblems(root));
@@ -60,7 +60,7 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...identifierProblems(root));
   problems.push(...folderDepthProblems(root));
   for (const filePath of listFiles(root)) {
-    const text = readFileSync(filePath, "utf8");
+    const text = readFileSync(filePath, 'utf8');
     if (isModuleImportFile(filePath)) {
       problems.push(...relativeImportProblems(filePath, text));
     }

@@ -1,22 +1,22 @@
-import type { JSX } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import type { Bid, LotAnalysis } from "#source/contract/shared.ts";
-import type { BidTerms } from "#source/domain/bid.ts";
-import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from "#source/client/api/lots.ts";
-import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { centsToField, formatMoney, parseCents, parseWholeNumber } from "#source/client/format.ts";
-import { FormError, formText, submittedForm } from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
+import type { JSX } from '@solidjs/web';
+import { createSignal, For, Show } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import type { Bid, LotAnalysis } from '#source/contract/shared.ts';
+import type { BidTerms } from '#source/domain/bid.ts';
+import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots.ts';
+import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
+import { FormError, formText, submittedForm } from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
 import {
   BidProblem,
   BidStatus,
   isAboveCeiling,
   nextStatuses,
   PaymentMethod,
-} from "#source/domain/bid.ts";
+} from '#source/domain/bid.ts';
 
 const DEFAULT_STAGE_COUNT = 2;
 
@@ -176,17 +176,17 @@ function BidConfirmation(props: BidConfirmationProps): JSX.Element {
 function BidItem(props: BidItemProps): JSX.Element {
   return (
     <li>
-      {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)} · {copy.ceiling}{" "}
+      {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)} · {copy.ceiling}{' '}
       {formatMoney(props.bid.ceilingInCents)}
-      {bidTermsText(props.bid).length === 0 ? "" : ` · ${bidTermsText(props.bid)}`}
+      {bidTermsText(props.bid).length === 0 ? '' : ` · ${bidTermsText(props.bid)}`}
       <Show when={isAboveCeiling(props.bid.amountInCents, props.bid.ceilingInCents)}>
-        {" "}
+        {' '}
         <span class="badge">{copy.bidAboveCeiling}</span>
       </Show>
       <For each={nextStatuses(props.bid.status)}>
         {(status) => (
           <>
-            {" "}
+            {' '}
             <button
               class="button button-quiet"
               onClick={() => props.onStatus(status)}
@@ -196,7 +196,7 @@ function BidItem(props: BidItemProps): JSX.Element {
             </button>
           </>
         )}
-      </For>{" "}
+      </For>{' '}
       <button class="button button-quiet" onClick={() => props.onUndo()} type="button">
         {copy.remove}
       </button>
@@ -205,13 +205,13 @@ function BidItem(props: BidItemProps): JSX.Element {
 }
 
 function bidFrom(form: FormData): RequestedBid {
-  const amountInCents = parseCents(formText(form, "amount"));
-  const status = enumValue(Object.values(BidStatus), formText(form, "status"));
+  const amountInCents = parseCents(formText(form, 'amount'));
+  const status = enumValue(Object.values(BidStatus), formText(form, 'status'));
   if (amountInCents == null || status == null) {
-    throw new FormError(["bid"]);
+    throw new FormError(['bid']);
   }
-  const depositText = formText(form, "deposit");
-  const stageText = formText(form, "stage");
+  const depositText = formText(form, 'deposit');
+  const stageText = formText(form, 'stage');
   const depositInCents = depositText.length === 0 ? null : parseCents(depositText);
   const stageNumber = stageText.length === 0 ? null : parseWholeNumber(stageText);
   if (depositText.length > 0 && depositInCents == null) {
@@ -225,7 +225,7 @@ function bidFrom(form: FormData): RequestedBid {
     status,
     terms: {
       depositInCents,
-      paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, "paymentMethod")),
+      paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, 'paymentMethod')),
       stageNumber,
     },
   };
@@ -233,12 +233,12 @@ function bidFrom(form: FormData): RequestedBid {
 
 function bidTermsText(terms: BidTerms): string {
   return [
-    terms.stageNumber == null ? "" : stageLabel(terms.stageNumber),
-    terms.depositInCents == null ? "" : `${copy.deposit} ${formatMoney(terms.depositInCents)}`,
-    terms.paymentMethod == null ? "" : paymentMethodLabel(terms.paymentMethod),
+    terms.stageNumber == null ? '' : stageLabel(terms.stageNumber),
+    terms.depositInCents == null ? '' : `${copy.deposit} ${formatMoney(terms.depositInCents)}`,
+    terms.paymentMethod == null ? '' : paymentMethodLabel(terms.paymentMethod),
   ]
     .filter((part) => part.length > 0)
-    .join(" · ");
+    .join(' · ');
 }
 
 type BidConfirmationProps = {

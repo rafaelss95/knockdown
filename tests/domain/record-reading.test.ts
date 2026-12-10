@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
-import type { AlertEntry, RecordReading } from "#source/domain/record-reading.ts";
-import { SaleType } from "#source/domain/diligence.ts";
+import { expect, test } from 'vitest';
+import type { AlertEntry, RecordReading } from '#source/domain/record-reading.ts';
+import { SaleType } from '#source/domain/diligence.ts';
 import {
   AlertWeight,
   emptyRecordReading,
@@ -13,10 +13,10 @@ import {
   recordRiskLevel,
   RiskLevel,
   SaleObject,
-} from "#source/domain/record-reading.ts";
-import { Verdict, withRisk } from "#source/domain/verdict.ts";
+} from '#source/domain/record-reading.ts';
+import { Verdict, withRisk } from '#source/domain/verdict.ts';
 
-const NOW = "2026-12-09T12:00:00.000Z";
+const NOW = '2026-12-09T12:00:00.000Z';
 const APPRAISAL_IN_CENTS = 20_000_000;
 const LOW_BID_IN_CENTS = 9_000_000;
 const FAIR_BID_IN_CENTS = 12_000_000;
@@ -27,12 +27,12 @@ const judicial = {
   saleType: SaleType.JUDICIAL,
 };
 
-test("raises no alert for full ownership with a clean record", () => {
+test('raises no alert for full ownership with a clean record', () => {
   expect(recordAlerts(emptyRecordReading(), judicial)).toEqual([]);
   expect(recordProblems(emptyRecordReading())).toEqual([]);
 });
 
-test("blocks rights, ideal fractions, bare ownership, an unnotified mortgage, and adverse possession", () => {
+test('blocks rights, ideal fractions, bare ownership, an unnotified mortgage, and adverse possession', () => {
   const blocking = (reading: Partial<ReturnType<typeof emptyRecordReading>>): RecordAlert[] =>
     recordAlerts({ ...emptyRecordReading(), ...reading }, judicial)
       .filter((entry) => entry.weight === AlertWeight.BLOCKING)
@@ -47,11 +47,11 @@ test("blocks rights, ideal fractions, bare ownership, an unnotified mortgage, an
   ]);
 });
 
-test("warns and notes the other findings of the record and the notice", () => {
+test('warns and notes the other findings of the record and the notice', () => {
   const alerts = recordAlerts(
     {
       ...emptyRecordReading(),
-      appraisalDate: "2025-06-30",
+      appraisalDate: '2025-06-30',
       attachmentCount: 2,
       flags: Object.values(RecordFlag).filter(
         (flag) => flag !== RecordFlag.MORTGAGE && flag !== RecordFlag.ADVERSE_POSSESSION,
@@ -91,7 +91,7 @@ test("warns and notes the other findings of the record and the notice", () => {
     recordAlerts(
       {
         ...emptyRecordReading(),
-        appraisalDate: "2020-01-01",
+        appraisalDate: '2020-01-01',
         isDebtorNotified: true,
         isDebtorToldOfDates: true,
       },
@@ -100,18 +100,18 @@ test("warns and notes the other findings of the record and the notice", () => {
   ).toEqual([]);
 });
 
-test("refuses a broken count, date, or balance", () => {
+test('refuses a broken count, date, or balance', () => {
   expect(
     recordProblems({
       ...emptyRecordReading(),
-      appraisalDate: "last year",
+      appraisalDate: 'last year',
       attachmentCount: -1,
       contractBalanceInCents: -1,
     }),
-  ).toEqual(["attachment-count", "appraisal-date", "contract-balance"]);
+  ).toEqual(['attachment-count', 'appraisal-date', 'contract-balance']);
 });
 
-test("turns a profitable verdict into a risk to weigh and leaves the others", () => {
+test('turns a profitable verdict into a risk to weigh and leaves the others', () => {
   const judgment = {
     bidInCents: FAIR_BID_IN_CENTS,
     maximumBidInCents: null,
@@ -126,7 +126,7 @@ test("turns a profitable verdict into a risk to weigh and leaves the others", ()
   expect(withRisk(judgment, false).verdict).toBe(Verdict.WORTHWHILE);
 });
 
-test("checks the notices to the debtor in an extrajudicial sale", () => {
+test('checks the notices to the debtor in an extrajudicial sale', () => {
   const extrajudicial = { ...judicial, saleType: SaleType.EXTRAJUDICIAL };
   const alertsOf = (reading: Partial<RecordReading>): AlertEntry[] =>
     recordAlerts({ ...emptyRecordReading(), ...reading }, extrajudicial);
@@ -141,7 +141,7 @@ test("checks the notices to the debtor in an extrajudicial sale", () => {
   expect(recordAlerts(emptyRecordReading(), judicial)).toEqual([]);
 });
 
-test("sums up the alerts in one risk level", () => {
+test('sums up the alerts in one risk level', () => {
   expect(recordRiskLevel([])).toBe(RiskLevel.LOW);
   expect(recordRiskLevel([{ alert: RecordAlert.LEASE, weight: AlertWeight.NOTE }])).toBe(
     RiskLevel.LOW,

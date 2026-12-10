@@ -1,47 +1,47 @@
-import ts from "typescript";
-import { isPolarityStyleFile, isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
+import ts from 'typescript';
+import { isPolarityStyleFile, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
 
-const negativeWords = ["cannot", "hasno", "isnot", "isun", "no", "non", "nor", "not"];
+const negativeWords = ['cannot', 'hasno', 'isnot', 'isun', 'no', 'non', 'nor', 'not'];
 const negativePrefixes = [
   [
-    "dis",
-    ["allow", "allowed", "appear", "appeared", "connect", "connected", "like", "miss", "missed"],
+    'dis',
+    ['allow', 'allowed', 'appear', 'appeared', 'connect', 'connected', 'like', 'miss', 'missed'],
   ],
   [
-    "un",
+    'un',
     [
-      "able",
-      "available",
-      "checked",
-      "expected",
-      "finished",
-      "seen",
-      "selected",
-      "set",
-      "supported",
-      "used",
+      'able',
+      'available',
+      'checked',
+      'expected',
+      'finished',
+      'seen',
+      'selected',
+      'set',
+      'supported',
+      'used',
     ],
   ],
 ] as const;
 
 const allowedNames = [
-  "disabled",
-  "method_not_allowed",
-  "node",
-  "nodes",
-  "none",
-  "normal",
-  "not-found-actions",
-  "not-found-page",
-  "not-found-title",
-  "not_found",
-  "note",
-  "notes",
-  "notification",
-  "notifications",
-  "service_unavailable",
-  "undefined",
-  "unknown",
+  'disabled',
+  'method_not_allowed',
+  'node',
+  'nodes',
+  'none',
+  'normal',
+  'not-found-actions',
+  'not-found-page',
+  'not-found-title',
+  'not_found',
+  'note',
+  'notes',
+  'notification',
+  'notifications',
+  'service_unavailable',
+  'undefined',
+  'unknown',
 ];
 
 export function polarityProblems(filePath: string, text: string): readonly string[] {
@@ -63,9 +63,9 @@ function isCopyTextKey(node: ts.Identifier): boolean {
   if (
     !ts.isPropertyAccessExpression(receiver) ||
     !ts.isIdentifier(receiver.name) ||
-    receiver.name.text !== "text" ||
+    receiver.name.text !== 'text' ||
     !ts.isIdentifier(receiver.expression) ||
-    receiver.expression.text !== "copy"
+    receiver.expression.text !== 'copy'
   ) {
     return false;
   }
@@ -74,7 +74,7 @@ function isCopyTextKey(node: ts.Identifier): boolean {
 
 function isMatcher(node: ts.Identifier): boolean {
   return (
-    node.text === "not" && ts.isPropertyAccessExpression(node.parent) && node.parent.name === node
+    node.text === 'not' && ts.isPropertyAccessExpression(node.parent) && node.parent.name === node
   );
 }
 
@@ -82,7 +82,7 @@ export function polarityScriptProblemsFromSource(
   source: ts.SourceFile,
   filePath: string,
 ): readonly string[] {
-  if (filePath.endsWith("copy.ts")) {
+  if (filePath.endsWith('copy.ts')) {
     return [];
   }
   const problems: string[] = [];
@@ -104,7 +104,7 @@ export function polarityScriptProblemsFromSource(
 }
 
 function scriptProblems(filePath: string, text: string): readonly string[] {
-  if (filePath.endsWith("copy.ts")) {
+  if (filePath.endsWith('copy.ts')) {
     return [];
   }
   const source = ts.createSourceFile(
@@ -126,7 +126,7 @@ function classProblems(filePath: string, text: string): readonly string[] {
     }
   }
   for (const match of text.matchAll(/\bclass="([^"]*)"/gu)) {
-    const value = match[1] ?? "";
+    const value = match[1] ?? '';
     for (const name of value.split(/\s+/u)) {
       if (name.length > 0) {
         problems.push(...nameProblem(filePath, name));
@@ -137,7 +137,7 @@ function classProblems(filePath: string, text: string): readonly string[] {
 }
 
 function nameProblem(filePath: string, name: string): readonly string[] {
-  const plain = name.replaceAll("aria-", "");
+  const plain = name.replaceAll('aria-', '');
   if (allowedNames.includes(plain.toLowerCase()) || allowedNames.includes(name.toLowerCase())) {
     return [];
   }
@@ -154,7 +154,7 @@ function nameProblem(filePath: string, name: string): readonly string[] {
 
 function segments(name: string): readonly string[] {
   return name
-    .replaceAll(/([a-z])([A-Z])/gu, "$1 $2")
+    .replaceAll(/([a-z])([A-Z])/gu, '$1 $2')
     .toLowerCase()
     .split(/[^a-z]+/u)
     .filter((segment) => segment.length > 0);

@@ -8,52 +8,52 @@ import type {
   StoredDebt,
   StoredReview,
   StoredScenario,
-} from "#source/application/ports.ts";
-import type { BreakEvenPoints } from "#source/domain/ceiling.ts";
-import type { CostLine } from "#source/domain/cost-line.ts";
-import type { ChecklistAnswer } from "#source/domain/diligence.ts";
-import type { DistrictBenchmarks, DistrictComparison } from "#source/domain/district.ts";
-import type { GroupPlan, GroupProblem, Member } from "#source/domain/group.ts";
-import type { FieldVersion, FieldView } from "#source/domain/lot-evidence.ts";
-import type { AlertEntry, RecordReading } from "#source/domain/record-reading.ts";
-import type { ReviewSubject } from "#source/domain/review.ts";
-import type { UpcomingStage } from "#source/domain/sale-terms.ts";
-import type { CaseRow } from "#source/domain/scenario-cases.ts";
-import type { Scenario, ScenarioEvaluation } from "#source/domain/scenario.ts";
-import type { SensitivityRow } from "#source/domain/sensitivity.ts";
-import type { Task } from "#source/domain/tasks.ts";
-import type { Judgment } from "#source/domain/verdict.ts";
+} from '#source/application/ports.ts';
+import type { BreakEvenPoints } from '#source/domain/ceiling.ts';
+import type { CostLine } from '#source/domain/cost-line.ts';
+import type { ChecklistAnswer } from '#source/domain/diligence.ts';
+import type { DistrictBenchmarks, DistrictComparison } from '#source/domain/district.ts';
+import type { GroupPlan, GroupProblem, Member } from '#source/domain/group.ts';
+import type { FieldVersion, FieldView } from '#source/domain/lot-evidence.ts';
+import type { AlertEntry, RecordReading } from '#source/domain/record-reading.ts';
+import type { ReviewSubject } from '#source/domain/review.ts';
+import type { UpcomingStage } from '#source/domain/sale-terms.ts';
+import type { CaseRow } from '#source/domain/scenario-cases.ts';
+import type { Scenario, ScenarioEvaluation } from '#source/domain/scenario.ts';
+import type { SensitivityRow } from '#source/domain/sensitivity.ts';
+import type { Task } from '#source/domain/tasks.ts';
+import type { Judgment } from '#source/domain/verdict.ts';
 import {
   assumedScenario,
   emptyAssumptions,
   targetReturnOf,
   usesDefaultTarget,
-} from "#source/application/assumptions.ts";
-import { contractLineText, costTemplate, debtLineText } from "#source/application/cost-template.ts";
-import { calendarDateOf } from "#source/domain/calendar.ts";
-import { bidLimit, breakEvenPoints, returnCeiling } from "#source/domain/ceiling.ts";
-import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { buyerDebtInCents, hasPropertyTaxDebt } from "#source/domain/debt.ts";
+} from '#source/application/assumptions.ts';
+import { contractLineText, costTemplate, debtLineText } from '#source/application/cost-template.ts';
+import { calendarDateOf } from '#source/domain/calendar.ts';
+import { bidLimit, breakEvenPoints, returnCeiling } from '#source/domain/ceiling.ts';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
+import { buyerDebtInCents, hasPropertyTaxDebt } from '#source/domain/debt.ts';
 import {
   applicableAnswers,
   ChecklistItem,
   ChecklistStatus,
   concernsOf,
-} from "#source/domain/diligence.ts";
-import { compareWithDistrict, districtBenchmarks } from "#source/domain/district.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { groupPlan, groupProblems, MemberRole } from "#source/domain/group.ts";
-import { conflictingFields, fieldViews } from "#source/domain/lot-evidence.ts";
-import { hasBlockingAlert, recordAlerts, SaleObject } from "#source/domain/record-reading.ts";
-import { neededReviews, professionsToAsk, uncoveredSubjects } from "#source/domain/review.ts";
-import { needsFreshCheck, Occupancy, upcomingStages } from "#source/domain/sale-terms.ts";
-import { scenarioCases } from "#source/domain/scenario-cases.ts";
-import { evaluateScenario, missingInputs } from "#source/domain/scenario.ts";
-import { monthsSensitivity, salePriceSensitivity } from "#source/domain/sensitivity.ts";
-import { derivedTasks } from "#source/domain/tasks.ts";
-import { judgeLot, quickJudgment, Verdict, withRisk } from "#source/domain/verdict.ts";
+} from '#source/domain/diligence.ts';
+import { compareWithDistrict, districtBenchmarks } from '#source/domain/district.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { groupPlan, groupProblems, MemberRole } from '#source/domain/group.ts';
+import { conflictingFields, fieldViews } from '#source/domain/lot-evidence.ts';
+import { hasBlockingAlert, recordAlerts, SaleObject } from '#source/domain/record-reading.ts';
+import { neededReviews, professionsToAsk, uncoveredSubjects } from '#source/domain/review.ts';
+import { needsFreshCheck, Occupancy, upcomingStages } from '#source/domain/sale-terms.ts';
+import { scenarioCases } from '#source/domain/scenario-cases.ts';
+import { evaluateScenario, missingInputs } from '#source/domain/scenario.ts';
+import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity.ts';
+import { derivedTasks } from '#source/domain/tasks.ts';
+import { judgeLot, quickJudgment, Verdict, withRisk } from '#source/domain/verdict.ts';
 
-const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: "" };
+const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: '' };
 
 function defaultScenario(opportunity: Opportunity, identifiers: () => string): StoredScenario {
   return {
@@ -155,8 +155,8 @@ function toMembers(members: readonly DealMember[]): Member[] {
 }
 
 export enum AnalysisDepth {
-  FULL = "full",
-  SUMMARY = "summary",
+  FULL = 'full',
+  SUMMARY = 'summary',
 }
 
 export async function opportunityScenario(

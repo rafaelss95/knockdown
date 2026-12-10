@@ -1,34 +1,34 @@
-import { expect, test } from "vitest";
-import { changeBidStatus, recordBid, undoBid } from "#source/application/bids.ts";
-import { runDailyJob } from "#source/application/board-automation.ts";
-import { listOpportunities, updateDocuments } from "#source/application/opportunities.ts";
-import { ruleFor, saveDecisionRule } from "#source/application/people.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { saveSaleTerms } from "#source/application/sale-terms.ts";
-import { showLot } from "#source/application/scenario-editing.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { castVote } from "#source/application/votes.ts";
-import { AfterAuctionStep } from "#source/domain/after-auction.ts";
-import { BidStatus } from "#source/domain/bid.ts";
-import { BoardColumn } from "#source/domain/board.ts";
+import { expect, test } from 'vitest';
+import { changeBidStatus, recordBid, undoBid } from '#source/application/bids.ts';
+import { runDailyJob } from '#source/application/board-automation.ts';
+import { listOpportunities, updateDocuments } from '#source/application/opportunities.ts';
+import { ruleFor, saveDecisionRule } from '#source/application/people.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { saveSaleTerms } from '#source/application/sale-terms.ts';
+import { showLot } from '#source/application/scenario-editing.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { castVote } from '#source/application/votes.ts';
+import { AfterAuctionStep } from '#source/domain/after-auction.ts';
+import { BidStatus } from '#source/domain/bid.ts';
+import { BoardColumn } from '#source/domain/board.ts';
 import {
   DecisionOutcome,
   DecisionRule,
   DecisionSubject,
   defaultRule,
   VoteChoice,
-} from "#source/domain/decision.ts";
-import { emptySaleTerms } from "#source/domain/sale-terms.ts";
-import { referenceDeal } from "#tests/support/deal-setup.ts";
+} from '#source/domain/decision.ts';
+import { emptySaleTerms } from '#source/domain/sale-terms.ts';
+import { referenceDeal } from '#tests/support/deal-setup.ts';
 
-const AUCTION_DATE = "2027-01-15";
-const NOTICE_LINK = "https://example.test/notice.pdf";
-const RECORD_LINK = "https://example.test/record.pdf";
+const AUCTION_DATE = '2027-01-15';
+const NOTICE_LINK = 'https://example.test/notice.pdf';
+const RECORD_LINK = 'https://example.test/record.pdf';
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
 const RECENT_ACTIVITY_COUNT = 50;
 const AUTOMATIC_MOVE_COUNT = 5;
 
-test("walks a lot from triage to won with automatic moves", async () => {
+test('walks a lot from triage to won with automatic moves', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second, third] = people;
   if (first == null || second == null || third == null) {
@@ -50,12 +50,12 @@ test("walks a lot from triage to won with automatic moves", async () => {
   const documented = await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
-    sourceLink: "",
+    sourceLink: '',
   });
   expect(documented.boardColumn).toBe(BoardColumn.DILIGENCE);
   await saveSaleTerms(ports, first, opportunity.id, {
     ...emptySaleTerms(),
-    stages: [{ minimumPriceInCents: null, startsAt: "10:00", startsOn: AUCTION_DATE }],
+    stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: AUCTION_DATE }],
   });
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
@@ -89,7 +89,7 @@ test("walks a lot from triage to won with automatic moves", async () => {
   );
 });
 
-test("rejects a lot when most people discard it", async () => {
+test('rejects a lot when most people discard it', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second] = people;
   if (first == null || second == null) {
@@ -106,7 +106,7 @@ test("rejects a lot when most people discard it", async () => {
   expect(result.opportunity.boardColumn).toBe(BoardColumn.DISCARDED);
 });
 
-test("records, refuses, and undoes bids", async () => {
+test('records, refuses, and undoes bids', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second] = people;
   if (first == null || second == null) {
@@ -139,7 +139,7 @@ test("records, refuses, and undoes bids", async () => {
   await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toEqual([]);
 });
 
-test("settles every card in the daily job and logs the run", async () => {
+test('settles every card in the daily job and logs the run', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   for (const person of people) {
     await ports.votes.add(opportunity.id, {
@@ -161,7 +161,7 @@ test("settles every card in the daily job and logs the run", async () => {
   });
 });
 
-test("follows a group rule that needs everyone in triage", async () => {
+test('follows a group rule that needs everyone in triage', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second] = people;
   if (first == null || second == null) {
@@ -185,7 +185,7 @@ test("follows a group rule that needs everyone in triage", async () => {
   );
 });
 
-test("lists who voted and who has not voted yet while a decision is open", async () => {
+test('lists who voted and who has not voted yet while a decision is open', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second, third] = people;
   if (first == null || second == null || third == null) {

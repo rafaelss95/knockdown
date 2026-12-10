@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import type { ChecklistAnswer } from "#source/domain/diligence.ts";
+import { expect, test } from 'vitest';
+import type { ChecklistAnswer } from '#source/domain/diligence.ts';
 import {
   applicableAnswers,
   checklist,
@@ -7,11 +7,11 @@ import {
   ChecklistStatus,
   SaleType,
   specificItems,
-} from "#source/domain/diligence.ts";
+} from '#source/domain/diligence.ts';
 
 const SHARED_ITEM_COUNT = 11;
 
-test("builds the judicial checklist with critical and lawyer items", () => {
+test('builds the judicial checklist with critical and lawyer items', () => {
   const items = checklist(SaleType.JUDICIAL);
   expect(items).toHaveLength(SHARED_ITEM_COUNT + specificItems(SaleType.JUDICIAL).length);
   expect(items.find((entry) => entry.item === ChecklistItem.COURT_CASE)).toEqual({
@@ -26,7 +26,7 @@ test("builds the judicial checklist with critical and lawyer items", () => {
   });
 });
 
-test("adds the items of each sale type", () => {
+test('adds the items of each sale type', () => {
   expect(Object.values(SaleType).map((saleType) => [saleType, specificItems(saleType)])).toEqual([
     [SaleType.DIRECT_SALE, [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES]],
     [
@@ -54,11 +54,11 @@ test("adds the items of each sale type", () => {
   ]);
 });
 
-test("keeps the answers to shared items and drops the items of another sale type", () => {
+test('keeps the answers to shared items and drops the items of another sale type', () => {
   const answer = (item: ChecklistItem): ChecklistAnswer => ({
     item,
-    note: "",
-    source: "Property record",
+    note: '',
+    source: 'Property record',
     status: ChecklistStatus.CONCERN,
   });
   const answers = [

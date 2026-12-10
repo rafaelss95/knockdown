@@ -1,6 +1,6 @@
-import type { Scenario } from "#source/domain/scenario.ts";
-import { percentageOfAmount, wholeInBasisPoints } from "#source/domain/money.ts";
-import { evaluateScenario } from "#source/domain/scenario.ts";
+import type { Scenario } from '#source/domain/scenario.ts';
+import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money.ts';
+import { evaluateScenario } from '#source/domain/scenario.ts';
 
 const MONTHS_PER_YEAR = 12;
 const OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS = 500;
@@ -10,9 +10,9 @@ const PESSIMISTIC_EXTRA_MONTHS = 6;
 const SHORTEST_MONTHS = 1;
 
 export enum ScenarioCase {
-  LIKELY = "likely",
-  OPTIMISTIC = "optimistic",
-  PESSIMISTIC = "pessimistic",
+  LIKELY = 'likely',
+  OPTIMISTIC = 'optimistic',
+  PESSIMISTIC = 'pessimistic',
 }
 
 const caseOrder = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC] as const;

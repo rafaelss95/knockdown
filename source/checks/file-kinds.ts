@@ -1,18 +1,18 @@
-import { basename, extname } from "node:path";
-import ts from "typescript";
+import { basename, extname } from 'node:path';
+import ts from 'typescript';
 
-const ASTRO_EXTENSION = ".astro";
-const CJS_EXTENSION = ".cjs";
-const CSS_EXTENSION = ".css";
-const HTML_EXTENSION = ".html";
-const JAVA_SCRIPT_EXTENSION = ".js";
-const JSON_EXTENSION = ".json";
-const MARKDOWN_EXTENSION = ".md";
-const MJS_EXTENSION = ".mjs";
-const TS_EXTENSION = ".ts";
-const TSX_EXTENSION = ".tsx";
-const WORKFLOW_YAML_EXTENSION = ".yaml";
-export const WORKFLOW_YML_EXTENSION = ".yml";
+const ASTRO_EXTENSION = '.astro';
+const CJS_EXTENSION = '.cjs';
+const CSS_EXTENSION = '.css';
+const HTML_EXTENSION = '.html';
+const JAVA_SCRIPT_EXTENSION = '.js';
+const JSON_EXTENSION = '.json';
+const MARKDOWN_EXTENSION = '.md';
+const MJS_EXTENSION = '.mjs';
+const TS_EXTENSION = '.ts';
+const TSX_EXTENSION = '.tsx';
+const WORKFLOW_YAML_EXTENSION = '.yaml';
+export const WORKFLOW_YML_EXTENSION = '.yml';
 const SCRIPT_EXTENSIONS = [
   JAVA_SCRIPT_EXTENSION,
   MJS_EXTENSION,
@@ -136,19 +136,19 @@ export function isPolarityStyleFile(filePath: string): boolean {
 }
 
 export function isOxlintConfigFile(filePath: string): boolean {
-  return filePath.endsWith(".oxlintrc.json");
+  return filePath.endsWith('.oxlintrc.json');
 }
 
 export function isOxfmtConfigFile(filePath: string): boolean {
-  return filePath.endsWith(".oxfmtrc.json");
+  return filePath.endsWith('.oxfmtrc.json');
 }
 
 export function isPackageJsonFile(filePath: string): boolean {
-  return basename(filePath) === "package.json";
+  return basename(filePath) === 'package.json';
 }
 
 export function isPackageLockJsonFile(filePath: string): boolean {
-  return basename(filePath) === "package-lock.json";
+  return basename(filePath) === 'package-lock.json';
 }
 
 export function scriptKindForPath(filePath: string): ts.ScriptKind {

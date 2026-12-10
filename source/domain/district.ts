@@ -1,6 +1,6 @@
-import type { Lot } from "#source/domain/lot.ts";
-import { normalizedPlaceName } from "#source/domain/lot.ts";
-import { ratioInBasisPoints, roundedQuotient } from "#source/domain/money.ts";
+import type { Lot } from '#source/domain/lot.ts';
+import { normalizedPlaceName } from '#source/domain/lot.ts';
+import { ratioInBasisPoints, roundedQuotient } from '#source/domain/money.ts';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const MIDDLE_DIVISOR = 2;
@@ -67,12 +67,12 @@ export function appraisalPerSquareMeterInCents(lot: Lot): number | null {
 }
 
 function districtKey(lot: Lot): string | null {
-  const city = normalizedPlaceName(lot.city ?? "");
+  const city = normalizedPlaceName(lot.city ?? '');
   const district = normalizedPlaceName(lot.district);
   if (city.length === 0 || district.length === 0) {
     return null;
   }
-  return [lot.state, city, district, lot.kind].join("|");
+  return [lot.state, city, district, lot.kind].join('|');
 }
 
 function median(prices: readonly number[]): number {

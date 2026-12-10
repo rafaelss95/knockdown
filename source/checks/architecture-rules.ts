@@ -1,22 +1,22 @@
-import { readFileSync } from "node:fs";
-import ts from "typescript";
-import { isTypeScriptSourceFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
-import { formatList } from "#source/checks/format-list.ts";
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+import { isTypeScriptSourceFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
+import { formatList } from '#source/checks/format-list.ts';
 
 enum Layer {
-  ADAPTERS = "adapters",
-  APPLICATION = "application",
-  CHECKS = "checks",
-  CLIENT = "client",
-  CONTRACT = "contract",
-  DOMAIN = "domain",
-  INFRASTRUCTURE = "infrastructure",
+  ADAPTERS = 'adapters',
+  APPLICATION = 'application',
+  CHECKS = 'checks',
+  CLIENT = 'client',
+  CONTRACT = 'contract',
+  DOMAIN = 'domain',
+  INFRASTRUCTURE = 'infrastructure',
 }
 
-const SOURCE_FOLDER_NAME = "source";
-const SOURCE_IMPORT_PREFIX = "#source/";
-const BUILTIN_IMPORT_PREFIX = "node:";
+const SOURCE_FOLDER_NAME = 'source';
+const SOURCE_IMPORT_PREFIX = '#source/';
+const BUILTIN_IMPORT_PREFIX = 'node:';
 const allowedLayersByLayer: LayerRules = {
   [Layer.ADAPTERS]: [Layer.ADAPTERS, Layer.APPLICATION, Layer.CONTRACT, Layer.DOMAIN],
   [Layer.APPLICATION]: [Layer.APPLICATION, Layer.DOMAIN],
@@ -30,7 +30,7 @@ const allowedPackagesByLayer: PackageRules = {
   [Layer.ADAPTERS]: [],
   [Layer.APPLICATION]: [],
   [Layer.CHECKS]: [],
-  [Layer.CLIENT]: ["@solidjs/router", "@solidjs/web", "solid-js"],
+  [Layer.CLIENT]: ['@solidjs/router', '@solidjs/web', 'solid-js'],
   [Layer.CONTRACT]: [],
   [Layer.DOMAIN]: [],
   [Layer.INFRASTRUCTURE]: [],
@@ -39,19 +39,19 @@ const allowedPackagesByLayer: PackageRules = {
 export function architectureProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
-    const [folderName, layerName] = relativePath.split("/");
+    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+    const [folderName, layerName] = relativePath.split('/');
     if (folderName !== SOURCE_FOLDER_NAME || !isTypeScriptSourceFile(filePath)) {
       continue;
     }
-    const layer = layerFromName(layerName ?? "");
+    const layer = layerFromName(layerName ?? '');
     if (layer == null) {
       problems.push(
         `${relativePath} must live in one of the ${formatList(Object.values(Layer))} layers`,
       );
       continue;
     }
-    problems.push(...importProblems(relativePath, layer, readFileSync(filePath, "utf8")));
+    problems.push(...importProblems(relativePath, layer, readFileSync(filePath, 'utf8')));
   }
   return problems;
 }
@@ -80,15 +80,15 @@ function layerFromName(name: string): Layer | null {
 
 function specifierProblem(relativePath: string, layer: Layer, specifier: string): string {
   if (specifier.startsWith(SOURCE_IMPORT_PREFIX)) {
-    const target = layerFromName(specifier.split("/")[1] ?? "");
+    const target = layerFromName(specifier.split('/')[1] ?? '');
     const allowedLayers = allowedLayersByLayer[layer];
     if (target != null && allowedLayers.includes(target)) {
-      return "";
+      return '';
     }
     return `${relativePath} imports ${specifier}, but the ${layer} layer may only depend on ${formatList(allowedLayers)}`;
   }
   if (layer === Layer.CHECKS || allowedPackagesByLayer[layer].includes(specifier)) {
-    return "";
+    return '';
   }
   if (specifier.startsWith(BUILTIN_IMPORT_PREFIX)) {
     return `${relativePath} imports ${specifier}, but only the checks layer may use Node built-ins`;

@@ -1,11 +1,11 @@
-import type { JSX } from "@solidjs/web";
-import { useMatch } from "@solidjs/router";
-import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
-import { loadGroups } from "#source/client/api/groups.ts";
-import { copy } from "#source/client/copy.ts";
-import { currentGroupId } from "#source/client/current-group.ts";
-import { useOutsideClick } from "#source/client/outside-click.ts";
-import { FailurePanel } from "#source/client/parts/failure-panel.tsx";
+import type { JSX } from '@solidjs/web';
+import { useMatch } from '@solidjs/router';
+import { createMemo, createSignal, Errored, For, Loading, Show } from 'solid-js';
+import { loadGroups } from '#source/client/api/groups.ts';
+import { copy } from '#source/client/copy.ts';
+import { currentGroupId } from '#source/client/current-group.ts';
+import { useOutsideClick } from '#source/client/outside-click.ts';
+import { FailurePanel } from '#source/client/parts/failure-panel.tsx';
 import {
   applicationBase,
   bidsPath,
@@ -15,9 +15,9 @@ import {
   homePath,
   importPath,
   membersPath,
-} from "#source/client/paths.ts";
-import { isSignedOut } from "#source/client/session.ts";
-import { nextTheme, saveTheme, showTheme, shownTheme } from "#source/client/theme.ts";
+} from '#source/client/paths.ts';
+import { isSignedOut } from '#source/client/session.ts';
+import { nextTheme, saveTheme, showTheme, shownTheme } from '#source/client/theme.ts';
 
 export function Shell(props: ShellProps): JSX.Element {
   const [isMenuOpen, setMenuOpen] = createSignal(false);
@@ -44,7 +44,7 @@ export function Shell(props: ShellProps): JSX.Element {
         <Show when={!isSignedOut()}>
           <button
             aria-controls="main-navigation"
-            aria-expanded={isMenuOpen() ? "true" : "false"}
+            aria-expanded={isMenuOpen() ? 'true' : 'false'}
             aria-label={copy.menu}
             class="icon-button menu-button"
             onClick={() => setMenuOpen(!isMenuOpen())}
@@ -75,10 +75,10 @@ function Navigation(props: NavigationProps): JSX.Element {
     <nav
       aria-label={copy.navigation}
       class="links"
-      data-open={props.isOpen ? "true" : undefined}
+      data-open={props.isOpen ? 'true' : undefined}
       id="main-navigation"
       onClick={(event) => {
-        if (event.target instanceof Element && event.target.closest("a") != null) {
+        if (event.target instanceof Element && event.target.closest('a') != null) {
           props.onNavigate();
         }
       }}
@@ -93,7 +93,7 @@ function GroupMenu(props: GroupMenuProps): JSX.Element {
   const [isOpen, setOpen] = createSignal(false);
   let menu: HTMLDetailsElement | null = null;
   const close = (): void => {
-    menu?.removeAttribute("open");
+    menu?.removeAttribute('open');
   };
   useOutsideClick(() => menu, close);
   return (
@@ -142,7 +142,7 @@ function GroupMenuItems(props: GroupMenuItemsProps): JSX.Element {
       {(group) => (
         <li>
           <a
-            aria-current={group.id === props.groupId ? "true" : undefined}
+            aria-current={group.id === props.groupId ? 'true' : undefined}
             href={groupLotsPath(group.id)}
             onClick={props.onChoose}
           >
@@ -162,7 +162,7 @@ function GroupLinks(props: GroupLinksProps): JSX.Element {
     listMatch() != null || lotMatch() != null || showcaseMatch() != null;
   return (
     <>
-      <a aria-current={isOnLots() ? "page" : undefined} href={groupLotsPath(props.groupId)}>
+      <a aria-current={isOnLots() ? 'page' : undefined} href={groupLotsPath(props.groupId)}>
         {copy.lots}
       </a>
       <a href={boardPath(props.groupId)}>{copy.board}</a>

@@ -1,8 +1,8 @@
-import type { Row } from "#source/adapters/database/database.ts";
-import type { CityPrice, GroupAssumptions } from "#source/application/ports.ts";
-import type { Lot, SavedSearch } from "#source/domain/lot.ts";
-import type { RecordReading } from "#source/domain/record-reading.ts";
-import { caixaPhotoUrl } from "#source/adapters/caixa/caixa-format.ts";
+import type { Row } from '#source/adapters/database/database.ts';
+import type { CityPrice, GroupAssumptions } from '#source/application/ports.ts';
+import type { Lot, SavedSearch } from '#source/domain/lot.ts';
+import type { RecordReading } from '#source/domain/record-reading.ts';
+import { caixaPhotoUrl } from '#source/adapters/caixa/caixa-format.ts';
 import {
   enumArray,
   enumMember,
@@ -13,48 +13,48 @@ import {
   parseObject,
   textArray,
   textColumn,
-} from "#source/adapters/database/rows.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+} from '#source/adapters/database/rows.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { LotSource, PropertyKind } from '#source/domain/lot.ts';
 import {
   emptyRecordReading,
   NoticeKind,
   RecordFlag,
   SaleObject,
-} from "#source/domain/record-reading.ts";
+} from '#source/domain/record-reading.ts';
 
 export function assumptionsFromJson(text: string): GroupAssumptions {
   const record: Row = parseObject(text);
   return {
-    appraisalShareInBasisPoints: nullableIntegerColumn(record, "appraisalShareInBasisPoints"),
+    appraisalShareInBasisPoints: nullableIntegerColumn(record, 'appraisalShareInBasisPoints'),
     auctioneerCommissionInBasisPoints: nullableIntegerColumn(
       record,
-      "auctioneerCommissionInBasisPoints",
+      'auctioneerCommissionInBasisPoints',
     ),
-    brokerageInBasisPoints: nullableIntegerColumn(record, "brokerageInBasisPoints"),
-    cityPrices: cityPricesOf(record["cityPrices"]),
-    condominiumFeePerMonthInCents: nullableIntegerColumn(record, "condominiumFeePerMonthInCents"),
-    deedAndRegistrationInCents: nullableIntegerColumn(record, "deedAndRegistrationInCents"),
-    documentsInCents: nullableIntegerColumn(record, "documentsInCents"),
-    evictionFeesInCents: nullableIntegerColumn(record, "evictionFeesInCents"),
-    evictionInCents: nullableIntegerColumn(record, "evictionInCents"),
-    incomeTaxInBasisPoints: nullableIntegerColumn(record, "incomeTaxInBasisPoints"),
-    legalAdvisoryInBasisPoints: nullableIntegerColumn(record, "legalAdvisoryInBasisPoints"),
-    monthsToSale: nullableIntegerColumn(record, "monthsToSale"),
+    brokerageInBasisPoints: nullableIntegerColumn(record, 'brokerageInBasisPoints'),
+    cityPrices: cityPricesOf(record['cityPrices']),
+    condominiumFeePerMonthInCents: nullableIntegerColumn(record, 'condominiumFeePerMonthInCents'),
+    deedAndRegistrationInCents: nullableIntegerColumn(record, 'deedAndRegistrationInCents'),
+    documentsInCents: nullableIntegerColumn(record, 'documentsInCents'),
+    evictionFeesInCents: nullableIntegerColumn(record, 'evictionFeesInCents'),
+    evictionInCents: nullableIntegerColumn(record, 'evictionInCents'),
+    incomeTaxInBasisPoints: nullableIntegerColumn(record, 'incomeTaxInBasisPoints'),
+    legalAdvisoryInBasisPoints: nullableIntegerColumn(record, 'legalAdvisoryInBasisPoints'),
+    monthsToSale: nullableIntegerColumn(record, 'monthsToSale'),
     municipalPropertyTaxPerMonthInCents: nullableIntegerColumn(
       record,
-      "municipalPropertyTaxPerMonthInCents",
+      'municipalPropertyTaxPerMonthInCents',
     ),
     propertyTransferTaxInBasisPoints: nullableIntegerColumn(
       record,
-      "propertyTransferTaxInBasisPoints",
+      'propertyTransferTaxInBasisPoints',
     ),
-    renovationInCents: nullableIntegerColumn(record, "renovationInCents"),
+    renovationInCents: nullableIntegerColumn(record, 'renovationInCents'),
     renovationPerSquareMeterInCents: nullableIntegerColumn(
       record,
-      "renovationPerSquareMeterInCents",
+      'renovationPerSquareMeterInCents',
     ),
-    targetReturnInBasisPoints: nullableIntegerColumn(record, "targetReturnInBasisPoints"),
+    targetReturnInBasisPoints: nullableIntegerColumn(record, 'targetReturnInBasisPoints'),
   };
 }
 
@@ -64,15 +64,15 @@ function cityPricesOf(value: unknown): CityPrice[] {
   }
   const prices: CityPrice[] = [];
   for (const item of value) {
-    if (typeof item !== "object" || item == null) {
+    if (typeof item !== 'object' || item == null) {
       continue;
     }
     const row: Row = { ...item };
     prices.push({
-      city: textColumn(row, "city"),
-      district: nullableTextColumn(row, "district") ?? "",
-      pricePerSquareMeterInCents: integerColumn(row, "pricePerSquareMeterInCents"),
-      state: textColumn(row, "state"),
+      city: textColumn(row, 'city'),
+      district: nullableTextColumn(row, 'district') ?? '',
+      pricePerSquareMeterInCents: integerColumn(row, 'pricePerSquareMeterInCents'),
+      state: textColumn(row, 'state'),
     });
   }
   return prices;
@@ -80,32 +80,32 @@ function cityPricesOf(value: unknown): CityPrice[] {
 
 export function lotFromJson(text: string): Lot {
   const record = parseObject(text);
-  const source = enumMember(Object.values(LotSource), textColumn(record, "source"));
-  const sourceIdentifier = textColumn(record, "sourceIdentifier");
+  const source = enumMember(Object.values(LotSource), textColumn(record, 'source'));
+  const sourceIdentifier = textColumn(record, 'sourceIdentifier');
   return {
-    address: textColumn(record, "address"),
-    appraisalValueInCents: nullableIntegerColumn(record, "appraisalValueInCents"),
-    bathroomCount: nullableIntegerColumn(record, "bathroomCount"),
-    bedroomCount: nullableIntegerColumn(record, "bedroomCount"),
-    city: nullableTextColumn(record, "city"),
-    description: textColumn(record, "description"),
-    discountInBasisPoints: nullableIntegerColumn(record, "discountInBasisPoints"),
-    district: textColumn(record, "district"),
-    floorNumber: nullableIntegerColumn(record, "floorNumber"),
-    hasElevator: typeof record["hasElevator"] === "boolean" ? record["hasElevator"] : null,
-    kind: enumMember(Object.values(PropertyKind), textColumn(record, "kind")),
-    link: textColumn(record, "link"),
-    parkingSpaceCount: nullableIntegerColumn(record, "parkingSpaceCount"),
-    photoLink: Object.hasOwn(record, "photoLink")
-      ? nullableTextColumn(record, "photoLink")
+    address: textColumn(record, 'address'),
+    appraisalValueInCents: nullableIntegerColumn(record, 'appraisalValueInCents'),
+    bathroomCount: nullableIntegerColumn(record, 'bathroomCount'),
+    bedroomCount: nullableIntegerColumn(record, 'bedroomCount'),
+    city: nullableTextColumn(record, 'city'),
+    description: textColumn(record, 'description'),
+    discountInBasisPoints: nullableIntegerColumn(record, 'discountInBasisPoints'),
+    district: textColumn(record, 'district'),
+    floorNumber: nullableIntegerColumn(record, 'floorNumber'),
+    hasElevator: typeof record['hasElevator'] === 'boolean' ? record['hasElevator'] : null,
+    kind: enumMember(Object.values(PropertyKind), textColumn(record, 'kind')),
+    link: textColumn(record, 'link'),
+    parkingSpaceCount: nullableIntegerColumn(record, 'parkingSpaceCount'),
+    photoLink: Object.hasOwn(record, 'photoLink')
+      ? nullableTextColumn(record, 'photoLink')
       : savedPhotoLink(source, sourceIdentifier),
-    priceInCents: nullableIntegerColumn(record, "priceInCents"),
-    privateAreaInSquareDecimeters: nullableIntegerColumn(record, "privateAreaInSquareDecimeters"),
-    saleType: nullableEnumColumn(Object.values(SaleType), record, "saleType"),
+    priceInCents: nullableIntegerColumn(record, 'priceInCents'),
+    privateAreaInSquareDecimeters: nullableIntegerColumn(record, 'privateAreaInSquareDecimeters'),
+    saleType: nullableEnumColumn(Object.values(SaleType), record, 'saleType'),
     source,
     sourceIdentifier,
-    state: textColumn(record, "state"),
-    totalAreaInSquareDecimeters: nullableIntegerColumn(record, "totalAreaInSquareDecimeters"),
+    state: textColumn(record, 'state'),
+    totalAreaInSquareDecimeters: nullableIntegerColumn(record, 'totalAreaInSquareDecimeters'),
   };
 }
 
@@ -116,34 +116,34 @@ function savedPhotoLink(source: LotSource, sourceIdentifier: string): string | n
 export function savedSearchFromJson(text: string): SavedSearch {
   const record: Row = parseObject(text);
   return {
-    cities: textArray(record, "cities"),
-    kinds: enumArray(Object.values(PropertyKind), record, "kinds"),
-    maximumPriceInCents: nullableIntegerColumn(record, "maximumPriceInCents"),
-    minimumDiscountInBasisPoints: nullableIntegerColumn(record, "minimumDiscountInBasisPoints"),
-    saleTypes: enumArray(Object.values(SaleType), record, "saleTypes"),
-    states: textArray(record, "states"),
+    cities: textArray(record, 'cities'),
+    kinds: enumArray(Object.values(PropertyKind), record, 'kinds'),
+    maximumPriceInCents: nullableIntegerColumn(record, 'maximumPriceInCents'),
+    minimumDiscountInBasisPoints: nullableIntegerColumn(record, 'minimumDiscountInBasisPoints'),
+    saleTypes: enumArray(Object.values(SaleType), record, 'saleTypes'),
+    states: textArray(record, 'states'),
   };
 }
 
 export function recordReadingFromJson(text: string): RecordReading {
   const record: Row = parseObject(text);
   const empty = emptyRecordReading();
-  const notified = record["isMortgageCreditorNotified"];
-  const debtorNotified = record["isDebtorNotified"];
-  const datesNotified = record["isDebtorToldOfDates"];
+  const notified = record['isMortgageCreditorNotified'];
+  const debtorNotified = record['isDebtorNotified'];
+  const datesNotified = record['isDebtorToldOfDates'];
   return {
-    appraisalDate: nullableTextColumn(record, "appraisalDate"),
-    attachmentCount: nullableIntegerColumn(record, "attachmentCount") ?? empty.attachmentCount,
-    contractBalanceInCents: nullableIntegerColumn(record, "contractBalanceInCents"),
-    flags: Array.isArray(record["flags"])
-      ? enumArray(Object.values(RecordFlag), record, "flags")
+    appraisalDate: nullableTextColumn(record, 'appraisalDate'),
+    attachmentCount: nullableIntegerColumn(record, 'attachmentCount') ?? empty.attachmentCount,
+    contractBalanceInCents: nullableIntegerColumn(record, 'contractBalanceInCents'),
+    flags: Array.isArray(record['flags'])
+      ? enumArray(Object.values(RecordFlag), record, 'flags')
       : empty.flags,
-    isDebtorNotified: typeof debtorNotified === "boolean" ? debtorNotified : null,
-    isDebtorToldOfDates: typeof datesNotified === "boolean" ? datesNotified : null,
-    isMortgageCreditorNotified: typeof notified === "boolean" ? notified : null,
-    noticeKind: nullableEnumColumn(Object.values(NoticeKind), record, "noticeKind"),
+    isDebtorNotified: typeof debtorNotified === 'boolean' ? debtorNotified : null,
+    isDebtorToldOfDates: typeof datesNotified === 'boolean' ? datesNotified : null,
+    isMortgageCreditorNotified: typeof notified === 'boolean' ? notified : null,
+    noticeKind: nullableEnumColumn(Object.values(NoticeKind), record, 'noticeKind'),
     saleObject:
-      nullableEnumColumn(Object.values(SaleObject), record, "saleObject") ?? empty.saleObject,
-    source: nullableTextColumn(record, "source") ?? empty.source,
+      nullableEnumColumn(Object.values(SaleObject), record, 'saleObject') ?? empty.saleObject,
+    source: nullableTextColumn(record, 'source') ?? empty.source,
   };
 }

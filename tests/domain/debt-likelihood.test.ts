@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import type { Debt } from "#source/domain/debt.ts";
+import { expect, test } from 'vitest';
+import type { Debt } from '#source/domain/debt.ts';
 import {
   DebtKind,
   DebtLikelihood,
@@ -7,27 +7,27 @@ import {
   DebtPayer,
   DebtStatus,
   LikelihoodReason,
-} from "#source/domain/debt.ts";
-import { SaleType } from "#source/domain/diligence.ts";
+} from '#source/domain/debt.ts';
+import { SaleType } from '#source/domain/diligence.ts';
 
 const PRINCIPAL_IN_CENTS = 100_000;
 
 function debt(kind: DebtKind, payer: DebtPayer): Debt {
   return {
-    description: "",
+    description: '',
     fineInCents: 0,
     interestInCents: 0,
     kind,
     payer,
     principalInCents: PRINCIPAL_IN_CENTS,
-    referenceDate: "2026-12-01",
-    source: "Edital",
+    referenceDate: '2026-12-01',
+    source: 'Edital',
     status: DebtStatus.OPEN,
     year: null,
   };
 }
 
-test("rates the chance that a debt falls on the buyer, with the reason", () => {
+test('rates the chance that a debt falls on the buyer, with the reason', () => {
   const rated = (kind: DebtKind, payer: DebtPayer, saleType: SaleType | null): string[] => {
     const entry = debtLikelihood(debt(kind, payer), saleType);
     return [entry.likelihood, entry.reason];

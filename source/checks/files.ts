@@ -1,19 +1,19 @@
-import { readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 const skippedDirectoryNames = new Set([
-  ".astro",
-  ".git",
-  ".wrangler",
-  "artifacts",
-  "coverage",
-  "dist",
-  "node_modules",
+  '.astro',
+  '.git',
+  '.wrangler',
+  'artifacts',
+  'coverage',
+  'dist',
+  'node_modules',
 ]);
 
 function collectRelativePaths(root: string, prefix: string): readonly string[] {
   const collected: string[] = [];
-  for (const entry of readdirSync(join(root, prefix), { encoding: "utf8", withFileTypes: true })) {
+  for (const entry of readdirSync(join(root, prefix), { encoding: 'utf8', withFileTypes: true })) {
     const relativePath = prefix.length > 0 ? join(prefix, entry.name) : entry.name;
     if (entry.isDirectory()) {
       if (!skippedDirectoryNames.has(entry.name)) {
@@ -28,7 +28,7 @@ function collectRelativePaths(root: string, prefix: string): readonly string[] {
 
 export function listFiles(root: string): readonly string[] {
   const found: string[] = [];
-  for (const relativePath of collectRelativePaths(root, "")) {
+  for (const relativePath of collectRelativePaths(root, '')) {
     const parts = relativePath.split(/[/\\]/u);
     if (parts.some((part) => skippedDirectoryNames.has(part))) {
       continue;

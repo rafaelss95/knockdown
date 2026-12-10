@@ -1,31 +1,31 @@
-import { FormError } from "#source/client/forms.ts";
-import { markSignedIn, markSignedOut } from "#source/client/session.ts";
-import { ApiProblem } from "#source/contract/api.ts";
+import { FormError } from '#source/client/forms.ts';
+import { markSignedIn, markSignedOut } from '#source/client/session.ts';
+import { ApiProblem } from '#source/contract/api.ts';
 
 const UNAUTHORIZED_STATUS = 401;
-const SIGN_IN_RELOAD_KEY = "signInReloadAt";
+const SIGN_IN_RELOAD_KEY = 'signInReloadAt';
 const SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS = 30_000;
 
 export class ApiCallError extends Error {
   readonly problems: readonly string[];
 
   constructor(problems: readonly string[]) {
-    super(problems.join(", "));
-    this.name = "ApiCallError";
+    super(problems.join(', '));
+    this.name = 'ApiCallError';
     this.problems = problems;
   }
 }
 
 export async function getJson<T>(path: string): Promise<T> {
-  return readResponse<T>(await send(path, { method: "GET" }));
+  return readResponse<T>(await send(path, { method: 'GET' }));
 }
 
 export async function postJson<T>(path: string, body: unknown): Promise<T> {
   return readResponse<T>(
     await send(path, {
       body: JSON.stringify(body),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
     }),
   );
 }
@@ -39,14 +39,14 @@ export function problemsOf(error: unknown): readonly string[] {
 
 async function send(path: string, options: RequestInit): Promise<Response> {
   try {
-    return await fetch(path, { ...options, credentials: "same-origin", redirect: "manual" });
+    return await fetch(path, { ...options, credentials: 'same-origin', redirect: 'manual' });
   } catch {
     throw new ApiCallError([ApiProblem.FAILED]);
   }
 }
 
 async function readResponse<T>(response: Response): Promise<T> {
-  if (response.type === "opaqueredirect" || response.status === UNAUTHORIZED_STATUS) {
+  if (response.type === 'opaqueredirect' || response.status === UNAUTHORIZED_STATUS) {
     markSignedOut();
     reloadForSignIn();
     throw new ApiCallError([ApiProblem.SIGNED_OUT]);
@@ -82,13 +82,13 @@ async function bodyOf(response: Response): Promise<unknown> {
 }
 
 function problemsFrom(body: unknown): readonly string[] {
-  if (typeof body !== "object" || body == null || !("problems" in body)) {
+  if (typeof body !== 'object' || body == null || !('problems' in body)) {
     return [ApiProblem.FAILED];
   }
   const { problems } = body;
   if (!Array.isArray(problems)) {
     return [ApiProblem.FAILED];
   }
-  const texts = problems.filter((problem: unknown) => typeof problem === "string");
+  const texts = problems.filter((problem: unknown) => typeof problem === 'string');
   return texts.length === 0 ? [ApiProblem.FAILED] : texts;
 }

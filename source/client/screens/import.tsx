@@ -1,13 +1,13 @@
-import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
-import { createSignal, For, Show } from "solid-js";
-import type { ImportOutcome } from "#source/client/list-import-job.ts";
-import type { ImportResultView } from "#source/contract/api.ts";
-import { caixaHeadings, copy, rowProblemLabel } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { ImportEnd, importListInParts } from "#source/client/list-import-job.ts";
-import { usePageTitle } from "#source/client/page-title.ts";
-import { ListProblem, RowProblem } from "#source/contract/list-import.ts";
+import type { JSX } from '@solidjs/web';
+import { useParams } from '@solidjs/router';
+import { createSignal, For, Show } from 'solid-js';
+import type { ImportOutcome } from '#source/client/list-import-job.ts';
+import type { ImportResultView } from '#source/contract/api.ts';
+import { caixaHeadings, copy, rowProblemLabel } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { ImportEnd, importListInParts } from '#source/client/list-import-job.ts';
+import { usePageTitle } from '#source/client/page-title.ts';
+import { ListProblem, RowProblem } from '#source/contract/list-import.ts';
 
 export function ImportScreen(): JSX.Element {
   const params = useParams();
@@ -18,7 +18,7 @@ export function ImportScreen(): JSX.Element {
   const submit = async (event: SubmitEvent): Promise<void> => {
     event.preventDefault();
     const form = event.currentTarget;
-    const input = form instanceof HTMLFormElement ? form.querySelector("input") : null;
+    const input = form instanceof HTMLFormElement ? form.querySelector('input') : null;
     const file = input?.files?.[0] ?? null;
     if (file == null || isRunning()) {
       return;
@@ -27,7 +27,7 @@ export function ImportScreen(): JSX.Element {
     setOutcome(null);
     const ended = await importListInParts({
       bytes: new Uint8Array(await file.arrayBuffer()),
-      groupId: params["groupId"] ?? "",
+      groupId: params['groupId'] ?? '',
       onProgress: (sentLineCount, lineCount) => {
         setProgress({ lineCount, sentLineCount });
       },
@@ -47,7 +47,7 @@ export function ImportScreen(): JSX.Element {
       <p class="muted">{copy.importHelp}</p>
       <div class="stack">
         <Show when={outcome()?.end === ImportEnd.REFUSED}>
-          <ForeignListPanel problem={outcome()?.problem ?? ""} />
+          <ForeignListPanel problem={outcome()?.problem ?? ''} />
         </Show>
         <Show when={outcome()?.result}>{(result) => <ImportResult result={result()} />}</Show>
         <Show when={outcome()?.end === ImportEnd.STOPPED}>
@@ -59,7 +59,7 @@ export function ImportScreen(): JSX.Element {
         <form class="panel form" onSubmit={submit}>
           <label for="import-file">{copy.importFile}</label>
           <input accept=".csv,text/csv" id="import-file" name="file" required type="file" />
-          <button aria-disabled={isRunning() ? "true" : "false"} class="button" type="submit">
+          <button aria-disabled={isRunning() ? 'true' : 'false'} class="button" type="submit">
             {copy.import}
           </button>
           <Show when={isRunning()}>
@@ -85,7 +85,7 @@ function ForeignListPanel(props: ForeignListPanelProps): JSX.Element {
       <section aria-labelledby="foreign-title" class="panel" role="alert">
         <h2 id="foreign-title">{copy.foreignListTitle}</h2>
         <p>{copy.foreignListHelp}</p>
-        <p>{caixaHeadings.join(", ")}</p>
+        <p>{caixaHeadings.join(', ')}</p>
       </section>
     </Show>
   );

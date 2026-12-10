@@ -1,4 +1,4 @@
-import type { LotAnalysis } from "#source/application/analysis.ts";
+import type { LotAnalysis } from '#source/application/analysis.ts';
 import type {
   Activity,
   Bid,
@@ -9,29 +9,29 @@ import type {
   SaleTermsVersion,
   StoredComparable,
   StoredCostLine,
-} from "#source/application/ports.ts";
-import type { DecisionView } from "#source/application/votes.ts";
-import type { AfterAuctionEntry } from "#source/domain/after-auction.ts";
-import type { ComparableSummary } from "#source/domain/comparable.ts";
-import type { CostLine } from "#source/domain/cost-line.ts";
-import type { Evidence } from "#source/domain/evidence.ts";
-import type { FieldView } from "#source/domain/lot-evidence.ts";
-import type { SaleTerms, UpcomingStage } from "#source/domain/sale-terms.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { analyzeOpportunity, storedScenario } from "#source/application/analysis.ts";
-import { memberActivity } from "#source/application/audit.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { decisionViews } from "#source/application/votes.ts";
-import { afterAuctionSteps } from "#source/domain/after-auction.ts";
-import { BidStatus } from "#source/domain/bid.ts";
-import { isActiveColumn } from "#source/domain/board.ts";
-import { comparableSummary } from "#source/domain/comparable.ts";
-import { canItemize } from "#source/domain/cost-line.ts";
-import { evidenceProblem } from "#source/domain/evidence.ts";
-import { RecordFlag } from "#source/domain/record-reading.ts";
-import { emptySaleTerms } from "#source/domain/sale-terms.ts";
+} from '#source/application/ports.ts';
+import type { DecisionView } from '#source/application/votes.ts';
+import type { AfterAuctionEntry } from '#source/domain/after-auction.ts';
+import type { ComparableSummary } from '#source/domain/comparable.ts';
+import type { CostLine } from '#source/domain/cost-line.ts';
+import type { Evidence } from '#source/domain/evidence.ts';
+import type { FieldView } from '#source/domain/lot-evidence.ts';
+import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { analyzeOpportunity, storedScenario } from '#source/application/analysis.ts';
+import { memberActivity } from '#source/application/audit.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { decisionViews } from '#source/application/votes.ts';
+import { afterAuctionSteps } from '#source/domain/after-auction.ts';
+import { BidStatus } from '#source/domain/bid.ts';
+import { isActiveColumn } from '#source/domain/board.ts';
+import { comparableSummary } from '#source/domain/comparable.ts';
+import { canItemize } from '#source/domain/cost-line.ts';
+import { evidenceProblem } from '#source/domain/evidence.ts';
+import { RecordFlag } from '#source/domain/record-reading.ts';
+import { emptySaleTerms } from '#source/domain/sale-terms.ts';
 
 export async function showLot(
   ports: Ports,
@@ -197,16 +197,16 @@ function costLineEntries(line: CostLine): CostLineEntries {
 function inputProblems(inputs: ScenarioInputs): string[] {
   const problems: string[] = [];
   if (evidenceProblem(inputs.salePriceEvidence) != null) {
-    problems.push("sale-price-source");
+    problems.push('sale-price-source');
   }
   if (!isWholeOrNull(inputs.salePriceInCents) || !isWholeOrNull(inputs.plannedBidInCents)) {
-    problems.push("amount");
+    problems.push('amount');
   }
   if (!isWholeOrNull(inputs.monthsToSale)) {
-    problems.push("months-to-sale");
+    problems.push('months-to-sale');
   }
   if (!Number.isSafeInteger(inputs.targetProfitInCents)) {
-    problems.push("target-profit");
+    problems.push('target-profit');
   }
   return problems;
 }
@@ -214,16 +214,16 @@ function inputProblems(inputs: ScenarioInputs): string[] {
 function costLineProblems(line: CostLine): string[] {
   const problems: string[] = [];
   if (line.label.trim().length === 0) {
-    problems.push("label");
+    problems.push('label');
   }
   if (evidenceProblem(line.evidence) != null) {
-    problems.push("source");
+    problems.push('source');
   }
   if (!isWholeOrNull(line.amountInCents) || !isWholeOrNull(line.rateInBasisPoints)) {
-    problems.push("amount");
+    problems.push('amount');
   }
   if (line.isItemized && !canItemize(line.kind)) {
-    problems.push("itemized-kind");
+    problems.push('itemized-kind');
   }
   return problems;
 }

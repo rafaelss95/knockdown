@@ -1,33 +1,33 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import type { DealMember } from "#source/contract/shared.ts";
-import type { GroupPlan } from "#source/domain/group.ts";
-import { chooseShareMode, joinDeal, updateDealMember } from "#source/client/api/lots.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import type { DealMember } from '#source/contract/shared.ts';
+import type { GroupPlan } from '#source/domain/group.ts';
+import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots.ts';
 import {
   bindingLabel,
   copy,
   groupProblemLabel,
   roleLabel,
   shareModeLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
 import {
   basisPointsToField,
   centsToField,
   formatMoney,
   formatPercent,
-} from "#source/client/format.ts";
+} from '#source/client/format.ts';
 import {
   formText,
   optionalBasisPoints,
   optionalCents,
   submittedForm,
-} from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
-import { groupSimulationPath } from "#source/client/paths.ts";
-import { GroupProblem, MemberRole, ShareMode, typedShareGap } from "#source/domain/group.ts";
+} from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
+import { groupSimulationPath } from '#source/client/paths.ts';
+import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group.ts';
 
 export function DealPanel(props: DealPanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -36,7 +36,7 @@ export function DealPanel(props: DealPanelProps): JSX.Element {
   const chooseMode = async (event: SubmitEvent): Promise<void> => {
     const form = submittedForm(event);
     const shareMode =
-      enumValue(Object.values(ShareMode), formText(form, "shareMode")) ?? ShareMode.EQUAL;
+      enumValue(Object.values(ShareMode), formText(form, 'shareMode')) ?? ShareMode.EQUAL;
     await action.run(async () => chooseShareMode(opportunityId(), { shareMode }));
   };
   return (
@@ -122,28 +122,28 @@ function MemberItem(props: MemberItemProps): JSX.Element {
     const form = submittedForm(event);
     await action.run(async () =>
       updateDealMember(props.opportunityId, props.member.personId, {
-        maximumContributionInCents: optionalCents(form, "maximumContribution"),
-        role: enumValue(Object.values(MemberRole), formText(form, "role")) ?? MemberRole.MEMBER,
-        typedShareInBasisPoints: optionalBasisPoints(form, "typedShare"),
+        maximumContributionInCents: optionalCents(form, 'maximumContribution'),
+        role: enumValue(Object.values(MemberRole), formText(form, 'role')) ?? MemberRole.MEMBER,
+        typedShareInBasisPoints: optionalBasisPoints(form, 'typedShare'),
       }),
     );
   };
   return (
     <li class="member">
       <p>
-        <span class="person-mark">{props.index + 1}</span> {props.member.displayName} ·{" "}
+        <span class="person-mark">{props.index + 1}</span> {props.member.displayName} ·{' '}
         {roleLabel(props.member.role)}
         <Show when={isLimiting()}>
-          {" "}
+          {' '}
           <span class="badge">{copy.limitingMember}</span>
         </Show>
       </p>
       <Show when={memberPlan()}>
         {(current) => (
           <p class="muted">
-            {copy.bidAmount} {formatMoney(current().bidShareInCents)} · {copy.cashBeforeSale}{" "}
-            {formatMoney(current().cashBeforeSaleInCents)} · {copy.profitShare}{" "}
-            {formatMoney(current().profitShareInCents)} · {copy.shortfall}{" "}
+            {copy.bidAmount} {formatMoney(current().bidShareInCents)} · {copy.cashBeforeSale}{' '}
+            {formatMoney(current().cashBeforeSaleInCents)} · {copy.profitShare}{' '}
+            {formatMoney(current().profitShareInCents)} · {copy.shortfall}{' '}
             {formatMoney(current().shortfallInCents)}
           </p>
         )}
@@ -207,4 +207,4 @@ type MemberItemProps = {
   view: LotPageView;
 };
 
-type MemberPlan = GroupPlan["members"][number];
+type MemberPlan = GroupPlan['members'][number];

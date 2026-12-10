@@ -1,10 +1,10 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView } from "#source/contract/api.ts";
-import type { Activity } from "#source/contract/shared.ts";
-import { activityDetail } from "#source/client/activity.ts";
-import { activityLabel, copy, entryCountText, lotFieldLabel } from "#source/client/copy.ts";
-import { formatDateTime, formatMoney } from "#source/client/format.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView } from '#source/contract/api.ts';
+import type { Activity } from '#source/contract/shared.ts';
+import { activityDetail } from '#source/client/activity.ts';
+import { activityLabel, copy, entryCountText, lotFieldLabel } from '#source/client/copy.ts';
+import { formatDateTime, formatMoney } from '#source/client/format.ts';
 
 export function HistoryPanel(props: LotRecordsProps): JSX.Element {
   return (
@@ -14,11 +14,11 @@ export function HistoryPanel(props: LotRecordsProps): JSX.Element {
         <For each={props.view.versions}>
           {(version) => (
             <li>
-              {formatDateTime(version.createdAt)} · {version.origin} ·{" "}
+              {formatDateTime(version.createdAt)} · {version.origin} ·{' '}
               {formatMoney(version.lot.priceInCents)}
               {version.changedFields.length > 0
-                ? ` · ${version.changedFields.map((field) => lotFieldLabel(field)).join(", ")}`
-                : ""}
+                ? ` · ${version.changedFields.map((field) => lotFieldLabel(field)).join(', ')}`
+                : ''}
             </li>
           )}
         </For>
@@ -32,7 +32,7 @@ export function LotActivityPanel(props: LotRecordsProps): JSX.Element {
     if (activity.createdBy == null) {
       return copy.automaticAuthor;
     }
-    return props.view.people.find((person) => person.id === activity.createdBy)?.displayName ?? "";
+    return props.view.people.find((person) => person.id === activity.createdBy)?.displayName ?? '';
   };
   return (
     <Show when={props.view.activities.length > 0}>

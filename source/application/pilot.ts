@@ -1,13 +1,13 @@
-import type { Activity, Person, Ports } from "#source/application/ports.ts";
-import type { Evidence } from "#source/domain/evidence.ts";
-import type { PilotMetrics } from "#source/domain/pilot-metrics.ts";
-import { requireGroup } from "#source/application/access.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { BoardColumn, MoveReason } from "#source/domain/board.ts";
-import { pilotMetrics } from "#source/domain/pilot-metrics.ts";
+import type { Activity, Person, Ports } from '#source/application/ports.ts';
+import type { Evidence } from '#source/domain/evidence.ts';
+import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
+import { requireGroup } from '#source/application/access.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { BoardColumn, MoveReason } from '#source/domain/board.ts';
+import { pilotMetrics } from '#source/domain/pilot-metrics.ts';
 
 const PILOT_ACTIVITY_LIMIT = 100_000;
-const MANUAL_ORIGIN = "manual";
+const MANUAL_ORIGIN = 'manual';
 const decidedColumns = new Set<BoardColumn>([
   BoardColumn.BID_PLACED,
   BoardColumn.READY_TO_BID,
@@ -50,13 +50,13 @@ export async function groupPilotMetrics(
 }
 
 function isImportCreation(activity: Activity): boolean {
-  return activity.kind === ActivityKind.LOT_CREATED && activity.detail["origin"] !== MANUAL_ORIGIN;
+  return activity.kind === ActivityKind.LOT_CREATED && activity.detail['origin'] !== MANUAL_ORIGIN;
 }
 
 function isTriageDecision(activity: Activity): boolean {
   return (
     activity.kind === ActivityKind.CARD_MOVED &&
-    triageReasons.has(String(activity.detail["reason"] ?? ""))
+    triageReasons.has(String(activity.detail['reason'] ?? ''))
   );
 }
 

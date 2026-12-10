@@ -1,4 +1,4 @@
-import { onSettled } from "solid-js";
+import { onSettled } from 'solid-js';
 
 export function useOutsideClick(area: () => Element | null, onOutside: () => void): void {
   const listen = (event: Event): void => {
@@ -9,9 +9,9 @@ export function useOutsideClick(area: () => Element | null, onOutside: () => voi
     onOutside();
   };
   onSettled(() => {
-    document.addEventListener("click", listen);
+    document.addEventListener('click', listen);
     return () => {
-      document.removeEventListener("click", listen);
+      document.removeEventListener('click', listen);
     };
   });
 }

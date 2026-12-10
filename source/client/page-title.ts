@@ -1,5 +1,5 @@
-import { createEffect } from "solid-js";
-import { pageTitle } from "#source/client/copy.ts";
+import { createEffect } from 'solid-js';
+import { pageTitle } from '#source/client/copy.ts';
 
 export function usePageTitle(title: () => string): void {
   createEffect(

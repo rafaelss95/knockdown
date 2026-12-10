@@ -4,21 +4,21 @@ import type {
   Person,
   Ports,
   PurchaseGroup,
-} from "#source/application/ports.ts";
-import type { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
-import type { SavedSearch } from "#source/domain/lot.ts";
-import { requireGroup } from "#source/application/access.ts";
-import { checkedAssumptions, emptyAssumptions } from "#source/application/assumptions.ts";
-import { groupActivity } from "#source/application/audit.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { decisionSubjects, defaultRule } from "#source/domain/decision.ts";
+} from '#source/application/ports.ts';
+import type { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
+import type { SavedSearch } from '#source/domain/lot.ts';
+import { requireGroup } from '#source/application/access.ts';
+import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions.ts';
+import { groupActivity } from '#source/application/audit.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { decisionSubjects, defaultRule } from '#source/domain/decision.ts';
 
 export enum SettingsPart {
-  ASSUMPTIONS = "assumptions",
-  MEMBER = "member",
-  RULE = "rule",
-  SEARCH = "search",
+  ASSUMPTIONS = 'assumptions',
+  MEMBER = 'member',
+  RULE = 'rule',
+  SEARCH = 'search',
 }
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
@@ -26,13 +26,13 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 export async function signIn(ports: Ports, email: string): Promise<Person> {
   const normalized = email.trim().toLowerCase();
   if (!emailPattern.test(normalized)) {
-    throw new ValidationError(["email"]);
+    throw new ValidationError(['email']);
   }
   const existing = await ports.people.findByEmail(normalized);
   if (existing != null) {
     return existing;
   }
-  const [localPart] = normalized.split("@");
+  const [localPart] = normalized.split('@');
   const person = {
     displayName: localPart ?? normalized,
     email: normalized,
@@ -60,7 +60,7 @@ export async function createGroup(
 ): Promise<PurchaseGroup> {
   const trimmed = name.trim();
   if (trimmed.length === 0) {
-    throw new ValidationError(["name"]);
+    throw new ValidationError(['name']);
   }
   const group = {
     assumptions: emptyAssumptions(),

@@ -1,13 +1,13 @@
-import type { Scenario, ScenarioResult } from "#source/domain/scenario.ts";
-import { largestAtLeast } from "#source/domain/bisection.ts";
-import { ratioInBasisPoints } from "#source/domain/money.ts";
+import type { Scenario, ScenarioResult } from '#source/domain/scenario.ts';
+import { largestAtLeast } from '#source/domain/bisection.ts';
+import { ratioInBasisPoints } from '#source/domain/money.ts';
 import {
   evaluateScenario,
   missingInputs,
   profitAt,
   withExtraCost,
   withSalePrice,
-} from "#source/domain/scenario.ts";
+} from '#source/domain/scenario.ts';
 
 export function returnCeiling(scenario: Scenario): number | null {
   const salePriceInCents = scenario.salePriceInCents;

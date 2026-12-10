@@ -1,17 +1,17 @@
-import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
-import { flush } from "solid-js";
-import { expect, test } from "vitest";
-import type { CreatedLot } from "#source/contract/api.ts";
-import { runDailyJob } from "#source/application/board-automation.ts";
-import { importLots } from "#source/application/list-import.ts";
-import { signIn } from "#source/application/people.ts";
-import { markupProblems } from "#tests/client/clean-markup.ts";
-import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
-import { apiClient, jsonOf, newGroupPath } from "#tests/support/api-client.ts";
-import { referenceDeal } from "#tests/support/deal-setup.ts";
-import { sampleLot } from "#tests/support/ports.ts";
+import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { expect, test } from 'vitest';
+import type { CreatedLot } from '#source/contract/api.ts';
+import { runDailyJob } from '#source/application/board-automation.ts';
+import { importLots } from '#source/application/list-import.ts';
+import { signIn } from '#source/application/people.ts';
+import { markupProblems } from '#tests/client/clean-markup.ts';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import { referenceDeal } from '#tests/support/deal-setup.ts';
+import { sampleLot } from '#tests/support/ports.ts';
 
-const OWNER_EMAIL = "owner@example.test";
+const OWNER_EMAIL = 'owner@example.test';
 const PRICE_IN_CENTS = 9_000_000;
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
@@ -20,11 +20,11 @@ const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
 const RANGE_TOP_IN_CENTS = 10_000_000;
-const PHOTO_LINK = "https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg";
+const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg';
 
 async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  return groupPath.replace("/api/groups/", "");
+  return groupPath.replace('/api/groups/', '');
 }
 
 async function newLot(
@@ -33,50 +33,50 @@ async function newLot(
 ): Promise<string> {
   const created = await jsonOf<CreatedLot>(
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
-      address: "Rua A, 1",
-      city: "Aracaju",
-      kind: "house",
+      address: 'Rua A, 1',
+      city: 'Aracaju',
+      kind: 'house',
       priceInCents: PRICE_IN_CENTS,
-      saleType: "judicial",
-      state: "se",
+      saleType: 'judicial',
+      state: 'se',
     }),
   );
   return created.opportunity.id;
 }
 
-test("starts an empty group with the way to add a lot and an empty feed", async () => {
+test('starts an empty group with the way to add a lot and an empty feed', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   openApplication(`/groups/${groupId}`);
-  await expect(screen.findByRole("heading", { level: 1 })).resolves.toHaveTextContent("Partners");
+  await expect(screen.findByRole('heading', { level: 1 })).resolves.toHaveTextContent('Partners');
   expect(screen.getByText(/Ainda não há lotes/u)).toBeVisible();
-  expect(screen.getByRole("link", { name: "Adicionar um lote à mão" })).toHaveAttribute(
-    "href",
+  expect(screen.getByRole('link', { name: 'Adicionar um lote à mão' })).toHaveAttribute(
+    'href',
     `/groups/${groupId}/opportunities/new`,
   );
-  expect(screen.getByRole("complementary")).toHaveTextContent("O que mudou");
-  expect(screen.getByRole("link", { name: "Lotes" })).toHaveAttribute("href", `/groups/${groupId}`);
-  expect(document.title).toBe("Partners · Knockdown");
+  expect(screen.getByRole('complementary')).toHaveTextContent('O que mudou');
+  expect(screen.getByRole('link', { name: 'Lotes' })).toHaveAttribute('href', `/groups/${groupId}`);
+  expect(document.title).toBe('Partners · Knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test("lists each lot with its facts, its ruler, and the triage votes", async () => {
+test('lists each lot with its facts, its ruler, and the triage votes', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
   openApplication(`/groups/${groupId}`);
-  const title = await screen.findByRole("link", { name: "Casa · Rua A, 1" });
-  expect(title).toHaveAttribute("href", `/opportunities/${opportunityId}`);
-  const row = title.closest("li") ?? document.body;
-  expect(row).toHaveTextContent("Aracaju - SE");
-  expect(row).toHaveTextContent("R$ 90.000,00");
-  expect(row).toHaveTextContent("Triagem: Em aberto");
-  const analyze = screen.getByRole("button", { name: "Analisar" });
-  expect(analyze).toHaveAttribute("aria-pressed", "false");
+  const title = await screen.findByRole('link', { name: 'Casa · Rua A, 1' });
+  expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
+  const row = title.closest('li') ?? document.body;
+  expect(row).toHaveTextContent('Aracaju - SE');
+  expect(row).toHaveTextContent('R$ 90.000,00');
+  expect(row).toHaveTextContent('Triagem: Em aberto');
+  const analyze = screen.getByRole('button', { name: 'Analisar' });
+  expect(analyze).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(analyze);
   flush();
-  expect(analyze).toHaveAttribute("aria-pressed", "true");
-  expect(analyze).toHaveAttribute("aria-busy", "true");
+  expect(analyze).toHaveAttribute('aria-pressed', 'true');
+  expect(analyze).toHaveAttribute('aria-busy', 'true');
   await waitFor(() => {
     expect(worker.requests).toEqual([
       `GET /api/groups/${groupId}`,
@@ -85,153 +85,153 @@ test("lists each lot with its facts, its ruler, and the triage votes", async () 
     ]);
   });
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Analisar" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    expect(screen.getByRole('button', { name: 'Analisar' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     );
   });
-  expect(screen.getByRole("complementary")).toHaveTextContent("Registrou um voto");
+  expect(screen.getByRole('complementary')).toHaveTextContent('Registrou um voto');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test("filters the lots and pages through a long list", async () => {
+test('filters the lots and pages through a long list', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
     sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
   );
-  await importLots(worker.ports, owner, groupId, lots, "long.csv");
+  await importLots(worker.ports, owner, groupId, lots, 'long.csv');
   openApplication(`/groups/${groupId}`);
-  const kinds = await screen.findByRole("group", { name: "Tipo de imóvel" });
-  expect(screen.queryByRole("group", { name: "Apartamento" })).toBeNull();
-  fireEvent.click(within(kinds).getByLabelText("Apartamento"));
+  const kinds = await screen.findByRole('group', { name: 'Tipo de imóvel' });
+  expect(screen.queryByRole('group', { name: 'Apartamento' })).toBeNull();
+  fireEvent.click(within(kinds).getByLabelText('Apartamento'));
   flush();
-  const apartment = screen.getByRole("group", { name: "Apartamento" });
-  expect(within(apartment).getByLabelText("Só térreo")).not.toBeChecked();
-  fireEvent.click(within(kinds).getByLabelText("Casa"));
-  fireEvent.click(within(kinds).getByLabelText("Terreno"));
+  const apartment = screen.getByRole('group', { name: 'Apartamento' });
+  expect(within(apartment).getByLabelText('Só térreo')).not.toBeChecked();
+  fireEvent.click(within(kinds).getByLabelText('Casa'));
+  fireEvent.click(within(kinds).getByLabelText('Terreno'));
   flush();
-  expect(kinds.closest("details")?.querySelector("summary")).toHaveTextContent(
-    "Apartamento, Casa, Terreno",
+  expect(kinds.closest('details')?.querySelector('summary')).toHaveTextContent(
+    'Apartamento, Casa, Terreno',
   );
-  fireEvent.click(within(kinds).getByLabelText("Comercial"));
+  fireEvent.click(within(kinds).getByLabelText('Comercial'));
   flush();
-  expect(kinds.closest("details")?.querySelector("summary")).toHaveTextContent(
-    "Apartamento e mais 3",
+  expect(kinds.closest('details')?.querySelector('summary')).toHaveTextContent(
+    'Apartamento e mais 3',
   );
-  for (const name of ["Casa", "Terreno", "Comercial"]) {
+  for (const name of ['Casa', 'Terreno', 'Comercial']) {
     fireEvent.click(within(kinds).getByLabelText(name));
   }
-  fireEvent.input(screen.getByLabelText("Desconto mínimo (%)"), { target: { value: "3000" } });
+  fireEvent.input(screen.getByLabelText('Desconto mínimo (%)'), { target: { value: '3000' } });
   flush();
-  expect(screen.getByText("30,00%")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Quartos"), { target: { value: "2" } });
-  fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+  expect(screen.getByText('30,00%')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Quartos'), { target: { value: '2' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
-    expect(window.location.search).toBe("?kind=apartment&minimumDiscount=30&bedrooms=2");
+    expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
   });
   await expect(screen.findByText(/52 de 52/u)).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole("link", { name: "Próxima" }));
-  await expect(screen.findByText("Página 2 de 2")).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=apartment&minimumDiscount=30&bedrooms=2&page=2");
-  expect(document.querySelectorAll("li.lot")).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
-  expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
-    "href",
+  fireEvent.click(screen.getByRole('link', { name: 'Próxima' }));
+  await expect(screen.findByText('Página 2 de 2')).resolves.toBeVisible();
+  expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2&page=2');
+  expect(document.querySelectorAll('li.lot')).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
+  expect(screen.getByRole('link', { name: 'Anterior' })).toHaveAttribute(
+    'href',
     `/groups/${groupId}?kind=apartment&minimumDiscount=30&bedrooms=2`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "discount" } });
+  fireEvent.change(screen.getByLabelText('Ordenar por'), { target: { value: 'discount' } });
   await waitFor(() => {
     expect(window.location.search).toBe(
-      "?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount",
+      '?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount',
     );
   });
-  expect(screen.getByLabelText("Ordenar por")).toHaveValue("discount");
-  const kindGroup = screen.getByRole("group", { name: "Tipo de imóvel" });
-  expect(within(kindGroup).getByLabelText("Apartamento")).toBeChecked();
-  fireEvent.click(within(kindGroup).getByLabelText("Apartamento"));
-  fireEvent.click(within(kindGroup).getByLabelText("Casa"));
-  fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+  expect(screen.getByLabelText('Ordenar por')).toHaveValue('discount');
+  const kindGroup = screen.getByRole('group', { name: 'Tipo de imóvel' });
+  expect(within(kindGroup).getByLabelText('Apartamento')).toBeChecked();
+  fireEvent.click(within(kindGroup).getByLabelText('Apartamento'));
+  fireEvent.click(within(kindGroup).getByLabelText('Casa'));
+  fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
-  expect(window.location.search).toBe("?kind=house&minimumDiscount=30&bedrooms=2&order=discount");
+  expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
 });
 
-test("undoes an automatic move from the feed", async () => {
+test('undoes an automatic move from the feed', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
   const client = apiClient(worker.ports);
   await client.post(`/api/opportunities/${opportunityId}/votes`, {
-    choice: "for",
-    subject: "triage",
+    choice: 'for',
+    subject: 'triage',
   });
   await client.post(`/api/opportunities/${opportunityId}/documents`, {
-    noticeLink: "https://example.test/notice.pdf",
-    propertyRecordLink: "https://example.test/record.pdf",
+    noticeLink: 'https://example.test/notice.pdf',
+    propertyRecordLink: 'https://example.test/record.pdf',
   });
   await runDailyJob(worker.ports);
   openApplication(`/groups/${groupId}`);
-  const undo = await screen.findByRole("button", { name: "Desfazer" });
-  expect(screen.getByRole("complementary")).toHaveTextContent("Edital, Matrícula");
+  const undo = await screen.findByRole('button', { name: 'Desfazer' });
+  expect(screen.getByRole('complementary')).toHaveTextContent('Edital, Matrícula');
   fireEvent.click(undo);
   await waitFor(() => {
-    expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
   });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.isHeld).toBe(true);
 });
 
-test("shows the missing page for a group the person cannot see", async () => {
+test('shows the missing page for a group the person cannot see', async () => {
   serveLocalWorker();
-  openApplication("/groups/someone-else");
-  await expect(screen.findByRole("heading", { name: "Não encontrado" })).resolves.toBeVisible();
+  openApplication('/groups/someone-else');
+  await expect(screen.findByRole('heading', { name: 'Não encontrado' })).resolves.toBeVisible();
 });
 
-test("opens the lots of the first group from the start page", async () => {
+test('opens the lots of the first group from the start page', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
-  openApplication("/");
+  openApplication('/');
   await expect(screen.findByText(/Ainda não há lotes/u)).resolves.toBeVisible();
   expect(window.location.pathname).toBe(`/groups/${groupId}`);
 });
 
-test("draws the mini ruler of a lot with a complete scenario", async () => {
+test('draws the mini ruler of a lot with a complete scenario', async () => {
   const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, "first@example.test");
+  serveLocalWorker(ports, 'first@example.test');
   openApplication(`/groups/${opportunity.groupId}`);
-  await screen.findByRole("link", { name: /Apartamento · Rua Exemplo/u });
-  const ruler = document.querySelector("svg.ruler-small");
-  expect(ruler?.querySelectorAll("rect")).toHaveLength(RULER_PART_COUNT);
+  await screen.findByRole('link', { name: /Apartamento · Rua Exemplo/u });
+  const ruler = document.querySelector('svg.ruler-small');
+  expect(ruler?.querySelectorAll('rect')).toHaveLength(RULER_PART_COUNT);
   expect(ruler?.querySelector('[data-part="segment-profit"]')).toHaveAttribute(
-    "class",
-    "segment-profit",
+    'class',
+    'segment-profit',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test("shows in the feed whether the CAIXA list could be downloaded", async () => {
+test('shows in the feed whether the CAIXA list could be downloaded', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
-  await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ["SE", "AL"] });
+  await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ['SE', 'AL'] });
   await runDailyJob({
     ...worker.ports,
     listProbe: {
-      check: async (state) => ({ isAvailable: state === "SE", status: REFUSED_STATUS }),
+      check: async (state) => ({ isAvailable: state === 'SE', status: REFUSED_STATUS }),
     },
   });
   openApplication(`/groups/${groupId}`);
-  const feed = await screen.findByRole("complementary");
+  const feed = await screen.findByRole('complementary');
   await waitFor(() => {
-    expect(feed).toHaveTextContent("Testou o download automático da lista da CAIXA");
+    expect(feed).toHaveTextContent('Testou o download automático da lista da CAIXA');
   });
-  expect(feed).toHaveTextContent("A lista pode ser baixada sem upload");
+  expect(feed).toHaveTextContent('A lista pode ser baixada sem upload');
   expect(feed).toHaveTextContent(
-    "A CAIXA recusou o download. Continue enviando o arquivo à mão (403)",
+    'A CAIXA recusou o download. Continue enviando o arquivo à mão (403)',
   );
 });
 
-test("filters the lots by a price range and shows the chosen values", async () => {
+test('filters the lots by a price range and shows the chosen values', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -240,26 +240,26 @@ test("filters the lots by a price range and shows the chosen values", async () =
     owner,
     groupId,
     [
-      sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS, sourceIdentifier: "cheap" }),
-      sampleLot({ priceInCents: DEAR_PRICE_IN_CENTS, sourceIdentifier: "dear" }),
+      sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS, sourceIdentifier: 'cheap' }),
+      sampleLot({ priceInCents: DEAR_PRICE_IN_CENTS, sourceIdentifier: 'dear' }),
     ],
-    "range.csv",
+    'range.csv',
   );
   openApplication(`/groups/${groupId}`);
-  const highest = await screen.findByLabelText("Preço máximo");
+  const highest = await screen.findByLabelText('Preço máximo');
   expect(highest).toHaveValue(String(DEAR_PRICE_IN_CENTS));
   fireEvent.input(highest, { target: { value: String(RANGE_TOP_IN_CENTS) } });
   flush();
   expect(screen.getByText(/R\$\s50\.000 – R\$\s100\.000/u)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+  fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
-    expect(window.location.search).toBe("?maximumPrice=100000");
+    expect(window.location.search).toBe('?maximumPrice=100000');
   });
   await expect(screen.findByText(/1 de 2/u)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test("shows the CAIXA photo of a lot, hides it when it fails, and links the map", async () => {
+test('shows the CAIXA photo of a lot, hides it when it fails, and links the map', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -268,17 +268,17 @@ test("shows the CAIXA photo of a lot, hides it when it fails, and links the map"
     owner,
     groupId,
     [sampleLot({ photoLink: PHOTO_LINK })],
-    "photo.csv",
+    'photo.csv',
   );
   openApplication(`/groups/${groupId}`);
   const photo = await screen.findByAltText(/^Foto da CAIXA de Apartamento/u);
-  expect(photo).toHaveAttribute("src", PHOTO_LINK);
+  expect(photo).toHaveAttribute('src', PHOTO_LINK);
   fireEvent.error(photo);
   flush();
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
-  fireEvent.click(screen.getByRole("link", { name: "Apartamento · Rua Exemplo, 100, Apto 201" }));
-  const map = await screen.findByRole("link", { name: "Ver no mapa" });
-  expect(map.getAttribute("href")).toMatch(
+  fireEvent.click(screen.getByRole('link', { name: 'Apartamento · Rua Exemplo, 100, Apto 201' }));
+  const map = await screen.findByRole('link', { name: 'Ver no mapa' });
+  expect(map.getAttribute('href')).toMatch(
     /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Rua%20Exemplo/u,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

@@ -1,14 +1,14 @@
-import { expect, test } from "vitest";
-import { CostGroup, CostLineKind, CostTiming } from "#source/domain/cost-line.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { evaluateScenario, missingInputs, ScenarioInput } from "#source/domain/scenario.ts";
+import { expect, test } from 'vitest';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { evaluateScenario, missingInputs, ScenarioInput } from '#source/domain/scenario.ts';
 import {
   aggregateLine,
   costLine,
   REFERENCE_AGGREGATE_COST_IN_CENTS,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const FIXED_COST_IN_CENTS = 1_000_000;
 const INCOME_TAX_IN_BASIS_POINTS = 1500;
@@ -21,7 +21,7 @@ const AGGREGATE_LEFT_IN_CENTS = 3_257_411;
 const OVERSIZED_ITEMIZED_IN_CENTS = 4_000_000;
 const CARRYING_TAX_IN_CENTS = 150_000;
 
-test("reproduces the reference example to the cent", () => {
+test('reproduces the reference example to the cent', () => {
   expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual({
     missingInputs: [],
     result: {
@@ -41,7 +41,7 @@ test("reproduces the reference example to the cent", () => {
   });
 });
 
-test("taxes the gain and keeps costs paid at the sale out of the cash", () => {
+test('taxes the gain and keeps costs paid at the sale out of the cash', () => {
   const scenario = referenceScenario({
     costLines: [
       costLine({ amountInCents: FIXED_COST_IN_CENTS }),
@@ -68,7 +68,7 @@ test("taxes the gain and keeps costs paid at the sale out of the cash", () => {
   });
 });
 
-test("taxes the gain without deducting the carrying costs", () => {
+test('taxes the gain without deducting the carrying costs', () => {
   const taxed = (group: CostGroup): number | null =>
     evaluateScenario(
       referenceScenario({
@@ -87,39 +87,39 @@ test("taxes the gain without deducting the carrying costs", () => {
   expect(taxed(CostGroup.CARRYING)).toBe(deducted + CARRYING_TAX_IN_CENTS);
 });
 
-test("names every missing input instead of using zero", () => {
+test('names every missing input instead of using zero', () => {
   const scenario = referenceScenario({
     costLines: [
       aggregateLine(),
       costLine({ amountInCents: MONTHLY_COST_IN_CENTS, kind: CostLineKind.MONTHLY }),
       costLine({
-        evidence: { evidenceClass: EvidenceClass.MISSING, source: "" },
-        label: "Renovation",
+        evidence: { evidenceClass: EvidenceClass.MISSING, source: '' },
+        label: 'Renovation',
       }),
     ],
     monthsToSale: null,
     salePriceInCents: null,
   });
   expect(missingInputs(scenario)).toEqual([
-    { input: ScenarioInput.SALE_PRICE, label: "" },
-    { input: ScenarioInput.MONTHS_TO_SALE, label: "" },
-    { input: ScenarioInput.COST_LINE, label: "Renovation" },
+    { input: ScenarioInput.SALE_PRICE, label: '' },
+    { input: ScenarioInput.MONTHS_TO_SALE, label: '' },
+    { input: ScenarioInput.COST_LINE, label: 'Renovation' },
   ]);
   expect(evaluateScenario(scenario, REFERENCE_BID_IN_CENTS).result).toBeNull();
 });
 
-test("does not compute a return on a bid of zero", () => {
+test('does not compute a return on a bid of zero', () => {
   expect(evaluateScenario(referenceScenario(), 0).result).toMatchObject({
     returnOnBidInBasisPoints: null,
     returnOnTotalCostInBasisPoints: 30_210,
   });
 });
 
-test("lowers the amount left to itemize by each itemized line and keeps the total", () => {
+test('lowers the amount left to itemize by each itemized line and keeps the total', () => {
   const itemized = costLine({
     amountInCents: ITEMIZED_IN_CENTS,
     isItemized: true,
-    label: "Deed and registry",
+    label: 'Deed and registry',
   });
   expect(
     evaluateScenario(

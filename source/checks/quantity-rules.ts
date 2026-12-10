@@ -1,74 +1,74 @@
-import ts from "typescript";
-import { isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
+import ts from 'typescript';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
 
 const numberWords = [
-  "billion",
-  "digit",
-  "eight",
-  "eighteen",
-  "eighty",
-  "eleven",
-  "fifteen",
-  "fifty",
-  "five",
-  "forty",
-  "four",
-  "fourteen",
-  "hundred",
-  "million",
-  "minus",
-  "nine",
-  "nineteen",
-  "ninety",
-  "number",
-  "one",
-  "point",
-  "seven",
-  "seventeen",
-  "seventy",
-  "six",
-  "sixteen",
-  "sixty",
-  "ten",
-  "thirteen",
-  "thirty",
-  "thousand",
-  "three",
-  "twelve",
-  "twenty",
-  "two",
-  "value",
-  "zero",
+  'billion',
+  'digit',
+  'eight',
+  'eighteen',
+  'eighty',
+  'eleven',
+  'fifteen',
+  'fifty',
+  'five',
+  'forty',
+  'four',
+  'fourteen',
+  'hundred',
+  'million',
+  'minus',
+  'nine',
+  'nineteen',
+  'ninety',
+  'number',
+  'one',
+  'point',
+  'seven',
+  'seventeen',
+  'seventy',
+  'six',
+  'sixteen',
+  'sixty',
+  'ten',
+  'thirteen',
+  'thirty',
+  'thousand',
+  'three',
+  'twelve',
+  'twenty',
+  'two',
+  'value',
+  'zero',
 ];
 
 const measureWords = [
-  "breakpoint",
-  "delay",
-  "distance",
-  "duration",
-  "gap",
-  "height",
-  "interval",
-  "margin",
-  "offset",
-  "padding",
-  "radius",
-  "size",
-  "thickness",
-  "timeout",
-  "width",
+  'breakpoint',
+  'delay',
+  'distance',
+  'duration',
+  'gap',
+  'height',
+  'interval',
+  'margin',
+  'offset',
+  'padding',
+  'radius',
+  'size',
+  'thickness',
+  'timeout',
+  'width',
 ];
 
 const unitWords = [
-  "degrees",
-  "em",
-  "hours",
-  "milliseconds",
-  "minutes",
-  "percent",
-  "pixels",
-  "rem",
-  "seconds",
+  'degrees',
+  'em',
+  'hours',
+  'milliseconds',
+  'minutes',
+  'percent',
+  'pixels',
+  'rem',
+  'seconds',
 ];
 
 export function quantityNameProblems(filePath: string, text: string): readonly string[] {
@@ -111,7 +111,7 @@ function nameProblems(filePath: string, name: string): readonly string[] {
 
 function nameWords(name: string): readonly string[] {
   const words: string[] = [];
-  const pieces = name.split("_");
+  const pieces = name.split('_');
   for (const piece of pieces) {
     const parts = piece.match(/[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+/gu) ?? [];
     for (const part of parts) {
@@ -130,7 +130,7 @@ function derivedFromValue(name: string, words: readonly string[]): boolean {
 
 function hasUnit(words: readonly string[]): boolean {
   for (let index = 0; index < words.length - 1; index += 1) {
-    if (words[index] === "in" && unitWords.includes(words[index + 1] ?? "")) {
+    if (words[index] === 'in' && unitWords.includes(words[index + 1] ?? '')) {
       return true;
     }
   }

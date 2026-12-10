@@ -1,17 +1,17 @@
-import { isAstroFile, isStyleSourceFile } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
+import { isAstroFile, isStyleSourceFile } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
 
 const COMMENT_MARK_LENGTH = 2;
 const FOLDER_DEPTH_ADJUSTMENT = 2;
 const maximumDepth = 3;
-const folderRoots = [".github", "docs", "migrations", "public", "scripts", "source", "tests"];
+const folderRoots = ['.github', 'docs', 'migrations', 'public', 'scripts', 'source', 'tests'];
 
 export function folderDepthProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
-    const parts = relativePath.split("/");
-    const rootName = parts[0] ?? "";
+    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+    const parts = relativePath.split('/');
+    const rootName = parts[0] ?? '';
     if (!folderRoots.includes(rootName)) {
       continue;
     }
@@ -30,25 +30,25 @@ export function cssDepthProblems(filePath: string, text: string): readonly strin
   const problems: string[] = [];
   const style = isAstroFile(filePath) ? styleText(text) : text;
   let index = 0;
-  let buffer = "";
+  let buffer = '';
   const parents: number[] = [];
   while (index < style.length) {
     const character = style.charAt(index);
-    if (character === "/" && style.charAt(index + 1) === "*") {
-      const end = style.indexOf("*/", index + COMMENT_MARK_LENGTH);
+    if (character === '/' && style.charAt(index + 1) === '*') {
+      const end = style.indexOf('*/', index + COMMENT_MARK_LENGTH);
       index = end === -1 ? style.length : end + COMMENT_MARK_LENGTH;
       continue;
     }
     if (character === '"' || character === "'") {
       index = skipString(style, index);
-      buffer += " ";
+      buffer += ' ';
       continue;
     }
     switch (character) {
-      case "{": {
+      case '{': {
         const selector = buffer.trim();
-        buffer = "";
-        const own = selector.startsWith("@") ? 0 : deepestSelector(selector);
+        buffer = '';
+        const own = selector.startsWith('@') ? 0 : deepestSelector(selector);
         const depth = parentDepth(parents) + own;
         if (own > 0 && depth > maximumDepth) {
           problems.push(`${filePath} selector is nested ${String(depth)} levels deep`);
@@ -57,9 +57,9 @@ export function cssDepthProblems(filePath: string, text: string): readonly strin
         index += 1;
         continue;
       }
-      case "}": {
+      case '}': {
         parents.pop();
-        buffer = "";
+        buffer = '';
         index += 1;
         continue;
       }
@@ -78,7 +78,7 @@ function styleText(text: string): string {
       blocks.push(body);
     }
   }
-  return blocks.join("\n");
+  return blocks.join('\n');
 }
 
 function parentDepth(parents: readonly number[]): number {
@@ -95,18 +95,18 @@ function deepestSelector(selector: string): number {
 
 function splitSelectors(selector: string): readonly string[] {
   const parts: string[] = [];
-  let buffer = "";
+  let buffer = '';
   let depth = 0;
   for (const character of selector) {
-    if (character === "(") {
+    if (character === '(') {
       depth += 1;
     }
-    if (character === ")" && depth > 0) {
+    if (character === ')' && depth > 0) {
       depth -= 1;
     }
-    if (character === "," && depth === 0) {
+    if (character === ',' && depth === 0) {
       parts.push(buffer);
-      buffer = "";
+      buffer = '';
       continue;
     }
     buffer += character;
@@ -119,24 +119,24 @@ function splitSelectors(selector: string): readonly string[] {
 
 function compoundCount(selector: string): number {
   let count = 0;
-  let buffer = "";
+  let buffer = '';
   let depth = 0;
   const flush = (): void => {
     if (buffer.trim().length > 0) {
       count += 1;
     }
-    buffer = "";
+    buffer = '';
   };
   for (const character of selector) {
-    if (character === "(") {
+    if (character === '(') {
       depth += 1;
     }
-    if (character === ")" && depth > 0) {
+    if (character === ')' && depth > 0) {
       depth -= 1;
     }
     if (
       depth === 0 &&
-      (character === " " || character === ">" || character === "+" || character === "~")
+      (character === ' ' || character === '>' || character === '+' || character === '~')
     ) {
       flush();
       continue;
@@ -151,7 +151,7 @@ function skipString(text: string, start: number): number {
   const quote = text.charAt(start);
   let index = start + 1;
   while (index < text.length) {
-    if (text.charAt(index) === "\\") {
+    if (text.charAt(index) === '\\') {
       index += COMMENT_MARK_LENGTH;
       continue;
     }

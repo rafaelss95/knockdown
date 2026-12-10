@@ -1,19 +1,19 @@
-import { expect, test } from "vitest";
-import type { Digest, DigestAuction } from "#source/application/ports.ts";
-import { digestSubject, digestText } from "#source/adapters/email/digest-email.ts";
-import { emailNotifier, silentNotifier } from "#source/adapters/email/notifier.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import { expect, test } from 'vitest';
+import type { Digest, DigestAuction } from '#source/application/ports.ts';
+import { digestSubject, digestText } from '#source/adapters/email/digest-email.ts';
+import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const BID_IN_CENTS = 7_855_678;
 const MAXIMUM_BID_IN_CENTS = 7_893_057;
 const RETURN_IN_BASIS_POINTS = 2040;
-const APPLICATION_URL = "https://knockdown.example.test";
+const APPLICATION_URL = 'https://knockdown.example.test';
 const auction: DigestAuction = {
-  address: "Rua B, 2",
+  address: 'Rua B, 2',
   bidInCents: BID_IN_CENTS,
-  opportunityId: "lot-2",
-  startsAt: "10:00",
-  startsOn: "2026-12-12",
+  opportunityId: 'lot-2',
+  startsAt: '10:00',
+  startsOn: '2026-12-12',
   verdict: Verdict.BELOW_TARGET,
 };
 
@@ -23,12 +23,12 @@ function digest(overrides: Partial<Digest> = {}): Digest {
     belowTargetCount: 1,
     worthwhile: [
       {
-        address: "Rua A, 1",
+        address: 'Rua A, 1',
         bidInCents: BID_IN_CENTS,
-        city: "Aracaju",
+        city: 'Aracaju',
         laterStageNumber: null,
         maximumBidInCents: MAXIMUM_BID_IN_CENTS,
-        opportunityId: "lot-1",
+        opportunityId: 'lot-1',
         returnOnTotalCostInBasisPoints: RETURN_IN_BASIS_POINTS,
       },
     ],
@@ -36,15 +36,15 @@ function digest(overrides: Partial<Digest> = {}): Digest {
   };
 }
 
-test("writes the subject and the text of the daily summary", () => {
-  expect(digestSubject("Partners", digest())).toMatch(/^Knockdown · Partners: 1 /u);
-  expect(digestSubject("Partners", digest({ worthwhile: [] }))).toMatch(/: 0 /u);
+test('writes the subject and the text of the daily summary', () => {
+  expect(digestSubject('Partners', digest())).toMatch(/^Knockdown · Partners: 1 /u);
+  expect(digestSubject('Partners', digest({ worthwhile: [] }))).toMatch(/: 0 /u);
   const text = digestText(digest(), APPLICATION_URL);
-  expect(text).toContain("Rua A, 1, Aracaju");
-  expect(text).toContain("20,40%");
+  expect(text).toContain('Rua A, 1, Aracaju');
+  expect(text).toContain('20,40%');
   expect(text).toMatch(/R\$\s78\.930,57/u);
   expect(text).toContain(`${APPLICATION_URL}/opportunities/lot-1`);
-  expect(text).toContain("às 10:00: Rua B, 2");
+  expect(text).toContain('às 10:00: Rua B, 2');
   expect(
     digestText(digest({ auctions: [{ ...auction, startsAt: null }] }), APPLICATION_URL),
   ).toMatch(/2026: Rua B, 2/u);
@@ -54,54 +54,54 @@ test("writes the subject and the text of the daily summary", () => {
       belowTargetCount: 0,
       worthwhile: [
         {
-          address: "Rua C, 3",
+          address: 'Rua C, 3',
           bidInCents: null,
           city: null,
           laterStageNumber: 2,
           maximumBidInCents: null,
-          opportunityId: "lot-3",
+          opportunityId: 'lot-3',
           returnOnTotalCostInBasisPoints: null,
         },
       ],
     }),
     APPLICATION_URL,
   );
-  expect(sparse).toContain("Rua C, 3:");
-  expect(sparse).toContain("(só na praça 2)");
-  expect(text).not.toContain("só na praça");
-  expect(sparse).not.toContain("Rua B, 2");
+  expect(sparse).toContain('Rua C, 3:');
+  expect(sparse).toContain('(só na praça 2)');
+  expect(text).not.toContain('só na praça');
+  expect(sparse).not.toContain('Rua B, 2');
 });
 
-test("names every verdict of an auction in the text", () => {
+test('names every verdict of an auction in the text', () => {
   const texts = Object.values(Verdict).map((verdict) =>
     digestText(digest({ auctions: [{ ...auction, verdict }] }), APPLICATION_URL),
   );
   expect(new Set(texts).size).toBe(Object.values(Verdict).length);
 });
 
-test("counts the e-mails the binding accepted and skips the refused ones", async () => {
+test('counts the e-mails the binding accepted and skips the refused ones', async () => {
   const sent: string[] = [];
   const notifier = emailNotifier(
     {
       send: async (message) => {
-        if (message.to === "refused@example.test") {
-          throw new Error("E_RECIPIENT_NOT_ALLOWED");
+        if (message.to === 'refused@example.test') {
+          throw new Error('E_RECIPIENT_NOT_ALLOWED');
         }
         sent.push(`${message.from} ${message.to}`);
         return null;
       },
     },
-    { applicationUrl: APPLICATION_URL, sender: "knockdown@example.test" },
+    { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
   );
   await expect(
     notifier.sendDigest({
       digest: digest(),
-      groupName: "Partners",
-      recipients: ["owner@example.test", "refused@example.test"],
+      groupName: 'Partners',
+      recipients: ['owner@example.test', 'refused@example.test'],
     }),
   ).resolves.toBe(1);
-  expect(sent).toEqual(["knockdown@example.test owner@example.test"]);
+  expect(sent).toEqual(['knockdown@example.test owner@example.test']);
   await expect(
-    silentNotifier().sendDigest({ digest: digest(), groupName: "Partners", recipients: [] }),
+    silentNotifier().sendDigest({ digest: digest(), groupName: 'Partners', recipients: [] }),
   ).resolves.toBe(0);
 });

@@ -1,15 +1,15 @@
-import type { ApiHandler } from "#source/adapters/http/api/api-context.ts";
-import type { Route } from "#source/adapters/http/router.ts";
-import type { Ports } from "#source/application/ports.ts";
-import type { ApiError } from "#source/contract/api.ts";
-import { groupRoutes } from "#source/adapters/http/api/group-routes.ts";
-import { lotRoutes } from "#source/adapters/http/api/lot-routes.ts";
-import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
-import { HttpMethod, matchRoute } from "#source/adapters/http/router.ts";
-import { AbsentResourceError } from "#source/application/absent-resource-error.ts";
-import { signIn } from "#source/application/people.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { ApiProblem } from "#source/contract/api.ts";
+import type { ApiHandler } from '#source/adapters/http/api/api-context.ts';
+import type { Route } from '#source/adapters/http/router.ts';
+import type { Ports } from '#source/application/ports.ts';
+import type { ApiError } from '#source/contract/api.ts';
+import { groupRoutes } from '#source/adapters/http/api/group-routes.ts';
+import { lotRoutes } from '#source/adapters/http/api/lot-routes.ts';
+import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
+import { HttpMethod, matchRoute } from '#source/adapters/http/router.ts';
+import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { signIn } from '#source/application/people.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { ApiProblem } from '#source/contract/api.ts';
 
 const routes: readonly Route<ApiHandler>[] = [groupRoutes(), lotRoutes()].flat();
 
@@ -22,7 +22,7 @@ export async function handleApiRequest(
   if (email == null) {
     return problemResponse(HttpStatus.UNAUTHORIZED, [ApiProblem.SIGNED_OUT]);
   }
-  if (request.method === HttpMethod.POST && request.headers.get("Origin") !== url.origin) {
+  if (request.method === HttpMethod.POST && request.headers.get('Origin') !== url.origin) {
     return problemResponse(HttpStatus.FORBIDDEN, [ApiProblem.CROSS_ORIGIN]);
   }
   const match = matchRoute(routes, request.method, url.pathname);

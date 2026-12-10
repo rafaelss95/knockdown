@@ -1,36 +1,36 @@
-import type { SaleType } from "#source/domain/diligence.ts";
+import type { SaleType } from '#source/domain/diligence.ts';
 
 export enum LotField {
-  APPRAISAL_VALUE = "appraisal-value",
-  BATHROOMS = "bathrooms",
-  DISCOUNT = "discount",
-  ELEVATOR = "elevator",
-  FLOOR = "floor",
-  PRICE = "price",
-  PRIVATE_AREA = "private-area",
-  SALE_TYPE = "sale-type",
-  TOTAL_AREA = "total-area",
+  APPRAISAL_VALUE = 'appraisal-value',
+  BATHROOMS = 'bathrooms',
+  DISCOUNT = 'discount',
+  ELEVATOR = 'elevator',
+  FLOOR = 'floor',
+  PRICE = 'price',
+  PRIVATE_AREA = 'private-area',
+  SALE_TYPE = 'sale-type',
+  TOTAL_AREA = 'total-area',
 }
 
 export enum LotSource {
-  CAIXA = "caixa",
-  MANUAL = "manual",
+  CAIXA = 'caixa',
+  MANUAL = 'manual',
 }
 
 export enum PropertyKind {
-  APARTMENT = "apartment",
-  COMMERCIAL = "commercial",
-  HOUSE = "house",
-  LAND = "land",
-  OTHER = "other",
+  APARTMENT = 'apartment',
+  COMMERCIAL = 'commercial',
+  HOUSE = 'house',
+  LAND = 'land',
+  OTHER = 'other',
 }
 
 export function normalizedPlaceName(text: string): string {
   return text
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
     .toLowerCase()
-    .replaceAll(/\s+/gu, " ")
+    .replaceAll(/\s+/gu, ' ')
     .trim();
 }
 
@@ -85,7 +85,7 @@ export function lotFieldValue(lot: Lot, field: LotField): LotFieldValue {
 }
 
 export function withFieldValue(lot: Lot, field: LotField, value: LotFieldValue): Lot {
-  const amount = typeof value === "number" ? value : null;
+  const amount = typeof value === 'number' ? value : null;
   switch (field) {
     case LotField.APPRAISAL_VALUE: {
       return { ...lot, appraisalValueInCents: amount };
@@ -109,7 +109,7 @@ export function withFieldValue(lot: Lot, field: LotField, value: LotFieldValue):
       return { ...lot, privateAreaInSquareDecimeters: amount };
     }
     case LotField.SALE_TYPE: {
-      return { ...lot, saleType: typeof value === "string" ? value : null };
+      return { ...lot, saleType: typeof value === 'string' ? value : null };
     }
     case LotField.TOTAL_AREA: {
       return { ...lot, totalAreaInSquareDecimeters: amount };

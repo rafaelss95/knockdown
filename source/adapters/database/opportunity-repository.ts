@@ -1,7 +1,7 @@
-import type { Database, PreparedStatement, Row } from "#source/adapters/database/database.ts";
-import type { LotVersion, Opportunity, OpportunityRepository } from "#source/application/ports.ts";
-import { activityStatement } from "#source/adapters/database/activity-repository.ts";
-import { lotFromJson, recordReadingFromJson } from "#source/adapters/database/lot-json.ts";
+import type { Database, PreparedStatement, Row } from '#source/adapters/database/database.ts';
+import type { LotVersion, Opportunity, OpportunityRepository } from '#source/application/ports.ts';
+import { activityStatement } from '#source/adapters/database/activity-repository.ts';
+import { lotFromJson, recordReadingFromJson } from '#source/adapters/database/lot-json.ts';
 import {
   booleanColumn,
   enumMember,
@@ -10,17 +10,17 @@ import {
   nullableEnumColumn,
   parseTextArray,
   textColumn,
-} from "#source/adapters/database/rows.ts";
-import { BoardColumn } from "#source/domain/board.ts";
-import { PurchaseStructure, ShareMode } from "#source/domain/group.ts";
-import { LotField } from "#source/domain/lot.ts";
+} from '#source/adapters/database/rows.ts';
+import { BoardColumn } from '#source/domain/board.ts';
+import { PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import { LotField } from '#source/domain/lot.ts';
 
 export function opportunityRepository(database: Database): OpportunityRepository {
   return {
     addVersion: async (opportunityId, version) => {
       await database
         .prepare(
-          "INSERT INTO lot_versions (opportunity_id, lot, changed_fields, origin, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+          'INSERT INTO lot_versions (opportunity_id, lot, changed_fields, origin, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunityId,
@@ -35,7 +35,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     create: async (opportunity, createdBy) => {
       await database
         .prepare(
-          "INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunity.id,
@@ -59,7 +59,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     },
     find: async (opportunityId) => {
       const row = await database
-        .prepare("SELECT * FROM opportunities WHERE id = ?")
+        .prepare('SELECT * FROM opportunities WHERE id = ?')
         .bind(opportunityId)
         .first();
       return row == null ? null : opportunityFrom(row);
@@ -67,7 +67,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     findBySource: async (groupId, source, sourceIdentifier) => {
       const row = await database
         .prepare(
-          "SELECT * FROM opportunities WHERE group_id = ? AND source = ? AND source_identifier = ?",
+          'SELECT * FROM opportunities WHERE group_id = ? AND source = ? AND source_identifier = ?',
         )
         .bind(groupId, source, sourceIdentifier)
         .first();
@@ -75,7 +75,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     },
     forGroup: async (groupId) => {
       const { results } = await database
-        .prepare("SELECT * FROM opportunities WHERE group_id = ? ORDER BY created_at, id")
+        .prepare('SELECT * FROM opportunities WHERE group_id = ? ORDER BY created_at, id')
         .bind(groupId)
         .all();
       return results.map((row) => opportunityFrom(row));
@@ -83,7 +83,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     forSourceIdentifiers: async (groupId, sourceIdentifiers) => {
       const { results } = await database
         .prepare(
-          "SELECT * FROM opportunities WHERE group_id = ? AND source_identifier IN (SELECT value FROM json_each(?)) ORDER BY created_at, id",
+          'SELECT * FROM opportunities WHERE group_id = ? AND source_identifier IN (SELECT value FROM json_each(?)) ORDER BY created_at, id',
         )
         .bind(groupId, JSON.stringify(sourceIdentifiers))
         .all();
@@ -92,15 +92,15 @@ export function opportunityRepository(database: Database): OpportunityRepository
     latestVersions: async (opportunityIds) => {
       const { results } = await database
         .prepare(
-          "SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE lot_versions.id IN (SELECT MAX(id) FROM lot_versions WHERE opportunity_id IN (SELECT value FROM json_each(?)) GROUP BY opportunity_id)",
+          'SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE lot_versions.id IN (SELECT MAX(id) FROM lot_versions WHERE opportunity_id IN (SELECT value FROM json_each(?)) GROUP BY opportunity_id)',
         )
         .bind(JSON.stringify(opportunityIds))
         .all();
-      return new Map(results.map((row) => [textColumn(row, "opportunity_id"), versionFrom(row)]));
+      return new Map(results.map((row) => [textColumn(row, 'opportunity_id'), versionFrom(row)]));
     },
     saveRecordReading: async (opportunityId, reading, updatedAt) => {
       await database
-        .prepare("UPDATE opportunities SET record_reading = ?, updated_at = ? WHERE id = ?")
+        .prepare('UPDATE opportunities SET record_reading = ?, updated_at = ? WHERE id = ?')
         .bind(JSON.stringify(reading), updatedAt, opportunityId)
         .run();
     },
@@ -109,7 +109,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
       for (const card of cards) {
         statements.push(
           database
-            .prepare("UPDATE opportunities SET board_column = ?, updated_at = ? WHERE id = ?")
+            .prepare('UPDATE opportunities SET board_column = ?, updated_at = ? WHERE id = ?')
             .bind(card.boardColumn, card.updatedAt, card.id),
         );
         for (const activity of card.activities) {
@@ -124,7 +124,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     update: async (opportunity) => {
       await database
         .prepare(
-          "UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?",
+          'UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
         )
         .bind(
           JSON.stringify(opportunity.lot),
@@ -144,7 +144,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     versions: async (opportunityId) => {
       const { results } = await database
         .prepare(
-          "SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE opportunity_id = ? ORDER BY lot_versions.id",
+          'SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE opportunity_id = ? ORDER BY lot_versions.id',
         )
         .bind(opportunityId)
         .all();
@@ -164,37 +164,37 @@ export function opportunityRepository(database: Database): OpportunityRepository
 
 function opportunityFrom(row: Row): Opportunity {
   return {
-    boardColumn: enumMember(Object.values(BoardColumn), textColumn(row, "board_column")),
-    createdAt: textColumn(row, "created_at"),
-    createdBy: textColumn(row, "created_by"),
-    exitRule: textColumn(row, "exit_rule"),
-    groupId: textColumn(row, "group_id"),
-    id: textColumn(row, "id"),
-    isHeld: booleanColumn(row, "is_held"),
-    isInLatestList: booleanColumn(row, "is_in_latest_list"),
-    lot: lotFromJson(textColumn(row, "lot")),
-    noticeLink: textColumn(row, "notice_link"),
-    propertyRecordLink: textColumn(row, "property_record_link"),
+    boardColumn: enumMember(Object.values(BoardColumn), textColumn(row, 'board_column')),
+    createdAt: textColumn(row, 'created_at'),
+    createdBy: textColumn(row, 'created_by'),
+    exitRule: textColumn(row, 'exit_rule'),
+    groupId: textColumn(row, 'group_id'),
+    id: textColumn(row, 'id'),
+    isHeld: booleanColumn(row, 'is_held'),
+    isInLatestList: booleanColumn(row, 'is_in_latest_list'),
+    lot: lotFromJson(textColumn(row, 'lot')),
+    noticeLink: textColumn(row, 'notice_link'),
+    propertyRecordLink: textColumn(row, 'property_record_link'),
     purchaseStructure: nullableEnumColumn(
       Object.values(PurchaseStructure),
       row,
-      "purchase_structure",
+      'purchase_structure',
     ),
-    recordReading: recordReadingFromJson(textColumn(row, "record_reading")),
-    shareMode: enumMember(Object.values(ShareMode), textColumn(row, "share_mode")),
-    updatedAt: textColumn(row, "updated_at"),
+    recordReading: recordReadingFromJson(textColumn(row, 'record_reading')),
+    shareMode: enumMember(Object.values(ShareMode), textColumn(row, 'share_mode')),
+    updatedAt: textColumn(row, 'updated_at'),
   };
 }
 
 function versionFrom(row: Row): LotVersion {
   return {
-    authorName: textColumn(row, "display_name"),
-    changedFields: parseTextArray(textColumn(row, "changed_fields")).map((field) =>
+    authorName: textColumn(row, 'display_name'),
+    changedFields: parseTextArray(textColumn(row, 'changed_fields')).map((field) =>
       enumMember(Object.values(LotField), field),
     ),
-    createdAt: textColumn(row, "created_at"),
-    createdBy: textColumn(row, "created_by"),
-    lot: lotFromJson(textColumn(row, "lot")),
-    origin: textColumn(row, "origin"),
+    createdAt: textColumn(row, 'created_at'),
+    createdBy: textColumn(row, 'created_by'),
+    lot: lotFromJson(textColumn(row, 'lot')),
+    origin: textColumn(row, 'origin'),
   };
 }

@@ -1,77 +1,77 @@
-import type { Digest } from "#source/application/ports.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+import type { Digest } from '#source/application/ports.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const LISTED_LOT_COUNT = 5;
 const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const FRACTION_DIGIT_COUNT = 2;
-const moneyFormat = new Intl.NumberFormat("pt-BR", { currency: "BRL", style: "currency" });
-const percentFormat = new Intl.NumberFormat("pt-BR", {
+const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
+const percentFormat = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: FRACTION_DIGIT_COUNT,
   minimumFractionDigits: FRACTION_DIGIT_COUNT,
 });
-const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeZone: "UTC" });
+const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'UTC' });
 
 export function digestSubject(groupName: string, digest: Digest): string {
   const count = digest.worthwhile.length;
-  const lots = count === 1 ? "1 lote vale a pena" : `${String(count)} lotes valem a pena`;
+  const lots = count === 1 ? '1 lote vale a pena' : `${String(count)} lotes valem a pena`;
   return `Knockdown · ${groupName}: ${lots}`;
 }
 
 export function digestText(digest: Digest, applicationUrl: string): string {
-  const lines = ["Resumo de hoje, pelas premissas do grupo.", ""];
+  const lines = ['Resumo de hoje, pelas premissas do grupo.', ''];
   if (digest.worthwhile.length > 0) {
-    lines.push("Valem a pena:");
+    lines.push('Valem a pena:');
     for (const lot of digest.worthwhile.slice(0, LISTED_LOT_COUNT)) {
       lines.push(
-        `- ${lot.address}${lot.city == null ? "" : `, ${lot.city}`}: retorno de ${percent(lot.returnOnTotalCostInBasisPoints)} no lance de ${money(lot.bidInCents)}, lance máximo para a meta ${money(lot.maximumBidInCents)}${lot.laterStageNumber == null ? "" : ` (só na praça ${String(lot.laterStageNumber)})`}`,
+        `- ${lot.address}${lot.city == null ? '' : `, ${lot.city}`}: retorno de ${percent(lot.returnOnTotalCostInBasisPoints)} no lance de ${money(lot.bidInCents)}, lance máximo para a meta ${money(lot.maximumBidInCents)}${lot.laterStageNumber == null ? '' : ` (só na praça ${String(lot.laterStageNumber)})`}`,
         `  ${applicationUrl}/opportunities/${lot.opportunityId}`,
       );
     }
-    lines.push("");
+    lines.push('');
   }
   if (digest.belowTargetCount > 0) {
-    lines.push(`Abaixo da meta: ${String(digest.belowTargetCount)}`, "");
+    lines.push(`Abaixo da meta: ${String(digest.belowTargetCount)}`, '');
   }
   if (digest.auctions.length > 0) {
-    lines.push("Praças nos próximos 7 dias:");
+    lines.push('Praças nos próximos 7 dias:');
     for (const auction of digest.auctions) {
       lines.push(
-        `- ${dateFormat.format(new Date(`${auction.startsOn}T00:00:00.000Z`))}${auction.startsAt == null ? "" : ` às ${auction.startsAt}`}: ${auction.address}, lance mínimo ${money(auction.bidInCents)} (${verdictText(auction.verdict)})`,
+        `- ${dateFormat.format(new Date(`${auction.startsOn}T00:00:00.000Z`))}${auction.startsAt == null ? '' : ` às ${auction.startsAt}`}: ${auction.address}, lance mínimo ${money(auction.bidInCents)} (${verdictText(auction.verdict)})`,
       );
     }
-    lines.push("");
+    lines.push('');
   }
-  lines.push("É um cálculo sobre hipóteses, não uma recomendação.");
-  return lines.join("\n");
+  lines.push('É um cálculo sobre hipóteses, não uma recomendação.');
+  return lines.join('\n');
 }
 
 function money(amountInCents: number | null): string {
-  return amountInCents == null ? "sem valor" : moneyFormat.format(amountInCents / CENTS_PER_REAL);
+  return amountInCents == null ? 'sem valor' : moneyFormat.format(amountInCents / CENTS_PER_REAL);
 }
 
 function percent(basisPoints: number | null): string {
   return basisPoints == null
-    ? "sem valor"
+    ? 'sem valor'
     : `${percentFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
 }
 
 function verdictText(verdict: Verdict): string {
   switch (verdict) {
     case Verdict.AT_RISK: {
-      return "risco a avaliar";
+      return 'risco a avaliar';
     }
     case Verdict.BELOW_TARGET: {
-      return "abaixo da meta";
+      return 'abaixo da meta';
     }
     case Verdict.INCOMPLETE: {
-      return "falta dado";
+      return 'falta dado';
     }
     case Verdict.LOSS: {
-      return "não vale";
+      return 'não vale';
     }
     case Verdict.WORTHWHILE: {
-      return "vale a pena";
+      return 'vale a pena';
     }
   }
 }

@@ -1,7 +1,7 @@
-import type { JSX } from "@solidjs/web";
-import { useNavigate } from "@solidjs/router";
-import { createSignal, For, Show } from "solid-js";
-import type { ListFilter, ListRanges } from "#source/contract/shared.ts";
+import type { JSX } from '@solidjs/web';
+import { useNavigate } from '@solidjs/router';
+import { createSignal, For, Show } from 'solid-js';
+import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
 import {
   boardColumnLabel,
   choiceSummary,
@@ -11,11 +11,11 @@ import {
   propertyKindLabel,
   saleTypeLabel,
   verdictLabel,
-} from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formatArea, formatPercent, formatWholeMoney } from "#source/client/format.ts";
-import { formQuery, submittedForm } from "#source/client/forms.ts";
-import { useOutsideClick } from "#source/client/outside-click.ts";
+} from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format.ts';
+import { formQuery, submittedForm } from '#source/client/forms.ts';
+import { useOutsideClick } from '#source/client/outside-click.ts';
 import {
   isFiltering,
   listFilterFrom,
@@ -23,11 +23,11 @@ import {
   ListQueryName,
   LotOrder,
   lotOrderList,
-} from "#source/contract/list-query.ts";
-import { boardColumns } from "#source/domain/board.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { PropertyKind } from "#source/domain/lot.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+} from '#source/contract/list-query.ts';
+import { boardColumns } from '#source/domain/board.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const FIRST_PAGE_NUMBER = 1;
 const CENTS_PER_REAL = 100;
@@ -56,7 +56,7 @@ export function LotFilters(props: LotFiltersProps): JSX.Element {
   const form = (): JSX.Element => (
     <form
       class="form filter-form"
-      data-layout={props.isSidebar ? "sidebar" : undefined}
+      data-layout={props.isSidebar ? 'sidebar' : undefined}
       onSubmit={submit}
     >
       <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupVerdict}>
@@ -252,7 +252,7 @@ function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): JSX.Element 
   let dropdown: HTMLDetailsElement | null = null;
   useOutsideClick(
     () => dropdown,
-    () => dropdown?.removeAttribute("open"),
+    () => dropdown?.removeAttribute('open'),
   );
   const summary = (): string => choiceSummary(chosen().map((option) => props.label(option)));
   const update = (event: Event): void => {
@@ -308,7 +308,7 @@ function RangeField(props: RangeFieldProps): JSX.Element {
   const [low, setLow] = createSignal(props.chosen.minimum ?? lowest());
   const [high, setHigh] = createSignal(props.chosen.maximum ?? highest());
   const submitted = (value: number, bound: number): string =>
-    value === bound ? "" : String(Math.round(value / props.unit));
+    value === bound ? '' : String(Math.round(value / props.unit));
   return (
     <div class="field range-field">
       <span class="label">{props.label}</span>
@@ -361,7 +361,7 @@ function SliderField(props: SliderFieldProps): JSX.Element {
       <input
         name={props.name}
         type="hidden"
-        value={value() === 0 ? "" : String(Math.round(value() / props.step))}
+        value={value() === 0 ? '' : String(Math.round(value() / props.step))}
       />
     </div>
   );
@@ -374,7 +374,7 @@ function TextField(props: TextFieldProps): JSX.Element {
       <input
         defaultValue={props.value}
         id={`filter-${props.name}`}
-        inputmode={props.isNumeric ? "numeric" : undefined}
+        inputmode={props.isNumeric ? 'numeric' : undefined}
         name={props.name}
         type="text"
       />
@@ -410,7 +410,7 @@ function CheckField(props: CheckFieldProps): JSX.Element {
 }
 
 function inUnits(value: number | null, unit: number): string {
-  return value == null ? "" : String(Math.round(value / unit));
+  return value == null ? '' : String(Math.round(value / unit));
 }
 
 type CheckFieldProps = {
@@ -453,7 +453,7 @@ type LotSortProps = {
 };
 
 type RangeFieldProps = {
-  bounds: ListRanges["priceInCents"];
+  bounds: ListRanges['priceInCents'];
   chosen: RangeChoice;
   format: (value: number) => string;
   label: string;

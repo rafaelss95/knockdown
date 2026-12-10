@@ -1,17 +1,17 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { stripBlankLinesInsideFunctions } from "#source/checks/blank-line-rules.ts";
-import { isAstroFile, isScriptFile } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
+import { readFileSync, writeFileSync } from 'node:fs';
+import { stripBlankLinesInsideFunctions } from '#source/checks/blank-line-rules.ts';
+import { isAstroFile, isScriptFile } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
 
 const root = process.cwd();
-const check = process.argv.includes("--check");
+const check = process.argv.includes('--check');
 const problems: string[] = [];
 
 for (const filePath of listFiles(root)) {
   if (!isChecked(filePath)) {
     continue;
   }
-  const source = readFileSync(filePath, "utf8");
+  const source = readFileSync(filePath, 'utf8');
   const stripped = stripBlankLinesInsideFunctions(filePath, source);
   if (stripped === source) {
     continue;

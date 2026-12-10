@@ -1,5 +1,5 @@
-import type { LotAnalysis } from "#source/application/analysis.ts";
-import type { DigestEntry } from "#source/application/digest.ts";
+import type { LotAnalysis } from '#source/application/analysis.ts';
+import type { DigestEntry } from '#source/application/digest.ts';
 import type {
   Activity,
   ActivityDetail,
@@ -11,30 +11,30 @@ import type {
   PurchaseGroup,
   SettledCard,
   StoredVote,
-} from "#source/application/ports.ts";
-import type { CardFacts } from "#source/domain/board.ts";
-import type { DecisionRule, Voter } from "#source/domain/decision.ts";
-import { requireGroup } from "#source/application/access.ts";
+} from '#source/application/ports.ts';
+import type { CardFacts } from '#source/domain/board.ts';
+import type { DecisionRule, Voter } from '#source/domain/decision.ts';
+import { requireGroup } from '#source/application/access.ts';
 import {
   AnalysisDepth,
   analyzeOpportunity,
   analyzeRecords,
   groupRecords,
-} from "#source/application/analysis.ts";
-import { buildDigest, hasNews } from "#source/application/digest.ts";
-import { ruleFor } from "#source/application/people.ts";
-import { ActivityKind } from "#source/application/ports.ts";
+} from '#source/application/analysis.ts';
+import { buildDigest, hasNews } from '#source/application/digest.ts';
+import { ruleFor } from '#source/application/people.ts';
+import { ActivityKind } from '#source/application/ports.ts';
 import {
   BoardColumn,
   isActiveColumn,
   isSettlingColumn,
   MoveReason,
   settleColumn,
-} from "#source/domain/board.ts";
-import { calendarDateOf } from "#source/domain/calendar.ts";
-import { DecisionOutcome, DecisionSubject, tallyVotes } from "#source/domain/decision.ts";
-import { criticalTaskCount } from "#source/domain/tasks.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+} from '#source/domain/board.ts';
+import { calendarDateOf } from '#source/domain/calendar.ts';
+import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
+import { criticalTaskCount } from '#source/domain/tasks.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const triageColumns: ReadonlySet<BoardColumn> = new Set([
   BoardColumn.DISCARDED,
@@ -197,7 +197,7 @@ function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null):
   ) {
     return null;
   }
-  const reason = latestMove.detail["reason"];
+  const reason = latestMove.detail['reason'];
   return Object.values(MoveReason).find((member) => member === reason) ?? null;
 }
 

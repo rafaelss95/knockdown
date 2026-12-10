@@ -1,8 +1,8 @@
-import type { Row } from "#source/adapters/database/database.ts";
+import type { Row } from '#source/adapters/database/database.ts';
 
 export function textColumn(row: Row, column: string): string {
   const value = row[column];
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     throw new TypeError(`${column} is not text`);
   }
   return value;
@@ -10,7 +10,7 @@ export function textColumn(row: Row, column: string): string {
 
 export function integerColumn(row: Row, column: string): number {
   const value = row[column];
-  if (typeof value !== "number" || !Number.isSafeInteger(value)) {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
     throw new TypeError(`${column} is not an integer`);
   }
   return value;
@@ -24,7 +24,7 @@ export function nullableTextColumn(row: Row, column: string): string | null {
   return row[column] == null ? null : textColumn(row, column);
 }
 
-export const GROUP_OPPORTUNITIES = "SELECT id FROM opportunities WHERE group_id = ?";
+export const GROUP_OPPORTUNITIES = 'SELECT id FROM opportunities WHERE group_id = ?';
 
 export function groupedByOpportunity<T>(
   rows: readonly Row[],
@@ -32,7 +32,7 @@ export function groupedByOpportunity<T>(
 ): Map<string, T[]> {
   const grouped = new Map<string, T[]>();
   for (const row of rows) {
-    const key = textColumn(row, "opportunity_id");
+    const key = textColumn(row, 'opportunity_id');
     const entries = grouped.get(key) ?? [];
     entries.push(mapper(row));
     grouped.set(key, entries);
@@ -47,7 +47,7 @@ export function booleanColumn(row: Row, column: string): boolean {
 export function enumMember<T extends string>(members: readonly T[], raw: string): T {
   const member = members.find((item) => item === raw) ?? null;
   if (member == null) {
-    throw new TypeError(`${raw} is not one of ${members.join(", ")}`);
+    throw new TypeError(`${raw} is not one of ${members.join(', ')}`);
   }
   return member;
 }
@@ -63,8 +63,8 @@ export function nullableEnumColumn<T extends string>(
 
 export function parseObject(text: string): Row {
   const parsed: unknown = JSON.parse(text);
-  if (typeof parsed !== "object" || parsed == null || Array.isArray(parsed)) {
-    throw new TypeError("the stored value is not an object");
+  if (typeof parsed !== 'object' || parsed == null || Array.isArray(parsed)) {
+    throw new TypeError('the stored value is not an object');
   }
   return Object.fromEntries(Object.entries(parsed));
 }
@@ -75,7 +75,7 @@ export function textArray(row: Row, column: string): string[] {
     throw new TypeError(`${column} is not a list`);
   }
   return value.map((item: unknown) => {
-    if (typeof item !== "string") {
+    if (typeof item !== 'string') {
       throw new TypeError(`${column} holds a value that is not text`);
     }
     return item;
@@ -88,5 +88,5 @@ export function enumArray<T extends string>(members: readonly T[], row: Row, col
 
 export function parseTextArray(text: string): string[] {
   const parsed: unknown = JSON.parse(text);
-  return textArray({ items: parsed }, "items");
+  return textArray({ items: parsed }, 'items');
 }

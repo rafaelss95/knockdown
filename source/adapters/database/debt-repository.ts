@@ -1,5 +1,5 @@
-import type { Database, Row } from "#source/adapters/database/database.ts";
-import type { DebtRepository, StoredDebt } from "#source/application/ports.ts";
+import type { Database, Row } from '#source/adapters/database/database.ts';
+import type { DebtRepository, StoredDebt } from '#source/application/ports.ts';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
@@ -7,8 +7,8 @@ import {
   integerColumn,
   nullableIntegerColumn,
   textColumn,
-} from "#source/adapters/database/rows.ts";
-import { DebtKind, DebtPayer, DebtStatus } from "#source/domain/debt.ts";
+} from '#source/adapters/database/rows.ts';
+import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt.ts';
 
 export function debtRepository(database: Database): DebtRepository {
   return {
@@ -16,7 +16,7 @@ export function debtRepository(database: Database): DebtRepository {
       const { debt } = stored;
       await database
         .prepare(
-          "INSERT INTO debts (id, opportunity_id, kind, description, debt_year, principal_cents, fine_cents, interest_cents, reference_date, status, payer, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          'INSERT INTO debts (id, opportunity_id, kind, description, debt_year, principal_cents, fine_cents, interest_cents, reference_date, status, payer, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           stored.id,
@@ -47,14 +47,14 @@ export function debtRepository(database: Database): DebtRepository {
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
-        .prepare("SELECT * FROM debts WHERE opportunity_id = ? ORDER BY created_at, id")
+        .prepare('SELECT * FROM debts WHERE opportunity_id = ? ORDER BY created_at, id')
         .bind(opportunityId)
         .all();
       return results.map((row) => debtFrom(row));
     },
     remove: async (opportunityId, debtId) => {
       await database
-        .prepare("DELETE FROM debts WHERE opportunity_id = ? AND id = ?")
+        .prepare('DELETE FROM debts WHERE opportunity_id = ? AND id = ?')
         .bind(opportunityId, debtId)
         .run();
     },
@@ -63,20 +63,20 @@ export function debtRepository(database: Database): DebtRepository {
 
 function debtFrom(row: Row): StoredDebt {
   return {
-    createdAt: textColumn(row, "created_at"),
-    createdBy: textColumn(row, "created_by"),
+    createdAt: textColumn(row, 'created_at'),
+    createdBy: textColumn(row, 'created_by'),
     debt: {
-      description: textColumn(row, "description"),
-      fineInCents: integerColumn(row, "fine_cents"),
-      interestInCents: integerColumn(row, "interest_cents"),
-      kind: enumMember(Object.values(DebtKind), textColumn(row, "kind")),
-      payer: enumMember(Object.values(DebtPayer), textColumn(row, "payer")),
-      principalInCents: integerColumn(row, "principal_cents"),
-      referenceDate: textColumn(row, "reference_date"),
-      source: textColumn(row, "source"),
-      status: enumMember(Object.values(DebtStatus), textColumn(row, "status")),
-      year: nullableIntegerColumn(row, "debt_year"),
+      description: textColumn(row, 'description'),
+      fineInCents: integerColumn(row, 'fine_cents'),
+      interestInCents: integerColumn(row, 'interest_cents'),
+      kind: enumMember(Object.values(DebtKind), textColumn(row, 'kind')),
+      payer: enumMember(Object.values(DebtPayer), textColumn(row, 'payer')),
+      principalInCents: integerColumn(row, 'principal_cents'),
+      referenceDate: textColumn(row, 'reference_date'),
+      source: textColumn(row, 'source'),
+      status: enumMember(Object.values(DebtStatus), textColumn(row, 'status')),
+      year: nullableIntegerColumn(row, 'debt_year'),
     },
-    id: textColumn(row, "id"),
+    id: textColumn(row, 'id'),
   };
 }

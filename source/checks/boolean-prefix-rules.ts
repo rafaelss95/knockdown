@@ -1,8 +1,8 @@
-import ts from "typescript";
-import { isScriptFile, scriptKindForPath } from "#source/checks/file-kinds.ts";
-import { formatList } from "#source/checks/format-list.ts";
+import ts from 'typescript';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { formatList } from '#source/checks/format-list.ts';
 
-export const BOOLEAN_PREFIXES = ["can", "has", "is", "should"] as const;
+export const BOOLEAN_PREFIXES = ['can', 'has', 'is', 'should'] as const;
 
 export function booleanPrefixViolationMessage(filePath: string, name: string): string {
   return `${filePath} names the boolean ${name} without one of the prefixes ${formatList(BOOLEAN_PREFIXES)}`;
@@ -67,6 +67,6 @@ function isBoolean(node: ts.VariableDeclaration | ts.ParameterDeclaration): bool
 }
 
 function hasAllowedPrefix(name: string): boolean {
-  const lower = name.replace(/([A-Z])/gu, "_$1").toLowerCase();
+  const lower = name.replace(/([A-Z])/gu, '_$1').toLowerCase();
   return BOOLEAN_PREFIXES.some((prefix) => lower.startsWith(`${prefix}_`) || lower === prefix);
 }

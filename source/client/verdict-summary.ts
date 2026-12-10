@@ -1,5 +1,5 @@
-import type { LotAnalysis } from "#source/contract/shared.ts";
-import type { Judgment } from "#source/domain/verdict.ts";
+import type { LotAnalysis } from '#source/contract/shared.ts';
+import type { Judgment } from '#source/domain/verdict.ts';
 import {
   copy,
   missingInputLabel,
@@ -7,16 +7,16 @@ import {
   pessimisticLossText,
   stageLabel,
   stageWaitText,
-} from "#source/client/copy.ts";
-import { formatCalendarDate, formatMoney, formatPercent } from "#source/client/format.ts";
-import { caseSettings } from "#source/domain/scenario-cases.ts";
-import { losesInPessimisticCase, Verdict } from "#source/domain/verdict.ts";
+} from '#source/client/copy.ts';
+import { formatCalendarDate, formatMoney, formatPercent } from '#source/client/format.ts';
+import { caseSettings } from '#source/domain/scenario-cases.ts';
+import { losesInPessimisticCase, Verdict } from '#source/domain/verdict.ts';
 
 export enum VerdictTone {
-  LOSS = "loss",
-  PROFIT = "profit",
-  QUIET = "quiet",
-  WARNING = "warning",
+  LOSS = 'loss',
+  PROFIT = 'profit',
+  QUIET = 'quiet',
+  WARNING = 'warning',
 }
 
 export function verdictTone(verdict: Verdict): VerdictTone {
@@ -80,9 +80,9 @@ function incompleteReason(judgment: Judgment): string {
   }
   if (judgment.missingInputs.length > 0) {
     const labels = judgment.missingInputs.map((missing) => missingInputLabel(missing));
-    return `${copy.verdictMissing}: ${labels.join(", ")}`;
+    return `${copy.verdictMissing}: ${labels.join(', ')}`;
   }
   return copy.verdictNeedsTarget;
 }
 
-type StageWait = Exclude<LotAnalysis["stageWait"], null>;
+type StageWait = Exclude<LotAnalysis['stageWait'], null>;

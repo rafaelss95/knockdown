@@ -1,7 +1,7 @@
-import { createSignal, onCleanup } from "solid-js";
-import type { BoardColumn } from "#source/domain/board.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { boardColumns } from "#source/domain/board.ts";
+import { createSignal, onCleanup } from 'solid-js';
+import type { BoardColumn } from '#source/domain/board.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { boardColumns } from '#source/domain/board.ts';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
 
@@ -47,9 +47,9 @@ export function createCardDrag(
       start = null;
       isDragging = false;
       column = null;
-      window.removeEventListener("pointermove", listeners.follow);
-      window.removeEventListener("pointerup", listeners.release);
-      window.removeEventListener("pointercancel", listeners.stop);
+      window.removeEventListener('pointermove', listeners.follow);
+      window.removeEventListener('pointerup', listeners.release);
+      window.removeEventListener('pointercancel', listeners.stop);
     },
   };
   const press = (opportunityId: string, event: PointerEvent): void => {
@@ -58,9 +58,9 @@ export function createCardDrag(
     }
     start = { opportunityId, x: event.clientX, y: event.clientY };
     hasJustDragged = false;
-    window.addEventListener("pointermove", listeners.follow);
-    window.addEventListener("pointerup", listeners.release);
-    window.addEventListener("pointercancel", listeners.stop);
+    window.addEventListener('pointermove', listeners.follow);
+    window.addEventListener('pointerup', listeners.release);
+    window.addEventListener('pointercancel', listeners.stop);
   };
   const consumeDrag = (): boolean => {
     const wasDragged = hasJustDragged;
@@ -76,7 +76,7 @@ function columnAt(x: number, y: number, opportunityId: string): BoardColumn | nu
     if (element.closest(`[data-card="${opportunityId}"]`) != null) {
       continue;
     }
-    const column = element.closest("[data-column]")?.getAttribute("data-column") ?? "";
+    const column = element.closest('[data-column]')?.getAttribute('data-column') ?? '';
     return enumValue(boardColumns(), column);
   }
   return null;

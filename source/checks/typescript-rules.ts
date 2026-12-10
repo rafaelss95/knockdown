@@ -1,11 +1,11 @@
-import { join } from "node:path";
-import ts from "typescript";
-import { scriptKindForPath } from "#source/checks/file-kinds.ts";
+import { join } from 'node:path';
+import ts from 'typescript';
+import { scriptKindForPath } from '#source/checks/file-kinds.ts';
 
-const visibleAttributeNames = new Set(["alt", "aria-label", "placeholder", "title"]);
+const visibleAttributeNames = new Set(['alt', 'aria-label', 'placeholder', 'title']);
 
 function isCopyFile(filePath: string): boolean {
-  return filePath.endsWith(join("source", "client", "copy.ts"));
+  return filePath.endsWith(join('source', 'client', 'copy.ts'));
 }
 
 export function typescriptProblems(filePath: string, text: string): readonly string[] {
@@ -49,7 +49,7 @@ export function typescriptProblems(filePath: string, text: string): readonly str
 function jsxAttributeProblems(filePath: string, node: ts.JsxAttribute): readonly string[] {
   const problems: string[] = [];
   const attributeName = jsxAttributeName(node.name);
-  if (attributeName === "style") {
+  if (attributeName === 'style') {
     problems.push(`${filePath} uses an inline style`);
   }
   if (

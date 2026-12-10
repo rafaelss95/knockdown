@@ -1,41 +1,41 @@
-import type { Scenario, ScenarioResult } from "#source/domain/scenario.ts";
-import { largestSatisfying } from "#source/domain/bisection.ts";
-import { returnCeiling } from "#source/domain/ceiling.ts";
-import { CostTiming } from "#source/domain/cost-line.ts";
-import { flooredQuotient, splitByWeights, wholeInBasisPoints } from "#source/domain/money.ts";
-import { evaluateScenario } from "#source/domain/scenario.ts";
+import type { Scenario, ScenarioResult } from '#source/domain/scenario.ts';
+import { largestSatisfying } from '#source/domain/bisection.ts';
+import { returnCeiling } from '#source/domain/ceiling.ts';
+import { CostTiming } from '#source/domain/cost-line.ts';
+import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money.ts';
+import { evaluateScenario } from '#source/domain/scenario.ts';
 
 const MINIMUM_MEMBER_COUNT = 2;
 const ZERO_WEIGHT = 0n;
 
 export enum BindingLimit {
-  BOTH = "both",
-  POCKET = "pocket",
-  RETURN = "return",
+  BOTH = 'both',
+  POCKET = 'pocket',
+  RETURN = 'return',
 }
 
 export enum GroupProblem {
-  BIDDER_COUNT = "bidder-count",
-  MEMBER_COUNT = "member-count",
-  MISSING_CONTRIBUTION = "missing-contribution",
-  TYPED_SHARES_TOTAL = "typed-shares-total",
+  BIDDER_COUNT = 'bidder-count',
+  MEMBER_COUNT = 'member-count',
+  MISSING_CONTRIBUTION = 'missing-contribution',
+  TYPED_SHARES_TOTAL = 'typed-shares-total',
 }
 
 export enum MemberRole {
-  BIDDER = "bidder",
-  MEMBER = "member",
+  BIDDER = 'bidder',
+  MEMBER = 'member',
 }
 
 export enum PurchaseStructure {
-  ALL_ON_RECORD = "all-on-record",
-  COMPANY = "company",
-  HOLDER_WITH_CONTRACT = "holder-with-contract",
+  ALL_ON_RECORD = 'all-on-record',
+  COMPANY = 'company',
+  HOLDER_WITH_CONTRACT = 'holder-with-contract',
 }
 
 export enum ShareMode {
-  EQUAL = "equal",
-  PROPORTIONAL = "proportional",
-  TYPED = "typed",
+  EQUAL = 'equal',
+  PROPORTIONAL = 'proportional',
+  TYPED = 'typed',
 }
 
 export function groupProblems(members: readonly Member[], mode: ShareMode): GroupProblem[] {

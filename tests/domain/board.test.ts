@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
-import type { CardFacts } from "#source/domain/board.ts";
-import { BidStatus } from "#source/domain/bid.ts";
+import { expect, test } from 'vitest';
+import type { CardFacts } from '#source/domain/board.ts';
+import { BidStatus } from '#source/domain/bid.ts';
 import {
   automaticMove,
   BoardColumn,
@@ -11,9 +11,9 @@ import {
   manualMoveProblem,
   MoveReason,
   settleColumn,
-} from "#source/domain/board.ts";
-import { DecisionOutcome } from "#source/domain/decision.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+} from '#source/domain/board.ts';
+import { DecisionOutcome } from '#source/domain/decision.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const quiet: CardFacts = {
   bidStatus: null,
@@ -35,7 +35,7 @@ const ready: CardFacts = {
   triageOutcome: DecisionOutcome.APPROVED,
 };
 
-test("discards an open triage card whose verdict is a loss, but never against the votes", () => {
+test('discards an open triage card whose verdict is a loss, but never against the votes', () => {
   const loss = { ...quiet, verdict: Verdict.LOSS };
   expect({
     approved: automaticMove(BoardColumn.DISCOVERED, {
@@ -58,7 +58,7 @@ test("discards an open triage card whose verdict is a loss, but never against th
   });
 });
 
-test("brings back a card the verdict discarded once it stops losing money", () => {
+test('brings back a card the verdict discarded once it stops losing money', () => {
   const discarded = { ...quiet, discardReason: MoveReason.VERDICT_LOSS };
   expect({
     belowTarget: settleColumn(BoardColumn.DISCARDED, {
@@ -95,7 +95,7 @@ test("brings back a card the verdict discarded once it stops losing money", () =
   });
 });
 
-test("lists the columns in board order", () => {
+test('lists the columns in board order', () => {
   expect(boardColumns()).toEqual([
     BoardColumn.DISCOVERED,
     BoardColumn.IN_ANALYSIS,
@@ -107,7 +107,7 @@ test("lists the columns in board order", () => {
   ]);
 });
 
-test("moves a card forward when the entry rule of the next column passes", () => {
+test('moves a card forward when the entry rule of the next column passes', () => {
   expect({
     approved: automaticMove(BoardColumn.DISCOVERED, ready),
     bidPlaced: automaticMove(BoardColumn.READY_TO_BID, { ...ready, bidStatus: BidStatus.PLACED }),
@@ -128,7 +128,7 @@ test("moves a card forward when the entry rule of the next column passes", () =>
   });
 });
 
-test("keeps a card in place while its next rule fails", () => {
+test('keeps a card in place while its next rule fails', () => {
   expect(
     [
       automaticMove(BoardColumn.DISCOVERED, quiet),
@@ -142,7 +142,7 @@ test("keeps a card in place while its next rule fails", () => {
   ).toBe(true);
 });
 
-test("settles a card through every rule that passes", () => {
+test('settles a card through every rule that passes', () => {
   expect(settleColumn(BoardColumn.DISCOVERED, { ...ready, bidStatus: BidStatus.PLACED })).toEqual({
     column: BoardColumn.BID_PLACED,
     moves: [
@@ -158,18 +158,18 @@ test("settles a card through every rule that passes", () => {
   });
 });
 
-test("asks for a reason to move back or to discard", () => {
+test('asks for a reason to move back or to discard', () => {
   expect({
-    back: manualMoveProblem(BoardColumn.DILIGENCE, BoardColumn.IN_ANALYSIS, " "),
+    back: manualMoveProblem(BoardColumn.DILIGENCE, BoardColumn.IN_ANALYSIS, ' '),
     backWithReason: manualMoveProblem(
       BoardColumn.DILIGENCE,
       BoardColumn.IN_ANALYSIS,
-      "Notice changed",
+      'Notice changed',
     ),
-    discard: manualMoveProblem(BoardColumn.DISCOVERED, BoardColumn.DISCARDED, ""),
-    forward: manualMoveProblem(BoardColumn.DISCOVERED, BoardColumn.DILIGENCE, ""),
-    restore: manualMoveProblem(BoardColumn.DISCARDED, BoardColumn.IN_ANALYSIS, ""),
-    same: manualMoveProblem(BoardColumn.WON, BoardColumn.WON, "Again"),
+    discard: manualMoveProblem(BoardColumn.DISCOVERED, BoardColumn.DISCARDED, ''),
+    forward: manualMoveProblem(BoardColumn.DISCOVERED, BoardColumn.DILIGENCE, ''),
+    restore: manualMoveProblem(BoardColumn.DISCARDED, BoardColumn.IN_ANALYSIS, ''),
+    same: manualMoveProblem(BoardColumn.WON, BoardColumn.WON, 'Again'),
   }).toEqual({
     back: ManualMoveProblem.REASON_REQUIRED,
     backWithReason: null,
@@ -180,11 +180,11 @@ test("asks for a reason to move back or to discard", () => {
   });
 });
 
-test("holds a card after a move back or out and reads a column from its name", () => {
+test('holds a card after a move back or out and reads a column from its name', () => {
   expect([
     isHoldingMove(BoardColumn.DILIGENCE, BoardColumn.IN_ANALYSIS),
     isHoldingMove(BoardColumn.DISCOVERED, BoardColumn.DISCARDED),
     isHoldingMove(BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE),
   ]).toEqual([true, true, false]);
-  expect([boardColumnNamed("won"), boardColumnNamed("nowhere")]).toEqual([BoardColumn.WON, null]);
+  expect([boardColumnNamed('won'), boardColumnNamed('nowhere')]).toEqual([BoardColumn.WON, null]);
 });

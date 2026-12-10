@@ -1,19 +1,19 @@
-import { join } from "node:path";
+import { join } from 'node:path';
 
 const customMediaDefinitions = [
-  "@custom-media --small-screen (max-width: 45rem);",
-  "@custom-media --medium-screen (max-width: 79.9375rem);",
-  "@custom-media --large-screen (min-width: 80rem);",
+  '@custom-media --small-screen (max-width: 45rem);',
+  '@custom-media --medium-screen (max-width: 79.9375rem);',
+  '@custom-media --large-screen (min-width: 80rem);',
 ] as const;
 
 const forbiddenRawMedia = [
-  ["@media (max-width: 45rem)", "--small-screen"],
-  ["@media (max-width: 79.9375rem)", "--medium-screen"],
-  ["@media (min-width: 80rem)", "--large-screen"],
+  ['@media (max-width: 45rem)', '--small-screen'],
+  ['@media (max-width: 79.9375rem)', '--medium-screen'],
+  ['@media (min-width: 80rem)', '--large-screen'],
 ] as const;
 
 export function breakpointProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.endsWith(join("source", "client", "main.css"))) {
+  if (!filePath.endsWith(join('source', 'client', 'main.css'))) {
     return [];
   }
   const problems: string[] = [];

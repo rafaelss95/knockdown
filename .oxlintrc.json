@@ -197,6 +197,8 @@
     "unicorn/prefer-string-raw": "off",
     // because replace with a global expression stays, and replaceAll rejects a non-global pattern
     "unicorn/prefer-string-replace-all": "off",
+    // because a case body reads fine without braces and the owner prefers it short
+    "unicorn/switch-case-braces": "off",
     // because a binding is declared where its value is known
     "vars-on-top": "off",
     "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }],

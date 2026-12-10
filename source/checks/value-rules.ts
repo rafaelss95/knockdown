@@ -1,5 +1,5 @@
-import ts from "typescript";
-import { isScriptFile, isTypeScriptSourceFile } from "#source/checks/file-kinds.ts";
+import ts from 'typescript';
+import { isScriptFile, isTypeScriptSourceFile } from '#source/checks/file-kinds.ts';
 
 export function valueProblems(filePath: string, text: string): readonly string[] {
   if (!isScriptFile(filePath)) {
@@ -56,12 +56,12 @@ function inlineTypeProblems(filePath: string, text: string): readonly string[] {
 }
 
 function constGapProblems(filePath: string, text: string): readonly string[] {
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   let isPreviousConst = false;
   for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? "";
+    const line = lines[index] ?? '';
     if (line.trim().length === 0) {
-      const next = lines[index + 1] ?? "";
+      const next = lines[index + 1] ?? '';
       if (isPreviousConst && /^\s*(?:export\s+)?const\s/u.test(next)) {
         return [`${filePath} has a blank line between const declarations`];
       }
@@ -73,5 +73,5 @@ function constGapProblems(filePath: string, text: string): readonly string[] {
 }
 
 function isUndefined(node: ts.Expression): boolean {
-  return ts.isIdentifier(node) && node.text === "undefined";
+  return ts.isIdentifier(node) && node.text === 'undefined';
 }

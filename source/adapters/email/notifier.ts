@@ -1,5 +1,5 @@
-import type { Notifier } from "#source/application/ports.ts";
-import { digestSubject, digestText } from "#source/adapters/email/digest-email.ts";
+import type { Notifier } from '#source/application/ports.ts';
+import { digestSubject, digestText } from '#source/adapters/email/digest-email.ts';
 
 export function silentNotifier(): Notifier {
   return { sendDigest: async () => 0 };

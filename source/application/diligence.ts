@@ -1,13 +1,13 @@
-import type { Opportunity, Person, Ports, StoredReview } from "#source/application/ports.ts";
-import type { ChecklistAnswer } from "#source/domain/diligence.ts";
-import type { ProfessionalReview } from "#source/domain/review.ts";
-import { requireOpportunity } from "#source/application/access.ts";
-import { memberActivity } from "#source/application/audit.ts";
-import { settleOpportunity } from "#source/application/board-automation.ts";
-import { ActivityKind } from "#source/application/ports.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { checklist } from "#source/domain/diligence.ts";
-import { reviewProblems, reviewSubjects } from "#source/domain/review.ts";
+import type { Opportunity, Person, Ports, StoredReview } from '#source/application/ports.ts';
+import type { ChecklistAnswer } from '#source/domain/diligence.ts';
+import type { ProfessionalReview } from '#source/domain/review.ts';
+import { requireOpportunity } from '#source/application/access.ts';
+import { memberActivity } from '#source/application/audit.ts';
+import { settleOpportunity } from '#source/application/board-automation.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { checklist } from '#source/domain/diligence.ts';
+import { reviewProblems, reviewSubjects } from '#source/domain/review.ts';
 
 export async function answerChecklistItem(
   ports: Ports,
@@ -18,7 +18,7 @@ export async function answerChecklistItem(
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const { saleType } = opportunity.lot;
   if (saleType == null || !checklist(saleType).some((entry) => entry.item === answer.item)) {
-    throw new ValidationError(["checklist-item"]);
+    throw new ValidationError(['checklist-item']);
   }
   const cleaned = { ...answer, note: answer.note.trim(), source: answer.source.trim() };
   const now = ports.clock();

@@ -1,17 +1,17 @@
-import { readFileSync } from "node:fs";
-import { listFiles } from "#source/checks/files.ts";
+import { readFileSync } from 'node:fs';
+import { listFiles } from '#source/checks/files.ts';
 
 const extensionEndsWithPattern = /\.endsWith\s*\(\s*["'`]\.[^"'`]+["'`]\s*\)/gu;
-const scopedPrefixes = ["scripts/", "source/checks/"];
+const scopedPrefixes = ['scripts/', 'source/checks/'];
 
 export function fileExtensionProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll("\\", "/");
+    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
     if (!isScopedExtensionFile(relativePath, filePath)) {
       continue;
     }
-    const text = readFileSync(filePath, "utf8");
+    const text = readFileSync(filePath, 'utf8');
     for (const match of text.matchAll(extensionEndsWithPattern)) {
       const snippet = match[0];
       problems.push(
@@ -23,7 +23,7 @@ export function fileExtensionProblems(root: string): readonly string[] {
 }
 
 function isScopedExtensionFile(relativePath: string, filePath: string): boolean {
-  if (filePath.endsWith("file-kinds.ts") || filePath.endsWith("file-extension-rules.ts")) {
+  if (filePath.endsWith('file-kinds.ts') || filePath.endsWith('file-extension-rules.ts')) {
     return false;
   }
   return scopedPrefixes.some((prefix) => relativePath.startsWith(prefix));

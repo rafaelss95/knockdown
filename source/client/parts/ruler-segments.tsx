@@ -1,6 +1,6 @@
-import type { JSX } from "@solidjs/web";
-import type { RulerGeometry } from "#source/client/ruler-geometry.ts";
-import { hammerPosition, hammerWidth, rulerHeight } from "#source/client/ruler-geometry.ts";
+import type { JSX } from '@solidjs/web';
+import type { RulerGeometry } from '#source/client/ruler-geometry.ts';
+import { hammerPosition, hammerWidth, rulerHeight } from '#source/client/ruler-geometry.ts';
 
 export function RulerSegments(props: RulerSegmentsProps): JSX.Element {
   return (
@@ -22,7 +22,7 @@ export function RulerSegments(props: RulerSegmentsProps): JSX.Element {
         y="0"
       />
       <rect
-        class={props.geometry.isLoss ? "segment-loss" : "segment-profit"}
+        class={props.geometry.isLoss ? 'segment-loss' : 'segment-profit'}
         data-part="segment-profit"
         height={rulerHeight()}
         width={props.geometry.profit.width}

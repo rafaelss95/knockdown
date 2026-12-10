@@ -1,27 +1,27 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { LotPageView, ReviewRequest } from "#source/contract/api.ts";
-import type { ReviewSubject } from "#source/domain/review.ts";
-import { recordReview } from "#source/client/api/lots.ts";
-import { copy, professionLabel, reviewSubjectLabel } from "#source/client/copy.ts";
-import { enumValue } from "#source/client/enums.ts";
-import { formatCalendarDate } from "#source/client/format.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { LotPageView, ReviewRequest } from '#source/contract/api.ts';
+import type { ReviewSubject } from '#source/domain/review.ts';
+import { recordReview } from '#source/client/api/lots.ts';
+import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { formatCalendarDate } from '#source/client/format.ts';
 import {
   clearTypedFields,
   FormError,
   formText,
   formTexts,
   submittedForm,
-} from "#source/client/forms.ts";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createViewAction } from "#source/client/parts/view-action.ts";
+} from '#source/client/forms.ts';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createViewAction } from '#source/client/parts/view-action.ts';
 import {
   allReviewSubjects,
   Profession,
   professionFor,
   ReviewProblem,
   reviewSubjects,
-} from "#source/domain/review.ts";
+} from '#source/domain/review.ts';
 
 export function ReviewsPanel(props: ReviewsPanelProps): JSX.Element {
   const action = createViewAction<LotPageView>((view) => props.onView(view));
@@ -87,7 +87,7 @@ export function ReviewsSummary(props: ReviewsSummaryProps): JSX.Element {
         <For each={props.view.analysis.neededReviews}>
           {(subject) => (
             <li>
-              {subjectText(subject)} ·{" "}
+              {subjectText(subject)} ·{' '}
               {props.view.analysis.uncoveredReviews.includes(subject)
                 ? copy.waitingForReview
                 : copy.reviewed}
@@ -102,10 +102,10 @@ export function ReviewsSummary(props: ReviewsSummaryProps): JSX.Element {
         <For each={props.view.analysis.reviews}>
           {(entry) => (
             <li>
-              {formatCalendarDate(entry.review.reviewedOn)} ·{" "}
+              {formatCalendarDate(entry.review.reviewedOn)} ·{' '}
               {professionLabel(entry.review.profession)} · {entry.review.professionalName} (
-              {entry.review.registrationNumber}) · {entry.review.scope} ·{" "}
-              {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(", ")} ·{" "}
+              {entry.review.registrationNumber}) · {entry.review.scope} ·{' '}
+              {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(', ')} ·{' '}
               {copy.author} {entry.authorName}
             </li>
           )}
@@ -120,12 +120,12 @@ function subjectText(subject: ReviewSubject): string {
 }
 
 function reviewFrom(form: FormData): ReviewRequest {
-  const profession = enumValue(Object.values(Profession), formText(form, "profession"));
+  const profession = enumValue(Object.values(Profession), formText(form, 'profession'));
   if (profession == null) {
-    throw new FormError(["profession"]);
+    throw new FormError(['profession']);
   }
   const subjects: ReviewSubject[] = [];
-  for (const text of formTexts(form, "subjects")) {
+  for (const text of formTexts(form, 'subjects')) {
     const subject = enumValue(allReviewSubjects(), text);
     if (subject == null) {
       throw new FormError([ReviewProblem.SUBJECTS]);
@@ -134,10 +134,10 @@ function reviewFrom(form: FormData): ReviewRequest {
   }
   return {
     profession,
-    professionalName: formText(form, "professionalName"),
-    registrationNumber: formText(form, "registrationNumber"),
-    reviewedOn: formText(form, "reviewedOn"),
-    scope: formText(form, "scope"),
+    professionalName: formText(form, 'professionalName'),
+    registrationNumber: formText(form, 'registrationNumber'),
+    reviewedOn: formText(form, 'reviewedOn'),
+    scope: formText(form, 'scope'),
     subjects,
   };
 }

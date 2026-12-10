@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { isTypeScriptSourceFile } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
+import { existsSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { isTypeScriptSourceFile } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
 
-const stylePath = join("source", "client", "main.css");
+const stylePath = join('source', 'client', 'main.css');
 const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b/u;
 const LITERAL_WHITE_BACKGROUND_PATTERN =
   /background(?:-color)?\s*:[^;]*\b(?:white|#fff\b|#ffffff\b)\b/iu;
@@ -22,8 +22,8 @@ function mainCssLiteralWhiteBackgroundProblems(root: string): readonly string[] 
     return [];
   }
   const problems: string[] = [];
-  const style = readFileSync(filePath, "utf8");
-  for (const [index, line] of style.split("\n").entries()) {
+  const style = readFileSync(filePath, 'utf8');
+  for (const [index, line] of style.split('\n').entries()) {
     if (!LITERAL_WHITE_BACKGROUND_PATTERN.test(line) || /var\(--color-/u.test(line)) {
       continue;
     }
@@ -39,19 +39,19 @@ function mainCssTokenProblems(root: string): readonly string[] {
   if (!existsSync(filePath)) {
     return [];
   }
-  const style = readFileSync(filePath, "utf8");
+  const style = readFileSync(filePath, 'utf8');
   const problems: string[] = [];
   if (/--color-token-\d+/u.test(style)) {
-    problems.push("main.css must not keep legacy --color-token-* names after the palette rename");
+    problems.push('main.css must not keep legacy --color-token-* names after the palette rename');
   }
-  if (!style.includes("--color-neutral-100:") || !style.includes("--color-text:")) {
-    problems.push("main.css must expose the semantic --color-* palette and role tokens");
+  if (!style.includes('--color-neutral-100:') || !style.includes('--color-text:')) {
+    problems.push('main.css must expose the semantic --color-* palette and role tokens');
   }
   if (!/--color-control-border:\s*var\(--color-/u.test(style)) {
-    problems.push("main.css must define --color-control-border with a semantic --color-* token");
+    problems.push('main.css must define --color-control-border with a semantic --color-* token');
   }
-  if (!style.includes("var(--color-control-border)")) {
-    problems.push("main.css must style controls with var(--color-control-border)");
+  if (!style.includes('var(--color-control-border)')) {
+    problems.push('main.css must style controls with var(--color-control-border)');
   }
   return problems;
 }
@@ -59,12 +59,12 @@ function mainCssTokenProblems(root: string): readonly string[] {
 function sourceHexColorProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = relative(root, filePath).replaceAll("\\", "/");
+    const relativePath = relative(root, filePath).replaceAll('\\', '/');
     if (!isHexCheckedSource(relativePath)) {
       continue;
     }
-    const text = readFileSync(filePath, "utf8");
-    for (const [index, line] of text.split("\n").entries()) {
+    const text = readFileSync(filePath, 'utf8');
+    for (const [index, line] of text.split('\n').entries()) {
       if (!HEX_COLOR_PATTERN.test(line)) {
         continue;
       }
@@ -77,8 +77,8 @@ function sourceHexColorProblems(root: string): readonly string[] {
 }
 
 function isHexCheckedSource(relativePath: string): boolean {
-  if (relativePath === "source/checks/color-token-rules.ts") {
+  if (relativePath === 'source/checks/color-token-rules.ts') {
     return false;
   }
-  return relativePath.startsWith("source/") && isTypeScriptSourceFile(relativePath);
+  return relativePath.startsWith('source/') && isTypeScriptSourceFile(relativePath);
 }

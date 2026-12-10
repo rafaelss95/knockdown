@@ -3,25 +3,25 @@ import type {
   GroupAssumptions,
   StoredCostLine,
   StoredScenario,
-} from "#source/application/ports.ts";
-import type { Evidence } from "#source/domain/evidence.ts";
-import type { Lot } from "#source/domain/lot.ts";
+} from '#source/application/ports.ts';
+import type { Evidence } from '#source/domain/evidence.ts';
+import type { Lot } from '#source/domain/lot.ts';
 import {
   assumptionSource,
   costTemplate,
   defaultSource,
   TemplateItem,
-} from "#source/application/cost-template.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { isRateKind } from "#source/domain/cost-line.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { EvidenceClass } from "#source/domain/evidence.ts";
-import { normalizedPlaceName, PropertyKind } from "#source/domain/lot.ts";
-import { percentageOfAmount, roundedQuotient } from "#source/domain/money.ts";
-import { Occupancy } from "#source/domain/sale-terms.ts";
+} from '#source/application/cost-template.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { isRateKind } from '#source/domain/cost-line.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { EvidenceClass } from '#source/domain/evidence.ts';
+import { normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
+import { percentageOfAmount, roundedQuotient } from '#source/domain/money.ts';
+import { Occupancy } from '#source/domain/sale-terms.ts';
 
-const AMOUNT_PROBLEM = "amount";
-const CITY_PRICE_PROBLEM = "city-price";
+const AMOUNT_PROBLEM = 'amount';
+const CITY_PRICE_PROBLEM = 'city-price';
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const statePattern = /^[A-Z]{2}$/u;
 const systemDefaults: GroupAssumptions = {
@@ -152,7 +152,7 @@ function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedV
 }
 
 function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | null {
-  const city = normalizedPlaceName(lot.city ?? "");
+  const city = normalizedPlaceName(lot.city ?? '');
   if (city.length === 0) {
     return null;
   }

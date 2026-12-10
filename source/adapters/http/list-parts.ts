@@ -1,35 +1,35 @@
-import type { CaixaList, RejectedRow } from "#source/adapters/caixa/caixa-list.ts";
-import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
-import type { ImportSummary, ListReport } from "#source/application/list-import.ts";
-import type { ImportPartRequest, ImportPartView } from "#source/contract/api.ts";
+import type { CaixaList, RejectedRow } from '#source/adapters/caixa/caixa-list.ts';
+import type { JsonBody } from '#source/adapters/http/api/json-body.ts';
+import type { ImportSummary, ListReport } from '#source/application/list-import.ts';
+import type { ImportPartRequest, ImportPartView } from '#source/contract/api.ts';
 import {
   bodyEnum,
   bodyInteger,
   bodyObjects,
   bodyText,
   bodyTexts,
-} from "#source/adapters/http/api/json-body.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { HEAD_LINE_COUNT, RowProblem } from "#source/contract/list-import.ts";
+} from '#source/adapters/http/api/json-body.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { HEAD_LINE_COUNT, RowProblem } from '#source/contract/list-import.ts';
 
 const MAXIMUM_PART_LINE_COUNT = 200;
 const MAXIMUM_LINE_LENGTH = 5000;
 const MAXIMUM_PART_BODY_LENGTH = 1_200_000;
 const MAXIMUM_ORIGIN_LENGTH = 255;
-const PART_PROBLEM = "list-part";
-const REPORT_PROBLEM = "list-report";
+const PART_PROBLEM = 'list-part';
+const REPORT_PROBLEM = 'list-report';
 
 export function listPartFrom(body: string): ImportPartRequest {
   if (body.length > MAXIMUM_PART_BODY_LENGTH) {
     throw new ValidationError([PART_PROBLEM]);
   }
   const values = new Map(Object.entries(parsedObject(body)));
-  const firstLineNumber = values.get("firstLineNumber");
-  const head = textLines(values.get("head"), HEAD_LINE_COUNT);
-  const lines = textLines(values.get("lines"), MAXIMUM_PART_LINE_COUNT);
-  const origin = originFrom(values.get("origin"));
+  const firstLineNumber = values.get('firstLineNumber');
+  const head = textLines(values.get('head'), HEAD_LINE_COUNT);
+  const lines = textLines(values.get('lines'), MAXIMUM_PART_LINE_COUNT);
+  const origin = originFrom(values.get('origin'));
   if (
-    typeof firstLineNumber !== "number" ||
+    typeof firstLineNumber !== 'number' ||
     !Number.isSafeInteger(firstLineNumber) ||
     firstLineNumber < 1 ||
     head == null ||
@@ -56,9 +56,9 @@ export function partResult(list: CaixaList, summary: ImportSummary): ImportPartV
 
 export function finishedListFromJson(body: JsonBody): FinishedList {
   const rejectedRows: RejectedRow[] = [];
-  for (const row of bodyObjects(body, "rejectedRows")) {
-    const lineNumber = bodyInteger(row, "lineNumber");
-    const problem = bodyEnum(row, "problem", Object.values(RowProblem));
+  for (const row of bodyObjects(body, 'rejectedRows')) {
+    const lineNumber = bodyInteger(row, 'lineNumber');
+    const problem = bodyEnum(row, 'problem', Object.values(RowProblem));
     if (lineNumber == null || lineNumber < 1 || problem == null) {
       throw new ValidationError([REPORT_PROBLEM]);
     }
@@ -66,15 +66,15 @@ export function finishedListFromJson(body: JsonBody): FinishedList {
   }
   return checkedList({
     counts: {
-      changed: bodyInteger(body, "changed"),
-      created: bodyInteger(body, "created"),
-      skipped: bodyInteger(body, "skipped"),
-      unchanged: bodyInteger(body, "unchanged"),
+      changed: bodyInteger(body, 'changed'),
+      created: bodyInteger(body, 'created'),
+      skipped: bodyInteger(body, 'skipped'),
+      unchanged: bodyInteger(body, 'unchanged'),
     },
-    listedIdentifiers: bodyTexts(body, "listedIdentifiers"),
-    origin: originFrom(bodyText(body, "origin")),
+    listedIdentifiers: bodyTexts(body, 'listedIdentifiers'),
+    origin: originFrom(bodyText(body, 'origin')),
     rejectedRows,
-    states: bodyTexts(body, "states"),
+    states: bodyTexts(body, 'states'),
   });
 }
 
@@ -109,7 +109,7 @@ function parsedObject(body: string): object {
   } catch {
     throw new ValidationError([PART_PROBLEM]);
   }
-  if (typeof parsed !== "object" || parsed == null || Array.isArray(parsed)) {
+  if (typeof parsed !== 'object' || parsed == null || Array.isArray(parsed)) {
     throw new ValidationError([PART_PROBLEM]);
   }
   return parsed;
@@ -121,7 +121,7 @@ function textLines(value: unknown, maximumCount: number): string[] | null {
   }
   const lines: string[] = [];
   for (const item of value) {
-    if (typeof item !== "string" || item.length > MAXIMUM_LINE_LENGTH) {
+    if (typeof item !== 'string' || item.length > MAXIMUM_LINE_LENGTH) {
       return null;
     }
     lines.push(item);
@@ -130,7 +130,7 @@ function textLines(value: unknown, maximumCount: number): string[] | null {
 }
 
 function originFrom(value: unknown): string | null {
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     return null;
   }
   const origin = value.trim();

@@ -9,11 +9,11 @@ export enum HttpStatus {
 }
 
 const securityHeaders: Readonly<Record<string, string>> = {
-  "Content-Security-Policy":
+  'Content-Security-Policy':
     "default-src 'self'; img-src 'self' https://venda-imoveis.caixa.gov.br; base-uri 'none'; form-action 'self'; frame-ancestors 'none';",
-  "Referrer-Policy": "same-origin",
-  "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY",
+  'Referrer-Policy': 'same-origin',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
 };
 
 export function jsonResponse(value: unknown, status: HttpStatus = HttpStatus.OK): Response {
@@ -24,8 +24,8 @@ export function csvResponse(text: string, fileName: string): Response {
   return new Response(text, {
     headers: {
       ...securityHeaders,
-      "Content-Disposition": `attachment; filename="${fileName}"`,
-      "Content-Type": "text/csv; charset=utf-8",
+      'Content-Disposition': `attachment; filename="${fileName}"`,
+      'Content-Type': 'text/csv; charset=utf-8',
     },
     status: HttpStatus.OK,
   });

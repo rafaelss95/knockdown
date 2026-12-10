@@ -1,18 +1,18 @@
-import type { JSX } from "@solidjs/web";
-import { createSignal, For, onSettled, Show } from "solid-js";
-import type { LotAnalysis } from "#source/contract/shared.ts";
-import { simulateBid } from "#source/client/api/lots.ts";
-import { copy } from "#source/client/copy.ts";
-import { centsToInput, formatMoney, formatPercent, parseCents } from "#source/client/format.ts";
-import { submittedForm } from "#source/client/forms.ts";
-import { RulerSegments } from "#source/client/parts/ruler-segments.tsx";
+import type { JSX } from '@solidjs/web';
+import { createSignal, For, onSettled, Show } from 'solid-js';
+import type { LotAnalysis } from '#source/contract/shared.ts';
+import { simulateBid } from '#source/client/api/lots.ts';
+import { copy } from '#source/client/copy.ts';
+import { centsToInput, formatMoney, formatPercent, parseCents } from '#source/client/format.ts';
+import { submittedForm } from '#source/client/forms.ts';
+import { RulerSegments } from '#source/client/parts/ruler-segments.tsx';
 import {
   rulerGeometry,
   rulerHeight,
   rulerWidth,
   tickPositions,
   tickWidth,
-} from "#source/client/ruler-geometry.ts";
+} from '#source/client/ruler-geometry.ts';
 
 const SIMULATION_DELAY_IN_MILLISECONDS = 120;
 const BID_STEP_IN_CENTS = 10_000;
@@ -74,17 +74,17 @@ export function DealRuler(props: DealRulerProps): JSX.Element {
           <h2 id="ruler-title">{copy.ruler}</h2>
           <RulerDrawing analysis={shown()} />
           <p class="muted">
-            {copy.pocketBidLimit}{" "}
-            {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} ·{" "}
-            {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{" "}
-            {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{" "}
+            {copy.pocketBidLimit}{' '}
+            {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} ·{' '}
+            {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{' '}
+            {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{' '}
             {copy.salePrice} {formatMoney(base().salePriceInCents)}
           </p>
           <form
             class="hammer-form"
             onSubmit={(event) => {
               const form = submittedForm(event);
-              void simulate(String(form.get("bid") ?? ""));
+              void simulate(String(form.get('bid') ?? ''));
             }}
           >
             <label class="label" for="hammer">
@@ -145,7 +145,7 @@ function RulerFigures(props: RulerPartProps): JSX.Element {
           </div>
           <div class="figure-item">
             <dt>{copy.profit}</dt>
-            <dd data-part="profit" data-tone={result().profitInCents < 0 ? "loss" : "profit"}>
+            <dd data-part="profit" data-tone={result().profitInCents < 0 ? 'loss' : 'profit'}>
               {formatMoney(result().profitInCents)}
             </dd>
           </div>
@@ -169,10 +169,10 @@ function RulerFigures(props: RulerPartProps): JSX.Element {
 
 function pageDirection(key: string): number {
   switch (key) {
-    case "PageDown": {
+    case 'PageDown': {
       return -1;
     }
-    case "PageUp": {
+    case 'PageUp': {
       return 1;
     }
     default: {

@@ -1,13 +1,13 @@
-import type { Database, Row } from "#source/adapters/database/database.ts";
-import type { ReviewRepository, StoredReview } from "#source/application/ports.ts";
+import type { Database, Row } from '#source/adapters/database/database.ts';
+import type { ReviewRepository, StoredReview } from '#source/application/ports.ts';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   parseTextArray,
   textColumn,
-} from "#source/adapters/database/rows.ts";
-import { allReviewSubjects, Profession } from "#source/domain/review.ts";
+} from '#source/adapters/database/rows.ts';
+import { allReviewSubjects, Profession } from '#source/domain/review.ts';
 
 export function reviewRepository(database: Database): ReviewRepository {
   return {
@@ -15,7 +15,7 @@ export function reviewRepository(database: Database): ReviewRepository {
       const { review } = stored;
       await database
         .prepare(
-          "INSERT INTO professional_reviews (id, opportunity_id, profession, professional_name, registration_number, reviewed_on, scope, subjects, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          'INSERT INTO professional_reviews (id, opportunity_id, profession, professional_name, registration_number, reviewed_on, scope, subjects, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           stored.id,
@@ -43,7 +43,7 @@ export function reviewRepository(database: Database): ReviewRepository {
     forOpportunity: async (opportunityId) => {
       const { results } = await database
         .prepare(
-          "SELECT professional_reviews.*, people.display_name FROM professional_reviews JOIN people ON people.id = professional_reviews.created_by WHERE opportunity_id = ? ORDER BY professional_reviews.created_at, professional_reviews.id",
+          'SELECT professional_reviews.*, people.display_name FROM professional_reviews JOIN people ON people.id = professional_reviews.created_by WHERE opportunity_id = ? ORDER BY professional_reviews.created_at, professional_reviews.id',
         )
         .bind(opportunityId)
         .all();
@@ -54,17 +54,17 @@ export function reviewRepository(database: Database): ReviewRepository {
 
 function reviewFrom(row: Row): StoredReview {
   return {
-    authorName: textColumn(row, "display_name"),
-    createdAt: textColumn(row, "created_at"),
-    createdBy: textColumn(row, "created_by"),
-    id: textColumn(row, "id"),
+    authorName: textColumn(row, 'display_name'),
+    createdAt: textColumn(row, 'created_at'),
+    createdBy: textColumn(row, 'created_by'),
+    id: textColumn(row, 'id'),
     review: {
-      profession: enumMember(Object.values(Profession), textColumn(row, "profession")),
-      professionalName: textColumn(row, "professional_name"),
-      registrationNumber: textColumn(row, "registration_number"),
-      reviewedOn: textColumn(row, "reviewed_on"),
-      scope: textColumn(row, "scope"),
-      subjects: parseTextArray(textColumn(row, "subjects")).map((subject) =>
+      profession: enumMember(Object.values(Profession), textColumn(row, 'profession')),
+      professionalName: textColumn(row, 'professional_name'),
+      registrationNumber: textColumn(row, 'registration_number'),
+      reviewedOn: textColumn(row, 'reviewed_on'),
+      scope: textColumn(row, 'scope'),
+      subjects: parseTextArray(textColumn(row, 'subjects')).map((subject) =>
         enumMember(allReviewSubjects(), subject),
       ),
     },

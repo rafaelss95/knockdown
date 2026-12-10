@@ -1,6 +1,6 @@
-import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
-import type { OpportunityListItem } from "#source/contract/shared.ts";
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import type { OpportunityListItem } from '#source/contract/shared.ts';
 import {
   bathroomCountText,
   bedroomCountText,
@@ -15,24 +15,24 @@ import {
   saleTypeLabel,
   stageLabel,
   verdictLabel,
-} from "#source/client/copy.ts";
-import { formatArea, formatMoney, formatPercent } from "#source/client/format.ts";
-import { lotTitle, mapLink } from "#source/client/lot-summary.ts";
-import { Icon, IconKind } from "#source/client/parts/icon.tsx";
-import { LotPhoto } from "#source/client/parts/lot-photo.tsx";
-import { ProblemList } from "#source/client/parts/problem-list.tsx";
-import { createTriageVote } from "#source/client/parts/triage-vote.ts";
-import { lotPath } from "#source/client/paths.ts";
-import { stageWaitSummary, verdictReason, verdictTone } from "#source/client/verdict-summary.ts";
-import { VoteChoice } from "#source/domain/decision.ts";
-import { recordRiskLevel, RiskLevel } from "#source/domain/record-reading.ts";
-import { annualizedReturn } from "#source/domain/scenario-cases.ts";
-import { Verdict } from "#source/domain/verdict.ts";
+} from '#source/client/copy.ts';
+import { formatArea, formatMoney, formatPercent } from '#source/client/format.ts';
+import { lotTitle, mapLink } from '#source/client/lot-summary.ts';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import { LotPhoto } from '#source/client/parts/lot-photo.tsx';
+import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { createTriageVote } from '#source/client/parts/triage-vote.ts';
+import { lotPath } from '#source/client/paths.ts';
+import { stageWaitSummary, verdictReason, verdictTone } from '#source/client/verdict-summary.ts';
+import { VoteChoice } from '#source/domain/decision.ts';
+import { recordRiskLevel, RiskLevel } from '#source/domain/record-reading.ts';
+import { annualizedReturn } from '#source/domain/scenario-cases.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const SOON_DAY_COUNT = 2;
 
 export function ShowcaseCard(props: ShowcaseCardProps): JSX.Element {
-  const lot = (): OpportunityListItem["opportunity"]["lot"] => props.item.opportunity.lot;
+  const lot = (): OpportunityListItem['opportunity']['lot'] => props.item.opportunity.lot;
   const titleId = (): string => `showcase-title-${props.item.opportunity.id}`;
   return (
     <li aria-labelledby={titleId()} class="showcase-card">
@@ -101,7 +101,7 @@ export function ShowcaseCard(props: ShowcaseCardProps): JSX.Element {
 }
 
 function StatusPills(props: StatusPillsProps): JSX.Element {
-  const stage = (): OpportunityListItem["analysis"]["upcomingStage"] =>
+  const stage = (): OpportunityListItem['analysis']['upcomingStage'] =>
     props.item.analysis.upcomingStage;
   return (
     <ul aria-label={copy.lotStatus} class="pill-row">
@@ -114,7 +114,7 @@ function StatusPills(props: StatusPillsProps): JSX.Element {
         when={stage()}
       >
         {(next) => (
-          <li class="pill" data-tone={next().dayCount <= SOON_DAY_COUNT ? "live" : undefined}>
+          <li class="pill" data-tone={next().dayCount <= SOON_DAY_COUNT ? 'live' : undefined}>
             {stageLabel(next().stageNumber)} {dayCountText(next().dayCount)}
           </li>
         )}
@@ -130,8 +130,8 @@ function StatusPills(props: StatusPillsProps): JSX.Element {
           class="pill"
           data-tone={
             recordRiskLevel(props.item.analysis.recordAlerts) === RiskLevel.HIGH
-              ? "live"
-              : "warning"
+              ? 'live'
+              : 'warning'
           }
         >
           {copy.recordRiskPill}: {riskLevelLabel(recordRiskLevel(props.item.analysis.recordAlerts))}
@@ -151,7 +151,7 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
     () => props.item,
     () => props.onChanged(),
   );
-  const judgment = (): OpportunityListItem["analysis"]["judgment"] => props.item.analysis.judgment;
+  const judgment = (): OpportunityListItem['analysis']['judgment'] => props.item.analysis.judgment;
   const tone = (): string => verdictTone(judgment().verdict);
   const salePrice = (): number | null =>
     props.item.analysis.evaluation.result?.salePriceInCents ?? null;
@@ -180,7 +180,7 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
             <span class="visually-hidden">{copy.verdictReturn} </span>
             {formatPercent(judgment().returnOnTotalCostInBasisPoints)}
             <span class="muted">
-              {" "}
+              {' '}
               {copy.targetShort} {formatPercent(judgment().targetReturnInBasisPoints)}
             </span>
           </p>
@@ -218,8 +218,8 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
       </Show>
       <div class="showcase-actions">
         <button
-          aria-busy={triage.sending() === VoteChoice.AGAINST ? "true" : "false"}
-          aria-pressed={triage.shownChoice() === VoteChoice.AGAINST ? "true" : "false"}
+          aria-busy={triage.sending() === VoteChoice.AGAINST ? 'true' : 'false'}
+          aria-pressed={triage.shownChoice() === VoteChoice.AGAINST ? 'true' : 'false'}
           class="pill-button"
           data-tone="inverse"
           onClick={() => triage.vote(VoteChoice.AGAINST)}
@@ -228,8 +228,8 @@ function VerdictBox(props: VerdictBoxProps): JSX.Element {
           {copy.triageDiscard}
         </button>
         <button
-          aria-busy={triage.sending() === VoteChoice.FOR ? "true" : "false"}
-          aria-pressed={triage.shownChoice() === VoteChoice.FOR ? "true" : "false"}
+          aria-busy={triage.sending() === VoteChoice.FOR ? 'true' : 'false'}
+          aria-pressed={triage.shownChoice() === VoteChoice.FOR ? 'true' : 'false'}
           class="pill-button"
           data-tone="brand"
           onClick={() => triage.vote(VoteChoice.FOR)}
@@ -295,7 +295,7 @@ function placeText(item: OpportunityListItem): string {
   const { lot } = item.opportunity;
   const place = [lot.district, lot.city ?? copy.locationPending]
     .filter((part) => part.length > 0)
-    .join(", ");
+    .join(', ');
   return `${place} - ${lot.state.toUpperCase()}`;
 }
 

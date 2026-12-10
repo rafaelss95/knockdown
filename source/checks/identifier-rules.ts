@@ -1,20 +1,20 @@
-import { readFileSync } from "node:fs";
-import { isCssFile, isMarkupFile, isScriptWithCjsFile } from "#source/checks/file-kinds.ts";
-import { listFiles } from "#source/checks/files.ts";
+import { readFileSync } from 'node:fs';
+import { isCssFile, isMarkupFile, isScriptWithCjsFile } from '#source/checks/file-kinds.ts';
+import { listFiles } from '#source/checks/files.ts';
 
-const skipLinkTarget = "content";
+const skipLinkTarget = 'content';
 const referenceAttributes = [
-  "aria-controls",
-  "aria-describedby",
-  "aria-errormessage",
-  "aria-labelledby",
-  "for",
+  'aria-controls',
+  'aria-describedby',
+  'aria-errormessage',
+  'aria-labelledby',
+  'for',
 ] as const;
 
 export function identifierProblems(root: string): readonly string[] {
   const texts = listFiles(root)
     .filter((filePath) => isChecked(filePath))
-    .map((filePath) => ({ filePath, text: readFileSync(filePath, "utf8") }));
+    .map((filePath) => ({ filePath, text: readFileSync(filePath, 'utf8') }));
   const allowed = referencedIdentifiers(texts);
   allowed.add(skipLinkTarget);
   const problems: string[] = [];
@@ -34,7 +34,7 @@ export function pageIdentifierProblems(filePath: string, text: string): readonly
 function repeatedIdentifierProblems(page: SourceText): readonly string[] {
   const seen = new Set<string>();
   const problems: string[] = [];
-  for (const [, name = ""] of page.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
+  for (const [, name = ''] of page.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
     if (seen.has(name)) {
       problems.push(`${page.filePath} gives ${name} an id more than once`);
       continue;
@@ -46,7 +46,7 @@ function repeatedIdentifierProblems(page: SourceText): readonly string[] {
 
 function referencedIdentifiers(texts: readonly SourceText[]): Set<string> {
   const allowed = new Set<string>();
-  const pattern = new RegExp(String.raw`\b(?:${referenceAttributes.join("|")})="([^"]*)"`, "gu");
+  const pattern = new RegExp(String.raw`\b(?:${referenceAttributes.join('|')})="([^"]*)"`, 'gu');
   texts.forEach((file) => {
     addReferences(file.text, pattern, allowed);
     addSvgReferences(file.text, allowed);
@@ -65,7 +65,7 @@ function addSvgReferences(text: string, allowed: Set<string>): void {
 
 function addReferences(text: string, pattern: RegExp, allowed: Set<string>): void {
   for (const match of text.matchAll(pattern)) {
-    addNames(match[1] ?? "", allowed);
+    addNames(match[1] ?? '', allowed);
   }
 }
 
@@ -81,18 +81,18 @@ function fileIdentifierProblems(file: SourceText, allowed: ReadonlySet<string>):
   const problems: string[] = [];
   if (isMarkupFile(file.filePath)) {
     for (const match of file.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
-      const name = match[1] ?? "";
+      const name = match[1] ?? '';
       if (!allowed.has(name)) {
         problems.push(`${file.filePath} gives ${name} an id`);
       }
     }
   }
-  const lookup = ["getElementBy", "Id("].join("");
+  const lookup = ['getElementBy', 'Id('].join('');
   if (file.text.includes(lookup)) {
     problems.push(`${file.filePath} uses getElementById`);
   }
   for (const match of file.text.matchAll(/querySelector(?:All)?\(\s*[`'"]#([A-Za-z_][\w-]*)/gu)) {
-    const name = match[1] ?? "";
+    const name = match[1] ?? '';
     if (!allowed.has(name)) {
       problems.push(`${file.filePath} selects #${name}`);
     }
@@ -109,7 +109,7 @@ function styleIdentifierProblems(
 ): readonly string[] {
   const problems: string[] = [];
   for (const match of file.text.matchAll(/(^|[^-\w#])#([A-Za-z_][\w-]*)/gu)) {
-    const name = match[2] ?? "";
+    const name = match[2] ?? '';
     if (allowed.has(name) || isHexColor(name)) {
       continue;
     }

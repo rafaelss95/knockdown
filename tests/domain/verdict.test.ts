@@ -1,18 +1,18 @@
-import { expect, test } from "vitest";
-import { ScenarioInput } from "#source/domain/scenario.ts";
-import { judgeLot, Verdict, verdictRank } from "#source/domain/verdict.ts";
+import { expect, test } from 'vitest';
+import { ScenarioInput } from '#source/domain/scenario.ts';
+import { judgeLot, Verdict, verdictRank } from '#source/domain/verdict.ts';
 import {
   aggregateLine,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from "#tests/support/reference-example.ts";
+} from '#tests/support/reference-example.ts';
 
 const TWENTY_PERCENT_IN_BASIS_POINTS = 2000;
 const TWENTY_FIVE_PERCENT_IN_BASIS_POINTS = 2500;
 const LOSING_BID_IN_CENTS = 11_000_000;
 const SALE_PRICE_IN_CENTS = 100;
 
-test("calls the reference example worthwhile at a target of 20%", () => {
+test('calls the reference example worthwhile at a target of 20%', () => {
   expect(
     judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, TWENTY_PERCENT_IN_BASIS_POINTS),
   ).toEqual({
@@ -26,7 +26,7 @@ test("calls the reference example worthwhile at a target of 20%", () => {
   });
 });
 
-test("calls the reference example below the target at 25%", () => {
+test('calls the reference example below the target at 25%', () => {
   const judgment = judgeLot(
     referenceScenario(),
     REFERENCE_BID_IN_CENTS,
@@ -38,14 +38,14 @@ test("calls the reference example below the target at 25%", () => {
   });
 });
 
-test("calls a lot that loses money at its price a loss, even without a target", () => {
+test('calls a lot that loses money at its price a loss, even without a target', () => {
   expect(judgeLot(referenceScenario(), LOSING_BID_IN_CENTS, null)).toMatchObject({
     maximumBidInCents: null,
     verdict: Verdict.LOSS,
   });
 });
 
-test("leaves the verdict incomplete without a target, a price, or a scenario input", () => {
+test('leaves the verdict incomplete without a target, a price, or a scenario input', () => {
   expect(judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, null).verdict).toBe(
     Verdict.INCOMPLETE,
   );
@@ -60,12 +60,12 @@ test("leaves the verdict incomplete without a target, a price, or a scenario inp
       TWENTY_PERCENT_IN_BASIS_POINTS,
     ),
   ).toMatchObject({
-    missingInputs: [{ input: ScenarioInput.SALE_PRICE, label: "" }],
+    missingInputs: [{ input: ScenarioInput.SALE_PRICE, label: '' }],
     verdict: Verdict.INCOMPLETE,
   });
 });
 
-test("leaves the verdict incomplete when the total cost is zero", () => {
+test('leaves the verdict incomplete when the total cost is zero', () => {
   const scenario = referenceScenario({
     costLines: [aggregateLine(0)],
     salePriceInCents: SALE_PRICE_IN_CENTS,
@@ -76,7 +76,7 @@ test("leaves the verdict incomplete when the total cost is zero", () => {
   });
 });
 
-test("orders worthwhile lots first and losses last", () => {
+test('orders worthwhile lots first and losses last', () => {
   expect(
     [Verdict.LOSS, Verdict.INCOMPLETE, Verdict.WORTHWHILE, Verdict.BELOW_TARGET].toSorted(
       (one, other) => verdictRank(one) - verdictRank(other),

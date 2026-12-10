@@ -1,6 +1,6 @@
-import type { ApiContext, ApiHandler } from "#source/adapters/http/api/api-context.ts";
-import type { JsonBody } from "#source/adapters/http/api/json-body.ts";
-import type { Route } from "#source/adapters/http/router.ts";
+import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
+import type { JsonBody } from '#source/adapters/http/api/json-body.ts';
+import type { Route } from '#source/adapters/http/router.ts';
 import type {
   AssumptionsRequest,
   BidsView,
@@ -17,9 +17,9 @@ import type {
   SearchRequest,
   SettingsView,
   SettleView,
-} from "#source/contract/api.ts";
-import { readCaixaRows } from "#source/adapters/caixa/caixa-list.ts";
-import { parameter } from "#source/adapters/http/api/api-context.ts";
+} from '#source/contract/api.ts';
+import { readCaixaRows } from '#source/adapters/caixa/caixa-list.ts';
+import { parameter } from '#source/adapters/http/api/api-context.ts';
 import {
   bodyEnum,
   bodyEnums,
@@ -28,26 +28,26 @@ import {
   bodyText,
   bodyTexts,
   jsonBody,
-} from "#source/adapters/http/api/json-body.ts";
+} from '#source/adapters/http/api/json-body.ts';
 import {
   finishedListFromJson,
   listPartFrom,
   partResult,
-} from "#source/adapters/http/list-parts.ts";
-import { HttpStatus, jsonResponse } from "#source/adapters/http/responses.ts";
-import { HttpMethod } from "#source/adapters/http/router.ts";
-import { groupBids } from "#source/application/bids.ts";
-import { settleTriage } from "#source/application/board-automation.ts";
-import { activityFeed } from "#source/application/board-moves.ts";
-import { buildDigest } from "#source/application/digest.ts";
+} from '#source/adapters/http/list-parts.ts';
+import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
+import { HttpMethod } from '#source/adapters/http/router.ts';
+import { groupBids } from '#source/application/bids.ts';
+import { settleTriage } from '#source/application/board-automation.ts';
+import { activityFeed } from '#source/application/board-moves.ts';
+import { buildDigest } from '#source/application/digest.ts';
 import {
   filterOpportunities,
   listRanges,
   pageOf,
   sortedLots,
-} from "#source/application/list-filter.ts";
-import { finishListImport, importListPart } from "#source/application/list-import.ts";
-import { createOpportunity, listOpportunities } from "#source/application/opportunities.ts";
+} from '#source/application/list-filter.ts';
+import { finishListImport, importListPart } from '#source/application/list-import.ts';
+import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
 import {
   addGroupMember,
   createGroup,
@@ -56,35 +56,35 @@ import {
   saveDecisionRule,
   saveSearch,
   showGroup,
-} from "#source/application/people.ts";
-import { groupPilotMetrics } from "#source/application/pilot.ts";
-import { ValidationError } from "#source/application/validation-error.ts";
-import { listFilterFrom, pageNumberFrom } from "#source/contract/list-query.ts";
-import { calendarDateOf } from "#source/domain/calendar.ts";
-import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
-import { SaleType } from "#source/domain/diligence.ts";
-import { LotSource, PropertyKind } from "#source/domain/lot.ts";
+} from '#source/application/people.ts';
+import { groupPilotMetrics } from '#source/application/pilot.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query.ts';
+import { calendarDateOf } from '#source/domain/calendar.ts';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { LotSource, PropertyKind } from '#source/domain/lot.ts';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
-  { handler: groups, method: HttpMethod.GET, pattern: "/api/groups" },
-  { handler: newGroup, method: HttpMethod.POST, pattern: "/api/groups" },
-  { handler: groupLots, method: HttpMethod.GET, pattern: "/api/groups/:groupId" },
-  { handler: board, method: HttpMethod.GET, pattern: "/api/groups/:groupId/board" },
-  { handler: bids, method: HttpMethod.GET, pattern: "/api/groups/:groupId/bids" },
-  { handler: settings, method: HttpMethod.GET, pattern: "/api/groups/:groupId/settings" },
-  { handler: newMember, method: HttpMethod.POST, pattern: "/api/groups/:groupId/members" },
-  { handler: search, method: HttpMethod.POST, pattern: "/api/groups/:groupId/search" },
-  { handler: rule, method: HttpMethod.POST, pattern: "/api/groups/:groupId/rules" },
+  { handler: groups, method: HttpMethod.GET, pattern: '/api/groups' },
+  { handler: newGroup, method: HttpMethod.POST, pattern: '/api/groups' },
+  { handler: groupLots, method: HttpMethod.GET, pattern: '/api/groups/:groupId' },
+  { handler: board, method: HttpMethod.GET, pattern: '/api/groups/:groupId/board' },
+  { handler: bids, method: HttpMethod.GET, pattern: '/api/groups/:groupId/bids' },
+  { handler: settings, method: HttpMethod.GET, pattern: '/api/groups/:groupId/settings' },
+  { handler: newMember, method: HttpMethod.POST, pattern: '/api/groups/:groupId/members' },
+  { handler: search, method: HttpMethod.POST, pattern: '/api/groups/:groupId/search' },
+  { handler: rule, method: HttpMethod.POST, pattern: '/api/groups/:groupId/rules' },
   {
     handler: assumptions,
     method: HttpMethod.POST,
-    pattern: "/api/groups/:groupId/assumptions",
+    pattern: '/api/groups/:groupId/assumptions',
   },
-  { handler: newLot, method: HttpMethod.POST, pattern: "/api/groups/:groupId/opportunities" },
-  { handler: settle, method: HttpMethod.POST, pattern: "/api/groups/:groupId/settle" },
-  { handler: importPart, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/parts" },
-  { handler: finishImport, method: HttpMethod.POST, pattern: "/api/groups/:groupId/import/finish" },
+  { handler: newLot, method: HttpMethod.POST, pattern: '/api/groups/:groupId/opportunities' },
+  { handler: settle, method: HttpMethod.POST, pattern: '/api/groups/:groupId/settle' },
+  { handler: importPart, method: HttpMethod.POST, pattern: '/api/groups/:groupId/import/parts' },
+  { handler: finishImport, method: HttpMethod.POST, pattern: '/api/groups/:groupId/import/finish' },
 ];
 
 export function groupRoutes(): readonly Route<ApiHandler>[] {
@@ -108,7 +108,7 @@ async function newGroup(context: ApiContext): Promise<Response> {
 }
 
 async function groupLots(context: ApiContext): Promise<Response> {
-  const groupId = parameter(context, "groupId");
+  const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const items = await listOpportunities(context.ports, context.actor, groupId);
   const filter = listFilterFrom(context.url.searchParams);
@@ -129,7 +129,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
 }
 
 async function board(context: ApiContext): Promise<Response> {
-  const groupId = parameter(context, "groupId");
+  const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const view: BoardView = {
     group,
@@ -140,7 +140,7 @@ async function board(context: ApiContext): Promise<Response> {
 
 async function bids(context: ApiContext): Promise<Response> {
   const view: BidsView = {
-    bids: await groupBids(context.ports, context.actor, parameter(context, "groupId")),
+    bids: await groupBids(context.ports, context.actor, parameter(context, 'groupId')),
   };
   return jsonResponse(view);
 }
@@ -151,31 +151,31 @@ async function settings(context: ApiContext): Promise<Response> {
 
 async function newMember(context: ApiContext): Promise<Response> {
   const request = memberFrom(await jsonBody(context.request));
-  await addGroupMember(context.ports, context.actor, parameter(context, "groupId"), request.email);
+  await addGroupMember(context.ports, context.actor, parameter(context, 'groupId'), request.email);
   return jsonResponse(await settingsView(context));
 }
 
 async function search(context: ApiContext): Promise<Response> {
   const request = searchFrom(await jsonBody(context.request));
-  await saveSearch(context.ports, context.actor, parameter(context, "groupId"), request);
+  await saveSearch(context.ports, context.actor, parameter(context, 'groupId'), request);
   return jsonResponse(await settingsView(context));
 }
 
 async function rule(context: ApiContext): Promise<Response> {
   const request = ruleFrom(await jsonBody(context.request));
-  await saveDecisionRule(context.ports, context.actor, parameter(context, "groupId"), request);
+  await saveDecisionRule(context.ports, context.actor, parameter(context, 'groupId'), request);
   return jsonResponse(await settingsView(context));
 }
 
 async function assumptions(context: ApiContext): Promise<Response> {
   const request = assumptionsFrom(await jsonBody(context.request));
-  await saveAssumptions(context.ports, context.actor, parameter(context, "groupId"), request);
+  await saveAssumptions(context.ports, context.actor, parameter(context, 'groupId'), request);
   return jsonResponse(await settingsView(context));
 }
 
 async function settle(context: ApiContext): Promise<Response> {
   const view: SettleView = {
-    moved: await settleTriage(context.ports, context.actor, parameter(context, "groupId")),
+    moved: await settleTriage(context.ports, context.actor, parameter(context, 'groupId')),
   };
   return jsonResponse(view);
 }
@@ -186,7 +186,7 @@ async function newLot(context: ApiContext): Promise<Response> {
     opportunity: await createOpportunity(
       context.ports,
       context.actor,
-      parameter(context, "groupId"),
+      parameter(context, 'groupId'),
       {
         address: request.address,
         appraisalValueInCents: request.appraisalValueInCents,
@@ -210,7 +210,7 @@ async function newLot(context: ApiContext): Promise<Response> {
         state: request.state,
         totalAreaInSquareDecimeters: null,
       },
-      { noticeLink: "", propertyRecordLink: "" },
+      { noticeLink: '', propertyRecordLink: '' },
     ),
   };
   return jsonResponse(view, HttpStatus.CREATED);
@@ -222,7 +222,7 @@ async function importPart(context: ApiContext): Promise<Response> {
   const summary = await importListPart(
     context.ports,
     context.actor,
-    parameter(context, "groupId"),
+    parameter(context, 'groupId'),
     list.lots,
     part.origin,
   );
@@ -236,7 +236,7 @@ async function finishImport(context: ApiContext): Promise<Response> {
     summary: await finishListImport(
       context.ports,
       context.actor,
-      parameter(context, "groupId"),
+      parameter(context, 'groupId'),
       report,
     ),
   };
@@ -244,7 +244,7 @@ async function finishImport(context: ApiContext): Promise<Response> {
 }
 
 async function settingsView(context: ApiContext): Promise<SettingsView> {
-  const groupId = parameter(context, "groupId");
+  const groupId = parameter(context, 'groupId');
   return {
     details: await showGroup(context.ports, context.actor, groupId),
     metrics: await groupPilotMetrics(context.ports, context.actor, groupId),
@@ -253,76 +253,76 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
 
 function assumptionsFrom(body: JsonBody): AssumptionsRequest {
   return {
-    appraisalShareInBasisPoints: bodyInteger(body, "appraisalShareInBasisPoints"),
-    auctioneerCommissionInBasisPoints: bodyInteger(body, "auctioneerCommissionInBasisPoints"),
-    brokerageInBasisPoints: bodyInteger(body, "brokerageInBasisPoints"),
-    cityPrices: bodyObjects(body, "cityPrices").map((price) => ({
-      city: bodyText(price, "city"),
-      district: bodyText(price, "district"),
-      pricePerSquareMeterInCents: bodyInteger(price, "pricePerSquareMeterInCents") ?? -1,
-      state: bodyText(price, "state"),
+    appraisalShareInBasisPoints: bodyInteger(body, 'appraisalShareInBasisPoints'),
+    auctioneerCommissionInBasisPoints: bodyInteger(body, 'auctioneerCommissionInBasisPoints'),
+    brokerageInBasisPoints: bodyInteger(body, 'brokerageInBasisPoints'),
+    cityPrices: bodyObjects(body, 'cityPrices').map((price) => ({
+      city: bodyText(price, 'city'),
+      district: bodyText(price, 'district'),
+      pricePerSquareMeterInCents: bodyInteger(price, 'pricePerSquareMeterInCents') ?? -1,
+      state: bodyText(price, 'state'),
     })),
-    condominiumFeePerMonthInCents: bodyInteger(body, "condominiumFeePerMonthInCents"),
-    deedAndRegistrationInCents: bodyInteger(body, "deedAndRegistrationInCents"),
-    documentsInCents: bodyInteger(body, "documentsInCents"),
-    evictionFeesInCents: bodyInteger(body, "evictionFeesInCents"),
-    evictionInCents: bodyInteger(body, "evictionInCents"),
-    incomeTaxInBasisPoints: bodyInteger(body, "incomeTaxInBasisPoints"),
-    legalAdvisoryInBasisPoints: bodyInteger(body, "legalAdvisoryInBasisPoints"),
-    monthsToSale: bodyInteger(body, "monthsToSale"),
-    municipalPropertyTaxPerMonthInCents: bodyInteger(body, "municipalPropertyTaxPerMonthInCents"),
-    propertyTransferTaxInBasisPoints: bodyInteger(body, "propertyTransferTaxInBasisPoints"),
-    renovationInCents: bodyInteger(body, "renovationInCents"),
-    renovationPerSquareMeterInCents: bodyInteger(body, "renovationPerSquareMeterInCents"),
-    targetReturnInBasisPoints: bodyInteger(body, "targetReturnInBasisPoints"),
+    condominiumFeePerMonthInCents: bodyInteger(body, 'condominiumFeePerMonthInCents'),
+    deedAndRegistrationInCents: bodyInteger(body, 'deedAndRegistrationInCents'),
+    documentsInCents: bodyInteger(body, 'documentsInCents'),
+    evictionFeesInCents: bodyInteger(body, 'evictionFeesInCents'),
+    evictionInCents: bodyInteger(body, 'evictionInCents'),
+    incomeTaxInBasisPoints: bodyInteger(body, 'incomeTaxInBasisPoints'),
+    legalAdvisoryInBasisPoints: bodyInteger(body, 'legalAdvisoryInBasisPoints'),
+    monthsToSale: bodyInteger(body, 'monthsToSale'),
+    municipalPropertyTaxPerMonthInCents: bodyInteger(body, 'municipalPropertyTaxPerMonthInCents'),
+    propertyTransferTaxInBasisPoints: bodyInteger(body, 'propertyTransferTaxInBasisPoints'),
+    renovationInCents: bodyInteger(body, 'renovationInCents'),
+    renovationPerSquareMeterInCents: bodyInteger(body, 'renovationPerSquareMeterInCents'),
+    targetReturnInBasisPoints: bodyInteger(body, 'targetReturnInBasisPoints'),
   };
 }
 
 function newGroupFrom(body: JsonBody): NewGroupRequest {
-  return { name: bodyText(body, "name") };
+  return { name: bodyText(body, 'name') };
 }
 
 function memberFrom(body: JsonBody): MemberRequest {
-  return { email: bodyText(body, "email") };
+  return { email: bodyText(body, 'email') };
 }
 
 function searchFrom(body: JsonBody): SearchRequest {
   return {
-    cities: bodyTexts(body, "cities").filter((city) => city.length > 0),
-    kinds: bodyEnums(body, "kinds", Object.values(PropertyKind)),
-    maximumPriceInCents: bodyInteger(body, "maximumPriceInCents"),
-    minimumDiscountInBasisPoints: bodyInteger(body, "minimumDiscountInBasisPoints"),
-    saleTypes: bodyEnums(body, "saleTypes", Object.values(SaleType)),
-    states: bodyTexts(body, "states").flatMap((state) =>
+    cities: bodyTexts(body, 'cities').filter((city) => city.length > 0),
+    kinds: bodyEnums(body, 'kinds', Object.values(PropertyKind)),
+    maximumPriceInCents: bodyInteger(body, 'maximumPriceInCents'),
+    minimumDiscountInBasisPoints: bodyInteger(body, 'minimumDiscountInBasisPoints'),
+    saleTypes: bodyEnums(body, 'saleTypes', Object.values(SaleType)),
+    states: bodyTexts(body, 'states').flatMap((state) =>
       state.length === 0 ? [] : [state.toUpperCase()],
     ),
   };
 }
 
 function newLotFrom(body: JsonBody): NewLotRequest {
-  const state = bodyText(body, "state").toUpperCase();
+  const state = bodyText(body, 'state').toUpperCase();
   if (!/^[A-Z]{2}$/u.test(state)) {
-    throw new ValidationError(["state"]);
+    throw new ValidationError(['state']);
   }
   return {
-    address: bodyText(body, "address"),
-    appraisalValueInCents: bodyInteger(body, "appraisalValueInCents"),
-    city: bodyText(body, "city"),
-    description: bodyText(body, "description"),
-    district: bodyText(body, "district"),
-    kind: bodyEnum(body, "kind", Object.values(PropertyKind)),
-    link: bodyText(body, "link"),
-    priceInCents: bodyInteger(body, "priceInCents"),
-    saleType: bodyEnum(body, "saleType", Object.values(SaleType)),
+    address: bodyText(body, 'address'),
+    appraisalValueInCents: bodyInteger(body, 'appraisalValueInCents'),
+    city: bodyText(body, 'city'),
+    description: bodyText(body, 'description'),
+    district: bodyText(body, 'district'),
+    kind: bodyEnum(body, 'kind', Object.values(PropertyKind)),
+    link: bodyText(body, 'link'),
+    priceInCents: bodyInteger(body, 'priceInCents'),
+    saleType: bodyEnum(body, 'saleType', Object.values(SaleType)),
     state,
   };
 }
 
 function ruleFrom(body: JsonBody): RuleRequest {
-  const subject = bodyEnum(body, "subject", Object.values(DecisionSubject));
-  const decisionRule = bodyEnum(body, "rule", Object.values(DecisionRule));
+  const subject = bodyEnum(body, 'subject', Object.values(DecisionSubject));
+  const decisionRule = bodyEnum(body, 'rule', Object.values(DecisionRule));
   if (subject == null || decisionRule == null) {
-    throw new ValidationError(["rule"]);
+    throw new ValidationError(['rule']);
   }
   return { rule: decisionRule, subject };
 }

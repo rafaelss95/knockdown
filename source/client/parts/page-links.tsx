@@ -1,8 +1,8 @@
-import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
-import type { ListFilter } from "#source/contract/shared.ts";
-import { copy, pageText } from "#source/client/copy.ts";
-import { listQuery } from "#source/contract/list-query.ts";
+import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
+import type { ListFilter } from '#source/contract/shared.ts';
+import { copy, pageText } from '#source/client/copy.ts';
+import { listQuery } from '#source/contract/list-query.ts';
 
 export function PageLinks(props: PageLinksProps): JSX.Element {
   const pageHref = (pageNumber: number): string =>

@@ -1,51 +1,51 @@
-import { cleanup, fireEvent, screen } from "@solidjs/testing-library";
-import { expect, test, vi } from "vitest";
-import { markupProblems } from "#tests/client/clean-markup.ts";
-import { openApplication, serveLocalWorker } from "#tests/client/local-worker.tsx";
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { expect, test, vi } from 'vitest';
+import { markupProblems } from '#tests/client/clean-markup.ts';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 
-test("shows the failure and tries the call again when the person asks", async () => {
+test('shows the failure and tries the call again when the person asks', async () => {
   const worker = serveLocalWorker();
   const working = fetch;
-  vi.stubGlobal("fetch", async () => {
-    throw new TypeError("offline");
+  vi.stubGlobal('fetch', async () => {
+    throw new TypeError('offline');
   });
-  openApplication("/groups");
-  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Este pedido não terminou");
-  expect(screen.getByRole("navigation")).toBeVisible();
+  openApplication('/groups');
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent('Este pedido não terminou');
+  expect(screen.getByRole('navigation')).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  vi.stubGlobal("fetch", working);
-  fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+  vi.stubGlobal('fetch', working);
+  fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
-  expect(worker.requests).toEqual(["GET /api/groups"]);
+  expect(worker.requests).toEqual(['GET /api/groups']);
 });
 
-test.each(["/", "/groups"])(
-  "asks the person to sign in at %s when the session ended",
+test.each(['/', '/groups'])(
+  'asks the person to sign in at %s when the session ended',
   async (path) => {
     serveLocalWorker();
-    window.sessionStorage.setItem("signInReloadAt", String(Date.now()));
-    vi.stubGlobal("fetch", async () =>
-      Response.json({ problems: ["signed-out"] }, { status: 401 }),
+    window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ problems: ['signed-out'] }, { status: 401 }),
     );
     openApplication(path);
-    await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
-    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
-    expect(screen.queryByRole("navigation")).toBeNull();
+    await expect(screen.findByRole('alert')).resolves.toHaveTextContent('Entrar');
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
     expect(markupProblems(document.body.innerHTML)).toEqual([]);
   },
 );
 
-test("shows the navigation again once a call reaches the Worker with a session", async () => {
+test('shows the navigation again once a call reaches the Worker with a session', async () => {
   serveLocalWorker();
   const working = fetch;
-  window.sessionStorage.setItem("signInReloadAt", String(Date.now()));
-  vi.stubGlobal("fetch", async () => Response.json({ problems: ["signed-out"] }, { status: 401 }));
-  openApplication("/groups");
-  await expect(screen.findByRole("alert")).resolves.toHaveTextContent("Entrar");
-  expect(screen.queryByRole("navigation")).toBeNull();
+  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
+  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  openApplication('/groups');
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent('Entrar');
+  expect(screen.queryByRole('navigation')).toBeNull();
   cleanup();
-  vi.stubGlobal("fetch", working);
-  openApplication("/groups");
+  vi.stubGlobal('fetch', working);
+  openApplication('/groups');
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
-  expect(screen.getByRole("navigation")).toBeVisible();
+  expect(screen.getByRole('navigation')).toBeVisible();
 });
