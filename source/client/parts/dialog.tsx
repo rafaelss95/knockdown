@@ -146,7 +146,7 @@ export function Sheet(props: SheetProps): ReactNode {
       <Drawer.Portal>
         <Drawer.Backdrop className="sheet-backdrop" />
         <Drawer.Viewport className="sheet-viewport">
-          <Drawer.Popup className="sheet">
+          <Drawer.Popup className="side-sheet">
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}

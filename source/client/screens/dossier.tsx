@@ -2,7 +2,13 @@ import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import type { DossierView, LotPageView } from '#source/contract/api.ts';
 import { loadDossier } from '#source/client/api/lots.ts';
-import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy.ts';
+import {
+  copy,
+  costKindLabel,
+  evidenceLabel,
+  lotFieldLabel,
+  lotNumberText,
+} from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
 import { formatDateTime, formatMoney } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
@@ -19,6 +25,7 @@ import { ReviewsSummary } from '#source/client/parts/reviews-panel.tsx';
 import { SaleTermsFigures } from '#source/client/parts/sale-terms-panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
+import { VerdictPanel } from '#source/client/parts/verdict-panel.tsx';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export function DossierScreen(): ReactNode {
@@ -48,15 +55,27 @@ function DossierContent(props: DossierContentProps): ReactNode {
   const { view } = props;
   return (
     <article className="dossier">
-      <h1>
-        {copy.dossier} · {lotTitle(view.lot.opportunity.lot)}
-      </h1>
-      <p className="muted">
-        {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)} ·{' '}
-        {view.lot.opportunity.lot.district}, {view.lot.opportunity.lot.city ?? copy.locationPending}{' '}
-        - {view.lot.opportunity.lot.state}
-      </p>
-      <p className="muted">{copy.breakEvenNote}</p>
+      <header className="dossier-head">
+        <div className="dossier-heading">
+          <p className="section-label">
+            {lotNumberText(view.lot.opportunity.lot.sourceIdentifier)}
+          </p>
+          <h1 className="dossier-title">
+            {copy.dossier} · {lotTitle(view.lot.opportunity.lot)}
+          </h1>
+          <p className="panel-note">
+            {view.lot.opportunity.lot.district},{' '}
+            {view.lot.opportunity.lot.city ?? copy.locationPending} -{' '}
+            {view.lot.opportunity.lot.state}
+          </p>
+        </div>
+        <p className="dossier-meta">
+          {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)}
+          <br />
+          {copy.breakEvenNote}
+        </p>
+      </header>
+      <VerdictPanel analysis={view.lot.analysis} />
       <ResultsPanel analysis={view.lot.analysis} />
       <CostTable view={view.lot} />
       <section className="panel">
