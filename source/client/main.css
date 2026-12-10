@@ -877,6 +877,11 @@ textarea,
   width: 0.8125rem;
 }
 
+.badge[data-tone="admin"] {
+  background: var(--color-tint-amber);
+  color: var(--color-amber);
+}
+
 .badge[data-tone="profit"] {
   background: var(--color-tint-success);
   color: var(--color-success);
@@ -4890,10 +4895,13 @@ li:last-child > .row-trigger {
 
   .tab {
     align-items: center;
+    background: none;
+    border: 0;
     border-radius: 1.375rem;
     color: var(--color-control);
     display: flex;
     flex: 1;
+    font: inherit;
     font-size: 0.5625rem;
     height: 2.75rem;
     justify-content: center;
@@ -4984,8 +4992,8 @@ li:last-child > .row-trigger {
   }
 
   .view-toggle,
-  .page-actions .search-field {
-    display: none;
+  .chip-row > .search-field {
+    width: 100%;
   }
 
   .changes-strip {

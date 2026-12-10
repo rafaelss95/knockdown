@@ -91,6 +91,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
   return (
     <div className="filter-bar">
       <div className="chip-row">
+        {props.search}
         <Select
           label={copy.verdict}
           look={SelectLook.CHIP}
@@ -360,6 +361,7 @@ type FilterBarProps = {
   filter: ListFilter;
   listPath: (query: URLSearchParams) => string;
   ranges: ListRanges;
+  search: ReactNode;
 };
 
 type FilterFormProps = {

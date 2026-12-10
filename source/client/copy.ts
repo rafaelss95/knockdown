@@ -55,6 +55,8 @@ export const copy = {
   addOpportunity: 'Registrar lote manualmente',
   addReview: 'Registrar uma revisão profissional',
   address: 'Endereço',
+  adminRole: 'Admin',
+  adminRule: 'só o admin edita o grupo, convida e remove membros',
   adoptComparablePrice: 'Usar como hipótese',
   afterAuction: 'Depois do arremate',
   afterAuctionNote:
@@ -434,6 +436,8 @@ export const copy = {
   pages: 'Páginas',
   parkingSpaces: 'Vagas',
   partOfAggregate: 'Parte da linha a detalhar',
+  partnerRole: 'sócio',
+  partners: 'Sócios',
   pasteLink: 'Colar o link da lista',
   pasteLinkNote: 'Exemplo: a importação é por arquivo.',
   pausedLink: 'Salvar alvo',

@@ -46,10 +46,23 @@ enum AssumptionUnit {
   PERCENT = 'percent',
 }
 
-const memberColumns: readonly DataColumn<GroupMember>[] = [
-  { label: copy.members, value: (member) => <MemberName name={member.displayName} /> },
-  { label: copy.email, value: (member) => member.email },
-];
+function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMember>[] {
+  return [
+    { label: copy.partners, value: (member) => <MemberName name={member.displayName} /> },
+    { label: copy.email, value: (member) => member.email },
+    {
+      label: copy.role,
+      value: (member) =>
+        member.email === adminEmail ? (
+          <span className="badge" data-example="true" data-tone="admin">
+            {copy.adminRole}
+          </span>
+        ) : (
+          <span data-example="true">{copy.partnerRole}</span>
+        ),
+    },
+  ];
+}
 const assumptionFields: readonly AssumptionField[] = [
   { label: copy.targetReturn, name: 'targetReturnInBasisPoints', unit: AssumptionUnit.PERCENT },
   { label: copy.appraisalShare, name: 'appraisalShareInBasisPoints', unit: AssumptionUnit.PERCENT },
@@ -114,13 +127,16 @@ export function MembersScreen(): ReactNode {
           <div className="lot-columns">
             <div className="lot-main">
               <section aria-labelledby="members-title" className="panel">
-                <h2 id="members-title">{copy.members}</h2>
+                <h2 id="members-title">{copy.partners}</h2>
                 <DataTable
-                  columns={memberColumns}
+                  columns={memberColumns(view.details.members[0]?.email ?? null)}
                   name="members"
                   rowKey={(member) => member.email}
                   rows={view.details.members}
                 />
+                <p className="panel-note">
+                  {copy.adminRule} · {copy.exampleShort}
+                </p>
               </section>
               <PilotPanel view={view} />
             </div>

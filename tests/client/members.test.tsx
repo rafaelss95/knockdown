@@ -21,7 +21,7 @@ function section(name: string): HTMLElement {
 
 test('adds a member and refuses an invalid e-mail', async () => {
   const groupId = await openMembers();
-  const members = section('Membros');
+  const members = section('Sócios');
   expect(members).toHaveTextContent('owner@example.test');
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   const invite = await openDialog(document.body, 'Convidar por e-mail');
@@ -36,8 +36,10 @@ test('adds a member and refuses an invalid e-mail', async () => {
   fireEvent.click(within(invite).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();
   await waitFor(() => {
-    expect(section('Membros')).toHaveTextContent('partner@example.test');
+    expect(section('Sócios')).toHaveTextContent('partner@example.test');
   });
+  expect(within(section('Sócios')).getByText('Admin')).toHaveAttribute('data-example', 'true');
+  expect(within(section('Sócios')).getByText('sócio')).toHaveAttribute('data-example', 'true');
   expect(section('Métricas do piloto')).toHaveTextContent('Não calculado');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

@@ -78,11 +78,21 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A form inside a panel opens in a dialog, and a choice uses the custom `Select`. No native control is left unstyled.
 - The filters of the lots open in a side sheet, as in the canvas.
 - A lot card shows the photo of the lot.
-- The vocabulary is a book icon beside the initials.
+- On a desktop the vocabulary is a book icon beside the initials. On a phone it is an item of the person's menu.
 - The menu of the person follows the canvas and offers to restart the onboarding.
 - The triage is a board of card columns side by side.
 - A phone shows no table, only cards. On a desktop, every list of records can be seen as cards or as a table.
 - The hammer of the brand strikes once when the page opens, in 150 ms, as the canvas frame of the brand shows. The mark and the name sit `1rem` apart.
+- A phone keeps the brand and the initials at the top of every screen. The page scrolls below the header, never behind it.
+- A dialog scrolls alone while it is open. Its form saves with "Salvar". Cancelar comes first and the main action last, at the right, and both have the same width. The filters sheet opens from the left with the same pair fixed at its foot.
+- A list of lots loads more as it scrolls. It has no pager and no "Mostrar mais"; while the next page loads, a spinner and a line of text say so.
+- The search of the lots sits in the filter row, not beside the page actions.
+- A menu does not repeat the label of the control that opens it. A divider comes before "Ver todos", and its arrow sits at the right.
+- A value shown once for the whole list, such as the target of the group, is not repeated on each row.
+- An address opens the map from its icon and its text. There is no separate "Ver no mapa".
+- A whole lot card is a link. A broken photo says it is not available.
+- An empty state sits in the middle of the screen and enters with a short animation.
+- Data the API does not send is shown only as an example, marked as such.
 
 ## Sorting
 

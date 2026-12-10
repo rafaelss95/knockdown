@@ -106,7 +106,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
       <PageHeader
         actions={
           <>
-            <ViewToggle onChoose={chooseView} view={listView} />
+            {isPhone ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             {isPaused ? (
               <TargetDialog
                 assumptions={props.view.group.assumptions}
@@ -114,7 +114,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 onView={() => props.onChanged()}
               />
             ) : null}
-            <SearchField filter={props.view.list.filter} listPath={listPath} />
           </>
         }
         subtitle={[
@@ -161,6 +160,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             filter={props.view.list.filter}
             listPath={listPath}
             ranges={props.view.list.ranges}
+            search={<SearchField filter={props.view.list.filter} listPath={listPath} />}
           />
           {props.view.list.page.items.length > 0 ? (
             <>
