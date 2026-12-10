@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import { Menu } from '@base-ui/react/menu';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
+import { useAccount } from '#source/client/account.ts';
 import {
   atLeastText,
   auctionSoonText,
@@ -21,9 +23,9 @@ import {
 import { enumValue } from '#source/client/enums.ts';
 import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
-import { formQuery, submittedForm } from '#source/client/forms.ts';
-import { Button, ButtonTone } from '#source/client/parts/button.tsx';
-import { Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
+import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { ModalDialog, Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxField,
   MultipleSelectField,
@@ -34,6 +36,12 @@ import {
   TextKind,
 } from '#source/client/parts/fields.tsx';
 import { labelsOf, Select, SelectLook } from '#source/client/parts/select.tsx';
+import { useNotify } from '#source/client/parts/toast.tsx';
+import {
+  removeListSearch,
+  saveListSearch,
+  useSavedSearches,
+} from '#source/client/saved-searches.ts';
 import {
   listFilterFrom,
   listQuery,
@@ -46,6 +54,7 @@ import { PropertyKind } from '#source/domain/lot.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 const FIRST_PAGE_NUMBER = 1;
+const MENU_OFFSET_IN_PIXELS = 8;
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
@@ -150,6 +159,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         >
           {filterCountText(filterCount)}
         </button>
+        <MySearches filter={props.filter} listPath={props.listPath} />
       </div>
       <LotSort filter={props.filter} listPath={props.listPath} />
       <Sheet
@@ -167,6 +177,104 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         />
       </Sheet>
     </div>
+  );
+}
+
+function MySearches(props: MySearchesProps): ReactNode {
+  const account = useAccount();
+  const notify = useNotify();
+  const [isSaving, setIsSaving] = useState(false);
+  const key = `${account.view?.person.id ?? ''}:${props.listPath(new URLSearchParams())}`;
+  const searches = useSavedSearches(key);
+  if (account.view == null) {
+    return null;
+  }
+  const submit = (event: FormSubmit): void => {
+    const name = formText(submittedForm(event), 'searchName').trim();
+    if (name.length === 0) {
+      return;
+    }
+    const query = listQuery(props.filter, FIRST_PAGE_NUMBER).toString();
+    if (saveListSearch(key, { name, query })) {
+      setIsSaving(false);
+      notify(copy.searchSavedHere);
+    }
+  };
+  return (
+    <>
+      <Menu.Root>
+        <Menu.Trigger className="filter-button">{copy.mySearches}</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner
+            align="start"
+            className="menu-positioner"
+            sideOffset={MENU_OFFSET_IN_PIXELS}
+          >
+            <Menu.Popup className="menu-panel groups-panel">
+              {searches.length === 0 ? (
+                <p className="menu-note">{copy.mySearchesEmpty}</p>
+              ) : (
+                searches.map((search) => (
+                  <Menu.LinkItem
+                    className="group-choice"
+                    closeOnClick
+                    href={props.listPath(new URLSearchParams(search.query))}
+                    key={search.name}
+                  >
+                    {search.name}
+                  </Menu.LinkItem>
+                ))
+              )}
+              <Menu.Separator className="menu-divider" />
+              <Menu.Item
+                className="group-choice"
+                data-tone="quiet"
+                onClick={() => setIsSaving(true)}
+              >
+                {copy.saveThisSearch}
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      <ModalDialog
+        isCloseShown={false}
+        isOpen={isSaving}
+        onOpenChange={setIsSaving}
+        title={copy.saveThisSearch}
+      >
+        <form className="dialog-form" onSubmit={submit}>
+          <TextField
+            hint={copy.mySearchesHint}
+            isRequired
+            label={copy.searchName}
+            name="searchName"
+          />
+          {searches.length === 0 ? null : (
+            <ul className="saved-search-list">
+              {searches.map((search) => (
+                <li className="saved-search-row" key={search.name}>
+                  <span>{search.name}</span>
+                  <Button
+                    onClick={() => removeListSearch(key, search.name)}
+                    size={ButtonSize.SMALL}
+                    tone={ButtonTone.TEXT}
+                  >
+                    {copy.remove}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="dialog-actions">
+            <Button onClick={() => setIsSaving(false)} tone={ButtonTone.SECONDARY}>
+              {copy.cancel}
+            </Button>
+            <Button isSubmit>{copy.save}</Button>
+          </div>
+        </form>
+      </ModalDialog>
+    </>
   );
 }
 
@@ -364,6 +472,11 @@ function floorOf(value: number, step: number): number {
 function ceilingOf(value: number, step: number): number {
   return Math.ceil(value / step) * step;
 }
+
+type MySearchesProps = {
+  filter: ListFilter;
+  listPath: (query: URLSearchParams) => string;
+};
 
 type FilterBarProps = {
   filter: ListFilter;

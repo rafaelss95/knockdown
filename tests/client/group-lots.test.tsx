@@ -248,6 +248,33 @@ test('alerts the latest change of a lot in the changes strip', async () => {
   ).resolves.toBeVisible();
 });
 
+test('saves a search for the person on this device and removes it', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  await newLot(worker, groupId);
+  openApplication(`/groups/${groupId}?kind=house`);
+  fireEvent.click(await screen.findByRole('button', { name: 'Minhas buscas' }));
+  await expect(screen.findByText('Nenhuma busca salva ainda.')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Salvar esta busca' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Salvar esta busca' });
+  fireEvent.input(within(dialog).getByLabelText('Nome da busca'), { target: { value: 'Casas' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  await expect(screen.findByText('Busca salva.')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
+  await expect(screen.findByRole('menuitem', { name: 'Casas' })).resolves.toHaveAttribute(
+    'href',
+    `/groups/${groupId}?kind=house`,
+  );
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Salvar esta busca' }));
+  const again = await screen.findByRole('dialog', { name: 'Salvar esta busca' });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(again).getByRole('button', { name: 'Remover' }));
+  await waitFor(() => {
+    expect(within(again).queryByText('Casas')).toBeNull();
+  });
+  fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
+});
+
 test('shows the missing page for a group the person cannot see', async () => {
   serveLocalWorker();
   openApplication('/groups/someone-else');
