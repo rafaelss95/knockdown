@@ -30,14 +30,18 @@ export function Shell(props: ShellProps): ReactNode {
   const showsNavigation = !isSignedOut && !isOnboarding;
   return (
     <AccountProvider value={account}>
-      <a className="skip-link" href="#content">
-        {copy.skipLink}
-      </a>
-      {showsNavigation ? <AppBar /> : null}
-      <main className="content" id="content">
-        {props.children}
-      </main>
-      {showsNavigation ? <TabBar /> : null}
+      <div className="shell">
+        <a className="skip-link" href="#content">
+          {copy.skipLink}
+        </a>
+        {showsNavigation ? <AppBar /> : null}
+        <div className="shell-scroll">
+          <main className="content" id="content">
+            {props.children}
+          </main>
+        </div>
+        {showsNavigation ? <TabBar /> : null}
+      </div>
     </AccountProvider>
   );
 }
