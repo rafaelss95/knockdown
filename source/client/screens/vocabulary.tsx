@@ -18,6 +18,7 @@ export function VocabularyScreen(): ReactNode {
     <div className="vocabulary">
       <PageHeader subtitle={copy.vocabularySubtitle} title={copy.vocabulary} />
       <TextField
+        isLabelHidden
         kind={TextKind.SEARCH}
         label={copy.searchTerm}
         onChange={setSearch}

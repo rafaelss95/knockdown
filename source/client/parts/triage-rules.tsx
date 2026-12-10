@@ -16,7 +16,7 @@ import { enumValue } from '#source/client/enums.ts';
 import { basisPointsToField, centsToField } from '#source/client/format.ts';
 import { formText, formTexts, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
-import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxGroupField,
@@ -29,8 +29,8 @@ import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
-import { membersPath } from '#source/client/paths.ts';
 import { BoardColumn, boardColumns } from '#source/domain/board.ts';
 import { DecisionRule } from '#source/domain/decision.ts';
 import { SaleType } from '#source/domain/diligence.ts';
@@ -99,9 +99,11 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
           <h3 className="section-label">{copy.automation}</h3>
           <p className="section-title">{copy.pausedTitle}</p>
           <p className="panel-note">{copy.pausedRule}</p>
-          <ButtonLink href={membersPath(props.groupId)} size={ButtonSize.SMALL}>
-            {copy.saveGroupTarget}
-          </ButtonLink>
+          <TargetDialog
+            assumptions={props.view.details.group.assumptions}
+            groupId={props.groupId}
+            onView={props.onView}
+          />
         </section>
       ) : null}
       <section className="dialog-section">

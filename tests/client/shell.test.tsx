@@ -12,7 +12,7 @@ test('shows the missing page inside the shell with the links to the groups', asy
     '#content',
   );
   expect(within(appBar()).getByRole('link', { name: 'knockdown' })).toHaveAttribute('href', '/');
-  expect(within(appBar()).getByRole('navigation')).toHaveTextContent('Grupos');
+  expect(within(appBar()).getByRole('navigation')).toHaveTextContent('Meus grupos');
   expect(screen.getByRole('link', { name: 'Abrir seus grupos' })).toHaveAttribute(
     'href',
     '/groups',
@@ -31,7 +31,6 @@ test('links every screen of the group the page belongs to', async () => {
       '/groups/group-one/board',
       '/groups/group-one/bids',
       '/groups/group-one/import',
-      '/groups/group-one/settings',
     ]),
   );
 });
@@ -122,7 +121,6 @@ test('repeats the main screens in the tab bar for the phone', async () => {
     'Lotes',
     'Triagem',
     'Meus lances',
-    'Grupos',
     'Importações',
   ]);
   await waitFor(() => {
@@ -130,6 +128,12 @@ test('repeats the main screens in the tab bar for the phone', async () => {
       within(tabBar as HTMLElement).getByRole('link', { name: 'Meus lances' }),
     ).toHaveAttribute('aria-current', 'page');
   });
+  fireEvent.click(within(tabBar as HTMLElement).getByRole('button', { name: 'Meus grupos' }));
+  const menu = await screen.findByRole('menu');
+  expect(within(menu).getByRole('menuitem', { name: 'Ver todos' })).toHaveAttribute(
+    'href',
+    '/groups',
+  );
 });
 
 test('lists the groups in the groups menu and closes it with the escape key', async () => {
@@ -139,7 +143,7 @@ test('lists the groups in the groups menu and closes it with the escape key', as
   await createGroup(worker.ports, owner, 'Família');
   open(`/groups/${first.id}/board`);
   const navigation = within(appBar()).getByRole('navigation');
-  fireEvent.click(within(navigation).getByRole('button', { name: 'Grupos' }));
+  fireEvent.click(within(navigation).getByRole('button', { name: 'Meus grupos' }));
   const current = await screen.findByRole('menuitem', { name: 'Sócios de Aracaju' });
   expect(current).toHaveAttribute('aria-current', 'true');
   expect(current).toHaveAttribute('href', `/groups/${first.id}/settings`);

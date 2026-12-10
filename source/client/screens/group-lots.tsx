@@ -17,7 +17,7 @@ import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
-import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
 import { Sheet } from '#source/client/parts/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
@@ -29,8 +29,9 @@ import { NewLotDialog } from '#source/client/parts/new-lot-dialog.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { Panel, PanelStyle } from '#source/client/parts/panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
 import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
-import { groupLotsPath, importPath, lotPath, membersPath } from '#source/client/paths.ts';
+import { groupLotsPath, importPath, lotPath } from '#source/client/paths.ts';
 import {
   ListView,
   saveListView,
@@ -107,9 +108,11 @@ function LotsContent(props: LotsContentProps): ReactNode {
           <>
             <ViewToggle onChoose={chooseView} view={listView} />
             {isPaused ? (
-              <ButtonLink href={membersPath(props.groupId)} size={ButtonSize.SMALL}>
-                {copy.saveGroupTarget}
-              </ButtonLink>
+              <TargetDialog
+                assumptions={props.view.group.assumptions}
+                groupId={props.groupId}
+                onView={() => props.onChanged()}
+              />
             ) : null}
             <SearchField filter={props.view.list.filter} listPath={listPath} />
           </>
@@ -145,7 +148,13 @@ function LotsContent(props: LotsContentProps): ReactNode {
               <span className="pause-text">
                 {copy.pausedText}. {copy.defaultsNotice}
               </span>
-              <a href={membersPath(props.groupId)}>{copy.pausedLink}</a>
+              <TargetDialog
+                assumptions={props.view.group.assumptions}
+                groupId={props.groupId}
+                onView={() => props.onChanged()}
+                triggerLabel={copy.pausedLink}
+                triggerTone={ButtonTone.TEXT}
+              />
             </p>
           ) : null}
           <FilterBar
@@ -158,7 +167,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
               <LotList items={list.items} onChanged={props.onChanged} view={shownView} />
               {list.hasMore ? (
                 <div aria-busy={list.isLoading} className="list-sentinel" ref={list.sentinel}>
-                  <span className="skeleton-bar" />
+                  <span className="list-spinner" />
+                  <output>{copy.loadingMoreLots}</output>
                 </div>
               ) : null}
             </>

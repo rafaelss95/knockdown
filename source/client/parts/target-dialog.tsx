@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react';
+import type { ButtonTone } from '#source/client/parts/button.tsx';
+import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
+import { saveAssumptions, settleBoard } from '#source/client/api/groups.ts';
+import { copy, defaultPlaceholder } from '#source/client/copy.ts';
+import { basisPointsToField } from '#source/client/format.ts';
+import { optionalBasisPoints } from '#source/client/forms.ts';
+import { ButtonSize } from '#source/client/parts/button.tsx';
+import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { useViewAction } from '#source/client/parts/view-action.ts';
+import { defaultAssumptions } from '#source/contract/shared.ts';
+
+const TARGET_FIELD = 'targetReturnInBasisPoints';
+
+export function TargetDialog(props: TargetDialogProps): ReactNode {
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const submit = async (form: FormData): Promise<boolean> => {
+    const request: AssumptionsRequest = {
+      ...props.assumptions,
+      targetReturnInBasisPoints: optionalBasisPoints(form, TARGET_FIELD),
+    };
+    const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
+    if (isSaved) {
+      await settleBoard(props.groupId);
+    }
+    return isSaved;
+  };
+  const suggested = defaultAssumptions().targetReturnInBasisPoints;
+  return (
+    <FormDialog
+      description={copy.pausedRule}
+      isSaving={action.isSaving()}
+      onSubmit={submit}
+      problems={action.problems()}
+      submitLabel={copy.save}
+      title={copy.groupTarget}
+      triggerLabel={props.triggerLabel ?? copy.saveGroupTarget}
+      triggerSize={ButtonSize.SMALL}
+      triggerTone={props.triggerTone}
+    >
+      <TextField
+        defaultValue={basisPointsToField(props.assumptions.targetReturnInBasisPoints)}
+        kind={TextKind.DECIMAL}
+        label={copy.targetReturn}
+        name={TARGET_FIELD}
+        placeholder={
+          suggested == null ? undefined : defaultPlaceholder(basisPointsToField(suggested))
+        }
+      />
+    </FormDialog>
+  );
+}
+
+type TargetDialogProps = {
+  assumptions: AssumptionsRequest;
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  triggerLabel?: string | undefined;
+  triggerTone?: ButtonTone | undefined;
+};

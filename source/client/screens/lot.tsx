@@ -10,6 +10,7 @@ import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { AfterAuctionPanel } from '#source/client/parts/after-auction-panel.tsx';
 import { BidsPanel } from '#source/client/parts/bids-panel.tsx';
+import { CeilingPanel } from '#source/client/parts/ceiling-panel.tsx';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
 import { ComparablesPanel } from '#source/client/parts/comparables-panel.tsx';
 import { CostSheet } from '#source/client/parts/cost-sheet.tsx';
@@ -86,7 +87,7 @@ function LotContent(props: LotContentProps): ReactNode {
           <div className="lot-main">
             <VerdictPanel analysis={props.view.analysis} />
             <DealRuler analysis={props.view.analysis} opportunityId={props.opportunityId} />
-            <DealPanel onView={props.onView} view={props.view} />
+            <CeilingPanel view={props.view} />
             <DecisionPanel onView={props.onView} view={props.view} />
             <TasksPanel view={props.view} />
             <BidsPanel
@@ -111,6 +112,7 @@ function LotContent(props: LotContentProps): ReactNode {
             <AfterAuctionPanel view={props.view} />
             <ChecklistPanel onView={props.onView} view={props.view} />
             <ReviewsPanel onView={props.onView} view={props.view} />
+            <DealPanel onView={props.onView} view={props.view} />
           </aside>
         </div>
       ) : (

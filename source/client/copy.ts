@@ -160,7 +160,7 @@ export const copy = {
   closeFilters: 'Fechar filtros',
   columnBid: 'Maior lance',
   columnLot: 'Lote / imóvel',
-  columnMinimum: 'Mínimo',
+  columnMinimum: 'Lance mínimo',
   columnNotes: 'Obs.',
   columnRuler: 'Régua',
   columnRules: 'Regras por coluna',
@@ -297,6 +297,7 @@ export const copy = {
   groundFloor: 'Térreo',
   groupName: 'Nome do grupo',
   groupSettings: 'Membros e premissas',
+  groupTarget: 'Alvo do grupo',
   groupValue: 'Valor do grupo',
   groupVote: 'Voto do grupo',
   groups: 'Grupos',
@@ -333,6 +334,7 @@ export const copy = {
   listLayout: 'Ver em lista',
   listRefused: 'A CAIXA recusou o download. Continue enviando o arquivo manualmente',
   loading: 'Carregando…',
+  loadingMoreLots: 'Carregando mais lotes…',
   locationPending: 'Localização pendente',
   lotActivity: 'Tudo o que foi registrado neste lote',
   lotBids: 'Lances deste lote',
@@ -469,7 +471,7 @@ export const copy = {
   quickTriage: 'Lotes triados em até dois dias depois da importação',
   rate: 'Taxa',
   reason: 'Motivo',
-  recordBid: 'Registrar o lance',
+  recordBid: 'Registrar lance',
   recordClear: 'Nenhum alerta com o que foi registrado da matrícula e do edital.',
   recordFlags: 'Também aparece na matrícula',
   recordReading: 'Matrícula e edital',
@@ -1619,7 +1621,7 @@ export function lotsSummaryText(
 
 export function groupsSubtitleText(count: number): string {
   const groups = count === 1 ? '1 grupo' : `${String(count)} grupos`;
-  return `Você está em ${groups}. O grupo atual aparece marcado, e é nele que o quadro e os lotes mostram os números.`;
+  return `Você está em ${groups}.`;
 }
 
 export function memberCountText(count: number): string {

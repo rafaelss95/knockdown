@@ -20,6 +20,7 @@ import { usePageTitle } from '#source/client/page-title.ts';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { fieldValueText } from '#source/client/parts/lot-facts.tsx';
 import { HistoryPanel } from '#source/client/parts/lot-records.tsx';
@@ -29,6 +30,7 @@ import { SaleTermsFigures } from '#source/client/parts/sale-terms-panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
 import { VerdictPanel } from '#source/client/parts/verdict-panel.tsx';
+import { groupLotsPath, lotPath } from '#source/client/paths.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
 const costColumns: readonly DataColumn<CostRow>[] = [
@@ -79,9 +81,15 @@ function DossierContent(props: DossierContentProps): ReactNode {
     <article className="dossier">
       <header className="dossier-head">
         <div className="dossier-heading">
-          <p className="section-label">
-            {lotNumberText(view.lot.opportunity.lot.sourceIdentifier)}
-          </p>
+          <nav aria-label={copy.dossier} className="breadcrumb">
+            <a href={groupLotsPath(view.lot.opportunity.groupId)}>{copy.lots}</a>
+            <Icon kind={IconKind.CHEVRON_RIGHT} />
+            <a href={lotPath(view.lot.opportunity.id)}>
+              {lotNumberText(view.lot.opportunity.lot.sourceIdentifier)}
+            </a>
+            <Icon kind={IconKind.CHEVRON_RIGHT} />
+            <span>{copy.dossier}</span>
+          </nav>
           <h1 className="dossier-title">
             {copy.dossier} · {lotTitle(view.lot.opportunity.lot)}
           </h1>

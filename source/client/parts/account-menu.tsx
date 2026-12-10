@@ -5,8 +5,9 @@ import { initialsOf, useAccount } from '#source/client/account.ts';
 import { copy } from '#source/client/copy.ts';
 import { restartOnboarding } from '#source/client/onboarding.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
-import { onboardingPath, signOutPath } from '#source/client/paths.ts';
+import { onboardingPath, signOutPath, vocabularyPath } from '#source/client/paths.ts';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
+import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
 const themeChoices = [
@@ -20,6 +21,7 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(false);
+  const isPhone = usePhoneScreen();
   return (
     <Popover.Root onOpenChange={setIsOpen} open={isOpen}>
       <Popover.Trigger
@@ -65,6 +67,12 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
                 ))}
               </div>
             </fieldset>
+            {isPhone ? (
+              <a className="menu-item" href={vocabularyPath()} onClick={() => setIsOpen(false)}>
+                <Icon kind={IconKind.BOOK} />
+                {copy.vocabulary}
+              </a>
+            ) : null}
             <a
               className="menu-item"
               href={onboardingPath()}

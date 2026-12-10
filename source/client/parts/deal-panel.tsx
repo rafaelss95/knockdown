@@ -1,15 +1,8 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { DealMember } from '#source/contract/shared.ts';
-import type { GroupPlan } from '#source/domain/group.ts';
 import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots.ts';
-import {
-  bindingLabel,
-  copy,
-  groupProblemLabel,
-  roleLabel,
-  shareModeLabel,
-} from '#source/client/copy.ts';
+import { copy, groupProblemLabel, roleLabel, shareModeLabel } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import {
   basisPointsToField,
@@ -22,7 +15,6 @@ import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
 import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
-import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -42,7 +34,6 @@ const roleOptions = Object.values(MemberRole).map((role) => ({
 export function DealPanel(props: DealPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const opportunityId: string = props.view.opportunity.id;
-  const plan: GroupPlan | null = props.view.analysis.groupPlan;
   const chooseMode = (value: string): void => {
     const shareMode = enumValue(Object.values(ShareMode), value) ?? ShareMode.EQUAL;
     void action.run(async () => chooseShareMode(opportunityId, { shareMode }));
@@ -84,18 +75,6 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           {groupProblemText(problem, props.view.analysis.members)}
         </p>
       ))}
-      {plan == null ? null : (
-        <>
-          <FigureList
-            figures={[
-              { label: copy.pocketCeiling, value: formatMoney(plan.pocketCeilingInCents) },
-              { label: copy.pocketBidLimit, value: formatMoney(plan.pocketBidLimitInCents) },
-              { label: copy.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
-            ]}
-          />
-          <p className="panel-note">{bindingLabel(plan.bindingLimit)}</p>
-        </>
-      )}
       <Dialog
         title={copy.simulateGroup}
         triggerIcon={IconKind.USERS}

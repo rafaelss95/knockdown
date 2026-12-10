@@ -313,9 +313,14 @@ test('warns that the verdicts use the system defaults until the group sets its t
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'list.csv');
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: 'Salvar alvo' })).toHaveAttribute(
-    'href',
-    `/groups/${groupId}/settings`,
-  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar alvo' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Alvo do grupo' });
+  fireEvent.change(within(dialog).getByLabelText('Retorno mínimo sobre o custo total (%)'), {
+    target: { value: '20' },
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  await waitFor(() => {
+    expect(screen.queryByText(/usam os valores padrão do sistema/u)).toBeNull();
+  });
 });

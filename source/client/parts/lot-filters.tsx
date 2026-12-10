@@ -21,7 +21,7 @@ import { enumValue } from '#source/client/enums.ts';
 import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, submittedForm } from '#source/client/forms.ts';
-import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxField,
@@ -303,10 +303,10 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <p className="filter-note">{copy.filterKeepUnknownHelp}</p>
       <div className="dialog-actions sheet-actions">
+        <Button onClick={props.onDone} tone={ButtonTone.SECONDARY}>
+          {copy.cancel}
+        </Button>
         <Button isSubmit>{copy.applyFilters}</Button>
-        <ButtonLink href={props.listPath(new URLSearchParams())} tone={ButtonTone.SECONDARY}>
-          {copy.clearFilters}
-        </ButtonLink>
       </div>
     </form>
   );

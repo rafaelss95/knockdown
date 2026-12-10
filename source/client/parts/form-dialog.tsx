@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import type { ButtonSize } from '#source/client/parts/button.tsx';
 import type { IconKind } from '#source/client/parts/icon.tsx';
+import { copy } from '#source/client/copy.ts';
 import { submittedForm } from '#source/client/forms.ts';
-import { Button } from '#source/client/parts/button.tsx';
+import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 
@@ -30,10 +31,13 @@ export function FormDialog(props: FormDialogProps): ReactNode {
           {props.children}
           <ProblemList problems={props.problems} />
           <div className="dialog-actions">
+            {props.secondaryAction}
+            <Button onClick={close} tone={ButtonTone.SECONDARY}>
+              {copy.cancel}
+            </Button>
             <Button isBusy={props.isSaving} isDisabled={props.isSaving} isSubmit>
               {props.submitLabel}
             </Button>
-            {props.secondaryAction}
           </div>
         </form>
       )}

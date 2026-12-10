@@ -97,6 +97,9 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
                 <BidFields view={props.view} />
                 <ProblemList problems={action.problems()} />
                 <div className="dialog-actions">
+                  <Button onClick={close} tone={ButtonTone.SECONDARY}>
+                    {copy.cancel}
+                  </Button>
                   <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
                     {copy.save}
                   </Button>
@@ -207,15 +210,15 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
       {terms.length > 0 ? <p className="panel-note">{terms}</p> : null}
       <ProblemList problems={props.problems} />
       <div className="dialog-actions">
+        <Button onClick={() => props.onCancel()} tone={ButtonTone.SECONDARY}>
+          {copy.cancelBid}
+        </Button>
         <Button
           isBusy={props.isSaving}
           isDisabled={props.isSaving}
           onClick={() => props.onConfirm()}
         >
           {copy.confirmBid}
-        </Button>
-        <Button onClick={() => props.onCancel()} tone={ButtonTone.TEXT}>
-          {copy.cancelBid}
         </Button>
       </div>
     </fieldset>

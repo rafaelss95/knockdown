@@ -38,6 +38,10 @@ async function openNewLot(): Promise<string> {
   return created.opportunity.id;
 }
 
+function appHeader(): HTMLElement {
+  return document.querySelector('.page-header') ?? document.body;
+}
+
 function section(name: string): HTMLElement {
   return panelSection(name);
 }
@@ -51,7 +55,7 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
   const deal = section('Membros');
   expect(within(deal).getAllByRole('listitem')).toHaveLength(DEAL_MEMBER_COUNT);
   expect(deal).toHaveTextContent('Limita o grupo');
-  expect(deal).toHaveTextContent('Lance máximo pelo bolso');
+  expect(section('Teto do grupo')).toHaveTextContent('Lance máximo pelo bolso');
   const simulation = await openDialog(deal, 'Simular outro grupo');
   expect(within(simulation).getByLabelText('Membro 1 · Aporte máximo')).toHaveValue('40000,00');
   fireEvent.click(within(simulation).getByRole('button', { name: 'Simular' }));
@@ -128,7 +132,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
 
 test('asks to confirm a placed bid, records it, and changes or removes it', async () => {
   await openReferenceLot();
-  const bids = await openDialog(section('Lances deste lote'), 'Registrar o lance');
+  const bids = await openDialog(section('Lances deste lote'), 'Registrar lance');
   type(within(bids).getByLabelText('Caução'), 'muito');
   fireEvent.click(within(bids).getByRole('button', { name: 'Salvar' }));
   await expect(within(bids).findByRole('alert')).resolves.toHaveTextContent(
@@ -169,8 +173,8 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
 
 test('records a planned bid and moves the card by hand', async () => {
   await openNewLot();
-  fireEvent.click(screen.getByRole('button', { name: 'Registrar lance' }));
-  const bids = await screen.findByRole('dialog', { name: 'Registrar o lance' });
+  fireEvent.click(within(appHeader()).getByRole('button', { name: 'Registrar lance' }));
+  const bids = await screen.findByRole('dialog', { name: 'Registrar lance' });
   type(within(bids).getByLabelText('Lance'), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();

@@ -89,17 +89,13 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             </span>
           </p>
           <p className="lot-address">
-            <Icon kind={IconKind.MAP} />
-            <a href={mapLink(lot())} rel="noreferrer" target="_blank">
+            <a className="map-link" href={mapLink(lot())} rel="noreferrer" target="_blank">
+              <Icon kind={IconKind.MAP} />
               {lot().address}
             </a>
-            <Icon kind={IconKind.LINK} />
-            <span className="lot-links">
-              <a href={mapLink(lot())} rel="noreferrer" target="_blank">
-                {copy.openMap}
-              </a>{' '}
-              · <a href={costsCsvPath(props.view.opportunity.id)}>{copy.downloadCosts}</a>
-            </span>
+            <a className="lot-links" href={costsCsvPath(props.view.opportunity.id)}>
+              {copy.downloadCosts}
+            </a>
           </p>
           {props.view.opportunity.isHeld ? (
             <>

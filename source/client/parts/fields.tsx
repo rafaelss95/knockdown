@@ -28,7 +28,9 @@ export function TextField(props: TextFieldProps): ReactNode {
       disabled={props.isExample}
       name={props.name}
     >
-      <Field.Label className="field-label">{props.label}</Field.Label>
+      <Field.Label className={props.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
+        {props.label}
+      </Field.Label>
       <Input
         autoComplete={props.autoComplete}
         className="field-control"
@@ -392,6 +394,7 @@ type TextFieldProps = {
   defaultValue?: string | null | undefined;
   hint?: string | undefined;
   isExample?: boolean | undefined;
+  isLabelHidden?: boolean | undefined;
   isRequired?: boolean | undefined;
   kind?: TextKind | undefined;
   label: string;

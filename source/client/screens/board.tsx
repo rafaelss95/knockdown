@@ -262,11 +262,11 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
           problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}
         />
         <div className="dialog-actions">
-          <Button isDisabled={props.moves.busyId() != null} isSubmit>
-            {copy.move}
-          </Button>
           <Button onClick={() => props.moves.closeReason()} tone={ButtonTone.SECONDARY}>
             {copy.cancel}
+          </Button>
+          <Button isDisabled={props.moves.busyId() != null} isSubmit>
+            {copy.move}
           </Button>
         </div>
       </form>

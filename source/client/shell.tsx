@@ -106,7 +106,7 @@ function Navigation(props: NavigationProps): ReactNode {
       >
         <NavigationItem
           isTabBar={props.isTabBar}
-          link={{ href: groupsPath(), isCurrent: isOnGroups, label: copy.groups }}
+          link={{ href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups }}
         />
       </nav>
     );
@@ -119,14 +119,7 @@ function Navigation(props: NavigationProps): ReactNode {
       {links.map((link) => (
         <NavigationItem isTabBar={props.isTabBar} key={link.label} link={link} />
       ))}
-      {props.isTabBar ? (
-        <NavigationItem
-          isTabBar
-          link={{ href: pathFor(membersPath), isCurrent: isOnGroups, label: copy.groups }}
-        />
-      ) : (
-        <GroupsMenu groupId={groupId} isCurrent={isOnGroups} />
-      )}
+      <GroupsMenu groupId={groupId} isCurrent={isOnGroups} isTabBar={props.isTabBar} />
       <NavigationItem
         isTabBar={props.isTabBar}
         link={{ href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports }}
@@ -157,39 +150,42 @@ function GroupsMenu(props: GroupsMenuProps): ReactNode {
         }
       }}
     >
-      <Menu.Trigger className="navigation-link" data-current={props.isCurrent ? 'true' : undefined}>
-        {copy.groups}
+      <Menu.Trigger
+        aria-current={props.isTabBar && props.isCurrent ? 'page' : undefined}
+        className={props.isTabBar ? 'tab' : 'navigation-link'}
+        data-current={props.isCurrent ? 'true' : undefined}
+      >
+        {copy.myGroups}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
-          align="start"
+          align={props.isTabBar ? 'center' : 'start'}
           className="menu-positioner"
+          side={props.isTabBar ? 'top' : 'bottom'}
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <Menu.Popup className="menu-panel groups-panel">
-            <Menu.Group>
-              <Menu.GroupLabel className="menu-label">{copy.myGroups}</Menu.GroupLabel>
-              {(account.view?.groups ?? []).map((group) => (
-                <Menu.LinkItem
-                  aria-current={group.id === props.groupId ? 'true' : undefined}
-                  className="group-choice"
-                  closeOnClick
-                  href={membersPath(group.id)}
-                  key={group.id}
-                >
-                  {group.name}
-                  {group.id === props.groupId ? <Icon kind={IconKind.CHECK} /> : null}
-                </Menu.LinkItem>
-              ))}
-            </Menu.Group>
+            {(account.view?.groups ?? []).map((group) => (
+              <Menu.LinkItem
+                aria-current={group.id === props.groupId ? 'true' : undefined}
+                className="group-choice"
+                closeOnClick
+                href={membersPath(group.id)}
+                key={group.id}
+              >
+                {group.name}
+                {group.id === props.groupId ? <Icon kind={IconKind.CHECK} /> : null}
+              </Menu.LinkItem>
+            ))}
+            <Menu.Separator className="menu-divider" />
             <Menu.LinkItem
               className="group-choice"
               closeOnClick
               data-tone="quiet"
               href={groupsPath()}
             >
-              <Icon kind={IconKind.ARROW_RIGHT} />
               {copy.seeAllGroups}
+              <Icon kind={IconKind.ARROW_RIGHT} />
             </Menu.LinkItem>
           </Menu.Popup>
         </Menu.Positioner>
@@ -229,6 +225,7 @@ type NavigationItemProps = {
 type GroupsMenuProps = {
   groupId: string | null;
   isCurrent: boolean;
+  isTabBar: boolean;
 };
 
 type ShellProps = {

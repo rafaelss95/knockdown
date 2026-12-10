@@ -286,7 +286,7 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Tabela' }));
   fireEvent.click(screen.getByRole('link', { name: /^Apartamento/u }));
-  const map = await screen.findByRole('link', { name: 'Ver no mapa' });
+  const map = await screen.findByRole('link', { name: /^Rua Exemplo/u });
   expect(map.getAttribute('href')).toMatch(
     /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Rua%20Exemplo/u,
   );
