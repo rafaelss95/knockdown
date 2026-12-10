@@ -7,13 +7,29 @@ import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
 import { MissingScreen } from '#source/client/screens/missing.tsx';
+import { useSessionExpired } from '#source/client/session.ts';
 import { ApiProblem } from '#source/contract/api.ts';
 
 export function FailurePanel(props: FailurePanelProps): ReactNode {
   const groupId = useCurrentGroupId();
+  const isSessionExpired = useSessionExpired();
   const problems = problemsOf(props.error);
   if (problems.includes(ApiProblem.MISSING)) {
     return <MissingScreen />;
+  }
+  if (problems.includes(ApiProblem.SIGNED_OUT) && isSessionExpired) {
+    return (
+      <div className="state-page" role="alert">
+        <EmptyState
+          icon={IconKind.LOG_OUT}
+          text={copy.sessionExpiredHelp}
+          title={copy.sessionExpiredTitle}
+          tone={EmptyTone.QUIET}
+        >
+          <ButtonLink href={window.location.pathname}>{copy.signInWithGoogle}</ButtonLink>
+        </EmptyState>
+      </div>
+    );
   }
   if (problems.includes(ApiProblem.SIGNED_OUT)) {
     return (
@@ -40,7 +56,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
           href={groupId == null ? groupsPath() : groupLotsPath(groupId)}
           tone={ButtonTone.TEXT}
         >
-          {copy.backToLots}
+          {copy.goToLots}
         </ButtonLink>
       </EmptyState>
     </div>

@@ -8,24 +8,23 @@ import { sampleLot } from '#tests/support/ports.ts';
 
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');
-  await expect(screen.findByRole('heading', { name: 'Não encontrado' })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { name: 'Esta página não existe' }),
+  ).resolves.toBeVisible();
   expect(screen.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveAttribute(
     'href',
     '#content',
   );
   expect(within(appBar()).getByRole('link', { name: 'knockdown' })).toHaveAttribute('href', '/');
   expect(within(appBar()).getByRole('navigation')).toHaveTextContent('Meus grupos');
-  expect(screen.getByRole('link', { name: 'Abrir seus grupos' })).toHaveAttribute(
-    'href',
-    '/groups',
-  );
-  expect(document.title).toBe('Não encontrado · knockdown');
+  expect(screen.getByRole('link', { name: 'Ir para lotes' })).toHaveAttribute('href', '/groups');
+  expect(document.title).toBe('Esta página não existe · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('links every screen of the group the page belongs to', async () => {
   open('/groups/group-one/nowhere');
-  await screen.findByRole('heading', { name: 'Não encontrado' });
+  await screen.findByRole('heading', { name: 'Esta página não existe' });
   const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
   expect(links).toEqual(
     expect.arrayContaining([
@@ -52,7 +51,7 @@ test('toggles between the light and the dark theme and keeps the choice', async 
 test('lists the onboarding, the terms and the sign out in the account menu', async () => {
   serveLocalWorker();
   open('/nowhere');
-  await screen.findByRole('heading', { name: 'Não encontrado' });
+  await screen.findByRole('heading', { name: 'Esta página não existe' });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
   const terms = await screen.findByRole('link', { name: 'Termos e privacidade' });
@@ -81,7 +80,7 @@ test('restarts the onboarding from the account menu', async () => {
   serveLocalWorker();
   window.localStorage.setItem('onboarding', 'finished');
   open('/nowhere');
-  await screen.findByRole('heading', { name: 'Não encontrado' });
+  await screen.findByRole('heading', { name: 'Esta página não existe' });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
   fireEvent.click(await screen.findByRole('link', { name: 'Reiniciar onboarding' }));
@@ -193,4 +192,18 @@ test('puts the vocabulary in the account menu on a phone', async () => {
   const vocabulary = await screen.findByRole('link', { name: 'Vocabulário' });
   expect(vocabulary).toHaveAttribute('href', '/vocabulary');
   fireEvent.click(vocabulary);
+});
+
+test('shows a strip while the device is offline', async () => {
+  serveLocalWorker();
+  const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  open('/nowhere');
+  await expect(
+    screen.findByText('Sem conexão. Mostrando os últimos dados salvos.'),
+  ).resolves.toBeVisible();
+  online.mockReturnValue(true);
+  fireEvent(window, new Event('online'));
+  await waitFor(() => {
+    expect(screen.queryByText('Sem conexão. Mostrando os últimos dados salvos.')).toBeNull();
+  });
 });

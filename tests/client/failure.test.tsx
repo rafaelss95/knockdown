@@ -51,3 +51,21 @@ test('shows the navigation again once a call reaches the Worker with a session',
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(within(appBar()).getByRole('navigation')).toBeVisible();
 });
+
+test('tells the person the session expired after a call had worked', async () => {
+  serveLocalWorker();
+  const working = fetch;
+  openApplication('/groups');
+  await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
+  cleanup();
+  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
+  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  openApplication('/groups');
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('Sua sessão expirou');
+  expect(within(alert).getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute(
+    'href',
+    '/groups',
+  );
+  vi.stubGlobal('fetch', working);
+});

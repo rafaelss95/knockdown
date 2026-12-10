@@ -663,6 +663,23 @@ textarea,
   height: 100dvh;
 }
 
+.offline-strip {
+  align-items: center;
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  display: flex;
+  font-size: 0.75rem;
+  font-weight: 500;
+  gap: 0.5rem;
+  padding: 0.625rem var(--space-gutter);
+}
+
+.offline-strip .icon {
+  flex: none;
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
 .shell-scroll {
   flex: 1;
   min-height: 0;

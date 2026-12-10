@@ -50,6 +50,7 @@ export enum IconKind {
   TROPHY = 'trophy',
   UPLOAD = 'upload',
   USERS = 'users',
+  WIFI_OFF = 'wifi-off',
 }
 
 export function Icon(props: IconProps): ReactNode {
@@ -160,6 +161,8 @@ function iconPath(kind: IconKind): string {
       return 'M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4';
     case IconKind.USERS:
       return 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0';
+    case IconKind.WIFI_OFF:
+      return 'M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0 0 1 5.17-2.69M19 12.859a10 10 0 0 0-2.007-1.523M2 8.82a15 15 0 0 1 4.177-2.643M22 8.82a15 15 0 0 0-11.288-3.764M2 2l20 20';
   }
 }
 

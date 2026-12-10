@@ -230,7 +230,9 @@ test('undoes an automatic move from the feed', async () => {
 test('shows the missing page for a group the person cannot see', async () => {
   serveLocalWorker();
   openApplication('/groups/someone-else');
-  await expect(screen.findByRole('heading', { name: 'Não encontrado' })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { name: 'Esta página não existe' }),
+  ).resolves.toBeVisible();
 });
 
 test('opens the lots of the first group from the start page', async () => {

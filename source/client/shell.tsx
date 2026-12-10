@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { useLocation, useMatch } from 'react-router';
 import { AccountProvider, useAccount, useAccountState } from '#source/client/account.ts';
+import { useOnline } from '#source/client/connection.ts';
 import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { AccountMenu, MenuPlacement } from '#source/client/parts/account-menu.tsx';
@@ -38,6 +39,7 @@ export function Shell(props: ShellProps): ReactNode {
           {copy.skipLink}
         </a>
         {showsNavigation ? <AppBar /> : null}
+        <OfflineStrip />
         <div className="shell-scroll">
           <main className="content" id="content">
             {props.children}
@@ -69,6 +71,19 @@ function AppBar(): ReactNode {
         <AccountMenu placement={MenuPlacement.BAR} />
       </div>
     </header>
+  );
+}
+
+function OfflineStrip(): ReactNode {
+  const isOnline = useOnline();
+  if (isOnline) {
+    return null;
+  }
+  return (
+    <output className="offline-strip">
+      <Icon kind={IconKind.WIFI_OFF} />
+      {copy.offlineText}
+    </output>
   );
 }
 
