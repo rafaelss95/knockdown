@@ -32,6 +32,7 @@ export function Dialog(props: DialogProps): ReactNode {
     <DialogPopup
       description={props.description}
       headAction={props.headAction}
+      isCloseShown={props.isCloseShown !== false}
       isPhone={isPhone}
       title={props.title}
     >
@@ -61,7 +62,7 @@ export function Dialog(props: DialogProps): ReactNode {
 export function ModalDialog(props: ModalDialogProps): ReactNode {
   const isPhone = usePhoneScreen();
   const popup = (
-    <DialogPopup isPhone={isPhone} title={props.title}>
+    <DialogPopup isCloseShown={props.isCloseShown !== false} isPhone={isPhone} title={props.title}>
       {props.children}
     </DialogPopup>
   );
@@ -95,11 +96,13 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
-              <Tooltip label={copy.close}>
-                <Drawer.Close aria-label={copy.close} className="dialog-close">
-                  <Icon kind={Icons.CLOSE} />
-                </Drawer.Close>
-              </Tooltip>
+              {props.isCloseShown ? (
+                <Tooltip label={copy.close}>
+                  <Drawer.Close aria-label={copy.close} className="dialog-close">
+                    <Icon kind={Icons.CLOSE} />
+                  </Drawer.Close>
+                </Tooltip>
+              ) : null}
             </header>
             <Drawer.Content className="dialog-content">{body}</Drawer.Content>
           </Drawer.Popup>
@@ -115,11 +118,13 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
           <header className="dialog-head">
             <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
             {props.headAction}
-            <Tooltip label={copy.close}>
-              <BaseDialog.Close aria-label={copy.close} className="dialog-close">
-                <Icon kind={Icons.CLOSE} />
-              </BaseDialog.Close>
-            </Tooltip>
+            {props.isCloseShown ? (
+              <Tooltip label={copy.close}>
+                <BaseDialog.Close aria-label={copy.close} className="dialog-close">
+                  <Icon kind={Icons.CLOSE} />
+                </BaseDialog.Close>
+              </Tooltip>
+            ) : null}
           </header>
           {body}
         </BaseDialog.Popup>
@@ -176,6 +181,7 @@ type DialogPopupProps = {
   children: ReactNode;
   description?: string | undefined;
   headAction?: ReactNode;
+  isCloseShown: boolean;
   isPhone: boolean;
   title: string;
 };
@@ -184,6 +190,7 @@ type DialogProps = {
   children: (close: () => void) => ReactNode;
   description?: string | undefined;
   headAction?: ReactNode;
+  isCloseShown?: boolean | undefined;
   isOpen?: boolean | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
@@ -197,6 +204,7 @@ type DialogProps = {
 
 type ModalDialogProps = {
   children: ReactNode;
+  isCloseShown?: boolean | undefined;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   title: string;

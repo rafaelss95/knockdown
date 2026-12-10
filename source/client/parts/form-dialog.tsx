@@ -11,6 +11,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
   return (
     <Dialog
       description={props.description}
+      isCloseShown={false}
       title={props.title}
       triggerContent={props.triggerContent}
       triggerIcon={props.triggerIcon}
