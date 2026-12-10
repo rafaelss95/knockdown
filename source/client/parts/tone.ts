@@ -44,3 +44,21 @@ export function verdictTone(verdict: Verdict): BadgeTone {
     }
   }
 }
+
+export function verdictWordTone(verdict: Verdict): string {
+  switch (verdict) {
+    case Verdict.WORTHWHILE: {
+      return "profit";
+    }
+    case Verdict.LOSS: {
+      return "loss";
+    }
+    case Verdict.AT_RISK:
+    case Verdict.BELOW_TARGET: {
+      return "warning";
+    }
+    case Verdict.INCOMPLETE: {
+      return "text";
+    }
+  }
+}

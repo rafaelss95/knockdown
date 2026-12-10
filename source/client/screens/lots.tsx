@@ -33,6 +33,8 @@ import { verdictTone } from "#source/client/parts/tone.ts";
 import { groupPath, importsPath, lotPath, lotsPath } from "#source/client/paths.ts";
 import { ListQueryName } from "#source/contract/list-query.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
+import { RecordAlert } from "#source/domain/record-reading.ts";
+import { TaskKind } from "#source/domain/tasks.ts";
 import { Verdict } from "#source/domain/verdict.ts";
 
 const VIEW_KEY = "lots-view";
@@ -477,8 +479,15 @@ function nextPage(query: URLSearchParams, view: GroupLotsView): string {
 }
 
 function phraseOf(item: OpportunityListItem): string {
-  const judgment = item.analysis.judgment;
-  const result = item.analysis.evaluation?.result ?? null;
+  const analysis = item.analysis;
+  if ((analysis.recordAlerts ?? []).some((entry) => entry.alert === RecordAlert.IDEAL_FRACTION)) {
+    return copy.lotsPhraseIdealFraction;
+  }
+  if ((analysis.tasks ?? []).some((task) => task.kind === TaskKind.CHECK_PROPERTY_TAX)) {
+    return copy.lotsPhraseMissingTax;
+  }
+  const judgment = analysis.judgment;
+  const result = analysis.evaluation?.result ?? null;
   if (result == null || judgment.returnOnTotalCostInBasisPoints == null) {
     return judgment.missingInputs?.[0]?.label ?? copy.stagesPending;
   }

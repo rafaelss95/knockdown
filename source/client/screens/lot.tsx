@@ -1,9 +1,10 @@
 import type { JSX } from "@solidjs/web";
 import { useLocation, useParams } from "@solidjs/router";
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import type { LotPageView } from "#source/contract/api.ts";
 import { loadLot } from "#source/client/api/lots.ts";
 import { Badge, BadgeTone } from "#source/client/components/badge.tsx";
+import { Dialog } from "#source/client/components/dialog.tsx";
 import {
   copy,
   daysLeft,
@@ -18,16 +19,25 @@ import {
 } from "#source/client/copy.ts";
 import { formatArea, formatMoney, formatPercent, formatShortDate } from "#source/client/format.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { BidForm } from "#source/client/parts/bid-form.tsx";
+import { verdictWordTone } from "#source/client/parts/tone.ts";
 import { dossierPath, lotPath, lotsPath } from "#source/client/paths.ts";
 import { recordFlags } from "#source/domain/record-reading.ts";
 
 export function LotScreen(): JSX.Element {
   const params = useParams();
   usePageTitle(() => copy.lotPage);
-  const view = createMemo(async () => loadLot(params["loteId"] ?? ""));
+  const [version, setVersion] = createSignal(0);
+  const view = createMemo(async () => {
+    version();
+    return loadLot(params["loteId"] ?? "");
+  });
+  const refresh = (): void => {
+    setVersion((current) => current + 1);
+  };
   return (
     <Show when={hasAddress(view())} fallback={<EmptyLot />}>
-      <LotFrame view={view()} />
+      <LotFrame onRefresh={refresh} view={view()} />
     </Show>
   );
 }
@@ -35,9 +45,10 @@ export function LotScreen(): JSX.Element {
 function LotFrame(props: ViewProps): JSX.Element {
   const location = useLocation();
   const checking = () => location.search.includes("conferir");
+  const [showBid, setShowBid] = createSignal(false);
   return (
     <article class="page lot">
-      <LotHeader view={props.view} />
+      <LotHeader onRegisterBid={() => setShowBid(true)} view={props.view} />
       <div class="lot-tabs" role="tablist">
         <a
           aria-selected={checking() ? "false" : "true"}
@@ -57,6 +68,21 @@ function LotFrame(props: ViewProps): JSX.Element {
       <Show when={checking()} fallback={<DecidePanel view={props.view} />}>
         <CheckPanel view={props.view} />
       </Show>
+      <Dialog
+        closeLabel={copy.close}
+        onClose={() => setShowBid(false)}
+        open={showBid()}
+        title={copy.lotRegisterBid}
+      >
+        <BidForm
+          onSaved={() => {
+            setShowBid(false);
+            props.onRefresh();
+          }}
+          opportunityId={props.view.opportunity.id}
+          view={props.view}
+        />
+      </Dialog>
     </article>
   );
 }
@@ -70,7 +96,7 @@ function EmptyLot(): JSX.Element {
   );
 }
 
-function LotHeader(props: ViewProps): JSX.Element {
+function LotHeader(props: LotHeaderProps): JSX.Element {
   const lot = () => props.view.opportunity.lot;
   const stage = () => props.view.analysis.upcomingStage;
   const place = () =>
@@ -95,7 +121,7 @@ function LotHeader(props: ViewProps): JSX.Element {
           <a class="button" href={dossierPath(props.view.opportunity.id)}>
             {copy.dossier}
           </a>
-          <button class="button example" title={copy.lotRegisterGap} type="button">
+          <button class="button" onClick={props.onRegisterBid} type="button">
             {copy.lotRegisterBid}
           </button>
         </div>
@@ -126,7 +152,7 @@ function LotHeader(props: ViewProps): JSX.Element {
   );
 }
 
-function DecidePanel(props: ViewProps): JSX.Element {
+function DecidePanel(props: DecidePanelProps): JSX.Element {
   const judgment = () => props.view.analysis.judgment;
   const result = () => props.view.analysis.evaluation.result;
   const members = () => props.view.analysis.members ?? [];
@@ -168,7 +194,9 @@ function DecidePanel(props: ViewProps): JSX.Element {
       </section>
       <section class="card lot-verdict">
         <p class="label">{copy.lotVerdictHeading}</p>
-        <p class="lot-verdict-word">{verdictLabel(judgment().verdict)}</p>
+        <p class="lot-verdict-word" data-tone={verdictWordTone(judgment().verdict)}>
+          {verdictLabel(judgment().verdict)}
+        </p>
         <p>
           {lotVerdictPhrase(
             formatMoney(result()?.totalCostInCents ?? null),
@@ -250,12 +278,24 @@ function DecidePanel(props: ViewProps): JSX.Element {
       <section class="card example">
         <h2>{copy.lotRulerTitle}</h2>
         <p class="muted">{copy.lotRulerNote}</p>
+        <p class="metric-row">
+          <span class="label">{copy.lotSimulatedBid}</span>
+          <span class="number">{copy.lotSimulatedBidValue}</span>
+        </p>
+        <p class="metric-row">
+          <span class="label">{copy.lotPocketCheck}</span>
+          <span>{copy.lotPocketCheckValue}</span>
+        </p>
         <p class="muted">{copy.lotSimulated}</p>
       </section>
       <section class="card">
         <h2>{copy.ceiling}</h2>
         <p class="number">{formatMoney(props.view.analysis.ceilingInCents)}</p>
-        <button class="button button-secondary example" type="button">
+        <p class="metric-row example">
+          <span class="label">{copy.lotCeilingToday}</span>
+          <span>{copy.lotCeilingTodayNote}</span>
+        </p>
+        <button class="button example" data-tone="secondary" type="button">
           {copy.lotApproveCeiling}
         </button>
       </section>
@@ -271,11 +311,18 @@ function DecidePanel(props: ViewProps): JSX.Element {
           </ul>
         </Show>
         <p class="example">
+          <strong>{copy.lotRecheckTerms}</strong>
+        </p>
+        <p class="example">
           <span>{copy.lotOpenTask}</span>
         </p>
       </section>
       <section class="card">
         <h2>{copy.lotDocuments}</h2>
+        <p class="metric-row example">
+          <span class="label">{copy.lotNoticeDocument}</span>
+          <span class="muted">{copy.lotNoticeSource}</span>
+        </p>
         <Show when={(props.view.opportunity.lot.link ?? "").length > 0}>
           <a href={props.view.opportunity.lot.link}>{copy.lotOpenOriginal}</a>
         </Show>
@@ -298,7 +345,18 @@ function DecidePanel(props: ViewProps): JSX.Element {
         <p class="label">{copy.lotDebtsLabel}</p>
         <Show
           when={debts().length > 0}
-          fallback={<p class="example muted">{copy.lotExampleValues}</p>}
+          fallback={
+            <div class="example">
+              <p class="metric-row">
+                <span class="label">{copy.lotCondoArrears}</span>
+                <Badge tone={BadgeTone.GOLD}>{copy.chanceMedium}</Badge>
+              </p>
+              <p class="metric-row">
+                <span class="label">{copy.lotPropertyTaxDebt}</span>
+                <Badge tone={BadgeTone.GREEN}>{copy.chanceLow}</Badge>
+              </p>
+            </div>
+          }
         >
           <ul>
             <For each={debts()}>{(stored) => <li>{stored.debt.description}</li>}</For>
@@ -337,7 +395,7 @@ function DecidePanel(props: ViewProps): JSX.Element {
   );
 }
 
-function CheckPanel(props: ViewProps): JSX.Element {
+function CheckPanel(props: CheckPanelProps): JSX.Element {
   const fields = () => props.view.fields ?? props.view.analysis.fields ?? [];
   const history = () => props.view.saleTermsHistory ?? [];
   const activities = () => props.view.activities ?? [];
@@ -393,6 +451,20 @@ function heading(identifier: string, address: string): string {
   return identifier.length > 0 ? lotCode(identifier) : address;
 }
 
+type CheckPanelProps = {
+  view: LotPageView;
+};
+
+type DecidePanelProps = {
+  view: LotPageView;
+};
+
+type LotHeaderProps = {
+  onRegisterBid: () => void;
+  view: LotPageView;
+};
+
 type ViewProps = {
+  onRefresh: () => void;
   view: LotPageView;
 };

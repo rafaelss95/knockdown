@@ -1,9 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
+import type { LotPageView } from "#source/contract/api.ts";
 import type { GroupBid } from "#source/contract/shared.ts";
-import { loadBids } from "#source/client/api/groups.ts";
+import { loadBoard, loadBids } from "#source/client/api/groups.ts";
+import { loadLot } from "#source/client/api/lots.ts";
+import { problemsOf } from "#source/client/api/transport.ts";
 import { Badge } from "#source/client/components/badge.tsx";
 import { Button, ButtonTone } from "#source/client/components/button.tsx";
+import { Dialog } from "#source/client/components/dialog.tsx";
 import {
   bidStatusLabel,
   bidsSubtitle,
@@ -16,6 +20,8 @@ import {
 import { currentGroupId, storedGroupId } from "#source/client/current-group.ts";
 import { formatArea, formatDateTime, formatMoney, formatPercent } from "#source/client/format.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { BidForm } from "#source/client/parts/bid-form.tsx";
+import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { SelectGroupPanel } from "#source/client/parts/select-group.tsx";
 import { bidStatusTone } from "#source/client/parts/tone.ts";
 import { lotPath } from "#source/client/paths.ts";
@@ -33,15 +39,34 @@ const BASIS_POINTS = 10_000;
 export function BidsScreen(): JSX.Element {
   usePageTitle(() => copy.bids);
   const groupId = createMemo(() => currentGroupId() ?? storedGroupId());
-  const view = createMemo(async () => loadBids(groupId() ?? ""));
+  const [version, setVersion] = createSignal(0);
+  const view = createMemo(async () => {
+    version();
+    return loadBids(groupId() ?? "");
+  });
   const [mode, setMode] = createSignal(storedView());
+  const [showBid, setShowBid] = createSignal(false);
   const choose = (next: string): void => {
     setMode(next);
     window.localStorage.setItem(VIEW_KEY, next);
   };
   return (
     <Show when={groupId() != null} fallback={<SelectGroupPanel />}>
-      <BidsBody bids={view().bids} mode={mode()} onChoose={choose} />
+      <>
+        <BidsBody
+          bids={view().bids}
+          mode={mode()}
+          onChoose={choose}
+          onRegisterBid={() => setShowBid(true)}
+        />
+        <Show when={showBid()}>
+          <RegisterBidDialog
+            groupId={groupId() ?? ""}
+            onClose={() => setShowBid(false)}
+            onSaved={() => setVersion((current) => current + 1)}
+          />
+        </Show>
+      </>
     </Show>
   );
 }
@@ -53,7 +78,7 @@ function BidsBody(props: BodyProps): JSX.Element {
       <header class="bids-header">
         <div class="bids-title-row">
           <h1 class="page-title">{copy.bids}</h1>
-          <button class="button example" title={copy.bidsRegisterGap} type="button">
+          <button class="button" onClick={props.onRegisterBid} type="button">
             {copy.bidsRegister}
           </button>
         </div>
@@ -105,6 +130,73 @@ function BidsBody(props: BodyProps): JSX.Element {
       </section>
     </article>
   );
+}
+
+function RegisterBidDialog(props: RegisterBidDialogProps): JSX.Element {
+  const [selected, setSelected] = createSignal<LotPageView | null>(null);
+  const [problems, setProblems] = createSignal<readonly string[]>([]);
+  const board = createMemo(async () => loadBoard(props.groupId));
+  const items = () => board()?.items ?? [];
+  const choose = async (opportunityId: string): Promise<void> => {
+    try {
+      setProblems([]);
+      setSelected(await loadLot(opportunityId));
+    } catch (error) {
+      setProblems(problemsOf(error));
+    }
+  };
+  const close = (): void => {
+    setSelected(null);
+    props.onClose();
+  };
+  return (
+    <Dialog closeLabel={copy.close} onClose={close} open title={copy.bidsRegister}>
+      <Show
+        when={selected()}
+        fallback={
+          <>
+            <ProblemList problems={problems()} />
+            <ul class="stack">
+              <For each={items()}>
+                {(item) => (
+                  <li>
+                    <button
+                      class="button"
+                      onClick={() => choose(item.opportunity.id)}
+                      type="button"
+                    >
+                      {lotTitle(
+                        item.opportunity.lot.sourceIdentifier ?? "",
+                        item.opportunity.lot.address,
+                      )}
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+            <Show when={items().length === 0}>
+              <p class="empty">{copy.emptyBids}</p>
+            </Show>
+          </>
+        }
+      >
+        {(view) => (
+          <BidForm
+            onSaved={() => {
+              props.onSaved();
+              props.onClose();
+            }}
+            opportunityId={view().opportunity.id}
+            view={view()}
+          />
+        )}
+      </Show>
+    </Dialog>
+  );
+}
+
+function lotTitle(identifier: string, address: string): string {
+  return identifier.length > 0 ? `${lotCode(identifier)} · ${address}` : address;
 }
 
 function BidColumn(props: ColumnProps): JSX.Element {
@@ -293,6 +385,13 @@ type BodyProps = {
   bids: readonly GroupBid[];
   mode: string;
   onChoose: (mode: string) => void;
+  onRegisterBid: () => void;
+};
+
+type RegisterBidDialogProps = {
+  groupId: string;
+  onClose: () => void;
+  onSaved: () => void;
 };
 
 type ItemProps = {

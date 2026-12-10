@@ -2,6 +2,7 @@ import type { Task } from "#source/domain/tasks.ts";
 import { BidStatus, PaymentMethod } from "#source/domain/bid.ts";
 import { BoardColumn } from "#source/domain/board.ts";
 import { CostLineKind } from "#source/domain/cost-line.ts";
+import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from "#source/domain/debt.ts";
 import { DecisionRule, DecisionSubject } from "#source/domain/decision.ts";
 import { SaleType } from "#source/domain/diligence.ts";
 import { PropertyKind } from "#source/domain/lot.ts";
@@ -118,8 +119,10 @@ export const copy = {
   cancelBid: "Voltar sem registrar",
   cardsMoved: "Cards movidos",
   cardsView: "Cartões",
-  cashBeforeSale: "Dinheiro antes da venda",
+  cashBeforeSale: "Caixa antes da venda",
   ceiling: "Teto do grupo",
+  chanceLow: "Chance baixa",
+  chanceMedium: "Chance média",
   changeRecordReading: "Registrar o que a matrícula e o edital dizem",
   changeSaleTerms: "Alterar as condições de venda",
   changedParts: "Mudou",
@@ -148,7 +151,7 @@ export const copy = {
   comparablesWeak:
     "Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.",
   confirmBid: "Registrar o lance dado",
-  confirmedInputs: "Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance",
+  confirmedInputs: "Entradas do cenário confirmadas na decisão",
   continue: "Continuar",
   contractBalance: "Saldo do contrato, se for leilão de direitos (R$)",
   costGroup: "Grupo de custo",
@@ -325,6 +328,7 @@ export const copy = {
   groupCeilingHelp: "menor entre o teto de retorno (R$ 78.930,57) e o do bolso, o bolso prende",
   groupCeilingValue: "R$ 56.425,89",
   groupCreated: "Grupo criado",
+  groupDecisions: "Decisões do grupo",
   groupDecisionsNote: "cada voto guarda a regra em vigor",
   groupEdit: "Editar grupo",
   groupEditGap: "Editar o grupo ainda não tem tela ligada à API.",
@@ -422,7 +426,11 @@ export const copy = {
   incomeTaxNote:
     "O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.",
   interest: "Juros",
+  inviteEmpty:
+    "Nenhum convite encontrado nesta conta. Confira o e-mail do convite ou peça ao admin que reenvie.",
   inviteGap: "Convite por e-mail e entrada com convite ainda não têm rota na API.",
+  inviteText:
+    "Convites são enviados por e-mail por um sócio de um grupo. Abra o link recebido para aceitar. Não existe código público para entrar.",
   join: "Entrar neste negócio",
   kind: "Tipo de imóvel",
   kinds: "Tipos de imóvel",
@@ -446,6 +454,8 @@ export const copy = {
   lotBids: "Lances deste lote",
   lotBusinessNote: "Cada negócio tem seus próprios participantes, com teto, cota e papel.",
   lotBusinessTitle: "NEGÓCIO: QUEM ENTROU",
+  lotCeilingToday: "Teto calculado hoje",
+  lotCeilingTodayNote: "R$ 56.425,89 · igual ao aprovado desde a importação de hoje",
   lotCheckDebts: "Verificar débitos",
   lotCheckDocuments: "DOCUMENTOS",
   lotCheckEvidence: "VALORES E EVIDÊNCIA",
@@ -454,6 +464,7 @@ export const copy = {
   lotCheckRecord: "Verificar matrícula",
   lotCheckVersions: "VERSÕES DOS TERMOS DE VENDA",
   lotComparablesLabel: "COMPARÁVEIS NO BAIRRO",
+  lotCondoArrears: "Condomínio em atraso",
   lotDebtsLabel: "DÉBITOS",
   lotDocumentNote: "O Knockdown guarda o endereço do edital e quem o registrou, não o PDF.",
   lotDocuments: "Documentos",
@@ -476,15 +487,23 @@ export const copy = {
   lotExampleValues: "Valores ilustrativos.",
   lotFacts: "Dados do lote e suas evidências",
   lotManualChecks: "VERIFICAÇÕES MANUAIS",
+  lotNoticeDocument: "Edital do leilão",
+  lotNoticeSource: "link original da CAIXA · registrado por Ana P. em 28/02",
   lotOpenOriginal: "Abrir no site original",
   lotOpenTask: "Abrir tarefa",
   lotPage: "Lote",
   lotPhoto: "Foto da CAIXA de",
+  lotPocketCheck: "Cabe no bolso?",
+  lotPocketCheckValue: "sim: prende o sócio 2",
+  lotPropertyTaxDebt: "IPTU do exercício",
+  lotRecheckTerms: "pedir nova conferência dos termos de venda",
   lotRegisterBid: "Registrar lance",
   lotRegisterGap: "Registrar lance ainda não tem rota nesta tela.",
   lotRulerNote: "arraste o martelo ou use ← → (R$ 100) e Page Up/Down (R$ 1.000)",
   lotRulerTitle: "Régua do negócio",
   lotSimulated: "simulação · não registra lance",
+  lotSimulatedBid: "Lance simulado",
+  lotSimulatedBidValue: "R$ 56.425,89",
   lotSimultaneousText: "Só um lance pode vencer por vez. Escolha qual dos dois o grupo quer.",
   lotSimultaneousTitle: "Outro leilão do mesmo horário",
   lotSourceCaixa: "Fonte: CAIXA",
@@ -510,6 +529,8 @@ export const copy = {
   lotsMinimum: "Mínimo",
   lotsMissingAmount: "-",
   lotsNewCount: "novos",
+  lotsPhraseIdealFraction: "fração ideal no edital, bloqueia o veredito até revisão de advogado",
+  lotsPhraseMissingTax: "falta o IPTU do exercício",
   lotsRejectedCount: "recusado",
   lotsSaveTarget: "Salvar alvo do grupo",
   lotsSeeWhatChanged: "ver o que mudou",
@@ -525,10 +546,11 @@ export const copy = {
   markFromText: "Marcar pelo texto",
   maximumBid: "Maior lance",
   maximumBidForTarget: "Lance máximo para a meta:",
-  maximumContribution: "Aporte máximo",
+  maximumContribution: "Aporte máx.",
   maximumPrice: "Preço máximo",
-  medianDecision: "Tempo mediano da importação à decisão da triagem",
+  medianDecision: "Tempo do import à decisão do grupo",
   member: "Membro",
+  memberAdded: "Membro adicionado ao grupo",
   memberMoneyGap: "Aporte, participação, parcela, caixa e falta ainda não vêm da API.",
   members: "Membros",
   menu: "Menu",
@@ -679,6 +701,7 @@ export const copy = {
   scope: "Escopo e conclusão",
   seeGroupFirst: "ver o grupo primeiro",
   seeWhatChanged: "ver o que mudou",
+  sendInvite: "Enviar",
   sensitivity: "Sensibilidade",
   share: "Participação",
   shareMode: "Cotas",
@@ -1226,6 +1249,92 @@ export function verdictLabel(verdict: Verdict): string {
     }
     case Verdict.WORTHWHILE: {
       return "Vale a pena";
+    }
+  }
+}
+
+export function paymentMethodLabel(method: PaymentMethod): string {
+  switch (method) {
+    case PaymentMethod.CASH: {
+      return "À vista";
+    }
+    case PaymentMethod.FINANCING: {
+      return "Financiamento";
+    }
+    case PaymentMethod.INSTALLMENTS: {
+      return "Parcelado";
+    }
+  }
+}
+
+export function stageLabel(stageNumber: number): string {
+  return `Praça ${String(stageNumber)}`;
+}
+
+export function debtKindLabel(kind: DebtKind): string {
+  switch (kind) {
+    case DebtKind.CONDOMINIUM: {
+      return "Condomínio";
+    }
+    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY: {
+      return "INSS de obra";
+    }
+    case DebtKind.FIRE_SAFETY_FEE: {
+      return "Taxa de bombeiros";
+    }
+    case DebtKind.LAUDEMIUM: {
+      return "Foro e laudêmio";
+    }
+    case DebtKind.MUNICIPAL_PROPERTY_TAX: {
+      return "IPTU";
+    }
+    case DebtKind.OTHER: {
+      return "Outra dívida";
+    }
+  }
+}
+
+export function debtPayerLabel(payer: DebtPayer): string {
+  switch (payer) {
+    case DebtPayer.BUYER: {
+      return "O comprador";
+    }
+    case DebtPayer.SALE_PROCEEDS: {
+      return "O preço da venda";
+    }
+    case DebtPayer.SELLER: {
+      return "O vendedor";
+    }
+  }
+}
+
+export function debtPeriodLabel(period: DebtPeriod): string {
+  switch (period) {
+    case DebtPeriod.ACQUISITION_YEAR: {
+      return "Do ano da aquisição";
+    }
+    case DebtPeriod.AFTER_ACQUISITION: {
+      return "Dos anos depois da aquisição";
+    }
+    case DebtPeriod.BEFORE_ACQUISITION: {
+      return "Dos anos antes da aquisição";
+    }
+    case DebtPeriod.WITHOUT_YEAR: {
+      return "Sem ano";
+    }
+  }
+}
+
+export function debtStatusLabel(status: DebtStatus): string {
+  switch (status) {
+    case DebtStatus.ACTIVE_DEBT: {
+      return "Em dívida ativa";
+    }
+    case DebtStatus.INSTALLMENTS: {
+      return "Parcelada";
+    }
+    case DebtStatus.OPEN: {
+      return "Em aberto";
     }
   }
 }

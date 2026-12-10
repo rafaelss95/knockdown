@@ -13,6 +13,7 @@ import { usePageTitle } from "#source/client/page-title.ts";
 import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { SelectGroupPanel } from "#source/client/parts/select-group.tsx";
 
+const FILE_INPUT_ID = "import-file";
 const VIEW_KEY = "import-view";
 
 enum ImportLayout {
@@ -143,7 +144,11 @@ export function ImportScreen(): JSX.Element {
                 {copy.bidsCards}
               </Button>
             </div>
-            <button class="button" type="button">
+            <button
+              class="button"
+              onClick={() => document.querySelector<HTMLInputElement>(`#${FILE_INPUT_ID}`)?.focus()}
+              type="button"
+            >
               {copy.importManual}
             </button>
             <Badge tone={BadgeTone.GOLD}>{copy.importException}</Badge>
@@ -234,6 +239,7 @@ export function ImportScreen(): JSX.Element {
 }
 
 function ManualImport(props: ManualImportProps): JSX.Element {
+  const [linkGap, setLinkGap] = createSignal(false);
   return (
     <section class="card imports-manual">
       <h2 class="imports-kicker">{copy.importManualTitle}</h2>
@@ -241,6 +247,7 @@ function ManualImport(props: ManualImportProps): JSX.Element {
         <input
           accept=".csv,text/csv"
           class="imports-file"
+          id={FILE_INPUT_ID}
           name="import-file"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
@@ -253,10 +260,15 @@ function ManualImport(props: ManualImportProps): JSX.Element {
         <span>{copy.importSendFile}</span>
         <span class="muted">{copy.importSendFileHelp}</span>
       </label>
-      <button class="imports-action example" title={copy.importLinkGap} type="button">
+      <button class="imports-action example" onClick={() => setLinkGap(true)} type="button">
         <span>{copy.importPasteLink}</span>
         <span class="muted">{copy.importPasteLinkHelp}</span>
       </button>
+      <Show when={linkGap()}>
+        <p class="notice" role="status">
+          {copy.importLinkGap}
+        </p>
+      </Show>
       <p class="imports-action">
         <span>{copy.importFormat}</span>
         <span class="muted">{copy.importFormatHelp}</span>

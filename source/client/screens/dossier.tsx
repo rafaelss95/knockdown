@@ -25,6 +25,7 @@ import {
   formatShortDate,
 } from "#source/client/format.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { verdictWordTone } from "#source/client/parts/tone.ts";
 import { ShareMode } from "#source/domain/group.ts";
 
 const EXAMPLE_PENDING = [
@@ -150,7 +151,9 @@ function VerdictBlock(props: ViewProps): JSX.Element {
   return (
     <section class="card dossier-verdict">
       <h2>{copy.verdict}</h2>
-      <p class="dossier-word">{verdictLabel(judgment().verdict)}</p>
+      <p class="dossier-word" data-tone={verdictWordTone(judgment().verdict)}>
+        {verdictLabel(judgment().verdict)}
+      </p>
       <Show when={cost().length > 0 && returned().length > 0 && target().length > 0}>
         <p class="muted">{dossierVerdictPhrase(cost(), returned(), target(), above())}</p>
       </Show>

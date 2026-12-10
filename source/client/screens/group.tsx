@@ -1,8 +1,10 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import type { SettingsView } from "#source/contract/api.ts";
 import { loadSettings } from "#source/client/api/groups.ts";
 import { Badge, BadgeTone } from "#source/client/components/badge.tsx";
+import { Button, ButtonTone } from "#source/client/components/button.tsx";
+import { Dialog } from "#source/client/components/dialog.tsx";
 import { copy, decisionRuleLabel, decisionSubjectLabel } from "#source/client/copy.ts";
 import { currentGroupId, storedGroupId } from "#source/client/current-group.ts";
 import { formatMoney, formatPercent } from "#source/client/format.ts";
@@ -86,6 +88,8 @@ function GroupBody(props: GroupBodyProps): JSX.Element {
   const group = () => props.view.details.group;
   const members = () => props.view.details.members;
   const renovation = () => formatMoney(group().assumptions.renovationPerSquareMeterInCents ?? null);
+  const [inviteOpen, setInviteOpen] = createSignal(false);
+  const [editGap, setEditGap] = createSignal(false);
   return (
     <article class="page group-page">
       <header class="group-header">
@@ -96,14 +100,15 @@ function GroupBody(props: GroupBodyProps): JSX.Element {
           <p class="muted example">{copy.groupLead}</p>
         </div>
         <div class="group-actions">
-          <button class="button example" title={copy.groupEditGap} type="button">
+          <Button onClick={() => setEditGap(true)} tone={ButtonTone.SECONDARY}>
             {copy.groupEdit}
-          </button>
-          <button class="button example" title={copy.inviteGap} type="button">
-            {copy.groupInvite}
-          </button>
+          </Button>
+          <Button onClick={() => setInviteOpen(true)}>{copy.groupInvite}</Button>
         </div>
       </header>
+      <Show when={editGap()}>
+        <p class="notice">{copy.groupEditGap}</p>
+      </Show>
       <section class="group-ceilings example">
         <article class="card group-bid">
           <h2 class="group-kicker">{copy.groupCeiling}</h2>
@@ -224,7 +229,7 @@ function GroupBody(props: GroupBodyProps): JSX.Element {
         <p class="muted example">{copy.groupMetricsExample}</p>
       </section>
       <section class="example">
-        <h2>{copy.decisionRules}</h2>
+        <h2>{copy.groupDecisions}</h2>
         <p class="muted group-wide">{copy.groupDecisionsNote}</p>
         <ul class="group-people">
           <For each={EXAMPLE_DECISIONS}>
@@ -281,7 +286,24 @@ function GroupBody(props: GroupBodyProps): JSX.Element {
         <p>{copy.groupReviewLawyer}</p>
         <p>{copy.groupReviewAccountant}</p>
       </section>
+      <InviteMemberDialog onClose={() => setInviteOpen(false)} open={inviteOpen()} />
     </article>
+  );
+}
+
+function InviteMemberDialog(props: InviteMemberDialogProps): JSX.Element {
+  return (
+    <Dialog
+      closeLabel={copy.close}
+      onClose={props.onClose}
+      open={props.open}
+      title={copy.groupInvite}
+    >
+      <p class="notice">{copy.inviteGap}</p>
+      <div class="dialog-actions">
+        <Button onClick={props.onClose}>{copy.close}</Button>
+      </div>
+    </Dialog>
   );
 }
 
@@ -299,4 +321,9 @@ function hoursLabel(hours: number | null): string {
 
 type GroupBodyProps = {
   view: SettingsView;
+};
+
+type InviteMemberDialogProps = {
+  onClose: () => void;
+  open: boolean;
 };

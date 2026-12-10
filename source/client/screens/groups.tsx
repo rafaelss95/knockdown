@@ -21,6 +21,7 @@ export function GroupsScreen(): JSX.Element {
   const view = createMemo(async () => loadGroups());
   usePageTitle(() => copy.myGroups);
   const [isDialogOpen, setDialogOpen] = createSignal(false);
+  const [inviteOpen, setInviteOpen] = createSignal(false);
   const current = createMemo(() => currentGroupId() ?? storedGroupId());
   const choose = (id: string): void => {
     chooseCurrentGroup(id);
@@ -35,9 +36,9 @@ export function GroupsScreen(): JSX.Element {
         </div>
         <div class="groups-actions">
           <Button onClick={() => setDialogOpen(true)}>{copy.newGroup}</Button>
-          <button class="button example" title={copy.inviteGap} type="button">
+          <Button onClick={() => setInviteOpen(true)} tone={ButtonTone.SECONDARY}>
             {copy.enterWithInvite}
-          </button>
+          </Button>
         </div>
       </header>
       <Show when={view().groups.length > 0} fallback={<p class="empty">{copy.emptyGroups}</p>}>
@@ -72,7 +73,24 @@ export function GroupsScreen(): JSX.Element {
         </li>
       </ul>
       <CreateGroupDialog onClose={() => setDialogOpen(false)} open={isDialogOpen()} />
+      <InviteDialog onClose={() => setInviteOpen(false)} open={inviteOpen()} />
     </article>
+  );
+}
+
+function InviteDialog(props: InviteDialogProps): JSX.Element {
+  return (
+    <Dialog
+      closeLabel={copy.close}
+      onClose={props.onClose}
+      open={props.open}
+      title={copy.enterWithInvite}
+    >
+      <p class="notice">{copy.inviteGap}</p>
+      <div class="dialog-actions">
+        <Button onClick={props.onClose}>{copy.close}</Button>
+      </div>
+    </Dialog>
   );
 }
 
@@ -152,4 +170,9 @@ type GroupCardProps = {
   group: GroupsView["groups"][number];
   isCurrent: boolean;
   onChoose: () => void;
+};
+
+type InviteDialogProps = {
+  onClose: () => void;
+  open: boolean;
 };

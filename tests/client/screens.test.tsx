@@ -94,6 +94,15 @@ test("opens one lot with its record flags", async () => {
     "href",
     `/lotes/${LOT_ID}/dossie`,
   );
+  fireEvent.click(screen.getByRole("button", { name: copy.lotRegisterBid }));
+  const amount = await screen.findByLabelText(copy.bidAmount);
+  const form = amount.closest("form");
+  if (form != null) {
+    fireEvent.submit(form);
+  }
+  await vi.waitFor(() => {
+    expect(screen.queryByLabelText(copy.bidAmount)).toBeNull();
+  });
 });
 
 test("opens a full lot, the check tab and an empty lot", async () => {
@@ -184,12 +193,92 @@ test("opens bids, import, groups, the group and the board", async () => {
   render(() => <Application />);
   await expect(screen.findAllByText(/Jabotiana/)).resolves.not.toHaveLength(0);
   expect(screen.getAllByText(copy.bidsOpenLot).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole("button", { name: copy.bidsRegister }));
+  fireEvent.click(await screen.findByRole("button", { name: /Rua do Lote/ }));
+  const bidAmount = await screen.findByLabelText(copy.bidAmount);
+  const bidForm = bidAmount.closest("form");
+  if (bidForm != null) {
+    fireEvent.submit(bidForm);
+  }
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   window.history.pushState({}, "", "/importacoes");
   window.dispatchEvent(new PopStateEvent("popstate"));
-  await expect(screen.findByRole("button", { name: copy.importManual })).resolves.toBeVisible();
+  const manual = await screen.findByRole("button", { name: copy.importManual });
+  fireEvent.click(manual);
+  expect(document.querySelector("#import-file")).toBe(document.activeElement);
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(copy.importPasteLink) }));
+  await expect(screen.findByText(copy.importLinkGap)).resolves.toBeVisible();
   expect(screen.getByText(copy.importWaitingFirst)).toBeVisible();
-  expect(screen.getAllByText("41 lotes entraram na triagem").length).toBeGreaterThan(0);
+  window.history.pushState({}, "", "/meus-grupos");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  fireEvent.click(await screen.findByRole("button", { name: copy.enterWithInvite }));
+  await expect(screen.findByText(copy.inviteGap)).resolves.toBeVisible();
+  window.history.pushState({}, "", "/grupo");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  fireEvent.click(await screen.findByRole("button", { name: copy.groupEdit }));
+  await expect(screen.findByText(copy.groupEditGap)).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: copy.groupInvite }));
+  const inviteNotes = await screen.findAllByText(copy.inviteGap);
+  expect(inviteNotes.length).toBeGreaterThan(0);
 });
+
+test("creates a group and closes the notice", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_input: string | URL | Request, options?: RequestInit) => {
+      if (options?.method === "POST") {
+        return Response.json({ group: { id: "group-new" } });
+      }
+      return json(groupsPage());
+    }),
+  );
+  window.history.pushState({}, "", "/meus-grupos");
+  render(() => <Application />);
+  fireEvent.click(await screen.findByRole("button", { name: copy.newGroup }));
+  const name = await screen.findByLabelText(copy.groupName);
+  fireEvent.input(name, { target: { value: "Novo" } });
+  const form = name.closest("form");
+  if (form != null) {
+    fireEvent.submit(form);
+  }
+  const notice = await screen.findByRole("status");
+  expect(notice).toHaveTextContent(copy.groupCreated);
+  const close = notice.querySelector("button");
+  if (close != null) {
+    fireEvent.click(close);
+  }
+  await vi.waitFor(() => {
+    expect(screen.queryByText(copy.groupCreated)).toBeNull();
+  });
+});
+
+test("shows a problem when the group is not created", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_input: string | URL | Request, options?: RequestInit) => {
+      if (options?.method === "POST") {
+        return Response.json({ problems: ["failed"] }, { status: 422 });
+      }
+      return json(groupsPage());
+    }),
+  );
+  window.history.pushState({}, "", "/meus-grupos");
+  render(() => <Application />);
+  fireEvent.click(await screen.findByRole("button", { name: copy.newGroup }));
+  const name = await screen.findByLabelText(copy.groupName);
+  fireEvent.input(name, { target: { value: "Novo" } });
+  const form = name.closest("form");
+  if (form != null) {
+    fireEvent.submit(form);
+  }
+  await expect(screen.findByRole("alert")).resolves.toBeVisible();
+});
+
+function groupsPage(): unknown {
+  return { groups: [group()], person: { displayName: "Ana", email: "a@b.c", id: "p" } };
+}
 
 function stubFetch(isEmpty: boolean): void {
   vi.stubGlobal(
