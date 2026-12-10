@@ -72,11 +72,10 @@ export function LotScreen(): ReactNode {
 
 function LotContent(props: LotContentProps): ReactNode {
   const [tab, setTab] = useState<LotTab>(LotTab.DECIDE);
+  const [isRecordingBid, setIsRecordingBid] = useState(false);
   const registerBid = (): void => {
     setTab(LotTab.DECIDE);
-    queueMicrotask(() => {
-      document.querySelector('[data-part="bids"]')?.scrollIntoView({ block: 'start' });
-    });
+    setIsRecordingBid(true);
   };
   return (
     <>
@@ -90,7 +89,12 @@ function LotContent(props: LotContentProps): ReactNode {
             <DealPanel onView={props.onView} view={props.view} />
             <DecisionPanel onView={props.onView} view={props.view} />
             <TasksPanel view={props.view} />
-            <BidsPanel onView={props.onView} view={props.view} />
+            <BidsPanel
+              isRecording={isRecordingBid}
+              onRecordingChange={setIsRecordingBid}
+              onView={props.onView}
+              view={props.view}
+            />
           </div>
           <aside aria-label={copy.tabDecide} className="lot-side">
             <LotFacts onView={props.onView} view={props.view} />

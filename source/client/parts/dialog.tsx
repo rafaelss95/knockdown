@@ -11,11 +11,13 @@ import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 export function Dialog(props: DialogProps): ReactNode {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOwnOpen, setIsOwnOpen] = useState(false);
+  const isOpen = props.isOpen ?? isOwnOpen;
   const isPhone = usePhoneScreen();
   const look = triggerLook(props);
   const changeOpen = (isNowOpen: boolean): void => {
-    setIsOpen(isNowOpen);
+    setIsOwnOpen(isNowOpen);
+    props.onOpenChange?.(isNowOpen);
     if (!isNowOpen) {
       props.onClose?.();
     }
@@ -174,7 +176,9 @@ type DialogProps = {
   children: (close: () => void) => ReactNode;
   description?: string | undefined;
   headAction?: ReactNode;
+  isOpen?: boolean | undefined;
   onClose?: (() => void) | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   title: string;
   triggerContent?: ReactNode;
   triggerIcon?: IconKind | undefined;

@@ -75,7 +75,9 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
       <div className="panel-head">
         <h2 id="bids-title">{copy.lotBids}</h2>
         <Dialog
+          isOpen={props.isRecording}
           onClose={() => setPending(null)}
+          onOpenChange={props.onRecordingChange}
           title={copy.recordBid}
           triggerIcon={IconKind.PLUS}
           triggerLabel={copy.recordBid}
@@ -311,6 +313,8 @@ type BidItemProps = {
 };
 
 type BidsPanelProps = {
+  isRecording: boolean;
+  onRecordingChange: (isRecording: boolean) => void;
   onView: (view: LotPageView) => void;
   view: LotPageView;
 };

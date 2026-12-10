@@ -158,7 +158,8 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
 
 test('records a planned bid and moves the card by hand', async () => {
   await openNewLot();
-  const bids = await openDialog(section('Lances deste lote'), 'Registrar o lance');
+  fireEvent.click(screen.getByRole('button', { name: 'Registrar lance' }));
+  const bids = await screen.findByRole('dialog', { name: 'Registrar o lance' });
   type(within(bids).getByLabelText('Lance'), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: 'Registrar o lance' }));
   await dialogClosed();

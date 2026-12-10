@@ -80,6 +80,7 @@ function BoardContent(props: BoardContentProps): ReactNode {
             <TriageRules groupId={props.groupId} isPaused={isPaused} />
           </>
         }
+        areActionsStacked
         subtitle={boardSummaryText(view.items.length, boardColumns().length)}
         title={copy.triage}
       />

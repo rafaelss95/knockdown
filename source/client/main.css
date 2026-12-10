@@ -3936,7 +3936,6 @@ li:last-child > .row-trigger {
   border-bottom: 0;
 }
 
-.document-name,
 .member-text,
 .bid-text {
   display: flex;
@@ -3946,7 +3945,18 @@ li:last-child > .row-trigger {
   min-width: 0;
 }
 
-.document-name,
+.document-name {
+  flex: 1;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.panel > .button,
+.panel > .text-link {
+  align-self: flex-start;
+}
+
 .member-name,
 .bid-amount {
   align-items: center;
@@ -4197,6 +4207,22 @@ li:last-child > .row-trigger {
   .page-header > .account-button {
     display: block;
     grid-area: account;
+  }
+
+  .page-header[data-actions="stacked"] {
+    grid-template-areas:
+      "breadcrumb breadcrumb"
+      "title account"
+      "subtitle subtitle"
+      "actions actions"
+      "details details";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .page-header[data-actions="stacked"] .page-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding-top: 0.5rem;
   }
 
   .page-header .avatar {
