@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/parts/icon.tsx';
 import { Icon } from '#source/client/parts/icon.tsx';
+import { Tooltip } from '#source/client/parts/tooltip.tsx';
 
 export enum ButtonTone {
   PRIMARY = 'primary',
@@ -36,7 +37,6 @@ export function Button(props: ButtonProps): ReactNode {
       data-size={sizeOf(props.size)}
       disabled={props.isDisabled}
       onClick={() => props.onClick?.()}
-      title={props.title}
       type={props.isSubmit === true ? ButtonType.SUBMIT : ButtonType.BUTTON}
     >
       <ButtonContent icon={props.icon} trailingIcon={props.trailingIcon}>
@@ -64,24 +64,25 @@ export function ButtonLink(props: ButtonLinkProps): ReactNode {
 
 export function IconButton(props: IconButtonProps): ReactNode {
   return (
-    <button
-      aria-busy={props.isBusy}
-      aria-disabled={props.isExample === true ? 'true' : undefined}
-      aria-label={props.label}
-      aria-pressed={props.isPressed}
-      className={props.shape === IconButtonShape.PILL ? 'icon-pill' : 'icon-action'}
-      data-example={props.isExample === true ? 'true' : undefined}
-      data-shape={props.shape === IconButtonShape.SQUARE ? 'square' : undefined}
-      onClick={() => props.onClick?.()}
-      title={props.title}
-      type="button"
-    >
-      <Icon kind={props.icon} />
-    </button>
+    <Tooltip label={props.tooltip ?? props.label}>
+      <button
+        aria-busy={props.isBusy}
+        aria-disabled={props.isExample === true ? 'true' : undefined}
+        aria-label={props.label}
+        aria-pressed={props.isPressed}
+        className={props.shape === IconButtonShape.PILL ? 'icon-pill' : 'icon-action'}
+        data-example={props.isExample === true ? 'true' : undefined}
+        data-shape={props.shape === IconButtonShape.SQUARE ? 'square' : undefined}
+        onClick={() => props.onClick?.()}
+        type="button"
+      >
+        <Icon kind={props.icon} />
+      </button>
+    </Tooltip>
   );
 }
 
-function ButtonContent(props: ButtonContentProps): ReactNode {
+export function ButtonContent(props: ButtonContentProps): ReactNode {
   return (
     <>
       {props.icon ? <Icon kind={props.icon} /> : null}
@@ -89,6 +90,10 @@ function ButtonContent(props: ButtonContentProps): ReactNode {
       {props.trailingIcon ? <Icon kind={props.trailingIcon} /> : null}
     </>
   );
+}
+
+export function buttonLook(tone: ButtonTone | undefined, size: ButtonSize | undefined): ButtonLook {
+  return { className: buttonClass(tone ?? ButtonTone.SECONDARY), size: sizeOf(size) };
 }
 
 function buttonClass(tone: ButtonTone): string {
@@ -105,6 +110,11 @@ function buttonClass(tone: ButtonTone): string {
 function sizeOf(size: ButtonSize | undefined): string | null {
   return size == null || size === ButtonSize.COMPACT ? null : size;
 }
+
+type ButtonLook = {
+  className: string;
+  size: string | null;
+};
 
 type ButtonContentProps = {
   children: ReactNode;
@@ -123,7 +133,6 @@ type ButtonProps = {
   label?: string | undefined;
   onClick?: (() => unknown) | undefined;
   size?: ButtonSize | undefined;
-  title?: string | undefined;
   tone?: ButtonTone | undefined;
   trailingIcon?: IconKind | undefined;
 };
@@ -136,7 +145,7 @@ type IconButtonProps = {
   label: string;
   onClick?: (() => unknown) | undefined;
   shape: IconButtonShape;
-  title?: string | undefined;
+  tooltip?: string | undefined;
 };
 
 type ButtonLinkProps = {

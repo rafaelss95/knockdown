@@ -5,6 +5,7 @@ import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption, slide, toggleOptions } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -19,6 +20,7 @@ const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
 const RANGE_TOP_IN_CENTS = 10_000_000;
+const DISCOUNT_IN_BASIS_POINTS = 3000;
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg';
 
 async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
@@ -92,7 +94,9 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
     );
   });
   fireEvent.click(screen.getByRole('button', { name: 'ver o que mudou' }));
-  await expect(screen.findByRole('complementary')).resolves.toHaveTextContent('Registrou um voto');
+  await expect(screen.findByRole('dialog', { name: 'O que mudou' })).resolves.toHaveTextContent(
+    'Registrou um voto',
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -105,26 +109,19 @@ test('filters the lots and pages through a long list', async () => {
   );
   await importLots(worker.ports, owner, groupId, lots, 'long.csv');
   openApplication(`/groups/${groupId}`);
-  const kinds = await screen.findByRole('group', { name: 'Tipo de imóvel' });
-  expect(screen.queryByRole('group', { name: 'Apartamento' })).toBeNull();
-  fireEvent.click(within(kinds).getByLabelText('Apartamento'));
-  const apartment = screen.getByRole('group', { name: 'Apartamento' });
-  expect(within(apartment).getByLabelText('Só térreo')).not.toBeChecked();
-  fireEvent.click(within(kinds).getByLabelText('Casa'));
-  fireEvent.click(within(kinds).getByLabelText('Terreno'));
-  expect(kinds.closest('details')?.querySelector('summary')).toHaveTextContent(
-    'Apartamento, Casa, Terreno',
-  );
-  fireEvent.click(within(kinds).getByLabelText('Comercial'));
-  expect(kinds.closest('details')?.querySelector('summary')).toHaveTextContent(
-    'Apartamento e mais 3',
-  );
-  for (const name of ['Casa', 'Terreno', 'Comercial']) {
-    fireEvent.click(within(kinds).getByLabelText(name));
-  }
-  fireEvent.input(screen.getByLabelText('Desconto mínimo (%)'), { target: { value: '3000' } });
-  expect(screen.getByText('30,00%')).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('Quartos'), { target: { value: '2' } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Filtros' }));
+  const kinds = await screen.findByLabelText('Tipo de imóvel');
+  expect(screen.queryByRole('checkbox', { name: 'Com elevador' })).toBeNull();
+  await toggleOptions(kinds, ['Apartamento']);
+  expect(screen.getByRole('checkbox', { name: 'Com elevador' })).not.toBeChecked();
+  await toggleOptions(kinds, ['Casa', 'Terreno']);
+  expect(kinds).toHaveTextContent('Apartamento, Casa, Terreno');
+  await toggleOptions(kinds, ['Comercial']);
+  expect(kinds).toHaveTextContent('Apartamento e mais 3');
+  await toggleOptions(kinds, ['Casa', 'Terreno', 'Comercial']);
+  slide('Desconto mínimo', DISCOUNT_IN_BASIS_POINTS);
+  expect(screen.getByText('30%')).toBeInTheDocument();
+  fireEvent.input(screen.getByLabelText('Quartos (mínimo)'), { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
@@ -141,17 +138,19 @@ test('filters the lots and pages through a long list', async () => {
     `/groups/${groupId}?kind=apartment&minimumDiscount=30&bedrooms=2`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.change(screen.getByLabelText('Ordenar por'), { target: { value: 'discount' } });
+  await chooseOption(screen.getByRole('combobox', { name: 'Ordenar por' }), 'maior desconto');
   await waitFor(() => {
     expect(window.location.search).toBe(
       '?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount',
     );
   });
-  expect(screen.getByLabelText('Ordenar por')).toHaveValue('discount');
-  const kindGroup = screen.getByRole('group', { name: 'Tipo de imóvel' });
-  expect(within(kindGroup).getByLabelText('Apartamento')).toBeChecked();
-  fireEvent.click(within(kindGroup).getByLabelText('Apartamento'));
-  fireEvent.click(within(kindGroup).getByLabelText('Casa'));
+  expect(screen.getByRole('combobox', { name: 'Ordenar por' })).toHaveTextContent(
+    'Ordenar por: maior desconto',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Filtros · 3' }));
+  const kindChoice = await screen.findByLabelText('Tipo de imóvel');
+  expect(kindChoice).toHaveTextContent('Apartamento');
+  await toggleOptions(kindChoice, ['Apartamento', 'Casa']);
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
   expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
@@ -174,7 +173,9 @@ test('undoes an automatic move from the feed', async () => {
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: 'ver o que mudou' }));
   const undo = await screen.findByRole('button', { name: 'Desfazer' });
-  expect(screen.getByRole('complementary')).toHaveTextContent('Edital, Matrícula');
+  expect(screen.getByRole('dialog', { name: 'O que mudou' })).toHaveTextContent(
+    'Edital, Matrícula',
+  );
   fireEvent.click(undo);
   await waitFor(() => {
     expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
@@ -224,7 +225,7 @@ test('shows in the feed whether the CAIXA list could be downloaded', async () =>
   });
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: 'ver o que mudou' }));
-  const feed = await screen.findByRole('complementary');
+  const feed = await screen.findByRole('dialog', { name: 'O que mudou' });
   await waitFor(() => {
     expect(feed).toHaveTextContent('Testou o download automático da lista da CAIXA');
   });
@@ -249,10 +250,11 @@ test('filters the lots by a price range and shows the chosen values', async () =
     'range.csv',
   );
   openApplication(`/groups/${groupId}`);
-  const highest = await screen.findByLabelText('Preço máximo');
+  fireEvent.click(await screen.findByRole('button', { name: 'Filtros' }));
+  const highest = await screen.findByRole('slider', { name: 'Preço máximo' });
   expect(highest).toHaveValue(String(DEAR_PRICE_IN_CENTS));
-  fireEvent.input(highest, { target: { value: String(RANGE_TOP_IN_CENTS) } });
-  expect(screen.getByText(/R\$\s50\.000 – R\$\s100\.000/u)).toBeInTheDocument();
+  slide('Preço máximo', RANGE_TOP_IN_CENTS);
+  expect(screen.getByText(/R\$\s50\.000 a R\$\s100\.000/u)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
     expect(window.location.search).toBe('?maximumPrice=100000');
@@ -277,6 +279,12 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   expect(photo).toHaveAttribute('src', PHOTO_LINK);
   fireEvent.error(photo);
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
+  const cardPhoto = await screen.findByAltText(/^Foto da CAIXA de Apartamento/u);
+  expect(cardPhoto).toHaveClass('lot-card-image');
+  fireEvent.error(cardPhoto);
+  expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Tabela' }));
   fireEvent.click(screen.getByRole('link', { name: /^Apartamento/u }));
   const map = await screen.findByRole('link', { name: 'Ver no mapa' });
   expect(map.getAttribute('href')).toMatch(

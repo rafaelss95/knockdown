@@ -1,20 +1,20 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView, ReviewRequest } from '#source/contract/api.ts';
 import type { ReviewSubject } from '#source/domain/review.ts';
 import { recordReview } from '#source/client/api/lots.ts';
 import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { formatCalendarDate } from '#source/client/format.ts';
-import {
-  clearTypedFields,
-  FormError,
-  formText,
-  formTexts,
-  submittedForm,
-} from '#source/client/forms.ts';
+import { FormError, formText, formTexts } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import {
+  CheckboxGroupField,
+  SelectField,
+  TextAreaField,
+  TextField,
+  TextKind,
+} from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
   allReviewSubjects,
@@ -24,58 +24,48 @@ import {
   reviewSubjects,
 } from '#source/domain/review.ts';
 
+const professionOptions = Object.values(Profession).map((profession) => ({
+  label: professionLabel(profession),
+  value: profession,
+}));
+
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const formElement = event.currentTarget;
-    const isSaved = await action.run(async () =>
-      recordReview(props.view.opportunity.id, reviewFrom(submittedForm(event))),
-    );
-    if (isSaved && formElement instanceof HTMLFormElement) {
-      clearTypedFields(formElement);
-    }
-  };
   return (
     <section aria-labelledby="reviews-title" className="panel">
       <h2 id="reviews-title">{copy.professionalReviews}</h2>
       <ReviewsSummary view={props.view} />
-      <details>
-        <summary>{copy.addReview}</summary>
-        <form className="form" onSubmit={submit}>
-          <label htmlFor="review-profession">{copy.profession}</label>
-          <select id="review-profession" name="profession">
-            {Object.values(Profession).map((profession) => (
-              <option
-                key={profession}
-                selected={profession === Profession.LAWYER}
-                value={profession}
-              >
-                {professionLabel(profession)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="review-name">{copy.professionalName}</label>
-          <input id="review-name" name="professionalName" required type="text" />
-          <label htmlFor="review-registration">{copy.registrationNumber}</label>
-          <input id="review-registration" name="registrationNumber" required type="text" />
-          <label htmlFor="review-date">{copy.reviewedOn}</label>
-          <input id="review-date" name="reviewedOn" required type="date" />
-          <label htmlFor="review-scope">{copy.scope}</label>
-          <textarea id="review-scope" name="scope" required />
-          <fieldset className="choices">
-            <legend>{copy.coveredAssumptions}</legend>
-            {reviewSubjects(props.view.opportunity.lot.saleType).map((subject) => (
-              <label key={subject}>
-                <input name="subjects" type="checkbox" value={subject} /> {subjectText(subject)}
-              </label>
-            ))}
-          </fieldset>
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.recordReview}
-          </button>
-        </form>
-      </details>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () => recordReview(props.view.opportunity.id, reviewFrom(form)))
+        }
+        problems={action.problems()}
+        submitLabel={copy.recordReview}
+        title={copy.addReview}
+        triggerLabel={copy.addReview}
+      >
+        <SelectField
+          defaultValue={Profession.LAWYER}
+          label={copy.profession}
+          name="profession"
+          options={professionOptions}
+        />
+        <div className="field-row">
+          <TextField isRequired label={copy.professionalName} name="professionalName" />
+          <TextField isRequired label={copy.registrationNumber} name="registrationNumber" />
+        </div>
+        <TextField isRequired kind={TextKind.DATE} label={copy.reviewedOn} name="reviewedOn" />
+        <TextAreaField isRequired label={copy.scope} name="scope" />
+        <CheckboxGroupField
+          label={copy.coveredAssumptions}
+          name="subjects"
+          options={reviewSubjects(props.view.opportunity.lot.saleType).map((subject) => ({
+            label: subjectText(subject),
+            value: subject,
+          }))}
+        />
+      </FormDialog>
     </section>
   );
 }

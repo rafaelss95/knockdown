@@ -1,27 +1,42 @@
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { FormSubmit } from '#source/client/forms.ts';
+import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
 import {
+  auctionSoonText,
   boardColumnLabel,
   choiceSummary,
   copy,
-  countAtLeastText,
+  filterChipText,
+  filterCountText,
   lotOrderLabel,
   propertyKindLabel,
   saleTypeLabel,
+  sortText,
   verdictLabel,
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
-import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format.ts';
+import { filterChips } from '#source/client/filter-chips.ts';
+import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, submittedForm } from '#source/client/forms.ts';
+import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
+import { Sheet } from '#source/client/parts/dialog.tsx';
 import {
-  isFiltering,
+  CheckboxField,
+  MultipleSelectField,
+  RangeSliderField,
+  SelectField,
+  SliderField,
+  TextField,
+  TextKind,
+} from '#source/client/parts/fields.tsx';
+import { labelsOf, Select, SelectLook } from '#source/client/parts/select.tsx';
+import {
   listFilterFrom,
   listQuery,
   ListQueryName,
-  LotOrder,
   lotOrderList,
 } from '#source/contract/list-query.ts';
 import { boardColumns } from '#source/domain/board.ts';
@@ -35,431 +50,329 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const PRICE_STEP_IN_CENTS = 500_000;
 const AREA_STEP_IN_SQUARE_DECIMETERS = 500;
-const LARGEST_ROOM_COUNT = 4;
-const roomCounts = Array.from({ length: LARGEST_ROOM_COUNT }, (_, index) => index + 1);
+const SOON_DAY_COUNT = 7;
+const CHECKED_VALUE = 'true';
+const ANY_VALUE = '';
 const verdicts = [
   Verdict.WORTHWHILE,
   Verdict.BELOW_TARGET,
   Verdict.INCOMPLETE,
   Verdict.LOSS,
 ] as const;
+const verdictOptions = verdicts.map((verdict) => ({
+  label: verdictLabel(verdict),
+  value: verdict,
+}));
+const columnOptions = boardColumns().map((column) => ({
+  label: boardColumnLabel(column),
+  value: column,
+}));
+const kindOptions = Object.values(PropertyKind).map((kind) => ({
+  label: propertyKindLabel(kind),
+  value: kind,
+}));
+const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
+  label: saleTypeLabel(saleType),
+  value: saleType,
+}));
+const floorOptions = [
+  { label: copy.anyCount, value: ANY_VALUE },
+  { label: copy.groundFloor, value: CHECKED_VALUE },
+] as const;
+const garageOptions = [{ label: copy.anyCount, value: ANY_VALUE }] as const;
 
-export function LotFilters(props: LotFiltersProps): ReactNode {
+export function FilterBar(props: FilterBarProps): ReactNode {
   const navigate = useNavigate();
-  const [kinds, setKinds] = useState<readonly PropertyKind[]>(props.filter.kinds);
+  const [isOpen, setIsOpen] = useState(false);
+  const go = (filter: ListFilter): void => {
+    void navigate(props.listPath(listQuery(filter, FIRST_PAGE_NUMBER)));
+  };
+  const filterCount = filterChips(props.filter).length;
+  return (
+    <div className="filter-bar">
+      <div className="chip-row">
+        <Select
+          label={copy.verdict}
+          look={SelectLook.CHIP}
+          onChange={(value) => {
+            go({ ...props.filter, verdicts: chosenOf(verdicts, value) });
+          }}
+          isActive={props.filter.verdicts.length > 0}
+          options={withAny(verdictOptions)}
+          summary={(values) => filterChipText(copy.verdict, firstLabel(verdictOptions, values))}
+          value={props.filter.verdicts[0] ?? ANY_VALUE}
+        />
+        <Select
+          label={copy.triage}
+          look={SelectLook.CHIP}
+          onChange={(value) => {
+            go({ ...props.filter, columns: chosenOf(boardColumns(), value) });
+          }}
+          isActive={props.filter.columns.length > 0}
+          options={withAny(columnOptions)}
+          summary={(values) => filterChipText(copy.triage, firstLabel(columnOptions, values))}
+          value={props.filter.columns[0] ?? ANY_VALUE}
+        />
+        <Select
+          label={copy.filterAuctionDays}
+          look={SelectLook.CHIP}
+          onChange={(value) => {
+            go({ ...props.filter, auctionDayCount: value === ANY_VALUE ? null : SOON_DAY_COUNT });
+          }}
+          options={[
+            { label: copy.anyChoice, value: ANY_VALUE },
+            { label: auctionSoonText(SOON_DAY_COUNT), value: String(SOON_DAY_COUNT) },
+          ]}
+          isActive={props.filter.auctionDayCount != null}
+          summary={() => auctionSoonText(SOON_DAY_COUNT)}
+          value={props.filter.auctionDayCount == null ? ANY_VALUE : String(SOON_DAY_COUNT)}
+        />
+        <button
+          aria-expanded={isOpen}
+          className="filter-button"
+          data-state={filterCount > 0 ? 'active' : undefined}
+          onClick={() => setIsOpen(true)}
+          type="button"
+        >
+          {filterCountText(filterCount)}
+        </button>
+      </div>
+      <LotSort filter={props.filter} listPath={props.listPath} />
+      <Sheet
+        headAction={
+          <a className="dialog-action" href={props.listPath(new URLSearchParams())}>
+            {copy.clearAll}
+          </a>
+        }
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title={copy.filters}
+      >
+        <FilterForm
+          filter={props.filter}
+          listPath={props.listPath}
+          onDone={() => setIsOpen(false)}
+          ranges={props.ranges}
+        />
+      </Sheet>
+    </div>
+  );
+}
+
+function FilterForm(props: FilterFormProps): ReactNode {
+  const navigate = useNavigate();
+  const [kinds, setKinds] = useState<readonly string[]>(props.filter.kinds);
   const submit = (event: FormSubmit): void => {
     const filter = listFilterFrom(formQuery(submittedForm(event)));
-    navigate(
+    props.onDone();
+    void navigate(
       props.listPath(listQuery({ ...filter, order: props.filter.order }, FIRST_PAGE_NUMBER)),
     );
   };
-  const form = (): ReactNode => (
-    <form
-      className="form filter-form"
-      data-layout={props.isSidebar ? 'sidebar' : undefined}
-      onSubmit={submit}
-    >
-      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupVerdict}>
-        <ChoiceGroup
-          chosen={props.filter.verdicts}
-          label={verdictLabel}
-          legend={copy.verdict}
-          name={ListQueryName.VERDICT}
-          options={verdicts}
-        />
-        <ChoiceGroup
-          chosen={props.filter.columns}
-          label={boardColumnLabel}
-          legend={copy.boardColumn}
-          name={ListQueryName.COLUMN}
-          options={boardColumns()}
-        />
-        <CheckField
-          isChecked={props.filter.isAwaitingMyVote}
-          label={copy.awaitingMyVote}
-          name={ListQueryName.AWAITING_MY_VOTE}
-        />
-      </FilterGroup>
-      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupProperty}>
-        <ChoiceGroup
-          chosen={props.filter.kinds}
-          label={propertyKindLabel}
-          legend={copy.kind}
-          name={ListQueryName.KIND}
-          onChoose={setKinds}
-          options={Object.values(PropertyKind)}
-        />
-        <CountField
-          chosen={props.filter.minimumBedroomCount}
-          label={copy.filterBedrooms}
-          name={ListQueryName.BEDROOMS}
-        />
-        <CountField
-          chosen={props.filter.minimumBathroomCount}
-          label={copy.filterBathrooms}
-          name={ListQueryName.BATHROOMS}
-        />
-        <RangeField
-          bounds={props.ranges.areaInSquareDecimeters}
-          chosen={{
-            maximum: props.filter.maximumAreaInSquareDecimeters,
-            minimum: props.filter.minimumAreaInSquareDecimeters,
-          }}
-          format={formatArea}
-          label={copy.filterArea}
-          maximumLabel={copy.filterMaximumArea}
-          maximumName={ListQueryName.MAXIMUM_AREA}
-          minimumLabel={copy.filterMinimumArea}
-          minimumName={ListQueryName.MINIMUM_AREA}
-          step={AREA_STEP_IN_SQUARE_DECIMETERS}
-          unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
-        />
-        {kinds.includes(PropertyKind.APARTMENT) ? (
-          <fieldset className="choices">
-            <legend>{copy.filterApartment}</legend>
-            <CheckField
-              isChecked={props.filter.isGroundFloor}
-              label={copy.filterGroundFloor}
-              name={ListQueryName.GROUND_FLOOR}
-            />
-            <CheckField
-              isChecked={props.filter.hasElevator}
-              label={copy.filterElevator}
-              name={ListQueryName.ELEVATOR}
-            />
-          </fieldset>
-        ) : null}
-      </FilterGroup>
-      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupValues}>
-        <RangeField
-          bounds={props.ranges.priceInCents}
-          chosen={{
-            maximum: props.filter.maximumPriceInCents,
-            minimum: props.filter.minimumPriceInCents,
-          }}
-          format={formatWholeMoney}
-          label={copy.filterPrice}
-          maximumLabel={copy.filterMaximumPrice}
-          maximumName={ListQueryName.MAXIMUM_PRICE}
-          minimumLabel={copy.filterMinimumPrice}
-          minimumName={ListQueryName.MINIMUM_PRICE}
-          step={PRICE_STEP_IN_CENTS}
-          unit={CENTS_PER_REAL}
-        />
-        <SliderField
-          chosen={props.filter.minimumDiscountInBasisPoints}
-          highest={props.ranges.discountInBasisPoints.maximum}
-          label={copy.filterMinimumDiscount}
-          name={ListQueryName.MINIMUM_DISCOUNT}
-          step={BASIS_POINTS_PER_PERCENT}
-        />
-      </FilterGroup>
-      <FilterGroup isCollapsible={props.isSidebar} title={copy.filterGroupAuction}>
-        <TextField
-          label={copy.city}
-          name={ListQueryName.CITY}
-          isNumeric={false}
-          value={props.filter.city}
-        />
-        <TextField
-          label={copy.district}
-          name={ListQueryName.DISTRICT}
-          isNumeric={false}
-          value={props.filter.district}
-        />
-        <ChoiceGroup
-          chosen={props.filter.saleTypes}
-          label={saleTypeLabel}
-          legend={copy.saleType}
-          name={ListQueryName.SALE_TYPE}
-          options={Object.values(SaleType)}
-        />
-        <TextField
-          label={copy.filterAuctionDays}
-          name={ListQueryName.AUCTION_DAYS}
-          isNumeric
-          value={inUnits(props.filter.auctionDayCount, 1)}
-        />
-      </FilterGroup>
-      <div className="field">
-        <CheckField
-          isChecked={props.filter.isUnknownKept}
-          label={copy.filterKeepUnknown}
-          name={ListQueryName.UNKNOWN_KEPT}
-        />
-        <p className="muted">{copy.filterKeepUnknownHelp}</p>
-      </div>
-      <div className="heading-row">
-        <button className="button" type="submit">
-          {copy.applyFilters}
-        </button>
-        <a className="button button-quiet" href={props.listPath(new URLSearchParams())}>
+  const price = props.ranges.priceInCents;
+  const area = props.ranges.areaInSquareDecimeters;
+  return (
+    <form className="filter-form" onSubmit={submit}>
+      <MultipleSelectField
+        defaultValues={props.filter.verdicts}
+        label={copy.verdict}
+        name={ListQueryName.VERDICT}
+        options={verdictOptions}
+        summary={(values) => choiceSummary(labelsOf(verdictOptions, values))}
+      />
+      <MultipleSelectField
+        defaultValues={props.filter.columns}
+        label={copy.triageColumn}
+        name={ListQueryName.COLUMN}
+        options={columnOptions}
+        summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
+      />
+      <CheckboxField
+        isDefaultChecked={props.filter.isAwaitingMyVote}
+        label={copy.awaitingMyVote}
+        name={ListQueryName.AWAITING_MY_VOTE}
+        value={CHECKED_VALUE}
+      />
+      <MultipleSelectField
+        defaultValues={props.filter.kinds}
+        label={copy.kind}
+        name={ListQueryName.KIND}
+        onChange={setKinds}
+        options={kindOptions}
+        summary={(values) => choiceSummary(labelsOf(kindOptions, values))}
+      />
+      <TextField
+        defaultValue={countText(props.filter.minimumBedroomCount)}
+        hint={copy.wholeNumberHint}
+        kind={TextKind.NUMERIC}
+        label={copy.bedroomsMinimum}
+        name={ListQueryName.BEDROOMS}
+        placeholder={copy.anyCount}
+      />
+      <TextField
+        defaultValue={countText(props.filter.minimumBathroomCount)}
+        hint={copy.wholeNumberHint}
+        kind={TextKind.NUMERIC}
+        label={copy.bathroomsMinimum}
+        name={ListQueryName.BATHROOMS}
+        placeholder={copy.anyCount}
+      />
+      <SelectField defaultValue={ANY_VALUE} isExample label={copy.garage} options={garageOptions} />
+      <SelectField
+        defaultValue={props.filter.isGroundFloor ? CHECKED_VALUE : ANY_VALUE}
+        label={copy.floor}
+        name={ListQueryName.GROUND_FLOOR}
+        options={floorOptions}
+      />
+      {kinds.includes(PropertyKind.APARTMENT) ? (
+        <div className="field-group">
+          <p className="field-label">{copy.apartmentOnly}</p>
+          <CheckboxField
+            isDefaultChecked={props.filter.hasElevator}
+            label={copy.elevatorChip}
+            name={ListQueryName.ELEVATOR}
+            value={CHECKED_VALUE}
+          />
+        </div>
+      ) : null}
+      <RangeSliderField
+        format={formatWholeArea}
+        high={
+          props.filter.maximumAreaInSquareDecimeters ??
+          ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)
+        }
+        highLabel={copy.filterMaximumArea}
+        highName={ListQueryName.MAXIMUM_AREA}
+        label={copy.filterArea}
+        low={
+          props.filter.minimumAreaInSquareDecimeters ??
+          floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)
+        }
+        lowLabel={copy.filterMinimumArea}
+        lowName={ListQueryName.MINIMUM_AREA}
+        maximum={ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)}
+        minimum={floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)}
+        step={AREA_STEP_IN_SQUARE_DECIMETERS}
+        unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
+      />
+      <RangeSliderField
+        format={formatWholeMoney}
+        high={props.filter.maximumPriceInCents ?? ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
+        highLabel={copy.filterMaximumPrice}
+        highName={ListQueryName.MAXIMUM_PRICE}
+        label={copy.filterPrice}
+        low={props.filter.minimumPriceInCents ?? floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
+        lowLabel={copy.filterMinimumPrice}
+        lowName={ListQueryName.MINIMUM_PRICE}
+        maximum={ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
+        minimum={floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
+        step={PRICE_STEP_IN_CENTS}
+        unit={CENTS_PER_REAL}
+      />
+      <SliderField
+        defaultValue={props.filter.minimumDiscountInBasisPoints ?? 0}
+        format={formatWholePercent}
+        label={copy.minimumDiscount}
+        maximum={ceilingOf(props.ranges.discountInBasisPoints.maximum, BASIS_POINTS_PER_PERCENT)}
+        minimum={0}
+        name={ListQueryName.MINIMUM_DISCOUNT}
+        step={BASIS_POINTS_PER_PERCENT}
+        unit={BASIS_POINTS_PER_PERCENT}
+      />
+      <TextField defaultValue={props.filter.city} label={copy.city} name={ListQueryName.CITY} />
+      <TextField
+        defaultValue={props.filter.district}
+        label={copy.district}
+        name={ListQueryName.DISTRICT}
+      />
+      <MultipleSelectField
+        defaultValues={props.filter.saleTypes}
+        label={copy.saleType}
+        name={ListQueryName.SALE_TYPE}
+        options={saleTypeOptions}
+        summary={(values) => choiceSummary(labelsOf(saleTypeOptions, values))}
+      />
+      <TextField
+        defaultValue={countText(props.filter.auctionDayCount)}
+        kind={TextKind.NUMERIC}
+        label={copy.filterAuctionDays}
+        name={ListQueryName.AUCTION_DAYS}
+      />
+      <CheckboxField
+        isDefaultChecked={props.filter.isUnknownKept}
+        label={copy.filterKeepUnknown}
+        name={ListQueryName.UNKNOWN_KEPT}
+        value={CHECKED_VALUE}
+      />
+      <p className="filter-note">{copy.filterKeepUnknownHelp}</p>
+      <div className="dialog-actions">
+        <Button isSubmit>{copy.applyFilters}</Button>
+        <ButtonLink href={props.listPath(new URLSearchParams())} tone={ButtonTone.SECONDARY}>
           {copy.clearFilters}
-        </a>
+        </ButtonLink>
       </div>
     </form>
   );
-  return props.isSidebar ? (
-    form()
-  ) : (
-    <details className="panel" open={isFiltering(props.filter)}>
-      <summary>{copy.filterLots}</summary>
-      {form()}
-    </details>
-  );
 }
 
-function FilterGroup(props: FilterGroupProps): ReactNode {
-  return props.isCollapsible ? (
-    <details className="filter-group" open>
-      <summary>{props.title}</summary>
-      <div className="filter-group-body">{props.children}</div>
-    </details>
-  ) : (
-    <div className="form-inline">{props.children}</div>
-  );
-}
-
-export function LotSort(props: LotSortProps): ReactNode {
+function LotSort(props: LotSortProps): ReactNode {
   const navigate = useNavigate();
-  const choose = (text: string): void => {
-    const order = enumValue(lotOrderList(), text) ?? LotOrder.VERDICT;
-    navigate(props.listPath(listQuery({ ...props.filter, order }, FIRST_PAGE_NUMBER)));
-  };
+  const options = lotOrderList().map((order) => ({ label: lotOrderLabel(order), value: order }));
   return (
-    <div className="sort-row">
-      <label htmlFor="lot-order">{copy.sortLots}</label>
-      <select id="lot-order" onChange={(event) => choose(event.currentTarget.value)}>
-        {lotOrderList().map((order) => (
-          <option key={order} selected={props.filter.order === order} value={order}>
-            {lotOrderLabel(order)}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Select
+      label={copy.sortLots}
+      look={SelectLook.INLINE}
+      onChange={(value) => {
+        const order = enumValue(lotOrderList(), value) ?? props.filter.order;
+        void navigate(props.listPath(listQuery({ ...props.filter, order }, FIRST_PAGE_NUMBER)));
+      }}
+      options={options}
+      summary={(values) => sortText(labelsOf(options, values)[0] ?? '')}
+      value={props.filter.order}
+    />
   );
 }
 
-function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>): ReactNode {
-  const [chosen, setChosen] = useState<readonly T[]>(props.chosen);
-  const summary = (): string => choiceSummary(chosen.map((option) => props.label(option)));
-  const update = (event: FormEvent<HTMLFieldSetElement>): void => {
-    const list = event.currentTarget;
-    if (!(list instanceof HTMLFieldSetElement)) {
-      return;
-    }
-    const checked: T[] = [];
-    for (const option of props.options) {
-      const input = list.querySelector(`input[value="${option}"]`);
-      if (!(input instanceof HTMLInputElement) || !input.checked) {
-        continue;
-      }
-      checked.push(option);
-    }
-    setChosen(checked);
-    props.onChoose?.(checked);
-  };
-  return (
-    <div className="field">
-      <span className="label">{props.legend}</span>
-      <details className="multi-select">
-        <summary>{summary()}</summary>
-        <fieldset className="multi-select-list" onChange={update}>
-          <legend className="visually-hidden">{props.legend}</legend>
-          {props.options.map((option) => (
-            <label key={option} className="check">
-              <input
-                defaultChecked={props.chosen.includes(option)}
-                name={props.name}
-                type="checkbox"
-                value={option}
-              />
-              {props.label(option)}
-            </label>
-          ))}
-        </fieldset>
-      </details>
-    </div>
-  );
+function withAny(options: readonly SelectOption[]): readonly SelectOption[] {
+  return [{ label: copy.anyChoice, value: ANY_VALUE }, ...options];
 }
 
-function RangeField(props: RangeFieldProps): ReactNode {
-  const lowest: number = Math.floor(props.bounds.minimum / props.step) * props.step;
-  const highest = (): number => Math.ceil(props.bounds.maximum / props.step) * props.step;
-  const [low, setLow] = useState(props.chosen.minimum ?? lowest);
-  const [high, setHigh] = useState(props.chosen.maximum ?? highest());
-  const submitted = (value: number, bound: number): string =>
-    value === bound ? '' : String(Math.round(value / props.unit));
-  return (
-    <div className="field range-field">
-      <span className="label">{props.label}</span>
-      <p className="range-values">
-        {props.format(low)} – {props.format(high)}
-      </p>
-      <div className="dual-range">
-        <input
-          aria-label={props.minimumLabel}
-          max={highest()}
-          min={lowest}
-          onChange={(event) => setLow(Math.min(Number(event.currentTarget.value), high))}
-          step={props.step}
-          type="range"
-          value={low}
-        />
-        <input
-          aria-label={props.maximumLabel}
-          max={highest()}
-          min={lowest}
-          onChange={(event) => setHigh(Math.max(Number(event.currentTarget.value), low))}
-          step={props.step}
-          type="range"
-          value={high}
-        />
-      </div>
-      <input name={props.minimumName} type="hidden" defaultValue={submitted(low, lowest)} />
-      <input name={props.maximumName} type="hidden" defaultValue={submitted(high, highest())} />
-    </div>
-  );
+function chosenOf<T extends string>(options: readonly T[], value: string): readonly T[] {
+  const chosen = enumValue(options, value);
+  return chosen == null ? [] : [chosen];
 }
 
-function SliderField(props: SliderFieldProps): ReactNode {
-  const highest = (): number => Math.ceil(props.highest / props.step) * props.step;
-  const [value, setValue] = useState(props.chosen ?? 0);
-  return (
-    <div className="field range-field">
-      <label htmlFor={`filter-${props.name}`}>{props.label}</label>
-      <p className="range-values">{formatPercent(value)}</p>
-      <input
-        className="slider"
-        id={`filter-${props.name}`}
-        max={highest()}
-        min={0}
-        onChange={(event) => setValue(Number(event.currentTarget.value))}
-        step={props.step}
-        type="range"
-        value={value}
-      />
-      <input
-        name={props.name}
-        type="hidden"
-        defaultValue={value === 0 ? '' : String(Math.round(value / props.step))}
-      />
-    </div>
-  );
+function firstLabel(options: readonly SelectOption[], values: readonly string[]): string | null {
+  const [label] = labelsOf(options, values);
+  return label == null ? null : label.toLowerCase();
 }
 
-function TextField(props: TextFieldProps): ReactNode {
-  return (
-    <div className="field">
-      <label htmlFor={`filter-${props.name}`}>{props.label}</label>
-      <input
-        defaultValue={props.value}
-        id={`filter-${props.name}`}
-        inputMode={props.isNumeric ? 'numeric' : undefined}
-        name={props.name}
-        type="text"
-      />
-    </div>
-  );
+function countText(count: number | null): string {
+  return count == null ? '' : String(count);
 }
 
-function CountField(props: CountFieldProps): ReactNode {
-  return (
-    <div className="field">
-      <label htmlFor={`filter-${props.name}`}>{props.label}</label>
-      <select id={`filter-${props.name}`} name={props.name}>
-        <option value="">{copy.anyCount}</option>
-        {roomCounts.map((count) => (
-          <option key={count} selected={props.chosen === count} value={String(count)}>
-            {countAtLeastText(count)}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+function floorOf(value: number, step: number): number {
+  return Math.floor(value / step) * step;
 }
 
-function CheckField(props: CheckFieldProps): ReactNode {
-  return (
-    <label className="check">
-      <input defaultChecked={props.isChecked} name={props.name} type="checkbox" value="true" />
-      {props.label}
-    </label>
-  );
+function ceilingOf(value: number, step: number): number {
+  return Math.ceil(value / step) * step;
 }
 
-function inUnits(value: number | null, unit: number): string {
-  return value == null ? '' : String(Math.round(value / unit));
-}
-
-type CheckFieldProps = {
-  isChecked: boolean;
-  label: string;
-  name: ListQueryName;
-};
-
-type ChoiceGroupProps<T extends string> = {
-  chosen: readonly T[];
-  label: (option: T) => string;
-  legend: string;
-  name: ListQueryName;
-  onChoose?: (chosen: readonly T[]) => void;
-  options: readonly T[];
-};
-
-type CountFieldProps = {
-  chosen: number | null;
-  label: string;
-  name: ListQueryName;
-};
-
-type FilterGroupProps = {
-  children: ReactNode;
-  isCollapsible: boolean;
-  title: string;
-};
-
-type LotFiltersProps = {
+type FilterBarProps = {
   filter: ListFilter;
-  isSidebar: boolean;
   listPath: (query: URLSearchParams) => string;
+  ranges: ListRanges;
+};
+
+type FilterFormProps = {
+  filter: ListFilter;
+  listPath: (query: URLSearchParams) => string;
+  onDone: () => void;
   ranges: ListRanges;
 };
 
 type LotSortProps = {
   filter: ListFilter;
   listPath: (query: URLSearchParams) => string;
-};
-
-type RangeFieldProps = {
-  bounds: ListRanges['priceInCents'];
-  chosen: RangeChoice;
-  format: (value: number) => string;
-  label: string;
-  maximumLabel: string;
-  maximumName: ListQueryName;
-  minimumLabel: string;
-  minimumName: ListQueryName;
-  step: number;
-  unit: number;
-};
-
-type RangeChoice = {
-  maximum: number | null;
-  minimum: number | null;
-};
-
-type SliderFieldProps = {
-  chosen: number | null;
-  highest: number;
-  label: string;
-  name: ListQueryName;
-  step: number;
-};
-
-type TextFieldProps = {
-  isNumeric: boolean;
-  label: string;
-  name: ListQueryName;
-  value: string;
 };

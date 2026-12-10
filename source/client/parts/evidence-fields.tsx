@@ -1,26 +1,28 @@
 import type { ReactNode } from 'react';
 import { copy, evidenceLabel } from '#source/client/copy.ts';
+import { SelectField, TextField } from '#source/client/parts/fields.tsx';
 import { EvidenceClass } from '#source/domain/evidence.ts';
+
+const evidenceOptions = Object.values(EvidenceClass).map((evidenceClass) => ({
+  label: evidenceLabel(evidenceClass),
+  value: evidenceClass,
+}));
 
 export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
   return (
-    <>
-      <label htmlFor={`${props.prefix}-evidence`}>{copy.evidence}</label>
-      <select defaultValue={props.evidenceClass} id={`${props.prefix}-evidence`} name="evidence">
-        {Object.values(EvidenceClass).map((item) => (
-          <option key={item} value={item}>
-            {evidenceLabel(item)}
-          </option>
-        ))}
-      </select>
-      <label htmlFor={`${props.prefix}-source`}>{copy.source}</label>
-      <input defaultValue={props.source} id={`${props.prefix}-source`} name="source" type="text" />
-    </>
+    <div className="field-row">
+      <SelectField
+        defaultValue={props.evidenceClass}
+        label={copy.evidence}
+        name="evidence"
+        options={evidenceOptions}
+      />
+      <TextField defaultValue={props.source} label={copy.source} name="source" />
+    </div>
   );
 }
 
 type EvidenceFieldsProps = {
   evidenceClass: EvidenceClass;
-  prefix: string;
   source: string;
 };

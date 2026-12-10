@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
-import type { LotPageView } from '#source/contract/api.ts';
+import type { ChecklistRequest, LotPageView } from '#source/contract/api.ts';
 import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence.ts';
 import { answerChecklist } from '#source/client/api/lots.ts';
 import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
-import { formText, submittedForm } from '#source/client/forms.ts';
+import { formText } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { SelectField, TextField } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { checklist, ChecklistStatus } from '#source/domain/diligence.ts';
+
+const statusOptions = Object.values(ChecklistStatus).map((status) => ({
+  label: checklistStatusLabel(status),
+  value: status,
+}));
 
 export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
@@ -34,65 +39,43 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
 
 function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    const status =
-      enumValue(Object.values(ChecklistStatus), formText(form, 'status')) ?? ChecklistStatus.OPEN;
-    await action.run(async () =>
-      answerChecklist(props.opportunityId, {
-        item: props.entry.item,
-        note: formText(form, 'note'),
-        source: formText(form, 'source'),
-        status,
-      }),
-    );
-  };
+  const answer = (form: FormData): ChecklistRequest => ({
+    item: props.entry.item,
+    note: formText(form, 'note'),
+    source: formText(form, 'source'),
+    status:
+      enumValue(Object.values(ChecklistStatus), formText(form, 'status')) ?? ChecklistStatus.OPEN,
+  });
   return (
     <li data-critical={String(props.entry.isCritical)}>
-      <details>
-        <summary>
-          {checklistLabel(props.entry.item)}
-          {props.entry.needsLawyer ? (
-            <>
-              {' '}
-              <span className="badge">{copy.needsLawyer}</span>
-            </>
-          ) : null}{' '}
-          · {answerText(props.answer)}
-        </summary>
-        <form className="form form-inline" key={contentKey(props.answer)} onSubmit={submit}>
-          <label htmlFor={`status-${props.entry.item}`}>{copy.bidStatus}</label>
-          <select id={`status-${props.entry.item}`} name="status">
-            {Object.values(ChecklistStatus).map((status) => (
-              <option
-                key={status}
-                selected={(props.answer?.status ?? ChecklistStatus.OPEN) === status}
-                value={status}
-              >
-                {checklistStatusLabel(status)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor={`note-${props.entry.item}`}>{copy.note}</label>
-          <input
-            defaultValue={props.answer?.note ?? ''}
-            id={`note-${props.entry.item}`}
-            name="note"
-            type="text"
-          />
-          <label htmlFor={`source-${props.entry.item}`}>{copy.source}</label>
-          <input
-            defaultValue={props.answer?.source ?? ''}
-            id={`source-${props.entry.item}`}
-            name="source"
-            type="text"
-          />
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.save}
-          </button>
-        </form>
-      </details>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () => answerChecklist(props.opportunityId, answer(form)))
+        }
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={checklistLabel(props.entry.item)}
+        triggerContent={
+          <>
+            <span className="row-trigger-title">
+              {checklistLabel(props.entry.item)}
+              {props.entry.needsLawyer ? <span className="badge">{copy.needsLawyer}</span> : null}
+            </span>
+            <span className="row-trigger-note">{answerText(props.answer)}</span>
+          </>
+        }
+        triggerLabel={checklistLabel(props.entry.item)}
+      >
+        <SelectField
+          defaultValue={props.answer?.status ?? ChecklistStatus.OPEN}
+          label={copy.bidStatus}
+          name="status"
+          options={statusOptions}
+        />
+        <TextField defaultValue={props.answer?.note ?? ''} label={copy.note} name="note" />
+        <TextField defaultValue={props.answer?.source ?? ''} label={copy.source} name="source" />
+      </FormDialog>
     </li>
   );
 }

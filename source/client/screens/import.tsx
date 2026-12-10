@@ -9,6 +9,9 @@ import { enumValue } from '#source/client/enums.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Button } from '#source/client/parts/button.tsx';
+import { FileField } from '#source/client/parts/fields.tsx';
+import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ListProblem, RowProblem } from '#source/contract/list-import.ts';
 
 export function ImportScreen(): ReactNode {
@@ -45,8 +48,7 @@ export function ImportScreen(): ReactNode {
   };
   return (
     <>
-      <h1>{copy.import}</h1>
-      <p className="muted">{copy.importHelp}</p>
+      <PageHeader subtitle={copy.importHelp} title={copy.import} />
       <div className="stack">
         {outcome?.end === ImportEnd.REFUSED ? (
           <ForeignListPanel problem={outcome?.problem ?? ''} />
@@ -58,15 +60,18 @@ export function ImportScreen(): ReactNode {
             <p>{copy.importStoppedHelp}</p>
           </section>
         ) : null}
-        <form className="panel form" onSubmit={submit}>
-          <label htmlFor="import-file">{copy.importFile}</label>
-          <input accept=".csv,text/csv" id="import-file" name="file" required type="file" />
-          <button aria-disabled={isRunning ? 'true' : 'false'} className="button" type="submit">
-            {copy.import}
-          </button>
+        <form className="panel form-page" onSubmit={submit}>
+          <FileField accept=".csv,text/csv" isRequired label={copy.importFile} name="file" />
+          <div className="dialog-actions">
+            <Button isBusy={isRunning} isSubmit>
+              {copy.import}
+            </Button>
+          </div>
           {isRunning ? (
-            <div className="stack">
-              <label htmlFor="import-progress">{copy.importProgress}</label>
+            <div className="field-group">
+              <label className="field-label" htmlFor="import-progress">
+                {copy.importProgress}
+              </label>
               <progress
                 className="progress"
                 id="import-progress"

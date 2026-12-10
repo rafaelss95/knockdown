@@ -59,7 +59,7 @@ function AppBar(): ReactNode {
           isExample
           label={copy.vocabulary}
           shape={IconButtonShape.ROUNDED}
-          title={copy.vocabulary}
+          tooltip={copy.vocabulary}
         />
         <AccountMenu placement={MenuPlacement.BAR} />
       </div>
@@ -194,7 +194,7 @@ function ThemeToggle(): ReactNode {
       label={copy.theme}
       onClick={() => chooseTheme(toggledTheme(theme))}
       shape={IconButtonShape.SQUARE}
-      title={copy.theme}
+      tooltip={copy.theme}
     />
   );
 }

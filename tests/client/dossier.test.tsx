@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -39,7 +40,8 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   });
   const checklist = section('Checklist de diligência');
   const [first] = within(checklist).getAllByRole('listitem');
-  const item = first ?? checklist;
+  fireEvent.click(within(first ?? checklist).getByRole('button'));
+  const item = await screen.findByRole('dialog');
   fireEvent.input(within(item).getByLabelText('Observação'), { target: { value: 'Tudo certo' } });
   fireEvent.click(within(item).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
@@ -66,7 +68,7 @@ test('simulates another group without changing the deal', async () => {
   const panel = result.closest('section') ?? document.body;
   expect(within(panel).getAllByRole('row')).toHaveLength(MEMBER_ROW_COUNT);
   expect(panel).toHaveTextContent('Lance máximo pelo bolso');
-  fireEvent.change(screen.getByLabelText('Cotas'), { target: { value: 'typed' } });
+  await chooseOption(screen.getByLabelText('Cotas'), 'Percentuais digitados');
   fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
   await waitFor(() => {
     expect(

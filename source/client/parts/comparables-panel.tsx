@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { ComparableRequest, LotPageView } from '#source/contract/api.ts';
 import {
   adoptComparablePrice,
@@ -14,30 +13,24 @@ import {
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format.ts';
-import { formText, optionalCents, submittedForm } from '#source/client/forms.ts';
+import { formText, optionalCents } from '#source/client/forms.ts';
+import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { auctionDateOf } from '#source/domain/calendar.ts';
 import { ComparableReach, pricePerSquareMeter } from '#source/domain/comparable.ts';
 
-const reachOrder = [
+const reachOptions = [
   ComparableReach.BUILDING,
   ComparableReach.STREET,
   ComparableReach.DISTRICT,
-] as const;
+].map((reach) => ({ label: comparableReachLabel(reach), value: reach }));
 
 export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const formAction = useViewAction<LotPageView>((view) => props.onView(view));
   const opportunityId: string = props.view.opportunity.id;
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const formElement = event.currentTarget;
-    const isSaved = await action.run(async () =>
-      recordComparable(opportunityId, comparableFrom(submittedForm(event))),
-    );
-    if (isSaved && formElement instanceof HTMLFormElement) {
-      formElement.reset();
-    }
-  };
   return (
     <section aria-labelledby="comparables-title" className="panel">
       <h2 id="comparables-title">{copy.comparables}</h2>
@@ -110,37 +103,38 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           ))}
         </ul>
       ) : null}
-      <details>
-        <summary>{copy.comparablesNew}</summary>
-        <form className="form form-inline" onSubmit={submit}>
-          <label htmlFor="comparable-link">{copy.comparableLink}</label>
-          <input id="comparable-link" name="link" required type="url" />
-          <label htmlFor="comparable-price">{copy.comparablePrice}</label>
-          <input id="comparable-price" inputMode="decimal" name="price" required type="text" />
-          <label htmlFor="comparable-area">{copy.comparableArea}</label>
-          <input id="comparable-area" inputMode="decimal" name="area" required type="text" />
-          <label htmlFor="comparable-reach">{copy.comparableReach}</label>
-          <select id="comparable-reach" name="reach">
-            {reachOrder.map((reach) => (
-              <option key={reach} value={reach}>
-                {comparableReachLabel(reach)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="comparable-observed">{copy.comparableObservedOn}</label>
-          <input
-            defaultValue={todayDate()}
-            id="comparable-observed"
-            name="observedOn"
-            required
-            type="date"
+      <ProblemList problems={action.problems()} />
+      <FormDialog
+        isSaving={formAction.isSaving()}
+        onSubmit={async (form) =>
+          formAction.run(async () => recordComparable(opportunityId, comparableFrom(form)))
+        }
+        problems={formAction.problems()}
+        submitLabel={copy.addComparable}
+        title={copy.comparablesNew}
+        triggerLabel={copy.comparablesNew}
+      >
+        <TextField isRequired kind={TextKind.URL} label={copy.comparableLink} name="link" />
+        <div className="field-row">
+          <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparablePrice} name="price" />
+          <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparableArea} name="area" />
+        </div>
+        <div className="field-row">
+          <SelectField
+            defaultValue={ComparableReach.BUILDING}
+            label={copy.comparableReach}
+            name="reach"
+            options={reachOptions}
           />
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.addComparable}
-          </button>
-        </form>
-      </details>
+          <TextField
+            defaultValue={todayDate()}
+            isRequired
+            kind={TextKind.DATE}
+            label={copy.comparableObservedOn}
+            name="observedOn"
+          />
+        </div>
+      </FormDialog>
     </section>
   );
 }

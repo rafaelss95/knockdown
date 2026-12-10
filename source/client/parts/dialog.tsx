@@ -1,0 +1,204 @@
+import type { ReactNode } from 'react';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Drawer } from '@base-ui/react/drawer';
+import { useState } from 'react';
+import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import type { IconKind } from '#source/client/parts/icon.tsx';
+import { copy } from '#source/client/copy.ts';
+import { ButtonContent, buttonLook } from '#source/client/parts/button.tsx';
+import { Icon, IconKind as Icons } from '#source/client/parts/icon.tsx';
+import { Tooltip } from '#source/client/parts/tooltip.tsx';
+import { usePhoneScreen } from '#source/client/view-preference.ts';
+
+export function Dialog(props: DialogProps): ReactNode {
+  const [isOpen, setIsOpen] = useState(false);
+  const isPhone = usePhoneScreen();
+  const look = triggerLook(props);
+  const changeOpen = (isNowOpen: boolean): void => {
+    setIsOpen(isNowOpen);
+    if (!isNowOpen) {
+      props.onClose?.();
+    }
+  };
+  const close = (): void => {
+    changeOpen(false);
+  };
+  const label = props.triggerContent ?? (
+    <ButtonContent icon={props.triggerIcon}>{props.triggerLabel}</ButtonContent>
+  );
+  const popup = (
+    <DialogPopup
+      description={props.description}
+      headAction={props.headAction}
+      isPhone={isPhone}
+      title={props.title}
+    >
+      {props.children(close)}
+    </DialogPopup>
+  );
+  if (isPhone) {
+    return (
+      <Drawer.Root onOpenChange={changeOpen} open={isOpen} swipeDirection="down">
+        <Drawer.Trigger className={look.className} data-size={look.size}>
+          {label}
+        </Drawer.Trigger>
+        {popup}
+      </Drawer.Root>
+    );
+  }
+  return (
+    <BaseDialog.Root onOpenChange={changeOpen} open={isOpen}>
+      <BaseDialog.Trigger className={look.className} data-size={look.size}>
+        {label}
+      </BaseDialog.Trigger>
+      {popup}
+    </BaseDialog.Root>
+  );
+}
+
+export function ModalDialog(props: ModalDialogProps): ReactNode {
+  const isPhone = usePhoneScreen();
+  const popup = (
+    <DialogPopup isPhone={isPhone} title={props.title}>
+      {props.children}
+    </DialogPopup>
+  );
+  if (isPhone) {
+    return (
+      <Drawer.Root onOpenChange={props.onOpenChange} open={props.isOpen} swipeDirection="down">
+        {popup}
+      </Drawer.Root>
+    );
+  }
+  return (
+    <BaseDialog.Root onOpenChange={props.onOpenChange} open={props.isOpen}>
+      {popup}
+    </BaseDialog.Root>
+  );
+}
+
+function DialogPopup(props: DialogPopupProps): ReactNode {
+  const body = (
+    <>
+      {props.description == null ? null : <p className="dialog-description">{props.description}</p>}
+      <div className="dialog-body">{props.children}</div>
+    </>
+  );
+  if (props.isPhone) {
+    return (
+      <Drawer.Portal>
+        <Drawer.Backdrop className="dialog-backdrop" />
+        <Drawer.Viewport className="dialog-viewport">
+          <Drawer.Popup className="dialog">
+            <header className="dialog-head">
+              <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
+              {props.headAction}
+              <Tooltip label={copy.close}>
+                <Drawer.Close aria-label={copy.close} className="dialog-close">
+                  <Icon kind={Icons.CLOSE} />
+                </Drawer.Close>
+              </Tooltip>
+            </header>
+            <Drawer.Content className="dialog-content">{body}</Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    );
+  }
+  return (
+    <BaseDialog.Portal>
+      <BaseDialog.Backdrop className="dialog-backdrop" />
+      <BaseDialog.Viewport className="dialog-viewport">
+        <BaseDialog.Popup className="dialog">
+          <header className="dialog-head">
+            <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
+            {props.headAction}
+            <Tooltip label={copy.close}>
+              <BaseDialog.Close aria-label={copy.close} className="dialog-close">
+                <Icon kind={Icons.CLOSE} />
+              </BaseDialog.Close>
+            </Tooltip>
+          </header>
+          {body}
+        </BaseDialog.Popup>
+      </BaseDialog.Viewport>
+    </BaseDialog.Portal>
+  );
+}
+
+function triggerLook(props: DialogProps): TriggerLook {
+  if (props.triggerContent != null) {
+    return { className: 'row-trigger', size: null };
+  }
+  return buttonLook(props.triggerTone, props.triggerSize);
+}
+
+export function Sheet(props: SheetProps): ReactNode {
+  const isPhone = usePhoneScreen();
+  return (
+    <Drawer.Root
+      onOpenChange={props.onOpenChange}
+      open={props.isOpen}
+      swipeDirection={isPhone ? 'down' : 'right'}
+    >
+      <Drawer.Portal>
+        <Drawer.Backdrop className="sheet-backdrop" />
+        <Drawer.Viewport className="sheet-viewport">
+          <Drawer.Popup className="sheet">
+            <header className="dialog-head">
+              <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
+              {props.headAction}
+              <Tooltip label={copy.close}>
+                <Drawer.Close aria-label={copy.close} className="dialog-close">
+                  <Icon kind={Icons.CLOSE} />
+                </Drawer.Close>
+              </Tooltip>
+            </header>
+            <Drawer.Content className="sheet-content">{props.children}</Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  );
+}
+
+type DialogPopupProps = {
+  children: ReactNode;
+  description?: string | undefined;
+  headAction?: ReactNode;
+  isPhone: boolean;
+  title: string;
+};
+
+type DialogProps = {
+  children: (close: () => void) => ReactNode;
+  description?: string | undefined;
+  headAction?: ReactNode;
+  onClose?: (() => void) | undefined;
+  title: string;
+  triggerContent?: ReactNode;
+  triggerIcon?: IconKind | undefined;
+  triggerLabel: string;
+  triggerSize?: ButtonSize | undefined;
+  triggerTone?: ButtonTone | undefined;
+};
+
+type ModalDialogProps = {
+  children: ReactNode;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  title: string;
+};
+
+type SheetProps = {
+  children: ReactNode;
+  headAction?: ReactNode;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  title: string;
+};
+
+type TriggerLook = {
+  className: string;
+  size: string | null;
+};

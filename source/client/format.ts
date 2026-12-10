@@ -13,6 +13,7 @@ const decimalFormat = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: FRACTION_DIGIT_COUNT,
   minimumFractionDigits: FRACTION_DIGIT_COUNT,
 });
+const wholeFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const calendarDateFormat = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'medium',
   timeZone: 'UTC',
@@ -43,10 +44,22 @@ export function formatMoney(amountInCents: number | null): string {
   return amountInCents == null ? '' : moneyFormat.format(amountInCents / CENTS_PER_REAL);
 }
 
+export function moneyOrDash(amountInCents: number | null): string {
+  return amountInCents == null ? '-' : formatMoney(amountInCents);
+}
+
 export function formatPercent(basisPoints: number | null): string {
   return basisPoints == null
     ? ''
     : `${decimalFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
+}
+
+export function formatWholePercent(basisPoints: number): string {
+  return `${wholeFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
+}
+
+export function formatWholeArea(squareDecimeters: number): string {
+  return `${wholeFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)} m²`;
 }
 
 export function formatArea(squareDecimeters: number | null): string {

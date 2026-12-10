@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 
@@ -30,7 +31,7 @@ test('adds a lot by hand and opens it', async () => {
   type('Estado', 'se');
   type('Cidade', 'Aracaju');
   type('Preço', '120.000,00');
-  fireEvent.change(screen.getByLabelText('Tipo de imóvel'), { target: { value: 'land' } });
+  await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Terreno');
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /^Terreno · /u }),

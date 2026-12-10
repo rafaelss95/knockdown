@@ -57,7 +57,7 @@ export const copy = {
   addOpportunity: 'Adicionar um lote à mão',
   addReview: 'Registrar uma revisão profissional',
   address: 'Endereço',
-  adoptComparablePrice: 'Usar como preço de venda',
+  adoptComparablePrice: 'Usar como hipótese',
   afterAuction: 'Depois do arremate',
   afterAuctionNote:
     'Os prazos são os que o curso ensina. Confira cada um no edital e com o advogado. Os dias úteis não descontam feriados.',
@@ -73,6 +73,7 @@ export const copy = {
   anyColumn: 'Qualquer coluna',
   anyCount: 'Qualquer',
   anyKind: 'Qualquer tipo',
+  apartmentOnly: 'Só para apartamento',
   applyFilters: 'Filtrar',
   appraisal: 'Avaliação',
   appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
@@ -101,10 +102,13 @@ export const copy = {
   auctioneer: 'Leiloeiro',
   author: 'Registrado por',
   automaticAuthor: 'Knockdown',
+  automation: 'Automação',
   awaitingMyVote: 'Só os lotes esperando meu voto',
   awaitingMyVoteChip: 'Esperando meu voto',
   backToList: 'Voltar ao visual atual',
   backToLots: 'Voltar para os lotes',
+  bathroomsMinimum: 'Banheiros (mínimo)',
+  bedroomsMinimum: 'Quartos (mínimo)',
   bidAboveCeiling: 'Este lance está acima do teto do grupo.',
   bidAmount: 'Lance',
   bidLimit: 'Lance limite',
@@ -116,6 +120,8 @@ export const copy = {
   blankChoice: 'Não informado',
   board: 'Quadro',
   boardColumn: 'Coluna do quadro',
+  boardPaused:
+    'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
   breakEvenNote: 'Cálculos sobre hipóteses. São limites, não recomendações.',
   breakEvenTitle: 'Pontos de equilíbrio',
   buyerDebts: 'Dívidas que o comprador paga',
@@ -149,6 +155,7 @@ export const copy = {
   columnMinimum: 'Mínimo',
   columnNotes: 'Obs.',
   columnRuler: 'Régua',
+  columnRules: 'Regras por coluna',
   columnStage: 'Praça',
   columnVerdict: 'Veredito · base do cálculo',
   commissionRule: 'Regra da comissão',
@@ -161,7 +168,7 @@ export const copy = {
   comparablesEmpty:
     'Nenhum anúncio registrado. Procure na OLX e nos portais, primeiro no mesmo condomínio, depois na mesma rua e no mesmo bairro, com tipo e área parecidos.',
   comparablesNeedArea: 'Informe a área do lote para sugerir um preço de venda.',
-  comparablesNew: 'Registrar um anúncio',
+  comparablesNew: 'Adicionar anúncio',
   comparablesWeak:
     'Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.',
   confirmBid: 'Registrar o lance dado',
@@ -208,7 +215,13 @@ export const copy = {
   downloadCosts: 'Baixar a planilha de custos',
   dropHere: 'Soltar aqui',
   dueOn: 'até',
+  editAssumptions: 'Editar as premissas',
   editCostLine: 'Editar ou remover esta linha',
+  editDealTerms: 'Alterar a estrutura e a regra de saída',
+  editLinks: 'Editar os links',
+  editMember: 'Alterar',
+  editSavedSearch: 'Editar a busca salva',
+  editScenario: 'Ajustar o cenário',
   elevatorChip: 'Com elevador',
   email: 'E-mail',
   emptyActivity: 'Nada aconteceu sozinho ainda.',
@@ -266,11 +279,13 @@ export const copy = {
     'O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:',
   foreignListTitle: 'Este arquivo não é uma lista da CAIXA',
   formula: 'Fórmula',
+  garage: 'Garagem',
   generatedBy: 'Gerado por',
   gridLayout: 'Ver em grade',
   groundFloor: 'Térreo',
   groupName: 'Nome do grupo',
   groupSettings: 'Membros e premissas',
+  groupVote: 'Voto do grupo',
   groups: 'Grupos',
   heldNote:
     'Os movimentos automáticos deste card estão parados até um membro avançá-lo ou retomá-los.',
@@ -288,6 +303,7 @@ export const copy = {
   incomeTaxNote:
     'O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.',
   interest: 'Juros',
+  inviteByEmail: 'Convidar por e-mail',
   join: 'Entrar neste negócio',
   joinOrCreateGroup: 'Entrar ou criar grupo',
   joinWithInvite: 'Entrar com convite',
@@ -298,6 +314,7 @@ export const copy = {
   layoutChoice: 'Forma de mostrar os lotes',
   limitingMember: 'Limita o grupo',
   link: 'Link',
+  linkPending: 'falta o link',
   listAvailable: 'A lista pode ser baixada sem upload',
   listLayout: 'Ver em lista',
   listNote: 'veredito é cálculo sobre as premissas do grupo, não recomendação · FR-30',
@@ -397,6 +414,7 @@ export const copy = {
   parkingSpaces: 'Vagas',
   partOfAggregate: 'Parte da linha a detalhar',
   pausedLink: 'Salvar alvo',
+  pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
   pausedText:
     'o Knockdown não move cards sozinho até o grupo salvar o alvo, a triagem por voto continua valendo',
   pausedTitle: 'Automação pausada',
@@ -441,6 +459,7 @@ export const copy = {
     'Cole o texto da matrícula e toque em Marcar pelo texto. As marcações são sugestões: confira antes de salvar.',
   referenceDate: 'Data de referência',
   registerBid: 'Registrar lance',
+  registerLotByHand: 'Registrar lote manualmente',
   registrationNumber: 'Número de registro',
   rejectedRows: 'Linhas não lidas',
   rejectedRowsHelp:
@@ -449,6 +468,7 @@ export const copy = {
   removeFilter: 'Remover o filtro',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
   resetFilters: 'Limpar filtros',
+  restartOnboarding: 'Reiniciar o onboarding',
   result: 'Resultado',
   resumeMoves: 'Retomar os movimentos automáticos',
   returnCeiling: 'Teto pelo retorno',
@@ -460,6 +480,7 @@ export const copy = {
   role: 'Papel',
   ruler: 'Régua do negócio',
   rulerHelp: 'Arraste o martelo ou use as setas do teclado para testar um lance.',
+  rulesAndAutomation: 'Regras e automação',
   runSimulation: 'Simular',
   saleDrop: 'O preço de venda pode cair',
   saleObject: 'O que vai a leilão',
@@ -525,6 +546,7 @@ export const copy = {
   totalCost: 'Custo total',
   triage: 'Triagem',
   triageAnalyze: 'Analisar',
+  triageColumn: 'Coluna da triagem',
   triageDiscard: 'Descartar',
   tryAgain: 'Tentar de novo',
   tryShowcase: 'Testar o visual novo',
@@ -559,6 +581,7 @@ export const copy = {
   waitingFor: 'Esperando',
   waitingForReview: 'Esperando revisão',
   weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
+  wholeNumberHint: 'Só número inteiro. Vazio mostra todos.',
 } as const;
 
 export const problemTexts: Readonly<Record<string, string>> = {
@@ -1693,8 +1716,28 @@ export function rangeText(minimum: string | null, maximum: string | null): strin
   return `${minimum} a ${maximum}`;
 }
 
+export function filterChipText(name: string, value: string | null): string {
+  return `${name}: ${value ?? 'todos'}`;
+}
+
+export function filterCountText(count: number): string {
+  return count === 0 ? copy.filters : `${copy.filters} · ${String(count)}`;
+}
+
+export function auctionSoonText(dayCount: number): string {
+  return `Leilão em ${String(dayCount)} dias`;
+}
+
+export function sortText(orderLabel: string): string {
+  return `${copy.sortLots}: ${orderLabel}`;
+}
+
 export function auctionWithinText(dayCount: number): string {
   return `Leilão em até ${String(dayCount)} dias`;
+}
+
+export function boardSummaryText(lotCount: number, columnCount: number): string {
+  return `${lotCountText(lotCount)} · ${String(columnCount)} colunas · cada coluna mostra a sua regra de entrada`;
 }
 
 export function lotCountText(count: number): string {

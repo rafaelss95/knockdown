@@ -1,55 +1,78 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import { saveDocuments } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
-import { formText, submittedForm } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { formText } from '#source/client/forms.ts';
+import { ButtonSize } from '#source/client/parts/button.tsx';
+import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.run(async () =>
-      saveDocuments(props.view.opportunity.id, {
-        noticeLink: formText(form, 'noticeLink'),
-        propertyRecordLink: formText(form, 'propertyRecordLink'),
-        sourceLink: formText(form, 'sourceLink'),
-      }),
-    );
-  };
+  const { opportunity } = props.view;
+  const documents = [
+    { label: copy.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
+    { label: copy.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },
+    {
+      label: copy.propertyRecordLink,
+      link: opportunity.propertyRecordLink,
+      name: 'propertyRecordLink',
+    },
+  ] as const;
   return (
     <section aria-labelledby="documents-title" className="panel">
       <h2 id="documents-title">{copy.documents}</h2>
-      <form className="form" key={contentKey(props.view.opportunity)} onSubmit={submit}>
-        <label htmlFor="source-link">{copy.sourceLink}</label>
-        <input
-          defaultValue={props.view.opportunity.lot.link}
-          id="source-link"
-          name="sourceLink"
-          type="url"
-        />
-        <label htmlFor="notice-link">{copy.noticeLink}</label>
-        <input
-          defaultValue={props.view.opportunity.noticeLink}
-          id="notice-link"
-          name="noticeLink"
-          type="url"
-        />
-        <label htmlFor="record-link">{copy.propertyRecordLink}</label>
-        <input
-          defaultValue={props.view.opportunity.propertyRecordLink}
-          id="record-link"
-          name="propertyRecordLink"
-          type="url"
-        />
-        <ProblemList problems={action.problems()} />
-        <button className="button" disabled={action.isSaving()} type="submit">
-          {copy.save}
-        </button>
-      </form>
+      <ul className="document-list">
+        {documents.map((document) => (
+          <li className="document-row" key={document.name}>
+            <Icon kind={IconKind.FILE} />
+            <span className="document-name">{document.label}</span>
+            {document.link.length > 0 ? (
+              <a
+                aria-label={document.label}
+                className="document-link"
+                href={document.link}
+                rel="noreferrer"
+                target="_blank"
+              >
+                <Icon kind={IconKind.ARROW_UP_RIGHT} />
+              </a>
+            ) : (
+              <span className="document-pending">{copy.linkPending}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () =>
+            saveDocuments(opportunity.id, {
+              noticeLink: formText(form, 'noticeLink'),
+              propertyRecordLink: formText(form, 'propertyRecordLink'),
+              sourceLink: formText(form, 'sourceLink'),
+            }),
+          )
+        }
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={copy.documents}
+        triggerIcon={IconKind.PEN}
+        triggerLabel={copy.editLinks}
+        triggerSize={ButtonSize.SMALL}
+      >
+        {documents.map((document) => (
+          <TextField
+            defaultValue={document.link}
+            key={document.name}
+            kind={TextKind.URL}
+            label={document.label}
+            name={document.name}
+          />
+        ))}
+      </FormDialog>
     </section>
   );
 }

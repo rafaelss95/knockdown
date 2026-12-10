@@ -21,6 +21,7 @@ export enum IconKind {
   FILTER = 'filter',
   FLOOR = 'floor',
   GRID = 'grid',
+  GRIP = 'grip',
   HAMMER = 'hammer',
   HELP = 'help',
   HISTORY = 'history',
@@ -101,6 +102,8 @@ function iconPath(kind: IconKind): string {
       return 'M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4';
     case IconKind.GRID:
       return 'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1z';
+    case IconKind.GRIP:
+      return 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01';
     case IconKind.HAMMER:
       return 'M15 12l-9.373 9.373a1 1 0 0 1-3.001-3L12 9M18 15l4-4M21.5 11.5l-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5';
     case IconKind.HELP:

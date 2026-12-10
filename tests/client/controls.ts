@@ -1,0 +1,51 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+
+export async function chooseOption(trigger: HTMLElement, name: string): Promise<void> {
+  fireEvent.click(trigger);
+  press(await screen.findByRole('option', { name }));
+}
+
+export async function toggleOptions(trigger: HTMLElement, names: readonly string[]): Promise<void> {
+  fireEvent.click(trigger);
+  for (const name of names) {
+    press(await screen.findByRole('option', { name }));
+  }
+  closeOptions();
+}
+
+function closeOptions(): void {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+}
+
+export function slide(label: string, value: number): void {
+  fireEvent.change(screen.getByRole('slider', { name: label }), {
+    target: { value: String(value) },
+  });
+}
+
+function press(element: HTMLElement): void {
+  fireEvent.pointerMove(element);
+  fireEvent.pointerDown(element);
+  fireEvent.mouseDown(element);
+  fireEvent.pointerUp(element);
+  fireEvent.mouseUp(element);
+  fireEvent.click(element);
+}
+
+export async function openDialog(
+  container: HTMLElement,
+  name: RegExp | string,
+  title = String(name),
+): Promise<HTMLElement> {
+  fireEvent.click(within(container).getByRole('button', { name }));
+  return screen.findByRole('dialog', { name: title });
+}
+
+export async function dialogClosed(): Promise<void> {
+  await waitFor(() => {
+    const open = screen.queryByRole('dialog');
+    if (open != null) {
+      throw new TypeError(`The dialog ${open.textContent ?? ''} is still open.`);
+    }
+  });
+}

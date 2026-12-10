@@ -3,6 +3,7 @@ import { MotionConfig } from 'motion/react';
 import { BrowserRouter } from 'react-router';
 import { CurrentGroupProvider, useCurrentGroupState } from '#source/client/current-group.ts';
 import { useLinkNavigation } from '#source/client/link-navigation.ts';
+import { TooltipProvider } from '#source/client/parts/tooltip.tsx';
 import { ApplicationRoutes } from '#source/client/router.tsx';
 import { Shell } from '#source/client/shell.tsx';
 
@@ -10,7 +11,9 @@ export function Application(): ReactNode {
   return (
     <BrowserRouter>
       <MotionConfig reducedMotion="user">
-        <ApplicationFrame />
+        <TooltipProvider>
+          <ApplicationFrame />
+        </TooltipProvider>
       </MotionConfig>
     </BrowserRouter>
   );

@@ -1,25 +1,35 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import { saveDealTerms } from '#source/client/api/lots.ts';
 import { copy, purchaseStructureLabel } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
-import { formText, submittedForm } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { formText } from '#source/client/forms.ts';
+import { ButtonSize } from '#source/client/parts/button.tsx';
+import { SelectField, TextAreaField } from '#source/client/parts/fields.tsx';
+import { FigureList } from '#source/client/parts/figure-list.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { PurchaseStructure } from '#source/domain/group.ts';
 import { DealAssumption } from '#source/domain/review.ts';
 
+const structureOptions = [
+  { label: '-', value: '' },
+  ...Object.values(PurchaseStructure).map((structure) => ({
+    label: purchaseStructureLabel(structure),
+    value: structure,
+  })),
+];
+
 export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const { opportunity } = props.view;
   const isReviewed: boolean = props.view.analysis.reviews.some((entry) =>
     entry.review.subjects.includes(DealAssumption.PURCHASE_STRUCTURE),
   );
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.run(async () =>
-      saveDealTerms(props.view.opportunity.id, {
+  const submit = async (form: FormData): Promise<boolean> =>
+    action.run(async () =>
+      saveDealTerms(opportunity.id, {
         exitRule: formText(form, 'exitRule'),
         purchaseStructure: enumValue(
           Object.values(PurchaseStructure),
@@ -27,34 +37,45 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
         ),
       }),
     );
-  };
   return (
     <section aria-labelledby="terms-title" className="panel">
       <h2 id="terms-title">{copy.dealTerms}</h2>
-      <form className="form" key={contentKey(props.view.opportunity)} onSubmit={submit}>
-        <label htmlFor="purchase-structure">{copy.purchaseStructure}</label>
-        <select id="purchase-structure" name="purchaseStructure">
-          <option value="">-</option>
-          {Object.values(PurchaseStructure).map((structure) => (
-            <option
-              key={structure}
-              selected={props.view.opportunity.purchaseStructure === structure}
-              value={structure}
-            >
-              {purchaseStructureLabel(structure)}
-            </option>
-          ))}
-        </select>
-        <p className="muted">
-          {isReviewed ? copy.reviewedByLawyer : copy.purchaseStructurePending}
-        </p>
-        <label htmlFor="exit-rule">{copy.exitRule}</label>
-        <textarea defaultValue={props.view.opportunity.exitRule} id="exit-rule" name="exitRule" />
-        <ProblemList problems={action.problems()} />
-        <button className="button" disabled={action.isSaving()} type="submit">
-          {copy.save}
-        </button>
-      </form>
+      <FigureList
+        figures={[
+          {
+            label: copy.purchaseStructure,
+            value:
+              opportunity.purchaseStructure == null
+                ? '-'
+                : purchaseStructureLabel(opportunity.purchaseStructure),
+          },
+          {
+            label: copy.exitRule,
+            value: opportunity.exitRule.length === 0 ? '-' : opportunity.exitRule,
+          },
+        ]}
+      />
+      <p className="panel-note">
+        {isReviewed ? copy.reviewedByLawyer : copy.purchaseStructurePending}
+      </p>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={submit}
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={copy.dealTerms}
+        triggerIcon={IconKind.PEN}
+        triggerLabel={copy.editDealTerms}
+        triggerSize={ButtonSize.SMALL}
+      >
+        <SelectField
+          defaultValue={opportunity.purchaseStructure ?? ''}
+          label={copy.purchaseStructure}
+          name="purchaseStructure"
+          options={structureOptions}
+        />
+        <TextAreaField defaultValue={opportunity.exitRule} label={copy.exitRule} name="exitRule" />
+      </FormDialog>
     </section>
   );
 }

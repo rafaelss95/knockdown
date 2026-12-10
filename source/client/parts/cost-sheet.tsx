@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { CostLineRequest, LotPageView } from '#source/contract/api.ts';
 import type { LotAnalysis, StoredCostLine } from '#source/contract/shared.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
@@ -13,19 +12,29 @@ import {
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format.ts';
-import {
-  clearTypedFields,
-  formText,
-  optionalBasisPoints,
-  optionalCents,
-  submittedForm,
-} from '#source/client/forms.ts';
+import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
+import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { CheckboxField, SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
+
+const groupOptions = Object.values(CostGroup).map((group) => ({
+  label: costGroupLabel(group),
+  value: group,
+}));
+const kindOptions = Object.values(CostLineKind).map((kind) => ({
+  label: costKindLabel(kind),
+  value: kind,
+}));
+const timingOptions = Object.values(CostTiming).map((timing) => ({
+  label: timingLabel(timing),
+  value: timing,
+}));
 
 export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>
@@ -46,33 +55,28 @@ export function CostSheet(props: CostSheetProps): ReactNode {
         ))}
         {props.analysis.debtLine ? <DebtCostLine line={props.analysis.debtLine} /> : null}
       </ul>
-      <details>
-        <summary>{copy.addCostLine}</summary>
-        <CostLineForm line={null} onView={props.onView} opportunityId={props.opportunityId} />
-      </details>
+      <CostLineDialog line={null} onView={props.onView} opportunityId={props.opportunityId} />
     </section>
   );
 }
 
 function CostLineItem(props: CostLineItemProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
   return (
     <li className="cost-line" data-evidence={props.line.evidence.evidenceClass}>
-      <p>
-        <strong>{props.line.label}</strong>{' '}
-        {props.line.isItemized ? (
-          <>
-            <span className="badge">{copy.partOfAggregate}</span>{' '}
-          </>
-        ) : null}
-        <span className="muted">
-          {costGroupLabel(props.line.group)} · {costKindLabel(props.line.kind)} ·{' '}
-          {timingLabel(props.line.timing)} · {evidenceLabel(props.line.evidence.evidenceClass)}
-        </span>{' '}
-        <span className="number">
+      <CostLineDialog line={props.line} onView={props.onView} opportunityId={props.opportunityId}>
+        <span className="evidence-mark" data-evidence={props.line.evidence.evidenceClass} />
+        <span className="row-trigger-title">
+          {props.line.label}
+          {props.line.isItemized ? <span className="badge">{copy.partOfAggregate}</span> : null}
+          <span className="row-trigger-note">
+            {costGroupLabel(props.line.group)} · {costKindLabel(props.line.kind)} ·{' '}
+            {timingLabel(props.line.timing)} · {evidenceLabel(props.line.evidence.evidenceClass)}
+          </span>
+        </span>
+        <span className="row-trigger-value">
           {props.amountInCents == null ? copy.calculationPending : formatMoney(props.amountInCents)}
         </span>
-      </p>
+      </CostLineDialog>
       {props.line.kind === CostLineKind.AGGREGATE ? (
         <p className="muted">
           {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
@@ -80,19 +84,6 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
           {formatMoney(props.amountInCents)}
         </p>
       ) : null}
-      <details>
-        <summary>{copy.editCostLine}</summary>
-        <CostLineForm line={props.line} onView={props.onView} opportunityId={props.opportunityId} />
-        <ProblemList problems={action.problems()} />
-        <button
-          className="button button-quiet"
-          disabled={action.isSaving()}
-          onClick={() => action.run(async () => removeCostLine(props.opportunityId, props.line.id))}
-          type="button"
-        >
-          {copy.remove}
-        </button>
-      </details>
     </li>
   );
 }
@@ -111,81 +102,75 @@ function DebtCostLine(props: DebtCostLineProps): ReactNode {
   );
 }
 
-function CostLineForm(props: CostLineFormProps): ReactNode {
+function CostLineDialog(props: CostLineDialogProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const prefix: string = props.line?.id ?? 'new';
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = event.currentTarget;
-    const isSaved = await action.run(async () =>
-      saveCostLine(props.opportunityId, props.line?.id ?? null, costLineFrom(submittedForm(event))),
-    );
-    if (isSaved && props.line == null && form instanceof HTMLFormElement) {
-      clearTypedFields(form);
-    }
-  };
+  const { line } = props;
   return (
-    <form className="form form-inline" key={contentKey(props.line)} onSubmit={submit}>
-      <label htmlFor={`${prefix}-label`}>{copy.label}</label>
-      <input
-        defaultValue={props.line?.label ?? ''}
-        id={`${prefix}-label`}
-        name="label"
-        required
-        type="text"
-      />
-      <label htmlFor={`${prefix}-group`}>{copy.costGroup}</label>
-      <select defaultValue={props.line?.group} id={`${prefix}-group`} name="group">
-        {Object.values(CostGroup).map((group) => (
-          <option key={group} value={group}>
-            {costGroupLabel(group)}
-          </option>
-        ))}
-      </select>
-      <label htmlFor={`${prefix}-kind`}>{copy.formula}</label>
-      <select defaultValue={props.line?.kind} id={`${prefix}-kind`} name="kind">
-        {Object.values(CostLineKind).map((kind) => (
-          <option key={kind} value={kind}>
-            {costKindLabel(kind)}
-          </option>
-        ))}
-      </select>
-      <label htmlFor={`${prefix}-parameter`}>
-        {copy.amount} / {copy.rate}
-      </label>
-      <input
-        defaultValue={props.line == null ? '' : parameterText(props.line)}
-        id={`${prefix}-parameter`}
-        inputMode="decimal"
-        name="parameter"
-        type="text"
-      />
-      <label htmlFor={`${prefix}-timing`}>{copy.timing}</label>
-      <select defaultValue={props.line?.timing} id={`${prefix}-timing`} name="timing">
-        {Object.values(CostTiming).map((timing) => (
-          <option key={timing} value={timing}>
-            {timingLabel(timing)}
-          </option>
-        ))}
-      </select>
-      <EvidenceFields
-        evidenceClass={props.line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS}
-        prefix={prefix}
-        source={props.line?.evidence.source ?? ''}
-      />
-      <label className="check">
-        <input
-          defaultChecked={props.line?.isItemized === true}
-          name="itemized"
-          type="checkbox"
-          value="yes"
+    <FormDialog
+      isSaving={action.isSaving()}
+      onSubmit={async (form) =>
+        action.run(async () =>
+          saveCostLine(props.opportunityId, line?.id ?? null, costLineFrom(form)),
+        )
+      }
+      problems={action.problems()}
+      secondaryAction={
+        line == null ? null : (
+          <Button
+            isDisabled={action.isSaving()}
+            onClick={() => action.run(async () => removeCostLine(props.opportunityId, line.id))}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.remove}
+          </Button>
+        )
+      }
+      submitLabel={copy.save}
+      title={line?.label ?? copy.addCostLine}
+      triggerContent={props.children}
+      triggerIcon={IconKind.PLUS}
+      triggerLabel={copy.addCostLine}
+    >
+      <TextField defaultValue={line?.label ?? ''} isRequired label={copy.label} name="label" />
+      <div className="field-row">
+        <SelectField
+          defaultValue={line?.group ?? CostGroup.ACQUISITION}
+          label={copy.costGroup}
+          name="group"
+          options={groupOptions}
         />
-        {copy.partOfAggregate}
-      </label>
-      <ProblemList problems={action.problems()} />
-      <button className="button" disabled={action.isSaving()} type="submit">
-        {copy.save}
-      </button>
-    </form>
+        <SelectField
+          defaultValue={line?.kind ?? CostLineKind.FIXED}
+          label={copy.formula}
+          name="kind"
+          options={kindOptions}
+        />
+      </div>
+      <div className="field-row">
+        <TextField
+          defaultValue={line == null ? '' : parameterText(line)}
+          kind={TextKind.DECIMAL}
+          label={`${copy.amount} / ${copy.rate}`}
+          name="parameter"
+        />
+        <SelectField
+          defaultValue={line?.timing ?? CostTiming.BEFORE_SALE}
+          label={copy.timing}
+          name="timing"
+          options={timingOptions}
+        />
+      </div>
+      <EvidenceFields
+        evidenceClass={line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS}
+        source={line?.evidence.source ?? ''}
+      />
+      <CheckboxField
+        isDefaultChecked={line?.isItemized === true}
+        label={copy.partOfAggregate}
+        name="itemized"
+        value="yes"
+      />
+    </FormDialog>
   );
 }
 
@@ -218,7 +203,8 @@ function parameterText(line: StoredCostLine): string {
     : centsToField(line.amountInCents);
 }
 
-type CostLineFormProps = {
+type CostLineDialogProps = {
+  children?: ReactNode;
   line: StoredCostLine | null;
   onView: (view: LotPageView) => void;
   opportunityId: string;

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { expect, test, vi } from 'vitest';
 import { emptySaleTerms } from '#source/domain/sale-terms.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -26,6 +27,7 @@ test('drags a card forward to the column under the pointer', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.pointerUp(window);
   fireEvent.click(handle);
+  expect(screen.queryByRole('menu')).toBeNull();
   await waitFor(() => {
     expect(
       within(columnNamed('Descoberto')).queryByRole('link', { name: /Rua Exemplo/u }),
@@ -34,8 +36,9 @@ test('drags a card forward to the column under the pointer', async () => {
   await expect(
     screen.findByText('Apartamento · Rua Exemplo, 100, Apto 201 foi para Em análise.'),
   ).resolves.toBeDefined();
-  expect(screen.queryByText('Soltar aqui')).toBeNull();
-  expect(screen.queryByLabelText('Mover para')).toBeNull();
+  await waitFor(() => {
+    expect(screen.queryByText('Soltar aqui')).toBeNull();
+  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -50,22 +53,22 @@ test('asks why before a card is dropped on the discarded column', async () => {
   expect(screen.queryByText('Soltar aqui')).toBeNull();
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
   fireEvent.pointerUp(window);
-  const reason = await screen.findByLabelText('Por que mover para Descartado?');
-  expect(
-    within(columnNamed('Descoberto')).getByRole('link', { name: /Rua Exemplo/u }),
-  ).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descartado?' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Mover' }));
   await expect(
-    screen.findByText('Diga por que o card volta ou sai do quadro.'),
+    within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
   ).resolves.toBeVisible();
-  fireEvent.input(reason, { target: { value: 'Ocupado por terceiros' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.input(within(dialog).getByLabelText('Motivo'), {
+    target: { value: 'Ocupado por terceiros' },
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Mover' }));
+  await dialogClosed();
   await waitFor(() => {
     expect(
       within(columnNamed('Descartado')).getByRole('link', { name: /Rua Exemplo/u }),
     ).toBeVisible();
   });
-  expect(screen.queryByLabelText('Por que mover para Descartado?')).toBeNull();
 });
 
 test('moves a card without dragging and puts it back when the move fails', async () => {
@@ -75,16 +78,18 @@ test('moves a card without dragging and puts it back when the move fails', async
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
-  const destination = screen.getByLabelText('Mover para');
-  expect(within(destination).queryByRole('option', { name: 'Descoberto' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-  expect(screen.queryByLabelText('Mover para')).toBeNull();
+  const menu = await screen.findByRole('menu', { name: 'Mover para' });
+  expect(within(menu).queryByRole('menuitem', { name: 'Descoberto' })).toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(handle);
-  fireEvent.change(screen.getByLabelText('Mover para'), { target: { value: 'discarded' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
-  await screen.findByLabelText('Por que mover para Descartado?');
-  fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-  expect(screen.queryByLabelText('Por que mover para Descartado?')).toBeNull();
+  await waitFor(() => {
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+  fireEvent.click(handle);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Descartado' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descartado?' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  await dialogClosed();
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => {
@@ -92,14 +97,48 @@ test('moves a card without dragging and puts it back when the move fails', async
     }),
   );
   fireEvent.click(handle);
-  fireEvent.change(screen.getByLabelText('Mover para'), { target: { value: 'in-analysis' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Em análise' }));
   await waitFor(() => {
     expect(
       within(columnNamed('Descoberto')).getByRole('link', { name: /Rua Exemplo/u }),
     ).toBeVisible();
   });
   await expect(screen.findByRole('alert')).resolves.toBeVisible();
+});
+
+test('shows the rules of each column and edits the saved search and the group vote', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/board`);
+  await screen.findByRole('button', { name: 'Regras e automação' });
+  const rules = await openDialog(document.body, 'Regras e automação');
+  await expect(within(rules).findByText('Regras por coluna')).resolves.toBeVisible();
+  const search = await openDialog(rules, /^Descoberto/u, 'Busca salva');
+  fireEvent.input(within(search).getByLabelText('Estados, separados por vírgula'), {
+    target: { value: 'se, al' },
+  });
+  fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
+    target: { value: 'Aracaju, , Maceió' },
+  });
+  fireEvent.click(within(search).getByRole('checkbox', { name: 'Apartamento' }));
+  fireEvent.input(within(search).getByLabelText('Preço máximo'), {
+    target: { value: '150.000,00' },
+  });
+  fireEvent.click(within(search).getByRole('button', { name: 'Salvar' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Busca salva' })).toBeNull();
+  });
+  await waitFor(() => {
+    expect(within(rules).getByRole('button', { name: /^Descoberto/u })).toHaveTextContent(
+      'SE, AL, Aracaju, Maceió',
+    );
+  });
+  const [vote] = within(rules).getAllByRole('combobox');
+  await chooseOption(vote ?? rules, 'Maioria das cotas');
+  await waitFor(() => {
+    expect(vote).toHaveTextContent('Maioria das cotas');
+  });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 function columnNamed(name: string): HTMLElement {

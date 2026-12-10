@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
@@ -64,39 +65,50 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
 test('joins the deal, sets the shares, and changes a member', async () => {
   await openNewLot();
   fireEvent.click(within(section('Membros')).getByRole('button', { name: 'Entrar neste negócio' }));
-  const contribution = await within(section('Membros')).findByLabelText('Aporte máximo');
-  type(contribution, '40.000,00');
-  fireEvent.click(
-    within(contribution.closest('form') ?? document.body).getByRole('button', { name: 'Salvar' }),
+  const member = await within(section('Membros')).findByRole('listitem');
+  const form = await openDialog(member, 'Alterar', 'owner');
+  type(within(form).getByLabelText('Aporte máximo'), '40.000,00');
+  await chooseOption(within(form).getByLabelText('Papel'), 'Titular do lance');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
+  await waitFor(() => {
+    expect(within(section('Membros')).getByRole('listitem')).toHaveTextContent(
+      'owner · Titular do lance',
+    );
+  });
+  await chooseOption(
+    within(section('Membros')).getByLabelText('Cotas'),
+    'Proporcional ao aporte máximo',
   );
   await waitFor(() => {
-    expect(within(section('Membros')).getByLabelText('Aporte máximo')).toHaveValue('40000,00');
-  });
-  fireEvent.change(within(section('Membros')).getByLabelText('Cotas'), {
-    target: { value: 'proportional' },
-  });
-  fireEvent.click(
-    within(section('Membros')).getAllByRole('button', { name: 'Salvar' })[0] ?? document.body,
-  );
-  await waitFor(() => {
-    expect(within(section('Membros')).getByLabelText('Cotas')).toHaveValue('proportional');
+    expect(within(section('Membros')).getByLabelText('Cotas')).toHaveTextContent(
+      'Proporcional ao aporte máximo',
+    );
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('records the purchase structure and a vote to enter the auction', async () => {
   await openNewLot();
-  const terms = section('Estrutura da compra e regra de saída');
-  fireEvent.change(within(terms).getByLabelText('Estrutura da compra'), {
-    target: { value: 'company' },
-  });
+  const terms = await openDialog(
+    section('Estrutura da compra e regra de saída'),
+    'Alterar a estrutura e a regra de saída',
+    'Estrutura da compra e regra de saída',
+  );
+  await chooseOption(
+    within(terms).getByLabelText('Estrutura da compra'),
+    'Uma empresa dos membros',
+  );
   type(within(terms).getByLabelText('Regra para sair antes da venda'), 'Vende ao grupo');
   fireEvent.click(within(terms).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
   await waitFor(() => {
-    expect(
-      within(section('Estrutura da compra e regra de saída')).getByLabelText('Estrutura da compra'),
-    ).toHaveValue('company');
+    expect(section('Estrutura da compra e regra de saída')).toHaveTextContent('Vende ao grupo');
   });
+  expect(section('Estrutura da compra e regra de saída')).toHaveTextContent(
+    'Uma empresa dos membros',
+  );
   fireEvent.click(within(section('Votação')).getByRole('button', { name: 'A favor' }));
   await waitFor(() => {
     expect(section('Votação')).toHaveTextContent('A favor: owner');
@@ -105,27 +117,29 @@ test('records the purchase structure and a vote to enter the auction', async () 
 
 test('asks to confirm a placed bid, records it, and changes or removes it', async () => {
   await openReferenceLot();
-  const bids = section('Lances deste lote');
+  const bids = await openDialog(section('Lances deste lote'), 'Registrar o lance');
   type(within(bids).getByLabelText('Caução'), 'muito');
   fireEvent.click(within(bids).getByRole('button', { name: 'Registrar o lance' }));
   await expect(within(bids).findByRole('alert')).resolves.toHaveTextContent(
     'A caução precisa ser um valor de zero ou mais.',
   );
   type(within(bids).getByLabelText('Caução'), '5.000,00');
-  fireEvent.change(within(bids).getByLabelText('Situação'), { target: { value: 'placed' } });
+  await chooseOption(within(bids).getByLabelText('Situação'), 'Dado');
   fireEvent.click(within(bids).getByRole('button', { name: 'Registrar o lance' }));
   const confirmation = await within(bids).findByRole('group');
   expect(confirmation).toHaveTextContent('R$ 78.556,78');
   expect(confirmation).toHaveTextContent('Caução R$ 5.000,00');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(confirmation).getByRole('button', { name: 'Voltar sem registrar' }));
   await within(bids).findByLabelText('Caução');
-  fireEvent.change(within(bids).getByLabelText('Situação'), { target: { value: 'placed' } });
+  await chooseOption(within(bids).getByLabelText('Situação'), 'Dado');
   fireEvent.click(within(bids).getByRole('button', { name: 'Registrar o lance' }));
   fireEvent.click(
     within(await within(bids).findByRole('group')).getByRole('button', {
       name: 'Registrar o lance dado',
     }),
   );
+  await dialogClosed();
   await waitFor(() => {
     expect(within(section('Lances deste lote')).getByRole('listitem')).toHaveTextContent('Dado');
   });
@@ -144,21 +158,23 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
 
 test('records a planned bid and moves the card by hand', async () => {
   await openNewLot();
-  const bids = section('Lances deste lote');
+  const bids = await openDialog(section('Lances deste lote'), 'Registrar o lance');
   type(within(bids).getByLabelText('Lance'), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: 'Registrar o lance' }));
+  await dialogClosed();
   await waitFor(() => {
     expect(within(section('Lances deste lote')).getByRole('listitem')).toHaveTextContent(
       'R$ 85.000,00 · Planejado',
     );
   });
-  const move = section('Mover');
+  const move = await openDialog(section('Mover'), 'Mover');
   fireEvent.click(within(move).getByRole('button', { name: 'Mover' }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
     'O card já está nessa coluna.',
   );
-  fireEvent.change(within(move).getByLabelText('Quadro'), { target: { value: 'in-analysis' } });
+  await chooseOption(within(move).getByLabelText('Quadro'), 'Em análise');
   fireEvent.click(within(move).getByRole('button', { name: 'Mover' }));
+  await dialogClosed();
   await waitFor(() => {
     expect(document.querySelector('[data-part="board-column"]')).toHaveTextContent('Em análise');
   });

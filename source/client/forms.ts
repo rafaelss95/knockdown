@@ -62,19 +62,6 @@ export function centsOrZero(form: FormData, name: string): number | null {
   return text.length === 0 ? 0 : parseCents(text);
 }
 
-export function clearTypedFields(form: HTMLFormElement): void {
-  for (const field of form.querySelectorAll('input')) {
-    if (field.type === 'checkbox') {
-      field.checked = false;
-      continue;
-    }
-    field.value = '';
-  }
-  for (const field of form.querySelectorAll('textarea')) {
-    field.value = '';
-  }
-}
-
 export type FormSubmit = FormEvent<HTMLFormElement>;
 
 type SubmitLike = {

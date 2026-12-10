@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { DebtRequest, LotPageView } from '#source/contract/api.ts';
 import type { StoredDebt } from '#source/contract/shared.ts';
 import type { LikelihoodEntry } from '#source/domain/debt.ts';
@@ -17,16 +16,11 @@ import {
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format.ts';
-import {
-  centsOrZero,
-  clearTypedFields,
-  FormError,
-  formText,
-  optionalCents,
-  submittedForm,
-} from '#source/client/forms.ts';
+import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
   DebtKind,
@@ -40,6 +34,18 @@ import {
   debtTotalInCents,
 } from '#source/domain/debt.ts';
 
+const debtKindOptions = Object.values(DebtKind).map((kind) => ({
+  label: debtKindLabel(kind),
+  value: kind,
+}));
+const debtStatusOptions = Object.values(DebtStatus).map((status) => ({
+  label: debtStatusLabel(status),
+  value: status,
+}));
+const debtPayerOptions = Object.values(DebtPayer).map((payer) => ({
+  label: debtPayerLabel(payer),
+  value: payer,
+}));
 const periodOrder = [
   DebtPeriod.BEFORE_ACQUISITION,
   DebtPeriod.ACQUISITION_YEAR,
@@ -49,15 +55,6 @@ const periodOrder = [
 
 export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const formElement = event.currentTarget;
-    const isSaved = await action.run(async () =>
-      recordDebt(props.view.opportunity.id, debtFrom(submittedForm(event))),
-    );
-    if (isSaved && formElement instanceof HTMLFormElement) {
-      clearTypedFields(formElement);
-    }
-  };
   return (
     <section aria-labelledby="debts-title" className="panel">
       <h2 id="debts-title">{copy.debtList}</h2>
@@ -68,53 +65,54 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         }
         view={props.view}
       />
-      <details>
-        <summary>{copy.addDebt}</summary>
-        <form className="form form-inline" onSubmit={submit}>
-          <label htmlFor="debt-kind">{copy.debtKind}</label>
-          <select defaultValue={DebtKind.MUNICIPAL_PROPERTY_TAX} id="debt-kind" name="kind">
-            {Object.values(DebtKind).map((kind) => (
-              <option key={kind} value={kind}>
-                {debtKindLabel(kind)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="debt-year">{copy.debtYear}</label>
-          <input id="debt-year" inputMode="numeric" name="year" type="text" />
-          <label htmlFor="debt-description">{copy.description}</label>
-          <input id="debt-description" name="description" type="text" />
-          <label htmlFor="debt-principal">{copy.principal}</label>
-          <input id="debt-principal" inputMode="decimal" name="principal" required type="text" />
-          <label htmlFor="debt-fine">{copy.fine}</label>
-          <input id="debt-fine" inputMode="decimal" name="fine" type="text" />
-          <label htmlFor="debt-interest">{copy.interest}</label>
-          <input id="debt-interest" inputMode="decimal" name="interest" type="text" />
-          <label htmlFor="debt-reference-date">{copy.referenceDate}</label>
-          <input id="debt-reference-date" name="referenceDate" required type="date" />
-          <label htmlFor="debt-status">{copy.debtStatus}</label>
-          <select defaultValue={DebtStatus.OPEN} id="debt-status" name="status">
-            {Object.values(DebtStatus).map((status) => (
-              <option key={status} value={status}>
-                {debtStatusLabel(status)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="debt-payer">{copy.debtPayer}</label>
-          <select id="debt-payer" name="payer">
-            {Object.values(DebtPayer).map((payer) => (
-              <option key={payer} value={payer}>
-                {debtPayerLabel(payer)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="debt-source">{copy.source}</label>
-          <input id="debt-source" name="source" required type="text" />
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.recordDebt}
-          </button>
-        </form>
-      </details>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () => recordDebt(props.view.opportunity.id, debtFrom(form)))
+        }
+        problems={action.problems()}
+        submitLabel={copy.recordDebt}
+        title={copy.addDebt}
+        triggerIcon={IconKind.PLUS}
+        triggerLabel={copy.addDebt}
+      >
+        <SelectField
+          defaultValue={DebtKind.MUNICIPAL_PROPERTY_TAX}
+          label={copy.debtKind}
+          name="kind"
+          options={debtKindOptions}
+        />
+        <div className="field-row">
+          <TextField kind={TextKind.NUMERIC} label={copy.debtYear} name="year" />
+          <TextField
+            isRequired
+            kind={TextKind.DATE}
+            label={copy.referenceDate}
+            name="referenceDate"
+          />
+        </div>
+        <TextField label={copy.description} name="description" />
+        <div className="field-row">
+          <TextField isRequired kind={TextKind.DECIMAL} label={copy.principal} name="principal" />
+          <TextField kind={TextKind.DECIMAL} label={copy.fine} name="fine" />
+          <TextField kind={TextKind.DECIMAL} label={copy.interest} name="interest" />
+        </div>
+        <div className="field-row">
+          <SelectField
+            defaultValue={DebtStatus.OPEN}
+            label={copy.debtStatus}
+            name="status"
+            options={debtStatusOptions}
+          />
+          <SelectField
+            defaultValue={DebtPayer.BUYER}
+            label={copy.debtPayer}
+            name="payer"
+            options={debtPayerOptions}
+          />
+        </div>
+        <TextField isRequired label={copy.source} name="source" />
+      </FormDialog>
     </section>
   );
 }

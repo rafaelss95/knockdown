@@ -32,6 +32,7 @@ const allowedPackagesByLayer: PackageRules = {
   [Layer.CHECKS]: [],
   [Layer.CLIENT]: [
     '@base-ui/react/checkbox',
+    '@base-ui/react/collapsible',
     '@base-ui/react/dialog',
     '@base-ui/react/drawer',
     '@base-ui/react/field',

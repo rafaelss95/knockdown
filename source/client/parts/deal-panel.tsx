@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { DealMember } from '#source/contract/shared.ts';
 import type { GroupPlan } from '#source/domain/group.ts';
@@ -18,63 +17,59 @@ import {
   formatMoney,
   formatPercent,
 } from '#source/client/format.ts';
-import {
-  formText,
-  optionalBasisPoints,
-  optionalCents,
-  submittedForm,
-} from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
+import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
+import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FigureList } from '#source/client/parts/figure-list.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { groupSimulationPath } from '#source/client/paths.ts';
 import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group.ts';
 
+const shareModeOptions = Object.values(ShareMode).map((mode) => ({
+  label: shareModeLabel(mode),
+  value: mode,
+}));
+const roleOptions = Object.values(MemberRole).map((role) => ({
+  label: roleLabel(role),
+  value: role,
+}));
+
 export function DealPanel(props: DealPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const opportunityId: string = props.view.opportunity.id;
   const plan: GroupPlan | null = props.view.analysis.groupPlan;
-  const chooseMode = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    const shareMode =
-      enumValue(Object.values(ShareMode), formText(form, 'shareMode')) ?? ShareMode.EQUAL;
-    await action.run(async () => chooseShareMode(opportunityId, { shareMode }));
+  const chooseMode = (value: string): void => {
+    const shareMode = enumValue(Object.values(ShareMode), value) ?? ShareMode.EQUAL;
+    void action.run(async () => chooseShareMode(opportunityId, { shareMode }));
   };
   return (
     <section aria-labelledby="deal-title" className="panel">
-      <h2 id="deal-title">{copy.members}</h2>
-      <p>
-        <button
-          className="button button-quiet"
-          disabled={action.isSaving()}
+      <div className="panel-head">
+        <h2 id="deal-title">{copy.members}</h2>
+        <Button
+          isDisabled={action.isSaving()}
           onClick={() => action.run(async () => joinDeal(opportunityId))}
-          type="button"
+          size={ButtonSize.SMALL}
+          tone={ButtonTone.SECONDARY}
         >
           {copy.join}
-        </button>
-      </p>
-      <form
-        className="form form-inline"
-        key={props.view.opportunity.shareMode}
-        onSubmit={chooseMode}
-      >
-        <label htmlFor="share-mode">{copy.shareMode}</label>
-        <select defaultValue={props.view.opportunity.shareMode} id="share-mode" name="shareMode">
-          {Object.values(ShareMode).map((mode) => (
-            <option key={mode} value={mode}>
-              {shareModeLabel(mode)}
-            </option>
-          ))}
-        </select>
-        <button className="button" disabled={action.isSaving()} type="submit">
-          {copy.save}
-        </button>
-      </form>
+        </Button>
+      </div>
+      <SelectField
+        label={copy.shareMode}
+        onChange={chooseMode}
+        options={shareModeOptions}
+        value={props.view.opportunity.shareMode}
+      />
       <ProblemList problems={action.problems()} />
-      <ul className="stack">
+      <ul className="member-list">
         {props.view.analysis.members.map((member, index) => (
           <MemberItem
-            key={contentKey(member)}
+            key={member.personId}
             index={index}
             member={member}
             onView={props.onView}
@@ -88,26 +83,18 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           {groupProblemText(problem, props.view.analysis.members)}
         </p>
       ))}
-      {((current) =>
-        current ? (
-          <>
-            <dl className="figures">
-              <div className="figure-item">
-                <dt>{copy.pocketCeiling}</dt>
-                <dd>{formatMoney(current.pocketCeilingInCents)}</dd>
-              </div>
-              <div className="figure-item">
-                <dt>{copy.pocketBidLimit}</dt>
-                <dd>{formatMoney(current.pocketBidLimitInCents)}</dd>
-              </div>
-              <div className="figure-item">
-                <dt>{copy.ceiling}</dt>
-                <dd>{formatMoney(current.groupBidCeilingInCents)}</dd>
-              </div>
-            </dl>
-            <p className="muted">{bindingLabel(current.bindingLimit)}</p>
-          </>
-        ) : null)(plan)}
+      {plan == null ? null : (
+        <>
+          <FigureList
+            figures={[
+              { label: copy.pocketCeiling, value: formatMoney(plan.pocketCeilingInCents) },
+              { label: copy.pocketBidLimit, value: formatMoney(plan.pocketBidLimitInCents) },
+              { label: copy.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
+            ]}
+          />
+          <p className="panel-note">{bindingLabel(plan.bindingLimit)}</p>
+        </>
+      )}
       <a href={groupSimulationPath(opportunityId)}>{copy.simulateGroup}</a>
     </section>
   );
@@ -115,71 +102,65 @@ export function DealPanel(props: DealPanelProps): ReactNode {
 
 function MemberItem(props: MemberItemProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const memberPlan = (): MemberPlan | null =>
-    props.view.analysis.groupPlan?.members[props.index] ?? null;
-  const isLimiting = (): boolean =>
+  const memberPlan = props.view.analysis.groupPlan?.members[props.index] ?? null;
+  const isLimiting =
     props.view.analysis.groupPlan?.limitingMemberIndexes.includes(props.index) === true;
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.run(async () =>
+  const submit = async (form: FormData): Promise<boolean> =>
+    action.run(async () =>
       updateDealMember(props.opportunityId, props.member.personId, {
         maximumContributionInCents: optionalCents(form, 'maximumContribution'),
         role: enumValue(Object.values(MemberRole), formText(form, 'role')) ?? MemberRole.MEMBER,
         typedShareInBasisPoints: optionalBasisPoints(form, 'typedShare'),
       }),
     );
-  };
   return (
-    <li className="member">
-      <p>
-        <span className="person-mark">{props.index + 1}</span> {props.member.displayName} ·{' '}
-        {roleLabel(props.member.role)}
-        {isLimiting() ? (
-          <>
-            {' '}
-            <span className="badge">{copy.limitingMember}</span>
-          </>
-        ) : null}
-      </p>
-      {((current) =>
-        current ? (
-          <p className="muted">
-            {copy.bidAmount} {formatMoney(current.bidShareInCents)} · {copy.cashBeforeSale}{' '}
-            {formatMoney(current.cashBeforeSaleInCents)} · {copy.profitShare}{' '}
-            {formatMoney(current.profitShareInCents)} · {copy.shortfall}{' '}
-            {formatMoney(current.shortfallInCents)}
+    <li className="member-row">
+      <span className="person-mark">{props.index + 1}</span>
+      <div className="member-text">
+        <p className="member-name">
+          {props.member.displayName} · {roleLabel(props.member.role)}
+          {isLimiting ? <Badge tone={BadgeTone.WARNING}>{copy.limitingMember}</Badge> : null}
+        </p>
+        {memberPlan == null ? null : (
+          <p className="panel-note">
+            {copy.bidAmount} {formatMoney(memberPlan.bidShareInCents)} · {copy.cashBeforeSale}{' '}
+            {formatMoney(memberPlan.cashBeforeSaleInCents)} · {copy.profitShare}{' '}
+            {formatMoney(memberPlan.profitShareInCents)} · {copy.shortfall}{' '}
+            {formatMoney(memberPlan.shortfallInCents)}
           </p>
-        ) : null)(memberPlan())}
-      <form className="form form-inline" key={contentKey(props.member)} onSubmit={submit}>
-        <label htmlFor={`contribution-${props.member.personId}`}>{copy.maximumContribution}</label>
-        <input
-          defaultValue={centsToField(props.member.maximumContributionInCents)}
-          id={`contribution-${props.member.personId}`}
-          inputMode="decimal"
-          name="maximumContribution"
-          type="text"
+        )}
+      </div>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={submit}
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={props.member.displayName}
+        triggerIcon={IconKind.PEN}
+        triggerLabel={copy.editMember}
+        triggerSize={ButtonSize.SMALL}
+      >
+        <div className="field-row">
+          <TextField
+            defaultValue={centsToField(props.member.maximumContributionInCents)}
+            kind={TextKind.DECIMAL}
+            label={copy.maximumContribution}
+            name="maximumContribution"
+          />
+          <TextField
+            defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
+            kind={TextKind.DECIMAL}
+            label={copy.typedShare}
+            name="typedShare"
+          />
+        </div>
+        <SelectField
+          defaultValue={props.member.role}
+          label={copy.role}
+          name="role"
+          options={roleOptions}
         />
-        <label htmlFor={`typed-share-${props.member.personId}`}>{copy.typedShare}</label>
-        <input
-          defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
-          id={`typed-share-${props.member.personId}`}
-          inputMode="decimal"
-          name="typedShare"
-          type="text"
-        />
-        <label htmlFor={`role-${props.member.personId}`}>{copy.role}</label>
-        <select defaultValue={props.member.role} id={`role-${props.member.personId}`} name="role">
-          {Object.values(MemberRole).map((role) => (
-            <option key={role} value={role}>
-              {roleLabel(role)}
-            </option>
-          ))}
-        </select>
-        <ProblemList problems={action.problems()} />
-        <button className="button" disabled={action.isSaving()} type="submit">
-          {copy.save}
-        </button>
-      </form>
+      </FormDialog>
     </li>
   );
 }
@@ -206,5 +187,3 @@ type MemberItemProps = {
   opportunityId: string;
   view: LotPageView;
 };
-
-type MemberPlan = GroupPlan['members'][number];

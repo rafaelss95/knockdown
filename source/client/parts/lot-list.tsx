@@ -7,9 +7,10 @@ import {
   copy,
   lotNumberText,
   outcomeLabel,
+  stageLabel,
   verdictLabel,
 } from '#source/client/copy.ts';
-import { formatMoney } from '#source/client/format.ts';
+import { moneyOrDash } from '#source/client/format.ts';
 import {
   confirmedFieldCount,
   lotHeadline,
@@ -136,43 +137,70 @@ function LotCard(props: LotItemProps): ReactNode {
   const { analysis } = props.item;
   return (
     <li className="lot-card">
-      <div className="lot-card-top">
-        <span className="lot-number">
-          {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
-        </span>
-        <VerdictBadge verdict={analysis.judgment.verdict} />
-      </div>
-      <a className="lot-card-title" href={lotPath(props.item.opportunity.id)}>
-        {lotHeadline(props.item.opportunity.lot)}
-      </a>
-      <p className="lot-card-place">
-        {lotPlace(props.item.opportunity.lot)} ·{' '}
-        {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
-      </p>
-      <dl className="lot-card-figures">
-        <div>
-          <dt>{copy.columnBid}</dt>
-          <dd>{moneyOrDash(analysis.judgment.maximumBidInCents)}</dd>
+      <CardPhoto item={props.item} />
+      <div className="lot-card-body">
+        <div className="lot-card-top">
+          <span className="lot-number">
+            {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
+          </span>
+          <VerdictBadge verdict={analysis.judgment.verdict} />
         </div>
-        <div>
-          <dt>{copy.columnMinimum}</dt>
-          <dd>{moneyOrDash(props.item.opportunity.lot.priceInCents)}</dd>
-        </div>
-      </dl>
-      {analysis.upcomingStage == null ? null : (
-        <p className="lot-card-line">{stageLine(analysis.upcomingStage)}</p>
-      )}
-      <p className="lot-card-note">{verdictReason(analysis.judgment)}</p>
-      {analysis.stageWait == null ? null : (
-        <p className="lot-card-note" data-tone="warning">
-          {stageWaitSummary(analysis.stageWait)}
+        <a className="lot-card-title" href={lotPath(props.item.opportunity.id)}>
+          {lotHeadline(props.item.opportunity.lot)}
+        </a>
+        <p className="lot-card-place">
+          {lotPlace(props.item.opportunity.lot)} ·{' '}
+          {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
         </p>
-      )}
-      <p className="lot-card-note">
-        {copy.notesPrefix} {notesText(props.item)}
-      </p>
-      <TriageButtons item={props.item} onChanged={props.onChanged} />
+        <dl className="lot-card-figures">
+          <div>
+            <dt>{copy.columnBid}</dt>
+            <dd>{moneyOrDash(analysis.judgment.maximumBidInCents)}</dd>
+          </div>
+          <div>
+            <dt>{copy.columnMinimum}</dt>
+            <dd>{moneyOrDash(props.item.opportunity.lot.priceInCents)}</dd>
+          </div>
+        </dl>
+        {analysis.upcomingStage == null ? null : (
+          <p className="lot-card-line">{stageLine(analysis.upcomingStage)}</p>
+        )}
+        <p className="lot-card-note">{verdictReason(analysis.judgment)}</p>
+        {analysis.stageWait == null ? null : (
+          <p className="lot-card-note" data-tone="warning">
+            {stageWaitSummary(analysis.stageWait)}
+          </p>
+        )}
+        <p className="lot-card-note">
+          {copy.notesPrefix} {notesText(props.item)}
+        </p>
+        <TriageButtons item={props.item} onChanged={props.onChanged} />
+      </div>
     </li>
+  );
+}
+
+function CardPhoto(props: LotThumbProps): ReactNode {
+  const [isBroken, setIsBroken] = useState(false);
+  const { lot } = props.item.opportunity;
+  const source = isBroken ? null : lot.photoLink;
+  const stage = props.item.analysis.upcomingStage;
+  return (
+    <div className="lot-card-photo" data-state={source == null ? 'empty' : 'shown'}>
+      {source == null ? (
+        <Icon kind={IconKind.IMAGE_OFF} />
+      ) : (
+        <img
+          alt={`${copy.lotPhoto} ${lotTitle(lot)}`}
+          className="lot-card-image"
+          loading="lazy"
+          onError={() => setIsBroken(true)}
+          referrerPolicy="no-referrer"
+          src={source}
+        />
+      )}
+      {stage == null ? null : <span className="photo-chip">{stageLabel(stage.stageNumber)}</span>}
+    </div>
   );
 }
 
@@ -190,7 +218,7 @@ function TriageButtons(props: LotItemProps): ReactNode {
         label={`${copy.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}
         onClick={() => triage.vote(VoteChoice.FOR)}
         shape={IconButtonShape.PILL}
-        title={copy.triageAnalyze}
+        tooltip={copy.triageAnalyze}
       />
       <IconButton
         icon={IconKind.CLOSE}
@@ -199,7 +227,7 @@ function TriageButtons(props: LotItemProps): ReactNode {
         label={`${copy.triageDiscard} ${lotTitle(props.item.opportunity.lot)}`}
         onClick={() => triage.vote(VoteChoice.AGAINST)}
         shape={IconButtonShape.PILL}
-        title={copy.triageDiscard}
+        tooltip={copy.triageDiscard}
       />
       <ProblemList problems={triage.problems()} />
     </div>
@@ -249,10 +277,6 @@ function verdictWord(item: OpportunityListItem): string {
 
 function notesText(item: OpportunityListItem): string {
   return `${outcomeLabel(item.triage.outcome)} · ${boardColumnLabel(item.opportunity.boardColumn)}`;
-}
-
-function moneyOrDash(amountInCents: number | null): string {
-  return amountInCents == null ? '-' : formatMoney(amountInCents);
 }
 
 type LotListProps = {

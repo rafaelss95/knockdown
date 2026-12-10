@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
+import { useState } from 'react';
 import { initialsOf, useAccount } from '#source/client/account.ts';
 import { copy } from '#source/client/copy.ts';
+import { restartOnboarding } from '#source/client/onboarding.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
-import { signOutPath } from '#source/client/paths.ts';
+import { onboardingPath, signOutPath } from '#source/client/paths.ts';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
@@ -17,8 +19,9 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
   const account = useAccount();
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
+  const [isOpen, setIsOpen] = useState(false);
   return (
-    <Popover.Root>
+    <Popover.Root onOpenChange={setIsOpen} open={isOpen}>
       <Popover.Trigger
         aria-label={person?.displayName ?? copy.accessIdentity}
         className="account-button"
@@ -62,6 +65,17 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
                 ))}
               </div>
             </fieldset>
+            <a
+              className="menu-item"
+              href={onboardingPath()}
+              onClick={() => {
+                restartOnboarding();
+                setIsOpen(false);
+              }}
+            >
+              <Icon kind={IconKind.RESET} />
+              {copy.restartOnboarding}
+            </a>
             <hr className="menu-divider" />
             <a className="menu-item" href={signOutPath()}>
               <Icon kind={IconKind.LOG_OUT} />

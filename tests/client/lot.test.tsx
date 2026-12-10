@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { runDailyJob } from '#source/application/board-automation.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { sectionNamed } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
@@ -60,7 +61,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   });
   const ruler = section('Régua do negócio');
   expect(ruler.querySelectorAll('rect.tick')).toHaveLength(TICK_COUNT);
-  expect(within(ruler).getByLabelText('Lance')).toHaveValue('78556.78');
+  expect(within(ruler).getByRole('slider', { name: 'Lance' })).toHaveValue('78556.78');
   const results = section('Pontos de equilíbrio').textContent ?? '';
   expect(document.body).toHaveTextContent('16,94%');
   expect(document.body).toHaveTextContent('68,12%');
@@ -78,8 +79,8 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
 test('tests another bid on the ruler without saving it', async () => {
   const lot = await openReferenceLot();
   const ruler = section('Régua do negócio');
-  const hammer = within(ruler).getByLabelText('Lance');
-  fireEvent.input(hammer, { target: { value: '100000.00' } });
+  const hammer = within(ruler).getByRole('slider', { name: 'Lance' });
+  fireEvent.change(hammer, { target: { value: '100000' } });
   await waitFor(() => {
     expect(ruler.querySelector('[data-part="bid"]')).toHaveTextContent('R$ 100.000,00');
   });
@@ -101,9 +102,10 @@ test('tests another bid on the ruler without saving it', async () => {
 
 test('saves the scenario and shows what is missing to calculate', async () => {
   await openReferenceLot();
-  const salePrice = within(section('Cenário')).getByLabelText('Preço de venda');
-  fireEvent.input(salePrice, { target: { value: '' } });
-  fireEvent.click(within(section('Cenário')).getByRole('button', { name: 'Salvar' }));
+  const scenario = await openDialog(section('Cenário'), 'Ajustar o cenário', 'Cenário');
+  fireEvent.input(within(scenario).getByLabelText('Preço de venda'), { target: { value: '' } });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(scenario).getByRole('button', { name: 'Salvar' }));
   await expect(screen.findByText(/Não calculado, falta/u)).resolves.toHaveTextContent(
     'Preço de venda',
   );
@@ -113,41 +115,39 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
-  const sheet = section('Planilha de custos');
-  const newLabel = within(sheet).getAllByLabelText('Nome').at(-1) ?? sheet;
-  const form = newLabel.closest('form') ?? sheet;
-  fireEvent.input(newLabel, { target: { value: 'Reforma da cozinha' } });
+  const form = await openDialog(section('Planilha de custos'), 'Adicionar uma linha');
+  fireEvent.input(within(form).getByLabelText('Nome'), { target: { value: 'Reforma da cozinha' } });
   fireEvent.input(within(form).getByLabelText('Valor / Taxa'), {
     target: { value: '10.000,00' },
   });
+  await chooseOption(within(form).getByLabelText('Evidência'), 'Confirmado');
+  fireEvent.input(within(form).getByLabelText('Fonte'), { target: { value: 'Orçamento' } });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }));
-  fireEvent.change(within(form).getByLabelText('Evidência'), { target: { value: 'confirmed' } });
-  const added = await screen.findByText('Reforma da cozinha');
-  expect(within(form).getByLabelText('Nome')).toHaveValue('');
-  expect(within(form).getByLabelText('Evidência')).toHaveValue('confirmed');
-  const item = added.closest('li') ?? sheet;
+  await dialogClosed();
+  const added = await within(section('Planilha de custos')).findByText('Reforma da cozinha');
+  const item = added.closest('li') ?? document.body;
   expect(item).toHaveTextContent('R$ 10.000,00');
-  fireEvent.input(within(item).getByLabelText('Nome'), { target: { value: 'Pintura' } });
-  fireEvent.click(within(item).getByRole('button', { name: 'Salvar' }));
-  await expect(screen.findByText('Pintura')).resolves.toBeVisible();
-  fireEvent.click(
-    within(screen.getByText('Pintura').closest('li') ?? sheet).getByRole('button', {
-      name: 'Remover',
-    }),
-  );
+  expect(item).toHaveTextContent('Confirmado');
+  fireEvent.click(within(item).getByRole('button'));
+  const edit = await screen.findByRole('dialog', { name: 'Reforma da cozinha' });
+  fireEvent.input(within(edit).getByLabelText('Nome'), { target: { value: 'Pintura' } });
+  fireEvent.click(within(edit).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
+  const painted = await within(section('Planilha de custos')).findByText('Pintura');
+  fireEvent.click(within(painted.closest('li') ?? document.body).getByRole('button'));
+  const removal = await screen.findByRole('dialog', { name: 'Pintura' });
+  fireEvent.click(within(removal).getByRole('button', { name: 'Remover' }));
+  fireEvent.keyDown(removal, { key: 'Escape' });
+  await dialogClosed();
   await waitFor(() => {
-    expect(screen.queryByText('Pintura')).toBeNull();
+    expect(within(section('Planilha de custos')).queryByText('Pintura')).toBeNull();
   });
-  fireEvent.submit(
-    within(section('Planilha de custos'))
-      .getAllByRole('button', { name: 'Salvar' })
-      .at(-1)
-      ?.closest('form') ?? sheet,
-  );
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
+  const blank = await openDialog(section('Planilha de custos'), 'Adicionar uma linha');
+  fireEvent.submit(within(blank).getByRole('button', { name: 'Salvar' }).closest('form') ?? blank);
+  await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome para a linha de custo.',
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('resumes the automatic moves of a held lot and waits for a scenario', async () => {

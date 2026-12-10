@@ -18,7 +18,7 @@ test('shows every column of the board with the lot in its own', async () => {
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = card.closest('section') ?? document.body;
   expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent('Descoberto');
-  expect(column.querySelector('svg.ruler-small')).not.toBeNull();
+  expect(card).toHaveTextContent('R$ 78.556,78');
   expect(within(appBar()).getByRole('link', { name: 'Triagem' })).toHaveAttribute(
     'href',
     `/groups/${opportunity.groupId}/board`,

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
@@ -23,49 +24,20 @@ test('adds a member and refuses an invalid e-mail', async () => {
   const members = section('Membros');
   expect(members).toHaveTextContent('owner@example.test');
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
-  const email = within(members).getByLabelText('E-mail');
+  const invite = await openDialog(members, 'Convidar por e-mail');
+  const email = within(invite).getByLabelText('E-mail');
   fireEvent.input(email, { target: { value: 'nobody' } });
-  fireEvent.submit(email.closest('form') ?? members);
-  await expect(within(members).findByRole('alert')).resolves.toHaveTextContent(
+  fireEvent.submit(email.closest('form') ?? invite);
+  await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um e-mail válido.',
   );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(email, { target: { value: 'partner@example.test' } });
-  fireEvent.click(within(members).getByRole('button', { name: 'Adicionar membro' }));
+  fireEvent.click(within(invite).getByRole('button', { name: 'Adicionar membro' }));
+  await dialogClosed();
   await waitFor(() => {
     expect(section('Membros')).toHaveTextContent('partner@example.test');
   });
-  expect(within(section('Membros')).getByLabelText('E-mail')).toHaveValue('');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
-test('changes a decision rule and the saved search', async () => {
-  await openMembers();
-  const rules = section('Regras de decisão');
-  const [firstRule] = within(rules).getAllByRole('combobox');
-  fireEvent.change(firstRule ?? rules, { target: { value: 'everyone' } });
-  fireEvent.click(within(rules).getAllByRole('button', { name: 'Salvar' })[0] ?? rules);
-  await waitFor(() => {
-    expect(within(section('Regras de decisão')).getAllByRole('combobox')[0]).toHaveValue(
-      'everyone',
-    );
-  });
-  const search = section('Busca salva');
-  fireEvent.input(within(search).getByLabelText(/^Estados/u), { target: { value: 'se, al' } });
-  fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
-    target: { value: 'Aracaju, , Maceió' },
-  });
-  fireEvent.click(within(search).getByRole('checkbox', { name: 'Apartamento' }));
-  fireEvent.input(within(search).getByLabelText('Preço máximo'), {
-    target: { value: '150.000,00' },
-  });
-  fireEvent.click(within(search).getByRole('button', { name: 'Salvar' }));
-  await waitFor(() => {
-    expect(within(section('Busca salva')).getByLabelText(/^Estados/u)).toHaveValue('SE, AL');
-  });
-  expect(within(section('Busca salva')).getByLabelText(/^Cidades/u)).toHaveValue('Aracaju, Maceió');
-  expect(
-    within(section('Busca salva')).getByRole('checkbox', { name: 'Apartamento' }),
-  ).toBeChecked();
   expect(section('Métricas do piloto')).toHaveTextContent('Não calculado');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

@@ -1,54 +1,41 @@
 import type { ReactNode } from 'react';
-import { Fragment } from 'react';
 import { useParams } from 'react-router';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import type { CityPrice } from '#source/contract/shared.ts';
+import { initialsOf } from '#source/client/account.ts';
 import {
   addMember,
   loadSettings,
   saveAssumptions,
-  saveRule,
-  saveSearch,
   settleBoard,
 } from '#source/client/api/groups.ts';
-import {
-  copy,
-  defaultPlaceholder,
-  decisionRuleLabel,
-  decisionSubjectLabel,
-  hoursText,
-  propertyKindLabel,
-  saleTypeLabel,
-} from '#source/client/copy.ts';
-import { enumValue } from '#source/client/enums.ts';
+import { copy, defaultPlaceholder, hoursText } from '#source/client/copy.ts';
 import {
   basisPointsToField,
   centsToField,
-  parseCents,
   formatCalendarDate,
   formatPercent,
+  parseCents,
 } from '#source/client/format.ts';
 import {
-  clearTypedFields,
   formText,
   formTexts,
   optionalBasisPoints,
   optionalCents,
   optionalWholeNumber,
-  submittedForm,
 } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { ButtonSize } from '#source/client/parts/button.tsx';
+import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FigureList } from '#source/client/parts/figure-list.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { defaultAssumptions } from '#source/contract/shared.ts';
-import { DecisionRule } from '#source/domain/decision.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
 
 enum AssumptionUnit {
   MONEY = 'money',
@@ -116,8 +103,6 @@ export function MembersScreen(): ReactNode {
           <div className="stack">
             <MembersPanel groupId={groupId} onView={handleView} view={view} />
             <AssumptionsPanel groupId={groupId} onView={handleView} view={view} />
-            <RulesPanel groupId={groupId} onView={handleView} view={view} />
-            <SearchPanel groupId={groupId} onView={handleView} view={view} />
             <PilotPanel view={view} />
           </div>
         </>
@@ -128,32 +113,36 @@ export function MembersScreen(): ReactNode {
 
 function MembersPanel(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const formElement = event.currentTarget;
-    const email = formText(submittedForm(event), 'email');
-    const isSaved = await action.run(async () => addMember(props.groupId, { email }));
-    if (isSaved && formElement instanceof HTMLFormElement) {
-      clearTypedFields(formElement);
-    }
-  };
+  const submit = async (form: FormData): Promise<boolean> =>
+    action.run(async () => addMember(props.groupId, { email: formText(form, 'email') }));
   return (
     <section aria-labelledby="members-title" className="panel">
-      <h2 id="members-title">{copy.members}</h2>
-      <ul className="stack">
+      <div className="panel-head">
+        <h2 id="members-title">{copy.members}</h2>
+        <FormDialog
+          isSaving={action.isSaving()}
+          onSubmit={submit}
+          problems={action.problems()}
+          submitLabel={copy.addMember}
+          title={copy.inviteByEmail}
+          triggerIcon={IconKind.MAIL_PLUS}
+          triggerLabel={copy.inviteByEmail}
+          triggerSize={ButtonSize.SMALL}
+        >
+          <TextField isRequired kind={TextKind.EMAIL} label={copy.email} name="email" />
+        </FormDialog>
+      </div>
+      <ul className="member-list">
         {props.view.details.members.map((member) => (
-          <li key={contentKey(member)}>
-            {member.displayName} <span className="muted">{member.email}</span>
+          <li className="member-row" key={member.email}>
+            <span className="person-mark">{initialsOf(member.displayName)}</span>
+            <div className="member-text">
+              <p className="member-name">{member.displayName}</p>
+              <p className="panel-note">{member.email}</p>
+            </div>
           </li>
         ))}
       </ul>
-      <form className="form" onSubmit={submit}>
-        <label htmlFor="member-email">{copy.email}</label>
-        <input id="member-email" name="email" required type="email" />
-        <ProblemList problems={action.problems()} />
-        <button className="button" disabled={action.isSaving()} type="submit">
-          {copy.addMember}
-        </button>
-      </form>
     </section>
   );
 }
@@ -161,9 +150,8 @@ function MembersPanel(props: SettingsPartProps): ReactNode {
 function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
   const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    const request: AssumptionsRequest = { ...props.view.details.group.assumptions };
+  const submit = async (form: FormData): Promise<boolean> => {
+    const request: AssumptionsRequest = { ...saved };
     for (const field of assumptionFields) {
       request[field.name] = typedAssumption(form, field);
     }
@@ -172,65 +160,69 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
     if (isSaved) {
       await settleBoard(props.groupId);
     }
+    return isSaved;
   };
   return (
     <section aria-labelledby="assumptions-title" className="panel">
-      <h2 id="assumptions-title">{copy.assumptions}</h2>
-      <p className="muted">{copy.assumptionsHelp}</p>
-      {saved ? (
-        <form className="form" key={contentKey(saved)} onSubmit={submit}>
-          {assumptionFields.map((field) => (
-            <Fragment key={contentKey(field)}>
-              <label htmlFor={`assumption-${field.name}`}>{field.label}</label>
-              <input
+      <div className="panel-head">
+        <h2 id="assumptions-title">{copy.assumptions}</h2>
+        <FormDialog
+          isSaving={action.isSaving()}
+          onSubmit={submit}
+          problems={action.problems()}
+          submitLabel={copy.save}
+          title={copy.assumptions}
+          triggerIcon={IconKind.PEN}
+          triggerLabel={copy.editAssumptions}
+          triggerSize={ButtonSize.SMALL}
+        >
+          <div className="field-row">
+            {assumptionFields.map((field) => (
+              <TextField
                 defaultValue={assumptionText(saved[field.name], field.unit)}
-                id={`assumption-${field.name}`}
-                inputMode={field.unit === AssumptionUnit.MONTHS ? 'numeric' : 'decimal'}
+                key={field.name}
+                kind={field.unit === AssumptionUnit.MONTHS ? TextKind.NUMERIC : TextKind.DECIMAL}
+                label={field.label}
                 name={field.name}
                 placeholder={defaultText(field) ?? undefined}
-                type="text"
               />
-            </Fragment>
-          ))}
-          <fieldset className="choices">
-            <legend>{copy.assumptionsCityPrices}</legend>
+            ))}
+          </div>
+          <fieldset className="field-group">
+            <legend className="field-label">{copy.assumptionsCityPrices}</legend>
             {[...saved.cityPrices, null].map((price) => (
-              <div key={contentKey(price)} className="form-inline">
-                <input
-                  aria-label={copy.city}
-                  defaultValue={price?.city ?? ''}
-                  name="pricedCity"
-                  type="text"
-                />
-                <input
-                  aria-label={copy.state}
+              <div className="field-row" key={contentKey(price)}>
+                <TextField defaultValue={price?.city ?? ''} label={copy.city} name="pricedCity" />
+                <TextField
                   defaultValue={price?.state ?? ''}
-                  maxLength={2}
+                  label={copy.state}
                   name="pricedState"
-                  type="text"
                 />
-                <input
-                  aria-label={copy.district}
+                <TextField
                   defaultValue={price?.district ?? ''}
+                  label={copy.district}
                   name="pricedDistrict"
-                  type="text"
                 />
-                <input
-                  aria-label={copy.pricePerSquareMeter}
+                <TextField
                   defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                  inputMode="decimal"
+                  kind={TextKind.DECIMAL}
+                  label={copy.pricePerSquareMeter}
                   name="cityPricePerSquareMeter"
-                  type="text"
                 />
               </div>
             ))}
           </fieldset>
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.save}
-          </button>
-        </form>
-      ) : null}
+        </FormDialog>
+      </div>
+      <p className="panel-note">{copy.assumptionsHelp}</p>
+      <FigureList
+        figures={assumptionFields
+          .filter((field) => saved[field.name] != null)
+          .map((field) => ({
+            label: field.label,
+            value: assumptionText(saved[field.name], field.unit),
+          }))}
+      />
     </section>
   );
 }
@@ -287,131 +279,6 @@ function assumptionText(value: number | null, unit: AssumptionUnit): string {
   }
 }
 
-function RulesPanel(props: SettingsPartProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
-  return (
-    <section aria-labelledby="rules-title" className="panel">
-      <h2 id="rules-title">{copy.decisionRules}</h2>
-      {props.view.details.rules.map((item) => (
-        <form
-          key={contentKey(item)}
-          className="form form-inline"
-          onSubmit={async (event) => {
-            const rule =
-              enumValue(Object.values(DecisionRule), formText(submittedForm(event), 'rule')) ??
-              item.rule;
-            await action.run(async () => saveRule(props.groupId, { rule, subject: item.subject }));
-          }}
-        >
-          <label htmlFor={`rule-${item.subject}`}>{decisionSubjectLabel(item.subject)}</label>
-          <select defaultValue={item.rule} id={`rule-${item.subject}`} name="rule">
-            {Object.values(DecisionRule).map((rule) => (
-              <option key={rule} value={rule}>
-                {decisionRuleLabel(rule)}
-              </option>
-            ))}
-          </select>
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.save}
-          </button>
-        </form>
-      ))}
-      <ProblemList problems={action.problems()} />
-    </section>
-  );
-}
-
-function SearchPanel(props: SettingsPartProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const search = (): SettingsView['details']['group']['savedSearch'] =>
-    props.view.details.group.savedSearch;
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.run(async () =>
-      saveSearch(props.groupId, {
-        cities: listOf(formText(form, 'cities')),
-        kinds: membersOf(Object.values(PropertyKind), formTexts(form, 'kinds')),
-        maximumPriceInCents: optionalCents(form, 'maximumPrice'),
-        minimumDiscountInBasisPoints: optionalBasisPoints(form, 'minimumDiscount'),
-        saleTypes: membersOf(Object.values(SaleType), formTexts(form, 'saleTypes')),
-        states: listOf(formText(form, 'states')).map((state) => state.toUpperCase()),
-      }),
-    );
-  };
-  return (
-    <section aria-labelledby="search-title" className="panel">
-      <h2 id="search-title">{copy.savedSearch}</h2>
-      {((saved) =>
-        saved ? (
-          <form className="form" key={contentKey(saved)} onSubmit={submit}>
-            <label htmlFor="search-states">{copy.states}</label>
-            <input
-              defaultValue={saved.states.join(', ')}
-              id="search-states"
-              name="states"
-              type="text"
-            />
-            <label htmlFor="search-cities">{copy.cities}</label>
-            <input
-              defaultValue={saved.cities.join(', ')}
-              id="search-cities"
-              name="cities"
-              type="text"
-            />
-            <fieldset className="choices">
-              <legend>{copy.kinds}</legend>
-              {Object.values(PropertyKind).map((kind) => (
-                <label key={kind}>
-                  <input
-                    defaultChecked={saved.kinds.includes(kind)}
-                    name="kinds"
-                    type="checkbox"
-                    value={kind}
-                  />{' '}
-                  {propertyKindLabel(kind)}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="choices">
-              <legend>{copy.saleTypes}</legend>
-              {Object.values(SaleType).map((saleType) => (
-                <label key={saleType}>
-                  <input
-                    defaultChecked={saved.saleTypes.includes(saleType)}
-                    name="saleTypes"
-                    type="checkbox"
-                    value={saleType}
-                  />{' '}
-                  {saleTypeLabel(saleType)}
-                </label>
-              ))}
-            </fieldset>
-            <label htmlFor="search-maximum-price">{copy.maximumPrice}</label>
-            <input
-              defaultValue={centsToField(saved.maximumPriceInCents)}
-              id="search-maximum-price"
-              inputMode="decimal"
-              name="maximumPrice"
-              type="text"
-            />
-            <label htmlFor="search-minimum-discount">{copy.minimumDiscount}</label>
-            <input
-              defaultValue={basisPointsToField(saved.minimumDiscountInBasisPoints)}
-              id="search-minimum-discount"
-              inputMode="decimal"
-              name="minimumDiscount"
-              type="text"
-            />
-            <ProblemList problems={action.problems()} />
-            <button className="button" disabled={action.isSaving()} type="submit">
-              {copy.save}
-            </button>
-          </form>
-        ) : null)(search())}
-    </section>
-  );
-}
-
 function PilotPanel(props: PilotPanelProps): ReactNode {
   const figures = (): readonly PilotFigure[] => {
     const { metrics } = props.view;
@@ -444,24 +311,6 @@ function PilotPanel(props: PilotPanelProps): ReactNode {
       </p>
     </section>
   );
-}
-
-function listOf(text: string): string[] {
-  return text
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
-}
-
-function membersOf<T extends string>(members: readonly T[], texts: readonly string[]): T[] {
-  const found: T[] = [];
-  for (const text of texts) {
-    const member = enumValue(members, text);
-    if (member != null) {
-      found.push(member);
-    }
-  }
-  return found;
 }
 
 type AssumptionField = {

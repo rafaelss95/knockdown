@@ -1,10 +1,11 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Slider } from '@base-ui/react/slider';
 import { useEffect, useRef, useState } from 'react';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import { simulateBid } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
-import { centsToInput, formatMoney, formatPercent, parseCents } from '#source/client/format.ts';
-import { submittedForm } from '#source/client/forms.ts';
+import { formatMoney, formatPercent } from '#source/client/format.ts';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { RulerSegments } from '#source/client/parts/ruler-segments.tsx';
 import {
   rulerGeometry,
@@ -15,23 +16,25 @@ import {
 } from '#source/client/ruler-geometry.ts';
 
 const SIMULATION_DELAY_IN_MILLISECONDS = 120;
-const BID_STEP_IN_CENTS = 10_000;
-const LARGE_STEP_IN_CENTS = 100_000;
+const CENTS_PER_REAL = 100;
+const BID_STEP_IN_REAIS = 100;
+const LARGE_STEP_IN_REAIS = 1000;
 
 export function DealRuler(props: DealRulerProps): ReactNode {
   const [base, setBase] = useState(props.analysis);
   const [shown, setShown] = useState(props.analysis);
+  const [bidInReais, setBidInReais] = useState(
+    (props.analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL,
+  );
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestCount = useRef(0);
   if (base !== props.analysis) {
     setBase(props.analysis);
     setShown(props.analysis);
+    setBidInReais((props.analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL);
   }
-  const simulate = async (text: string): Promise<void> => {
-    const bidInCents = parseCents(text);
-    if (bidInCents == null) {
-      return;
-    }
+  const simulate = async (reais: number): Promise<void> => {
+    const bidInCents = Math.round(reais * CENTS_PER_REAL);
     requestCount.current += 1;
     const requestNumber = requestCount.current;
     try {
@@ -43,26 +46,14 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       setShown(props.analysis);
     }
   };
-  const schedule = (text: string): void => {
+  const schedule = (reais: number): void => {
+    setBidInReais(reais);
     if (timer.current != null) {
       clearTimeout(timer.current);
     }
     timer.current = setTimeout(() => {
-      void simulate(text);
+      void simulate(reais);
     }, SIMULATION_DELAY_IN_MILLISECONDS);
-  };
-  const step = (event: KeyboardEvent<HTMLInputElement>): void => {
-    const direction = pageDirection(event.key);
-    const hammer = event.currentTarget;
-    if (direction === 0) {
-      return;
-    }
-    event.preventDefault();
-    const current = parseCents(hammer.value) ?? 0;
-    const maximum = parseCents(hammer.max) ?? current;
-    const next = Math.min(maximum, Math.max(0, current + direction * LARGE_STEP_IN_CENTS));
-    hammer.value = centsToInput(next);
-    schedule(hammer.value);
   };
   useEffect(
     () => () => {
@@ -85,29 +76,34 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       <form
         className="hammer-form"
         onSubmit={(event) => {
-          const form = submittedForm(event);
-          void simulate(String(form.get('bid') ?? ''));
+          event.preventDefault();
+          void simulate(bidInReais);
         }}
       >
-        <label className="label" htmlFor="hammer">
-          {copy.bidAmount}
-        </label>
-        <input
-          className="hammer"
-          id="hammer"
-          max={centsToInput(props.analysis.evaluation.result.salePriceInCents)}
-          min="0"
-          name="bid"
-          onChange={(event) => schedule(event.currentTarget.value)}
-          onKeyDown={step}
-          step={centsToInput(BID_STEP_IN_CENTS)}
-          type="range"
-          defaultValue={centsToInput(props.analysis.evaluation.result.bidInCents)}
-        />
-        <p className="muted">{copy.rulerHelp}</p>
-        <button className="button" type="submit">
+        <Slider.Root
+          className="slider hammer"
+          largeStep={LARGE_STEP_IN_REAIS}
+          max={props.analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
+          min={0}
+          onValueChange={(value) => {
+            if (typeof value === 'number') {
+              schedule(value);
+            }
+          }}
+          step={BID_STEP_IN_REAIS}
+          value={bidInReais}
+        >
+          <Slider.Control className="slider-control">
+            <Slider.Track className="slider-track">
+              <Slider.Indicator className="slider-indicator" />
+              <Slider.Thumb aria-label={copy.bidAmount} className="slider-thumb hammer-thumb" />
+            </Slider.Track>
+          </Slider.Control>
+        </Slider.Root>
+        <p className="field-hint">{copy.rulerHelp}</p>
+        <Button isSubmit size={ButtonSize.SMALL} tone={ButtonTone.SECONDARY}>
           {copy.simulate}
-        </button>
+        </Button>
       </form>
       <RulerFigures analysis={shown} />
     </section>
@@ -173,20 +169,6 @@ function RulerFigures(props: RulerPartProps): ReactNode {
       </div>
     </dl>
   ) : null;
-}
-
-function pageDirection(key: string): number {
-  switch (key) {
-    case 'PageDown': {
-      return -1;
-    }
-    case 'PageUp': {
-      return 1;
-    }
-    default: {
-      return 0;
-    }
-  }
 }
 
 type DealRulerProps = {

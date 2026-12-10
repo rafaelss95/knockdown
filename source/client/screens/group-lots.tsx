@@ -13,17 +13,17 @@ import {
   shownLotsText,
   todayWorthwhileText,
 } from '#source/client/copy.ts';
-import { filterChips } from '#source/client/filter-chips.ts';
 import { formatShortDate, formatShortMoment } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Sheet } from '#source/client/parts/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
-import { LotFilters, LotSort } from '#source/client/parts/lot-filters.tsx';
+import { FilterBar } from '#source/client/parts/lot-filters.tsx';
 import { LotCards, LotTable } from '#source/client/parts/lot-list.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { Panel, PanelStyle } from '#source/client/parts/panel.tsx';
@@ -37,12 +37,12 @@ import {
   newLotPath,
 } from '#source/client/paths.ts';
 import {
-  isPhoneScreen,
   ListView,
   saveListView,
   storedListView,
+  usePhoneScreen,
 } from '#source/client/view-preference.ts';
-import { isFiltering, listQuery } from '#source/contract/list-query.ts';
+import { listQuery } from '#source/contract/list-query.ts';
 import { ActivityKind } from '#source/contract/shared.ts';
 
 const LOTS_SCREEN = 'lots';
@@ -92,7 +92,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
   };
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
   const isPaused: boolean = props.view.group.assumptions.targetReturnInBasisPoints == null;
-  const shownView: ListView = isPhoneScreen() ? ListView.CARDS : listView;
+  const isPhone = usePhoneScreen();
+  const shownView: ListView = isPhone ? ListView.CARDS : listView;
   return (
     <>
       <PageHeader
@@ -246,61 +247,17 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
         <button
           aria-expanded={isOpen ? 'true' : 'false'}
           className="changes-open"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => setIsOpen(true)}
           type="button"
         >
           {copy.changesOpen}
           <Icon kind={IconKind.ARROW_RIGHT} />
         </button>
       </div>
-      {isOpen ? <ActivityFeed feed={props.feed} onChanged={props.onChanged} /> : null}
+      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.activityTitle}>
+        <ActivityFeed feed={props.feed} onChanged={props.onChanged} />
+      </Sheet>
     </section>
-  );
-}
-
-function FilterBar(props: FilterBarProps): ReactNode {
-  return (
-    <div className="filter-bar">
-      <ul className="chip-row">
-        {filterChips(props.filter).map((chip) => (
-          <li key={chip.label}>
-            <a
-              aria-label={`${copy.removeFilter} ${chip.label}`}
-              className="chip"
-              data-state="active"
-              href={props.listPath(listQuery(chip.remaining, FIRST_PAGE_NUMBER))}
-            >
-              {chip.label}
-              <Icon kind={IconKind.CLOSE} />
-            </a>
-          </li>
-        ))}
-        <li>
-          <details className="filter-sheet" open={false}>
-            <summary className="chip">
-              <Icon kind={IconKind.FILTER} />
-              {copy.filters}
-              <Icon kind={IconKind.CHEVRON_DOWN} />
-            </summary>
-            <div className="filter-panel">
-              <div className="filter-panel-head">
-                <h2 className="filter-panel-title">{copy.filters}</h2>
-                {isFiltering(props.filter) ? (
-                  <a href={props.listPath(new URLSearchParams())}>{copy.clearAll}</a>
-                ) : null}
-              </div>
-              <LotFilters
-                filter={props.filter}
-                isSidebar
-                listPath={props.listPath}
-                ranges={props.ranges}
-              />
-            </div>
-          </details>
-        </li>
-      </ul>
-      <LotSort filter={props.filter} listPath={props.listPath} />
-    </div>
   );
 }
 
@@ -366,12 +323,6 @@ type ViewProps = {
 type ChangesStripProps = {
   feed: readonly FeedEntry[];
   onChanged: () => void;
-};
-
-type FilterBarProps = {
-  filter: ListFilter;
-  listPath: (query: URLSearchParams) => string;
-  ranges: GroupLotsView['list']['ranges'];
 };
 
 type SearchFieldProps = {

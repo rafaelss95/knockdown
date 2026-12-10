@@ -70,8 +70,5 @@ test('stops after four failed parts in a row and says what happened', async () =
   await waitFor(() => {
     expect(screen.getByRole('alert')).toHaveTextContent('A importação parou no meio');
   });
-  expect(screen.getByRole('button', { name: 'Importar' })).toHaveAttribute(
-    'aria-disabled',
-    'false',
-  );
+  expect(screen.getByRole('button', { name: 'Importar' })).not.toHaveAttribute('aria-busy', 'true');
 });

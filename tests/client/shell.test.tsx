@@ -71,6 +71,23 @@ test('lets the person follow the device theme from the account menu', async () =
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
+test('restarts the onboarding from the account menu', async () => {
+  serveLocalWorker();
+  window.localStorage.setItem('onboarding', 'finished');
+  open('/nowhere');
+  await screen.findByRole('heading', { name: 'Não encontrado' });
+  const avatar = await within(appBar()).findByText('OW');
+  fireEvent.click(avatar.closest('button') ?? avatar);
+  fireEvent.click(await screen.findByRole('link', { name: 'Reiniciar o onboarding' }));
+  await waitFor(() => {
+    expect(window.location.pathname).toBe('/onboarding');
+  });
+  expect(window.localStorage.getItem('onboarding')).toBeNull();
+  await waitFor(() => {
+    expect(screen.queryByRole('link', { name: 'Reiniciar o onboarding' })).toBeNull();
+  });
+});
+
 test('marks the link of the screen the page shows', async () => {
   open('/groups/group-one/board');
   const navigation = within(appBar()).getByRole('navigation');

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type {
@@ -24,13 +24,20 @@ import { FormError, formText, formTexts, submittedForm } from '#source/client/fo
 import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
+import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
+import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { ShareMode } from '#source/domain/group.ts';
 
 const EXTRA_ROW_COUNT = 2;
+const shareModeOptions = Object.values(ShareMode).map((mode) => ({
+  label: shareModeLabel(mode),
+  value: mode,
+}));
 
 export function GroupSimulationScreen(): ReactNode {
   const params = useParams();
@@ -55,9 +62,14 @@ function SimulationContent(props: SimulationContentProps): ReactNode {
   const rows: readonly SimulationRow[] = [
     ...lot.analysis.members.map((member) => ({
       contribution: centsToField(member.maximumContributionInCents),
+      key: member.personId,
       share: basisPointsToField(member.typedShareInBasisPoints),
     })),
-    ...Array.from({ length: EXTRA_ROW_COUNT }, () => ({ contribution: '', share: '' })),
+    ...Array.from({ length: EXTRA_ROW_COUNT }, (_, index) => ({
+      contribution: '',
+      key: `extra-${String(index)}`,
+      share: '',
+    })),
   ];
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
@@ -70,55 +82,41 @@ function SimulationContent(props: SimulationContentProps): ReactNode {
   };
   return (
     <>
-      <h1>{copy.simulateGroup}</h1>
-      <p className="muted">
-        {lot.opportunity.lot.address} · {copy.simulationNote}
-      </p>
+      <PageHeader
+        subtitle={`${lot.opportunity.lot.address} · ${copy.simulationNote}`}
+        title={copy.simulateGroup}
+      />
       <div className="split split-wide-end">
-        <form className="panel form" onSubmit={submit}>
-          <label htmlFor="simulation-share-mode">{copy.shareMode}</label>
-          <select
+        <form className="panel form-page" onSubmit={submit}>
+          <SelectField
             defaultValue={lot.opportunity.shareMode}
-            id="simulation-share-mode"
+            label={copy.shareMode}
             name="shareMode"
-          >
-            {Object.values(ShareMode).map((mode) => (
-              <option key={mode} value={mode}>
-                {shareModeLabel(mode)}
-              </option>
-            ))}
-          </select>
+            options={shareModeOptions}
+          />
           {rows.map((row, index) => (
-            <Fragment key={contentKey(row)}>
-              <label htmlFor={`contribution-${String(index)}`}>
-                {copy.member} {index + 1} · {copy.maximumContribution}
-              </label>
-              <input
+            <div className="field-row" key={row.key}>
+              <TextField
                 defaultValue={row.contribution}
-                id={`contribution-${String(index)}`}
-                inputMode="decimal"
+                kind={TextKind.DECIMAL}
+                label={`${copy.member} ${String(index + 1)} · ${copy.maximumContribution}`}
                 name="contribution"
-                type="text"
               />
-              <label htmlFor={`share-${String(index)}`}>
-                {copy.member} {index + 1} · {copy.typedShare}
-              </label>
-              <input
+              <TextField
                 defaultValue={row.share}
-                id={`share-${String(index)}`}
-                inputMode="decimal"
+                kind={TextKind.DECIMAL}
+                label={`${copy.member} ${String(index + 1)} · ${copy.typedShare}`}
                 name="share"
-                type="text"
               />
-            </Fragment>
+            </div>
           ))}
           <ProblemList problems={problems} />
-          <button className="button" type="submit">
-            {copy.runSimulation}
-          </button>
-          <a className="button button-quiet" href={lotPath(opportunityId)}>
-            {copy.lotPage}
-          </a>
+          <div className="dialog-actions">
+            <Button isSubmit>{copy.runSimulation}</Button>
+            <ButtonLink href={lotPath(opportunityId)} tone={ButtonTone.SECONDARY}>
+              {copy.lotPage}
+            </ButtonLink>
+          </div>
         </form>
         {simulated == null ? null : <SimulationResult simulated={simulated} />}
       </div>
@@ -244,6 +242,7 @@ type SimulationResultProps = {
 
 type SimulationRow = {
   contribution: string;
+  key: string;
   share: string;
 };
 

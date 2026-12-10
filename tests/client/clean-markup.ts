@@ -4,9 +4,14 @@ import { pageIdentifierProblems } from '#source/checks/identifier-rules.ts';
 import { labelProblems } from '#source/checks/label-rules.ts';
 
 const openingTag = /<[a-z][^<>]*>/gu;
-const libraryMarker = /\s(?:data-base-ui-[a-z-]+|data-side|aria-owns)=/u;
+const libraryMarker =
+  /\s(?:data-base-ui-[a-z-]+|data-side|data-orientation|aria-orientation|aria-owns)=/u;
 const libraryAttribute = /\s(?:id|style)="[^"]*"/gu;
 const libraryIdentifier = /\sid="base-ui-[^"]*"/gu;
+const motionStyle =
+  /\sstyle="(?:\s*(?:opacity|transform|transform-origin|will-change):[^;"]*;?)+\s*"/gu;
+const hiddenLibraryInput =
+  /<input\b(?=[^<>]*\saria-hidden="true")(?=[^<>]*\stabindex="-1")[^<>]*>/gu;
 
 export function markupProblems(markup: string): readonly string[] {
   const authored = authoredMarkup(markup);
@@ -22,8 +27,10 @@ export function markupProblems(markup: string): readonly string[] {
 
 function authoredMarkup(markup: string): string {
   return markup
+    .replaceAll(hiddenLibraryInput, '')
     .replaceAll(openingTag, (tag) =>
       libraryMarker.test(tag) ? tag.replaceAll(libraryAttribute, '') : tag,
     )
-    .replaceAll(libraryIdentifier, '');
+    .replaceAll(libraryIdentifier, '')
+    .replaceAll(motionStyle, '');
 }

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { FieldRequest, LotPageView } from '#source/contract/api.ts';
 import type { FieldView } from '#source/domain/lot-evidence.ts';
 import type { LotFieldValue } from '#source/domain/lot.ts';
@@ -21,15 +20,30 @@ import {
   formatPercent,
   parseCents,
 } from '#source/client/format.ts';
-import { FormError, formText, submittedForm } from '#source/client/forms.ts';
+import { FormError, formText } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
+import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { LotField } from '#source/domain/lot.ts';
+
+const elevatorOptions = [
+  { label: '-', value: '' },
+  { label: copy.answerFor, value: '1' },
+  { label: copy.answerAgainst, value: '0' },
+] as const;
+const saleTypeOptions = [
+  { label: '-', value: '' },
+  ...Object.values(SaleType).map((saleType) => ({
+    label: saleTypeLabel(saleType),
+    value: saleType,
+  })),
+];
 
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
@@ -51,115 +65,106 @@ export function LotFacts(props: LotFactsProps): ReactNode {
 
 function FactItem(props: FactItemProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const evidence = (): FieldEvidence =>
-    props.entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: '' };
-  const value = (): LotFieldValue => props.entry.current?.value ?? null;
-  const prefix = `field-${props.entry.field}`;
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.run(async () =>
-      recordField(props.opportunityId, fieldRequestFrom(props.entry.field, form)),
-    );
+  const evidence: FieldEvidence = props.entry.current?.evidence ?? {
+    evidenceClass: EvidenceClass.MISSING,
+    source: '',
   };
+  const value: LotFieldValue = props.entry.current?.value ?? null;
+  const label = lotFieldLabel(props.entry.field);
   return (
     <li>
-      <details>
-        <summary>
-          {lotFieldLabel(props.entry.field)}: {fieldValueText(props.entry.field, value())} ·{' '}
-          {evidenceLabel(evidence().evidenceClass)}
-          {evidence().source.length > 0 ? ` · ${evidence().source}` : ''}
-          {props.entry.current ? (
-            <>
-              {' '}
-              <span className="muted">
-                · {props.entry.current.authorName},{' '}
-                {formatCalendarDate(calendarDateOf(props.entry.current.createdAt))}
-              </span>
-            </>
-          ) : null}
-        </summary>
-        <form className="form form-inline" key={contentKey(props.entry.current)} onSubmit={submit}>
-          <label htmlFor={`${prefix}-value`}>{copy.value}</label>
-          <FieldInput field={props.entry.field} id={`${prefix}-value`} value={value()} />
-          <label htmlFor={`${prefix}-evidence`}>{copy.evidence}</label>
-          <select id={`${prefix}-evidence`} name="evidence">
-            {Object.values(EvidenceClass).map((evidenceClass) => (
-              <option
-                key={evidenceClass}
-                selected={evidence().evidenceClass === evidenceClass}
-                value={evidenceClass}
-              >
-                {evidenceLabel(evidenceClass)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor={`${prefix}-source`}>{copy.source}</label>
-          <input id={`${prefix}-source`} name="source" type="text" />
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.save}
-          </button>
-        </form>
-        <h3>{copy.fieldHistory}</h3>
-        <ol className="activity">
-          {props.entry.history.map((version) => (
-            <li key={contentKey(version)}>
-              {formatDateTime(version.createdAt)} ·{' '}
-              {fieldValueText(props.entry.field, version.value)} ·{' '}
-              {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
-              {version.authorName}
-            </li>
-          ))}
-        </ol>
-      </details>
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () =>
+            recordField(props.opportunityId, fieldRequestFrom(props.entry.field, form)),
+          )
+        }
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={label}
+        triggerContent={
+          <>
+            <span className="evidence-mark" data-evidence={evidence.evidenceClass} />
+            <span className="row-trigger-title">
+              {label}
+              <span className="row-trigger-note">{factNote(props.entry, evidence)}</span>
+            </span>
+            <span className="row-trigger-value">{fieldValueText(props.entry.field, value)}</span>
+          </>
+        }
+        triggerLabel={label}
+      >
+        <FieldInput field={props.entry.field} value={value} />
+        <EvidenceFields evidenceClass={evidence.evidenceClass} source="" />
+        {props.entry.history.length > 0 ? (
+          <div className="field-group">
+            <p className="field-label">{copy.fieldHistory}</p>
+            <ol className="activity">
+              {props.entry.history.map((version) => (
+                <li key={contentKey(version)}>
+                  {formatDateTime(version.createdAt)} ·{' '}
+                  {fieldValueText(props.entry.field, version.value)} ·{' '}
+                  {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
+                  {version.authorName}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+      </FormDialog>
     </li>
   );
+}
+
+function factNote(entry: FieldView, evidence: FieldEvidence): string {
+  const parts = [evidenceLabel(evidence.evidenceClass), evidence.source];
+  if (entry.current != null) {
+    parts.push(
+      formatCalendarDate(calendarDateOf(entry.current.createdAt)),
+      entry.current.authorName,
+    );
+  }
+  return parts.filter((part) => part.length > 0).join(' · ');
 }
 
 function FieldInput(props: FieldInputProps): ReactNode {
   if (props.field === LotField.ELEVATOR) {
     return (
-      <select defaultValue={elevatorText(props.value)} id={props.id} name="value">
-        <option value="">-</option>
-        <option value="1">{copy.answerFor}</option>
-        <option value="0">{copy.answerAgainst}</option>
-      </select>
+      <SelectField
+        defaultValue={elevatorText(props.value)}
+        label={copy.value}
+        name="value"
+        options={elevatorOptions}
+      />
     );
   }
   if (isCountField(props.field)) {
     return (
-      <input
+      <TextField
         defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
-        id={props.id}
-        inputMode="numeric"
+        kind={TextKind.NUMERIC}
+        label={copy.value}
         name="value"
-        type="text"
       />
     );
   }
   if (props.field === LotField.SALE_TYPE) {
     return (
-      <select
+      <SelectField
         defaultValue={typeof props.value === 'string' ? props.value : ''}
-        id={props.id}
+        label={copy.value}
         name="value"
-      >
-        <option value="">-</option>
-        {Object.values(SaleType).map((saleType) => (
-          <option key={saleType} value={saleType}>
-            {saleTypeLabel(saleType)}
-          </option>
-        ))}
-      </select>
+        options={saleTypeOptions}
+      />
     );
   }
   return (
-    <input
+    <TextField
       defaultValue={typeof props.value === 'number' ? centsToField(props.value) : ''}
-      id={props.id}
-      inputMode="decimal"
+      kind={TextKind.DECIMAL}
+      label={copy.value}
       name="value"
-      type="text"
     />
   );
 }
@@ -252,7 +257,6 @@ type FieldEvidence = FieldRequest['evidence'];
 
 type FieldInputProps = {
   field: LotField;
-  id: string;
   value: LotFieldValue;
 };
 

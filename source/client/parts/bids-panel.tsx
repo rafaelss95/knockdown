@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Fragment, useState } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
+import { useState } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { Bid, LotAnalysis } from '#source/contract/shared.ts';
 import type { BidTerms } from '#source/domain/bid.ts';
@@ -9,6 +8,12 @@ import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/cl
 import { enumValue } from '#source/client/enums.ts';
 import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
 import { FormError, formText, submittedForm } from '#source/client/forms.ts';
+import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Dialog } from '#source/client/parts/dialog.tsx';
+import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FigureList } from '#source/client/parts/figure-list.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
@@ -20,14 +25,26 @@ import {
 } from '#source/domain/bid.ts';
 
 const DEFAULT_STAGE_COUNT = 2;
+const statusOptions = [BidStatus.PLANNED, BidStatus.PLACED].map((status) => ({
+  label: bidStatusLabel(status),
+  value: status,
+}));
+const paymentOptions = [
+  { label: copy.blankChoice, value: '' },
+  ...Object.values(PaymentMethod).map((method) => ({
+    label: paymentMethodLabel(method),
+    value: method,
+  })),
+];
 
 export function BidsPanel(props: BidsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const listAction = useViewAction<LotPageView>((view) => props.onView(view));
   const [pending, setPending] = useState<PendingBid | null>(null);
   const opportunityId: string = props.view.opportunity.id;
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.attempt(async () => {
+  const submit = async (form: FormData): Promise<boolean> => {
+    let isPlaced = false;
+    const isDone = await action.attempt(async () => {
       const bid = bidFrom(form);
       if (bid.status === BidStatus.PLACED) {
         const view = await loadLotAtBid(opportunityId, bid.amountInCents);
@@ -35,9 +52,11 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
         return;
       }
       props.onView(await placeBid(opportunityId, { ...bid, isConfirmed: false }));
+      isPlaced = true;
     });
+    return isDone && isPlaced;
   };
-  const confirm = async (bid: PendingBid): Promise<void> => {
+  const confirm = async (bid: PendingBid): Promise<boolean> => {
     const isSaved = await action.run(async () =>
       placeBid(opportunityId, {
         amountInCents: bid.amountInCents,
@@ -49,160 +68,189 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
     if (isSaved) {
       setPending(null);
     }
+    return isSaved;
   };
   return (
     <section aria-labelledby="bids-title" className="panel" data-part="bids">
-      <h2 id="bids-title">{copy.lotBids}</h2>
-      {pending ? (
-        <BidConfirmation
-          bid={pending}
-          isSaving={action.isSaving()}
-          onCancel={() => setPending(null)}
-          onConfirm={() => confirm(pending)}
-        />
-      ) : (
-        <BidForm onSubmit={submit} view={props.view} />
+      <div className="panel-head">
+        <h2 id="bids-title">{copy.lotBids}</h2>
+        <Dialog
+          onClose={() => setPending(null)}
+          title={copy.recordBid}
+          triggerIcon={IconKind.PLUS}
+          triggerLabel={copy.recordBid}
+          triggerSize={ButtonSize.SMALL}
+          triggerTone={ButtonTone.PRIMARY}
+        >
+          {(close) =>
+            pending == null ? (
+              <form
+                className="dialog-form"
+                onSubmit={async (event) => {
+                  if (await submit(submittedForm(event))) {
+                    close();
+                  }
+                }}
+              >
+                <BidFields view={props.view} />
+                <ProblemList problems={action.problems()} />
+                <div className="dialog-actions">
+                  <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
+                    {copy.recordBid}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <BidConfirmation
+                bid={pending}
+                isSaving={action.isSaving()}
+                onCancel={() => setPending(null)}
+                onConfirm={async () => {
+                  if (await confirm(pending)) {
+                    close();
+                  }
+                }}
+                problems={action.problems()}
+              />
+            )
+          }
+        </Dialog>
+      </div>
+      <ProblemList problems={listAction.problems()} />
+      {props.view.bids.length === 0 ? null : (
+        <ul className="bid-list">
+          {props.view.bids.map((bid) => (
+            <BidItem
+              key={bid.id}
+              bid={bid}
+              onStatus={(status) =>
+                listAction.run(async () => changeBidStatus(opportunityId, bid.id, { status }))
+              }
+              onUndo={() => listAction.run(async () => undoBid(opportunityId, bid.id))}
+            />
+          ))}
+        </ul>
       )}
-      <ProblemList problems={action.problems()} />
-      <ul className="stack">
-        {props.view.bids.map((bid) => (
-          <BidItem
-            key={bid.id}
-            bid={bid}
-            onStatus={(status) =>
-              action.run(async () => changeBidStatus(opportunityId, bid.id, { status }))
-            }
-            onUndo={() => action.run(async () => undoBid(opportunityId, bid.id))}
-          />
-        ))}
-      </ul>
     </section>
   );
 }
 
-function BidForm(props: BidFormProps): ReactNode {
-  const stageNumbers: readonly number[] = Array.from(
-    { length: Math.max(props.view.saleTerms.stages.length, DEFAULT_STAGE_COUNT) },
-    (_, index) => index + 1,
-  );
-  const upcomingStageNumber = (): number | null =>
-    props.view.analysis.upcomingStage?.stageNumber ?? null;
+function BidFields(props: BidFieldsProps): ReactNode {
+  const stageCount = Math.max(props.view.saleTerms.stages.length, DEFAULT_STAGE_COUNT);
+  const stageOptions = [
+    { label: copy.blankChoice, value: '' },
+    ...Array.from({ length: stageCount }, (_, index) => ({
+      label: stageLabel(index + 1),
+      value: String(index + 1),
+    })),
+  ];
+  const upcomingStageNumber = props.view.analysis.upcomingStage?.stageNumber ?? null;
   return (
-    <form className="form form-inline" onSubmit={(event) => props.onSubmit(event)}>
-      <label htmlFor="bid-amount">{copy.bidAmount}</label>
-      <input
+    <>
+      <TextField
         defaultValue={centsToField(props.view.analysis.bidInCents)}
-        id="bid-amount"
-        inputMode="decimal"
+        isRequired
+        kind={TextKind.DECIMAL}
+        label={copy.bidAmount}
         name="amount"
-        required
-        type="text"
       />
-      <label htmlFor="bid-status">{copy.bidStatus}</label>
-      <select id="bid-status" name="status">
-        <option value={BidStatus.PLANNED}>{bidStatusLabel(BidStatus.PLANNED)}</option>
-        <option value={BidStatus.PLACED}>{bidStatusLabel(BidStatus.PLACED)}</option>
-      </select>
-      <label htmlFor="bid-stage">{copy.auctionStage}</label>
-      <select id="bid-stage" name="stage">
-        <option value="">{copy.blankChoice}</option>
-        {stageNumbers.map((stageNumber) => (
-          <option
-            key={stageNumber}
-            selected={stageNumber === upcomingStageNumber()}
-            value={String(stageNumber)}
-          >
-            {stageLabel(stageNumber)}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="bid-deposit">{copy.deposit}</label>
-      <input id="bid-deposit" inputMode="decimal" name="deposit" type="text" />
-      <label htmlFor="bid-payment-method">{copy.paymentMethod}</label>
-      <select id="bid-payment-method" name="paymentMethod">
-        <option value="">{copy.blankChoice}</option>
-        {Object.values(PaymentMethod).map((method) => (
-          <option key={method} value={method}>
-            {paymentMethodLabel(method)}
-          </option>
-        ))}
-      </select>
-      <button className="button" type="submit">
-        {copy.recordBid}
-      </button>
-    </form>
+      <div className="field-row">
+        <SelectField
+          defaultValue={BidStatus.PLANNED}
+          label={copy.bidStatus}
+          name="status"
+          options={statusOptions}
+        />
+        <SelectField
+          defaultValue={upcomingStageNumber == null ? '' : String(upcomingStageNumber)}
+          label={copy.auctionStage}
+          name="stage"
+          options={stageOptions}
+        />
+      </div>
+      <div className="field-row">
+        <TextField kind={TextKind.DECIMAL} label={copy.deposit} name="deposit" />
+        <SelectField
+          defaultValue=""
+          label={copy.paymentMethod}
+          name="paymentMethod"
+          options={paymentOptions}
+        />
+      </div>
+    </>
   );
 }
 
 function BidConfirmation(props: BidConfirmationProps): ReactNode {
+  const terms = bidTermsText(props.bid.terms);
   return (
-    <fieldset aria-labelledby="confirm-title" className="stack">
-      <h3 id="confirm-title">{copy.confirmBid}</h3>
-      <dl className="figures">
-        <div className="figure-item">
-          <dt>{copy.bidAmount}</dt>
-          <dd>{formatMoney(props.bid.amountInCents)}</dd>
-        </div>
-        <div className="figure-item">
-          <dt>{copy.profit}</dt>
-          <dd>{formatMoney(props.bid.analysis.evaluation.result?.profitInCents ?? null)}</dd>
-        </div>
-        <div className="figure-item">
-          <dt>{copy.pocketBidLimit}</dt>
-          <dd>{formatMoney(props.bid.analysis.groupPlan?.pocketBidLimitInCents ?? null)}</dd>
-        </div>
-        <div className="figure-item">
-          <dt>{copy.ceiling}</dt>
-          <dd>{formatMoney(props.bid.analysis.ceilingInCents)}</dd>
-        </div>
-      </dl>
-      {bidTermsText(props.bid.terms).length > 0 ? (
-        <p className="muted">{bidTermsText(props.bid.terms)}</p>
-      ) : null}
-      <div className="heading-row">
-        <button
-          className="button"
-          disabled={props.isSaving}
+    <fieldset aria-labelledby="confirm-title" className="dialog-form">
+      <legend className="field-label" id="confirm-title">
+        {copy.confirmBid}
+      </legend>
+      <FigureList
+        figures={[
+          { label: copy.bidAmount, value: formatMoney(props.bid.amountInCents) },
+          {
+            label: copy.profit,
+            value: formatMoney(props.bid.analysis.evaluation.result?.profitInCents ?? null),
+          },
+          {
+            label: copy.pocketBidLimit,
+            value: formatMoney(props.bid.analysis.groupPlan?.pocketBidLimitInCents ?? null),
+          },
+          { label: copy.ceiling, value: formatMoney(props.bid.analysis.ceilingInCents) },
+        ]}
+      />
+      {terms.length > 0 ? <p className="panel-note">{terms}</p> : null}
+      <ProblemList problems={props.problems} />
+      <div className="dialog-actions">
+        <Button
+          isBusy={props.isSaving}
+          isDisabled={props.isSaving}
           onClick={() => props.onConfirm()}
-          type="button"
         >
           {copy.confirmBid}
-        </button>
-        <button className="button button-quiet" onClick={() => props.onCancel()} type="button">
+        </Button>
+        <Button onClick={() => props.onCancel()} tone={ButtonTone.TEXT}>
           {copy.cancelBid}
-        </button>
+        </Button>
       </div>
     </fieldset>
   );
 }
 
 function BidItem(props: BidItemProps): ReactNode {
+  const terms = bidTermsText(props.bid);
   return (
-    <li>
-      {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)} · {copy.ceiling}{' '}
-      {formatMoney(props.bid.ceilingInCents)}
-      {bidTermsText(props.bid).length === 0 ? '' : ` · ${bidTermsText(props.bid)}`}
-      {isAboveCeiling(props.bid.amountInCents, props.bid.ceilingInCents) ? (
-        <>
-          {' '}
-          <span className="badge">{copy.bidAboveCeiling}</span>
-        </>
-      ) : null}
-      {nextStatuses(props.bid.status).map((status) => (
-        <Fragment key={status}>
-          {' '}
-          <button
-            className="button button-quiet"
+    <li className="bid-row">
+      <div className="bid-text">
+        <p className="bid-amount">
+          {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)}
+          {isAboveCeiling(props.bid.amountInCents, props.bid.ceilingInCents) ? (
+            <Badge tone={BadgeTone.WARNING}>{copy.bidAboveCeiling}</Badge>
+          ) : null}
+        </p>
+        <p className="panel-note">
+          {copy.ceiling} {formatMoney(props.bid.ceilingInCents)}
+          {terms.length === 0 ? '' : ` · ${terms}`}
+        </p>
+      </div>
+      <div className="bid-actions">
+        {nextStatuses(props.bid.status).map((status) => (
+          <Button
+            key={status}
             onClick={() => props.onStatus(status)}
-            type="button"
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
           >
             {bidStatusLabel(status)}
-          </button>
-        </Fragment>
-      ))}{' '}
-      <button className="button button-quiet" onClick={() => props.onUndo()} type="button">
-        {copy.remove}
-      </button>
+          </Button>
+        ))}
+        <Button onClick={() => props.onUndo()} size={ButtonSize.SMALL} tone={ButtonTone.TEXT}>
+          {copy.remove}
+        </Button>
+      </div>
     </li>
   );
 }
@@ -249,10 +297,10 @@ type BidConfirmationProps = {
   isSaving: boolean;
   onCancel: () => void;
   onConfirm: () => Promise<void>;
+  problems: readonly string[];
 };
 
-type BidFormProps = {
-  onSubmit: (event: FormSubmit) => Promise<void>;
+type BidFieldsProps = {
   view: LotPageView;
 };
 

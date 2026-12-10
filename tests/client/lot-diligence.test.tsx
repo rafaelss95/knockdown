@@ -2,11 +2,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 
 const PRICE_IN_CENTS = 9_000_000;
+const READING_TITLE = 'Registrar o que a matrícula e o edital dizem';
 
 async function openNewLot(): Promise<string> {
   const worker = serveLocalWorker();
@@ -35,76 +37,104 @@ function type(field: HTMLElement, value: string): void {
   fireEvent.input(field, { target: { value } });
 }
 
+async function openFact(label: string): Promise<HTMLElement> {
+  const facts = section('Dados do lote e suas evidências');
+  fireEvent.click(within(facts).getByRole('button', { name: new RegExp(`^${label}`, 'u') }));
+  return screen.findByRole('dialog', { name: label });
+}
+
+async function saveFact(form: HTMLElement): Promise<void> {
+  fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
+}
+
+function factRow(label: string): HTMLElement {
+  return within(section('Dados do lote e suas evidências')).getByRole('button', {
+    name: new RegExp(`^${label}`, 'u'),
+  });
+}
+
 test('records a value of the lot with its evidence and keeps its history', async () => {
   await openNewLot();
-  const facts = section('Dados do lote e suas evidências');
-  const price =
-    within(facts)
-      .getByText(/^Preço:/u)
-      .closest('li') ?? facts;
+  const price = await openFact('Preço');
   type(within(price).getByLabelText('Valor'), 'abc');
   fireEvent.click(within(price).getByRole('button', { name: 'Salvar' }));
   await expect(within(price).findByRole('alert')).resolves.toHaveTextContent(
     'Esse tipo de valor não serve para este dado.',
   );
   type(within(price).getByLabelText('Valor'), '95.000,00');
-  fireEvent.change(within(price).getByLabelText('Evidência'), { target: { value: 'confirmed' } });
+  await chooseOption(within(price).getByLabelText('Evidência'), 'Confirmado');
   type(within(price).getByLabelText('Fonte'), 'Edital');
-  fireEvent.click(within(price).getByRole('button', { name: 'Salvar' }));
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  await saveFact(price);
   await waitFor(() => {
-    expect(section('Dados do lote e suas evidências')).toHaveTextContent(
-      'Preço: R$ 95.000,00 · Confirmado · Edital',
-    );
+    expect(factRow('Preço')).toHaveTextContent('R$ 95.000,00');
   });
+  expect(factRow('Preço')).toHaveTextContent('Confirmado · Edital');
+  const history = await openFact('Preço');
+  expect(history).toHaveTextContent('Todas as versões deste valor');
+  expect(history).toHaveTextContent('R$ 90.000,00 · Informado');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('records the bathrooms, the floor, and the elevator of a lot', async () => {
   await openNewLot();
-  const facts = section('Dados do lote e suas evidências');
-  const factOf = (label: RegExp): HTMLElement =>
-    within(facts).getByText(label).closest('li') ?? facts;
-  const elevator = factOf(/^Elevador:/u);
-  fireEvent.change(within(elevator).getByLabelText('Valor'), { target: { value: '1' } });
-  fireEvent.change(within(elevator).getByLabelText('Evidência'), {
-    target: { value: 'confirmed' },
-  });
+  const elevator = await openFact('Elevador');
+  await chooseOption(within(elevator).getByLabelText('Valor'), 'Sim');
+  await chooseOption(within(elevator).getByLabelText('Evidência'), 'Confirmado');
   type(within(elevator).getByLabelText('Fonte'), 'Visita');
-  fireEvent.click(within(elevator).getByRole('button', { name: 'Salvar' }));
+  await saveFact(elevator);
   await waitFor(() => {
-    expect(section('Dados do lote e suas evidências')).toHaveTextContent('Elevador: Sim');
+    expect(factRow('Elevador')).toHaveTextContent('Sim');
   });
-  const floor = factOf(/^Andar:/u);
+  const elevatorAbsent = await openFact('Elevador');
+  await chooseOption(within(elevatorAbsent).getByLabelText('Valor'), 'Não');
+  type(within(elevatorAbsent).getByLabelText('Fonte'), 'Visita');
+  await saveFact(elevatorAbsent);
+  await waitFor(() => {
+    expect(factRow('Elevador')).toHaveTextContent('Não');
+  });
+  const saleType = await openFact('Modalidade de venda');
+  await chooseOption(within(saleType).getByLabelText('Valor'), 'Venda direta');
+  await chooseOption(within(saleType).getByLabelText('Evidência'), 'Confirmado');
+  type(within(saleType).getByLabelText('Fonte'), 'Edital');
+  await saveFact(saleType);
+  await waitFor(() => {
+    expect(factRow('Modalidade de venda')).toHaveTextContent('Venda direta');
+  });
+  const floor = await openFact('Andar');
   type(within(floor).getByLabelText('Valor'), '0');
-  fireEvent.change(within(floor).getByLabelText('Evidência'), { target: { value: 'confirmed' } });
+  await chooseOption(within(floor).getByLabelText('Evidência'), 'Confirmado');
   type(within(floor).getByLabelText('Fonte'), 'Matrícula');
-  fireEvent.click(within(floor).getByRole('button', { name: 'Salvar' }));
+  await saveFact(floor);
   await waitFor(() => {
-    expect(section('Dados do lote e suas evidências')).toHaveTextContent('Andar: Térreo');
+    expect(factRow('Andar')).toHaveTextContent('Térreo');
   });
-  const bathrooms = factOf(/^Banheiros:/u);
+  const bathrooms = await openFact('Banheiros');
   type(within(bathrooms).getByLabelText('Valor'), '2,5');
   fireEvent.click(within(bathrooms).getByRole('button', { name: 'Salvar' }));
   await expect(within(bathrooms).findByRole('alert')).resolves.toHaveTextContent(
     'Esse tipo de valor não serve para este dado.',
   );
   type(within(bathrooms).getByLabelText('Valor'), '2');
-  fireEvent.change(within(bathrooms).getByLabelText('Evidência'), {
-    target: { value: 'confirmed' },
-  });
+  await chooseOption(within(bathrooms).getByLabelText('Evidência'), 'Confirmado');
   type(within(bathrooms).getByLabelText('Fonte'), 'Fotos');
-  fireEvent.click(within(bathrooms).getByRole('button', { name: 'Salvar' }));
+  await saveFact(bathrooms);
   await waitFor(() => {
-    expect(section('Dados do lote e suas evidências')).toHaveTextContent('Banheiros: 2');
+    expect(factRow('Banheiros')).toHaveTextContent('2');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('saves the sale terms and lists their versions', async () => {
   await openNewLot();
-  const terms = section('Condições de venda');
-  type(within(terms).getByLabelText('Leiloeiro'), 'Leilões Sergipe');
   expect(screen.getByText('Sem data de leilão')).toBeVisible();
+  const terms = await openDialog(
+    section('Condições de venda'),
+    'Alterar as condições de venda',
+    'Condições de venda',
+  );
+  type(within(terms).getByLabelText('Leiloeiro'), 'Leilões Sergipe');
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText('Horário da praça').at(0) ?? terms, '10:00');
   type(within(terms).getAllByLabelText('Lance mínimo').at(0) ?? terms, 'x');
@@ -113,7 +143,9 @@ test('saves the sale terms and lists their versions', async () => {
     'O lance mínimo de uma praça',
   );
   type(within(terms).getAllByLabelText('Lance mínimo').at(0) ?? terms, '80.000,00');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(terms).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
   await waitFor(() => {
     expect(section('Condições de venda')).toHaveTextContent(
       'Todas as versões das condições de venda',
@@ -131,18 +163,20 @@ test('saves the sale terms and lists their versions', async () => {
 
 test('saves the links of the documents and answers the checklist', async () => {
   await openNewLot();
-  const documents = section('Documentos');
+  const documents = await openDialog(section('Documentos'), 'Editar os links', 'Documentos');
   type(within(documents).getByLabelText('Link do edital'), 'https://example.test/edital.pdf');
   fireEvent.click(within(documents).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
-    expect(within(section('Documentos')).getByLabelText('Link do edital')).toHaveValue(
-      'https://example.test/edital.pdf',
-    );
+    expect(
+      within(section('Documentos')).getByRole('link', { name: 'Link do edital' }),
+    ).toHaveAttribute('href', 'https://example.test/edital.pdf');
   });
   const checklist = section('Checklist de diligência');
   const [first] = within(checklist).getAllByRole('listitem');
-  const item = first ?? checklist;
-  fireEvent.change(within(item).getByLabelText('Situação'), { target: { value: 'concern' } });
+  const trigger = within(first ?? checklist).getByRole('button');
+  fireEvent.click(trigger);
+  const item = await screen.findByRole('dialog');
+  await chooseOption(within(item).getByLabelText('Situação'), 'Com problema');
   type(within(item).getByLabelText('Observação'), 'Ver com o advogado');
   fireEvent.click(within(item).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
@@ -153,26 +187,29 @@ test('saves the links of the documents and answers the checklist', async () => {
 
 test('records a debt the buyer pays and removes it', async () => {
   await openNewLot();
-  const debts = section('Dívidas');
-  type(within(debts).getByLabelText('Ano'), 'dois mil');
-  type(within(debts).getByLabelText('Principal'), '1.000,00');
-  type(within(debts).getByLabelText('Data de referência'), '2026-12-01');
-  type(within(debts).getByLabelText('Fonte'), 'Prefeitura');
-  fireEvent.change(within(debts).getByLabelText(/^Quem paga/u), { target: { value: 'buyer' } });
-  fireEvent.click(within(debts).getByRole('button', { name: 'Registrar a dívida' }));
-  await expect(within(debts).findByRole('alert')).resolves.toHaveTextContent(
+  fireEvent.click(within(section('Dívidas')).getByRole('button', { name: 'Registrar uma dívida' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Registrar uma dívida' });
+  type(within(dialog).getByLabelText('Ano'), 'dois mil');
+  type(within(dialog).getByLabelText('Principal'), '1.000,00');
+  type(within(dialog).getByLabelText('Data de referência'), '2026-12-01');
+  type(within(dialog).getByLabelText('Fonte'), 'Prefeitura');
+  await chooseOption(within(dialog).getByLabelText(/^Quem paga/u), 'O comprador');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar a dívida' }));
+  await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um ano válido para a dívida.',
   );
-  type(within(debts).getByLabelText('Ano'), '2025');
-  fireEvent.click(within(debts).getByRole('button', { name: 'Registrar a dívida' }));
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  type(within(dialog).getByLabelText('Ano'), '2025');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar a dívida' }));
   await waitFor(() => {
     expect(section('Dívidas')).toHaveTextContent('Dívidas que o comprador paga: R$ 1.000,00');
+  });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Registrar uma dívida' })).toBeNull();
   });
   expect(section('Dívidas')).toHaveTextContent(
     'Chance de ficar com o comprador: alta, o edital põe a dívida no comprador.',
   );
-  expect(within(section('Dívidas')).getByLabelText('Principal')).toHaveValue('');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(section('Dívidas')).getByRole('button', { name: 'Remover' }));
   await waitFor(() => {
     expect(section('Dívidas')).toHaveTextContent('Nenhuma dívida registrada ainda.');
@@ -181,13 +218,17 @@ test('records a debt the buyer pays and removes it', async () => {
 
 test('records a professional review of the assumptions it covers', async () => {
   await openNewLot();
-  const reviews = section('Revisões profissionais');
+  const reviews = await openDialog(
+    section('Revisões profissionais'),
+    'Registrar uma revisão profissional',
+  );
   type(within(reviews).getByLabelText('Nome do profissional'), 'Dra. Lima');
   type(within(reviews).getByLabelText('Número de registro'), 'OAB 123');
   type(within(reviews).getByLabelText('Data da revisão'), '2026-12-05');
   type(within(reviews).getByLabelText('Escopo e conclusão'), 'Matrícula sem ônus');
   const [firstSubject] = within(reviews).getAllByRole('checkbox');
   fireEvent.click(firstSubject ?? reviews);
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(reviews).getByRole('button', { name: 'Registrar a revisão' }));
   await waitFor(() => {
     expect(section('Revisões profissionais')).toHaveTextContent('Dra. Lima (OAB 123)');
@@ -200,32 +241,32 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   const panel = section('Matrícula e edital');
   expect(panel).toHaveTextContent('Nenhum alerta com o que foi registrado');
   expect(panel).toHaveTextContent('Risco geral: Baixo.');
-  fireEvent.input(within(panel).getByLabelText('Texto da matrícula'), {
+  const reading = await openDialog(panel, READING_TITLE);
+  fireEvent.input(within(reading).getByLabelText('Texto da matrícula'), {
     target: {
       value:
         'R.2 Hipoteca em favor do banco. Av.3 Penhora do imóvel. Av.4 Penhora do imóvel. Av.5 Cancelamento da penhora da Av.3. R.6 Usufruto vitalício. Imóvel foreiro à União.',
     },
   });
-  fireEvent.click(within(panel).getByRole('button', { name: 'Marcar pelo texto' }));
-  expect(within(panel).getByLabelText('Hipoteca')).toBeChecked();
-  expect(within(panel).getByLabelText('Usufruto')).toBeChecked();
-  expect(within(panel).getByLabelText('Usucapião')).not.toBeChecked();
+  fireEvent.click(within(reading).getByRole('button', { name: 'Marcar pelo texto' }));
+  expect(within(reading).getByRole('checkbox', { name: 'Hipoteca' })).toBeChecked();
+  expect(within(reading).getByRole('checkbox', { name: 'Usufruto' })).toBeChecked();
+  expect(within(reading).getByRole('checkbox', { name: 'Usucapião' })).not.toBeChecked();
   expect(
-    within(panel).getByLabelText('Imóvel foreiro (aforamento ou terreno de marinha)'),
+    within(reading).getByRole('checkbox', {
+      name: 'Imóvel foreiro (aforamento ou terreno de marinha)',
+    }),
   ).toBeChecked();
-  fireEvent.change(
-    within(panel).getByLabelText('Extrajudicial: o devedor foi intimado para purgar a mora?'),
-    { target: { value: 'true' } },
+  await chooseOption(
+    within(reading).getByLabelText('Extrajudicial: o devedor foi intimado para purgar a mora?'),
+    'Sim',
   );
-  expect(within(panel).getByLabelText('Penhoras na matrícula')).toHaveValue('1');
-  fireEvent.change(within(panel).getByLabelText('O que vai a leilão'), {
-    target: { value: 'ideal-fraction' },
-  });
-  fireEvent.change(within(panel).getByLabelText('O credor da hipoteca foi intimado?'), {
-    target: { value: 'false' },
-  });
-  type(within(panel).getByLabelText('Fonte'), 'Matrícula de 2026');
-  fireEvent.click(within(panel).getByRole('button', { name: 'Salvar' }));
+  expect(within(reading).getByLabelText('Penhoras na matrícula')).toHaveValue('1');
+  await chooseOption(within(reading).getByLabelText('O que vai a leilão'), 'Parte ideal');
+  await chooseOption(within(reading).getByLabelText('O credor da hipoteca foi intimado?'), 'Não');
+  type(within(reading).getByLabelText('Fonte'), 'Matrícula de 2026');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(reading).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(section('Matrícula e edital')).toHaveTextContent('Parte ideal:');
   });
@@ -235,13 +276,13 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   expect(saved.querySelector('[data-tone="loss"]')).not.toBeNull();
   expect(saved).toHaveTextContent('Risco geral: Alto.');
   expect(saved).toHaveTextContent('Imóvel foreiro: a transferência paga laudêmio');
+  const again = await openDialog(saved, READING_TITLE);
   expect(
-    within(saved).getByLabelText('Extrajudicial: o devedor foi intimado para purgar a mora?'),
-  ).toHaveValue('true');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  type(within(saved).getByLabelText('Penhoras na matrícula'), 'duas');
-  fireEvent.click(within(saved).getByRole('button', { name: 'Salvar' }));
-  await expect(within(saved).findByRole('alert')).resolves.toHaveTextContent(
+    within(again).getByLabelText('Extrajudicial: o devedor foi intimado para purgar a mora?'),
+  ).toHaveTextContent('Sim');
+  type(within(again).getByLabelText('Penhoras na matrícula'), 'duas');
+  fireEvent.click(within(again).getByRole('button', { name: 'Salvar' }));
+  await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Confira o que vai a leilão',
   );
 });

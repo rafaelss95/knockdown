@@ -17,3 +17,12 @@ export function finishOnboarding(): boolean {
     return false;
   }
 }
+
+export function restartOnboarding(): boolean {
+  try {
+    window.localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}

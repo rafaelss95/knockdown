@@ -68,6 +68,21 @@ Define `@keyframes` for every animation name.
 
 Use `cursor: not-allowed` on `button:disabled` and `[aria-disabled="true"]`.
 
+Space siblings with `gap` on their flex or grid parent. Reach for a margin only when no parent can hold the gap.
+
+## Interface
+
+The owner set these rules for the screens. They hold on every screen, along with the canvas.
+
+- Every control that shows only an icon has a tooltip from Base UI. Do not use the `title` attribute.
+- A form inside a panel opens in a dialog, and a choice uses the custom `Select`. No native control is left unstyled.
+- The filters of the lots open in a side sheet, as in the canvas.
+- A lot card shows the photo of the lot.
+- The vocabulary is a book icon beside the initials.
+- The menu of the person follows the canvas and offers to restart the onboarding.
+- The triage is a board of card columns side by side.
+- The hammer of the brand strikes once when the page opens, in 150 ms, as the canvas frame of the brand shows. The mark and the name sit `1rem` apart.
+
 ## Sorting
 
 Sort JSON keys, enum members, `type` fields, `.gitignore` entries, and the marked lists in `README.md`.

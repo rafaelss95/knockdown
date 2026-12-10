@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 
 const OWNER_EMAIL = 'owner@example.test';
@@ -12,7 +13,8 @@ test('lists no group at first and explains how to start', async () => {
   openApplication('/groups');
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Grupos');
-  expect(screen.getByLabelText('Nome do grupo')).toBeRequired();
+  const dialog = await openDialog(document.body, 'Criar o grupo');
+  expect(within(dialog).getByLabelText('Nome do grupo')).toBeRequired();
   expect(document.title).toBe('Grupos · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -32,9 +34,12 @@ test('lists the groups of the person with a link to each one', async () => {
 test('creates a group and opens its lots', async () => {
   const worker = serveLocalWorker();
   openApplication('/groups');
-  const field = await screen.findByLabelText('Nome do grupo');
-  fireEvent.input(field, { target: { value: '  Sócios  ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Criar o grupo' }));
+  await screen.findByText(/Crie um grupo/u);
+  const dialog = await openDialog(document.body, 'Criar o grupo');
+  fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), {
+    target: { value: '  Sócios  ' },
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Criar o grupo' }));
   await expect(screen.findByRole('heading', { name: 'Sócios' })).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
@@ -51,11 +56,13 @@ test('creates a group and opens its lots', async () => {
 test('shows the problem when the name is blank and keeps the form', async () => {
   serveLocalWorker();
   openApplication('/groups');
-  const field = await screen.findByLabelText('Nome do grupo');
+  await screen.findByText(/Crie um grupo/u);
+  const dialog = await openDialog(document.body, 'Criar o grupo');
+  const field = within(dialog).getByLabelText('Nome do grupo');
   fireEvent.input(field, { target: { value: '   ' } });
   fireEvent.submit(field.closest('form') ?? field);
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent('Digite um nome.');
-  expect(screen.getByRole('button', { name: 'Criar o grupo' })).toBeEnabled();
+  await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent('Digite um nome.');
+  expect(within(dialog).getByRole('button', { name: 'Criar o grupo' })).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

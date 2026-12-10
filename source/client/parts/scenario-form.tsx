@@ -1,77 +1,80 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView, ScenarioRequest } from '#source/contract/api.ts';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import { saveScenario } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
-import { centsToField } from '#source/client/format.ts';
-import {
-  formText,
-  optionalCents,
-  optionalWholeNumber,
-  submittedForm,
-} from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
+import { centsToField, moneyOrDash } from '#source/client/format.ts';
+import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
+import { ButtonSize } from '#source/client/parts/button.tsx';
 import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FigureList } from '#source/client/parts/figure-list.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const request = scenarioFrom(submittedForm(event));
-    await action.run(async () => saveScenario(props.opportunityId, request));
-  };
+  const { scenario } = props;
   return (
     <section aria-labelledby="scenario-title" className="panel">
       <h2 id="scenario-title">{copy.scenario}</h2>
-      <form className="form" key={contentKey(props.scenario)} onSubmit={submit}>
-        <label htmlFor="sale-price">{copy.salePrice}</label>
-        <input
-          defaultValue={centsToField(props.scenario.salePriceInCents)}
-          id="sale-price"
-          inputMode="decimal"
+      <FigureList
+        figures={[
+          { label: copy.salePrice, value: moneyOrDash(scenario.salePriceInCents) },
+          {
+            label: copy.monthsToSale,
+            value: scenario.monthsToSale == null ? '-' : String(scenario.monthsToSale),
+          },
+          { label: copy.plannedBid, value: moneyOrDash(scenario.plannedBidInCents) },
+          { label: copy.targetProfit, value: moneyOrDash(scenario.targetProfitInCents) },
+        ]}
+      />
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () => saveScenario(props.opportunityId, scenarioFrom(form)))
+        }
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={copy.scenario}
+        triggerIcon={IconKind.PEN}
+        triggerLabel={copy.editScenario}
+        triggerSize={ButtonSize.SMALL}
+      >
+        <TextField
+          defaultValue={centsToField(scenario.salePriceInCents)}
+          kind={TextKind.DECIMAL}
+          label={copy.salePrice}
           name="salePrice"
-          type="text"
         />
         <EvidenceFields
-          evidenceClass={props.scenario.salePriceEvidence.evidenceClass}
-          prefix="sale-price"
-          source={props.scenario.salePriceEvidence.source}
+          evidenceClass={scenario.salePriceEvidence.evidenceClass}
+          source={scenario.salePriceEvidence.source}
         />
-        <label htmlFor="months">{copy.monthsToSale}</label>
-        <input
-          defaultValue={
-            props.scenario.monthsToSale == null ? '' : String(props.scenario.monthsToSale)
-          }
-          id="months"
-          inputMode="numeric"
-          name="monthsToSale"
-          type="text"
-        />
-        <label htmlFor="planned-bid">{copy.plannedBid}</label>
-        <input
-          defaultValue={centsToField(props.scenario.plannedBidInCents)}
-          id="planned-bid"
-          inputMode="decimal"
-          name="plannedBid"
-          type="text"
-        />
-        <label htmlFor="target-profit">{copy.targetProfit}</label>
-        <input
-          defaultValue={centsToField(props.scenario.targetProfitInCents)}
-          id="target-profit"
-          inputMode="decimal"
+        <div className="field-row">
+          <TextField
+            defaultValue={scenario.monthsToSale == null ? '' : String(scenario.monthsToSale)}
+            kind={TextKind.NUMERIC}
+            label={copy.monthsToSale}
+            name="monthsToSale"
+          />
+          <TextField
+            defaultValue={centsToField(scenario.plannedBidInCents)}
+            kind={TextKind.DECIMAL}
+            label={copy.plannedBid}
+            name="plannedBid"
+          />
+        </div>
+        <TextField
+          defaultValue={centsToField(scenario.targetProfitInCents)}
+          kind={TextKind.DECIMAL}
+          label={copy.targetProfit}
           name="targetProfit"
-          type="text"
         />
-        <ProblemList problems={action.problems()} />
-        <button className="button" disabled={action.isSaving()} type="submit">
-          {copy.save}
-        </button>
-      </form>
+      </FormDialog>
     </section>
   );
 }

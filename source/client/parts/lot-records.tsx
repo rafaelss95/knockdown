@@ -5,6 +5,7 @@ import { activityDetail } from '#source/client/activity.ts';
 import { activityLabel, copy, entryCountText, lotFieldLabel } from '#source/client/copy.ts';
 import { formatDateTime, formatMoney } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
+import { Disclosure } from '#source/client/parts/disclosure.tsx';
 
 export function HistoryPanel(props: LotRecordsProps): ReactNode {
   return (
@@ -35,8 +36,7 @@ export function LotActivityPanel(props: LotRecordsProps): ReactNode {
   return props.view.activities.length > 0 ? (
     <section aria-labelledby="lot-activity-title" className="panel">
       <h2 id="lot-activity-title">{copy.lotActivity}</h2>
-      <details>
-        <summary>{entryCountText(props.view.activities.length)}</summary>
+      <Disclosure label={entryCountText(props.view.activities.length)}>
         <ol className="activity">
           {props.view.activities.map((activity) => (
             <li key={contentKey(activity)}>
@@ -47,7 +47,7 @@ export function LotActivityPanel(props: LotRecordsProps): ReactNode {
             </li>
           ))}
         </ol>
-      </details>
+      </Disclosure>
     </section>
   ) : null;
 }

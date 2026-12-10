@@ -9,12 +9,23 @@ import { copy, propertyKindLabel, saleTypeLabel } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { FormError, formText, optionalCents, submittedForm } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Button } from '#source/client/parts/button.tsx';
+import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
+const kindOptions = Object.values(PropertyKind).map((kind) => ({
+  label: propertyKindLabel(kind),
+  value: kind,
+}));
+const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
+  label: saleTypeLabel(saleType),
+  value: saleType,
+}));
 
 export function NewLotScreen(): ReactNode {
   const params = useParams();
@@ -35,44 +46,40 @@ export function NewLotScreen(): ReactNode {
   };
   return (
     <>
-      <h1>{copy.addOpportunity}</h1>
-      <form className="panel form" onSubmit={submit}>
-        <label htmlFor="lot-address">{copy.address}</label>
-        <input id="lot-address" name="address" required type="text" />
-        <label htmlFor="lot-district">{copy.district}</label>
-        <input id="lot-district" name="district" type="text" />
-        <label htmlFor="lot-city">{copy.city}</label>
-        <input id="lot-city" name="city" type="text" />
-        <label htmlFor="lot-state">{copy.state}</label>
-        <input id="lot-state" maxLength={2} name="state" required type="text" />
-        <label htmlFor="lot-kind">{copy.kind}</label>
-        <select id="lot-kind" name="kind">
-          {Object.values(PropertyKind).map((kind) => (
-            <option key={kind} value={kind}>
-              {propertyKindLabel(kind)}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="lot-sale-type">{copy.saleType}</label>
-        <select id="lot-sale-type" name="saleType">
-          {Object.values(SaleType).map((saleType) => (
-            <option key={saleType} value={saleType}>
-              {saleTypeLabel(saleType)}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="lot-price">{copy.price}</label>
-        <input id="lot-price" inputMode="decimal" name="price" type="text" />
-        <label htmlFor="lot-appraisal">{copy.appraisal}</label>
-        <input id="lot-appraisal" inputMode="decimal" name="appraisal" type="text" />
-        <label htmlFor="lot-link">{copy.link}</label>
-        <input id="lot-link" name="link" type="url" />
-        <label htmlFor="lot-description">{copy.description}</label>
-        <textarea id="lot-description" name="description" />
+      <PageHeader title={copy.addOpportunity} />
+      <form className="panel form-page" onSubmit={submit}>
+        <TextField isRequired label={copy.address} name="address" />
+        <div className="field-row">
+          <TextField label={copy.district} name="district" />
+          <TextField label={copy.city} name="city" />
+          <TextField isRequired label={copy.state} name="state" />
+        </div>
+        <div className="field-row">
+          <SelectField
+            defaultValue={PropertyKind.APARTMENT}
+            label={copy.kind}
+            name="kind"
+            options={kindOptions}
+          />
+          <SelectField
+            defaultValue={saleTypeOptions[0]?.value}
+            label={copy.saleType}
+            name="saleType"
+            options={saleTypeOptions}
+          />
+        </div>
+        <div className="field-row">
+          <TextField kind={TextKind.DECIMAL} label={copy.price} name="price" />
+          <TextField kind={TextKind.DECIMAL} label={copy.appraisal} name="appraisal" />
+        </div>
+        <TextField kind={TextKind.URL} label={copy.link} name="link" />
+        <TextAreaField label={copy.description} name="description" />
         <ProblemList problems={problems} />
-        <button className="button" disabled={isSaving} type="submit">
-          {copy.save}
-        </button>
+        <div className="dialog-actions">
+          <Button isBusy={isSaving} isDisabled={isSaving} isSubmit>
+            {copy.save}
+          </Button>
+        </div>
       </form>
     </>
   );

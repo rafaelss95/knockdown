@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import { Fragment } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView, SaleTermsRequest } from '#source/contract/api.ts';
 import type { SaleTermsVersion } from '#source/contract/shared.ts';
 import type { AuctionStage, SaleTerms, SaleTermsPart } from '#source/domain/sale-terms.ts';
@@ -21,9 +19,13 @@ import {
   formatMoney,
   parseCents,
 } from '#source/client/format.ts';
-import { FormError, formText, formTexts, submittedForm } from '#source/client/forms.ts';
+import { FormError, formText, formTexts } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
-import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { ButtonSize } from '#source/client/parts/button.tsx';
+import { Disclosure } from '#source/client/parts/disclosure.tsx';
+import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
   Acceptance,
@@ -33,100 +35,105 @@ import {
   saleTermsChanges,
 } from '#source/domain/sale-terms.ts';
 
-const STAGE_ROW_COUNT = 3;
+const stageNames = ['first', 'second', 'third'] as const;
+const acceptanceOptions = Object.values(Acceptance).map((acceptance) => ({
+  label: acceptanceLabel(acceptance),
+  value: acceptance,
+}));
+const occupancyOptions = Object.values(Occupancy).map((occupancy) => ({
+  label: occupancyLabel(occupancy),
+  value: occupancy,
+}));
 
 export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const terms = (): SaleTerms => props.view.saleTerms;
-  const stageRows: readonly (AuctionStage | null)[] = Array.from(
-    { length: STAGE_ROW_COUNT },
-    (_, index) => terms().stages[index] ?? null,
-  );
-  const submit = async (event: FormSubmit): Promise<void> => {
-    const form = submittedForm(event);
-    await action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)));
-  };
+  const terms = props.view.saleTerms;
   return (
     <section aria-labelledby="sale-terms-title" className="panel">
       <h2 id="sale-terms-title">{copy.saleTerms}</h2>
-      {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms()} /> : null}
-      <details open={props.view.saleTermsHistory.length === 0}>
-        <summary>{copy.changeSaleTerms}</summary>
-        <form className="form" key={contentKey(terms())} onSubmit={submit}>
-          <label htmlFor="sale-auctioneer">{copy.auctioneer}</label>
-          <input
-            defaultValue={terms().auctioneer}
-            id="sale-auctioneer"
-            name="auctioneer"
-            type="text"
-          />
-          {stageRows.map((stage, index) => (
-            <Fragment key={contentKey(stage)}>
-              <label htmlFor={`stage-date-${String(index)}`}>
-                {copy.stageDate} {index + 1}
-              </label>
-              <input
-                defaultValue={stage?.startsOn ?? ''}
-                id={`stage-date-${String(index)}`}
-                name="stageDate"
-                type="date"
-              />
-              <label htmlFor={`stage-time-${String(index)}`}>{copy.stageTime}</label>
-              <input
-                defaultValue={stage?.startsAt ?? ''}
-                id={`stage-time-${String(index)}`}
-                name="stageTime"
-                type="time"
-              />
-              <label htmlFor={`stage-price-${String(index)}`}>{copy.stagePrice}</label>
-              <input
-                defaultValue={centsToField(stage?.minimumPriceInCents ?? null)}
-                id={`stage-price-${String(index)}`}
-                inputMode="decimal"
-                name="stagePrice"
-                type="text"
-              />
-            </Fragment>
-          ))}
-          <label htmlFor="sale-commission">{copy.commissionRule}</label>
-          <input
-            defaultValue={terms().commissionRule}
-            id="sale-commission"
-            name="commissionRule"
-            type="text"
-          />
-          <label htmlFor="sale-payment">{copy.paymentRules}</label>
-          <textarea defaultValue={terms().paymentRules} id="sale-payment" name="paymentRules" />
-          <label htmlFor="sale-financing">{copy.financingAcceptance}</label>
-          <AcceptanceSelect
-            chosen={terms().financingAcceptance}
-            id="sale-financing"
+      {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms} /> : null}
+      <FormDialog
+        isSaving={action.isSaving()}
+        onSubmit={async (form) =>
+          action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
+        }
+        problems={action.problems()}
+        submitLabel={copy.save}
+        title={copy.saleTerms}
+        triggerIcon={IconKind.PEN}
+        triggerLabel={copy.changeSaleTerms}
+        triggerSize={ButtonSize.SMALL}
+      >
+        <TextField defaultValue={terms.auctioneer} label={copy.auctioneer} name="auctioneer" />
+        {stageNames.map((stageName, index) => (
+          <StageFields key={stageName} number={index + 1} stage={terms.stages[index] ?? null} />
+        ))}
+        <TextField
+          defaultValue={terms.commissionRule}
+          label={copy.commissionRule}
+          name="commissionRule"
+        />
+        <TextAreaField
+          defaultValue={terms.paymentRules}
+          label={copy.paymentRules}
+          name="paymentRules"
+        />
+        <div className="field-row">
+          <SelectField
+            defaultValue={terms.financingAcceptance}
+            label={copy.financingAcceptance}
             name="financing"
+            options={acceptanceOptions}
           />
-          <label htmlFor="sale-fgts">{copy.fgtsAcceptance}</label>
-          <AcceptanceSelect chosen={terms().fgtsAcceptance} id="sale-fgts" name="fgts" />
-          <label htmlFor="sale-occupancy">{copy.occupancy}</label>
-          <select defaultValue={terms().occupancy} id="sale-occupancy" name="occupancy">
-            {Object.values(Occupancy).map((occupancy) => (
-              <option key={occupancy} value={occupancy}>
-                {occupancyLabel(occupancy)}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="sale-debts">{copy.declaredDebts}</label>
-          <textarea defaultValue={terms().declaredDebts} id="sale-debts" name="declaredDebts" />
-          <label htmlFor="sale-source">{copy.source}</label>
-          <input defaultValue={terms().source} id="sale-source" name="source" type="text" />
-          <ProblemList problems={action.problems()} />
-          <button className="button" disabled={action.isSaving()} type="submit">
-            {copy.save}
-          </button>
-        </form>
-      </details>
+          <SelectField
+            defaultValue={terms.fgtsAcceptance}
+            label={copy.fgtsAcceptance}
+            name="fgts"
+            options={acceptanceOptions}
+          />
+        </div>
+        <SelectField
+          defaultValue={terms.occupancy}
+          label={copy.occupancy}
+          name="occupancy"
+          options={occupancyOptions}
+        />
+        <TextAreaField
+          defaultValue={terms.declaredDebts}
+          label={copy.declaredDebts}
+          name="declaredDebts"
+        />
+        <TextField defaultValue={terms.source} label={copy.source} name="source" />
+      </FormDialog>
       {props.view.saleTermsHistory.length > 0 ? (
         <SaleTermsHistory history={props.view.saleTermsHistory} />
       ) : null}
     </section>
+  );
+}
+
+function StageFields(props: StageFieldsProps): ReactNode {
+  return (
+    <div className="field-row">
+      <TextField
+        defaultValue={props.stage?.startsOn ?? ''}
+        kind={TextKind.DATE}
+        label={`${copy.stageDate} ${String(props.number)}`}
+        name="stageDate"
+      />
+      <TextField
+        defaultValue={props.stage?.startsAt ?? ''}
+        kind={TextKind.TIME}
+        label={copy.stageTime}
+        name="stageTime"
+      />
+      <TextField
+        defaultValue={centsToField(props.stage?.minimumPriceInCents ?? null)}
+        kind={TextKind.DECIMAL}
+        label={copy.stagePrice}
+        name="stagePrice"
+      />
+    </div>
   );
 }
 
@@ -136,7 +143,7 @@ export function SaleTermsFigures(props: SaleTermsFiguresProps): ReactNode {
       <Figure label={copy.auctioneer} value={filledText(props.terms.auctioneer)} />
       {props.terms.stages.map((stage, index) => (
         <Figure
-          key={contentKey(stage)}
+          key={stage.startsOn}
           label={`${copy.stageDate} ${String(index + 1)}`}
           value={`${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)} · ${formatMoney(stage.minimumPriceInCents)}`}
         />
@@ -164,18 +171,6 @@ function Figure(props: FigureProps): ReactNode {
   );
 }
 
-function AcceptanceSelect(props: AcceptanceSelectProps): ReactNode {
-  return (
-    <select defaultValue={props.chosen} id={props.id} name={props.name}>
-      {Object.values(Acceptance).map((acceptance) => (
-        <option key={acceptance} value={acceptance}>
-          {acceptanceLabel(acceptance)}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 function historyEntries(history: SaleTermsHistoryProps['history']): readonly HistoryEntry[] {
   const found: HistoryEntry[] = [];
   let previous = emptySaleTerms();
@@ -189,8 +184,7 @@ function historyEntries(history: SaleTermsHistoryProps['history']): readonly His
 function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
   const entries = historyEntries(props.history);
   return (
-    <details>
-      <summary>{copy.saleTermsHistory}</summary>
+    <Disclosure label={copy.saleTermsHistory}>
       <ol className="stack">
         {entries.map((entry) => (
           <li key={contentKey(entry)}>
@@ -209,7 +203,7 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
           </li>
         ))}
       </ol>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -275,12 +269,6 @@ function stagesFrom(form: FormData): AuctionStage[] {
   return stages;
 }
 
-type AcceptanceSelectProps = {
-  chosen: Acceptance;
-  id: string;
-  name: string;
-};
-
 type FigureProps = {
   label: string;
   value: string;
@@ -297,6 +285,11 @@ type SaleTermsFiguresProps = {
 
 type SaleTermsHistoryProps = {
   history: readonly SaleTermsVersion[];
+};
+
+type StageFieldsProps = {
+  number: number;
+  stage: AuctionStage | null;
 };
 
 type SaleTermsPanelProps = {

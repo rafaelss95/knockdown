@@ -4,6 +4,7 @@ import type { AssumptionsRequest, CreatedLot } from '#source/contract/api.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
@@ -180,7 +181,11 @@ test('saves the group assumptions on the members page and refuses a negative one
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: 'Premissas do grupo' });
-  const panel = section('Premissas do grupo');
+  const panel = await openDialog(
+    section('Premissas do grupo'),
+    'Editar as premissas',
+    'Premissas do grupo',
+  );
   const target = within(panel).getByLabelText('Retorno mínimo sobre o custo total (%)');
   expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');
   expect(within(panel).getByLabelText('Meses até a venda')).toHaveAttribute(
@@ -200,15 +205,20 @@ test('saves the group assumptions on the members page and refuses a negative one
   fireEvent.input(within(panel).getByLabelText('Meses até a venda'), {
     target: { value: '12' },
   });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(panel).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
   await waitFor(() => {
-    expect(
-      within(section('Premissas do grupo')).getByLabelText(
-        'Retorno mínimo sobre o custo total (%)',
-      ),
-    ).toHaveValue('20,00');
+    expect(section('Premissas do grupo')).toHaveTextContent('20,00');
   });
-  const saved = section('Premissas do grupo');
+  const saved = await openDialog(
+    section('Premissas do grupo'),
+    'Editar as premissas',
+    'Premissas do grupo',
+  );
+  expect(within(saved).getByLabelText('Retorno mínimo sobre o custo total (%)')).toHaveValue(
+    '20,00',
+  );
   expect(
     within(saved).getByLabelText('Reforma por lote, quando o lote não tem área (R$)'),
   ).toHaveValue('15000,00');
@@ -234,7 +244,11 @@ test('saves a sale price per square meter for a city', async () => {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: 'Premissas do grupo' });
-  const panel = section('Premissas do grupo');
+  const panel = await openDialog(
+    section('Premissas do grupo'),
+    'Editar as premissas',
+    'Premissas do grupo',
+  );
   fireEvent.input(within(panel).getByLabelText('Cidade'), { target: { value: 'Aracaju' } });
   fireEvent.input(within(panel).getByLabelText('Estado'), { target: { value: 'se' } });
   fireEvent.input(within(panel).getByLabelText('Bairro'), { target: { value: 'Jabotiana' } });
@@ -245,12 +259,13 @@ test('saves a sale price per square meter for a city', async () => {
     target: { value: '300' },
   });
   fireEvent.click(within(panel).getByRole('button', { name: 'Salvar' }));
-  await waitFor(() => {
-    expect(within(section('Premissas do grupo')).getAllByLabelText('Estado')).toHaveLength(
-      CITY_ROW_COUNT,
-    );
-  });
-  const saved = section('Premissas do grupo');
+  await dialogClosed();
+  const saved = await openDialog(
+    section('Premissas do grupo'),
+    'Editar as premissas',
+    'Premissas do grupo',
+  );
+  expect(within(saved).getAllByLabelText('Estado')).toHaveLength(CITY_ROW_COUNT);
   const [state] = within(saved).getAllByLabelText('Estado');
   expect(state).toHaveValue('SE');
   expect(within(saved).getAllByLabelText('Bairro')[0]).toHaveValue('Jabotiana');
