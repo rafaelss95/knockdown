@@ -147,19 +147,11 @@ function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
       <Menu.Portal>
         <Menu.Positioner align="end" className="menu-positioner" sideOffset={MENU_OFFSET_IN_PIXELS}>
           <Menu.Popup className="menu-panel import-menu">
-            <p className="menu-label">{copy.manualImportLabel}</p>
             <Menu.Item className="import-choice" onClick={props.onSend}>
               <Icon kind={IconKind.UPLOAD} />
               <span className="import-choice-text">
                 <span className="import-choice-name">{copy.sendCsv}</span>
                 <span className="panel-note">{copy.sendCsvNote}</span>
-              </span>
-            </Menu.Item>
-            <Menu.Item className="import-choice" data-example="true" disabled>
-              <Icon kind={IconKind.LINK} />
-              <span className="import-choice-text">
-                <span className="import-choice-name">{copy.pasteLink}</span>
-                <span className="panel-note">{copy.pasteLinkNote}</span>
               </span>
             </Menu.Item>
             <Menu.Item className="import-choice" onClick={props.onFormat}>

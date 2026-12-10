@@ -185,6 +185,12 @@ function FilterForm(props: FilterFormProps): ReactNode {
         options={columnOptions}
         summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
       />
+      <TextField
+        defaultValue={countText(props.filter.auctionDayCount)}
+        kind={TextKind.NUMERIC}
+        label={copy.filterAuctionDays}
+        name={ListQueryName.AUCTION_DAYS}
+      />
       <CheckboxField
         isDefaultChecked={props.filter.isAwaitingMyVote}
         label={copy.awaitingMyVote}
@@ -289,12 +295,6 @@ function FilterForm(props: FilterFormProps): ReactNode {
         name={ListQueryName.SALE_TYPE}
         options={saleTypeOptions}
         summary={(values) => choiceSummary(labelsOf(saleTypeOptions, values))}
-      />
-      <TextField
-        defaultValue={countText(props.filter.auctionDayCount)}
-        kind={TextKind.NUMERIC}
-        label={copy.filterAuctionDays}
-        name={ListQueryName.AUCTION_DAYS}
       />
       <CheckboxField
         isDefaultChecked={props.filter.isUnknownKept}

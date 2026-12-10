@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
@@ -41,4 +41,32 @@ test('adds a lot by hand and opens it', async () => {
     expect(window.location.pathname).toBe(`/opportunities/${opportunity?.id ?? ''}`);
   });
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
+});
+
+test('fills the address from the CEP and keeps what the person typed', async () => {
+  const worker = serveLocalWorker();
+  const workerFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) =>
+    input.startsWith('https://viacep.com.br/')
+      ? Response.json({ bairro: 'Centro', localidade: 'Aracaju', logradouro: 'Rua Nova', uf: 'SE' })
+      : workerFetch(input, options),
+  );
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace('/api/groups/', '');
+  openApplication(`/groups/${groupId}/opportunities/new`);
+  await screen.findByRole('heading', { name: 'Registrar lote manualmente' });
+  type('Cidade', 'Itabaiana');
+  type('CEP', '4900');
+  type('CEP', '49000-000');
+  await waitFor(() => {
+    expect(screen.getByLabelText('Endereço')).toHaveValue('Rua Nova');
+  });
+  expect(screen.getByLabelText('Bairro')).toHaveValue('Centro');
+  expect(screen.getByLabelText('Estado')).toHaveValue('SE');
+  expect(screen.getByLabelText('Cidade')).toHaveValue('Itabaiana');
+  type('Endereço', 'Rua Nova, 9');
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u });
+  const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
+  expect(opportunity?.lot.address).toBe('Rua Nova, 9 · CEP 49000-000');
 });

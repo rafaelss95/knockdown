@@ -10,7 +10,7 @@ export enum HttpStatus {
 
 const securityHeaders: Readonly<Record<string, string>> = {
   'Content-Security-Policy':
-    "default-src 'self'; img-src 'self' https://venda-imoveis.caixa.gov.br; base-uri 'none'; form-action 'self'; frame-ancestors 'none';",
+    "default-src 'self'; connect-src 'self' https://viacep.com.br https://brasilapi.com.br https://opencep.com https://cep.awesomeapi.com.br; img-src 'self' https://venda-imoveis.caixa.gov.br; base-uri 'none'; form-action 'self'; frame-ancestors 'none';",
   'Referrer-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',

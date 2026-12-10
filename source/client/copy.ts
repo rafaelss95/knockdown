@@ -353,7 +353,6 @@ export const copy = {
   lotsUnchanged: 'Sem mudança',
   lotsWorthwhile: 'Lotes que valem a pena',
   manualImport: 'Importar manualmente',
-  manualImportLabel: 'Importação manual',
   manualImportNote:
     'A importação automática continua sendo o padrão. O envio manual é exceção: corrige uma falha do dia ou traz um estado que não veio.',
   markFromText: 'Marcar pelo texto',
@@ -438,8 +437,6 @@ export const copy = {
   partOfAggregate: 'Parte da linha a detalhar',
   partnerRole: 'sócio',
   partners: 'Sócios',
-  pasteLink: 'Colar o link da lista',
-  pasteLinkNote: 'Exemplo: a importação é por arquivo.',
   pausedLink: 'Salvar alvo',
   pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
   pausedText:
@@ -455,7 +452,8 @@ export const copy = {
   pocketBidLimit: 'Lance máximo pelo bolso',
   pocketCeiling: 'Teto pelo bolso',
   postalCode: 'CEP',
-  postalCodePending: 'Exemplo: o CEP ainda não é gravado.',
+  postalCodeHint: 'Preenche o endereço quando encontra o CEP.',
+  postalCodeLooking: 'Buscando o endereço…',
   price: 'Preço',
   pricePending: 'Preço pendente',
   pricePerSquareMeter: 'Preço do m² (R$)',
@@ -1654,6 +1652,10 @@ export function lotNumberText(identifier: string): string {
 
 export function confirmedCountText(confirmedCount: number, fieldCount: number): string {
   return `${String(confirmedCount)} de ${String(fieldCount)} confirmados`;
+}
+
+export function addressWithPostalCode(address: string, postalCode: string): string {
+  return `${address} · CEP ${postalCode}`;
 }
 
 export function calculatedAtText(stage: string, price: string): string {

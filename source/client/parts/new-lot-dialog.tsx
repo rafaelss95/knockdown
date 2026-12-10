@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import type { NewLotRequest } from '#source/contract/api.ts';
 import { createLot } from '#source/client/api/groups.ts';
+import { lookUpPostalCode } from '#source/client/api/postal-codes.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
-import { copy, propertyKindLabel, saleTypeLabel } from '#source/client/copy.ts';
+import {
+  addressWithPostalCode,
+  copy,
+  propertyKindLabel,
+  saleTypeLabel,
+} from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { FormError, formText, optionalCents } from '#source/client/forms.ts';
 import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
@@ -16,6 +22,9 @@ import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
+const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
+const POSTAL_CODE_LENGTH = 8;
+const POSTAL_CODE_PREFIX_LENGTH = 5;
 const kindOptions = Object.values(PropertyKind).map((kind) => ({
   label: propertyKindLabel(kind),
   value: kind,
@@ -60,22 +69,74 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
 }
 
 export function NewLotFields(): ReactNode {
+  const [place, setPlace] = useState<Place>(emptyPlace);
+  const [isLooking, setIsLooking] = useState(false);
+  const found = useRef<Place>(emptyPlace);
+  const asked = useRef('');
+  const choosePostalCode = (typed: string): void => {
+    const digits = typed.replaceAll(/\D/gu, '');
+    asked.current = digits;
+    if (digits.length !== POSTAL_CODE_LENGTH) {
+      return;
+    }
+    setIsLooking(true);
+    void lookUpPostalCode(digits).then((address) => {
+      if (asked.current !== digits) {
+        return;
+      }
+      setIsLooking(false);
+      if (address == null) {
+        return;
+      }
+      const next: Place = {
+        address: address.street,
+        city: address.city,
+        district: address.district,
+        state: address.state,
+      };
+      setPlace((current) => filledPlace(current, found.current, next));
+      found.current = next;
+    });
+  };
+  const change =
+    (key: keyof Place) =>
+    (value: string): void => {
+      setPlace((current) => ({ ...current, [key]: value }));
+    };
   return (
     <>
       <div className="field-row">
         <TextField
-          hint={copy.postalCodePending}
-          isExample
+          autoComplete="postal-code"
+          hint={isLooking ? copy.postalCodeLooking : copy.postalCodeHint}
           kind={TextKind.NUMERIC}
           label={copy.postalCode}
           name="postalCode"
+          onChange={choosePostalCode}
         />
-        <TextField isRequired label={copy.address} name="address" />
+        <TextField
+          isRequired
+          label={copy.address}
+          name="address"
+          onChange={change('address')}
+          value={place.address}
+        />
       </div>
       <div className="field-row">
-        <TextField label={copy.district} name="district" />
-        <TextField label={copy.city} name="city" />
-        <TextField isRequired label={copy.state} name="state" />
+        <TextField
+          label={copy.district}
+          name="district"
+          onChange={change('district')}
+          value={place.district}
+        />
+        <TextField label={copy.city} name="city" onChange={change('city')} value={place.city} />
+        <TextField
+          isRequired
+          label={copy.state}
+          name="state"
+          onChange={change('state')}
+          value={place.state}
+        />
       </div>
       <div className="field-row">
         <SelectField
@@ -106,8 +167,10 @@ export function newLotFrom(form: FormData): NewLotRequest {
   if (state.length !== STATE_CODE_LENGTH) {
     throw new FormError(['state']);
   }
+  const address = formText(form, 'address');
+  const postalCode = postalCodeText(formText(form, 'postalCode'));
   return {
-    address: formText(form, 'address'),
+    address: postalCode.length === 0 ? address : addressWithPostalCode(address, postalCode),
     appraisalValueInCents: optionalCents(form, 'appraisal'),
     city: formText(form, 'city'),
     description: formText(form, 'description'),
@@ -119,6 +182,34 @@ export function newLotFrom(form: FormData): NewLotRequest {
     state,
   };
 }
+
+function filledPlace(current: Place, previous: Place, next: Place): Place {
+  return {
+    address: chosenText(current.address, previous.address, next.address),
+    city: chosenText(current.city, previous.city, next.city),
+    district: chosenText(current.district, previous.district, next.district),
+    state: chosenText(current.state, previous.state, next.state),
+  };
+}
+
+function chosenText(current: string, previous: string, next: string): string {
+  return current.length === 0 || current === previous ? next : current;
+}
+
+function postalCodeText(typed: string): string {
+  const digits = typed.replaceAll(/\D/gu, '');
+  if (digits.length !== POSTAL_CODE_LENGTH) {
+    return typed.trim();
+  }
+  return `${digits.slice(0, POSTAL_CODE_PREFIX_LENGTH)}-${digits.slice(POSTAL_CODE_PREFIX_LENGTH)}`;
+}
+
+type Place = {
+  address: string;
+  city: string;
+  district: string;
+  state: string;
+};
 
 type NewLotDialogProps = {
   groupId: string;
