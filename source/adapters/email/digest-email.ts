@@ -58,20 +58,15 @@ function percent(basisPoints: number | null): string {
 
 function verdictText(verdict: Verdict): string {
   switch (verdict) {
-    case Verdict.AT_RISK: {
+    case Verdict.AT_RISK:
       return 'risco a avaliar';
-    }
-    case Verdict.BELOW_TARGET: {
+    case Verdict.BELOW_TARGET:
       return 'abaixo da meta';
-    }
-    case Verdict.INCOMPLETE: {
+    case Verdict.INCOMPLETE:
       return 'falta dado';
-    }
-    case Verdict.LOSS: {
+    case Verdict.LOSS:
       return 'não vale';
-    }
-    case Verdict.WORTHWHILE: {
+    case Verdict.WORTHWHILE:
       return 'vale a pena';
-    }
   }
 }

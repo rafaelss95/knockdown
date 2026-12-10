@@ -197,15 +197,12 @@ function RiskSummary(props: RiskSummaryProps): ReactNode {
 
 function riskTone(level: RiskLevel): string {
   switch (level) {
-    case RiskLevel.HIGH: {
+    case RiskLevel.HIGH:
       return 'loss';
-    }
-    case RiskLevel.LOW: {
+    case RiskLevel.LOW:
       return 'profit';
-    }
-    case RiskLevel.MEDIUM: {
+    case RiskLevel.MEDIUM:
       return 'warning';
-    }
   }
 }
 
@@ -230,15 +227,12 @@ function AlertList(props: AlertListProps): ReactNode {
 
 function toneOf(weight: AlertWeight): string {
   switch (weight) {
-    case AlertWeight.BLOCKING: {
+    case AlertWeight.BLOCKING:
       return 'loss';
-    }
-    case AlertWeight.NOTE: {
+    case AlertWeight.NOTE:
       return 'quiet';
-    }
-    case AlertWeight.WARNING: {
+    case AlertWeight.WARNING:
       return 'warning';
-    }
   }
 }
 

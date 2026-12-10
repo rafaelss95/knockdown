@@ -222,28 +222,21 @@ export function fieldValueText(field: LotField, value: LotFieldValue): string {
   }
   switch (field) {
     case LotField.APPRAISAL_VALUE:
-    case LotField.PRICE: {
+    case LotField.PRICE:
       return formatMoney(value);
-    }
-    case LotField.BATHROOMS: {
+    case LotField.BATHROOMS:
       return String(value);
-    }
-    case LotField.DISCOUNT: {
+    case LotField.DISCOUNT:
       return formatPercent(value);
-    }
-    case LotField.ELEVATOR: {
+    case LotField.ELEVATOR:
       return value > 0 ? copy.answerFor : copy.answerAgainst;
-    }
-    case LotField.FLOOR: {
+    case LotField.FLOOR:
       return floorText(value);
-    }
     case LotField.PRIVATE_AREA:
-    case LotField.TOTAL_AREA: {
+    case LotField.TOTAL_AREA:
       return formatArea(value);
-    }
-    case LotField.SALE_TYPE: {
+    case LotField.SALE_TYPE:
       return String(value);
-    }
   }
 }
 

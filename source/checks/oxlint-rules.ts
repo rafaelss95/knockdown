@@ -46,14 +46,12 @@ export function stripJsonComments(text: string): string {
         continue;
       }
       switch (current) {
-        case '\\': {
+        case '\\':
           hasEscaped = true;
           break;
-        }
-        case '"': {
+        case '"':
           isInString = false;
           break;
-        }
       }
       index += 1;
       continue;

@@ -28,23 +28,20 @@ export function caseSettings(): CaseSettings {
 
 export function caseScenario(scenario: Scenario, scenarioCase: ScenarioCase): Scenario {
   switch (scenarioCase) {
-    case ScenarioCase.LIKELY: {
+    case ScenarioCase.LIKELY:
       return scenario;
-    }
-    case ScenarioCase.OPTIMISTIC: {
+    case ScenarioCase.OPTIMISTIC:
       return shiftedScenario(
         scenario,
         wholeInBasisPoints() + OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS,
         -OPTIMISTIC_FEWER_MONTHS,
       );
-    }
-    case ScenarioCase.PESSIMISTIC: {
+    case ScenarioCase.PESSIMISTIC:
       return shiftedScenario(
         scenario,
         wholeInBasisPoints() - PESSIMISTIC_SALE_DROP_IN_BASIS_POINTS,
         PESSIMISTIC_EXTRA_MONTHS,
       );
-    }
   }
 }
 

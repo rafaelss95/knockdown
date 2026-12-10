@@ -710,437 +710,320 @@ export const problemTexts: Readonly<Record<string, string>> = {
 
 export function acceptanceLabel(acceptance: Acceptance): string {
   switch (acceptance) {
-    case Acceptance.ACCEPTED: {
+    case Acceptance.ACCEPTED:
       return 'Aceito neste lote';
-    }
-    case Acceptance.PENDING: {
+    case Acceptance.PENDING:
       return 'Não confirmado';
-    }
-    case Acceptance.REFUSED: {
+    case Acceptance.REFUSED:
       return 'Não aceito neste lote';
-    }
   }
 }
 
 export function activityLabel(kind: ActivityKind): string {
   switch (kind) {
-    case ActivityKind.BID_RECORDED: {
+    case ActivityKind.BID_RECORDED:
       return 'Registrou um lance';
-    }
-    case ActivityKind.BID_UNDONE: {
+    case ActivityKind.BID_UNDONE:
       return 'Desfez um lance';
-    }
-    case ActivityKind.CARD_MOVED: {
+    case ActivityKind.CARD_MOVED:
       return 'Moveu um card';
-    }
-    case ActivityKind.CHECKLIST_ANSWERED: {
+    case ActivityKind.CHECKLIST_ANSWERED:
       return 'Respondeu um item do checklist';
-    }
-    case ActivityKind.COMPARABLE_ADDED: {
+    case ActivityKind.COMPARABLE_ADDED:
       return 'Registrou um anúncio comparável';
-    }
-    case ActivityKind.COMPARABLE_REMOVED: {
+    case ActivityKind.COMPARABLE_REMOVED:
       return 'Removeu um anúncio comparável';
-    }
-    case ActivityKind.COST_LINE_REMOVED: {
+    case ActivityKind.COST_LINE_REMOVED:
       return 'Removeu uma linha de custo';
-    }
-    case ActivityKind.COST_LINE_SAVED: {
+    case ActivityKind.COST_LINE_SAVED:
       return 'Salvou uma linha de custo';
-    }
-    case ActivityKind.DAILY_RUN: {
+    case ActivityKind.DAILY_RUN:
       return 'Conferiu todos os cards';
-    }
-    case ActivityKind.DEAL_CHANGED: {
+    case ActivityKind.DEAL_CHANGED:
       return 'Alterou o negócio';
-    }
-    case ActivityKind.DEBT_RECORDED: {
+    case ActivityKind.DEBT_RECORDED:
       return 'Registrou uma dívida';
-    }
-    case ActivityKind.DEBT_REMOVED: {
+    case ActivityKind.DEBT_REMOVED:
       return 'Removeu uma dívida';
-    }
-    case ActivityKind.DOCUMENTS_CHANGED: {
+    case ActivityKind.DOCUMENTS_CHANGED:
       return 'Alterou os documentos de um lote';
-    }
-    case ActivityKind.LIST_CHECKED: {
+    case ActivityKind.LIST_CHECKED:
       return 'Testou o download automático da lista da CAIXA';
-    }
-    case ActivityKind.LIST_IMPORTED: {
+    case ActivityKind.LIST_IMPORTED:
       return 'Importou uma lista';
-    }
-    case ActivityKind.LOT_CHANGED: {
+    case ActivityKind.LOT_CHANGED:
       return 'Registrou uma mudança num lote';
-    }
-    case ActivityKind.LOT_CREATED: {
+    case ActivityKind.LOT_CREATED:
       return 'Adicionou um lote';
-    }
-    case ActivityKind.RECORD_READ: {
+    case ActivityKind.RECORD_READ:
       return 'Registrou a leitura da matrícula e do edital';
-    }
-    case ActivityKind.REVIEW_RECORDED: {
+    case ActivityKind.REVIEW_RECORDED:
       return 'Registrou uma revisão profissional';
-    }
-    case ActivityKind.SALE_TERMS_CHANGED: {
+    case ActivityKind.SALE_TERMS_CHANGED:
       return 'Alterou as condições de venda de um lote';
-    }
-    case ActivityKind.SALE_TERMS_CHECKED: {
+    case ActivityKind.SALE_TERMS_CHECKED:
       return 'Conferiu de novo as condições de venda';
-    }
-    case ActivityKind.SCENARIO_CHANGED: {
+    case ActivityKind.SCENARIO_CHANGED:
       return 'Alterou o cenário';
-    }
-    case ActivityKind.SETTINGS_CHANGED: {
+    case ActivityKind.SETTINGS_CHANGED:
       return 'Alterou as configurações do grupo';
-    }
-    case ActivityKind.VOTE_CAST: {
+    case ActivityKind.VOTE_CAST:
       return 'Registrou um voto';
-    }
   }
 }
 
 export function bidStatusLabel(status: BidStatus): string {
   switch (status) {
-    case BidStatus.LOST: {
+    case BidStatus.LOST:
       return 'Perdido';
-    }
-    case BidStatus.OUTBID: {
+    case BidStatus.OUTBID:
       return 'Superado';
-    }
-    case BidStatus.PLACED: {
+    case BidStatus.PLACED:
       return 'Dado';
-    }
-    case BidStatus.PLANNED: {
+    case BidStatus.PLANNED:
       return 'Planejado';
-    }
-    case BidStatus.WITHDRAWN: {
+    case BidStatus.WITHDRAWN:
       return 'Retirado';
-    }
-    case BidStatus.WON: {
+    case BidStatus.WON:
       return 'Arrematado';
-    }
   }
 }
 
 export function bindingLabel(limit: BindingLimit): string {
   switch (limit) {
-    case BindingLimit.BOTH: {
+    case BindingLimit.BOTH:
       return 'O retorno e o bolso limitam juntos';
-    }
-    case BindingLimit.POCKET: {
+    case BindingLimit.POCKET:
       return 'O bolso limita';
-    }
-    case BindingLimit.RETURN: {
+    case BindingLimit.RETURN:
       return 'O retorno limita';
-    }
   }
 }
 
 export function boardColumnLabel(column: BoardColumn): string {
   switch (column) {
-    case BoardColumn.BID_PLACED: {
+    case BoardColumn.BID_PLACED:
       return 'Lance dado';
-    }
-    case BoardColumn.DILIGENCE: {
+    case BoardColumn.DILIGENCE:
       return 'Diligência';
-    }
-    case BoardColumn.DISCARDED: {
+    case BoardColumn.DISCARDED:
       return 'Descartado';
-    }
-    case BoardColumn.DISCOVERED: {
+    case BoardColumn.DISCOVERED:
       return 'Descoberto';
-    }
-    case BoardColumn.IN_ANALYSIS: {
+    case BoardColumn.IN_ANALYSIS:
       return 'Em análise';
-    }
-    case BoardColumn.READY_TO_BID: {
+    case BoardColumn.READY_TO_BID:
       return 'Pronto para lance';
-    }
-    case BoardColumn.WON: {
+    case BoardColumn.WON:
       return 'Arrematado';
-    }
   }
 }
 
 export function boardRuleLabel(column: BoardColumn): string {
   switch (column) {
-    case BoardColumn.BID_PLACED: {
+    case BoardColumn.BID_PLACED:
       return 'Um lance foi registrado como dado';
-    }
-    case BoardColumn.DILIGENCE: {
+    case BoardColumn.DILIGENCE:
       return 'Os links do edital e da matrícula estão registrados';
-    }
-    case BoardColumn.DISCARDED: {
+    case BoardColumn.DISCARDED:
       return 'A triagem rejeitou, ou um membro descartou com um motivo';
-    }
-    case BoardColumn.DISCOVERED: {
+    case BoardColumn.DISCOVERED:
       return 'Importado ou digitado, e dentro da busca salva';
-    }
-    case BoardColumn.IN_ANALYSIS: {
+    case BoardColumn.IN_ANALYSIS:
       return 'Passou na triagem';
-    }
-    case BoardColumn.READY_TO_BID: {
+    case BoardColumn.READY_TO_BID:
       return 'Sem pendência crítica, com teto, e todos votaram pelo lance';
-    }
-    case BoardColumn.WON: {
+    case BoardColumn.WON:
       return 'Um lance foi registrado como arrematado';
-    }
   }
 }
 
 export function checklistLabel(item: ChecklistItem): string {
   switch (item) {
-    case ChecklistItem.APPEAL_RISK: {
+    case ChecklistItem.APPEAL_RISK:
       return 'Recursos pendentes contra a venda';
-    }
-    case ChecklistItem.AREA_AND_REGULARIZATION: {
+    case ChecklistItem.AREA_AND_REGULARIZATION:
       return 'Área e regularização da construção';
-    }
-    case ChecklistItem.ASSETS_INCLUDED: {
+    case ChecklistItem.ASSETS_INCLUDED:
       return 'Bens incluídos na unidade';
-    }
-    case ChecklistItem.AUCTION_NOTICE: {
+    case ChecklistItem.AUCTION_NOTICE:
       return 'Edital lido';
-    }
-    case ChecklistItem.AUCTION_STAGES: {
+    case ChecklistItem.AUCTION_STAGES:
       return 'Datas da primeira e da segunda praça';
-    }
-    case ChecklistItem.COMMISSION: {
+    case ChecklistItem.COMMISSION:
       return 'Comissão do leiloeiro';
-    }
-    case ChecklistItem.CONDOMINIUM_DEBTS: {
+    case ChecklistItem.CONDOMINIUM_DEBTS:
       return 'Dívidas de condomínio';
-    }
-    case ChecklistItem.COURT_APPROVAL: {
+    case ChecklistItem.COURT_APPROVAL:
       return 'Homologação judicial da venda';
-    }
-    case ChecklistItem.COURT_CASE: {
+    case ChecklistItem.COURT_CASE:
       return 'Número e andamento do processo';
-    }
-    case ChecklistItem.DEBT_RESPONSIBILITY: {
+    case ChecklistItem.DEBT_RESPONSIBILITY:
       return 'Quem paga as dívidas segundo o edital';
-    }
-    case ChecklistItem.DEPOSIT_RULES: {
+    case ChecklistItem.DEPOSIT_RULES:
       return 'Regras da caução';
-    }
-    case ChecklistItem.EVICTION_STEPS: {
+    case ChecklistItem.EVICTION_STEPS:
       return 'Etapas e custos da desocupação';
-    }
-    case ChecklistItem.FINANCING: {
+    case ChecklistItem.FINANCING:
       return 'Aceite de financiamento e FGTS neste lote';
-    }
-    case ChecklistItem.FORMER_OWNER_PREFERENCE: {
+    case ChecklistItem.FORMER_OWNER_PREFERENCE:
       return 'Direito de preferência do antigo dono';
-    }
-    case ChecklistItem.LIENS: {
+    case ChecklistItem.LIENS:
       return 'Ônus na matrícula';
-    }
-    case ChecklistItem.MUNICIPAL_PROPERTY_TAX: {
+    case ChecklistItem.MUNICIPAL_PROPERTY_TAX:
       return 'Dívida de IPTU';
-    }
-    case ChecklistItem.OCCUPANCY: {
+    case ChecklistItem.OCCUPANCY:
       return 'Ocupação';
-    }
-    case ChecklistItem.PAYMENT_RULES: {
+    case ChecklistItem.PAYMENT_RULES:
       return 'Regras de pagamento';
-    }
-    case ChecklistItem.POSSESSION_ORDER: {
+    case ChecklistItem.POSSESSION_ORDER:
       return 'Ordem de imissão na posse';
-    }
-    case ChecklistItem.PROPERTY_RECORD: {
+    case ChecklistItem.PROPERTY_RECORD:
       return 'Matrícula atualizada';
-    }
-    case ChecklistItem.PROPOSAL_RULES: {
+    case ChecklistItem.PROPOSAL_RULES:
       return 'Regras da proposta';
-    }
-    case ChecklistItem.REGISTRATION_COSTS: {
+    case ChecklistItem.REGISTRATION_COSTS:
       return 'Custos de ITBI, escritura e registro';
-    }
-    case ChecklistItem.SUCCESSION_RISK: {
+    case ChecklistItem.SUCCESSION_RISK:
       return 'Risco de herdar as dívidas da empresa';
-    }
   }
 }
 
 export function checklistStatusLabel(status: ChecklistStatus): string {
   switch (status) {
-    case ChecklistStatus.CLEAR: {
+    case ChecklistStatus.CLEAR:
       return 'Sem problema';
-    }
-    case ChecklistStatus.CONCERN: {
+    case ChecklistStatus.CONCERN:
       return 'Com problema';
-    }
-    case ChecklistStatus.OPEN: {
+    case ChecklistStatus.OPEN:
       return 'Em aberto';
-    }
   }
 }
 
 export function costGroupLabel(group: CostGroup): string {
   switch (group) {
-    case CostGroup.ACQUISITION: {
+    case CostGroup.ACQUISITION:
       return 'Aquisição';
-    }
-    case CostGroup.CARRYING: {
+    case CostGroup.CARRYING:
       return 'Manutenção';
-    }
-    case CostGroup.EXIT: {
+    case CostGroup.EXIT:
       return 'Saída';
-    }
-    case CostGroup.REGULARIZATION: {
+    case CostGroup.REGULARIZATION:
       return 'Regularização e posse';
-    }
-    case CostGroup.RENOVATION: {
+    case CostGroup.RENOVATION:
       return 'Reforma';
-    }
-    case CostGroup.TAX: {
+    case CostGroup.TAX:
       return 'Imposto';
-    }
   }
 }
 
 export function costKindLabel(kind: CostLineKind): string {
   switch (kind) {
-    case CostLineKind.AGGREGATE: {
+    case CostLineKind.AGGREGATE:
       return 'Agregado a detalhar';
-    }
-    case CostLineKind.FIXED: {
+    case CostLineKind.FIXED:
       return 'Fixo';
-    }
-    case CostLineKind.INCOME_TAX: {
+    case CostLineKind.INCOME_TAX:
       return 'Alíquota de IR sobre o ganho';
-    }
-    case CostLineKind.MONTHLY: {
+    case CostLineKind.MONTHLY:
       return 'Mensal';
-    }
-    case CostLineKind.PERCENTAGE_OF_BID: {
+    case CostLineKind.PERCENTAGE_OF_BID:
       return 'Percentual do lance';
-    }
-    case CostLineKind.PERCENTAGE_OF_SALE: {
+    case CostLineKind.PERCENTAGE_OF_SALE:
       return 'Percentual do preço de venda';
-    }
   }
 }
 
 export function dealChangeLabel(change: DealChange): string {
   switch (change) {
-    case DealChange.JOINED: {
+    case DealChange.JOINED:
       return 'Entrou no negócio';
-    }
-    case DealChange.LEFT: {
+    case DealChange.LEFT:
       return 'Saiu do negócio';
-    }
-    case DealChange.MEMBER_UPDATED: {
+    case DealChange.MEMBER_UPDATED:
       return 'Alterou um membro';
-    }
-    case DealChange.SHARE_MODE: {
+    case DealChange.SHARE_MODE:
       return 'Alterou a divisão das cotas';
-    }
-    case DealChange.TERMS: {
+    case DealChange.TERMS:
       return 'Alterou a estrutura da compra ou a regra de saída';
-    }
   }
 }
 
 export function debtKindLabel(kind: DebtKind): string {
   switch (kind) {
-    case DebtKind.CONDOMINIUM: {
+    case DebtKind.CONDOMINIUM:
       return 'Condomínio';
-    }
-    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY: {
+    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY:
       return 'INSS de obra';
-    }
-    case DebtKind.FIRE_SAFETY_FEE: {
+    case DebtKind.FIRE_SAFETY_FEE:
       return 'Taxa de bombeiros';
-    }
-    case DebtKind.LAUDEMIUM: {
+    case DebtKind.LAUDEMIUM:
       return 'Foro e laudêmio';
-    }
-    case DebtKind.MUNICIPAL_PROPERTY_TAX: {
+    case DebtKind.MUNICIPAL_PROPERTY_TAX:
       return 'IPTU';
-    }
-    case DebtKind.OTHER: {
+    case DebtKind.OTHER:
       return 'Outra dívida';
-    }
   }
 }
 
 export function debtPayerLabel(payer: DebtPayer): string {
   switch (payer) {
-    case DebtPayer.BUYER: {
+    case DebtPayer.BUYER:
       return 'O comprador';
-    }
-    case DebtPayer.SALE_PROCEEDS: {
+    case DebtPayer.SALE_PROCEEDS:
       return 'O preço da venda';
-    }
-    case DebtPayer.SELLER: {
+    case DebtPayer.SELLER:
       return 'O vendedor';
-    }
   }
 }
 
 export function debtPeriodLabel(period: DebtPeriod): string {
   switch (period) {
-    case DebtPeriod.ACQUISITION_YEAR: {
+    case DebtPeriod.ACQUISITION_YEAR:
       return 'Do ano da aquisição';
-    }
-    case DebtPeriod.AFTER_ACQUISITION: {
+    case DebtPeriod.AFTER_ACQUISITION:
       return 'Dos anos depois da aquisição';
-    }
-    case DebtPeriod.BEFORE_ACQUISITION: {
+    case DebtPeriod.BEFORE_ACQUISITION:
       return 'Dos anos antes da aquisição';
-    }
-    case DebtPeriod.WITHOUT_YEAR: {
+    case DebtPeriod.WITHOUT_YEAR:
       return 'Sem ano';
-    }
   }
 }
 
 export function debtStatusLabel(status: DebtStatus): string {
   switch (status) {
-    case DebtStatus.ACTIVE_DEBT: {
+    case DebtStatus.ACTIVE_DEBT:
       return 'Em dívida ativa';
-    }
-    case DebtStatus.INSTALLMENTS: {
+    case DebtStatus.INSTALLMENTS:
       return 'Parcelada';
-    }
-    case DebtStatus.OPEN: {
+    case DebtStatus.OPEN:
       return 'Em aberto';
-    }
   }
 }
 
 export function decisionRuleLabel(rule: DecisionRule): string {
   switch (rule) {
-    case DecisionRule.EVERYONE: {
+    case DecisionRule.EVERYONE:
       return 'Todos';
-    }
-    case DecisionRule.MAJORITY_OF_PEOPLE: {
+    case DecisionRule.MAJORITY_OF_PEOPLE:
       return 'Maioria das pessoas';
-    }
-    case DecisionRule.MAJORITY_OF_SHARES: {
+    case DecisionRule.MAJORITY_OF_SHARES:
       return 'Maioria das cotas';
-    }
   }
 }
 
 export function decisionSubjectLabel(subject: DecisionSubject): string {
   switch (subject) {
-    case DecisionSubject.ACCEPT_OFFER: {
+    case DecisionSubject.ACCEPT_OFFER:
       return 'Aceitar uma proposta de compra';
-    }
-    case DecisionSubject.ENTER_AUCTION: {
+    case DecisionSubject.ENTER_AUCTION:
       return 'Dar lance neste leilão';
-    }
-    case DecisionSubject.RENOVATION_OVER_BUDGET: {
+    case DecisionSubject.RENOVATION_OVER_BUDGET:
       return 'Gastar acima do orçamento da reforma';
-    }
-    case DecisionSubject.SET_CEILING: {
+    case DecisionSubject.SET_CEILING:
       return 'Definir o teto';
-    }
-    case DecisionSubject.TRIAGE: {
+    case DecisionSubject.TRIAGE:
       return 'Triagem';
-    }
   }
 }
 
@@ -1150,18 +1033,14 @@ export function entryCountText(entryCount: number): string {
 
 export function evidenceLabel(evidenceClass: EvidenceClass): string {
   switch (evidenceClass) {
-    case EvidenceClass.CONFIRMED: {
+    case EvidenceClass.CONFIRMED:
       return 'Confirmado';
-    }
-    case EvidenceClass.HYPOTHESIS: {
+    case EvidenceClass.HYPOTHESIS:
       return 'Hipótese';
-    }
-    case EvidenceClass.MISSING: {
+    case EvidenceClass.MISSING:
       return 'Faltando';
-    }
-    case EvidenceClass.REPORTED: {
+    case EvidenceClass.REPORTED:
       return 'Informado';
-    }
   }
 }
 
@@ -1171,99 +1050,73 @@ export function hoursText(hourCount: number | null): string {
 
 export function groupProblemLabel(problem: GroupProblem): string {
   switch (problem) {
-    case GroupProblem.BIDDER_COUNT: {
+    case GroupProblem.BIDDER_COUNT:
       return 'Escolha exatamente um titular do lance';
-    }
-    case GroupProblem.MEMBER_COUNT: {
+    case GroupProblem.MEMBER_COUNT:
       return 'Um negócio precisa de pelo menos dois membros';
-    }
-    case GroupProblem.MISSING_CONTRIBUTION: {
+    case GroupProblem.MISSING_CONTRIBUTION:
       return 'Todo membro precisa de um aporte máximo';
-    }
-    case GroupProblem.TYPED_SHARES_TOTAL: {
+    case GroupProblem.TYPED_SHARES_TOTAL:
       return 'As cotas digitadas precisam somar 100,00%';
-    }
   }
 }
 
 export function linkKindLabel(kind: LinkKind): string {
   switch (kind) {
-    case LinkKind.NOTICE: {
+    case LinkKind.NOTICE:
       return 'Edital';
-    }
-    case LinkKind.PROPERTY_RECORD: {
+    case LinkKind.PROPERTY_RECORD:
       return 'Matrícula';
-    }
-    case LinkKind.SOURCE: {
+    case LinkKind.SOURCE:
       return 'Link da fonte';
-    }
   }
 }
 
 export function lotFieldLabel(field: LotField): string {
   switch (field) {
-    case LotField.APPRAISAL_VALUE: {
+    case LotField.APPRAISAL_VALUE:
       return 'Valor de avaliação';
-    }
-    case LotField.BATHROOMS: {
+    case LotField.BATHROOMS:
       return 'Banheiros';
-    }
-    case LotField.DISCOUNT: {
+    case LotField.DISCOUNT:
       return 'Desconto';
-    }
-    case LotField.ELEVATOR: {
+    case LotField.ELEVATOR:
       return 'Elevador';
-    }
-    case LotField.FLOOR: {
+    case LotField.FLOOR:
       return 'Andar';
-    }
-    case LotField.PRICE: {
+    case LotField.PRICE:
       return 'Preço';
-    }
-    case LotField.PRIVATE_AREA: {
+    case LotField.PRIVATE_AREA:
       return 'Área privativa';
-    }
-    case LotField.SALE_TYPE: {
+    case LotField.SALE_TYPE:
       return 'Modalidade de venda';
-    }
-    case LotField.TOTAL_AREA: {
+    case LotField.TOTAL_AREA:
       return 'Área total';
-    }
   }
 }
 
 export function moveReasonLabel(reason: MoveReason): string {
   switch (reason) {
-    case MoveReason.BID_PLACED: {
+    case MoveReason.BID_PLACED:
       return 'Um lance foi dado';
-    }
-    case MoveReason.BID_WON: {
+    case MoveReason.BID_WON:
       return 'O lance venceu';
-    }
-    case MoveReason.DOCUMENTS_RECORDED: {
+    case MoveReason.DOCUMENTS_RECORDED:
       return 'Os documentos foram registrados';
-    }
-    case MoveReason.READY_FOR_BID: {
+    case MoveReason.READY_FOR_BID:
       return 'Pronto para o lance';
-    }
-    case MoveReason.TRIAGE_APPROVED: {
+    case MoveReason.TRIAGE_APPROVED:
       return 'Triagem aprovada';
-    }
-    case MoveReason.TRIAGE_REJECTED: {
+    case MoveReason.TRIAGE_REJECTED:
       return 'Triagem rejeitada';
-    }
-    case MoveReason.UNDONE: {
+    case MoveReason.UNDONE:
       return 'Um membro desfez o movimento automático';
-    }
-    case MoveReason.VERDICT_LOSS: {
+    case MoveReason.VERDICT_LOSS:
       return 'Pelas premissas do grupo, dá prejuízo já no lance mínimo';
-    }
-    case MoveReason.VERDICT_RECOVERED: {
+    case MoveReason.VERDICT_RECOVERED:
       return 'O veredito mudou e o lote deixou de dar prejuízo';
-    }
-    case MoveReason.VERDICT_WORTHWHILE: {
+    case MoveReason.VERDICT_WORTHWHILE:
       return 'Pelas premissas do grupo, vale a pena';
-    }
   }
 }
 
@@ -1281,105 +1134,82 @@ export function movedText(title: string, column: BoardColumn): string {
 
 export function missingInputLabel(missing: MissingInput): string {
   switch (missing.input) {
-    case ScenarioInput.COST_LINE: {
+    case ScenarioInput.COST_LINE:
       return missing.label;
-    }
-    case ScenarioInput.MONTHS_TO_SALE: {
+    case ScenarioInput.MONTHS_TO_SALE:
       return copy.monthsToSale;
-    }
-    case ScenarioInput.SALE_PRICE: {
+    case ScenarioInput.SALE_PRICE:
       return copy.salePrice;
-    }
   }
 }
 
 export function occupancyLabel(occupancy: Occupancy): string {
   switch (occupancy) {
-    case Occupancy.OCCUPIED: {
+    case Occupancy.OCCUPIED:
       return 'Ocupado';
-    }
-    case Occupancy.UNKNOWN: {
+    case Occupancy.UNKNOWN:
       return 'Não declarado';
-    }
-    case Occupancy.VACANT: {
+    case Occupancy.VACANT:
       return 'Desocupado';
-    }
   }
 }
 
 export function outcomeLabel(outcome: DecisionOutcome): string {
   switch (outcome) {
-    case DecisionOutcome.APPROVED: {
+    case DecisionOutcome.APPROVED:
       return 'Aprovada';
-    }
-    case DecisionOutcome.OPEN: {
+    case DecisionOutcome.OPEN:
       return 'Em aberto';
-    }
-    case DecisionOutcome.REJECTED: {
+    case DecisionOutcome.REJECTED:
       return 'Rejeitada';
-    }
   }
 }
 
 export function paymentMethodLabel(method: PaymentMethod): string {
   switch (method) {
-    case PaymentMethod.CASH: {
+    case PaymentMethod.CASH:
       return 'À vista';
-    }
-    case PaymentMethod.FINANCING: {
+    case PaymentMethod.FINANCING:
       return 'Financiamento';
-    }
-    case PaymentMethod.INSTALLMENTS: {
+    case PaymentMethod.INSTALLMENTS:
       return 'Parcelado';
-    }
   }
 }
 
 export function professionLabel(profession: Profession): string {
   switch (profession) {
-    case Profession.ACCOUNTANT: {
+    case Profession.ACCOUNTANT:
       return 'Contador';
-    }
-    case Profession.ENGINEER: {
+    case Profession.ENGINEER:
       return 'Engenheiro';
-    }
-    case Profession.LAWYER: {
+    case Profession.LAWYER:
       return 'Advogado';
-    }
   }
 }
 
 export function propertyKindLabel(kind: PropertyKind): string {
   switch (kind) {
-    case PropertyKind.APARTMENT: {
+    case PropertyKind.APARTMENT:
       return 'Apartamento';
-    }
-    case PropertyKind.COMMERCIAL: {
+    case PropertyKind.COMMERCIAL:
       return 'Comercial';
-    }
-    case PropertyKind.HOUSE: {
+    case PropertyKind.HOUSE:
       return 'Casa';
-    }
-    case PropertyKind.LAND: {
+    case PropertyKind.LAND:
       return 'Terreno';
-    }
-    case PropertyKind.OTHER: {
+    case PropertyKind.OTHER:
       return 'Outro';
-    }
   }
 }
 
 export function purchaseStructureLabel(structure: PurchaseStructure): string {
   switch (structure) {
-    case PurchaseStructure.ALL_ON_RECORD: {
+    case PurchaseStructure.ALL_ON_RECORD:
       return 'Todos os membros na matrícula';
-    }
-    case PurchaseStructure.COMPANY: {
+    case PurchaseStructure.COMPANY:
       return 'Uma empresa dos membros';
-    }
-    case PurchaseStructure.HOLDER_WITH_CONTRACT: {
+    case PurchaseStructure.HOLDER_WITH_CONTRACT:
       return 'Um titular com contrato entre os membros';
-    }
   }
 }
 
@@ -1389,12 +1219,10 @@ export function reviewSubjectLabel(subject: ReviewSubject): string {
 
 export function roleLabel(role: MemberRole): string {
   switch (role) {
-    case MemberRole.BIDDER: {
+    case MemberRole.BIDDER:
       return 'Titular do lance';
-    }
-    case MemberRole.MEMBER: {
+    case MemberRole.MEMBER:
       return 'Membro';
-    }
   }
 }
 
@@ -1700,12 +1528,10 @@ export function problemText(problem: string): string {
 
 export function rowProblemLabel(problem: RowProblem): string {
   switch (problem) {
-    case RowProblem.INVALID_STATE: {
+    case RowProblem.INVALID_STATE:
       return 'O estado não tem duas letras';
-    }
-    case RowProblem.MISSING_IDENTIFIER: {
+    case RowProblem.MISSING_IDENTIFIER:
       return 'Falta o número do imóvel';
-    }
   }
 }
 
@@ -1715,107 +1541,80 @@ export function saleInMonthsText(salePriceText: string, monthCount: number): str
 
 export function saleTermsPartLabel(part: SaleTermsPart): string {
   switch (part) {
-    case SaleTermsPart.AUCTIONEER: {
+    case SaleTermsPart.AUCTIONEER:
       return 'Leiloeiro';
-    }
-    case SaleTermsPart.COMMISSION_RULE: {
+    case SaleTermsPart.COMMISSION_RULE:
       return 'Regra da comissão';
-    }
-    case SaleTermsPart.DECLARED_DEBTS: {
+    case SaleTermsPart.DECLARED_DEBTS:
       return 'Dívidas declaradas';
-    }
-    case SaleTermsPart.FGTS_ACCEPTANCE: {
+    case SaleTermsPart.FGTS_ACCEPTANCE:
       return 'FGTS';
-    }
-    case SaleTermsPart.FINANCING_ACCEPTANCE: {
+    case SaleTermsPart.FINANCING_ACCEPTANCE:
       return 'Financiamento';
-    }
-    case SaleTermsPart.OCCUPANCY: {
+    case SaleTermsPart.OCCUPANCY:
       return 'Ocupação';
-    }
-    case SaleTermsPart.PAYMENT_RULES: {
+    case SaleTermsPart.PAYMENT_RULES:
       return 'Regras de pagamento';
-    }
-    case SaleTermsPart.SOURCE: {
+    case SaleTermsPart.SOURCE:
       return 'Fonte';
-    }
-    case SaleTermsPart.STAGES: {
+    case SaleTermsPart.STAGES:
       return 'Praças';
-    }
   }
 }
 
 export function saleTypeLabel(saleType: SaleType): string {
   switch (saleType) {
-    case SaleType.DIRECT_SALE: {
+    case SaleType.DIRECT_SALE:
       return 'Venda direta';
-    }
-    case SaleType.EXTRAJUDICIAL: {
+    case SaleType.EXTRAJUDICIAL:
       return 'Leilão extrajudicial';
-    }
-    case SaleType.ISOLATED_PRODUCTIVE_UNIT: {
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
       return 'Unidade produtiva isolada';
-    }
-    case SaleType.JUDICIAL: {
+    case SaleType.JUDICIAL:
       return 'Leilão judicial';
-    }
-    case SaleType.OPEN_BIDDING: {
+    case SaleType.OPEN_BIDDING:
       return 'Licitação aberta';
-    }
   }
 }
 
 export function settingsPartLabel(part: SettingsPart): string {
   switch (part) {
-    case SettingsPart.ASSUMPTIONS: {
+    case SettingsPart.ASSUMPTIONS:
       return 'Alterou as premissas do grupo';
-    }
-    case SettingsPart.MEMBER: {
+    case SettingsPart.MEMBER:
       return 'Adicionou um membro';
-    }
-    case SettingsPart.RULE: {
+    case SettingsPart.RULE:
       return 'Alterou uma regra de decisão';
-    }
-    case SettingsPart.SEARCH: {
+    case SettingsPart.SEARCH:
       return 'Alterou a busca salva';
-    }
   }
 }
 
 export function shareModeLabel(mode: ShareMode): string {
   switch (mode) {
-    case ShareMode.EQUAL: {
+    case ShareMode.EQUAL:
       return 'Cotas iguais';
-    }
-    case ShareMode.PROPORTIONAL: {
+    case ShareMode.PROPORTIONAL:
       return 'Proporcional ao aporte máximo';
-    }
-    case ShareMode.TYPED: {
+    case ShareMode.TYPED:
       return 'Percentuais digitados';
-    }
   }
 }
 
 export function lotOrderLabel(order: LotOrder): string {
   switch (order) {
-    case LotOrder.AUCTION: {
+    case LotOrder.AUCTION:
       return 'leilão mais próximo';
-    }
-    case LotOrder.DISCOUNT: {
+    case LotOrder.DISCOUNT:
       return 'maior desconto';
-    }
-    case LotOrder.NEWEST: {
+    case LotOrder.NEWEST:
       return 'mais recentes';
-    }
-    case LotOrder.PRICE: {
+    case LotOrder.PRICE:
       return 'menor preço';
-    }
-    case LotOrder.RETURN: {
+    case LotOrder.RETURN:
       return 'maior retorno';
-    }
-    case LotOrder.VERDICT: {
+    case LotOrder.VERDICT:
       return 'veredito e praça';
-    }
   }
 }
 
@@ -1849,15 +1648,12 @@ export function stageWaitText(
 
 export function scenarioCaseLabel(scenarioCase: ScenarioCase): string {
   switch (scenarioCase) {
-    case ScenarioCase.LIKELY: {
+    case ScenarioCase.LIKELY:
       return 'Provável';
-    }
-    case ScenarioCase.OPTIMISTIC: {
+    case ScenarioCase.OPTIMISTIC:
       return 'Otimista';
-    }
-    case ScenarioCase.PESSIMISTIC: {
+    case ScenarioCase.PESSIMISTIC:
       return 'Pessimista';
-    }
   }
 }
 
@@ -1875,80 +1671,62 @@ function basisPointsText(basisPoints: number): string {
 
 export function riskLevelLabel(level: RiskLevel): string {
   switch (level) {
-    case RiskLevel.HIGH: {
+    case RiskLevel.HIGH:
       return 'Alto';
-    }
-    case RiskLevel.LOW: {
+    case RiskLevel.LOW:
       return 'Baixo';
-    }
-    case RiskLevel.MEDIUM: {
+    case RiskLevel.MEDIUM:
       return 'Médio';
-    }
   }
 }
 
 export function riskLevelReason(level: RiskLevel): string {
   switch (level) {
-    case RiskLevel.HIGH: {
+    case RiskLevel.HIGH:
       return 'Há um alerta que pode anular a compra ou tirar a posse; só siga com o advogado.';
-    }
-    case RiskLevel.LOW: {
+    case RiskLevel.LOW:
       return 'Nada do que foi registrado pede cuidado especial; confira os originais antes do lance.';
-    }
-    case RiskLevel.MEDIUM: {
+    case RiskLevel.MEDIUM:
       return 'Há pontos de atenção que mudam custo ou prazo; confira cada alerta antes do lance.';
-    }
   }
 }
 
 export function debtLikelihoodLabel(likelihood: DebtLikelihood): string {
   switch (likelihood) {
-    case DebtLikelihood.HIGH: {
+    case DebtLikelihood.HIGH:
       return 'alta';
-    }
-    case DebtLikelihood.LOW: {
+    case DebtLikelihood.LOW:
       return 'baixa';
-    }
-    case DebtLikelihood.MEDIUM: {
+    case DebtLikelihood.MEDIUM:
       return 'média';
-    }
   }
 }
 
 export function likelihoodReasonText(reason: LikelihoodReason): string {
   switch (reason) {
-    case LikelihoodReason.FOLLOWS_PROPERTY: {
+    case LikelihoodReason.FOLLOWS_PROPERTY:
       return 'a dívida acompanha o imóvel, e o credor pode cobrar do novo dono se o antigo não pagar';
-    }
-    case LikelihoodReason.NOTICE_NAMES_BUYER: {
+    case LikelihoodReason.NOTICE_NAMES_BUYER:
       return 'o edital põe a dívida no comprador';
-    }
-    case LikelihoodReason.PAID_FROM_PRICE: {
+    case LikelihoodReason.PAID_FROM_PRICE:
       return 'a dívida sai do valor do lance';
-    }
-    case LikelihoodReason.SELLER_PAYS: {
+    case LikelihoodReason.SELLER_PAYS:
       return 'o edital põe a dívida no vendedor';
-    }
-    case LikelihoodReason.TAX_IN_PRICE: {
+    case LikelihoodReason.TAX_IN_PRICE:
       return 'no leilão judicial o IPTU anterior sai do valor do lance (art. 130 do CTN)';
-    }
-    case LikelihoodReason.TRANSFER_NEEDS_IT: {
+    case LikelihoodReason.TRANSFER_NEEDS_IT:
       return 'o cartório pode exigir o laudêmio quitado para registrar';
-    }
   }
 }
 
 export function comparableReachLabel(reach: ComparableReach): string {
   switch (reach) {
-    case ComparableReach.BUILDING: {
+    case ComparableReach.BUILDING:
       return 'Mesmo condomínio';
-    }
-    case ComparableReach.DISTRICT: {
+    case ComparableReach.DISTRICT:
       return 'Mesmo bairro';
-    }
-    case ComparableReach.STREET: {
+    case ComparableReach.STREET:
       return 'Mesma rua';
-    }
   }
 }
 
@@ -2035,12 +1813,10 @@ export function floorWithElevatorText(floorNumber: number, hasElevator: boolean 
 
 export function lotSourceLabel(source: LotSource): string {
   switch (source) {
-    case LotSource.CAIXA: {
+    case LotSource.CAIXA:
       return 'CAIXA';
-    }
-    case LotSource.MANUAL: {
+    case LotSource.MANUAL:
       return 'Lote incluído à mão';
-    }
   }
 }
 
@@ -2054,141 +1830,101 @@ export function floorText(floorNumber: number): string {
 
 export function saleObjectLabel(saleObject: SaleObject): string {
   switch (saleObject) {
-    case SaleObject.BARE_OWNERSHIP: {
+    case SaleObject.BARE_OWNERSHIP:
       return 'Nua-propriedade';
-    }
-    case SaleObject.FULL_OWNERSHIP: {
+    case SaleObject.FULL_OWNERSHIP:
       return 'Propriedade plena';
-    }
-    case SaleObject.IDEAL_FRACTION: {
+    case SaleObject.IDEAL_FRACTION:
       return 'Parte ideal';
-    }
-    case SaleObject.RIGHTS: {
+    case SaleObject.RIGHTS:
       return 'Direitos do devedor ou do comprador';
-    }
   }
 }
 
 export function recordFlagLabel(flag: RecordFlag): string {
   switch (flag) {
-    case RecordFlag.ADVERSE_POSSESSION: {
+    case RecordFlag.ADVERSE_POSSESSION:
       return 'Usucapião';
-    }
-    case RecordFlag.FIDUCIARY_LIEN: {
+    case RecordFlag.FIDUCIARY_LIEN:
       return 'Alienação fiduciária';
-    }
-    case RecordFlag.FOREIRO: {
+    case RecordFlag.FOREIRO:
       return 'Imóvel foreiro (aforamento ou terreno de marinha)';
-    }
-    case RecordFlag.INALIENABILITY: {
+    case RecordFlag.INALIENABILITY:
       return 'Inalienabilidade';
-    }
-    case RecordFlag.LEASE: {
+    case RecordFlag.LEASE:
       return 'Locação averbada';
-    }
-    case RecordFlag.MORTGAGE: {
+    case RecordFlag.MORTGAGE:
       return 'Hipoteca';
-    }
-    case RecordFlag.SEPARATE_PARKING: {
+    case RecordFlag.SEPARATE_PARKING:
       return 'Vaga com matrícula própria';
-    }
-    case RecordFlag.SETTLEMENT_IN_KIND: {
+    case RecordFlag.SETTLEMENT_IN_KIND:
       return 'Dação em pagamento';
-    }
-    case RecordFlag.UNAVAILABILITY: {
+    case RecordFlag.UNAVAILABILITY:
       return 'Indisponibilidade';
-    }
-    case RecordFlag.USUFRUCT: {
+    case RecordFlag.USUFRUCT:
       return 'Usufruto';
-    }
   }
 }
 
 export function noticeKindLabel(kind: NoticeKind): string {
   switch (kind) {
-    case NoticeKind.CREDITORS_RANKING: {
+    case NoticeKind.CREDITORS_RANKING:
       return 'Cita CTN 130 e CPC 908, sem dizer quem paga o que o lance não cobrir';
-    }
-    case NoticeKind.FREE_OF_LIENS: {
+    case NoticeKind.FREE_OF_LIENS:
       return 'Livre de ônus: o que o lance não cobrir é do devedor';
-    }
-    case NoticeKind.OTHER_DEBTS_TO_BUYER: {
+    case NoticeKind.OTHER_DEBTS_TO_BUYER:
       return 'Só CTN 130, e outros débitos ficam com o arrematante';
-    }
-    case NoticeKind.PAID_FROM_PRICE: {
+    case NoticeKind.PAID_FROM_PRICE:
       return 'IPTU e condomínio saem do lance, e a diferença fica com o arrematante';
-    }
   }
 }
 
 export function recordAlertText(alert: RecordAlert): string {
   switch (alert) {
-    case RecordAlert.ADVERSE_POSSESSION: {
+    case RecordAlert.ADVERSE_POSSESSION:
       return 'Usucapião na matrícula: o curso desaconselha participar.';
-    }
-    case RecordAlert.ATTACHMENTS: {
+    case RecordAlert.ATTACHMENTS:
       return 'Penhoras na matrícula: monte a ordem de pagamento (trabalhista, tributos, garantia real e as demais por data). A baixa vem depois da arrematação.';
-    }
-    case RecordAlert.BARE_OWNERSHIP: {
+    case RecordAlert.BARE_OWNERSHIP:
       return 'Nua-propriedade: sem uso nem aluguel enquanto durar o usufruto, que pode ser vitalício.';
-    }
-    case RecordAlert.CREDITORS_RANKING: {
+    case RecordAlert.CREDITORS_RANKING:
       return 'O edital não diz quem paga a dívida que o lance não cobrir: monte o concurso de credores.';
-    }
-    case RecordAlert.DATES_UNNOTIFIED: {
+    case RecordAlert.DATES_UNNOTIFIED:
       return 'O devedor não foi avisado das datas do leilão (art. 27, § 2º-A, da Lei 9.514). Se isso anula o leilão é tema para o advogado.';
-    }
-    case RecordAlert.DEBTOR_NOTICES_UNKNOWN: {
+    case RecordAlert.DEBTOR_NOTICES_UNKNOWN:
       return 'Leilão extrajudicial: confira se a intimação para purgar a mora foi registrada e se o devedor foi avisado das datas do leilão.';
-    }
-    case RecordAlert.DEBTOR_UNNOTIFIED: {
+    case RecordAlert.DEBTOR_UNNOTIFIED:
       return 'O devedor não foi intimado para purgar a mora: a falta dessa intimação pode anular a consolidação e o leilão (art. 26 e art. 30 da Lei 9.514).';
-    }
-    case RecordAlert.FOREIRO: {
+    case RecordAlert.FOREIRO:
       return 'Imóvel foreiro: a transferência paga laudêmio e o imóvel paga foro todo ano. Confira os valores com a SPU ou com o senhorio antes do lance.';
-    }
-    case RecordAlert.FIDUCIARY_LIEN: {
+    case RecordAlert.FIDUCIARY_LIEN:
       return 'Alienação fiduciária: no leilão judicial vai só o direito do devedor, e o saldo pode ficar com você.';
-    }
-    case RecordAlert.IDEAL_FRACTION: {
+    case RecordAlert.IDEAL_FRACTION:
       return 'Parte ideal: você vira dono junto com outras pessoas e não decide sozinho sobre o imóvel.';
-    }
-    case RecordAlert.INALIENABILITY: {
+    case RecordAlert.INALIENABILITY:
       return 'Inalienabilidade: não impede o leilão, e o juiz a cancela depois da arrematação.';
-    }
-    case RecordAlert.LEASE: {
+    case RecordAlert.LEASE:
       return 'Locação na matrícula: um contrato com vigência e averbado pode valer contra você.';
-    }
-    case RecordAlert.LOW_PRICE: {
+    case RecordAlert.LOW_PRICE:
       return 'Lance abaixo de 50% da avaliação: risco de preço vil no leilão judicial. Na Justiça do Trabalho a regra pode ser outra.';
-    }
-    case RecordAlert.MORTGAGE_UNNOTIFIED: {
+    case RecordAlert.MORTGAGE_UNNOTIFIED:
       return 'Hipoteca sem a intimação do credor confirmada: não a trate como cancelada sem ler o processo com advogado.';
-    }
-    case RecordAlert.OTHER_DEBTS_TO_BUYER: {
+    case RecordAlert.OTHER_DEBTS_TO_BUYER:
       return 'Outros débitos ficam com o arrematante: o condomínio pode passar a você.';
-    }
-    case RecordAlert.PAID_FROM_PRICE: {
+    case RecordAlert.PAID_FROM_PRICE:
       return 'IPTU e condomínio saem do lance e a diferença é sua: some as dívidas e compare com o lance.';
-    }
-    case RecordAlert.RIGHTS: {
+    case RecordAlert.RIGHTS:
       return 'Leilão de direitos: o saldo do contrato pode ficar com você, e ITBI e registro podem sair em dobro.';
-    }
-    case RecordAlert.SEPARATE_PARKING: {
+    case RecordAlert.SEPARATE_PARKING:
       return 'Vaga com matrícula própria: confira se a vaga vai junto no leilão.';
-    }
-    case RecordAlert.SETTLEMENT_IN_KIND: {
+    case RecordAlert.SETTLEMENT_IN_KIND:
       return 'Dação em pagamento: o dono atual recebeu o imóvel por uma dívida. Confira as dívidas dele.';
-    }
-    case RecordAlert.STALE_APPRAISAL: {
+    case RecordAlert.STALE_APPRAISAL:
       return 'Laudo com mais de um ano: atualize a avaliação pelo índice do tribunal antes de calcular o lance.';
-    }
-    case RecordAlert.UNAVAILABILITY: {
+    case RecordAlert.UNAVAILABILITY:
       return 'Indisponibilidade: não impede o leilão. Peça o cancelamento em cada processo depois da arrematação.';
-    }
-    case RecordAlert.USUFRUCT: {
+    case RecordAlert.USUFRUCT:
       return 'Usufruto: quem tem o direito precisa ser intimado da data do leilão.';
-    }
   }
 }
 
@@ -2218,79 +1954,58 @@ export function attachmentPatterns(): AttachmentPatterns {
 
 export function afterAuctionStepLabel(step: AfterAuctionStep): string {
   switch (step) {
-    case AfterAuctionStep.END_LEASE: {
+    case AfterAuctionStep.END_LEASE:
       return 'Decidir sobre a locação';
-    }
-    case AfterAuctionStep.EVICT: {
+    case AfterAuctionStep.EVICT:
       return 'Desocupar o imóvel';
-    }
-    case AfterAuctionStep.PAY_BID: {
+    case AfterAuctionStep.PAY_BID:
       return 'Pagar o lance';
-    }
-    case AfterAuctionStep.PAY_COMMISSION: {
+    case AfterAuctionStep.PAY_COMMISSION:
       return 'Pagar a comissão do leiloeiro';
-    }
-    case AfterAuctionStep.PAY_TRANSFER_TAX: {
+    case AfterAuctionStep.PAY_TRANSFER_TAX:
       return 'Pagar o ITBI';
-    }
-    case AfterAuctionStep.REGISTER: {
+    case AfterAuctionStep.REGISTER:
       return 'Registrar no cartório';
-    }
-    case AfterAuctionStep.REQUEST_TITLE: {
+    case AfterAuctionStep.REQUEST_TITLE:
       return 'Pedir a carta de arrematação ou assinar a escritura';
-    }
-    case AfterAuctionStep.WAIT_CHALLENGE: {
+    case AfterAuctionStep.WAIT_CHALLENGE:
       return 'Esperar o prazo para alegação de vício';
-    }
   }
 }
 
 export function afterAuctionStepText(step: AfterAuctionStep): string {
   switch (step) {
-    case AfterAuctionStep.END_LEASE: {
+    case AfterAuctionStep.END_LEASE:
       return 'Para encerrar a locação, avise o inquilino em até 90 dias do registro. Ele tem 90 dias para sair, e o aluguel continua até lá.';
-    }
-    case AfterAuctionStep.EVICT: {
+    case AfterAuctionStep.EVICT:
       return 'No leilão judicial, peça a imissão na posse no mesmo processo. No extrajudicial, a ação de imissão na posse prevê liminar com 60 dias para sair.';
-    }
-    case AfterAuctionStep.PAY_BID: {
+    case AfterAuctionStep.PAY_BID:
       return 'Em geral em 24 horas, pela guia do edital. Confira o valor e o favorecido antes de pagar.';
-    }
-    case AfterAuctionStep.PAY_COMMISSION: {
+    case AfterAuctionStep.PAY_COMMISSION:
       return 'Em geral 5% do lance. Pague só na conta que o edital ou o site do leiloeiro indica.';
-    }
-    case AfterAuctionStep.PAY_TRANSFER_TAX: {
+    case AfterAuctionStep.PAY_TRANSFER_TAX:
       return 'O cartório só registra com o ITBI pago. Em leilão a base costuma ser o valor da arrematação. Confirme com a prefeitura.';
-    }
-    case AfterAuctionStep.REGISTER: {
+    case AfterAuctionStep.REGISTER:
       return 'Leve o título e o ITBI pago ao cartório de registro de imóveis.';
-    }
-    case AfterAuctionStep.REQUEST_TITLE: {
+    case AfterAuctionStep.REQUEST_TITLE:
       return 'No leilão judicial, peça ao juiz a carta de arrematação e o mandado de imissão na posse. Nas outras vendas, assine a escritura ou o contrato.';
-    }
-    case AfterAuctionStep.WAIT_CHALLENGE: {
+    case AfterAuctionStep.WAIT_CHALLENGE:
       return 'No leilão judicial, o executado tem 10 dias úteis para alegar vício, como preço vil ou falta de intimação.';
-    }
   }
 }
 
 export function resaleDocumentLabel(document: ResaleDocument): string {
   switch (document) {
-    case ResaleDocument.CONDOMINIUM_CERTIFICATE: {
+    case ResaleDocument.CONDOMINIUM_CERTIFICATE:
       return 'Declaração de quitação do condomínio';
-    }
-    case ResaleDocument.COURT_CERTIFICATES: {
+    case ResaleDocument.COURT_CERTIFICATES:
       return 'Certidões cíveis, trabalhistas, federais e criminais dos vendedores, que podem levar de 2 a 5 dias';
-    }
-    case ResaleDocument.MUNICIPAL_TAX_CERTIFICATE: {
+    case ResaleDocument.MUNICIPAL_TAX_CERTIFICATE:
       return 'Certidão negativa de IPTU';
-    }
-    case ResaleDocument.PERSONAL_DOCUMENTS: {
+    case ResaleDocument.PERSONAL_DOCUMENTS:
       return 'Documentos dos vendedores e a certidão de nascimento ou de casamento';
-    }
-    case ResaleDocument.PROPERTY_RECORD: {
+    case ResaleDocument.PROPERTY_RECORD:
       return 'Matrícula atualizada, sem ônus nem gravame';
-    }
   }
 }
 
@@ -2314,162 +2029,115 @@ export function stageLabel(stageNumber: number): string {
 
 export function taskLabel(kind: TaskKind): string {
   switch (kind) {
-    case TaskKind.ADD_NOTICE_LINK: {
+    case TaskKind.ADD_NOTICE_LINK:
       return 'Adicionar o edital';
-    }
-    case TaskKind.ADD_PROPERTY_RECORD_LINK: {
+    case TaskKind.ADD_PROPERTY_RECORD_LINK:
       return 'Adicionar a matrícula';
-    }
-    case TaskKind.ADD_SOURCE_LINK: {
+    case TaskKind.ADD_SOURCE_LINK:
       return 'Adicionar o link da fonte deste lote';
-    }
-    case TaskKind.CHECK_PROPERTY_TAX: {
+    case TaskKind.CHECK_PROPERTY_TAX:
       return 'Conferir a dívida de IPTU';
-    }
-    case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
       return 'Escolher a estrutura da compra com o advogado';
-    }
-    case TaskKind.FILL_COST_LINE: {
+    case TaskKind.FILL_COST_LINE:
       return 'Preencher a linha de custo';
-    }
-    case TaskKind.FILL_MONTHS_TO_SALE: {
+    case TaskKind.FILL_MONTHS_TO_SALE:
       return 'Preencher os meses até a venda';
-    }
-    case TaskKind.FILL_SALE_PRICE: {
+    case TaskKind.FILL_SALE_PRICE:
       return 'Preencher o preço de venda';
-    }
-    case TaskKind.FIX_PURCHASE_GROUP: {
+    case TaskKind.FIX_PURCHASE_GROUP:
       return 'Acertar o grupo de compra';
-    }
-    case TaskKind.RECHECK_SALE_TERMS: {
+    case TaskKind.RECHECK_SALE_TERMS:
       return 'Conferir de novo as condições de venda';
-    }
-    case TaskKind.RECORD_AUCTION_DATES: {
+    case TaskKind.RECORD_AUCTION_DATES:
       return 'Registrar as datas do leilão';
-    }
-    case TaskKind.REQUEST_REVIEW: {
+    case TaskKind.REQUEST_REVIEW:
       return 'Pedir uma revisão profissional';
-    }
-    case TaskKind.RESOLVE_CONCERN: {
+    case TaskKind.RESOLVE_CONCERN:
       return 'Resolver o problema';
-    }
-    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+    case TaskKind.RESOLVE_SOURCE_CONFLICT:
       return 'Decidir o valor que a última lista contradiz';
-    }
   }
 }
 
 export function taskReasonText(kind: TaskKind): string {
   switch (kind) {
-    case TaskKind.ADD_NOTICE_LINK: {
+    case TaskKind.ADD_NOTICE_LINK:
       return 'O edital define as regras da venda.';
-    }
-    case TaskKind.ADD_PROPERTY_RECORD_LINK: {
+    case TaskKind.ADD_PROPERTY_RECORD_LINK:
       return 'A matrícula mostra o dono e os ônus.';
-    }
-    case TaskKind.ADD_SOURCE_LINK: {
+    case TaskKind.ADD_SOURCE_LINK:
       return 'Todo dado do lote precisa de uma fonte.';
-    }
-    case TaskKind.CHECK_PROPERTY_TAX: {
+    case TaskKind.CHECK_PROPERTY_TAX:
       return 'IPTU atrasado pode virar custo de quem compra.';
-    }
-    case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
       return 'Uma compra em grupo precisa de uma estrutura aprovada por um advogado.';
-    }
-    case TaskKind.FILL_COST_LINE: {
+    case TaskKind.FILL_COST_LINE:
       return 'Um custo sem valor deixa os resultados sem cálculo.';
-    }
-    case TaskKind.FILL_MONTHS_TO_SALE: {
+    case TaskKind.FILL_MONTHS_TO_SALE:
       return 'Custos mensais precisam do tempo até a venda.';
-    }
-    case TaskKind.FILL_SALE_PRICE: {
+    case TaskKind.FILL_SALE_PRICE:
       return 'Todo resultado parte do preço de venda.';
-    }
-    case TaskKind.FIX_PURCHASE_GROUP: {
+    case TaskKind.FIX_PURCHASE_GROUP:
       return 'Os papéis, as cotas ou os aportes do grupo não fecham.';
-    }
-    case TaskKind.RECHECK_SALE_TERMS: {
+    case TaskKind.RECHECK_SALE_TERMS:
       return 'O leilão é nesta semana, e as datas e os valores foram conferidos antes disso.';
-    }
-    case TaskKind.RECORD_AUCTION_DATES: {
+    case TaskKind.RECORD_AUCTION_DATES:
       return 'Sem a data de cada praça não dá para saber até quando dar o lance.';
-    }
-    case TaskKind.REQUEST_REVIEW: {
+    case TaskKind.REQUEST_REVIEW:
       return 'Um profissional precisa revisar as hipóteses da área dele.';
-    }
-    case TaskKind.RESOLVE_CONCERN: {
+    case TaskKind.RESOLVE_CONCERN:
       return 'Um membro marcou este item da diligência com problema.';
-    }
-    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+    case TaskKind.RESOLVE_SOURCE_CONFLICT:
       return 'A última lista discorda de um valor que um membro confirmou.';
-    }
   }
 }
 
 export function taskEvidenceText(kind: TaskKind): string {
   switch (kind) {
-    case TaskKind.ADD_NOTICE_LINK: {
+    case TaskKind.ADD_NOTICE_LINK:
       return 'Um link para o edital deste lote.';
-    }
-    case TaskKind.ADD_PROPERTY_RECORD_LINK: {
+    case TaskKind.ADD_PROPERTY_RECORD_LINK:
       return 'Um link para uma cópia recente da matrícula.';
-    }
-    case TaskKind.ADD_SOURCE_LINK: {
+    case TaskKind.ADD_SOURCE_LINK:
       return 'O link da página do lote.';
-    }
-    case TaskKind.CHECK_PROPERTY_TAX: {
+    case TaskKind.CHECK_PROPERTY_TAX:
       return 'A dívida de cada ano no portal da prefeitura, ou a resposta do checklist.';
-    }
-    case TaskKind.CHOOSE_PURCHASE_STRUCTURE: {
+    case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
       return 'A estrutura que o grupo escolheu com o advogado.';
-    }
-    case TaskKind.FILL_COST_LINE: {
+    case TaskKind.FILL_COST_LINE:
       return 'Um valor ou uma taxa, com a evidência.';
-    }
-    case TaskKind.FILL_MONTHS_TO_SALE: {
+    case TaskKind.FILL_MONTHS_TO_SALE:
       return 'O número de meses até a venda.';
-    }
-    case TaskKind.FILL_SALE_PRICE: {
+    case TaskKind.FILL_SALE_PRICE:
       return 'Um preço de venda com a evidência.';
-    }
-    case TaskKind.FIX_PURCHASE_GROUP: {
+    case TaskKind.FIX_PURCHASE_GROUP:
       return 'Um titular do lance, um aporte máximo para cada membro e cotas que fecham.';
-    }
-    case TaskKind.RECHECK_SALE_TERMS: {
+    case TaskKind.RECHECK_SALE_TERMS:
       return 'Abra o edital e salve as condições de venda de novo, mesmo que nada tenha mudado.';
-    }
-    case TaskKind.RECORD_AUCTION_DATES: {
+    case TaskKind.RECORD_AUCTION_DATES:
       return 'As datas, os horários e os lances mínimos das praças, copiados do edital ou do site do leiloeiro.';
-    }
-    case TaskKind.REQUEST_REVIEW: {
+    case TaskKind.REQUEST_REVIEW:
       return 'Nome, número de registro, data e escopo do profissional.';
-    }
-    case TaskKind.RESOLVE_CONCERN: {
+    case TaskKind.RESOLVE_CONCERN:
       return 'Uma observação e uma fonte que resolvam o problema.';
-    }
-    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+    case TaskKind.RESOLVE_SOURCE_CONFLICT:
       return 'Uma nova versão do valor, com a fonte.';
-    }
   }
 }
 
 export function taskEffectLabel(effect: TaskEffect): string {
   switch (effect) {
-    case TaskEffect.BID_CEILING: {
+    case TaskEffect.BID_CEILING:
       return 'o teto de lance';
-    }
-    case TaskEffect.EVIDENCE: {
+    case TaskEffect.EVIDENCE:
       return 'a evidência do lote';
-    }
-    case TaskEffect.GROUP_SHARES: {
+    case TaskEffect.GROUP_SHARES:
       return 'as cotas do grupo';
-    }
-    case TaskEffect.PROFIT: {
+    case TaskEffect.PROFIT:
       return 'o lucro';
-    }
-    case TaskEffect.READY_TO_BID: {
+    case TaskEffect.READY_TO_BID:
       return 'a ida para Pronto para lance';
-    }
   }
 }
 
@@ -2480,12 +2148,10 @@ export function taskText(task: Task): string {
 
 export function timingLabel(timing: CostTiming): string {
   switch (timing) {
-    case CostTiming.AT_SALE: {
+    case CostTiming.AT_SALE:
       return 'Na venda';
-    }
-    case CostTiming.BEFORE_SALE: {
+    case CostTiming.BEFORE_SALE:
       return 'Antes da venda';
-    }
   }
 }
 
@@ -2498,17 +2164,15 @@ function taskSubjectLabel(task: Task): string {
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
     case TaskKind.FILL_COST_LINE:
     case TaskKind.FILL_MONTHS_TO_SALE:
-    case TaskKind.FILL_SALE_PRICE: {
+    case TaskKind.FILL_SALE_PRICE:
       return task.subject;
-    }
     case TaskKind.FIX_PURCHASE_GROUP: {
       const problem = enumValue(Object.values(GroupProblem), task.subject);
       return problem == null ? task.subject : groupProblemLabel(problem);
     }
     case TaskKind.RECHECK_SALE_TERMS:
-    case TaskKind.RECORD_AUCTION_DATES: {
+    case TaskKind.RECORD_AUCTION_DATES:
       return '';
-    }
     case TaskKind.REQUEST_REVIEW: {
       const profession = enumValue(Object.values(Profession), task.subject);
       return profession == null ? task.subject : professionLabel(profession);
@@ -2526,38 +2190,29 @@ function taskSubjectLabel(task: Task): string {
 
 function dealAssumptionLabel(assumption: DealAssumption): string {
   switch (assumption) {
-    case DealAssumption.DEBT_PAYER: {
+    case DealAssumption.DEBT_PAYER:
       return 'Quem paga as dívidas registradas';
-    }
-    case DealAssumption.INCOME_TAX_RATE: {
+    case DealAssumption.INCOME_TAX_RATE:
       return 'Alíquota de IR sobre o ganho';
-    }
-    case DealAssumption.PURCHASE_STRUCTURE: {
+    case DealAssumption.PURCHASE_STRUCTURE:
       return 'Estrutura de compra do grupo';
-    }
-    case DealAssumption.RENOVATION_COST: {
+    case DealAssumption.RENOVATION_COST:
       return 'Custo da reforma e estado da construção';
-    }
   }
 }
 
 export function verdictLabel(verdict: Verdict): string {
   switch (verdict) {
-    case Verdict.AT_RISK: {
+    case Verdict.AT_RISK:
       return 'Risco a pesar';
-    }
-    case Verdict.BELOW_TARGET: {
+    case Verdict.BELOW_TARGET:
       return 'Abaixo do alvo';
-    }
-    case Verdict.INCOMPLETE: {
+    case Verdict.INCOMPLETE:
       return 'Faltam dados';
-    }
-    case Verdict.LOSS: {
+    case Verdict.LOSS:
       return 'Prejuízo';
-    }
-    case Verdict.WORTHWHILE: {
+    case Verdict.WORTHWHILE:
       return 'Vale a pena';
-    }
   }
 }
 

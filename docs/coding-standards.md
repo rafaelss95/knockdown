@@ -124,7 +124,7 @@ CSS keeps one blank line between sibling rules and at-rules. The first rule in a
 
 Object keys are alphabetical. Oxlint `sort-keys` fails when they are not. Custom properties in a style rule are alphabetical by name. A later duplicate keeps its place because it wins the cascade. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
 
-A chain of `===` tests on one value is a `switch` with a `case` for every value and no `default`. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
+A chain of `===` tests on one value is a `switch` with a `case` for every value and no `default`. A `case` has no braces unless it declares a binding, and Oxlint `unicorn/switch-case-braces` enforces it. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
 
 A numeric constant is named for what it measures. A duration or a size includes the unit, such as `IN_MILLISECONDS`, `IN_SECONDS`, `IN_CENTS`, or `IN_BASIS_POINTS`. Two concepts that share a value still get two constants. A name such as `numberThree`, `three`, or `value3` fails the check.
 

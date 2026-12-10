@@ -57,35 +57,31 @@ function detailParts(activity: Activity): string[] {
     case ActivityKind.RECORD_READ:
     case ActivityKind.SALE_TERMS_CHANGED:
     case ActivityKind.SALE_TERMS_CHECKED:
-    case ActivityKind.VOTE_CAST: {
+    case ActivityKind.VOTE_CAST:
       return changeParts(activity);
-    }
-    case ActivityKind.CHECKLIST_ANSWERED: {
+    case ActivityKind.CHECKLIST_ANSWERED:
       return [
         labelOf(activity, 'item', Object.values(ChecklistItem), checklistLabel),
         labelOf(activity, 'status', Object.values(ChecklistStatus), checklistStatusLabel),
         textOf(activity, 'source'),
       ];
-    }
     case ActivityKind.COMPARABLE_ADDED:
-    case ActivityKind.COMPARABLE_REMOVED: {
+    case ActivityKind.COMPARABLE_REMOVED:
       return [
         labelOf(activity, 'reach', Object.values(ComparableReach), comparableReachLabel),
         formatMoney(amountOf(activity, 'priceInCents')),
         formatArea(amountOf(activity, 'areaInSquareDecimeters')),
         textOf(activity, 'link'),
       ];
-    }
     case ActivityKind.COST_LINE_REMOVED:
-    case ActivityKind.COST_LINE_SAVED: {
+    case ActivityKind.COST_LINE_SAVED:
       return [
         textOf(activity, 'label'),
         costText(activity),
         labelOf(activity, 'evidence', Object.values(EvidenceClass), evidenceLabel),
         textOf(activity, 'source'),
       ];
-    }
-    case ActivityKind.DAILY_RUN: {
+    case ActivityKind.DAILY_RUN:
       return [
         `${copy.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
         `${copy.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
@@ -93,8 +89,7 @@ function detailParts(activity: Activity): string[] {
         `${copy.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
         `${copy.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
       ];
-    }
-    case ActivityKind.DEAL_CHANGED: {
+    case ActivityKind.DEAL_CHANGED:
       return [
         labelOf(activity, 'change', Object.values(DealChange), dealChangeLabel),
         textOf(activity, 'person'),
@@ -109,9 +104,8 @@ function detailParts(activity: Activity): string[] {
         ),
         textOf(activity, 'exitRule'),
       ];
-    }
     case ActivityKind.DEBT_RECORDED:
-    case ActivityKind.DEBT_REMOVED: {
+    case ActivityKind.DEBT_REMOVED:
       return [
         labelOf(activity, 'kind', Object.values(DebtKind), debtKindLabel),
         textOf(activity, 'year'),
@@ -119,16 +113,14 @@ function detailParts(activity: Activity): string[] {
         labelOf(activity, 'payer', Object.values(DebtPayer), debtPayerLabel),
         textOf(activity, 'source'),
       ];
-    }
-    case ActivityKind.LIST_CHECKED: {
+    case ActivityKind.LIST_CHECKED:
       return [
         textOf(activity, 'state'),
         countOf(activity, 'isAvailable') === 1
           ? copy.listAvailable
           : `${copy.listRefused} (${String(countOf(activity, 'status'))})`,
       ];
-    }
-    case ActivityKind.LIST_IMPORTED: {
+    case ActivityKind.LIST_IMPORTED:
       return [
         `${copy.lotsCreated}: ${String(countOf(activity, 'created'))}`,
         `${copy.lotsChanged}: ${String(countOf(activity, 'changed'))}`,
@@ -139,15 +131,13 @@ function detailParts(activity: Activity): string[] {
         textOf(activity, 'states'),
         textOf(activity, 'origin'),
       ];
-    }
-    case ActivityKind.REVIEW_RECORDED: {
+    case ActivityKind.REVIEW_RECORDED:
       return [
         labelOf(activity, 'profession', Object.values(Profession), professionLabel),
         textOf(activity, 'professionalName'),
         formatCalendarDate(textOf(activity, 'reviewedOn')),
       ];
-    }
-    case ActivityKind.SCENARIO_CHANGED: {
+    case ActivityKind.SCENARIO_CHANGED:
       return [
         labeledMoney(activity, 'salePriceInCents', copy.salePrice),
         labelOf(activity, 'salePriceEvidence', Object.values(EvidenceClass), evidenceLabel),
@@ -155,15 +145,13 @@ function detailParts(activity: Activity): string[] {
         labeledCount(activity, 'monthsToSale', copy.monthsToSale),
         labeledMoney(activity, 'plannedBidInCents', copy.plannedBid),
       ];
-    }
-    case ActivityKind.SETTINGS_CHANGED: {
+    case ActivityKind.SETTINGS_CHANGED:
       return [
         labelOf(activity, 'part', Object.values(SettingsPart), settingsPartLabel),
         labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
         labelOf(activity, 'rule', Object.values(DecisionRule), decisionRuleLabel),
         textOf(activity, 'person'),
       ];
-    }
   }
 }
 

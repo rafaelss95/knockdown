@@ -17,6 +17,13 @@
         // because the automatic JSX runtime of React 19 brings React into scope
         "react/react-in-jsx-scope": "off"
       }
+    },
+    {
+      "files": ["legacy/**"],
+      "rules": {
+        // because the legacy client stays byte for byte as it was
+        "unicorn/switch-case-braces": "off"
+      }
     }
   ],
   "plugins": ["eslint", "import", "jest", "oxc", "typescript", "unicorn", "vitest"],
@@ -208,8 +215,8 @@
     "unicorn/prefer-string-raw": "off",
     // because replace with a global expression stays, and replaceAll rejects a non-global pattern
     "unicorn/prefer-string-replace-all": "off",
-    // because a case body reads fine without braces and the owner prefers it short
-    "unicorn/switch-case-braces": "off",
+    // because the owner wants case bodies without braces, kept only where a declaration needs a block
+    "unicorn/switch-case-braces": ["error", "avoid"],
     // because a binding is declared where its value is known
     "vars-on-top": "off",
     "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }],

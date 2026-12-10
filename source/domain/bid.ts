@@ -39,18 +39,14 @@ export function nextStatuses(status: BidStatus): readonly BidStatus[] {
   switch (status) {
     case BidStatus.LOST:
     case BidStatus.WITHDRAWN:
-    case BidStatus.WON: {
+    case BidStatus.WON:
       return [];
-    }
-    case BidStatus.OUTBID: {
+    case BidStatus.OUTBID:
       return [BidStatus.LOST, BidStatus.PLACED];
-    }
-    case BidStatus.PLACED: {
+    case BidStatus.PLACED:
       return [BidStatus.LOST, BidStatus.OUTBID, BidStatus.WITHDRAWN, BidStatus.WON];
-    }
-    case BidStatus.PLANNED: {
+    case BidStatus.PLANNED:
       return [BidStatus.PLACED, BidStatus.WITHDRAWN];
-    }
   }
 }
 

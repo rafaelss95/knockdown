@@ -54,66 +54,48 @@ export function lotChanges(previous: Lot, next: Lot): LotField[] {
 
 export function lotFieldValue(lot: Lot, field: LotField): LotFieldValue {
   switch (field) {
-    case LotField.APPRAISAL_VALUE: {
+    case LotField.APPRAISAL_VALUE:
       return lot.appraisalValueInCents;
-    }
-    case LotField.BATHROOMS: {
+    case LotField.BATHROOMS:
       return lot.bathroomCount;
-    }
-    case LotField.DISCOUNT: {
+    case LotField.DISCOUNT:
       return lot.discountInBasisPoints;
-    }
-    case LotField.ELEVATOR: {
+    case LotField.ELEVATOR:
       return lot.hasElevator == null ? null : Number(lot.hasElevator);
-    }
-    case LotField.FLOOR: {
+    case LotField.FLOOR:
       return lot.floorNumber;
-    }
-    case LotField.PRICE: {
+    case LotField.PRICE:
       return lot.priceInCents;
-    }
-    case LotField.PRIVATE_AREA: {
+    case LotField.PRIVATE_AREA:
       return lot.privateAreaInSquareDecimeters;
-    }
-    case LotField.SALE_TYPE: {
+    case LotField.SALE_TYPE:
       return lot.saleType;
-    }
-    case LotField.TOTAL_AREA: {
+    case LotField.TOTAL_AREA:
       return lot.totalAreaInSquareDecimeters;
-    }
   }
 }
 
 export function withFieldValue(lot: Lot, field: LotField, value: LotFieldValue): Lot {
   const amount = typeof value === 'number' ? value : null;
   switch (field) {
-    case LotField.APPRAISAL_VALUE: {
+    case LotField.APPRAISAL_VALUE:
       return { ...lot, appraisalValueInCents: amount };
-    }
-    case LotField.BATHROOMS: {
+    case LotField.BATHROOMS:
       return { ...lot, bathroomCount: amount };
-    }
-    case LotField.DISCOUNT: {
+    case LotField.DISCOUNT:
       return { ...lot, discountInBasisPoints: amount };
-    }
-    case LotField.ELEVATOR: {
+    case LotField.ELEVATOR:
       return { ...lot, hasElevator: amount == null ? null : amount > 0 };
-    }
-    case LotField.FLOOR: {
+    case LotField.FLOOR:
       return { ...lot, floorNumber: amount };
-    }
-    case LotField.PRICE: {
+    case LotField.PRICE:
       return { ...lot, priceInCents: amount };
-    }
-    case LotField.PRIVATE_AREA: {
+    case LotField.PRIVATE_AREA:
       return { ...lot, privateAreaInSquareDecimeters: amount };
-    }
-    case LotField.SALE_TYPE: {
+    case LotField.SALE_TYPE:
       return { ...lot, saleType: typeof value === 'string' ? value : null };
-    }
-    case LotField.TOTAL_AREA: {
+    case LotField.TOTAL_AREA:
       return { ...lot, totalAreaInSquareDecimeters: amount };
-    }
   }
 }
 

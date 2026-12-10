@@ -216,14 +216,12 @@ function defaultParameter(item: TemplateItem, facts: LineFacts): AssumedValue | 
 function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
   const { lot } = facts;
   switch (item) {
-    case TemplateItem.AUCTIONEER_COMMISSION: {
+    case TemplateItem.AUCTIONEER_COMMISSION:
       return lot.saleType === SaleType.DIRECT_SALE
         ? 0
         : systemDefaults.auctioneerCommissionInBasisPoints;
-    }
-    case TemplateItem.CONDOMINIUM_FEE: {
+    case TemplateItem.CONDOMINIUM_FEE:
       return lot.kind === PropertyKind.APARTMENT ? systemDefaults.condominiumFeePerMonthInCents : 0;
-    }
     case TemplateItem.RENOVATION: {
       const perSquareMeterInCents = systemDefaults.renovationPerSquareMeterInCents;
       if (lot.kind === PropertyKind.LAND) {
@@ -239,9 +237,8 @@ function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
     case TemplateItem.INCOME_TAX:
     case TemplateItem.LEGAL_ADVISORY:
     case TemplateItem.MUNICIPAL_PROPERTY_TAX:
-    case TemplateItem.PROPERTY_TRANSFER_TAX: {
+    case TemplateItem.PROPERTY_TRANSFER_TAX:
       return assumedParameter(systemDefaults, item, facts);
-    }
   }
 }
 
@@ -262,39 +259,28 @@ function assumedParameter(
 ): number | null {
   const isVacant = facts.occupancy === Occupancy.VACANT;
   switch (item) {
-    case TemplateItem.AUCTIONEER_COMMISSION: {
+    case TemplateItem.AUCTIONEER_COMMISSION:
       return assumptions.auctioneerCommissionInBasisPoints;
-    }
-    case TemplateItem.BROKERAGE: {
+    case TemplateItem.BROKERAGE:
       return assumptions.brokerageInBasisPoints;
-    }
-    case TemplateItem.CONDOMINIUM_FEE: {
+    case TemplateItem.CONDOMINIUM_FEE:
       return assumptions.condominiumFeePerMonthInCents;
-    }
-    case TemplateItem.DEED_AND_REGISTRATION: {
+    case TemplateItem.DEED_AND_REGISTRATION:
       return assumptions.deedAndRegistrationInCents;
-    }
-    case TemplateItem.DOCUMENTS: {
+    case TemplateItem.DOCUMENTS:
       return assumptions.documentsInCents;
-    }
-    case TemplateItem.EVICTION: {
+    case TemplateItem.EVICTION:
       return isVacant ? 0 : assumptions.evictionInCents;
-    }
-    case TemplateItem.EVICTION_FEES: {
+    case TemplateItem.EVICTION_FEES:
       return isVacant ? 0 : assumptions.evictionFeesInCents;
-    }
-    case TemplateItem.INCOME_TAX: {
+    case TemplateItem.INCOME_TAX:
       return assumptions.incomeTaxInBasisPoints;
-    }
-    case TemplateItem.LEGAL_ADVISORY: {
+    case TemplateItem.LEGAL_ADVISORY:
       return assumptions.legalAdvisoryInBasisPoints;
-    }
-    case TemplateItem.MUNICIPAL_PROPERTY_TAX: {
+    case TemplateItem.MUNICIPAL_PROPERTY_TAX:
       return assumptions.municipalPropertyTaxPerMonthInCents;
-    }
-    case TemplateItem.PROPERTY_TRANSFER_TAX: {
+    case TemplateItem.PROPERTY_TRANSFER_TAX:
       return assumptions.propertyTransferTaxInBasisPoints;
-    }
     case TemplateItem.RENOVATION: {
       const perSquareMeterInCents = assumptions.renovationPerSquareMeterInCents;
       const byArea =

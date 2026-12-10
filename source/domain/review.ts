@@ -36,18 +36,14 @@ export function professionFor(subject: ReviewSubject): Profession {
     return Profession.LAWYER;
   }
   switch (subject) {
-    case DealAssumption.DEBT_PAYER: {
+    case DealAssumption.DEBT_PAYER:
       return Profession.LAWYER;
-    }
-    case DealAssumption.INCOME_TAX_RATE: {
+    case DealAssumption.INCOME_TAX_RATE:
       return Profession.ACCOUNTANT;
-    }
-    case DealAssumption.PURCHASE_STRUCTURE: {
+    case DealAssumption.PURCHASE_STRUCTURE:
       return Profession.LAWYER;
-    }
-    case DealAssumption.RENOVATION_COST: {
+    case DealAssumption.RENOVATION_COST:
       return Profession.ENGINEER;
-    }
   }
 }
 

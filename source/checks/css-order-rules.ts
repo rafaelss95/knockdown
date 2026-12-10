@@ -244,17 +244,15 @@ function matchingBrace(text: string, open: number): number {
       continue;
     }
     switch (character) {
-      case '{': {
+      case '{':
         depth += 1;
         break;
-      }
-      case '}': {
+      case '}':
         depth -= 1;
         if (depth === 0) {
           return cursor;
         }
         break;
-      }
     }
     cursor += 1;
   }

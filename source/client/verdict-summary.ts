@@ -22,31 +22,26 @@ export enum VerdictTone {
 export function verdictTone(verdict: Verdict): VerdictTone {
   switch (verdict) {
     case Verdict.AT_RISK:
-    case Verdict.BELOW_TARGET: {
+    case Verdict.BELOW_TARGET:
       return VerdictTone.WARNING;
-    }
-    case Verdict.INCOMPLETE: {
+    case Verdict.INCOMPLETE:
       return VerdictTone.QUIET;
-    }
-    case Verdict.LOSS: {
+    case Verdict.LOSS:
       return VerdictTone.LOSS;
-    }
-    case Verdict.WORTHWHILE: {
+    case Verdict.WORTHWHILE:
       return VerdictTone.PROFIT;
-    }
   }
 }
 
 export function verdictReason(judgment: Judgment, isTargetShown = true): string {
   switch (judgment.verdict) {
-    case Verdict.AT_RISK: {
+    case Verdict.AT_RISK:
       return losesInPessimisticCase(judgment)
         ? pessimisticLossText(
             formatMoney(-(judgment.pessimisticProfitInCents ?? 0)),
             caseSettings(),
           )
         : copy.verdictRiskReason;
-    }
     case Verdict.BELOW_TARGET:
     case Verdict.WORTHWHILE: {
       const reason = `${copy.verdictReturn} ${formatPercent(judgment.returnOnTotalCostInBasisPoints)} ${copy.verdictAtBid} ${formatMoney(judgment.bidInCents)}`;
@@ -54,12 +49,10 @@ export function verdictReason(judgment: Judgment, isTargetShown = true): string 
         ? `${reason} · ${copy.verdictTarget} ${formatPercent(judgment.targetReturnInBasisPoints)}`
         : reason;
     }
-    case Verdict.INCOMPLETE: {
+    case Verdict.INCOMPLETE:
       return incompleteReason(judgment);
-    }
-    case Verdict.LOSS: {
+    case Verdict.LOSS:
       return copy.verdictLossReason;
-    }
   }
 }
 

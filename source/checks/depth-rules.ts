@@ -57,12 +57,11 @@ export function cssDepthProblems(filePath: string, text: string): readonly strin
         index += 1;
         continue;
       }
-      case '}': {
+      case '}':
         parents.pop();
         buffer = '';
         index += 1;
         continue;
-      }
     }
     buffer += character;
     index += 1;

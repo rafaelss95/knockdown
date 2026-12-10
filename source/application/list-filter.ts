@@ -218,32 +218,26 @@ function firstComparison(
   order: LotOrder,
 ): number {
   switch (order) {
-    case LotOrder.AUCTION: {
+    case LotOrder.AUCTION:
       return compareNumbers(daysToAuction(one), daysToAuction(other), ASCENDING);
-    }
-    case LotOrder.DISCOUNT: {
+    case LotOrder.DISCOUNT:
       return compareNumbers(
         one.opportunity.lot.discountInBasisPoints,
         other.opportunity.lot.discountInBasisPoints,
         DESCENDING,
       );
-    }
-    case LotOrder.NEWEST: {
+    case LotOrder.NEWEST:
       return other.opportunity.createdAt.localeCompare(one.opportunity.createdAt);
-    }
-    case LotOrder.PRICE: {
+    case LotOrder.PRICE:
       return compareNumbers(priceOf(one), priceOf(other), ASCENDING);
-    }
-    case LotOrder.RETURN: {
+    case LotOrder.RETURN:
       return compareNumbers(
         one.analysis.judgment.returnOnTotalCostInBasisPoints,
         other.analysis.judgment.returnOnTotalCostInBasisPoints,
         DESCENDING,
       );
-    }
-    case LotOrder.VERDICT: {
+    case LotOrder.VERDICT:
       return 0;
-    }
   }
 }
 

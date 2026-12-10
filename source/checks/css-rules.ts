@@ -401,26 +401,22 @@ function splitCompounds(selector: string): string[] {
   let depth = 0;
   for (const character of selector) {
     switch (character) {
-      case '(': {
+      case '(':
         depth += 1;
         buffer += character;
         continue;
-      }
-      case ')': {
+      case ')':
         depth -= 1;
         buffer += character;
         continue;
-      }
-      case '[': {
+      case '[':
         depth += 1;
         buffer += character;
         continue;
-      }
-      case ']': {
+      case ']':
         depth -= 1;
         buffer += character;
         continue;
-      }
     }
     const isCombinator = character === '>' || character === '+' || character === '~';
     if (depth === 0 && (isCombinator || /\s/u.test(character))) {
@@ -572,14 +568,12 @@ function readPseudo(text: string, start: number): PseudoRead | null {
   while (index < text.length && depth > 0) {
     const character = text.charAt(index);
     switch (character) {
-      case '(': {
+      case '(':
         depth += 1;
         break;
-      }
-      case ')': {
+      case ')':
         depth -= 1;
         break;
-      }
     }
     index += 1;
   }

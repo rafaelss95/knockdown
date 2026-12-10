@@ -81,25 +81,21 @@ export function taskEffects(task: Task): TaskEffect[] {
     case TaskKind.ADD_NOTICE_LINK:
     case TaskKind.ADD_PROPERTY_RECORD_LINK:
     case TaskKind.RECORD_AUCTION_DATES:
-    case TaskKind.RESOLVE_CONCERN: {
+    case TaskKind.RESOLVE_CONCERN:
       return effects;
-    }
     case TaskKind.ADD_SOURCE_LINK:
     case TaskKind.RECHECK_SALE_TERMS:
     case TaskKind.REQUEST_REVIEW:
-    case TaskKind.RESOLVE_SOURCE_CONFLICT: {
+    case TaskKind.RESOLVE_SOURCE_CONFLICT:
       return [effects, [TaskEffect.EVIDENCE]].flat();
-    }
     case TaskKind.CHECK_PROPERTY_TAX:
     case TaskKind.FILL_COST_LINE:
     case TaskKind.FILL_MONTHS_TO_SALE:
-    case TaskKind.FILL_SALE_PRICE: {
+    case TaskKind.FILL_SALE_PRICE:
       return [effects, [TaskEffect.BID_CEILING, TaskEffect.PROFIT]].flat();
-    }
     case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
-    case TaskKind.FIX_PURCHASE_GROUP: {
+    case TaskKind.FIX_PURCHASE_GROUP:
       return [effects, [TaskEffect.BID_CEILING, TaskEffect.GROUP_SHARES]].flat();
-    }
   }
 }
 
@@ -109,15 +105,12 @@ export function criticalTaskCount(tasks: readonly Task[]): number {
 
 function taskKindFor(input: ScenarioInput): TaskKind {
   switch (input) {
-    case ScenarioInput.COST_LINE: {
+    case ScenarioInput.COST_LINE:
       return TaskKind.FILL_COST_LINE;
-    }
-    case ScenarioInput.MONTHS_TO_SALE: {
+    case ScenarioInput.MONTHS_TO_SALE:
       return TaskKind.FILL_MONTHS_TO_SALE;
-    }
-    case ScenarioInput.SALE_PRICE: {
+    case ScenarioInput.SALE_PRICE:
       return TaskKind.FILL_SALE_PRICE;
-    }
   }
 }
 

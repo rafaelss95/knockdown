@@ -54,37 +54,30 @@ export function boardColumnNamed(text: string): BoardColumn | null {
 
 export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove | null {
   switch (column) {
-    case BoardColumn.BID_PLACED: {
+    case BoardColumn.BID_PLACED:
       return facts.bidStatus === BidStatus.WON
         ? { reason: MoveReason.BID_WON, to: BoardColumn.WON }
         : null;
-    }
-    case BoardColumn.DILIGENCE: {
+    case BoardColumn.DILIGENCE:
       return isReadyForBid(facts)
         ? { reason: MoveReason.READY_FOR_BID, to: BoardColumn.READY_TO_BID }
         : null;
-    }
-    case BoardColumn.DISCARDED: {
+    case BoardColumn.DISCARDED:
       return isRecovered(facts)
         ? { reason: MoveReason.VERDICT_RECOVERED, to: BoardColumn.DISCOVERED }
         : null;
-    }
-    case BoardColumn.DISCOVERED: {
+    case BoardColumn.DISCOVERED:
       return triageMove(facts.triageOutcome, facts.verdict);
-    }
-    case BoardColumn.IN_ANALYSIS: {
+    case BoardColumn.IN_ANALYSIS:
       return facts.hasNoticeLink && facts.hasPropertyRecordLink
         ? { reason: MoveReason.DOCUMENTS_RECORDED, to: BoardColumn.DILIGENCE }
         : null;
-    }
-    case BoardColumn.READY_TO_BID: {
+    case BoardColumn.READY_TO_BID:
       return facts.bidStatus === BidStatus.PLACED
         ? { reason: MoveReason.BID_PLACED, to: BoardColumn.BID_PLACED }
         : null;
-    }
-    case BoardColumn.WON: {
+    case BoardColumn.WON:
       return null;
-    }
   }
 }
 
@@ -139,15 +132,12 @@ function isReadyForBid(facts: CardFacts): boolean {
 
 function triageMove(outcome: DecisionOutcome, verdict: Verdict): BoardMove | null {
   switch (outcome) {
-    case DecisionOutcome.APPROVED: {
+    case DecisionOutcome.APPROVED:
       return { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS };
-    }
-    case DecisionOutcome.OPEN: {
+    case DecisionOutcome.OPEN:
       return verdictMove(verdict);
-    }
-    case DecisionOutcome.REJECTED: {
+    case DecisionOutcome.REJECTED:
       return { reason: MoveReason.TRIAGE_REJECTED, to: BoardColumn.DISCARDED };
-    }
   }
 }
 
@@ -155,15 +145,12 @@ function verdictMove(verdict: Verdict): BoardMove | null {
   switch (verdict) {
     case Verdict.AT_RISK:
     case Verdict.BELOW_TARGET:
-    case Verdict.INCOMPLETE: {
+    case Verdict.INCOMPLETE:
       return null;
-    }
-    case Verdict.LOSS: {
+    case Verdict.LOSS:
       return { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED };
-    }
-    case Verdict.WORTHWHILE: {
+    case Verdict.WORTHWHILE:
       return { reason: MoveReason.VERDICT_WORTHWHILE, to: BoardColumn.IN_ANALYSIS };
-    }
   }
 }
 

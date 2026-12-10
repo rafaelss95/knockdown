@@ -97,29 +97,23 @@ function VoteChip(props: VoteChipProps): ReactNode {
 
 function choiceText(choice: VoteChoice | null): string {
   switch (choice) {
-    case VoteChoice.AGAINST: {
+    case VoteChoice.AGAINST:
       return copy.voteAgainstShort;
-    }
-    case VoteChoice.FOR: {
+    case VoteChoice.FOR:
       return copy.voteForShort;
-    }
-    case null: {
+    case null:
       return copy.voteWaiting;
-    }
   }
 }
 
 function outcomeTone(outcome: DecisionOutcome): BadgeTone {
   switch (outcome) {
-    case DecisionOutcome.APPROVED: {
+    case DecisionOutcome.APPROVED:
       return BadgeTone.PROFIT;
-    }
-    case DecisionOutcome.OPEN: {
+    case DecisionOutcome.OPEN:
       return BadgeTone.NEUTRAL;
-    }
-    case DecisionOutcome.REJECTED: {
+    case DecisionOutcome.REJECTED:
       return BadgeTone.LOSS;
-    }
   }
 }
 

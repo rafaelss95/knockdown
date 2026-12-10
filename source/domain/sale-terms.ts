@@ -90,33 +90,24 @@ export function saleTermsChanges(previous: SaleTerms, next: SaleTerms): SaleTerm
 
 function partText(terms: SaleTerms, part: SaleTermsPart): string {
   switch (part) {
-    case SaleTermsPart.AUCTIONEER: {
+    case SaleTermsPart.AUCTIONEER:
       return terms.auctioneer;
-    }
-    case SaleTermsPart.COMMISSION_RULE: {
+    case SaleTermsPart.COMMISSION_RULE:
       return terms.commissionRule;
-    }
-    case SaleTermsPart.DECLARED_DEBTS: {
+    case SaleTermsPart.DECLARED_DEBTS:
       return terms.declaredDebts;
-    }
-    case SaleTermsPart.FGTS_ACCEPTANCE: {
+    case SaleTermsPart.FGTS_ACCEPTANCE:
       return terms.fgtsAcceptance;
-    }
-    case SaleTermsPart.FINANCING_ACCEPTANCE: {
+    case SaleTermsPart.FINANCING_ACCEPTANCE:
       return terms.financingAcceptance;
-    }
-    case SaleTermsPart.OCCUPANCY: {
+    case SaleTermsPart.OCCUPANCY:
       return terms.occupancy;
-    }
-    case SaleTermsPart.PAYMENT_RULES: {
+    case SaleTermsPart.PAYMENT_RULES:
       return terms.paymentRules;
-    }
-    case SaleTermsPart.SOURCE: {
+    case SaleTermsPart.SOURCE:
       return terms.source;
-    }
-    case SaleTermsPart.STAGES: {
+    case SaleTermsPart.STAGES:
       return JSON.stringify(terms.stages);
-    }
   }
 }
 

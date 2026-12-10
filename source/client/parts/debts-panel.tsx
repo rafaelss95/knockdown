@@ -184,15 +184,12 @@ function DebtItem(props: DebtItemProps): ReactNode {
 
 function likelihoodTone(likelihood: DebtLikelihood): string {
   switch (likelihood) {
-    case DebtLikelihood.HIGH: {
+    case DebtLikelihood.HIGH:
       return 'loss';
-    }
-    case DebtLikelihood.LOW: {
+    case DebtLikelihood.LOW:
       return 'quiet';
-    }
-    case DebtLikelihood.MEDIUM: {
+    case DebtLikelihood.MEDIUM:
       return 'warning';
-    }
   }
 }
 

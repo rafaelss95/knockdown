@@ -281,15 +281,12 @@ function typedCityPrices(form: FormData): CityPrice[] {
 
 function typedAssumption(form: FormData, field: AssumptionField): number | null {
   switch (field.unit) {
-    case AssumptionUnit.MONEY: {
+    case AssumptionUnit.MONEY:
       return optionalCents(form, field.name);
-    }
-    case AssumptionUnit.MONTHS: {
+    case AssumptionUnit.MONTHS:
       return optionalWholeNumber(form, field.name);
-    }
-    case AssumptionUnit.PERCENT: {
+    case AssumptionUnit.PERCENT:
       return optionalBasisPoints(form, field.name);
-    }
   }
 }
 
@@ -300,15 +297,12 @@ function defaultText(field: AssumptionField): string | null {
 
 function assumptionText(value: number | null, unit: AssumptionUnit): string {
   switch (unit) {
-    case AssumptionUnit.MONEY: {
+    case AssumptionUnit.MONEY:
       return centsToField(value);
-    }
-    case AssumptionUnit.MONTHS: {
+    case AssumptionUnit.MONTHS:
       return value == null ? '' : String(value);
-    }
-    case AssumptionUnit.PERCENT: {
+    case AssumptionUnit.PERCENT:
       return basisPointsToField(value);
-    }
   }
 }
 

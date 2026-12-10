@@ -197,68 +197,51 @@ export function hasBlockingAlert(alerts: readonly AlertEntry[]): boolean {
 
 function saleObjectAlert(saleObject: SaleObject): RecordAlert | null {
   switch (saleObject) {
-    case SaleObject.BARE_OWNERSHIP: {
+    case SaleObject.BARE_OWNERSHIP:
       return RecordAlert.BARE_OWNERSHIP;
-    }
-    case SaleObject.FULL_OWNERSHIP: {
+    case SaleObject.FULL_OWNERSHIP:
       return null;
-    }
-    case SaleObject.IDEAL_FRACTION: {
+    case SaleObject.IDEAL_FRACTION:
       return RecordAlert.IDEAL_FRACTION;
-    }
-    case SaleObject.RIGHTS: {
+    case SaleObject.RIGHTS:
       return RecordAlert.RIGHTS;
-    }
   }
 }
 
 function flagAlertOf(flag: RecordFlag): AlertEntry | null {
   switch (flag) {
     case RecordFlag.ADVERSE_POSSESSION:
-    case RecordFlag.MORTGAGE: {
+    case RecordFlag.MORTGAGE:
       return null;
-    }
-    case RecordFlag.FIDUCIARY_LIEN: {
+    case RecordFlag.FIDUCIARY_LIEN:
       return { alert: RecordAlert.FIDUCIARY_LIEN, weight: AlertWeight.WARNING };
-    }
-    case RecordFlag.FOREIRO: {
+    case RecordFlag.FOREIRO:
       return { alert: RecordAlert.FOREIRO, weight: AlertWeight.WARNING };
-    }
-    case RecordFlag.INALIENABILITY: {
+    case RecordFlag.INALIENABILITY:
       return { alert: RecordAlert.INALIENABILITY, weight: AlertWeight.NOTE };
-    }
-    case RecordFlag.LEASE: {
+    case RecordFlag.LEASE:
       return { alert: RecordAlert.LEASE, weight: AlertWeight.WARNING };
-    }
-    case RecordFlag.SEPARATE_PARKING: {
+    case RecordFlag.SEPARATE_PARKING:
       return { alert: RecordAlert.SEPARATE_PARKING, weight: AlertWeight.WARNING };
-    }
-    case RecordFlag.SETTLEMENT_IN_KIND: {
+    case RecordFlag.SETTLEMENT_IN_KIND:
       return { alert: RecordAlert.SETTLEMENT_IN_KIND, weight: AlertWeight.NOTE };
-    }
-    case RecordFlag.UNAVAILABILITY: {
+    case RecordFlag.UNAVAILABILITY:
       return { alert: RecordAlert.UNAVAILABILITY, weight: AlertWeight.NOTE };
-    }
-    case RecordFlag.USUFRUCT: {
+    case RecordFlag.USUFRUCT:
       return { alert: RecordAlert.USUFRUCT, weight: AlertWeight.WARNING };
-    }
   }
 }
 
 function noticeAlertOf(kind: NoticeKind): RecordAlert | null {
   switch (kind) {
-    case NoticeKind.CREDITORS_RANKING: {
+    case NoticeKind.CREDITORS_RANKING:
       return RecordAlert.CREDITORS_RANKING;
-    }
-    case NoticeKind.FREE_OF_LIENS: {
+    case NoticeKind.FREE_OF_LIENS:
       return null;
-    }
-    case NoticeKind.OTHER_DEBTS_TO_BUYER: {
+    case NoticeKind.OTHER_DEBTS_TO_BUYER:
       return RecordAlert.OTHER_DEBTS_TO_BUYER;
-    }
-    case NoticeKind.PAID_FROM_PRICE: {
+    case NoticeKind.PAID_FROM_PRICE:
       return RecordAlert.PAID_FROM_PRICE;
-    }
   }
 }
 
