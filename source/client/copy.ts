@@ -1397,6 +1397,10 @@ export function lotsSummaryText(
   return `${String(lotCount)} lotes · ${String(worthwhileCount)} valem · ${String(belowTargetCount)} abaixo do alvo · ${String(auctionCount)} leilões nos próximos 7 dias`;
 }
 
+export function groupTargetText(target: string): string {
+  return `alvo do grupo ${target}`;
+}
+
 export function todayWorthwhileText(
   nowCount: number,
   laterCount: number,

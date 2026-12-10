@@ -37,7 +37,7 @@ export function verdictTone(verdict: Verdict): VerdictTone {
   }
 }
 
-export function verdictReason(judgment: Judgment): string {
+export function verdictReason(judgment: Judgment, isTargetShown = true): string {
   switch (judgment.verdict) {
     case Verdict.AT_RISK: {
       return losesInPessimisticCase(judgment)
@@ -49,7 +49,10 @@ export function verdictReason(judgment: Judgment): string {
     }
     case Verdict.BELOW_TARGET:
     case Verdict.WORTHWHILE: {
-      return `${copy.verdictReturn} ${formatPercent(judgment.returnOnTotalCostInBasisPoints)} ${copy.verdictAtBid} ${formatMoney(judgment.bidInCents)} · ${copy.verdictTarget} ${formatPercent(judgment.targetReturnInBasisPoints)}`;
+      const reason = `${copy.verdictReturn} ${formatPercent(judgment.returnOnTotalCostInBasisPoints)} ${copy.verdictAtBid} ${formatMoney(judgment.bidInCents)}`;
+      return isTargetShown
+        ? `${reason} · ${copy.verdictTarget} ${formatPercent(judgment.targetReturnInBasisPoints)}`
+        : reason;
     }
     case Verdict.INCOMPLETE: {
       return incompleteReason(judgment);

@@ -5,8 +5,14 @@ import type { FormSubmit } from '#source/client/forms.ts';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import type { FeedEntry, ListFilter } from '#source/contract/shared.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
-import { copy, importedAtText, lotsSummaryText, todayWorthwhileText } from '#source/client/copy.ts';
-import { formatShortDate, formatShortMoment } from '#source/client/format.ts';
+import {
+  copy,
+  groupTargetText,
+  importedAtText,
+  lotsSummaryText,
+  todayWorthwhileText,
+} from '#source/client/copy.ts';
+import { formatPercent, formatShortDate, formatShortMoment } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
@@ -108,12 +114,21 @@ function LotsContent(props: LotsContentProps): ReactNode {
             <SearchField filter={props.view.list.filter} listPath={listPath} />
           </>
         }
-        subtitle={lotsSummaryText(
-          props.view.list.totalCount,
-          props.view.digest.worthwhile.length,
-          props.view.digest.belowTargetCount,
-          props.view.digest.auctions.length,
-        )}
+        subtitle={[
+          lotsSummaryText(
+            props.view.list.totalCount,
+            props.view.digest.worthwhile.length,
+            props.view.digest.belowTargetCount,
+            props.view.digest.auctions.length,
+          ),
+          isPaused
+            ? ''
+            : groupTargetText(
+                formatPercent(props.view.group.assumptions.targetReturnInBasisPoints),
+              ),
+        ]
+          .filter((part) => part.length > 0)
+          .join(' · ')}
         title={copy.lots}
       />
       {props.view.list.totalCount === 0 ? (

@@ -96,7 +96,7 @@ function LotTableRow(props: LotItemProps): ReactNode {
           <Icon kind={verdictIcon(analysis.judgment.verdict)} />
           <span className="verdict-word">{verdictWord(props.item)}</span>
         </p>
-        <p className="verdict-reason">{verdictReason(analysis.judgment)}</p>
+        <p className="verdict-reason">{verdictReason(analysis.judgment, false)}</p>
         {analysis.stageWait == null ? null : (
           <span className="stage-chip">{stageWaitSummary(analysis.stageWait)}</span>
         )}
@@ -165,7 +165,7 @@ function LotCard(props: LotItemProps): ReactNode {
         {analysis.upcomingStage == null ? null : (
           <p className="lot-card-line">{stageLine(analysis.upcomingStage)}</p>
         )}
-        <p className="lot-card-note">{verdictReason(analysis.judgment)}</p>
+        <p className="lot-card-note">{verdictReason(analysis.judgment, false)}</p>
         {analysis.stageWait == null ? null : (
           <p className="lot-card-note" data-tone="warning">
             {stageWaitSummary(analysis.stageWait)}
