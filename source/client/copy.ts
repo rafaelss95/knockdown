@@ -127,6 +127,11 @@ export const copy = {
   changeRecordReading: 'Registrar o que a matrícula e o edital dizem',
   changeSaleTerms: 'Alterar as condições de venda',
   changedParts: 'Mudou',
+  changesChanged: 'alterados',
+  changesDelisted: 'fora da lista',
+  changesNew: 'novos',
+  changesOpen: 'ver o que mudou',
+  changesRejected: 'recusado',
   checkTheForm: 'Confira o formulário',
   checkThisPart: 'Confira esta parte do formulário:',
   checkedAgain: 'Conferido de novo, nada mudou',
@@ -134,7 +139,16 @@ export const copy = {
   cities: 'Cidades, separadas por vírgula',
   city: 'Cidade',
   clashingLots: 'Mesmo horário de leilão que',
+  clearAll: 'Limpar tudo',
   clearFilters: 'Limpar',
+  closeFilters: 'Fechar filtros',
+  columnBid: 'Maior lance',
+  columnLot: 'Lote / imóvel',
+  columnMinimum: 'Mínimo',
+  columnNotes: 'Obs.',
+  columnRuler: 'Régua',
+  columnStage: 'Praça',
+  columnVerdict: 'Veredito · base do cálculo',
   commissionRule: 'Regra da comissão',
   comparableArea: 'Área (m²)',
   comparableLink: 'Link do anúncio',
@@ -213,6 +227,10 @@ export const copy = {
   failedTitle: 'Algo deu errado do nosso lado',
   fgtsAcceptance: 'FGTS',
   fieldHistory: 'Todas as versões deste valor',
+  figureMaximumBid: 'Maior lance para o alvo',
+  figureReturn: 'Retorno sobre o custo',
+  figureTarget: 'Alvo do grupo',
+  figureTotalCost: 'Custo total',
   fileLine: 'Linha',
   filterApartment: 'Apartamento',
   filterArea: 'Área',
@@ -280,6 +298,7 @@ export const copy = {
   link: 'Link',
   listAvailable: 'A lista pode ser baixada sem upload',
   listLayout: 'Ver em lista',
+  listNote: 'veredito é cálculo sobre as premissas do grupo, não recomendação · FR-30',
   listRefused: 'A CAIXA recusou o download. Continue enviando o arquivo à mão',
   loading: 'Carregando…',
   locationPending: 'Localização pendente',
@@ -323,6 +342,7 @@ export const copy = {
   nextAuction: 'Próximo leilão',
   nextPage: 'Próxima',
   note: 'Observação',
+  notesPrefix: 'Obs.:',
   noticeKind: 'Tipo de edital',
   noticeLink: 'Link do edital',
   occupancy: 'Ocupação declarada',
@@ -369,10 +389,15 @@ export const copy = {
   openGroups: 'Abrir seus grupos',
   openListing: 'Ver anúncio',
   openMap: 'Ver no mapa',
+  openOriginal: 'Abrir no site original',
   outsideDeal: 'Fora deste negócio',
   pages: 'Páginas',
   parkingSpaces: 'Vagas',
   partOfAggregate: 'Parte da linha a detalhar',
+  pausedLink: 'Salvar alvo',
+  pausedText:
+    'o Knockdown não move cards sozinho até o grupo salvar o alvo, a triagem por voto continua valendo',
+  pausedTitle: 'Automação pausada',
   paymentMethod: 'Forma de pagamento',
   paymentRules: 'Regras de pagamento',
   perSquareMeter: '/m²',
@@ -413,6 +438,7 @@ export const copy = {
   recordTextHelp:
     'Cole o texto da matrícula e toque em Marcar pelo texto. As marcações são sugestões: confira antes de salvar.',
   referenceDate: 'Data de referência',
+  registerBid: 'Registrar lance',
   registrationNumber: 'Número de registro',
   rejectedRows: 'Linhas não lidas',
   rejectedRowsHelp:
@@ -441,16 +467,19 @@ export const copy = {
   saleType: 'Modalidade de venda',
   saleTypes: 'Modalidades de venda',
   save: 'Salvar',
+  saveGroupTarget: 'Salvar alvo do grupo',
   savedSearch: 'Busca salva',
   scenario: 'Cenário',
   scenarioCase: 'Cenário',
   scenarioCases: 'Cenários',
   scope: 'Escopo e conclusão',
+  searchLots: 'Lote, bairro ou matrícula',
   sensitivity: 'Sensibilidade',
   shareMode: 'Cotas',
   sharesMissing: 'Faltam:',
   sharesOver: 'Sobram:',
   shortfall: 'Falta',
+  showMore: 'Mostrar mais',
   showcaseNote:
     'Tela de teste com o visual novo. Os filtros, a ordem e os votos são os mesmos da lista.',
   signInHelp:
@@ -474,6 +503,8 @@ export const copy = {
   states: 'Estados, separados por vírgula',
   suggestedPerson: 'Pessoa sugerida',
   suggestedSale: 'Venda sugerida',
+  tabCheck: 'Conferir',
+  tabDecide: 'Decidir',
   targetProfit: 'Lucro desejado',
   targetReturn: 'Retorno mínimo sobre o custo total (%)',
   targetShort: 'meta',
@@ -486,6 +517,8 @@ export const copy = {
   themeDevice: 'Dispositivo',
   themeLight: 'Claro',
   timing: 'Quando é pago',
+  todayAuctionsPrefix: 'Praças nos próximos 7 dias:',
+  todaySummary: 'Resumo de hoje',
   total: 'Total',
   totalCost: 'Custo total',
   triage: 'Triagem',
@@ -502,6 +535,7 @@ export const copy = {
   valuePending: '—',
   verdict: 'Veredito',
   verdictAtBid: 'no lance de',
+  verdictEyebrow: 'Veredito · cálculo sobre hipóteses · FR-30',
   verdictLossReason: 'Pelas premissas, dá prejuízo já no lance mínimo.',
   verdictMaximumBid: 'Lance máximo para a meta',
   verdictMissing: 'Para o veredito, falta',
@@ -509,11 +543,14 @@ export const copy = {
   verdictNeedsTarget: 'Falta a meta de retorno nas premissas do grupo.',
   verdictNote:
     'Conta feita com as premissas do grupo, no menor lance mínimo ainda por vir. É um cálculo sobre hipóteses, não uma recomendação.',
-  verdictReturn: 'Retorno de',
+  verdictReturn: 'retorno',
   verdictRiskReason:
     'A conta fecha, mas a matrícula ou o edital trazem um risco que pede advogado. Veja os alertas.',
   verdictStages: 'Próximas praças',
-  verdictTarget: 'Meta do grupo',
+  verdictTarget: 'alvo',
+  viewCards: 'Cards',
+  viewLabel: 'Alternar visualização',
+  viewTable: 'Tabela',
   vocabulary: 'Vocabulário',
   vote: 'Votação',
   voteAgainst: 'Contra',
@@ -1061,10 +1098,6 @@ export function evidenceLabel(evidenceClass: EvidenceClass): string {
   }
 }
 
-export function filteredCountText(shownCount: number, totalCount: number): string {
-  return `Mostrando ${String(shownCount)} de ${String(totalCount)} lotes`;
-}
-
 export function hoursText(hourCount: number | null): string {
   return hourCount == null ? '' : `${String(hourCount)} horas`;
 }
@@ -1328,6 +1361,55 @@ export function numberedText(stepNumber: number, text: string): string {
   return `${String(stepNumber)} · ${text}`;
 }
 
+export function lotsSummaryText(
+  lotCount: number,
+  worthwhileCount: number,
+  belowTargetCount: number,
+  auctionCount: number,
+): string {
+  return `${String(lotCount)} lotes · ${String(worthwhileCount)} valem · ${String(belowTargetCount)} abaixo do alvo · ${String(auctionCount)} leilões nos próximos 7 dias`;
+}
+
+export function todayWorthwhileText(
+  nowCount: number,
+  laterCount: number,
+  belowTargetCount: number,
+): string {
+  return `${String(nowCount)} lotes valem a pena agora · ${String(laterCount)} valem só na próxima praça · ${String(belowTargetCount)} abaixo do alvo`;
+}
+
+export function importedAtText(moment: string): string {
+  return `importação ${moment}`;
+}
+
+export function lotNumberText(identifier: string): string {
+  return `Lote ${identifier}`;
+}
+
+export function confirmedCountText(confirmedCount: number, fieldCount: number): string {
+  return `${String(confirmedCount)} de ${String(fieldCount)} confirmados`;
+}
+
+export function shownLotsText(shownCount: number, totalCount: number): string {
+  return `${String(shownCount)} de ${String(totalCount)} lotes`;
+}
+
+export function showingLotsText(shownCount: number, totalCount: number): string {
+  return `Mostrando ${String(shownCount)} de ${String(totalCount)} lotes`;
+}
+
+export function calculatedAtText(stage: string, price: string): string {
+  return `calculado na ${stage} · mínimo ${price}`;
+}
+
+export function confirmedFieldsText(confirmedCount: number, fieldCount: number): string {
+  return `${String(confirmedCount)} de ${String(fieldCount)} campos confirmados`;
+}
+
+export function sourceText(source: string): string {
+  return `${copy.source}: ${source}`;
+}
+
 export function pageTitle(title: string): string {
   return `${title} · ${copy.productName}`;
 }
@@ -1437,22 +1519,22 @@ export function shareModeLabel(mode: ShareMode): string {
 export function lotOrderLabel(order: LotOrder): string {
   switch (order) {
     case LotOrder.AUCTION: {
-      return 'Leilão mais próximo';
+      return 'leilão mais próximo';
     }
     case LotOrder.DISCOUNT: {
-      return 'Maior desconto';
+      return 'maior desconto';
     }
     case LotOrder.NEWEST: {
-      return 'Mais recentes';
+      return 'mais recentes';
     }
     case LotOrder.PRICE: {
-      return 'Menor preço';
+      return 'menor preço';
     }
     case LotOrder.RETURN: {
-      return 'Maior retorno';
+      return 'maior retorno';
     }
     case LotOrder.VERDICT: {
-      return 'Veredito';
+      return 'veredito e praça';
     }
   }
 }
@@ -1483,10 +1565,6 @@ export function stageWaitText(
   return gap == null
     ? first
     : `${first} Na ${nextStage}, o lance mínimo passa ${gap} do lance máximo para a meta.`;
-}
-
-export function laterStageText(stage: string): string {
-  return `só na ${stage}`;
 }
 
 export function scenarioCaseLabel(scenarioCase: ScenarioCase): string {
@@ -1922,11 +2000,11 @@ export function dayCountText(dayCount: number): string {
   if (dayCount === 1) {
     return 'amanhã';
   }
-  return `em ${String(dayCount)} dias`;
+  return `faltam ${String(dayCount)} dias`;
 }
 
 export function stageLabel(stageNumber: number): string {
-  return `Praça ${String(stageNumber)}`;
+  return `${String(stageNumber)}ª praça`;
 }
 
 export function taskLabel(kind: TaskKind): string {
@@ -2161,16 +2239,16 @@ function dealAssumptionLabel(assumption: DealAssumption): string {
 export function verdictLabel(verdict: Verdict): string {
   switch (verdict) {
     case Verdict.AT_RISK: {
-      return 'Risco a avaliar';
+      return 'Risco a pesar';
     }
     case Verdict.BELOW_TARGET: {
-      return 'Abaixo da meta';
+      return 'Abaixo do alvo';
     }
     case Verdict.INCOMPLETE: {
-      return 'Falta dado';
+      return 'Faltam dados';
     }
     case Verdict.LOSS: {
-      return 'Não vale';
+      return 'Prejuízo';
     }
     case Verdict.WORTHWHILE: {
       return 'Vale a pena';

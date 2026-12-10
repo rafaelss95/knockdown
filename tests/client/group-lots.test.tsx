@@ -48,18 +48,18 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   openApplication(`/groups/${groupId}`);
-  await expect(screen.findByRole('heading', { level: 1 })).resolves.toHaveTextContent('Partners');
+  await expect(screen.findByRole('heading', { level: 1 })).resolves.toHaveTextContent('Lotes');
+  expect(screen.getByRole('heading', { level: 2, name: 'Partners' })).toBeVisible();
   expect(screen.getByText(/Ainda não há lotes/u)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Adicionar um lote à mão' })).toHaveAttribute(
     'href',
     `/groups/${groupId}/opportunities/new`,
   );
-  expect(screen.getByRole('complementary')).toHaveTextContent('O que mudou');
   expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
     'href',
     `/groups/${groupId}`,
   );
-  expect(document.title).toBe('Partners · knockdown');
+  expect(document.title).toBe('Lotes · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -68,13 +68,13 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
   openApplication(`/groups/${groupId}`);
-  const title = await screen.findByRole('link', { name: 'Casa · Rua A, 1' });
+  const title = await screen.findByRole('link', { name: 'Casa' });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
-  const row = title.closest('li') ?? document.body;
-  expect(row).toHaveTextContent('Aracaju - SE');
+  const row = title.closest('tr') ?? document.body;
+  expect(row).toHaveTextContent('Aracaju · SE');
   expect(row).toHaveTextContent('R$ 90.000,00');
-  expect(row).toHaveTextContent('Triagem: Em aberto');
-  const analyze = screen.getByRole('button', { name: 'Analisar' });
+  expect(row).toHaveTextContent('Em aberto · Descoberto');
+  const analyze = screen.getByRole('button', { name: 'Analisar Casa · Rua A, 1' });
   expect(analyze).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(analyze);
   flush();
@@ -88,12 +88,13 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
     ]);
   });
   await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'Analisar' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Analisar Casa · Rua A, 1' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
   });
-  expect(screen.getByRole('complementary')).toHaveTextContent('Registrou um voto');
+  fireEvent.click(screen.getByRole('button', { name: 'ver o que mudou' }));
+  await expect(screen.findByRole('complementary')).resolves.toHaveTextContent('Registrou um voto');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -134,11 +135,13 @@ test('filters the lots and pages through a long list', async () => {
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
   });
-  await expect(screen.findByText(/52 de 52/u)).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('link', { name: 'Próxima' }));
-  await expect(screen.findByText('Página 2 de 2')).resolves.toBeVisible();
+  await expect(screen.findByText('50 de 52 lotes')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('link', { name: 'Mostrar mais' }));
+  await expect(screen.findByText('Mostrando 52 de 52 lotes')).resolves.toBeVisible();
   expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2&page=2');
-  expect(document.querySelectorAll('li.lot')).toHaveLength(LONG_LIST_COUNT - LOTS_PER_PAGE);
+  expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(
+    LONG_LIST_COUNT - LOTS_PER_PAGE,
+  );
   expect(screen.getByRole('link', { name: 'Anterior' })).toHaveAttribute(
     'href',
     `/groups/${groupId}?kind=apartment&minimumDiscount=30&bedrooms=2`,
@@ -175,6 +178,7 @@ test('undoes an automatic move from the feed', async () => {
   });
   await runDailyJob(worker.ports);
   openApplication(`/groups/${groupId}`);
+  fireEvent.click(await screen.findByRole('button', { name: 'ver o que mudou' }));
   const undo = await screen.findByRole('button', { name: 'Desfazer' });
   expect(screen.getByRole('complementary')).toHaveTextContent('Edital, Matrícula');
   fireEvent.click(undo);
@@ -204,7 +208,7 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, 'first@example.test');
   openApplication(`/groups/${opportunity.groupId}`);
-  await screen.findByRole('link', { name: /Apartamento · Rua Exemplo/u });
+  await screen.findByRole('link', { name: /^Apartamento/u });
   const ruler = document.querySelector('svg.ruler-small');
   expect(ruler?.querySelectorAll('rect')).toHaveLength(RULER_PART_COUNT);
   expect(ruler?.querySelector('[data-part="segment-profit"]')).toHaveAttribute(
@@ -225,6 +229,7 @@ test('shows in the feed whether the CAIXA list could be downloaded', async () =>
     },
   });
   openApplication(`/groups/${groupId}`);
+  fireEvent.click(await screen.findByRole('button', { name: 'ver o que mudou' }));
   const feed = await screen.findByRole('complementary');
   await waitFor(() => {
     expect(feed).toHaveTextContent('Testou o download automático da lista da CAIXA');
@@ -280,7 +285,7 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   fireEvent.error(photo);
   flush();
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
-  fireEvent.click(screen.getByRole('link', { name: 'Apartamento · Rua Exemplo, 100, Apto 201' }));
+  fireEvent.click(screen.getByRole('link', { name: /^Apartamento/u }));
   const map = await screen.findByRole('link', { name: 'Ver no mapa' });
   expect(map.getAttribute('href')).toMatch(
     /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Rua%20Exemplo/u,

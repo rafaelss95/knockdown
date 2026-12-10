@@ -3,6 +3,7 @@ import { Match, Switch } from 'solid-js';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { copy } from '#source/client/copy.ts';
 import { currentGroupId } from '#source/client/current-group.ts';
+import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
@@ -26,12 +27,10 @@ export function FailurePanel(props: FailurePanelProps): JSX.Element {
             title={copy.failedTitle}
             tone={EmptyTone.ERROR}
           >
-            <button class="button" onClick={() => props.onRetry()} type="button">
-              {copy.tryAgain}
-            </button>
-            <a class="text-link" href={lotsPath()}>
+            <Button onClick={() => props.onRetry()}>{copy.tryAgain}</Button>
+            <ButtonLink href={lotsPath()} tone={ButtonTone.TEXT}>
               {copy.backToLots}
-            </a>
+            </ButtonLink>
           </EmptyState>
         </div>
       }

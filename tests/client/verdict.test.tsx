@@ -5,6 +5,7 @@ import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { sampleLot } from '#tests/support/ports.ts';
 
@@ -78,7 +79,7 @@ async function judgedLotFor(
 }
 
 function section(name: string): HTMLElement {
-  return screen.getByRole('heading', { level: 2, name }).closest('section') ?? document.body;
+  return panelSection(name);
 }
 
 test('shows the verdict of a lot with the group assumptions and the bid for the target', async () => {
@@ -86,9 +87,9 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 2, name: 'Veredito' });
   const verdict = section('Veredito');
-  expect(verdict).toHaveTextContent('Abaixo da meta');
-  expect(verdict).toHaveTextContent('Retorno de 15,92% no lance de R$ 90.000,00');
-  expect(verdict).toHaveTextContent('Meta do grupo 20,00%');
+  expect(verdict).toHaveTextContent('abaixo do alvo');
+  expect(verdict).toHaveTextContent('retorno 15,92% no lance de R$ 90.000,00');
+  expect(verdict).toHaveTextContent('alvo 20,00%');
   expect(screen.getByText(/O IR incide sobre o ganho sem abater condomínio/u)).toBeVisible();
   expect(verdict).toHaveTextContent('Lance máximo para a meta');
   expect(verdict).toHaveTextContent('não uma recomendação');
@@ -118,7 +119,7 @@ test('lists the verdict of each upcoming auction stage', async () => {
   expect(verdict).toHaveTextContent('Vale a pena');
   expect(verdict).toHaveTextContent('no lance de R$ 60.000,00');
   expect(verdict).toHaveTextContent(
-    /Só vale a pena na Praça 2, 25 de jan\. de 2027\. Na Praça 1, o lance mínimo passa R\$\s[\d.,]+ do lance máximo para a meta\./u,
+    /Só vale a pena na 2ª praça, 25 de jan\. de 2027\. Na 1ª praça, o lance mínimo passa R\$\s[\d.,]+ do lance máximo para a meta\./u,
   );
   expect(within(verdict).getAllByRole('listitem')).toHaveLength(STAGE_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -153,11 +154,11 @@ test('sums up the lots worth buying at the top of the list', async () => {
   });
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 2, name: 'Resumo de hoje' });
-  expect(
-    screen.getByRole('heading', { level: 3, name: 'Praças nos próximos 7 dias' }),
-  ).toBeVisible();
   const digest = section('Resumo de hoje');
-  expect(digest).toHaveTextContent('1 valem a pena · 1 abaixo da meta');
+  expect(digest).toHaveTextContent('Praças nos próximos 7 dias:');
+  expect(digest).toHaveTextContent(
+    '1 lotes valem a pena agora · 0 valem só na próxima praça · 1 abaixo do alvo',
+  );
   expect(within(digest).getAllByRole('link', { name: 'Rua B, 2' })[0]).toHaveAttribute(
     'href',
     `/opportunities/${created.opportunity.id}`,
@@ -168,9 +169,9 @@ test('sums up the lots worth buying at the top of the list', async () => {
 test('marks a lot that loses money in the list', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}`);
-  const title = await screen.findByRole('link', { name: 'Casa · Rua A, 1' });
-  const row = title.closest('li') ?? document.body;
-  expect(row).toHaveTextContent('Não vale');
+  const title = await screen.findByRole('link', { name: 'Casa' });
+  const row = title.closest('tr') ?? document.body;
+  expect(row).toHaveTextContent('prejuízo');
   expect(row).toHaveTextContent('dá prejuízo já no lance mínimo');
 });
 
@@ -294,7 +295,7 @@ test('warns that the verdicts use the system defaults until the group sets its t
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'list.csv');
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: 'Ajustar as premissas' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Salvar alvo' })).toHaveAttribute(
     'href',
     `/groups/${groupId}/settings`,
   );

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 
 const PRICE_IN_CENTS = 9_000_000;
@@ -27,7 +28,7 @@ async function openNewLot(): Promise<string> {
 }
 
 function section(name: string): HTMLElement {
-  return screen.getByRole('heading', { level: 2, name }).closest('section') ?? document.body;
+  return panelSection(name);
 }
 
 function type(field: HTMLElement, value: string): void {
@@ -119,9 +120,11 @@ test('saves the sale terms and lists their versions', async () => {
     );
   });
   expect(section('Condições de venda')).toHaveTextContent('Leilões Sergipe');
-  const deadline = screen.getByText(/Próximo leilão/u).closest('p') ?? document.body;
-  expect(deadline).toHaveTextContent('Praça 1 · 10 de jan. de 2027 às 10:00 em 32 dias');
-  expect(deadline).toHaveTextContent('R$ 80.000,00');
+  expect(screen.getByText('1ª praça · 10/01 · faltam 32 dias')).toHaveAttribute(
+    'data-tone',
+    'warning',
+  );
+  expect(section('Condições de venda')).toHaveTextContent('R$ 80.000,00');
   expect(section('Condições de venda')).toHaveTextContent('10 de jan. de 2027 às 10:00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

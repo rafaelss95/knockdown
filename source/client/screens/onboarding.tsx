@@ -6,6 +6,7 @@ import { useAccount } from '#source/client/account.ts';
 import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy.ts';
 import { finishOnboarding } from '#source/client/onboarding.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
@@ -155,17 +156,12 @@ function StepCard(props: StepCardProps): JSX.Element {
         </Match>
       </Switch>
       <div class="onboarding-actions">
-        <button
-          class="text-link"
-          onClick={() => leave(groupLotsPath(props.group.id))}
-          type="button"
-        >
+        <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
           {copy.onboardingSkip}
-        </button>
-        <button class="button" data-size="step" onClick={advance} type="button">
+        </Button>
+        <Button onClick={advance} trailingIcon={IconKind.ARROW_RIGHT}>
           {props.stepNumber === STEP_COUNT ? copy.openAssumptions : copy.continueStep}
-          <Icon kind={IconKind.ARROW_RIGHT} />
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -228,12 +224,10 @@ function FirstGroup(): JSX.Element {
         title={copy.firstGroupTitle}
         tone={EmptyTone.QUIET}
       >
-        <a class="button" href={groupsPath()}>
-          {copy.createGroupShort}
-        </a>
-        <button aria-disabled="true" class="button button-quiet" data-example="true" type="button">
+        <ButtonLink href={groupsPath()}>{copy.createGroupShort}</ButtonLink>
+        <Button isExample tone={ButtonTone.SECONDARY}>
           {copy.joinWithInvite}
-        </button>
+        </Button>
       </EmptyState>
     </div>
   );

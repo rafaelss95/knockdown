@@ -46,7 +46,7 @@ test('turns every active filter into a chip that removes only itself', () => {
   const chips = filterChips(filter);
   expect(chips.map((chip) => chip.label)).toEqual([
     'Vale a pena',
-    'Não vale',
+    'Prejuízo',
     expect.any(String),
     'Apartamento',
     expect.any(String),

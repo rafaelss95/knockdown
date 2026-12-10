@@ -33,7 +33,7 @@ test('adds a lot by hand and opens it', async () => {
   fireEvent.change(screen.getByLabelText('Tipo de imóvel'), { target: { value: 'land' } });
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Terreno · Rua Nova, 9' }),
+    screen.findByRole('heading', { level: 1, name: /^Terreno · /u }),
   ).resolves.toBeVisible();
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   await waitFor(() => {

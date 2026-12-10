@@ -17,6 +17,18 @@ const calendarDateFormat = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'medium',
   timeZone: 'UTC',
 });
+const shortDateFormat = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'UTC',
+});
+const shortMomentFormat = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  month: '2-digit',
+  timeZone: 'America/Sao_Paulo',
+});
 const dateFormat = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -46,6 +58,14 @@ export function formatArea(squareDecimeters: number | null): string {
 
 export function formatDateTime(isoText: string): string {
   return dateFormat.format(new Date(isoText));
+}
+
+export function formatShortDate(isoDate: string): string {
+  return shortDateFormat.format(new Date(`${isoDate}T00:00:00.000Z`));
+}
+
+export function formatShortMoment(isoText: string): string {
+  return shortMomentFormat.format(new Date(isoText));
 }
 
 export function formatCalendarDate(isoDate: string): string {

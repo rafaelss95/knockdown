@@ -16,7 +16,9 @@ test('drags a card forward to the column under the pointer', async () => {
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/board`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
-  expect(handle.closest('li')).toHaveTextContent(/Vale a pena|Abaixo da meta|Não vale|Falta dado/u);
+  expect(handle.closest('li')).toHaveTextContent(
+    /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
+  );
   pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
@@ -130,13 +132,13 @@ test('shows on the card and in the list how long until the next auction', async 
   });
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/board`);
-  const deadline = await screen.findByText('em 2 dias');
+  const deadline = await screen.findByText('faltam 2 dias');
   expect(deadline).toHaveAttribute('data-tone', 'warning');
   expect(deadline.closest('p')).toHaveTextContent(
-    'Próximo leilão Praça 1 · 11 de dez. de 2026 às 10:00',
+    'Próximo leilão 1ª praça · 11 de dez. de 2026 às 10:00',
   );
   cleanup();
   openApplication(`/groups/${opportunity.groupId}`);
-  await expect(screen.findByText('em 2 dias')).resolves.toBeVisible();
+  await expect(screen.findByText('1ª praça · 11/12 · faltam 2 dias')).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

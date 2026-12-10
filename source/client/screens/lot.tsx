@@ -1,8 +1,9 @@
 import type { JSX } from '@solidjs/web';
 import { useParams } from '@solidjs/router';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, Loading, Match, Switch } from 'solid-js';
 import type { LotPageView } from '#source/contract/api.ts';
 import { loadLot } from '#source/client/api/lots.ts';
+import { copy } from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
@@ -26,8 +27,23 @@ import { ResultsPanel } from '#source/client/parts/results-panel.tsx';
 import { ReviewsPanel } from '#source/client/parts/reviews-panel.tsx';
 import { SaleTermsPanel } from '#source/client/parts/sale-terms-panel.tsx';
 import { ScenarioForm } from '#source/client/parts/scenario-form.tsx';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { Tabs } from '#source/client/parts/tabs.tsx';
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
 import { VerdictPanel } from '#source/client/parts/verdict-panel.tsx';
+
+const SKELETON_ROW_COUNT = 4;
+const SKELETON_COLUMN_COUNT = 3;
+
+enum LotTab {
+  CHECK = 'check',
+  DECIDE = 'decide',
+}
+
+const lotTabs = [
+  { label: copy.tabDecide, value: LotTab.DECIDE },
+  { label: copy.tabCheck, value: LotTab.CHECK },
+] as const;
 
 export function LotScreen(): JSX.Element {
   const params = useParams();
@@ -39,40 +55,86 @@ export function LotScreen(): JSX.Element {
   usePageTitle(() => lotTitle(view().opportunity.lot));
   useCurrentGroup(() => view().opportunity.groupId);
   return (
+    <Loading
+      fallback={
+        <ScreenSkeleton
+          columnCount={SKELETON_COLUMN_COUNT}
+          rowCount={SKELETON_ROW_COUNT}
+          variant={SkeletonVariant.FORM}
+        />
+      }
+    >
+      <LotContent onView={show} opportunityId={opportunityId()} view={view()} />
+    </Loading>
+  );
+}
+
+function LotContent(props: LotContentProps): JSX.Element {
+  const [tab, setTab] = createSignal<LotTab>(LotTab.DECIDE);
+  const registerBid = (): void => {
+    setTab(LotTab.DECIDE);
+    queueMicrotask(() => {
+      document.querySelector('[data-part="bids"]')?.scrollIntoView({ block: 'start' });
+    });
+  };
+  return (
     <>
-      <LotHeader onView={show} view={view()} />
-      <div class="split">
-        <div class="stack">
-          <VerdictPanel analysis={view().analysis} />
-          <DealRuler analysis={view().analysis} opportunityId={opportunityId()} />
-          <ResultsPanel analysis={view().analysis} />
-          <CostSheet analysis={view().analysis} onView={show} opportunityId={opportunityId()} />
-          <ScenarioForm
-            onView={show}
-            opportunityId={opportunityId()}
-            scenario={view().analysis.scenario}
-          />
-          <ComparablesPanel onView={show} view={view()} />
-          <LotFacts onView={show} view={view()} />
-          <SaleTermsPanel onView={show} view={view()} />
-          <RecordReadingPanel onView={show} view={view()} />
-          <ChecklistPanel onView={show} view={view()} />
-          <DebtsPanel onView={show} view={view()} />
-          <ReviewsPanel onView={show} view={view()} />
-        </div>
-        <div class="stack">
-          <TasksPanel view={view()} />
-          <DealPanel onView={show} view={view()} />
-          <DealTermsPanel onView={show} view={view()} />
-          <DecisionPanel onView={show} view={view()} />
-          <BidsPanel onView={show} view={view()} />
-          <AfterAuctionPanel view={view()} />
-          <DocumentsPanel onView={show} view={view()} />
-          <MovePanel onView={show} view={view()} />
-          <HistoryPanel view={view()} />
-          <LotActivityPanel view={view()} />
-        </div>
-      </div>
+      <LotHeader onRegisterBid={registerBid} onView={props.onView} view={props.view} />
+      <Tabs label={copy.lots} onChoose={setTab} tabs={lotTabs} value={tab()} />
+      <Switch>
+        <Match when={tab() === LotTab.DECIDE}>
+          <div class="lot-columns">
+            <div class="lot-main">
+              <VerdictPanel analysis={props.view.analysis} />
+              <DealRuler analysis={props.view.analysis} opportunityId={props.opportunityId} />
+              <DealPanel onView={props.onView} view={props.view} />
+              <DecisionPanel onView={props.onView} view={props.view} />
+              <TasksPanel view={props.view} />
+              <BidsPanel onView={props.onView} view={props.view} />
+            </div>
+            <aside aria-label={copy.tabDecide} class="lot-side">
+              <LotFacts onView={props.onView} view={props.view} />
+              <DocumentsPanel onView={props.onView} view={props.view} />
+              <ResultsPanel analysis={props.view.analysis} />
+              <ScenarioForm
+                onView={props.onView}
+                opportunityId={props.opportunityId}
+                scenario={props.view.analysis.scenario}
+              />
+              <DebtsPanel onView={props.onView} view={props.view} />
+              <ComparablesPanel onView={props.onView} view={props.view} />
+              <RecordReadingPanel onView={props.onView} view={props.view} />
+              <AfterAuctionPanel view={props.view} />
+              <ChecklistPanel onView={props.onView} view={props.view} />
+              <ReviewsPanel onView={props.onView} view={props.view} />
+            </aside>
+          </div>
+        </Match>
+        <Match when={tab() === LotTab.CHECK}>
+          <div class="lot-columns">
+            <div class="lot-main">
+              <CostSheet
+                analysis={props.view.analysis}
+                onView={props.onView}
+                opportunityId={props.opportunityId}
+              />
+              <SaleTermsPanel onView={props.onView} view={props.view} />
+              <DealTermsPanel onView={props.onView} view={props.view} />
+              <MovePanel onView={props.onView} view={props.view} />
+            </div>
+            <aside aria-label={copy.tabCheck} class="lot-side">
+              <HistoryPanel view={props.view} />
+              <LotActivityPanel view={props.view} />
+            </aside>
+          </div>
+        </Match>
+      </Switch>
     </>
   );
 }
+
+type LotContentProps = {
+  onView: (view: LotPageView) => void;
+  opportunityId: string;
+  view: LotPageView;
+};

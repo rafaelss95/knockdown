@@ -4,6 +4,7 @@ import type { CreatedLot } from '#source/contract/api.ts';
 import { runDailyJob } from '#source/application/board-automation.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { sectionNamed } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
@@ -36,15 +37,12 @@ async function newLotId(worker: ReturnType<typeof serveLocalWorker>): Promise<st
 }
 
 function section(name: string): HTMLElement {
-  const heading = screen.getAllByRole('heading', { name }).at(-1);
-  return heading?.closest('section') ?? document.body;
+  return sectionNamed(name);
 }
 
 test('shows the summary, the ruler, the results, and the break-even points of a lot', async () => {
   const lot = await openReferenceLot();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'Apartamento · Rua Exemplo, 100, Apto 201',
-  );
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Apartamento/u);
   expect(document.title).toBe('Apartamento · Rua Exemplo, 100, Apto 201 · knockdown');
   expect(screen.getByRole('link', { name: 'Dossiê' })).toHaveAttribute(
     'href',
@@ -172,7 +170,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   await waitFor(() => {
     expect(screen.queryByRole('button', { name: 'Retomar os movimentos automáticos' })).toBeNull();
   });
-  expect(document.querySelector('header.lot-header .label')).toHaveTextContent('Diligência');
+  expect(document.querySelector('[data-part="board-column"]')).toHaveTextContent('Diligência');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

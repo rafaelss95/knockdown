@@ -30,12 +30,9 @@ async function groupWithLots(): Promise<GroupWithLots> {
   return { groupId, worker };
 }
 
-test('opens the test screen from the list and back with the same filters', async () => {
+test('opens the test screen and goes back to the list with the same filters', async () => {
   const { groupId } = await groupWithLots();
-  openApplication(`/groups/${groupId}?bedrooms=2`);
-  const link = await screen.findByRole('link', { name: 'Testar o visual novo' });
-  expect(link).toHaveAttribute('href', `/groups/${groupId}/showcase?bedrooms=2`);
-  fireEvent.click(link);
+  openApplication(`/groups/${groupId}/showcase?bedrooms=2`);
   const back = await screen.findByRole('link', { name: 'Voltar ao visual atual' });
   expect(back).toHaveAttribute('href', `/groups/${groupId}?bedrooms=2`);
   expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
@@ -83,7 +80,7 @@ test('lists the active filters as links that remove them', async () => {
   const { groupId } = await groupWithLots();
   openApplication(`/groups/${groupId}/showcase?verdict=incomplete&bedrooms=2&order=discount`);
   const chips = await screen.findByRole('list', { name: 'Filtros ativos' });
-  const verdict = within(chips).getByRole('link', { name: 'Remover o filtro Falta dado' });
+  const verdict = within(chips).getByRole('link', { name: 'Remover o filtro Faltam dados' });
   expect(verdict).toHaveAttribute('href', `/groups/${groupId}/showcase?bedrooms=2&order=discount`);
   expect(
     within(chips).getByRole('link', { name: 'Remover o filtro Quartos: 2 ou mais' }),

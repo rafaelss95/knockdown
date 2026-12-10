@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { panelSection } from '#tests/client/sections.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
 const FIRST_EMAIL = 'first@example.test';
@@ -16,7 +17,7 @@ async function openReference(path: string): Promise<string> {
 }
 
 function section(name: string): HTMLElement {
-  return screen.getByRole('heading', { level: 2, name }).closest('section') ?? document.body;
+  return panelSection(name);
 }
 
 test('prints the dossier of a lot with every number and its evidence', async () => {

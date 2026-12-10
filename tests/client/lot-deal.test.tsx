@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
@@ -37,7 +38,7 @@ async function openNewLot(): Promise<string> {
 }
 
 function section(name: string): HTMLElement {
-  return screen.getByRole('heading', { level: 2, name }).closest('section') ?? document.body;
+  return panelSection(name);
 }
 
 function type(field: HTMLElement, value: string): void {
@@ -159,6 +160,6 @@ test('records a planned bid and moves the card by hand', async () => {
   fireEvent.change(within(move).getByLabelText('Quadro'), { target: { value: 'in-analysis' } });
   fireEvent.click(within(move).getByRole('button', { name: 'Mover' }));
   await waitFor(() => {
-    expect(document.querySelector('header.lot-header .label')).toHaveTextContent('Em análise');
+    expect(document.querySelector('[data-part="board-column"]')).toHaveTextContent('Em análise');
   });
 });

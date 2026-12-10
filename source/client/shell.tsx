@@ -7,6 +7,7 @@ import { currentGroupId } from '#source/client/current-group.ts';
 import { useOutsideClick } from '#source/client/outside-click.ts';
 import { AccountMenu, MenuPlacement } from '#source/client/parts/account-menu.tsx';
 import { BrandMark } from '#source/client/parts/brand-mark.tsx';
+import { IconButton, IconButtonShape } from '#source/client/parts/button.tsx';
 import { FailurePanel } from '#source/client/parts/failure-panel.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
@@ -77,16 +78,13 @@ function AppBar(): JSX.Element {
         <Navigation isTabBar={false} />
       </div>
       <div class="app-bar-end">
-        <button
-          aria-disabled="true"
-          aria-label={copy.vocabulary}
-          class="icon-action"
-          data-example="true"
+        <IconButton
+          icon={IconKind.HELP}
+          isExample
+          label={copy.vocabulary}
+          shape={IconButtonShape.ROUNDED}
           title={copy.vocabulary}
-          type="button"
-        >
-          <Icon kind={IconKind.HELP} />
-        </button>
+        />
         <ThemeToggle />
         <AccountMenu placement={MenuPlacement.BAR} />
       </div>
@@ -222,18 +220,13 @@ function GroupChoices(props: GroupChoicesProps): JSX.Element {
 
 function ThemeToggle(): JSX.Element {
   return (
-    <button
-      aria-label={copy.theme}
-      class="icon-action"
-      data-shape="square"
+    <IconButton
+      icon={isDarkShown(currentTheme()) ? IconKind.SUN : IconKind.MOON}
+      label={copy.theme}
       onClick={() => chooseTheme(toggledTheme(shownTheme()))}
+      shape={IconButtonShape.SQUARE}
       title={copy.theme}
-      type="button"
-    >
-      <Show fallback={<Icon kind={IconKind.MOON} />} when={isDarkShown(currentTheme())}>
-        <Icon kind={IconKind.SUN} />
-      </Show>
-    </button>
+    />
   );
 }
 

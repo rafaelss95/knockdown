@@ -99,6 +99,7 @@ function AccountIdentity(): JSX.Element {
 
 export enum MenuPlacement {
   BAR = 'bar',
+  PAGE = 'page',
 }
 
 type AccountMenuProps = {

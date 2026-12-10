@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 
 async function openMembers(): Promise<string> {
@@ -14,7 +15,7 @@ async function openMembers(): Promise<string> {
 }
 
 function section(name: string): HTMLElement {
-  return screen.getByRole('heading', { level: 2, name }).closest('section') ?? document.body;
+  return panelSection(name);
 }
 
 test('adds a member and refuses an invalid e-mail', async () => {

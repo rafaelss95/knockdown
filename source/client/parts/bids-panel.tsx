@@ -50,7 +50,7 @@ export function BidsPanel(props: BidsPanelProps): JSX.Element {
     }
   };
   return (
-    <section aria-labelledby="bids-title" class="panel">
+    <section aria-labelledby="bids-title" class="panel" data-part="bids">
       <h2 id="bids-title">{copy.lotBids}</h2>
       <Show fallback={<BidForm onSubmit={submit} view={props.view} />} when={pending()}>
         {(bid) => (
