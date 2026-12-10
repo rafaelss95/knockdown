@@ -2837,9 +2837,16 @@ textarea,
   font-family: var(--font-text);
   font-size: 0.8125rem;
   min-height: 2.25rem;
+  min-width: 0;
   padding: 0 0.75rem;
   transition: border-color var(--motion-quick) ease-out;
   width: 100%;
+}
+
+.field-control[type="date"] {
+  appearance: none;
+  display: block;
+  line-height: 2.25rem;
 }
 
 textarea.field-control {
@@ -4833,15 +4840,23 @@ li:last-child > .row-trigger {
   flex-wrap: wrap;
 }
 
-.document-link {
+.document-open {
   align-items: center;
-  color: var(--color-text-soft);
+  color: var(--color-text);
   display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
   transition: color var(--motion-quick) ease-out;
 }
 
-.document-link:hover {
-  color: var(--color-text);
+.document-open:hover {
+  color: var(--color-amber);
+  text-decoration: none;
+}
+
+.document-open > .icon:last-child {
+  color: var(--color-text-soft);
 }
 
 .document-pending {

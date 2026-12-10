@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { useEffect, useRef, useState } from 'react';
+import type { LotPageView } from '#source/contract/api.ts';
 import type { LotAnalysis } from '#source/contract/shared.ts';
-import { simulateBid } from '#source/client/api/lots.ts';
+import { saveScenario, simulateBid } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
 import { formatMoney, formatPercent } from '#source/client/format.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { RulerSegments } from '#source/client/parts/ruler-segments.tsx';
+import { useNotify } from '#source/client/parts/toast.tsx';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
   rulerGeometry,
   rulerHeight,
@@ -28,6 +31,8 @@ export function DealRuler(props: DealRulerProps): ReactNode {
   );
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestCount = useRef(0);
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const notify = useNotify();
   if (base !== props.analysis) {
     setBase(props.analysis);
     setShown(props.analysis);
@@ -44,6 +49,21 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       }
     } catch {
       setShown(props.analysis);
+    }
+  };
+  const applyToScenario = async (): Promise<void> => {
+    const { scenario } = props.analysis;
+    const isSaved = await action.run(async () =>
+      saveScenario(props.opportunityId, {
+        monthsToSale: scenario.monthsToSale,
+        plannedBidInCents: Math.round(bidInReais * CENTS_PER_REAL),
+        salePriceEvidence: scenario.salePriceEvidence,
+        salePriceInCents: scenario.salePriceInCents,
+        targetProfitInCents: scenario.targetProfitInCents,
+      }),
+    );
+    if (isSaved) {
+      notify(copy.bidUsedInScenario);
     }
   };
   const schedule = (reais: number): void => {
@@ -81,7 +101,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
         className="hammer-form"
         onSubmit={(event) => {
           event.preventDefault();
-          void simulate(bidInReais);
+          void applyToScenario();
         }}
       >
         <output className="hammer-value">
@@ -107,8 +127,14 @@ export function DealRuler(props: DealRulerProps): ReactNode {
             </Slider.Track>
           </Slider.Control>
         </Slider.Root>
-        <Button isSubmit size={ButtonSize.SMALL} tone={ButtonTone.SECONDARY}>
-          {copy.simulate}
+        <Button
+          isBusy={action.isSaving()}
+          isDisabled={action.isSaving()}
+          isSubmit
+          size={ButtonSize.SMALL}
+          tone={ButtonTone.SECONDARY}
+        >
+          {copy.applyBidToScenario}
         </Button>
       </form>
     </section>
@@ -178,6 +204,7 @@ function RulerFigures(props: RulerPartProps): ReactNode {
 
 type DealRulerProps = {
   analysis: LotAnalysis;
+  onView: (view: LotPageView) => void;
   opportunityId: string;
 };
 

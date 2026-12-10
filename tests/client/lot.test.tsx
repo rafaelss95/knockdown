@@ -82,7 +82,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('tests another bid on the ruler without saving it', async () => {
+test('tests another bid on the ruler and uses it in the scenario', async () => {
   const lot = await openReferenceLot();
   const ruler = section('Régua do negócio');
   const hammer = within(ruler).getByRole('slider', { name: 'Lance' });
@@ -98,12 +98,14 @@ test('tests another bid on the ruler without saving it', async () => {
     expect(ruler.querySelector('[data-part="bid"]')).toHaveTextContent('R$ 99.000,00');
   });
   fireEvent.keyDown(hammer, { key: 'ArrowLeft' });
-  fireEvent.click(within(ruler).getByRole('button', { name: 'Testar este lance' }));
   await waitFor(() => {
     expect(lot.requests.filter((request) => request.includes('simulation'))).toHaveLength(
       TICK_COUNT,
     );
   });
+  fireEvent.click(within(ruler).getByRole('button', { name: 'Usar este lance no cenário' }));
+  await expect(screen.findByText('Lance planejado do cenário atualizado.')).resolves.toBeVisible();
+  expect(section('Cenário')).toHaveTextContent('R$ 98.900,00');
 });
 
 test('saves the scenario and shows what is missing to calculate', async () => {

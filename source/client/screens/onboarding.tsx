@@ -141,9 +141,7 @@ function StepCard(props: StepCardProps): ReactNode {
               </li>
             ))}
           </ul>
-          <p className="onboarding-source">
-            {copy.onboardingSource} · {copy.exampleShort}
-          </p>
+          <p className="onboarding-source">{copy.exampleShort}</p>
         </>
       ) : (
         <>

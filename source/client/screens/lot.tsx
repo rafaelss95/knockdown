@@ -86,7 +86,11 @@ function LotContent(props: LotContentProps): ReactNode {
         <div className="lot-columns">
           <div className="lot-main">
             <VerdictPanel analysis={props.view.analysis} />
-            <DealRuler analysis={props.view.analysis} opportunityId={props.opportunityId} />
+            <DealRuler
+              analysis={props.view.analysis}
+              onView={props.onView}
+              opportunityId={props.opportunityId}
+            />
             <CeilingPanel view={props.view} />
             <DecisionPanel onView={props.onView} view={props.view} />
             <TasksPanel view={props.view} />

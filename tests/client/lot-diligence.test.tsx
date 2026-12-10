@@ -187,25 +187,28 @@ test('saves the links of the documents and answers the checklist', async () => {
 
 test('records a debt the buyer pays and removes it', async () => {
   await openNewLot();
-  fireEvent.click(within(section('Dívidas')).getByRole('button', { name: 'Registrar uma dívida' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Registrar uma dívida' });
-  type(within(dialog).getByLabelText('Ano'), 'dois mil');
+  fireEvent.click(within(section('Dívidas')).getByRole('button', { name: 'Registrar dívida' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Registrar dívida' });
+  expect(within(dialog).queryByLabelText('Qual é a dívida')).toBeNull();
+  await chooseOption(within(dialog).getByLabelText('Tipo de dívida'), 'Outra');
+  type(within(dialog).getByLabelText('Qual é a dívida'), 'Taxa de lixo');
+  type(within(dialog).getByLabelText('Ano do exercício'), 'dois mil');
   type(within(dialog).getByLabelText('Principal'), '1.000,00');
-  type(within(dialog).getByLabelText('Data de referência'), '2026-12-01');
-  type(within(dialog).getByLabelText('Fonte'), 'Prefeitura');
+  type(within(dialog).getByLabelText('Data da consulta'), '2026-12-01');
+  type(within(dialog).getByLabelText('Link'), 'https://prefeitura.example.test/iptu');
   await chooseOption(within(dialog).getByLabelText(/^Quem paga/u), 'O comprador');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um ano válido para a dívida.',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  type(within(dialog).getByLabelText('Ano'), '2025');
+  type(within(dialog).getByLabelText('Ano do exercício'), '2025');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(section('Dívidas')).toHaveTextContent('Dívidas que o comprador paga: R$ 1.000,00');
   });
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: 'Registrar uma dívida' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Registrar dívida' })).toBeNull();
   });
   expect(section('Dívidas')).toHaveTextContent(
     'Chance de ficar com o comprador: alta, o edital põe a dívida no comprador.',

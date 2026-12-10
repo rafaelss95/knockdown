@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import type { DebtRequest, LotPageView } from '#source/contract/api.ts';
 import type { StoredDebt } from '#source/contract/shared.ts';
 import type { LikelihoodEntry } from '#source/domain/debt.ts';
@@ -55,6 +55,7 @@ const periodOrder = [
 
 export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const [kind, setKind] = useState<string>(DebtKind.MUNICIPAL_PROPERTY_TAX);
   return (
     <section aria-labelledby="debts-title" className="panel">
       <h2 id="debts-title">{copy.debtList}</h2>
@@ -76,22 +77,32 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         triggerIcon={IconKind.PLUS}
         triggerLabel={copy.addDebt}
       >
+        <TextField isRequired kind={TextKind.URL} label={copy.debtLink} name="source" />
         <SelectField
-          defaultValue={DebtKind.MUNICIPAL_PROPERTY_TAX}
           label={copy.debtKind}
           name="kind"
+          onChange={setKind}
           options={debtKindOptions}
+          value={kind}
         />
+        {kind === DebtKind.OTHER ? (
+          <TextField isRequired label={copy.otherDebtWhat} name="description" />
+        ) : null}
         <div className="field-row">
-          <TextField kind={TextKind.NUMERIC} label={copy.debtYear} name="year" />
           <TextField
+            hint={copy.debtYearHint}
+            kind={TextKind.NUMERIC}
+            label={copy.debtYear}
+            name="year"
+          />
+          <TextField
+            hint={copy.referenceDateHint}
             isRequired
             kind={TextKind.DATE}
             label={copy.referenceDate}
             name="referenceDate"
           />
         </div>
-        <TextField label={copy.description} name="description" />
         <div className="field-row">
           <TextField isRequired kind={TextKind.DECIMAL} label={copy.principal} name="principal" />
           <TextField kind={TextKind.DECIMAL} label={copy.fine} name="fine" />
@@ -106,12 +117,12 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           />
           <SelectField
             defaultValue={DebtPayer.BUYER}
+            hint={copy.debtPayerHint}
             label={copy.debtPayer}
             name="payer"
             options={debtPayerOptions}
           />
         </div>
-        <TextField isRequired label={copy.source} name="source" />
       </FormDialog>
     </section>
   );

@@ -51,7 +51,7 @@ export const copy = {
   activeFilters: 'Filtros ativos',
   activityTitle: 'O que mudou',
   addCostLine: 'Adicionar uma linha',
-  addDebt: 'Registrar uma dívida',
+  addDebt: 'Registrar dívida',
   addOpportunity: 'Registrar lote manualmente',
   addReview: 'Registrar uma revisão profissional',
   address: 'Endereço',
@@ -74,6 +74,7 @@ export const copy = {
   anyCount: 'Qualquer',
   anyKind: 'Qualquer tipo',
   apartmentOnly: 'Só para apartamento',
+  applyBidToScenario: 'Usar este lance no cenário',
   applyFilters: 'Filtrar',
   appraisal: 'Avaliação',
   appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
@@ -113,16 +114,17 @@ export const copy = {
   bidAmount: 'Lance',
   bidLimit: 'Lance limite',
   bidStatus: 'Situação',
+  bidUsedInScenario: 'Lance planejado do cenário atualizado.',
   bidder: 'Titular do lance',
   bidderPending: 'Ainda sem titular',
   bids: 'Meus lances',
   bidsAboveCeiling: 'Lances acima do teto do grupo',
   bidsHowNever:
-    'O Knockdown não envia, não paga e não dá lance: quem registra no site do leiloeiro é o titular do lance (D-35).',
+    'O Knockdown não envia, não paga e não dá lance: quem registra no site do leiloeiro é o titular do lance.',
   bidsHowOutbid:
     '“Superado” é relatado por um sócio com hora e autor. Não há monitoramento do site do leiloeiro (A3).',
   bidsHowSnapshot:
-    'Cada lance guarda o cenário e o teto aprovado do momento em que foi registrado, o histórico não muda depois (FR-22).',
+    'Cada lance guarda o cenário e o teto aprovado do momento em que foi registrado, o histórico não muda depois.',
   bidsHowTitle: 'Como isto funciona',
   blankChoice: 'Não informado',
   board: 'Quadro',
@@ -200,10 +202,13 @@ export const copy = {
   dealTitle: 'Negócio: quem entrou',
   debtKind: 'Tipo de dívida',
   debtLikelihood: 'Chance de ficar com o comprador',
+  debtLink: 'Link',
   debtList: 'Dívidas',
-  debtPayer: 'Quem paga, uma hipótese até um advogado revisar',
+  debtPayer: 'Quem paga',
+  debtPayerHint: 'Uma hipótese até um advogado revisar.',
   debtStatus: 'Situação',
-  debtYear: 'Ano',
+  debtYear: 'Ano do exercício',
+  debtYearHint: 'O exercício da dívida, como o ano do IPTU.',
   debtorNotified: 'Extrajudicial: o devedor foi intimado para purgar a mora?',
   debtorToldOfDates: 'Extrajudicial: o devedor foi avisado das datas do leilão?',
   decisionRules: 'Regras de decisão',
@@ -432,19 +437,19 @@ export const copy = {
     'cada lote é uma oportunidade, com edital, matrícula e evidência por valor',
   onboardingNextLabel: 'O que vem depois',
   onboardingSkip: 'ver o grupo primeiro',
-  onboardingSource: 'D-35 · §13 · §2',
   onboardingStepFirst: 'O primeiro passo',
   onboardingStepGroup: 'Você no grupo',
   onboardingStepNumbers: 'Como ler os números',
   onboardingStepView: 'O que você vê',
   onboardingWhy: 'por que o passo 4 importa',
   onboardingWhyText:
-    'Com as premissas vazias, os 293 lotes apareceram como “incompleto” e nenhum card se move (D-67).',
+    'Com as premissas vazias, os 293 lotes apareceram como “incompleto” e nenhum card se move.',
   openAssumptions: 'Ajustar as premissas',
   openGroup: 'Abrir',
   openListing: 'Ver anúncio',
   openMap: 'Ver no mapa',
   openOriginal: 'Abrir no site original',
+  otherDebtWhat: 'Qual é a dívida',
   outsideDeal: 'fora deste negócio',
   outsideDealNote: 'não entrou, então não vota nem aporta aqui',
   pages: 'Páginas',
@@ -497,7 +502,8 @@ export const copy = {
   recordText: 'Texto da matrícula',
   recordTextHelp:
     'Cole o texto da matrícula e toque em Marcar pelo texto. As marcações são sugestões: confira antes de salvar.',
-  referenceDate: 'Data de referência',
+  referenceDate: 'Data da consulta',
+  referenceDateHint: 'O dia em que os valores foram consultados.',
   registerBid: 'Registrar lance',
   registrationNumber: 'Número de registro',
   rejectedRows: 'Linhas não lidas',
@@ -563,7 +569,6 @@ export const copy = {
   signInTitle: 'Entrar',
   signInWithGoogle: 'Entrar com Google',
   signOut: 'Sair',
-  simulate: 'Testar este lance',
   simulateGroup: 'Simular outro grupo',
   simulationNote: 'Nada aqui altera o negócio salvo.',
   simulationResult: 'Grupo simulado',
@@ -614,7 +619,7 @@ export const copy = {
   valuePending: '—',
   verdict: 'Veredito',
   verdictAtBid: 'no lance de',
-  verdictEyebrow: 'Veredito · cálculo sobre hipóteses · FR-30',
+  verdictEyebrow: 'Veredito · cálculo sobre hipóteses',
   verdictLossReason: 'Pelas premissas, dá prejuízo já no lance mínimo.',
   verdictMaximumBid: 'Lance máximo para a meta',
   verdictMissing: 'Para o veredito, falta',
@@ -980,7 +985,7 @@ export function debtKindLabel(kind: DebtKind): string {
     case DebtKind.MUNICIPAL_PROPERTY_TAX:
       return 'IPTU';
     case DebtKind.OTHER:
-      return 'Outra dívida';
+      return 'Outra';
   }
 }
 
