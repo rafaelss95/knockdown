@@ -54,7 +54,7 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
           {(values: unknown) => props.summary(Array.isArray(values) ? textsOf(values) : [])}
         </BaseSelect.Value>
       </SelectTrigger>
-      <SelectList options={props.options} />
+      <SelectList isMultiple options={props.options} />
     </BaseSelect.Root>
   );
 }
@@ -86,11 +86,25 @@ function SelectList(props: SelectListProps): ReactNode {
       >
         <BaseSelect.Popup className="select-list">
           {props.options.map((option) => (
-            <BaseSelect.Item className="select-option" key={option.value} value={option.value}>
+            <BaseSelect.Item
+              className="select-option"
+              data-kind={props.isMultiple === true ? 'multiple' : undefined}
+              key={option.value}
+              value={option.value}
+            >
+              {props.isMultiple === true ? (
+                <span className="select-box">
+                  <BaseSelect.ItemIndicator className="select-box-mark">
+                    <Icon kind={IconKind.CHECK} />
+                  </BaseSelect.ItemIndicator>
+                </span>
+              ) : null}
               <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-              <BaseSelect.ItemIndicator className="select-check">
-                <Icon kind={IconKind.CHECK} />
-              </BaseSelect.ItemIndicator>
+              {props.isMultiple === true ? null : (
+                <BaseSelect.ItemIndicator className="select-check">
+                  <Icon kind={IconKind.CHECK} />
+                </BaseSelect.ItemIndicator>
+              )}
             </BaseSelect.Item>
           ))}
         </BaseSelect.Popup>
@@ -141,6 +155,7 @@ type MultipleSelectProps = {
 };
 
 type SelectListProps = {
+  isMultiple?: boolean | undefined;
   options: readonly SelectOption[];
 };
 

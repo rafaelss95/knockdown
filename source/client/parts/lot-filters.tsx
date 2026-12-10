@@ -5,6 +5,7 @@ import type { FormSubmit } from '#source/client/forms.ts';
 import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
 import {
+  atLeastText,
   auctionSoonText,
   boardColumnLabel,
   choiceSummary,
@@ -79,7 +80,19 @@ const floorOptions = [
   { label: copy.anyCount, value: ANY_VALUE },
   { label: copy.groundFloor, value: CHECKED_VALUE },
 ] as const;
-const garageOptions = [{ label: copy.anyCount, value: ANY_VALUE }] as const;
+const COUNT_CHOICE_COUNT = 4;
+const countOptions: readonly SelectOption[] = [
+  { label: copy.anyCount, value: ANY_VALUE },
+  ...Array.from({ length: COUNT_CHOICE_COUNT }, (_, index) => ({
+    label: atLeastText(index + 1),
+    value: String(index + 1),
+  })),
+];
+const kindsWithFloors: readonly PropertyKind[] = [
+  PropertyKind.APARTMENT,
+  PropertyKind.COMMERCIAL,
+  PropertyKind.HOUSE,
+];
 
 export function FilterBar(props: FilterBarProps): ReactNode {
   const navigate = useNavigate();
@@ -205,39 +218,34 @@ function FilterForm(props: FilterFormProps): ReactNode {
         options={kindOptions}
         summary={(values) => choiceSummary(labelsOf(kindOptions, values))}
       />
-      <TextField
+      <SelectField
         defaultValue={countText(props.filter.minimumBedroomCount)}
-        hint={copy.wholeNumberHint}
-        kind={TextKind.NUMERIC}
         label={copy.bedroomsMinimum}
         name={ListQueryName.BEDROOMS}
-        placeholder={copy.anyCount}
+        options={countOptions}
       />
-      <TextField
+      <SelectField
         defaultValue={countText(props.filter.minimumBathroomCount)}
-        hint={copy.wholeNumberHint}
-        kind={TextKind.NUMERIC}
         label={copy.bathroomsMinimum}
         name={ListQueryName.BATHROOMS}
-        placeholder={copy.anyCount}
+        options={countOptions}
       />
-      <SelectField defaultValue={ANY_VALUE} isExample label={copy.garage} options={garageOptions} />
-      <SelectField
-        defaultValue={props.filter.isGroundFloor ? CHECKED_VALUE : ANY_VALUE}
-        label={copy.floor}
-        name={ListQueryName.GROUND_FLOOR}
-        options={floorOptions}
-      />
-      {kinds.includes(PropertyKind.APARTMENT) ? (
-        <div className="field-group">
-          <p className="field-label">{copy.apartmentOnly}</p>
+      <SelectField defaultValue={ANY_VALUE} isExample label={copy.garage} options={countOptions} />
+      {kinds.length === 0 || kindsWithFloors.some((kind) => kinds.includes(kind)) ? (
+        <>
+          <SelectField
+            defaultValue={props.filter.isGroundFloor ? CHECKED_VALUE : ANY_VALUE}
+            label={copy.floor}
+            name={ListQueryName.GROUND_FLOOR}
+            options={floorOptions}
+          />
           <CheckboxField
             isDefaultChecked={props.filter.hasElevator}
             label={copy.elevatorChip}
             name={ListQueryName.ELEVATOR}
             value={CHECKED_VALUE}
           />
-        </div>
+        </>
       ) : null}
       <RangeSliderField
         format={formatWholeArea}

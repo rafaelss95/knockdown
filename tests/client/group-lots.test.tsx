@@ -162,8 +162,11 @@ test('filters and sorts the lots from the filters sheet', async () => {
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros' }));
   const kinds = await screen.findByLabelText('Tipo de imóvel');
+  expect(screen.getByRole('checkbox', { name: 'Com elevador' })).not.toBeChecked();
+  await toggleOptions(kinds, ['Terreno']);
   expect(screen.queryByRole('checkbox', { name: 'Com elevador' })).toBeNull();
-  await toggleOptions(kinds, ['Apartamento']);
+  expect(screen.queryByLabelText('Andar')).toBeNull();
+  await toggleOptions(kinds, ['Terreno', 'Apartamento']);
   expect(screen.getByRole('checkbox', { name: 'Com elevador' })).not.toBeChecked();
   await toggleOptions(kinds, ['Casa', 'Terreno']);
   expect(kinds).toHaveTextContent('Apartamento, Casa, Terreno');
@@ -172,7 +175,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   await toggleOptions(kinds, ['Casa', 'Terreno', 'Comercial']);
   slide('Desconto mínimo', DISCOUNT_IN_BASIS_POINTS);
   expect(screen.getByText('30%')).toBeInTheDocument();
-  fireEvent.input(screen.getByLabelText('Quartos (mínimo)'), { target: { value: '2' } });
+  await chooseOption(screen.getByLabelText('Quartos (mínimo)'), '2 ou mais');
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');

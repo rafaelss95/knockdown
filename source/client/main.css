@@ -3027,6 +3027,38 @@ textarea.field-control {
   font-weight: 600;
 }
 
+.select-option[data-kind="multiple"] {
+  justify-content: flex-start;
+}
+
+.select-box {
+  align-items: center;
+  border: 0.0625rem solid var(--color-control);
+  border-radius: 0.1875rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  height: 0.875rem;
+  justify-content: center;
+  transition: background var(--motion-quick) ease-out, border-color var(--motion-quick) ease-out;
+  width: 0.875rem;
+}
+
+.select-option[data-selected] .select-box {
+  background: var(--color-selected);
+  border-color: var(--color-selected);
+}
+
+.select-box-mark {
+  color: var(--color-on-selected);
+  display: inline-flex;
+}
+
+.select-box-mark .icon {
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
 .select-check {
   color: var(--color-amber);
   display: inline-flex;

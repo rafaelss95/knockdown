@@ -73,7 +73,6 @@ export const copy = {
   anyColumn: 'Qualquer coluna',
   anyCount: 'Qualquer',
   anyKind: 'Qualquer tipo',
-  apartmentOnly: 'Só para apartamento',
   applyBidToScenario: 'Usar este lance no cenário',
   applyFilters: 'Filtrar',
   appraisal: 'Avaliação',
@@ -304,7 +303,7 @@ export const copy = {
     'O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:',
   foreignListTitle: 'Este arquivo não é uma lista da CAIXA',
   formula: 'Fórmula',
-  garage: 'Garagem',
+  garage: 'Vagas de garagem',
   generatePdf: 'Gerar PDF',
   generatedBy: 'Gerado por',
   goBack: 'Voltar',
@@ -607,7 +606,7 @@ export const copy = {
   totalCost: 'Custo total',
   triage: 'Triagem',
   triageAnalyze: 'Analisar',
-  triageColumn: 'Coluna da triagem',
+  triageColumn: 'Triagem',
   triageDiscard: 'Descartar',
   tryAgain: 'Tentar de novo',
   tryShowcase: 'Testar o visual novo',
@@ -1554,6 +1553,10 @@ export function removeBidTitle(amount: string): string {
 
 export function changesAlertText(detail: string, identifier: string): string {
   return `Alerta: ${detail.toLowerCase()} do lote ${identifier} mudou. O veredito foi recalculado.`;
+}
+
+export function atLeastText(count: number): string {
+  return `${String(count)} ou mais`;
 }
 
 export function calculatedAtText(stage: string, price: string): string {
