@@ -16,7 +16,6 @@ export enum ButtonSize {
 
 export enum IconButtonShape {
   PILL = 'pill',
-  ROUNDED = 'rounded',
   SQUARE = 'square',
 }
 
@@ -82,6 +81,16 @@ export function IconButton(props: IconButtonProps): ReactNode {
   );
 }
 
+export function IconLink(props: IconLinkProps): ReactNode {
+  return (
+    <Tooltip label={props.label}>
+      <a aria-label={props.label} className="icon-action" href={props.href}>
+        <Icon kind={props.icon} />
+      </a>
+    </Tooltip>
+  );
+}
+
 export function ButtonContent(props: ButtonContentProps): ReactNode {
   return (
     <>
@@ -135,6 +144,12 @@ type ButtonProps = {
   size?: ButtonSize | undefined;
   tone?: ButtonTone | undefined;
   trailingIcon?: IconKind | undefined;
+};
+
+type IconLinkProps = {
+  href: string;
+  icon: IconKind;
+  label: string;
 };
 
 type IconButtonProps = {

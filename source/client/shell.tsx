@@ -6,7 +6,7 @@ import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { AccountMenu, MenuPlacement } from '#source/client/parts/account-menu.tsx';
 import { BrandMark } from '#source/client/parts/brand-mark.tsx';
-import { IconButton, IconButtonShape } from '#source/client/parts/button.tsx';
+import { IconButton, IconButtonShape, IconLink } from '#source/client/parts/button.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import {
   bidsPath,
@@ -17,6 +17,7 @@ import {
   importPath,
   membersPath,
   onboardingPath,
+  vocabularyPath,
 } from '#source/client/paths.ts';
 import { useSignedOut } from '#source/client/session.ts';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme.ts';
@@ -58,13 +59,7 @@ function AppBar(): ReactNode {
       </div>
       <div className="app-bar-end">
         <ThemeToggle />
-        <IconButton
-          icon={IconKind.BOOK}
-          isExample
-          label={copy.vocabulary}
-          shape={IconButtonShape.ROUNDED}
-          tooltip={copy.vocabulary}
-        />
+        <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
         <AccountMenu placement={MenuPlacement.BAR} />
       </div>
     </header>

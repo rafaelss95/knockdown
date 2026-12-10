@@ -48,3 +48,7 @@ export function membersPath(groupId: string): string {
 export function dossierPath(opportunityId: string): string {
   return `${APPLICATION_BASE}/opportunities/${opportunityId}/dossier`;
 }
+
+export function vocabularyPath(): string {
+  return `${APPLICATION_BASE}/vocabulary`;
+}
