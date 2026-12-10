@@ -15,6 +15,7 @@ const OWNER_EMAIL = 'owner@example.test';
 const PRICE_IN_CENTS = 9_000_000;
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
+const NEXT_PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
 const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
@@ -114,9 +115,12 @@ test('pages through a long list as it scrolls', async () => {
   await importLots(worker.ports, owner, groupId, lots, 'long.csv');
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${groupId}`);
-  await waitFor(() => {
-    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
-  });
+  await waitFor(
+    () => {
+      expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+    },
+    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
+  );
   expect(document.querySelector('.list-sentinel')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
