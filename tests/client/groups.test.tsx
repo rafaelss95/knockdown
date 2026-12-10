@@ -25,7 +25,7 @@ test('lists the groups of the person with a link to each one', async () => {
   const group = await createGroup(ports, owner, 'Sócios de Aracaju');
   openApplication('/groups');
   const link = await within(screen.getByRole('main')).findByRole('link', {
-    name: 'Sócios de Aracaju',
+    name: /^Sócios de Aracaju/u,
   });
   expect(link).toHaveAttribute('href', `/groups/${group.id}`);
   expect(screen.queryByText(/Crie um grupo/u)).toBeNull();

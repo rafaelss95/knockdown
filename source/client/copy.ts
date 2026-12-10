@@ -191,6 +191,7 @@ export const copy = {
   createGroupShort: 'Criar grupo',
   criticalTasksOpen: 'Pendências críticas abertas',
   crossOriginRefused: 'Pedidos de outro site não podem alterar dados.',
+  currentGroupTag: 'Atual',
   dealTerms: 'Estrutura da compra e regra de saída',
   debtKind: 'Tipo de dívida',
   debtLikelihood: 'Chance de ficar com o comprador',
@@ -422,6 +423,7 @@ export const copy = {
   onboardingWhyText:
     'Com as premissas vazias, os 293 lotes apareceram como “incompleto” e nenhum card se move (D-67).',
   openAssumptions: 'Ajustar as premissas',
+  openGroup: 'Abrir',
   openGroups: 'Abrir seus grupos',
   openListing: 'Ver anúncio',
   openMap: 'Ver no mapa',
@@ -1613,6 +1615,15 @@ export function lotsSummaryText(
   auctionCount: number,
 ): string {
   return `${String(lotCount)} lotes · ${String(worthwhileCount)} valem · ${String(belowTargetCount)} abaixo do alvo · ${String(auctionCount)} leilões nos próximos 7 dias`;
+}
+
+export function groupsSubtitleText(count: number): string {
+  const groups = count === 1 ? '1 grupo' : `${String(count)} grupos`;
+  return `Você está em ${groups}. O grupo atual aparece marcado, e é nele que o quadro e os lotes mostram os números.`;
+}
+
+export function memberCountText(count: number): string {
+  return count === 1 ? '1 membro' : `${String(count)} membros`;
 }
 
 export function groupTargetText(target: string): string {

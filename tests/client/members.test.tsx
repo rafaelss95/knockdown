@@ -24,7 +24,7 @@ test('adds a member and refuses an invalid e-mail', async () => {
   const members = section('Membros');
   expect(members).toHaveTextContent('owner@example.test');
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
-  const invite = await openDialog(members, 'Convidar por e-mail');
+  const invite = await openDialog(document.body, 'Convidar por e-mail');
   const email = within(invite).getByLabelText('E-mail');
   fireEvent.input(email, { target: { value: 'nobody' } });
   fireEvent.submit(email.closest('form') ?? invite);

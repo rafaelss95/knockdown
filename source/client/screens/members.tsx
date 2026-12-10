@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
+import type { DataColumn } from '#source/client/parts/data-table.tsx';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import type { CityPrice } from '#source/contract/shared.ts';
 import { initialsOf } from '#source/client/account.ts';
@@ -9,7 +10,7 @@ import {
   saveAssumptions,
   settleBoard,
 } from '#source/client/api/groups.ts';
-import { copy, defaultPlaceholder, hoursText } from '#source/client/copy.ts';
+import { copy, defaultPlaceholder, hoursText, memberCountText } from '#source/client/copy.ts';
 import {
   basisPointsToField,
   centsToField,
@@ -27,12 +28,14 @@ import {
 import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { ButtonSize } from '#source/client/parts/button.tsx';
+import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { DataTable } from '#source/client/parts/data-table.tsx';
 import { TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
+import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { defaultAssumptions } from '#source/contract/shared.ts';
@@ -43,6 +46,10 @@ enum AssumptionUnit {
   PERCENT = 'percent',
 }
 
+const memberColumns: readonly DataColumn<GroupMember>[] = [
+  { label: copy.members, value: (member) => <MemberName name={member.displayName} /> },
+  { label: copy.email, value: (member) => member.email },
+];
 const assumptionFields: readonly AssumptionField[] = [
   { label: copy.targetReturn, name: 'targetReturnInBasisPoints', unit: AssumptionUnit.PERCENT },
   { label: copy.appraisalShare, name: 'appraisalShareInBasisPoints', unit: AssumptionUnit.PERCENT },
@@ -99,11 +106,27 @@ export function MembersScreen(): ReactNode {
     >
       {(view) => (
         <>
-          <h1>{view.details.group.name}</h1>
-          <div className="stack">
-            <MembersPanel groupId={groupId} onView={handleView} view={view} />
-            <AssumptionsPanel groupId={groupId} onView={handleView} view={view} />
-            <PilotPanel view={view} />
+          <PageHeader
+            actions={<InviteDialog groupId={groupId} onView={handleView} view={view} />}
+            subtitle={memberCountText(view.details.members.length)}
+            title={view.details.group.name}
+          />
+          <div className="lot-columns">
+            <div className="lot-main">
+              <section aria-labelledby="members-title" className="panel">
+                <h2 id="members-title">{copy.members}</h2>
+                <DataTable
+                  columns={memberColumns}
+                  name="members"
+                  rowKey={(member) => member.email}
+                  rows={view.details.members}
+                />
+              </section>
+              <PilotPanel view={view} />
+            </div>
+            <aside aria-label={copy.assumptions} className="lot-side">
+              <AssumptionsPanel groupId={groupId} onView={handleView} view={view} />
+            </aside>
           </div>
         </>
       )}
@@ -111,39 +134,33 @@ export function MembersScreen(): ReactNode {
   );
 }
 
-function MembersPanel(props: SettingsPartProps): ReactNode {
+function InviteDialog(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => addMember(props.groupId, { email: formText(form, 'email') }));
   return (
-    <section aria-labelledby="members-title" className="panel">
-      <div className="panel-head">
-        <h2 id="members-title">{copy.members}</h2>
-        <FormDialog
-          isSaving={action.isSaving()}
-          onSubmit={submit}
-          problems={action.problems()}
-          submitLabel={copy.save}
-          title={copy.inviteByEmail}
-          triggerIcon={IconKind.MAIL_PLUS}
-          triggerLabel={copy.inviteByEmail}
-          triggerSize={ButtonSize.SMALL}
-        >
-          <TextField isRequired kind={TextKind.EMAIL} label={copy.email} name="email" />
-        </FormDialog>
-      </div>
-      <ul className="member-list">
-        {props.view.details.members.map((member) => (
-          <li className="member-row" key={member.email}>
-            <span className="person-mark">{initialsOf(member.displayName)}</span>
-            <div className="member-text">
-              <p className="member-name">{member.displayName}</p>
-              <p className="panel-note">{member.email}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <FormDialog
+      isSaving={action.isSaving()}
+      onSubmit={submit}
+      problems={action.problems()}
+      submitLabel={copy.save}
+      title={copy.inviteByEmail}
+      triggerIcon={IconKind.MAIL_PLUS}
+      triggerLabel={copy.inviteByEmail}
+      triggerSize={ButtonSize.SMALL}
+      triggerTone={ButtonTone.PRIMARY}
+    >
+      <TextField isRequired kind={TextKind.EMAIL} label={copy.email} name="email" />
+    </FormDialog>
+  );
+}
+
+function MemberName(props: MemberNameProps): ReactNode {
+  return (
+    <span className="member-cell">
+      <span className="person-mark">{initialsOf(props.name)}</span>
+      {props.name}
+    </span>
   );
 }
 
@@ -312,6 +329,12 @@ function PilotPanel(props: PilotPanelProps): ReactNode {
     </section>
   );
 }
+
+type GroupMember = SettingsView['details']['members'][number];
+
+type MemberNameProps = {
+  name: string;
+};
 
 type AssumptionField = {
   label: string;

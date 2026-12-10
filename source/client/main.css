@@ -4346,6 +4346,25 @@ textarea.field-control {
   width: 100%;
 }
 
+.member-cell {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.group-link[data-current="true"] {
+  border-color: var(--color-amber);
+}
+
+.group-open {
+  align-items: center;
+  color: var(--color-text-soft);
+  display: flex;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 0.25rem;
+}
+
 .dialog-form {
   border: 0;
   display: flex;
