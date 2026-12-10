@@ -135,26 +135,34 @@ function triggerLook(props: DialogProps): TriggerLook {
   return buttonLook(props.triggerTone, props.triggerSize);
 }
 
+export enum SheetSide {
+  LEFT = 'left',
+  RIGHT = 'right',
+}
+
 export function Sheet(props: SheetProps): ReactNode {
   const isPhone = usePhoneScreen();
+  const side = props.side ?? SheetSide.RIGHT;
   return (
     <Drawer.Root
       onOpenChange={props.onOpenChange}
       open={props.isOpen}
-      swipeDirection={isPhone ? 'down' : 'right'}
+      swipeDirection={isPhone ? 'down' : side}
     >
       <Drawer.Portal>
         <Drawer.Backdrop className="sheet-backdrop" />
-        <Drawer.Viewport className="sheet-viewport">
-          <Drawer.Popup className="side-sheet">
+        <Drawer.Viewport className="sheet-viewport" data-side={side}>
+          <Drawer.Popup className="side-sheet" data-side={side}>
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
-              <Tooltip label={copy.close}>
-                <Drawer.Close aria-label={copy.close} className="dialog-close">
-                  <Icon kind={Icons.CLOSE} />
-                </Drawer.Close>
-              </Tooltip>
+              {props.isCloseShown === false ? null : (
+                <Tooltip label={copy.close}>
+                  <Drawer.Close aria-label={copy.close} className="dialog-close">
+                    <Icon kind={Icons.CLOSE} />
+                  </Drawer.Close>
+                </Tooltip>
+              )}
             </header>
             <Drawer.Content className="sheet-content">{props.children}</Drawer.Content>
           </Drawer.Popup>
@@ -197,8 +205,10 @@ type ModalDialogProps = {
 type SheetProps = {
   children: ReactNode;
   headAction?: ReactNode;
+  isCloseShown?: boolean | undefined;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  side?: SheetSide | undefined;
   title: string;
 };
 

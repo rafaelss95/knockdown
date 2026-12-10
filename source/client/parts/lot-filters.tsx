@@ -22,7 +22,7 @@ import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, submittedForm } from '#source/client/forms.ts';
 import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
-import { Sheet } from '#source/client/parts/dialog.tsx';
+import { Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxField,
   MultipleSelectField,
@@ -139,13 +139,10 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       </div>
       <LotSort filter={props.filter} listPath={props.listPath} />
       <Sheet
-        headAction={
-          <a className="dialog-action" href={props.listPath(new URLSearchParams())}>
-            {copy.clearAll}
-          </a>
-        }
+        isCloseShown={false}
         isOpen={isOpen}
         onOpenChange={setIsOpen}
+        side={SheetSide.LEFT}
         title={copy.filters}
       >
         <FilterForm
@@ -305,7 +302,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
         value={CHECKED_VALUE}
       />
       <p className="filter-note">{copy.filterKeepUnknownHelp}</p>
-      <div className="dialog-actions">
+      <div className="dialog-actions sheet-actions">
         <Button isSubmit>{copy.applyFilters}</Button>
         <ButtonLink href={props.listPath(new URLSearchParams())} tone={ButtonTone.SECONDARY}>
           {copy.clearFilters}
