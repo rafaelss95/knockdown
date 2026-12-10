@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
@@ -48,6 +48,21 @@ test('prints the dossier of a lot with every number and its evidence', async () 
     expect(section('Checklist de diligência')).toHaveTextContent('Tudo certo');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('exports the dossier with the sections the person chose', async () => {
+  await openReference('dossier');
+  const print = vi.spyOn(window, 'print').mockReturnValue();
+  fireEvent.click(screen.getByRole('button', { name: 'Exportar dossiê' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Exportar dossiê' });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Incluir histórico' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Gerar PDF' }));
+  await waitFor(() => {
+    expect(print).toHaveBeenCalledWith();
+  });
+  expect(section('Histórico').closest('[data-print]')).toHaveAttribute('data-print', 'hidden');
+  expect(section('Planilha de custos').closest('.print-part')).not.toHaveAttribute('data-print');
 });
 
 test('simulates another group without changing the deal', async () => {

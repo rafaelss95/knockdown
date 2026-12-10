@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { DataColumn } from '#source/client/parts/data-table.tsx';
 import type { DossierView, LotPageView } from '#source/contract/api.ts';
@@ -17,9 +18,12 @@ import { formatDateTime, formatMoney } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
+import { CheckboxField } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { fieldValueText } from '#source/client/parts/lot-facts.tsx';
@@ -52,6 +56,13 @@ const factColumns: readonly DataColumn<FieldView>[] = [
   { label: copy.source, value: (entry) => entry.current?.evidence.source ?? '' },
 ];
 
+enum PrintedPart {
+  COST_SHEET = 'costSheet',
+  HISTORY = 'history',
+}
+
+const allParts: PrintedParts = { isCostSheetPrinted: true, isHistoryPrinted: true };
+
 export function DossierScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params['opportunityId'] ?? '';
@@ -77,6 +88,16 @@ export function DossierScreen(): ReactNode {
 
 function DossierContent(props: DossierContentProps): ReactNode {
   const { view } = props;
+  const [printed, setPrinted] = useState<PrintedParts>(allParts);
+  const exportPdf = async (form: FormData): Promise<boolean> => {
+    setPrinted({
+      isCostSheetPrinted: form.has(PrintedPart.COST_SHEET),
+      isHistoryPrinted: form.has(PrintedPart.HISTORY),
+    });
+    await nextFrame();
+    window.print();
+    return true;
+  };
   return (
     <article className="dossier">
       <header className="dossier-head">
@@ -104,11 +125,36 @@ function DossierContent(props: DossierContentProps): ReactNode {
             {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)}
           </p>
           <p>{copy.breakEvenNote}</p>
+          <FormDialog
+            description={copy.exportDossierText}
+            isSaving={false}
+            onSubmit={exportPdf}
+            problems={[]}
+            submitLabel={copy.generatePdf}
+            title={copy.exportDossier}
+            triggerIcon={IconKind.FILE}
+            triggerLabel={copy.exportDossier}
+            triggerSize={ButtonSize.SMALL}
+            triggerTone={ButtonTone.SECONDARY}
+          >
+            <CheckboxField
+              isDefaultChecked={printed.isCostSheetPrinted}
+              label={copy.includeCostSheet}
+              name={PrintedPart.COST_SHEET}
+            />
+            <CheckboxField
+              isDefaultChecked={printed.isHistoryPrinted}
+              label={copy.includeHistory}
+              name={PrintedPart.HISTORY}
+            />
+          </FormDialog>
         </div>
       </header>
       <VerdictPanel analysis={view.lot.analysis} />
       <ResultsPanel analysis={view.lot.analysis} />
-      <CostTable view={view.lot} />
+      <div className="print-part" data-print={printed.isCostSheetPrinted ? undefined : 'hidden'}>
+        <CostTable view={view.lot} />
+      </div>
       <section className="panel">
         <h2>{copy.saleTerms}</h2>
         <SaleTermsFigures terms={view.lot.saleTerms} />
@@ -124,7 +170,9 @@ function DossierContent(props: DossierContentProps): ReactNode {
         <h2>{copy.professionalReviews}</h2>
         <ReviewsSummary view={view.lot} />
       </section>
-      <HistoryPanel view={view.lot} />
+      <div className="print-part" data-print={printed.isHistoryPrinted ? undefined : 'hidden'}>
+        <HistoryPanel view={view.lot} />
+      </div>
     </article>
   );
 }
@@ -172,11 +220,22 @@ function FactsTable(props: DossierPartProps): ReactNode {
   );
 }
 
+async function nextFrame(): Promise<void> {
+  await new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+  });
+}
+
 type CostRow = {
   amountInCents: number | null;
   evidence: EvidenceClass;
   kind: CostLineKind;
   label: string;
+};
+
+type PrintedParts = {
+  isCostSheetPrinted: boolean;
+  isHistoryPrinted: boolean;
 };
 
 type DossierPartProps = {

@@ -191,6 +191,9 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
     );
   });
   fireEvent.click(within(section('Lances deste lote')).getByRole('button', { name: 'Remover' }));
+  const removal = await screen.findByRole('dialog', { name: /^Remover o lance de R\$/u });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(removal).getByRole('button', { name: 'Remover lance' }));
   await waitFor(() => {
     expect(within(section('Lances deste lote')).queryByRole('listitem')).toBeNull();
   });

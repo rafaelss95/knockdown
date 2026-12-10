@@ -4,6 +4,7 @@ import { Icon } from '#source/client/parts/icon.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 
 export enum ButtonTone {
+  DANGER = 'danger',
   PRIMARY = 'primary',
   SECONDARY = 'secondary',
   TEXT = 'text',
@@ -107,6 +108,8 @@ export function buttonLook(tone: ButtonTone | undefined, size: ButtonSize | unde
 
 function buttonClass(tone: ButtonTone): string {
   switch (tone) {
+    case ButtonTone.DANGER:
+      return 'button button-danger';
     case ButtonTone.PRIMARY:
       return 'button';
     case ButtonTone.SECONDARY:

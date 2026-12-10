@@ -253,6 +253,9 @@ export const copy = {
   exitRule: 'Regra para sair antes da venda',
   expectedFormat: 'Ver o formato esperado',
   expectedFormatNote: '12 colunas · o cabeçalho é validado antes de gravar',
+  exportDossier: 'Exportar dossiê',
+  exportDossierText:
+    'O PDF sai com as seções que estão abertas no dossiê, em papel A4 e no tema claro.',
   failedHelp:
     'Seus lances e os dados do grupo estão salvos. Nada foi alterado no lote. Se o problema continuar, tente de novo ou volte para a lista de lotes.',
   failedTitle: 'Algo deu errado do nosso lado',
@@ -296,7 +299,9 @@ export const copy = {
   foreignListTitle: 'Este arquivo não é uma lista da CAIXA',
   formula: 'Fórmula',
   garage: 'Garagem',
+  generatePdf: 'Gerar PDF',
   generatedBy: 'Gerado por',
+  goBack: 'Voltar',
   goToLots: 'Ir para lotes',
   gridLayout: 'Ver em grade',
   groundFloor: 'Térreo',
@@ -319,6 +324,8 @@ export const copy = {
     'As partes já enviadas foram salvas. Envie o mesmo arquivo de novo para terminar. Os lotes que já estão no Knockdown não se repetem.',
   importStoppedTitle: 'A importação parou no meio',
   imports: 'Importações',
+  includeCostSheet: 'Incluir planilha de custos',
+  includeHistory: 'Incluir histórico',
   incomeTaxNote:
     'O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.',
   interest: 'Juros',
@@ -495,6 +502,8 @@ export const copy = {
   rejectedRowsHelp:
     'O Knockdown nunca adivinha uma linha que não consegue ler. Corrija a linha no arquivo e importe de novo, ou adicione o lote à mão.',
   remove: 'Remover',
+  removeBid: 'Remover lance',
+  removeBidText: 'A remoção fica no histórico do lote, com autor e data.',
   removeFilter: 'Remover o filtro',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
   resetFilters: 'Limpar filtros',
@@ -1529,6 +1538,10 @@ export function decisionRuleText(rule: string): string {
 
 export function memberTermsText(contribution: string, share: string): string {
   return `teto ${contribution} · cota ${share}`;
+}
+
+export function removeBidTitle(amount: string): string {
+  return `Remover o lance de ${amount}?`;
 }
 
 export function calculatedAtText(stage: string, price: string): string {

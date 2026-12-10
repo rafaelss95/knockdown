@@ -4,12 +4,19 @@ import type { LotPageView } from '#source/contract/api.ts';
 import type { Bid, LotAnalysis } from '#source/contract/shared.ts';
 import type { BidTerms } from '#source/domain/bid.ts';
 import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots.ts';
-import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy.ts';
+import {
+  bidStatusLabel,
+  copy,
+  paymentMethodLabel,
+  removeBidTitle,
+  stageLabel,
+} from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
 import { FormError, formText, submittedForm } from '#source/client/forms.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { ConfirmDialog } from '#source/client/parts/confirm-dialog.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
 import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
@@ -131,7 +138,8 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               onStatus={(status) =>
                 listAction.run(async () => changeBidStatus(opportunityId, bid.id, { status }))
               }
-              onUndo={() => listAction.run(async () => undoBid(opportunityId, bid.id))}
+              isBusy={listAction.isSaving()}
+              onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
             />
           ))}
         </ul>
@@ -252,9 +260,14 @@ function BidItem(props: BidItemProps): ReactNode {
             {bidStatusLabel(status)}
           </Button>
         ))}
-        <Button onClick={() => props.onUndo()} size={ButtonSize.SMALL} tone={ButtonTone.TEXT}>
-          {copy.remove}
-        </Button>
+        <ConfirmDialog
+          confirmLabel={copy.removeBid}
+          isBusy={props.isBusy}
+          onConfirm={props.onUndo}
+          text={copy.removeBidText}
+          title={removeBidTitle(formatMoney(props.bid.amountInCents))}
+          triggerLabel={copy.remove}
+        />
       </div>
     </li>
   );
@@ -311,6 +324,7 @@ type BidFieldsProps = {
 
 type BidItemProps = {
   bid: Bid;
+  isBusy: boolean;
   onStatus: (status: BidStatus) => Promise<boolean>;
   onUndo: () => Promise<boolean>;
 };
