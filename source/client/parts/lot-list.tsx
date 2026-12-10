@@ -171,10 +171,12 @@ function LotCard(props: LotItemProps): ReactNode {
             {stageWaitSummary(analysis.stageWait)}
           </p>
         )}
-        <p className="lot-card-note">
-          {copy.notesPrefix} {notesText(props.item)}
-        </p>
-        <TriageButtons item={props.item} onChanged={props.onChanged} />
+        <div className="lot-card-foot">
+          <p className="lot-card-note">
+            {copy.notesPrefix} {notesText(props.item)}
+          </p>
+          <TriageButtons item={props.item} onChanged={props.onChanged} />
+        </div>
       </div>
     </li>
   );

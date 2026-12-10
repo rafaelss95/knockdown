@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
+import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 export enum SkeletonVariant {
   FORM = 'form',
@@ -7,6 +8,9 @@ export enum SkeletonVariant {
 }
 
 export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
+  const isPhone = usePhoneScreen();
+  const variant =
+    isPhone && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
   const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
   const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (
@@ -15,7 +19,7 @@ export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
         <span className="skeleton-bar" data-size="title" />
         <span className="skeleton-bar" data-size="line" />
       </div>
-      <div className="skeleton-body" data-variant={props.variant}>
+      <div className="skeleton-body" data-variant={variant}>
         {rows.map((row) => (
           <div className="skeleton-item" key={row}>
             <span className="skeleton-bar" data-size="media" />

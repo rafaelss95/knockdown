@@ -67,14 +67,25 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
               data-tone={props.rowTone?.(row) ?? undefined}
               key={props.rowKey(row)}
             >
-              <div className="data-card-title">{first.value(row)}</div>
+              <div className="data-card-title">
+                {first.value(row)}
+                {rest
+                  .filter((column) => column.isCardBadge === true)
+                  .map((column) => (
+                    <span className="data-card-badge" key={column.label}>
+                      {column.value(row)}
+                    </span>
+                  ))}
+              </div>
               <dl className="data-card-fields">
-                {rest.map((column) => (
-                  <div className="data-card-field" key={column.label}>
-                    <dt>{column.label}</dt>
-                    <dd>{column.value(row)}</dd>
-                  </div>
-                ))}
+                {rest
+                  .filter((column) => column.isCardBadge !== true)
+                  .map((column) => (
+                    <div className="data-card-field" key={column.label}>
+                      <dt>{column.label}</dt>
+                      <dd>{column.value(row)}</dd>
+                    </div>
+                  ))}
               </dl>
             </li>
           ))}
@@ -85,6 +96,7 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
 }
 
 export type DataColumn<T> = {
+  isCardBadge?: boolean | undefined;
   isNumber?: boolean | undefined;
   label: string;
   value: (row: T) => ReactNode;

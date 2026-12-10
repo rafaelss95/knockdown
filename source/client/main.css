@@ -865,8 +865,13 @@ textarea,
   width: 0.8125rem;
 }
 
+.badge[data-tone="admin"],
+.badge[data-tone="role"] {
+  background: transparent;
+  border: 0.0625rem solid var(--color-line);
+}
+
 .badge[data-tone="admin"] {
-  background: var(--color-tint-amber);
   color: var(--color-amber);
 }
 
@@ -2536,6 +2541,20 @@ textarea,
 
 .card .card-handle {
   z-index: 1;
+}
+
+.lot-card-foot {
+  align-items: center;
+  border-top: 0.0625rem solid var(--color-line);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.625rem;
+}
+
+.lot-card-foot > .triage-buttons {
+  flex: none;
 }
 
 .lot-card-place,
@@ -4331,8 +4350,16 @@ textarea.field-control {
 }
 
 .data-card-title {
+  align-items: center;
+  display: flex;
   font-size: 0.8125rem;
   font-weight: 600;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.data-card-badge {
+  flex: none;
 }
 
 .data-card-fields {
@@ -4476,7 +4503,10 @@ textarea.field-control {
 }
 
 .import-menu {
+  border-radius: var(--radius-card);
+  gap: 0.25rem;
   max-width: 22rem;
+  padding: 0.5rem;
 }
 
 .import-choice {
@@ -4523,7 +4553,7 @@ textarea.field-control {
   font-size: 0.6875rem;
   line-height: 1.5;
   margin: 0;
-  padding-top: 0.625rem;
+  padding: 0.625rem 0.5rem 0.25rem;
 }
 
 .format-list {
@@ -4941,6 +4971,10 @@ li:last-child > .row-trigger {
 }
 
 @media (--small-screen) {
+  .skeleton {
+    padding-top: 1.25rem;
+  }
+
   .toast-viewport {
     bottom: 5.5rem;
     left: 1.25rem;
@@ -5044,7 +5078,7 @@ li:last-child > .row-trigger {
 
   .content {
     gap: 1rem;
-    padding: 0 var(--space-gutter) 6.5rem;
+    padding: 0 var(--space-gutter) 1.5rem;
   }
 
   .page-header {
@@ -5101,13 +5135,10 @@ li:last-child > .row-trigger {
   }
 
   .tab-bar {
-    bottom: 0;
+    background: var(--color-background);
     display: block;
-    left: 0;
-    padding: 0 1rem 0.75rem;
-    position: fixed;
-    right: 0;
-    z-index: 20;
+    flex: none;
+    padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   }
 
   .tab-navigation {
@@ -5289,10 +5320,6 @@ li:last-child > .row-trigger {
   .lot-cards {
     gap: 0.75rem;
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lot-card {
-    padding: 0.875rem;
   }
 
   .lot-card-title {

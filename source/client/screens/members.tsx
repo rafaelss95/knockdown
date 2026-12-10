@@ -51,6 +51,7 @@ function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMemb
     { label: copy.partners, value: (member) => <MemberName name={member.displayName} /> },
     { label: copy.email, value: (member) => member.email },
     {
+      isCardBadge: true,
       label: copy.role,
       value: (member) =>
         member.email === adminEmail ? (
@@ -58,7 +59,9 @@ function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMemb
             {copy.adminRole}
           </span>
         ) : (
-          <span data-example="true">{copy.partnerRole}</span>
+          <span className="badge" data-example="true" data-tone="role">
+            {copy.partnerRole}
+          </span>
         ),
     },
   ];
