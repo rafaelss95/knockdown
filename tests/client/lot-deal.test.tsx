@@ -52,7 +52,7 @@ function type(field: HTMLElement, value: string): void {
 
 test('shows the deal of the group with the pocket limits, tasks, and records', async () => {
   await openReferenceLot();
-  const deal = section('Membros');
+  const deal = section('Negócio: quem entrou');
   expect(within(deal).getAllByRole('listitem')).toHaveLength(DEAL_MEMBER_COUNT);
   expect(deal).toHaveTextContent('Limita o grupo');
   expect(section('Teto do grupo')).toHaveTextContent('Lance máximo pelo bolso');
@@ -73,31 +73,38 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
 
 test('joins the deal, sets the shares, and changes a member', async () => {
   await openNewLot();
-  fireEvent.click(within(section('Membros')).getByRole('button', { name: 'Entrar neste negócio' }));
-  const member = await within(section('Membros')).findByRole('listitem');
-  const form = await openDialog(member, 'Alterar', 'owner');
+  fireEvent.click(
+    within(section('Negócio: quem entrou')).getByRole('button', { name: 'Entrar neste negócio' }),
+  );
+  const edit = await within(section('Negócio: quem entrou')).findByRole('button', {
+    name: 'Alterar',
+  });
+  const form = await openDialog(edit.closest('li') ?? document.body, 'Alterar', 'owner');
   type(within(form).getByLabelText('Aporte máximo'), '40.000,00');
   await chooseOption(within(form).getByLabelText('Papel'), 'Titular do lance');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();
   await waitFor(() => {
-    expect(within(section('Membros')).getByRole('listitem')).toHaveTextContent(
+    expect(within(section('Negócio: quem entrou')).getByRole('listitem')).toHaveTextContent(
       'owner · Titular do lance',
     );
   });
   await chooseOption(
-    within(section('Membros')).getByLabelText('Cotas'),
+    within(section('Negócio: quem entrou')).getByLabelText('Cotas'),
     'Proporcional ao aporte máximo',
   );
   await waitFor(() => {
-    expect(within(section('Membros')).getByLabelText('Cotas')).toHaveTextContent(
+    expect(within(section('Negócio: quem entrou')).getByLabelText('Cotas')).toHaveTextContent(
       'Proporcional ao aporte máximo',
     );
   });
-  await chooseOption(within(section('Membros')).getByLabelText('Cotas'), 'Percentuais digitados');
+  await chooseOption(
+    within(section('Negócio: quem entrou')).getByLabelText('Cotas'),
+    'Percentuais digitados',
+  );
   await waitFor(() => {
-    expect(section('Membros')).toHaveTextContent(
+    expect(section('Negócio: quem entrou')).toHaveTextContent(
       'As cotas digitadas precisam somar 100,00%. Faltam:',
     );
   });

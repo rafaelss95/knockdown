@@ -195,7 +195,9 @@ export const copy = {
   criticalTasksOpen: 'Pendências críticas abertas',
   crossOriginRefused: 'Pedidos de outro site não podem alterar dados.',
   currentGroupTag: 'Atual',
+  dealNote: 'Cada negócio tem seus próprios participantes, com teto, cota e papel.',
   dealTerms: 'Estrutura da compra e regra de saída',
+  dealTitle: 'Negócio: quem entrou',
   debtKind: 'Tipo de dívida',
   debtLikelihood: 'Chance de ficar com o comprador',
   debtList: 'Dívidas',
@@ -432,7 +434,8 @@ export const copy = {
   openListing: 'Ver anúncio',
   openMap: 'Ver no mapa',
   openOriginal: 'Abrir no site original',
-  outsideDeal: 'Fora deste negócio',
+  outsideDeal: 'fora deste negócio',
+  outsideDealNote: 'não entrou, então não vota nem aporta aqui',
   pages: 'Páginas',
   parkingSpaces: 'Vagas',
   partOfAggregate: 'Parte da linha a detalhar',
@@ -1669,6 +1672,10 @@ export function pocketBindingText(name: string, contribution: string): string {
 
 export function decisionRuleText(rule: string): string {
   return `regra: ${rule.toLowerCase()}`;
+}
+
+export function memberTermsText(contribution: string, share: string): string {
+  return `teto ${contribution} · cota ${share}`;
 }
 
 export function calculatedAtText(stage: string, price: string): string {

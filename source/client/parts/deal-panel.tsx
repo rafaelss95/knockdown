@@ -1,8 +1,15 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { DealMember } from '#source/contract/shared.ts';
+import { initialsOf } from '#source/client/account.ts';
 import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots.ts';
-import { copy, groupProblemLabel, roleLabel, shareModeLabel } from '#source/client/copy.ts';
+import {
+  copy,
+  groupProblemLabel,
+  memberTermsText,
+  roleLabel,
+  shareModeLabel,
+} from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import {
   basisPointsToField,
@@ -34,6 +41,8 @@ const roleOptions = Object.values(MemberRole).map((role) => ({
 export function DealPanel(props: DealPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const opportunityId: string = props.view.opportunity.id;
+  const dealPersonIds = new Set(props.view.analysis.members.map((member) => member.personId));
+  const outsiders = props.view.people.filter((person) => !dealPersonIds.has(person.id));
   const chooseMode = (value: string): void => {
     const shareMode = enumValue(Object.values(ShareMode), value) ?? ShareMode.EQUAL;
     void action.run(async () => chooseShareMode(opportunityId, { shareMode }));
@@ -41,7 +50,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
   return (
     <section aria-labelledby="deal-title" className="panel">
       <div className="panel-head">
-        <h2 id="deal-title">{copy.members}</h2>
+        <h2 id="deal-title">{copy.dealTitle}</h2>
         <Button
           isDisabled={action.isSaving()}
           onClick={() => action.run(async () => joinDeal(opportunityId))}
@@ -69,7 +78,19 @@ export function DealPanel(props: DealPanelProps): ReactNode {
             view={props.view}
           />
         ))}
+        {outsiders.map((person) => (
+          <li className="member-row" data-tone="outside" key={person.id}>
+            <span className="person-mark">{initialsOf(person.displayName)}</span>
+            <div className="member-text">
+              <p className="member-name">
+                {person.displayName} · {copy.outsideDeal}
+              </p>
+              <p className="panel-note">{copy.outsideDealNote}</p>
+            </div>
+          </li>
+        ))}
       </ul>
+      <p className="panel-note">{copy.dealNote}</p>
       {props.view.analysis.groupProblems.map((problem) => (
         <p key={problem} className="warning">
           {groupProblemText(problem, props.view.analysis.members)}
@@ -108,6 +129,12 @@ function MemberItem(props: MemberItemProps): ReactNode {
         <p className="member-name">
           {props.member.displayName} · {roleLabel(props.member.role)}
           {isLimiting ? <Badge tone={BadgeTone.WARNING}>{copy.limitingMember}</Badge> : null}
+        </p>
+        <p className="panel-note">
+          {memberTermsText(
+            formatMoney(props.member.maximumContributionInCents),
+            formatPercent(props.view.analysis.groupPlan?.sharesInBasisPoints[props.index] ?? null),
+          )}
         </p>
         {memberPlan == null ? null : (
           <p className="panel-note">

@@ -7,6 +7,7 @@ import { enumValue } from '#source/client/enums.ts';
 import { formatCalendarDate } from '#source/client/format.ts';
 import { FormError, formText, formTexts } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
+import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import {
   CheckboxGroupField,
   SelectField,
@@ -73,14 +74,19 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
 export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   return (
     <>
-      <h3>{copy.neededReviews}</h3>
-      <ul className="stack">
+      <h3 className="section-title">{copy.neededReviews}</h3>
+      <ul className="review-list">
         {props.view.analysis.neededReviews.map((subject) => (
-          <li key={subject}>
-            {subjectText(subject)} ·{' '}
-            {props.view.analysis.uncoveredReviews.includes(subject)
-              ? copy.waitingForReview
-              : copy.reviewed}
+          <li className="review-row" key={subject}>
+            <span className="review-name">
+              {reviewSubjectLabel(subject)}
+              <span className="panel-note">{professionLabel(professionFor(subject))}</span>
+            </span>
+            {props.view.analysis.uncoveredReviews.includes(subject) ? (
+              <Badge tone={BadgeTone.WARNING}>{copy.waitingForReview}</Badge>
+            ) : (
+              <Badge tone={BadgeTone.PROFIT}>{copy.reviewed}</Badge>
+            )}
           </li>
         ))}
       </ul>
