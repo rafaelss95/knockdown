@@ -4760,11 +4760,12 @@ li:last-child > .row-trigger {
     border-bottom: 0.0625rem solid var(--color-line);
     column-gap: 0.5rem;
     grid-template-areas:
-      "breadcrumb breadcrumb breadcrumb"
-      "title actions account"
-      "subtitle subtitle subtitle"
-      "details details details";
-    grid-template-columns: minmax(0, 1fr) auto auto;
+      "breadcrumb breadcrumb"
+      "title account"
+      "subtitle subtitle"
+      "actions actions"
+      "details details";
+    grid-template-columns: minmax(0, 1fr) auto;
     margin: 0 calc(-1 * var(--space-gutter));
     padding: 0.5rem var(--space-gutter) 0.75rem;
     position: sticky;
@@ -4786,20 +4787,13 @@ li:last-child > .row-trigger {
     grid-area: account;
   }
 
-  .page-header[data-actions="stacked"] {
-    grid-template-areas:
-      "breadcrumb breadcrumb"
-      "title account"
-      "subtitle subtitle"
-      "actions actions"
-      "details details";
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .page-header[data-actions="stacked"] .page-actions {
+  .page-actions {
     flex-wrap: wrap;
     justify-content: flex-start;
-    padding-top: 0.5rem;
+  }
+
+  .page-actions:empty {
+    display: none;
   }
 
   .page-header .avatar {

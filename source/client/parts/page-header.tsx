@@ -3,11 +3,7 @@ import { AccountMenu, MenuPlacement } from '#source/client/parts/account-menu.ts
 
 export function PageHeader(props: PageHeaderProps): ReactNode {
   return (
-    <header
-      className="page-header"
-      data-actions={props.areActionsStacked === true ? 'stacked' : undefined}
-      data-size={props.isCompact === true ? 'compact' : undefined}
-    >
+    <header className="page-header" data-size={props.isCompact === true ? 'compact' : undefined}>
       {props.breadcrumb ? (
         <nav aria-label={props.title} className="breadcrumb">
           {props.breadcrumb}
@@ -26,7 +22,6 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
 
 type PageHeaderProps = {
   actions?: ReactNode;
-  areActionsStacked?: boolean;
   breadcrumb?: ReactNode;
   details?: ReactNode;
   isCompact?: boolean;
