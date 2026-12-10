@@ -229,7 +229,7 @@ test('shows in the feed whether the CAIXA list could be downloaded', async () =>
   });
   expect(feed).toHaveTextContent('A lista pode ser baixada sem upload');
   expect(feed).toHaveTextContent(
-    'A CAIXA recusou o download. Continue enviando o arquivo à mão (403)',
+    'A CAIXA recusou o download. Continue enviando o arquivo manualmente (403)',
   );
 });
 

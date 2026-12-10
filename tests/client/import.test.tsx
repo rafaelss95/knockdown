@@ -15,12 +15,14 @@ async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
-  await screen.findByLabelText('Arquivo da lista da CAIXA');
+  fireEvent.click(await screen.findByRole('button', { name: 'Importar manualmente' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: /^Enviar a lista da CAIXA/u }));
+  await screen.findByLabelText('Arquivo da lista da CAIXA (.csv)');
   return worker;
 }
 
 function choose(file: File): void {
-  const input = screen.getByLabelText('Arquivo da lista da CAIXA');
+  const input = screen.getByLabelText('Arquivo da lista da CAIXA (.csv)');
   fireEvent.change(input, { target: { files: [file] } });
   fireEvent.submit(input.closest('form') ?? input);
 }
@@ -38,10 +40,14 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
   ).resolves.toBeVisible();
   expect(document.body).toHaveTextContent('Linha 8: Falta o número do imóvel');
   expect(worker.requests.filter((request) => request.endsWith('/import/parts'))).toHaveLength(1);
-  expect(worker.requests.slice(-LAST_REQUEST_COUNT)).toEqual([
+  const finish = worker.requests.findIndex((request) => request.endsWith('/import/finish'));
+  expect(worker.requests.slice(finish, finish + LAST_REQUEST_COUNT)).toEqual([
     expect.stringMatching(/\/import\/finish$/u),
     expect.stringMatching(/\/settle$/u),
   ]);
+  await waitFor(() => {
+    expect(document.body).toHaveTextContent('list-se.csv');
+  });
   expect(document.querySelector('progress')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -71,4 +77,16 @@ test('stops after four failed parts in a row and says what happened', async () =
     expect(screen.getByRole('alert')).toHaveTextContent('A importação parou no meio');
   });
   expect(screen.getByRole('button', { name: 'Importar' })).not.toHaveAttribute('aria-busy', 'true');
+});
+
+test('shows the expected format and the last run of the group', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
+  await expect(screen.findByText('Última execução')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Importar manualmente' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: /^Ver o formato esperado/u }));
+  const format = await screen.findByRole('dialog', { name: 'Ver o formato esperado' });
+  expect(format).toHaveTextContent('N° do imóvel');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
