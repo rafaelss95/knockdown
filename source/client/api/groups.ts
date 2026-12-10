@@ -1,20 +1,14 @@
 import type {
-  AssumptionsRequest,
   BidsView,
   BoardView,
   CreatedGroup,
-  CreatedLot,
   GroupLotsView,
   GroupsView,
   ImportFinishRequest,
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
-  MemberRequest,
   NewGroupRequest,
-  NewLotRequest,
-  RuleRequest,
-  SearchRequest,
   SettingsView,
   SettleView,
 } from "#source/contract/api.ts";
@@ -51,25 +45,6 @@ export async function loadSettings(groupId: string): Promise<SettingsView> {
   return getJson<SettingsView>(`${GROUPS_PATH}/${groupId}/settings`);
 }
 
-export async function addMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/members`, request);
-}
-
-export async function saveAssumptions(
-  groupId: string,
-  request: AssumptionsRequest,
-): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/assumptions`, request);
-}
-
-export async function saveRule(groupId: string, request: RuleRequest): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/rules`, request);
-}
-
-export async function saveSearch(groupId: string, request: SearchRequest): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/search`, request);
-}
-
 export async function sendListPart(
   groupId: string,
   request: ImportPartRequest,
@@ -91,8 +66,4 @@ export async function settleBoard(groupId: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {
-  return postJson<CreatedLot>(`${GROUPS_PATH}/${groupId}/opportunities`, request);
 }

@@ -1,27 +1,34 @@
-import { createContext, createEffect, createSignal, useContext } from "solid-js";
+import { createSignal } from "solid-js";
 
-export const CurrentGroupContext = createContext<CurrentGroup>();
+const STORAGE_KEY = "current-group";
+const [groupId, setGroupId] = createSignal<string | null>(null);
 
-export function createCurrentGroup(): CurrentGroup {
-  const [groupId, setGroupId] = createSignal<string | null>(null);
-  return { groupId, show: setGroupId };
+export function currentGroupId(): string | null {
+  return groupId();
 }
 
-export function useCurrentGroup(groupId: () => string): void {
-  const current = useContext(CurrentGroupContext);
-  createEffect(groupId, (id) => {
-    current.show(id);
-    return () => {
-      current.show(null);
-    };
-  });
+export function chooseCurrentGroup(id: string | null): void {
+  setGroupId(id);
+  writeStoredGroupId(id);
 }
 
-export function currentGroupId(): () => string | null {
-  return useContext(CurrentGroupContext).groupId;
+export function storedGroupId(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
-export type CurrentGroup = {
-  groupId: () => string | null;
-  show: (groupId: string | null) => void;
-};
+function writeStoredGroupId(id: string | null): boolean {
+  try {
+    if (id == null) {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, id);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}

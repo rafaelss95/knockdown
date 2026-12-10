@@ -1,0 +1,46 @@
+import { BadgeTone } from "#source/client/components/badge.tsx";
+import { BidStatus } from "#source/domain/bid.ts";
+import { Verdict } from "#source/domain/verdict.ts";
+
+export function bidStatusTone(status: BidStatus): BadgeTone {
+  switch (status) {
+    case BidStatus.WON: {
+      return BadgeTone.GREEN;
+    }
+    case BidStatus.LOST: {
+      return BadgeTone.RED;
+    }
+    case BidStatus.OUTBID: {
+      return BadgeTone.GOLD;
+    }
+    case BidStatus.PLACED: {
+      return BadgeTone.NEUTRAL;
+    }
+    case BidStatus.PLANNED: {
+      return BadgeTone.NEUTRAL;
+    }
+    case BidStatus.WITHDRAWN: {
+      return BadgeTone.NEUTRAL;
+    }
+  }
+}
+
+export function verdictTone(verdict: Verdict): BadgeTone {
+  switch (verdict) {
+    case Verdict.WORTHWHILE: {
+      return BadgeTone.GREEN;
+    }
+    case Verdict.AT_RISK: {
+      return BadgeTone.GOLD;
+    }
+    case Verdict.BELOW_TARGET: {
+      return BadgeTone.GOLD;
+    }
+    case Verdict.INCOMPLETE: {
+      return BadgeTone.NEUTRAL;
+    }
+    case Verdict.LOSS: {
+      return BadgeTone.RED;
+    }
+  }
+}

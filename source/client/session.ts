@@ -1,10 +1,6 @@
 import { createSignal } from "solid-js";
 
-const [hasSessionEnded, setSessionEnded] = createSignal(false);
-
-export function isSignedOut(): boolean {
-  return hasSessionEnded();
-}
+const [, setSessionEnded] = createSignal(false);
 
 export function markSignedOut(): void {
   setSessionEnded(true);
