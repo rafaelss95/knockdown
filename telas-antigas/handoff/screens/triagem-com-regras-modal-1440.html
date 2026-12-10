@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      tailwind = { config: { corePlugins: { preflight: false } } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F3F4F1">
+    <div
+      data-pencil-name="Triagem com regras (modal) — 1440 (claro)"
+      class="box-border w-[1440px] h-[900px] flex flex-col gap-0 justify-start items-start bg-[#F3F4F1] overflow-hidden relative"
+    >
+      <div
+        data-pencil-name="Quadro Barra"
+        class="box-border w-full h-[60px] shrink-0 flex flex-row gap-0 p-[0px_28px] justify-between items-center bg-[#FFFFFF] [border-width:0px_0px_1px_0px] [border-style:solid] [border-color:#E3E6DF] relative [z-index:0]"
+      >
+        <div
+          data-pencil-name="Quadro Barra Marca"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] justify-start items-center"
+        >
+          <div
+            data-pencil-name="Quadro Marca Simbolo"
+            class="box-border w-[26px] shrink-0 h-[26px] flex flex-col gap-0 justify-center items-center bg-[#D8A44E] rounded-[5px]"
+          >
+            <div
+              data-pencil-name="Martelo logo"
+              class="box-border w-[14px] h-[14px] shrink-0 bg-[#00000000] relative"
+            >
+              <svg
+                data-pencil-name="Martelo logo parte"
+                viewBox="0 0 14 14"
+                preserveAspectRatio="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[14px] h-[14px] absolute left-0 top-0 overflow-visible [z-index:0]"
+              >
+                <path
+                  d="M11.025 9.669l.744 .306 .306 .744v.744l-.306 .743-.744 .307h-9.975l-.744-.307-.306-.743v-.744l.306-.744 .744-.306z"
+                  fill="#14171a"
+                />
+              </svg>
+              <svg
+                data-pencil-name="Martelo logo parte"
+                viewBox="0 0 14 14"
+                preserveAspectRatio="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[14px] h-[14px] absolute left-0 top-0 overflow-visible [z-index:1]"
+              >
+                <path
+                  d="M7.481 6.037l.7-.218 .7 .35 4.9 5.819 .219 .743-.35 .657-.131 .087-.7 .219-.7-.35-4.856-5.819-.263-.744 .35-.656z"
+                  fill="#14171a"
+                />
+              </svg>
+              <svg
+                data-pencil-name="Martelo logo parte"
+                viewBox="0 0 14 14"
+                preserveAspectRatio="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[14px] h-[14px] absolute left-0 top-0 overflow-visible [z-index:2]"
+              >
+                <path
+                  d="M7.131 .569l.875-.263 .875 .438 1.313 1.575 .306 .875-.481 .875-5.032 4.244-.918 .306-.832-.482-1.356-1.531-.262-.918 .437-.875z"
+                  fill="#14171a"
+                />
+              </svg>
+              <svg
+                data-pencil-name="Martelo logo parte"
+                viewBox="0 0 14 14"
+                preserveAspectRatio="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[14px] h-[14px] absolute left-0 top-0 overflow-visible [z-index:3]"
+              >
+                <path
+                  d="M2.1 4.025l.525-.131 .481 .218 2.756 3.282 .132 .525-.219 .481 .131-.131-.525 .175-.481-.263-2.756-3.237-.175-.525 .262-.481z"
+                  fill="#14171a"
+                />
+              </svg>
+              <svg
+                data-pencil-name="Martelo logo parte"
+                viewBox="0 0 14 14"
+                preserveAspectRatio="none"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[14px] h-[14px] absolute left-0 top-0 overflow-visible [z-index:4]"
+              >
+                <path
+                  d="M6.213 .613l.524-.175 .482 .262 2.712 3.238 .175 .525-.262 .481 .131-.088-.481 .175-.525-.262-2.713-3.282-.175-.525 .263-.481z"
+                  fill="#14171a"
+                />
+              </svg>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Quadro Marca Nome"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-bold tracking-[-0.4px] text-left [white-space:nowrap]"
+          >
+            knockdown
+          </div>
+          <div
+            data-pencil-name="Seletor de grupo"
+            class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[5px_10px] justify-start items-center [outline:1px_solid_#DDE2DB] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Grupo atual"
+              class="text-[12.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Aracaju
+            </div>
+            <svg
+              data-pencil-name="Seta do seletor"
+              viewBox="0 0 12 12"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="chevron-down"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+            >
+              <path
+                d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+                fill="#68706f"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="Quadro Barra Nav"
+            class="box-border w-fit shrink-0 h-full flex flex-row gap-[20px] p-[0px_0px_0px_18px] justify-start items-center"
+          >
+            <div
+              data-pencil-name="Quadro Nav Lotes"
+              class="box-border w-fit shrink-0 h-full flex flex-col gap-0 justify-center items-start"
+            >
+              <div
+                data-pencil-name="Quadro Nav Lotes Texto"
+                class="text-[12.5px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+              >
+                Lotes
+              </div>
+            </div>
+            <div
+              data-pencil-name="Quadro Nav Quadro"
+              class="box-border w-fit shrink-0 h-full flex flex-col gap-0 justify-center items-start"
+            >
+              <div
+                data-pencil-name="Quadro Nav Quadro Texto"
+                class="text-[12.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+              >
+                Triagem
+              </div>
+              <div
+                data-pencil-name="Quadro Nav Quadro Marca"
+                class="box-border w-full h-[2px] shrink-0 bg-[#A2700F]"
+              ></div>
+            </div>
+            <div
+              data-pencil-name="Quadro Nav Meus lances"
+              class="box-border w-fit shrink-0 h-full flex flex-col gap-0 justify-center items-start"
+            >
+              <div
+                data-pencil-name="Quadro Nav Meus lances Texto"
+                class="text-[12.5px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+              >
+                Meus lances
+              </div>
+            </div>
+            <div
+              data-pencil-name="Quadro Nav Grupo"
+              class="box-border w-fit shrink-0 h-full flex flex-col gap-0 justify-center items-start"
+            >
+              <div
+                data-pencil-name="Quadro Nav Grupo Texto"
+                class="text-[12.5px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+              >
+                Meus grupos
+              </div>
+            </div>
+            <div
+              data-pencil-name="Quadro Nav Importação"
+              class="box-border w-fit shrink-0 h-full flex flex-col gap-0 justify-center items-start"
+            >
+              <div
+                data-pencil-name="Quadro Nav Importação Texto"
+                class="text-[12.5px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+              >
+                Importações
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Quadro Barra Direita"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[14px] justify-start items-center"
+        >
+          <div
+            data-pencil-name="Ação: Ajuda vocabulário"
+            class="box-border w-[28px] shrink-0 h-[28px] flex flex-col gap-0 justify-center items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <svg
+              data-pencil-name="Ícone ajuda"
+              viewBox="0 0 14 14"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="book-open"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[14px] h-[14px] shrink-0 overflow-visible"
+            >
+              <path
+                d="M1.47 1.203q-.281 .058-.533 .308-.124 .126-.195 .232-.069 .106-.113 .274l-.041 .126v7.964l.041 .126q.044 .154 .113 .267 .071 .113 .181 .226 .212 .208 .465 .307l.109 .041 3.514 .014q.393 .014 .519 .027 .099 .014 .195 .072l.027 .014q.353 .181 .534 .516 .054 .113 .082 .205 .03 .089 .044 .287 .014 .195 .048 .28 .038 .082 .133 .175 .099 .088 .175 .126 .078 .034 .232 .034 .154 0 .229-.034 .079-.038 .174-.126 .099-.093 .134-.175 .037-.085 .051-.28 .014-.198 .041-.287 .031-.092 .085-.192 .182-.348 .534-.529l.027-.014q.096-.058 .195-.072 .126-.013 .519-.027l3.514-.014 .109-.041q.253-.099 .465-.307 .11-.113 .178-.226 .072-.113 .116-.267l.041-.126v-7.964l-.041-.126q-.044-.168-.116-.274-.068-.106-.191-.232-.253-.25-.547-.308-.14-.041-1.764-.034-1.624 .007-1.822 .034-.755 .113-1.37 .574-.1 .072-.267 .233-.168 .16-.226 .239-.054 .075-.068 .075-.014 0-.072-.075-.054-.079-.222-.239-.167-.161-.267-.233-.488-.376-1.049-.516-.253-.072-.54-.078-.287-.007-1.617-.007-1.65 0-1.763 .027zM4.802 2.338q.657 .072 1.104 .519 .451 .448 .506 1.091 0 .167 .007 3.219 .007 3.053-.007 3.053l-.126-.055q-.24-.126-.561-.198-.096-.028-.407-.028l-3.568-.013v-7.602h1.429q1.428 0 1.623 .028zM12.25 6.118v3.808l-3.568 .013q-.311 0-.407 .028-.321 .072-.561 .198l-.126 .055q-.014 0-.007-3.053 .007-3.052 .007-3.219 .055-.615 .475-1.063 .212-.226 .506-.366 .294-.14 .588-.167 .167-.014 1.623-.028h1.47z"
+                fill="#68706f"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="Tema Alternar"
+            class="box-border w-[28px] shrink-0 h-[28px] flex flex-col gap-0 justify-center items-center bg-[#00000000] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[6px]"
+          >
+            <svg
+              data-pencil-name="Tema Alternar Icone"
+              viewBox="0 0 14 14"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="moon"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[14px] h-[14px] shrink-0 overflow-visible"
+            >
+              <path
+                d="M6.566 1.189q-1.121 .086-2.129 .575-1.385 .673-2.239 1.921-.855 1.244-1.009 2.782-.027 .225-.013 .68 .013 .455 .041 .68 .171 1.077 .673 1.989 .503 .91 1.302 1.607 .561 .478 1.231 .813 .673 .335 1.388 .475 .348 .072 .55 .093 .205 .02 .653 .02 .365 0 .506-.007 .14-.006 .307-.034 1.959-.307 3.302-1.668 .954-.95 1.374-2.17 .267-.797 .321-1.566 .028-.434-.239-.693-.267-.26-.643-.26-.14 0-.252 .037-.113 .035-.281 .13-.208 .113-.266 .14-.558 .24-1.091 .267-.854 .027-1.603-.407-.748-.434-1.128-1.203-.167-.321-.239-.629-.068-.307-.068-.687 0-.42 .089-.762 .092-.345 .317-.735 .082-.154 .117-.26 .037-.106 .037-.246 0-.14-.027-.253-.058-.236-.246-.41-.188-.178-.427-.219-.127-.013-.308 0zM6.173 2.464q-.027 .055-.096 .223-.42 1.192-.113 2.382 .267 1.09 1.077 1.89 .954 .964 2.352 1.176 .198 .027 .519 .027 .321 0 .533-.027 .25-.045 .557-.127 .312-.085 .506-.167l.069-.028v.041q.013 .042-.065 .308-.075 .267-.116 .421-.127 .321-.332 .687-.202 .362-.41 .628-.588 .742-1.415 1.19-.824 .448-1.75 .554-.923 .106-1.832-.175-1.036-.307-1.829-1.035-.789-.728-1.182-1.737-.308-.813-.308-1.709 0-.895 .321-1.695 .352-.896 1.029-1.572 .68-.68 1.576-1.046 .195-.082 .488-.164 .294-.086 .394-.086 .041 0 .041 0 0 0-.014 .041z"
+                fill="#68706f"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="Quadro Avatar"
+            class="box-border w-[28px] shrink-0 h-[28px] flex flex-col gap-0 justify-center items-center bg-[#E3E6DF] rounded-[99px]"
+          >
+            <div
+              data-pencil-name="Quadro Avatar Iniciais"
+              class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              RA
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Quadro Corpo"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[12px] p-[20px_28px_24px_28px] justify-start items-start relative [z-index:1]"
+      >
+        <div
+          data-pencil-name="Quadro Cabeçalho"
+          class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+        >
+          <div
+            data-pencil-name="Quadro Título Bloco"
+            class="box-border w-fit shrink-0 h-fit flex flex-col gap-[3px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Quadro Título"
+              class="text-[24px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-bold tracking-[-0.6px] text-left [white-space:nowrap]"
+            >
+              Triagem
+            </div>
+            <div
+              data-pencil-name="Quadro Sub"
+              class="text-[11.5px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              293 lotes · 7 colunas · cada coluna mostra a sua regra de entrada
+            </div>
+          </div>
+          <div
+            data-pencil-name="Quadro Ações"
+            class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] justify-start items-center"
+          >
+            <div
+              data-pencil-name="Ação Criar lote à mão"
+              class="box-border w-fit shrink-0 h-[32px] flex flex-row gap-0 p-[0px_12px] justify-center items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[12px]"
+            >
+              <div
+                data-pencil-name="Texto criar lote"
+                class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+              >
+                Registrar lote manualmente
+              </div>
+            </div>
+            <div
+              data-pencil-name="Quadro Ver Regras"
+              class="box-border w-fit shrink-0 h-[30px] flex flex-row gap-[5px] p-[0px_11px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[6px]"
+            >
+              <svg
+                data-pencil-name="Quadro Ver Regras Icone"
+                viewBox="0 0 12 12"
+                preserveAspectRatio="xMidYMid meet"
+                data-icon-name="list-checks"
+                data-icon-set="lucide"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+              >
+                <path
+                  d="M4.415 2.016q-.082 .011-.143 .044-.059 .029-.923 .881l-.853 .85-.349-.346q-.228-.228-.31-.301-.097-.085-.164-.109-.065-.023-.185-.023-.12 0-.205 .035-.167 .085-.24 .272-.07 .185-.012 .364 .024 .061 .12 .164 .097 .102 .498 .504 .402 .401 .504 .498 .103 .096 .164 .12 .179 .058 .358 0 .073-.024 .24-.185 .17-.164 .926-.931l.838-.841q.217-.217 .266-.299 .047-.073 .047-.17v-.023q.012-.241-.164-.39-.173-.15-.413-.114zM6.407 2.016q-.155 .023-.275 .155-.12 .132-.132 .302 0 .12 .053 .24 .055 .12 .164 .19l.023 .024q.059 .038 .144 .05 .12 .011 .515 .023l3.733-.012 .085-.035q.228-.108 .275-.36 .047-.252-.132-.434-.12-.12-.287-.143-.085-.024-2.083-.024-1.998 0-2.083 .024zM6.325 5.531q-.085 .038-.164 .112-.076 .07-.108 .137-.03 .065-.035 .1-.006 .035-.006 .12 0 .132 .035 .217 .097 .179 .278 .252l.082 .023h4.237l.073-.035q.058-.038 .129-.108 .073-.074 .108-.138 .038-.067 .038-.211 0-.144-.035-.217-.085-.143-.24-.228l-.073-.047h-3.985q-.287 .012-.334 .023zM4.368 7.02q-.096 .023-.252 .164-.155 .137-.767 .761l-.853 .838-.349-.348q-.36-.346-.418-.384-.097-.047-.229-.047-.132 0-.229 .047-.07 .038-.137 .117-.065 .076-.103 .149-.058 .179 0 .358 .024 .061 .115 .164 .09 .102 .498 .498 .565 .574 .624 .612 .108 .047 .234 .047 .126 0 .234-.047 .059-.038 1.119-1.098 1.064-1.064 1.099-1.134 .038-.073 .038-.205 0-.132-.032-.202-.029-.074-.1-.159-.143-.131-.337-.143-.12 0-.155 .012zM6.384 9.012q-.12 .035-.223 .132-.102 .096-.138 .216-.046 .167 .024 .337 .073 .167 .228 .252 .062 .035 .17 .035 .156 .012 .61 .024l3.553-.012 .097-.035q.179-.097 .249-.275 .073-.182 .006-.361-.064-.181-.243-.278l-.085-.035-2.101-.012q-2.086 0-2.147 .012z"
+                  fill="#68706f"
+                />
+              </svg>
+              <div
+                data-pencil-name="Quadro Ver Regras Texto"
+                class="text-[11px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+              >
+                Regras e automação
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Quadro Automação"
+          class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] p-[8px_12px] justify-start items-center bg-[#FBF3E4] [outline:1px_solid_#00000000] [outline-offset:-0.5px] rounded-[7px]"
+        >
+          <svg
+            data-pencil-name="Quadro Pausa Icone"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="circle-pause"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M5.736 .516q-.996 .035-1.91 .433-.911 .396-1.632 1.087-.717 .689-1.151 1.588-.419 .864-.516 1.849-.023 .167-.023 .527 0 .36 .023 .527 .097 .985 .516 1.849 .565 1.201 1.626 2.004 1.063 .803 2.358 1.031 .457 .085 .973 .085 .647 0 1.228-.132 .583-.132 1.16-.407 1.081-.53 1.854-1.459 .774-.929 1.075-2.095 .252-.958 .156-1.93-.097-.973-.516-1.861-.504-1.031-1.389-1.787-.881-.756-1.983-1.093-.864-.263-1.849-.216zM6.565 1.535q.923 .12 1.708 .583 .786 .463 1.339 1.207 .709 .946 .865 2.183 .011 .143 .011 .492 0 .349-.011 .492-.121 .996-.619 1.825-.498 .827-1.315 1.392-.407 .287-.899 .48-.493 .191-1.02 .264-.217 .035-.624 .035-.407 0-.624-.035-.923-.132-1.679-.589-.756-.457-1.309-1.189-.709-.946-.865-2.183-.011-.143-.011-.492 0-.349 .011-.492 .121-.961 .575-1.758 .457-.797 1.227-1.362 .466-.349 1.034-.575 .572-.228 1.137-.278l.217-.023q.082-.012 .407 0 .325 .011 .445 .023zM4.825 4.031q-.085 .038-.164 .112-.076 .07-.114 .14l-.035 .085v3.264l.035 .085q.108 .228 .36 .269 .252 .041 .434-.126 .07-.073 .12-.155l.035-.097v-3.216l-.035-.097q-.085-.167-.252-.252-.073-.035-.187-.035-.115 0-.197 .023zM6.841 4.031q-.205 .073-.302 .29l-.035 .071v3.216l.035 .097q.05 .082 .12 .155 .182 .167 .434 .126 .252-.041 .36-.269l.035-.085v-3.264l-.035-.085q-.038-.07-.117-.14-.076-.074-.155-.103-.076-.032-.179-.032-.103 0-.161 .023z"
+              fill="#a2700f"
+            />
+          </svg>
+          <div
+            data-pencil-name="Quadro Pausa Texto"
+            class="text-[10.5px]/[normal] box-border [flex:1_1_0] text-[#7A5A14] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então
+            nenhum card se move sozinho. Os votos de triagem continuam valendo.
+          </div>
+          <div
+            data-pencil-name="Quadro Pausa Link"
+            class="text-[10.5px]/[normal] box-border text-[#7A5A14] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Salvar alvo
+          </div>
+        </div>
+        <div
+          data-pencil-name="Quadro Colunas"
+          class="box-border w-full h-fit shrink-0 flex flex-row gap-[9px] justify-start items-start"
+        >
+          <div
+            data-pencil-name="Coluna DESCOBRIU"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna DESCOBRIU Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna DESCOBRIU Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna DESCOBRIU Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#68706F] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  DESCOBRIU
+                </div>
+                <div
+                  data-pencil-name="Coluna DESCOBRIU Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  12
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna DESCOBRIU Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                casa com a busca salva
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0291"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0291 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="circle-dashed"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M4.761 .43q-.242 .009-.457 .041-.215 .029-.283 .069-.122 .061-.188 .185-.063 .125-.034 .254 .041 .21 .232 .3 .058 .042 .139 .042 .081 0 .234-.02 .157-.022 .305-.041 .42-.03 .901 .039 .14 .022 .22 .022 .081 0 .139-.042 .232-.11 .232-.368 .01-.12-.051-.22-.061-.1-.161-.149-.098-.051-.44-.093-.068-.01-.319-.024-.25-.015-.269-.015zM2.549 1.15q-.139 .051-.464 .322-.325 .269-.554 .537-.091 .1-.205 .261-.115 .159-.147 .215-.029 .054-.039 .135-.01 .08 .01 .151 .029 .129 .144 .22 .117 .09 .247 .09 .219 0 .368-.2 .242-.332 .44-.535 .2-.205 .532-.437 .11-.078 .159-.163 .051-.086 .051-.205 0-.21-.176-.335-.176-.127-.366-.056zM7.2 1.16q-.139 .051-.2 .161-.049 .058-.059 .105-.01 .044-.01 .115 0 .219 .169 .349l.161 .119q.449 .33 .808 .84 .071 .1 .12 .147 .051 .044 .122 .063 .239 .09 .439-.088 .09-.09 .115-.224 .024-.137-.034-.257-.032-.051-.152-.215-.119-.166-.21-.266-.32-.368-.73-.678-.158-.12-.224-.149-.064-.032-.164-.037-.1-.005-.151 .015zM.84 3.799q-.09 .022-.176 .083-.083 .058-.124 .129-.059 .13-.101 .515-.039 .384-.019 .703 .029 .411 .08 .64 .059 .252 .311 .32 .129 .041 .268-.022 .142-.066 .2-.198 .042-.078 .042-.149 0-.07-.022-.21-.088-.61 0-1.22 .022-.14 .022-.21 0-.071-.042-.139-.049-.13-.18-.196-.13-.066-.259-.046zM9.021 3.799q-.222 .041-.31 .242-.032 .068-.032 .139 0 .07 .02 .227 .022 .154 .041 .302 .03 .42-.039 .901-.022 .14-.022 .21 0 .071 .042 .149 .058 .132 .197 .198 .142 .063 .271 .022 .252-.068 .311-.32 .051-.229 .08-.64 .02-.319-.022-.703-.039-.385-.1-.505-.059-.122-.188-.181-.129-.061-.249-.041zM1.431 6.919q-.071 .032-.152 .093-.078 .058-.1 .107-.1 .2-.01 .391 .032 .061 .162 .229 .4 .53 .93 .93 .168 .13 .227 .162 .061 .029 .176 .029 .117 0 .175-.039 .1-.051 .164-.142 .066-.09 .066-.2 .012-.139-.044-.225-.054-.085-.234-.224-.271-.21-.467-.41-.195-.201-.415-.501-.058-.078-.105-.117-.044-.042-.105-.061-.058-.022-.144-.027-.085-.005-.124 .005zM8.34 6.941q-.09 .019-.151 .076-.059 .053-.13 .153-.349 .479-.798 .821-.181 .129-.232 .176-.049 .043-.078 .102-.052 .122-.032 .252 .022 .129 .11 .224 .09 .095 .22 .12 .131 .024 .251-.034 .061-.02 .225-.144 .166-.127 .266-.218 .368-.32 .678-.73 .13-.168 .159-.227 .032-.061 .032-.176 0-.117-.029-.175-.071-.132-.201-.191-.061-.039-.161-.039-.1 0-.129 .01zM4.099 8.689q-.078 .022-.154 .083-.075 .059-.105 .127-.1 .181-.009 .366 .09 .186 .3 .237 .21 .049 .53 .068 .319 .02 .569 .01 .41-.029 .639-.08 .152-.04 .247-.149 .095-.11 .085-.262 0-.258-.232-.368-.058-.042-.154-.042-.095 0-.295 .032-.12 .019-.21 .024-.09 .005-.32 .005-.329 0-.51-.029-.31-.051-.381-.022z"
+                        fill="#68706f"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0291 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    faltam dados
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0291 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0291
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0291 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 38 m² · Centro
+              </div>
+              <div
+                data-pencil-name="Card 0291 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 61.200,00
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0303"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0303 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="trending-down"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M.73 2.51q-.081 .019-.156 .08-.074 .059-.115 .139-.039 .081-.039 .186 0 .105 .039 .195 .032 .049 1.44 1.46 1.021 1.021 1.231 1.221 .21 .2 .261 .22 .149 .058 .31 0 .049-.02 .193-.154 .147-.137 .806-.796l.93-.93 2.529 2.529h-.74q-.739 0-.82 .02-.178 .019-.273 .166-.096 .144-.071 .31 .024 .163 .176 .263l.009 .01q.059 .042 .12 .051 .081 .01 .339 .02l2.381-.01 .061-.029q.139-.071 .21-.21l.029-.071v-1.301q.01-1.289 0-1.37-.029-.139-.139-.239-.11-.1-.261-.1-.149 0-.254 .076-.105 .073-.147 .205-.019 .039-.029 .158v1.47l-1.45-1.438q-.869-.881-1.17-1.169-.3-.291-.339-.313-.061-.029-.171-.029h-.019q-.081 0-.142 .029-.068 .051-.259 .22-.129 .132-.6 .6l-1.06 1.06-1.23-1.24q-.821-.818-1.04-1.028-.22-.21-.271-.23-.049-.021-.13-.031-.078-.01-.139 0z"
+                        fill="#a2700f"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0303 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    abaixo do alvo
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0303 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0303
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0303 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Casa 74 m² · Socorro
+              </div>
+              <div
+                data-pencil-name="Card 0303 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 92.000,00
+              </div>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Coluna EM ANÁLISE"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna EM ANÁLISE Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna EM ANÁLISE Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna EM ANÁLISE Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#68706F] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  EM ANÁLISE
+                </div>
+                <div
+                  data-pencil-name="Coluna EM ANÁLISE Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  9
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna EM ANÁLISE Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                vale no veredito
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0276"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0276 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="hammer"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M3.64 .85q-.08 .019-.156 .085-.073 .066-.11 .132-.034 .063-.034 .173 0 .11 .019 .166 .02 .054 .11 .144 .061 .081 .281 .301 .31 .31 .41 .434 .1 .125 .2 .32 .1 .195 .149 .386 .052 .19 .061 .42l.01 .158-3.379 3.391q-.4 .411-.52 .55-.08 .1-.132 .21l-.009 .01q-.14 .31-.115 .651 .024 .34 .215 .625 .19 .284 .51 .44 .32 .154 .684 .124 .366-.029 .656-.251 .091-.059 2.01-1.98l1.921-1.909 .039 .009q.061 .02 .139 .091 .081 .071 .281 .271l.249 .249-.02 .071q-.029 .068-.019 .158 .01 .091 .034 .147 .027 .053 .086 .115 .061 .058 .114 .09 .056 .029 .176 .029 .12 0 .178-.029 .061-.032 .945-.916 .886-.886 .918-.935 .059-.139 .029-.278-.029-.142-.141-.237-.11-.095-.259-.095-.09 0-.149 .019l-.051 .02-.32-.32q-.171-.168-.22-.229-.061-.071-.075-.13-.015-.061-.015-.2l-.01-.029q0-.21-.037-.349-.034-.142-.112-.291-.061-.1-.146-.2-.086-.1-.335-.352-.39-.4-.581-.564-.188-.166-.41-.295-.53-.32-1.15-.391-.168-.019-1.03-.019-.86 0-.889 .01zM5.559 1.699q.2 .032 .41 .117 .21 .083 .381 .183 .11 .081 .239 .196 .132 .115 .44 .425 .41 .41 .434 .476 .027 .063 .037 .283 .01 .19 .034 .305 .027 .115 .081 .242 .056 .124 .134 .224 .081 .1 .32 .33l.3 .31-.659 .659-.3-.3q-.24-.23-.345-.313-.105-.085-.246-.146-.139-.061-.234-.076-.096-.014-.315-.024h-.259l-.601-.601v-.339q0-.359-.032-.579-.029-.222-.129-.49-.139-.42-.41-.791-.088-.11-.088-.12 0-.01 .334-.005 .335 .005 .474 .034zM3.721 6.931q-1.721 1.729-1.78 1.758-.142 .071-.288 .051-.144-.019-.254-.124-.11-.105-.139-.257-.01-.068 0-.149 .01-.08 .039-.134 .032-.056 1.76-1.797l1.731-1.728 .659 .659z"
+                        fill="#2e6b4c"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0276 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    vale a pena
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0276 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0276
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0276 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 52,4 m² · Atalaia
+              </div>
+              <div
+                data-pencil-name="Card 0276 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 82.000,00
+              </div>
+              <div
+                data-pencil-name="Card 0276 Motivo"
+                class="text-[7.5px]/[10px] box-border w-full text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                movido pelo veredito · desfazer
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0231"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0231 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="hammer"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M3.64 .85q-.08 .019-.156 .085-.073 .066-.11 .132-.034 .063-.034 .173 0 .11 .019 .166 .02 .054 .11 .144 .061 .081 .281 .301 .31 .31 .41 .434 .1 .125 .2 .32 .1 .195 .149 .386 .052 .19 .061 .42l.01 .158-3.379 3.391q-.4 .411-.52 .55-.08 .1-.132 .21l-.009 .01q-.14 .31-.115 .651 .024 .34 .215 .625 .19 .284 .51 .44 .32 .154 .684 .124 .366-.029 .656-.251 .091-.059 2.01-1.98l1.921-1.909 .039 .009q.061 .02 .139 .091 .081 .071 .281 .271l.249 .249-.02 .071q-.029 .068-.019 .158 .01 .091 .034 .147 .027 .053 .086 .115 .061 .058 .114 .09 .056 .029 .176 .029 .12 0 .178-.029 .061-.032 .945-.916 .886-.886 .918-.935 .059-.139 .029-.278-.029-.142-.141-.237-.11-.095-.259-.095-.09 0-.149 .019l-.051 .02-.32-.32q-.171-.168-.22-.229-.061-.071-.075-.13-.015-.061-.015-.2l-.01-.029q0-.21-.037-.349-.034-.142-.112-.291-.061-.1-.146-.2-.086-.1-.335-.352-.39-.4-.581-.564-.188-.166-.41-.295-.53-.32-1.15-.391-.168-.019-1.03-.019-.86 0-.889 .01zM5.559 1.699q.2 .032 .41 .117 .21 .083 .381 .183 .11 .081 .239 .196 .132 .115 .44 .425 .41 .41 .434 .476 .027 .063 .037 .283 .01 .19 .034 .305 .027 .115 .081 .242 .056 .124 .134 .224 .081 .1 .32 .33l.3 .31-.659 .659-.3-.3q-.24-.23-.345-.313-.105-.085-.246-.146-.139-.061-.234-.076-.096-.014-.315-.024h-.259l-.601-.601v-.339q0-.359-.032-.579-.029-.222-.129-.49-.139-.42-.41-.791-.088-.11-.088-.12 0-.01 .334-.005 .335 .005 .474 .034zM3.721 6.931q-1.721 1.729-1.78 1.758-.142 .071-.288 .051-.144-.019-.254-.124-.11-.105-.139-.257-.01-.068 0-.149 .01-.08 .039-.134 .032-.056 1.76-1.797l1.731-1.728 .659 .659z"
+                        fill="#2e6b4c"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0231 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    vale a pena
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0231 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0231
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0231 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 44,25 m² · Jabotiana
+              </div>
+              <div
+                data-pencil-name="Card 0231 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 78.556,78
+              </div>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Coluna DILIGÊNCIA"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna DILIGÊNCIA Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna DILIGÊNCIA Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna DILIGÊNCIA Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#68706F] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  DILIGÊNCIA
+                </div>
+                <div
+                  data-pencil-name="Coluna DILIGÊNCIA Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  5
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna DILIGÊNCIA Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                edital e matrícula
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0212"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0212 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="triangle-alert"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M4.91 .83q-.33 .02-.63 .22-.081 .061-.176 .161-.095 .1-.144 .168-.081 .12-1.751 3.047-1.669 2.925-1.699 2.993-.09 .21-.09 .462-.01 .139 .005 .234 .014 .095 .056 .215 .11 .31 .359 .525 .249 .215 .581 .286 .058 .019 .64 .019h2.939 3.02q.491 0 .569-.019 .361-.081 .62-.342 .371-.369 .371-.879 0-.3-.129-.559-.042-.071-1.692-2.959-1.648-2.891-1.709-2.991-.13-.21-.354-.359-.225-.151-.466-.202-.169-.03-.32-.02zM5.181 1.699q.068 .042 .112 .098 .046 .054 1.731 3.003 1.687 2.949 1.707 3.01 .048 .161-.037 .31-.083 .149-.254 .2-.049 .01-.61 .01h-6.26l-.081-.039q-.139-.061-.21-.21-.029-.071-.029-.166 0-.095 .034-.164 .037-.07 1.685-2.966 1.65-2.895 1.692-2.954 .08-.11 .234-.149 .154-.041 .286 .027zM4.89 3.35q-.181 .061-.271 .219l-.029 .061v1.761q0 .129 .024 .19 .027 .059 .086 .12 .061 .058 .134 .095 .076 .034 .166 .034 .09 0 .164-.034 .075-.037 .134-.095 .061-.061 .085-.12 .027-.061 .027-.19v-1.761l-.029-.061q-.071-.129-.2-.19-.061-.029-.161-.034-.101-.005-.13 .005zM4.929 6.68q-.129 .019-.229 .119-.149 .152-.11 .362 .039 .21 .229 .3 .071 .029 .181 .029 .181 0 .3-.119 .091-.091 .11-.22 .039-.21-.112-.359-.149-.151-.369-.112z"
+                        fill="#a2700f"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0212 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    risco a pesar
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0212 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0212
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0212 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 44,25 m² · Jabotiana
+              </div>
+              <div
+                data-pencil-name="Card 0212 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 71.000,00
+              </div>
+              <div
+                data-pencil-name="Card 0212 Motivo"
+                class="text-[7.5px]/[10px] box-border w-full text-[#A8431A] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                fração ideal · falta advogado
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0188"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0188 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="trending-down"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M.73 2.51q-.081 .019-.156 .08-.074 .059-.115 .139-.039 .081-.039 .186 0 .105 .039 .195 .032 .049 1.44 1.46 1.021 1.021 1.231 1.221 .21 .2 .261 .22 .149 .058 .31 0 .049-.02 .193-.154 .147-.137 .806-.796l.93-.93 2.529 2.529h-.74q-.739 0-.82 .02-.178 .019-.273 .166-.096 .144-.071 .31 .024 .163 .176 .263l.009 .01q.059 .042 .12 .051 .081 .01 .339 .02l2.381-.01 .061-.029q.139-.071 .21-.21l.029-.071v-1.301q.01-1.289 0-1.37-.029-.139-.139-.239-.11-.1-.261-.1-.149 0-.254 .076-.105 .073-.147 .205-.019 .039-.029 .158v1.47l-1.45-1.438q-.869-.881-1.17-1.169-.3-.291-.339-.313-.061-.029-.171-.029h-.019q-.081 0-.142 .029-.068 .051-.259 .22-.129 .132-.6 .6l-1.06 1.06-1.23-1.24q-.821-.818-1.04-1.028-.22-.21-.271-.23-.049-.021-.13-.031-.078-.01-.139 0z"
+                        fill="#a2700f"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0188 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    abaixo do alvo
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0188 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0188
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0188 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Casa 92 m² · Socorro
+              </div>
+              <div
+                data-pencil-name="Card 0188 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 64.000,00
+              </div>
+              <div
+                data-pencil-name="Card 0188 Motivo"
+                class="text-[7.5px]/[10px] box-border w-full text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                falta IPTU
+              </div>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Coluna PRONTO P/ LANCE"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna PRONTO P/ LANCE Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna PRONTO P/ LANCE Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna PRONTO P/ LANCE Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  PRONTO PARA LANCE
+                </div>
+                <div
+                  data-pencil-name="Coluna PRONTO P/ LANCE Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  1
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna PRONTO P/ LANCE Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                sem tarefa crítica + teto aprovado + voto
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0215"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0215 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="hammer"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M3.64 .85q-.08 .019-.156 .085-.073 .066-.11 .132-.034 .063-.034 .173 0 .11 .019 .166 .02 .054 .11 .144 .061 .081 .281 .301 .31 .31 .41 .434 .1 .125 .2 .32 .1 .195 .149 .386 .052 .19 .061 .42l.01 .158-3.379 3.391q-.4 .411-.52 .55-.08 .1-.132 .21l-.009 .01q-.14 .31-.115 .651 .024 .34 .215 .625 .19 .284 .51 .44 .32 .154 .684 .124 .366-.029 .656-.251 .091-.059 2.01-1.98l1.921-1.909 .039 .009q.061 .02 .139 .091 .081 .071 .281 .271l.249 .249-.02 .071q-.029 .068-.019 .158 .01 .091 .034 .147 .027 .053 .086 .115 .061 .058 .114 .09 .056 .029 .176 .029 .12 0 .178-.029 .061-.032 .945-.916 .886-.886 .918-.935 .059-.139 .029-.278-.029-.142-.141-.237-.11-.095-.259-.095-.09 0-.149 .019l-.051 .02-.32-.32q-.171-.168-.22-.229-.061-.071-.075-.13-.015-.061-.015-.2l-.01-.029q0-.21-.037-.349-.034-.142-.112-.291-.061-.1-.146-.2-.086-.1-.335-.352-.39-.4-.581-.564-.188-.166-.41-.295-.53-.32-1.15-.391-.168-.019-1.03-.019-.86 0-.889 .01zM5.559 1.699q.2 .032 .41 .117 .21 .083 .381 .183 .11 .081 .239 .196 .132 .115 .44 .425 .41 .41 .434 .476 .027 .063 .037 .283 .01 .19 .034 .305 .027 .115 .081 .242 .056 .124 .134 .224 .081 .1 .32 .33l.3 .31-.659 .659-.3-.3q-.24-.23-.345-.313-.105-.085-.246-.146-.139-.061-.234-.076-.096-.014-.315-.024h-.259l-.601-.601v-.339q0-.359-.032-.579-.029-.222-.129-.49-.139-.42-.41-.791-.088-.11-.088-.12 0-.01 .334-.005 .335 .005 .474 .034zM3.721 6.931q-1.721 1.729-1.78 1.758-.142 .071-.288 .051-.144-.019-.254-.124-.11-.105-.139-.257-.01-.068 0-.149 .01-.08 .039-.134 .032-.056 1.76-1.797l1.731-1.728 .659 .659z"
+                        fill="#2e6b4c"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0215 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    vale a pena
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0215 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0215
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0215 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 61 m² · Farolândia
+              </div>
+              <div
+                data-pencil-name="Card 0215 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 58.900,00
+              </div>
+              <div
+                data-pencil-name="Card 0215 Motivo"
+                class="text-[7.5px]/[10px] box-border w-full text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                teto aprovado R$ 62.000,00
+              </div>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Coluna LANCE DADO"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna LANCE DADO Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna LANCE DADO Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna LANCE DADO Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  LANCE DADO
+                </div>
+                <div
+                  data-pencil-name="Coluna LANCE DADO Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  2
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna LANCE DADO Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                lance registrado pelo titular
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0188b"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0188b Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="history"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M1.14 .85q-.181 .061-.271 .219l-.029 .061v2.329l.029 .052q.071 .139 .21 .2l.061 .029 2.009 .01q.23-.01 .31-.02 .052-.009 .11-.051l.01-.01q.122-.09 .156-.224 .035-.134-.022-.269-.053-.136-.183-.205-.061-.041-.19-.051-.13-.01-.549-.01h-.53l.168-.161q.53-.52 1.131-.779 .691-.3 1.45-.3 .671 0 1.26 .249 .839 .351 1.384 1.067 .547 .715 .657 1.604 .019 .161 .019 .405 0 .244-.019 .405-.11 .911-.672 1.636-.559 .723-1.409 1.065-.581 .229-1.23 .229-.2 0-.33-.01-.129-.009-.329-.051-.63-.129-1.177-.488-.544-.362-.915-.896-.369-.535-.508-1.175-.061-.319-.066-.554-.005-.237-.054-.337-.061-.119-.19-.19-.042-.02-.071-.029-.029-.01-.11-.01-.081 0-.11 .01-.029 .009-.071 .029-.129 .071-.2 .19-.049 .11-.024 .467 .024 .354 .105 .705 .21 .85 .739 1.541 .53 .688 1.29 1.113 .761 .425 1.64 .505 .132 .01 .381 .01 .249 0 .381-.01 .989-.09 1.819-.62 .82-.51 1.33-1.33 .53-.83 .62-1.819 .01-.132 .01-.381 0-.249-.01-.381-.1-1.089-.725-1.987-.625-.901-1.616-1.382-.42-.2-.82-.3-.398-.1-.869-.11-.779-.02-1.509 .22-.51 .17-.93 .432-.42 .258-.821 .649l-.2 .188v-1.199l-.029-.061q-.071-.129-.2-.19-.061-.029-.161-.034-.101-.005-.13 .005zM4.9 2.51q-.09 .019-.171 .095-.078 .076-.12 .166l-.019 .068v2.281l.029 .061q.042 .068 .09 .11 .062 .048 .262 .158l.649 .33q.86 .432 .93 .451 .171 .049 .325-.039 .154-.09 .195-.271 .03-.129-.029-.271-.032-.068-.083-.107-.049-.042-.227-.132l-1.311-.669-.01-1.931-.029-.071q-.032-.058-.088-.112-.054-.056-.11-.081-.054-.026-.139-.036-.083-.01-.144 0z"
+                        fill="#a8431a"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0188b Veredito"
+                    class="text-[9px]/[normal] box-border text-[#A8431A] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    superado
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0188b Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0188
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0188b Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Casa 92 m² · Socorro
+              </div>
+              <div
+                data-pencil-name="Card 0188b Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 64.000,00
+              </div>
+              <div
+                data-pencil-name="Card 0188b Motivo"
+                class="text-[7.5px]/[10px] box-border w-full text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                registrado por Ana P. · 09/03 14:22
+              </div>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Coluna ARREMATADO"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna ARREMATADO Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna ARREMATADO Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna ARREMATADO Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  ARREMATADO
+                </div>
+                <div
+                  data-pencil-name="Coluna ARREMATADO Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  1
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna ARREMATADO Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                lance registrado como ganho
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0276b"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0276b Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="trophy"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M2.82 .42q-.281 .029-.501 .249-.1 .11-.149 .2-.08 .181-.08 .32v.061h-.139q-.681 0-1.101 .43-.281 .271-.381 .637-.098 .364-.01 .735 .09 .368 .352 .649 .168 .178 .388 .293 .222 .115 .451 .156 .081 .01 .269 .01h.19l.01 .09q.071 .401 .271 .789 .21 .442 .591 .801 .33 .32 .688 .51l.081 .039v.242q0 .168-.01 .22-.01 .048-.019 .09-.052 .11-.23 .229-.351 .269-.608 .669-.254 .401-.334 .83l-.02 .081h-.439q-.449 0-.515 .015-.066 .014-.132 .056-.064 .039-.112 .1-.091 .12-.081 .276 .01 .154 .129 .263 .091 .091 .21 .11 .081 .02 3.411 .02 3.33 0 3.411-.02 .119-.019 .21-.11 .158-.161 .119-.371-.039-.21-.251-.31-.039-.019-.115-.019-.073 0-.425-.01h-.478l-.02-.081q-.08-.429-.332-.822-.249-.396-.61-.667-.178-.139-.23-.239-.009-.042-.019-.09-.01-.052-.01-.21v-.252l.139-.078q.21-.11 .369-.234 .161-.127 .332-.308 .249-.249 .41-.52 .281-.459 .381-.999l.01-.09h.19q.159 0 .244-.01 .086-.009 .205-.041 .301-.088 .53-.283 .23-.196 .371-.476 .178-.359 .149-.74-.029-.381-.239-.701-.21-.32-.571-.498-.301-.161-.721-.161h-.139v-.061q0-.139-.08-.31-.049-.1-.159-.21-.11-.11-.21-.159l-.042-.019q-.068-.042-.148-.052-.12-.019-.481-.019h-1.729q-2.151 0-2.241 0zM7.08 2.6q0 .029 0 .09v.96q-.01 .29-.019 .41-.01 .09-.052 .22v.019q-.158 .552-.559 .943-.4 .388-.94 .527-.18 .051-.42 .061-.239 .01-.41-.019-.671-.11-1.142-.574-.469-.466-.589-1.138-.019-.1-.029-.31l-.01-2.539h4.18zM2.09 2.71v.63h-.13q-.18 0-.305-.044-.124-.046-.224-.156-.21-.21-.176-.494 .034-.285 .276-.456 .11-.071 .21-.09 .029-.01 .19-.01h.159zM8.35 2.119q.2 .09 .31 .271 .11 .181 .085 .391-.024 .21-.176 .368-.1 .101-.224 .147-.125 .044-.305 .044h-.13v-1.26l.191 .01q.178 .01 .249 .029zM5 6.66q.291 0 .349-.01l.061-.009 .01 .149q.029 .639 .53 1.01 .31 .23 .481 .52 .049 .081 .102 .21 .056 .13 .076 .191v.029h-3.218l.01-.029q.01-.061 .063-.191 .057-.129 .105-.21 .171-.29 .481-.52 .34-.251 .459-.61 .061-.181 .071-.4l.01-.149 .061 .009q.058 .01 .349 .01z"
+                        fill="#2e6b4c"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0276b Veredito"
+                    class="text-[9px]/[normal] box-border text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    ganho
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0276b Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0276
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0276b Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 52,4 m² · Atalaia
+              </div>
+              <div
+                data-pencil-name="Card 0276b Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 84.310,00
+              </div>
+            </div>
+          </div>
+          <div
+            data-pencil-name="Coluna DESCARTADO"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[7px] p-[9px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+          >
+            <div
+              data-pencil-name="Coluna DESCARTADO Topo"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Coluna DESCARTADO Linha"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+              >
+                <div
+                  data-pencil-name="Coluna DESCARTADO Nome"
+                  class="text-[8.5px]/[normal] box-border [flex:1_1_0] text-[#68706F] font-[Archivo,system-ui,sans-serif] font-semibold tracking-[0.8px] text-left"
+                >
+                  DESCARTADO
+                </div>
+                <div
+                  data-pencil-name="Coluna DESCARTADO Contagem"
+                  class="text-[9px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  263
+                </div>
+              </div>
+              <div
+                data-pencil-name="Coluna DESCARTADO Regra"
+                class="text-[8px]/[10px] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                prejuízo no veredito ou voto de descarte
+              </div>
+            </div>
+            <div
+              data-pencil-name="Card 0302"
+              class="box-border w-full h-[67px] shrink-0 flex flex-col gap-[3px] p-[7px_8px] justify-start items-start bg-[#F7F8F4] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[5px]"
+            >
+              <div
+                data-pencil-name="Card 0302 Topo"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-end"
+              >
+                <div
+                  data-pencil-name="Veredito linha"
+                  class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-end"
+                >
+                  <div
+                    data-pencil-name="Ícone baseline"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_1px_0px] justify-start items-start"
+                  >
+                    <svg
+                      data-pencil-name="Ícone veredito"
+                      viewBox="0 0 10 10"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="circle-x"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[10px] shrink-0 h-[10px] overflow-visible"
+                    >
+                      <path
+                        d="M4.78 .43q-.83 .029-1.592 .361-.759 .33-1.359 .906-.599 .573-.96 1.323-.349 .72-.43 1.541-.019 .139-.019 .439 0 .3 .019 .439 .081 .821 .43 1.541 .471 1.001 1.355 1.67 .886 .669 1.965 .859 .381 .071 .811 .071 .54 0 1.023-.11 .486-.11 .967-.339 .901-.442 1.545-1.216 .645-.774 .896-1.746 .21-.798 .13-1.608-.081-.811-.43-1.551-.42-.859-1.157-1.489-.735-.63-1.653-.911-.72-.219-1.541-.18zM5.471 1.279q.769 .1 1.424 .486 .654 .386 1.115 1.006 .591 .789 .721 1.819 .009 .119 .009 .41 0 .291-.009 .41-.101 .83-.516 1.521-.415 .689-1.096 1.16-.339 .239-.749 .4-.411 .159-.85 .22-.181 .029-.52 .029-.339 0-.52-.029-.769-.11-1.399-.491-.63-.381-1.091-.991-.591-.789-.72-1.819-.01-.119-.01-.41 0-.291 .01-.41 .1-.801 .478-1.465 .381-.664 1.023-1.135 .388-.291 .862-.479 .476-.19 .947-.232l.181-.019q.068-.01 .339 0 .271 .01 .371 .019zM3.64 3.35q-.181 .061-.271 .219-.029 .061-.029 .181 0 .12 .034 .181 .037 .058 .537 .569l.498 .5-.498 .5q-.5 .511-.537 .572-.034 .058-.034 .168 0 .11 .024 .171 .027 .059 .095 .13 .071 .068 .13 .095 .061 .024 .171 .024 .11 0 .168-.034 .061-.037 .572-.537l.5-.498 .501 .498q.51 .5 .568 .537 .061 .034 .171 .034 .11 0 .169-.024 .061-.027 .129-.095 .071-.071 .095-.13 .027-.061 .027-.171 0-.11-.036-.168-.035-.061-.535-.572l-.488-.5 .488-.5q.5-.511 .535-.569 .036-.061 .036-.181 0-.12-.029-.181-.071-.119-.2-.19-.042-.02-.071-.029-.029-.01-.11-.01h-.01q-.1 0-.156 .027-.054 .024-.173 .134-.091 .078-.391 .378l-.52 .53-.5-.498q-.311-.31-.401-.39-.129-.12-.185-.145-.054-.026-.149-.031-.096-.005-.125 .005z"
+                        fill="#a8431a"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    data-pencil-name="Card 0302 Veredito"
+                    class="text-[9px]/[normal] box-border text-[#A8431A] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+                  >
+                    prejuízo
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Card 0302 Lote"
+                  class="text-[7.5px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  0302
+                </div>
+              </div>
+              <div
+                data-pencil-name="Card 0302 Nome"
+                class="text-[10px]/[13px] box-border w-full text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left"
+              >
+                Ap. 38,1 m² · Centro
+              </div>
+              <div
+                data-pencil-name="Card 0302 Valor"
+                class="text-[9.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+              >
+                R$ 96.000,00
+              </div>
+              <div
+                data-pencil-name="Card 0302 Motivo"
+                class="text-[7.5px]/[10px] box-border w-full text-[#A8431A] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+              >
+                veredito: prejuízo · voltar ao quadro
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Fundo escurecido"
+        class="box-border w-[1440px] h-[900px] absolute left-0 top-0 flex flex-row gap-0 justify-start items-start bg-[#F3F4F199] [z-index:2]"
+      ></div>
+      <div
+        data-pencil-name="Modal Regras e automação"
+        class="box-border w-[680px] h-fit absolute left-[380px] top-[80px] flex flex-col gap-[14px] p-[24px] justify-start items-start bg-[#F3F4F1] rounded-[16px] overflow-hidden [z-index:3]"
+      >
+        <div
+          data-pencil-name="Cabeçalho sheet"
+          class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+        >
+          <div
+            data-pencil-name="Título sheet"
+            class="text-[18px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+          >
+            Regras e automação
+          </div>
+          <div
+            data-pencil-name="Ação: Fechar"
+            class="box-border w-[44px] shrink-0 h-[44px] flex flex-col gap-0 justify-center items-center rounded-[8px]"
+          >
+            <svg
+              data-pencil-name="Ícone fechar"
+              viewBox="0 0 18 18"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="x"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[18px] h-[18px] shrink-0 overflow-visible"
+            >
+              <path
+                d="M4.302 3.779q-.325 .11-.488 .396-.052 .11-.052 .325 0 .215 .052 .325 .058 .106 2.088 2.14l2.035 2.035-2.035 2.035q-2.03 2.034-2.088 2.144-.052 .106-.052 .303 0 .198 .044 .308 .048 .106 .171 .233 .128 .123 .233 .171 .11 .044 .308 .044 .197 0 .303-.052 .11-.058 2.144-2.088l2.035-2.035 2.035 2.035q2.034 2.03 2.14 2.088 .11 .052 .307 .052 .198 0 .304-.044 .11-.048 .233-.171 .127-.127 .171-.233 .048-.11 .048-.308 0-.197-.057-.303-.053-.11-2.083-2.144l-2.034-2.035 2.034-2.035q2.03-2.034 2.083-2.14 .057-.11 .057-.325 0-.215-.052-.325-.128-.216-.361-.343-.074-.035-.127-.053-.053-.017-.198-.017-.145 0-.198 .017-.052 .018-.145 .053-.127 .075-2.14 2.092l-2.017 2.013-3.634-3.617q-.4-.378-.541-.488-.11-.07-.255-.07h-.035q-.18 0-.233 .017z"
+                fill="#68706f"
+              />
+            </svg>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Automação"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[12px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Rótulo Automação"
+            class="text-[10px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            AUTOMAÇÃO
+          </div>
+          <div
+            data-pencil-name="Estado automação"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[10px] justify-start items-start bg-[#FBF3E4] rounded-[10px]"
+          >
+            <div
+              data-pencil-name="Estado"
+              class="text-[13px]/[normal] box-border text-[#7A5A14] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Automação pausada
+            </div>
+            <div
+              data-pencil-name="Motivo"
+              class="text-[11px]/[normal] box-border w-full text-[#7A5A14] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              O Knockdown não move cards sozinho até o grupo salvar o alvo.
+            </div>
+          </div>
+          <div
+            data-pencil-name="Ação Salvar alvo"
+            class="box-border w-full h-[48px] shrink-0 flex flex-row gap-[8px] justify-center items-center bg-[#14171A] rounded-[12px]"
+          >
+            <div
+              data-pencil-name="Texto botão"
+              class="text-[15px]/[normal] box-border text-[#F3F4F1] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Salvar alvo do grupo
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Regras por coluna"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[12px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Rótulo Regras por coluna"
+            class="text-[10px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            REGRAS POR COLUNA
+          </div>
+          <div
+            data-pencil-name="Regra Descobriu"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Descobriu"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Descobriu
+            </div>
+            <div
+              data-pencil-name="Texto Descobriu"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              casa com a busca salva
+            </div>
+          </div>
+          <div
+            data-pencil-name="Regra Em análise"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Em análise"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Em análise
+            </div>
+            <div
+              data-pencil-name="Texto Em análise"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              vale no veredito
+            </div>
+          </div>
+          <div
+            data-pencil-name="Regra Diligência"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Diligência"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Diligência
+            </div>
+            <div
+              data-pencil-name="Texto Diligência"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              edital e matrícula
+            </div>
+          </div>
+          <div
+            data-pencil-name="Regra Pronto para lance"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Pronto para lance"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Pronto para lance
+            </div>
+            <div
+              data-pencil-name="Texto Pronto para lance"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              sem tarefa crítica, teto aprovado e voto
+            </div>
+          </div>
+          <div
+            data-pencil-name="Regra Lance dado"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Lance dado"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Lance dado
+            </div>
+            <div
+              data-pencil-name="Texto Lance dado"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              lance registrado pelo titular
+            </div>
+          </div>
+          <div
+            data-pencil-name="Regra Arrematado"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Arrematado"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Arrematado
+            </div>
+            <div
+              data-pencil-name="Texto Arrematado"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              lance registrado como ganho
+            </div>
+          </div>
+          <div
+            data-pencil-name="Regra Descartado"
+            class="box-border w-full h-fit shrink-0 flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Coluna Descartado"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Descartado
+            </div>
+            <div
+              data-pencil-name="Texto Descartado"
+              class="text-[11px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+            >
+              prejuízo no veredito ou voto de descarte
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Voto do grupo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[12px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Rótulo Voto do grupo"
+            class="text-[10px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            VOTO DO GRUPO
+          </div>
+          <div
+            data-pencil-name="Voto Entrar no leilão"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+          >
+            <div
+              data-pencil-name="Decisão Entrar no leilão"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Entrar no leilão
+            </div>
+            <div
+              data-pencil-name="Regra Entrar no leilão"
+              class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              todos, 3 de 3
+            </div>
+          </div>
+          <div
+            data-pencil-name="Voto Teto de lance"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+          >
+            <div
+              data-pencil-name="Decisão Teto de lance"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Teto de lance
+            </div>
+            <div
+              data-pencil-name="Regra Teto de lance"
+              class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              todos, 3 de 3
+            </div>
+          </div>
+          <div
+            data-pencil-name="Voto Reforma até R$ 15.000"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+          >
+            <div
+              data-pencil-name="Decisão Reforma até R$ 15.000"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Reforma até R$ 15.000
+            </div>
+            <div
+              data-pencil-name="Regra Reforma até R$ 15.000"
+              class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              maioria das cotas, 66,66%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

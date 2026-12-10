@@ -9,6 +9,7 @@ const skippedDirectoryNames = new Set([
   "coverage",
   "dist",
   "node_modules",
+  "telas-antigas",
 ]);
 
 function collectRelativePaths(root: string, prefix: string): readonly string[] {
