@@ -4,8 +4,10 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import type { FeedEntry, ListFilter } from '#source/contract/shared.ts';
+import { activityDetail } from '#source/client/activity.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
 import {
+  changesAlertText,
   copy,
   groupTargetText,
   importedAtText,
@@ -248,6 +250,10 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
   const latestImport = (): FeedEntry | null =>
     props.feed.find((entry) => entry.activity.kind === ActivityKind.LIST_IMPORTED) ?? null;
   const count = (key: string): string => String(latestImport()?.activity.detail[key] ?? 0);
+  const alert =
+    props.feed.find(
+      (entry) => entry.activity.kind === ActivityKind.LOT_CHANGED && entry.opportunity != null,
+    ) ?? null;
   return (
     <section aria-label={copy.activityTitle} className="changes">
       <div className="changes-strip">
@@ -256,6 +262,14 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
             <span aria-hidden="true" className="changes-dot" />
             {copy.activityTitle}
           </span>
+          {alert?.opportunity == null ? null : (
+            <span className="changes-alert">
+              {changesAlertText(
+                activityDetail(alert.activity),
+                alert.opportunity.lot.sourceIdentifier,
+              )}
+            </span>
+          )}
           {((entry) =>
             entry ? (
               <>

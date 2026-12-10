@@ -227,6 +227,23 @@ test('undoes an automatic move from the feed', async () => {
   expect(opportunity?.isHeld).toBe(true);
 });
 
+test('alerts the latest change of a lot in the changes strip', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const opportunityId = await newLot(worker, groupId);
+  await apiClient(worker.ports).post(`/api/opportunities/${opportunityId}/fields`, {
+    evidence: { evidenceClass: 'confirmed', source: 'Edital' },
+    field: 'appraisal-value',
+    value: 15_000_000,
+  });
+  openApplication(`/groups/${groupId}`);
+  await expect(
+    screen.findByText(
+      /^Alerta: valor de avaliação do lote .+ mudou\. O veredito foi recalculado\.$/u,
+    ),
+  ).resolves.toBeVisible();
+});
+
 test('shows the missing page for a group the person cannot see', async () => {
   serveLocalWorker();
   openApplication('/groups/someone-else');

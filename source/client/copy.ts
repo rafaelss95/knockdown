@@ -1544,6 +1544,10 @@ export function removeBidTitle(amount: string): string {
   return `Remover o lance de ${amount}?`;
 }
 
+export function changesAlertText(detail: string, identifier: string): string {
+  return `Alerta: ${detail.toLowerCase()} do lote ${identifier} mudou. O veredito foi recalculado.`;
+}
+
 export function calculatedAtText(stage: string, price: string): string {
   return `calculado na ${stage} · mínimo ${price}`;
 }

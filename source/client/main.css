@@ -1974,6 +1974,13 @@ textarea,
   gap: 0.625rem;
 }
 
+.changes-alert {
+  color: var(--color-text-soft);
+  flex: 1 1 16rem;
+  font-size: 0.625rem;
+  min-width: 0;
+}
+
 .changes-strip {
   align-items: center;
   background: var(--color-surface);
