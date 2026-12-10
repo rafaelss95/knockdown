@@ -126,8 +126,27 @@ test('records the purchase structure and a vote to enter the auction', async () 
   );
   fireEvent.click(within(section('Votação')).getByRole('button', { name: 'A favor' }));
   await waitFor(() => {
-    expect(section('Votação')).toHaveTextContent('A favor: owner');
+    const auction = within(section('Votação'))
+      .getByText('Dar lance neste leilão', { selector: '.decision-name' })
+      .closest('li');
+    expect(
+      within(auction ?? document.body)
+        .getByText('owner')
+        .closest('li'),
+    ).toHaveAttribute('data-choice', 'for');
   });
+  fireEvent.click(within(section('Votação')).getByRole('button', { name: 'Contra' }));
+  await waitFor(() => {
+    const auction = within(section('Votação'))
+      .getByText('Dar lance neste leilão', { selector: '.decision-name' })
+      .closest('li');
+    expect(
+      within(auction ?? document.body)
+        .getByText('owner')
+        .closest('li'),
+    ).toHaveAttribute('data-choice', 'against');
+  });
+  expect(section('Votação')).toHaveTextContent('Rejeitada');
 });
 
 test('asks to confirm a placed bid, records it, and changes or removes it', async () => {

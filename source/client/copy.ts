@@ -141,6 +141,7 @@ export const copy = {
   caseYear: 'Ao ano',
   cashBeforeSale: 'Dinheiro antes da venda',
   ceiling: 'Teto do grupo',
+  ceilingToday: 'Teto calculado hoje',
   changeRecordReading: 'Registrar o que a matrícula e o edital dizem',
   changeSaleTerms: 'Alterar as condições de venda',
   changedParts: 'Mudou',
@@ -612,10 +613,14 @@ export const copy = {
   vocabularySubtitle: 'Termos usados no Knockdown, em ordem alfabética',
   vote: 'Votação',
   voteAgainst: 'Contra',
+  voteAgainstShort: 'não',
   voteFor: 'A favor',
+  voteForShort: 'sim',
+  voteWaiting: 'esperando',
   waitingFor: 'Esperando',
   waitingForReview: 'Esperando revisão',
   weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
+  whoBinds: 'Quem prende',
   wholeNumberHint: 'Só número inteiro. Vazio mostra todos.',
 } as const;
 
@@ -1656,6 +1661,14 @@ export function confirmedCountText(confirmedCount: number, fieldCount: number): 
 
 export function addressWithPostalCode(address: string, postalCode: string): string {
   return `${address} · CEP ${postalCode}`;
+}
+
+export function pocketBindingText(name: string, contribution: string): string {
+  return `pelo bolso: ${name}, aporte máximo ${contribution}`;
+}
+
+export function decisionRuleText(rule: string): string {
+  return `regra: ${rule.toLowerCase()}`;
 }
 
 export function calculatedAtText(stage: string, price: string): string {
