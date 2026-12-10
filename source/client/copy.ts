@@ -560,6 +560,7 @@ export const copy = {
   searchLots: 'Lote, bairro ou matrícula',
   searchName: 'Nome da busca',
   searchSavedHere: 'Busca salva.',
+  searchSubmit: 'Buscar',
   searchTerm: 'Buscar termo',
   seeAllGroups: 'Ver todos',
   sendCsv: 'Enviar a lista da CAIXA (.csv)',

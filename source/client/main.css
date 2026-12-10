@@ -1939,19 +1939,39 @@ textarea,
   border-radius: var(--radius-chip);
   color: var(--color-text-soft);
   display: flex;
-  gap: 0.4375rem;
   height: 2rem;
-  padding: 0 0.625rem;
-  width: 12.5rem;
+  overflow: hidden;
+  width: 14rem;
+}
+
+.search-field:focus-within {
+  border-color: var(--color-focus);
 }
 
 .search-form {
-  align-items: center;
+  align-items: stretch;
   display: flex;
   flex: 1;
-  gap: 0.4375rem;
   height: 100%;
   min-width: 0;
+}
+
+.search-submit {
+  align-items: center;
+  background: var(--color-neutral-100);
+  border: 0;
+  border-left: 0.0625rem solid var(--color-control-border);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  transition: background var(--motion-quick) ease-out;
+  width: 2.25rem;
+}
+
+.search-submit:hover {
+  background: var(--color-line);
 }
 
 .search-field .icon {
@@ -1966,8 +1986,12 @@ textarea,
   font-size: 0.6875rem;
   min-width: 0;
   outline: 0;
-  padding: 0;
+  padding: 0 0.625rem;
   width: 100%;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  cursor: pointer;
 }
 
 .search-field input::placeholder {
@@ -2888,13 +2912,18 @@ textarea.field-control {
   border-color: var(--color-text-soft);
 }
 
-.field-control:focus-visible,
-.select-trigger:focus-visible,
 .checkbox:focus-visible,
 .radio:focus-visible,
 .slider-thumb:has(:focus-visible) {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: 0.125rem;
+}
+
+.field-control:focus-visible,
+.select-trigger:focus-visible {
+  border-color: var(--color-focus);
+  outline: 0.0625rem solid var(--color-focus);
+  outline-offset: -0.125rem;
 }
 
 .field-hint {

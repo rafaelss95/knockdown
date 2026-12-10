@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { Fragment, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { FormSubmit } from '#source/client/forms.ts';
+import type { InfiniteList } from '#source/client/parts/infinite-list.ts';
 import type { GroupLotsView } from '#source/contract/api.ts';
-import type { FeedEntry, ListFilter } from '#source/contract/shared.ts';
+import type { FeedEntry, ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
 import { activityDetail } from '#source/client/activity.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
 import {
@@ -30,8 +31,9 @@ import { LotCards, LotTable } from '#source/client/parts/lot-list.tsx';
 import { NewLotDialog } from '#source/client/parts/new-lot-dialog.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { Panel, PanelStyle } from '#source/client/parts/panel.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { ListSkeleton, ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
+import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
 import { groupLotsPath, importPath, lotPath } from '#source/client/paths.ts';
 import {
@@ -58,6 +60,18 @@ export function GroupLotsScreen(): ReactNode {
   );
   const handleChanged = loaded.reload;
   usePageTitle(copy.lots);
+  const stale = loaded.lastView?.group.id === groupId ? loaded.lastView : null;
+  const shown = loaded.view ?? stale;
+  if (shown != null && loaded.error == null) {
+    return (
+      <LotsContent
+        groupId={groupId}
+        isRefreshing={loaded.view == null}
+        onChanged={handleChanged}
+        view={shown}
+      />
+    );
+  }
   return (
     <Loaded
       fallback={
@@ -69,8 +83,61 @@ export function GroupLotsScreen(): ReactNode {
       }
       loaded={loaded}
     >
-      {(view) => <LotsContent groupId={groupId} onChanged={handleChanged} view={view} />}
+      {() => null}
     </Loaded>
+  );
+}
+
+function LotResults(props: LotResultsProps): ReactNode {
+  const { list } = props;
+  if (props.isRefreshing) {
+    return (
+      <ListSkeleton
+        columnCount={SKELETON_COLUMN_COUNT}
+        rowCount={SKELETON_ROW_COUNT}
+        variant={props.view === ListView.TABLE ? SkeletonVariant.TABLE : SkeletonVariant.FORM}
+      />
+    );
+  }
+  if (!props.hasItems) {
+    return (
+      <EmptyState
+        icon={IconKind.SEARCH}
+        text={copy.emptyFilteredLots}
+        title={copy.lots}
+        tone={EmptyTone.QUIET}
+      >
+        <ButtonLink href={props.listPath(new URLSearchParams())} tone={ButtonTone.SECONDARY}>
+          {copy.clearAll}
+        </ButtonLink>
+      </EmptyState>
+    );
+  }
+  return (
+    <>
+      <LotList items={list.items} onChanged={props.onChanged} view={props.view} />
+      {list.hasMore ? (
+        <div aria-busy={list.isLoading} className="list-sentinel" ref={list.sentinel}>
+          {list.hasFailed ? (
+            <>
+              <output>{copy.loadingMoreLotsFailed}</output>
+              <Button
+                onClick={() => list.retry()}
+                size={ButtonSize.SMALL}
+                tone={ButtonTone.SECONDARY}
+              >
+                {copy.tryAgain}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="list-spinner" />
+              <output>{copy.loadingMoreLots}</output>
+            </>
+          )}
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -166,43 +233,14 @@ function LotsContent(props: LotsContentProps): ReactNode {
             ranges={props.view.list.ranges}
             search={<SearchField filter={props.view.list.filter} listPath={listPath} />}
           />
-          {props.view.list.page.items.length > 0 ? (
-            <>
-              <LotList items={list.items} onChanged={props.onChanged} view={shownView} />
-              {list.hasMore ? (
-                <div aria-busy={list.isLoading} className="list-sentinel" ref={list.sentinel}>
-                  {list.hasFailed ? (
-                    <>
-                      <output>{copy.loadingMoreLotsFailed}</output>
-                      <Button
-                        onClick={() => list.retry()}
-                        size={ButtonSize.SMALL}
-                        tone={ButtonTone.SECONDARY}
-                      >
-                        {copy.tryAgain}
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="list-spinner" />
-                      <output>{copy.loadingMoreLots}</output>
-                    </>
-                  )}
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <EmptyState
-              icon={IconKind.SEARCH}
-              text={copy.emptyFilteredLots}
-              title={copy.lots}
-              tone={EmptyTone.QUIET}
-            >
-              <ButtonLink href={listPath(new URLSearchParams())} tone={ButtonTone.SECONDARY}>
-                {copy.clearAll}
-              </ButtonLink>
-            </EmptyState>
-          )}
+          <LotResults
+            hasItems={props.view.list.page.items.length > 0}
+            isRefreshing={props.isRefreshing}
+            list={list}
+            listPath={listPath}
+            onChanged={props.onChanged}
+            view={shownView}
+          />
         </>
       ) : (
         <EmptyState
@@ -321,7 +359,6 @@ function SearchField(props: SearchFieldProps): ReactNode {
   return (
     <search className="search-field">
       <form className="search-form" onSubmit={submit}>
-        <Icon kind={IconKind.SEARCH} />
         <input
           aria-label={copy.searchLots}
           defaultValue={props.filter.district}
@@ -329,13 +366,28 @@ function SearchField(props: SearchFieldProps): ReactNode {
           placeholder={copy.searchLots}
           type="search"
         />
+        <Tooltip label={copy.searchSubmit}>
+          <button aria-label={copy.searchSubmit} className="search-submit" type="submit">
+            <Icon kind={IconKind.SEARCH} />
+          </button>
+        </Tooltip>
       </form>
     </search>
   );
 }
 
+type LotResultsProps = {
+  hasItems: boolean;
+  isRefreshing: boolean;
+  list: InfiniteList<OpportunityListItem>;
+  listPath: (query: URLSearchParams) => string;
+  onChanged: () => void;
+  view: ListView;
+};
+
 type LotsContentProps = {
   groupId: string;
+  isRefreshing: boolean;
   onChanged: () => void;
   view: GroupLotsView;
 };

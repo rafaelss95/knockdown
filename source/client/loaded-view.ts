@@ -38,6 +38,7 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   const isCurrentKey = loaded.key === key;
   return {
     error: isCurrentKey ? loaded.error : null,
+    lastView: loaded.view,
     reload,
     show,
     view: isCurrentKey ? loaded.view : null,
@@ -52,6 +53,7 @@ type LoadedState<T> = {
 
 export type LoadedView<T> = {
   error: unknown;
+  lastView: T | null;
   reload: () => void;
   show: (view: T) => void;
   view: T | null;

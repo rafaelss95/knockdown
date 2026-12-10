@@ -19,19 +19,44 @@ export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
         <span className="skeleton-bar" data-size="title" />
         <span className="skeleton-bar" data-size="line" />
       </div>
-      <div className="skeleton-body" data-variant={variant}>
-        {rows.map((row) => (
-          <div className="skeleton-item" key={row}>
-            <span className="skeleton-bar" data-size="media" />
-            {columns.map((column) => (
-              <span className="skeleton-bar" key={column} />
-            ))}
-          </div>
-        ))}
-      </div>
+      <SkeletonRows columns={columns} rows={rows} variant={variant} />
     </output>
   );
 }
+
+export function ListSkeleton(props: ScreenSkeletonProps): ReactNode {
+  const isPhone = usePhoneScreen();
+  const variant =
+    isPhone && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
+  const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
+  const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
+  return (
+    <output aria-busy="true" aria-label={copy.loading} className="skeleton">
+      <SkeletonRows columns={columns} rows={rows} variant={variant} />
+    </output>
+  );
+}
+
+function SkeletonRows(props: SkeletonRowsProps): ReactNode {
+  return (
+    <div className="skeleton-body" data-variant={props.variant}>
+      {props.rows.map((row) => (
+        <div className="skeleton-item" key={row}>
+          <span className="skeleton-bar" data-size="media" />
+          {props.columns.map((column) => (
+            <span className="skeleton-bar" key={column} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type SkeletonRowsProps = {
+  columns: readonly number[];
+  rows: readonly number[];
+  variant: SkeletonVariant;
+};
 
 type ScreenSkeletonProps = {
   columnCount: number;
