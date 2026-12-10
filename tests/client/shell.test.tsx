@@ -144,10 +144,7 @@ test('lists the groups in the groups menu and closes it with the escape key', as
   expect(current).toHaveAttribute('aria-current', 'true');
   expect(current).toHaveAttribute('href', `/groups/${first.id}/settings`);
   expect(screen.getByRole('menuitem', { name: 'Família' })).not.toHaveAttribute('aria-current');
-  expect(screen.getByRole('menuitem', { name: 'Entrar ou criar grupo' })).toHaveAttribute(
-    'href',
-    '/groups',
-  );
+  expect(screen.getByRole('menuitem', { name: 'Ver todos' })).toHaveAttribute('href', '/groups');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.keyDown(current, { key: 'Escape' });
   await waitFor(() => {

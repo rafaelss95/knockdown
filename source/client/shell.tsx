@@ -99,6 +99,19 @@ function Navigation(props: NavigationProps): ReactNode {
     { href: pathFor(boardPath), isCurrent: isOnBoard, label: copy.triage },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bids },
   ];
+  if (groupId == null) {
+    return (
+      <nav
+        aria-label={copy.navigation}
+        className={props.isTabBar ? 'tab-navigation' : 'app-navigation'}
+      >
+        <NavigationItem
+          isTabBar={props.isTabBar}
+          link={{ href: groupsPath(), isCurrent: isOnGroups, label: copy.groups }}
+        />
+      </nav>
+    );
+  }
   return (
     <nav
       aria-label={copy.navigation}
@@ -156,7 +169,7 @@ function GroupsMenu(props: GroupsMenuProps): ReactNode {
         >
           <Menu.Popup className="menu-panel groups-panel">
             <Menu.Group>
-              <Menu.GroupLabel className="menu-label">{copy.groups}</Menu.GroupLabel>
+              <Menu.GroupLabel className="menu-label">{copy.myGroups}</Menu.GroupLabel>
               {(account.view?.groups ?? []).map((group) => (
                 <Menu.LinkItem
                   aria-current={group.id === props.groupId ? 'true' : undefined}
@@ -176,8 +189,8 @@ function GroupsMenu(props: GroupsMenuProps): ReactNode {
               data-tone="quiet"
               href={groupsPath()}
             >
-              <Icon kind={IconKind.PLUS} />
-              {copy.joinOrCreateGroup}
+              <Icon kind={IconKind.ARROW_RIGHT} />
+              {copy.seeAllGroups}
             </Menu.LinkItem>
           </Menu.Popup>
         </Menu.Positioner>

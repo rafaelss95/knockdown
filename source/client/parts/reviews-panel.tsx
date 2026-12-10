@@ -41,7 +41,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
           action.run(async () => recordReview(props.view.opportunity.id, reviewFrom(form)))
         }
         problems={action.problems()}
-        submitLabel={copy.recordReview}
+        submitLabel={copy.save}
         title={copy.addReview}
         triggerLabel={copy.addReview}
       >

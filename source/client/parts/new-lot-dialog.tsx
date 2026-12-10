@@ -1,0 +1,127 @@
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import type { NewLotRequest } from '#source/contract/api.ts';
+import { createLot } from '#source/client/api/groups.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import { copy, propertyKindLabel, saleTypeLabel } from '#source/client/copy.ts';
+import { enumValue } from '#source/client/enums.ts';
+import { FormError, formText, optionalCents } from '#source/client/forms.ts';
+import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
+import { lotPath } from '#source/client/paths.ts';
+import { SaleType } from '#source/domain/diligence.ts';
+import { PropertyKind } from '#source/domain/lot.ts';
+
+const STATE_CODE_LENGTH = 2;
+const kindOptions = Object.values(PropertyKind).map((kind) => ({
+  label: propertyKindLabel(kind),
+  value: kind,
+}));
+const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
+  label: saleTypeLabel(saleType),
+  value: saleType,
+}));
+
+export function NewLotDialog(props: NewLotDialogProps): ReactNode {
+  const navigate = useNavigate();
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const submit = async (form: FormData): Promise<boolean> => {
+    setIsSaving(true);
+    try {
+      const created = await createLot(props.groupId, newLotFrom(form));
+      void navigate(lotPath(created.opportunity.id));
+      return true;
+    } catch (error) {
+      setProblems(problemsOf(error));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  return (
+    <FormDialog
+      isSaving={isSaving}
+      onSubmit={submit}
+      problems={problems}
+      submitLabel={copy.save}
+      title={copy.addOpportunity}
+      triggerIcon={IconKind.PLUS}
+      triggerLabel={copy.addOpportunity}
+      triggerSize={props.triggerSize}
+      triggerTone={props.triggerTone}
+    >
+      <NewLotFields />
+    </FormDialog>
+  );
+}
+
+export function NewLotFields(): ReactNode {
+  return (
+    <>
+      <div className="field-row">
+        <TextField
+          hint={copy.postalCodePending}
+          isExample
+          kind={TextKind.NUMERIC}
+          label={copy.postalCode}
+          name="postalCode"
+        />
+        <TextField isRequired label={copy.address} name="address" />
+      </div>
+      <div className="field-row">
+        <TextField label={copy.district} name="district" />
+        <TextField label={copy.city} name="city" />
+        <TextField isRequired label={copy.state} name="state" />
+      </div>
+      <div className="field-row">
+        <SelectField
+          defaultValue={PropertyKind.APARTMENT}
+          label={copy.kind}
+          name="kind"
+          options={kindOptions}
+        />
+        <SelectField
+          defaultValue={saleTypeOptions[0]?.value}
+          label={copy.saleType}
+          name="saleType"
+          options={saleTypeOptions}
+        />
+      </div>
+      <div className="field-row">
+        <TextField kind={TextKind.DECIMAL} label={copy.price} name="price" />
+        <TextField kind={TextKind.DECIMAL} label={copy.appraisal} name="appraisal" />
+      </div>
+      <TextField kind={TextKind.URL} label={copy.link} name="link" />
+      <TextAreaField label={copy.description} name="description" />
+    </>
+  );
+}
+
+export function newLotFrom(form: FormData): NewLotRequest {
+  const state = formText(form, 'state').toUpperCase();
+  if (state.length !== STATE_CODE_LENGTH) {
+    throw new FormError(['state']);
+  }
+  return {
+    address: formText(form, 'address'),
+    appraisalValueInCents: optionalCents(form, 'appraisal'),
+    city: formText(form, 'city'),
+    description: formText(form, 'description'),
+    district: formText(form, 'district'),
+    kind: enumValue(Object.values(PropertyKind), formText(form, 'kind')),
+    link: formText(form, 'link'),
+    priceInCents: optionalCents(form, 'price'),
+    saleType: enumValue(Object.values(SaleType), formText(form, 'saleType')),
+    state,
+  };
+}
+
+type NewLotDialogProps = {
+  groupId: string;
+  triggerSize?: ButtonSize | undefined;
+  triggerTone?: ButtonTone | undefined;
+};

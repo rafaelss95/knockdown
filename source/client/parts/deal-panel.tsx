@@ -20,13 +20,14 @@ import {
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Dialog } from '#source/client/parts/dialog.tsx';
 import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { SimulationTool } from '#source/client/parts/simulation-tool.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
-import { groupSimulationPath } from '#source/client/paths.ts';
 import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group.ts';
 
 const shareModeOptions = Object.values(ShareMode).map((mode) => ({
@@ -95,7 +96,15 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           <p className="panel-note">{bindingLabel(plan.bindingLimit)}</p>
         </>
       )}
-      <a href={groupSimulationPath(opportunityId)}>{copy.simulateGroup}</a>
+      <Dialog
+        title={copy.simulateGroup}
+        triggerIcon={IconKind.USERS}
+        triggerLabel={copy.simulateGroup}
+        triggerSize={ButtonSize.SMALL}
+        triggerTone={ButtonTone.SECONDARY}
+      >
+        {() => <SimulationTool lot={props.view} opportunityId={opportunityId} />}
+      </Dialog>
     </section>
   );
 }

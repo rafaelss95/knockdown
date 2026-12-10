@@ -98,7 +98,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
                 <ProblemList problems={action.problems()} />
                 <div className="dialog-actions">
                   <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
-                    {copy.recordBid}
+                    {copy.save}
                   </Button>
                 </div>
               </form>

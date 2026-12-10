@@ -5,7 +5,7 @@ import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, slide, toggleOptions } from '#tests/client/controls.ts';
+import { chooseOption, openDialog, slide, toggleOptions } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -52,16 +52,20 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toHaveTextContent('Lotes');
   expect(screen.getByRole('heading', { level: 2, name: 'Partners' })).toBeVisible();
   expect(screen.getByText(/Ainda não há lotes/u)).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Adicionar um lote à mão' })).toHaveAttribute(
-    'href',
-    `/groups/${groupId}/opportunities/new`,
-  );
   expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
     'href',
     `/groups/${groupId}`,
   );
   expect(document.title).toBe('Lotes · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const manual = await openDialog(document.body, 'Registrar lote manualmente');
+  expect(within(manual).getByLabelText('CEP')).toBeDisabled();
+  fireEvent.input(within(manual).getByLabelText('Endereço'), { target: { value: 'Rua Nova, 9' } });
+  fireEvent.input(within(manual).getByLabelText('Estado'), { target: { value: 'se' } });
+  fireEvent.click(within(manual).getByRole('button', { name: 'Salvar' }));
+  await expect(
+    screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u }),
+  ).resolves.toBeVisible();
 });
 
 test('lists each lot with its facts, its ruler, and the triage votes', async () => {

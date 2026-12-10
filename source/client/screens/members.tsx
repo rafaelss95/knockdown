@@ -123,7 +123,7 @@ function MembersPanel(props: SettingsPartProps): ReactNode {
           isSaving={action.isSaving()}
           onSubmit={submit}
           problems={action.problems()}
-          submitLabel={copy.addMember}
+          submitLabel={copy.save}
           title={copy.inviteByEmail}
           triggerIcon={IconKind.MAIL_PLUS}
           triggerLabel={copy.inviteByEmail}

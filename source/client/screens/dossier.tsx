@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
+import type { DataColumn } from '#source/client/parts/data-table.tsx';
 import type { DossierView, LotPageView } from '#source/contract/api.ts';
+import type { CostLineKind } from '#source/domain/cost-line.ts';
+import type { FieldView } from '#source/domain/lot-evidence.ts';
 import { loadDossier } from '#source/client/api/lots.ts';
 import {
   copy,
@@ -11,11 +14,11 @@ import {
 } from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
 import { formatDateTime, formatMoney } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
+import { DataTable } from '#source/client/parts/data-table.tsx';
 import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { fieldValueText } from '#source/client/parts/lot-facts.tsx';
@@ -27,6 +30,25 @@ import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.t
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
 import { VerdictPanel } from '#source/client/parts/verdict-panel.tsx';
 import { EvidenceClass } from '#source/domain/evidence.ts';
+
+const costColumns: readonly DataColumn<CostRow>[] = [
+  { label: copy.metric, value: (line) => line.label },
+  { label: copy.formula, value: (line) => costKindLabel(line.kind) },
+  { label: copy.evidence, value: (line) => evidenceLabel(line.evidence) },
+  { isNumber: true, label: copy.result, value: (line) => formatMoney(line.amountInCents) },
+];
+const factColumns: readonly DataColumn<FieldView>[] = [
+  { label: copy.label, value: (entry) => lotFieldLabel(entry.field) },
+  {
+    label: copy.value,
+    value: (entry) => fieldValueText(entry.field, entry.current?.value ?? null),
+  },
+  {
+    label: copy.evidence,
+    value: (entry) => evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING),
+  },
+  { label: copy.source, value: (entry) => entry.current?.evidence.source ?? '' },
+];
 
 export function DossierScreen(): ReactNode {
   const params = useParams();
@@ -69,11 +91,12 @@ function DossierContent(props: DossierContentProps): ReactNode {
             {view.lot.opportunity.lot.state}
           </p>
         </div>
-        <p className="dossier-meta">
-          {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)}
-          <br />
-          {copy.breakEvenNote}
-        </p>
+        <div className="dossier-meta">
+          <p>
+            {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)}
+          </p>
+          <p>{copy.breakEvenNote}</p>
+        </div>
       </header>
       <VerdictPanel analysis={view.lot.analysis} />
       <ResultsPanel analysis={view.lot.analysis} />
@@ -99,47 +122,30 @@ function DossierContent(props: DossierContentProps): ReactNode {
 }
 
 function CostTable(props: DossierPartProps): ReactNode {
+  const { analysis } = props.view;
+  const lines: CostRow[] = analysis.scenario.costLines.map((line, index) => ({
+    amountInCents: analysis.evaluation.result?.lineAmountsInCents[index] ?? null,
+    evidence: line.evidence.evidenceClass,
+    kind: line.kind,
+    label: line.label,
+  }));
+  if (analysis.debtLine != null) {
+    lines.push({
+      amountInCents: analysis.debtLine.amountInCents,
+      evidence: analysis.debtLine.evidence.evidenceClass,
+      kind: analysis.debtLine.kind,
+      label: copy.buyerDebts,
+    });
+  }
   return (
     <section className="panel">
       <h2>{copy.costSheet}</h2>
-      <table className="sheet">
-        <thead>
-          <tr>
-            <th scope="col">{copy.metric}</th>
-            <th scope="col">{copy.formula}</th>
-            <th scope="col">{copy.evidence}</th>
-            <th className="number" scope="col">
-              {copy.result}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.view.analysis.scenario.costLines.map((line, index) => (
-            <tr key={contentKey(line)}>
-              <th scope="row">{line.label}</th>
-              <td data-label={copy.formula}>{costKindLabel(line.kind)}</td>
-              <td data-label={copy.evidence}>{evidenceLabel(line.evidence.evidenceClass)}</td>
-              <td className="number" data-label={copy.result}>
-                {formatMoney(
-                  props.view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null,
-                )}
-              </td>
-            </tr>
-          ))}
-          {props.view.analysis.debtLine ? (
-            <tr>
-              <th scope="row">{copy.buyerDebts}</th>
-              <td data-label={copy.formula}>{costKindLabel(props.view.analysis.debtLine.kind)}</td>
-              <td data-label={copy.evidence}>
-                {evidenceLabel(props.view.analysis.debtLine.evidence.evidenceClass)}
-              </td>
-              <td className="number" data-label={copy.result}>
-                {formatMoney(props.view.analysis.debtLine.amountInCents)}
-              </td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
+      <DataTable
+        columns={costColumns}
+        name="dossier-costs"
+        rowKey={(line) => line.label}
+        rows={lines}
+      />
     </section>
   );
 }
@@ -148,33 +154,22 @@ function FactsTable(props: DossierPartProps): ReactNode {
   return (
     <section className="panel">
       <h2>{copy.lotFacts}</h2>
-      <table className="sheet">
-        <thead>
-          <tr>
-            <th scope="col">{copy.label}</th>
-            <th scope="col">{copy.value}</th>
-            <th scope="col">{copy.evidence}</th>
-            <th scope="col">{copy.source}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.view.fields.map((entry) => (
-            <tr key={contentKey(entry)}>
-              <th scope="row">{lotFieldLabel(entry.field)}</th>
-              <td data-label={copy.value}>
-                {fieldValueText(entry.field, entry.current?.value ?? null)}
-              </td>
-              <td data-label={copy.evidence}>
-                {evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}
-              </td>
-              <td data-label={copy.source}>{entry.current?.evidence.source ?? ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable
+        columns={factColumns}
+        name="dossier-facts"
+        rowKey={(entry) => entry.field}
+        rows={props.view.fields}
+      />
     </section>
   );
 }
+
+type CostRow = {
+  amountInCents: number | null;
+  evidence: EvidenceClass;
+  kind: CostLineKind;
+  label: string;
+};
 
 type DossierPartProps = {
   view: LotPageView;

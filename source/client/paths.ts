@@ -25,10 +25,6 @@ export function groupLotsPath(
   return search.length === 0 ? path : `${path}?${search}`;
 }
 
-export function newLotPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/opportunities/new`;
-}
-
 export function lotPath(opportunityId: string): string {
   return `${APPLICATION_BASE}/opportunities/${opportunityId}`;
 }
@@ -51,8 +47,4 @@ export function membersPath(groupId: string): string {
 
 export function dossierPath(opportunityId: string): string {
   return `${APPLICATION_BASE}/opportunities/${opportunityId}/dossier`;
-}
-
-export function groupSimulationPath(opportunityId: string): string {
-  return `${APPLICATION_BASE}/opportunities/${opportunityId}/group-simulation`;
 }

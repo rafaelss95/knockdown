@@ -16,7 +16,7 @@ test('adds a lot by hand and opens it', async () => {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
-  await screen.findByRole('heading', { name: 'Adicionar um lote à mão' });
+  await screen.findByRole('heading', { name: 'Registrar lote manualmente' });
   expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
     'href',
     `/groups/${groupId}`,

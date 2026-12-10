@@ -1,20 +1,48 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
+import type { DataColumn } from '#source/client/parts/data-table.tsx';
 import type { BidsView } from '#source/contract/api.ts';
 import type { GroupBid } from '#source/contract/shared.ts';
 import { loadBids } from '#source/client/api/groups.ts';
-import { bidStatusLabel, copy } from '#source/client/copy.ts';
-import { formatMoney } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
+import {
+  bidStatusLabel,
+  bidsSummaryText,
+  copy,
+  lotNumberText,
+  paymentMethodLabel,
+  registeredText,
+  stageLabel,
+} from '#source/client/copy.ts';
+import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
+import { DataTable } from '#source/client/parts/data-table.tsx';
+import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
+import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { lotPath } from '#source/client/paths.ts';
-import { isAboveCeiling } from '#source/domain/bid.ts';
+import { BidStatus, isAboveCeiling } from '#source/domain/bid.ts';
+import { calendarDateOf } from '#source/domain/calendar.ts';
 
 const SKELETON_ROW_COUNT = 5;
 const SKELETON_COLUMN_COUNT = 6;
+const bidColumns: readonly DataColumn<GroupBid>[] = [
+  { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
+  { isNumber: true, label: copy.groupValue, value: (item) => formatMoney(item.bid.amountInCents) },
+  { isNumber: true, label: copy.myShare, value: (item) => myShareText(item) },
+  { label: copy.bidder, value: (item) => item.bidderName ?? copy.bidderPending },
+  { isNumber: true, label: copy.ceiling, value: (item) => formatMoney(item.bid.ceilingInCents) },
+  { isNumber: true, label: copy.profit, value: (item) => formatMoney(item.bid.profitInCents) },
+  {
+    label: copy.bidStatus,
+    value: (item) => (
+      <Badge tone={bidTone(item.bid.status)}>{bidStatusLabel(item.bid.status)}</Badge>
+    ),
+  },
+];
 
 export function BidsScreen(): ReactNode {
   const params = useParams();
@@ -38,73 +66,70 @@ export function BidsScreen(): ReactNode {
 }
 
 function BidsContent(props: BidsContentProps): ReactNode {
+  const { bids } = props.view;
+  const aboveCount = bids.filter((item) =>
+    isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents),
+  ).length;
   return (
     <>
-      <h1>{copy.bids}</h1>
-      {props.view.bids.length > 0 ? (
-        <table className="sheet">
-          <thead>
-            <tr>
-              <th scope="col">{copy.lotPage}</th>
-              <th className="number" scope="col">
-                {copy.bidAmount}
-              </th>
-              <th scope="col">{copy.bidStatus}</th>
-              <th scope="col">{copy.bidder}</th>
-              <th className="number" scope="col">
-                {copy.myShare}
-              </th>
-              <th className="number" scope="col">
-                {copy.ceiling}
-              </th>
-              <th className="number" scope="col">
-                {copy.profit}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {props.view.bids.map((item) => (
-              <BidRow key={contentKey(item)} item={item} />
-            ))}
-          </tbody>
-        </table>
+      <PageHeader subtitle={bidsSummaryText(bids.length, aboveCount)} title={copy.bids} />
+      {bids.length > 0 ? (
+        <section className="panel">
+          <DataTable columns={bidColumns} name="bids" rowKey={(item) => item.bid.id} rows={bids} />
+        </section>
       ) : (
-        <p className="empty">{copy.emptyBids}</p>
+        <EmptyState icon={IconKind.HAMMER} title={copy.emptyBids} tone={EmptyTone.QUIET} />
       )}
+      <section aria-labelledby="bids-how-title" className="panel">
+        <h2 id="bids-how-title">{copy.bidsHowTitle}</h2>
+        <ul className="how-list">
+          <li>{copy.bidsHowNever}</li>
+          <li>{copy.bidsHowOutbid}</li>
+          <li>{copy.bidsHowSnapshot}</li>
+        </ul>
+      </section>
     </>
   );
 }
 
-function BidRow(props: BidRowProps): ReactNode {
+function BidLot(props: BidRowProps): ReactNode {
+  const { bid, opportunity } = props.item;
+  const terms = [
+    bid.stageNumber == null ? '' : stageLabel(bid.stageNumber),
+    bid.depositInCents == null ? '' : `${copy.deposit} ${formatMoney(bid.depositInCents)}`,
+    bid.paymentMethod == null ? '' : paymentMethodLabel(bid.paymentMethod),
+  ]
+    .filter((part) => part.length > 0)
+    .join(' · ');
   return (
-    <tr>
-      <th scope="row">
-        <a href={lotPath(props.item.opportunity.id)}>{props.item.opportunity.lot.address}</a>
-      </th>
-      <td className="number" data-label={copy.bidAmount}>
-        {formatMoney(props.item.bid.amountInCents)}
-      </td>
-      <td data-label={copy.bidStatus}>
-        {bidStatusLabel(props.item.bid.status)}
-        {isAboveCeiling(props.item.bid.amountInCents, props.item.bid.ceilingInCents) ? (
-          <>
-            {' '}
-            <span className="badge">{copy.bidAboveCeiling}</span>
-          </>
-        ) : null}
-      </td>
-      <td data-label={copy.bidder}>{props.item.bidderName ?? copy.bidderPending}</td>
-      <td className="number" data-label={copy.myShare}>
-        {myShareText(props.item)}
-      </td>
-      <td className="number" data-label={copy.ceiling}>
-        {formatMoney(props.item.bid.ceilingInCents)}
-      </td>
-      <td className="number" data-label={copy.profit}>
-        {formatMoney(props.item.bid.profitInCents)}
-      </td>
-    </tr>
+    <span className="bid-lot">
+      <span className="lot-number">{lotNumberText(opportunity.lot.sourceIdentifier)}</span>
+      <a className="bid-lot-title" href={lotPath(opportunity.id)}>
+        {opportunity.lot.address}
+      </a>
+      {terms.length === 0 ? null : <span className="panel-note">{terms}</span>}
+      <span className="panel-note">
+        {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
+      </span>
+      {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
+        <span className="bid-alert">{copy.bidAboveCeiling}</span>
+      ) : null}
+    </span>
   );
+}
+
+function bidTone(status: BidStatus): BadgeTone {
+  switch (status) {
+    case BidStatus.LOST:
+    case BidStatus.OUTBID:
+    case BidStatus.WITHDRAWN:
+      return BadgeTone.LOSS;
+    case BidStatus.PLACED:
+    case BidStatus.PLANNED:
+      return BadgeTone.WARNING;
+    case BidStatus.WON:
+      return BadgeTone.PROFIT;
+  }
 }
 
 function myShareText(item: GroupBid): string {

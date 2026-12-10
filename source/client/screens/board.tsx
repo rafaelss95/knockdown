@@ -26,12 +26,13 @@ import { formText, submittedForm } from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { useCardDrag } from '#source/client/parts/card-drag.ts';
 import { ModalDialog } from '#source/client/parts/dialog.tsx';
 import { TextField } from '#source/client/parts/fields.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
+import { NewLotDialog } from '#source/client/parts/new-lot-dialog.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
@@ -39,7 +40,7 @@ import { StageDeadline } from '#source/client/parts/stage-deadline.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { TriageRules } from '#source/client/parts/triage-rules.tsx';
 import { verdictIcon } from '#source/client/parts/verdict-badge.tsx';
-import { lotPath, membersPath, newLotPath } from '#source/client/paths.ts';
+import { lotPath, membersPath } from '#source/client/paths.ts';
 import { verdictTone } from '#source/client/verdict-summary.ts';
 import { boardColumns, manualMoveProblem } from '#source/domain/board.ts';
 
@@ -70,13 +71,11 @@ function BoardContent(props: BoardContentProps): ReactNode {
       <PageHeader
         actions={
           <>
-            <ButtonLink
-              href={newLotPath(props.groupId)}
-              size={ButtonSize.SMALL}
-              tone={ButtonTone.SECONDARY}
-            >
-              {copy.registerLotByHand}
-            </ButtonLink>
+            <NewLotDialog
+              groupId={props.groupId}
+              triggerSize={ButtonSize.SMALL}
+              triggerTone={ButtonTone.SECONDARY}
+            />
             <TriageRules groupId={props.groupId} isPaused={isPaused} />
           </>
         }

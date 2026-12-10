@@ -22,7 +22,12 @@ export enum TextKind {
 
 export function TextField(props: TextFieldProps): ReactNode {
   return (
-    <Field.Root className="field" name={props.name}>
+    <Field.Root
+      className="field"
+      data-example={props.isExample === true ? 'true' : undefined}
+      disabled={props.isExample}
+      name={props.name}
+    >
       <Field.Label className="field-label">{props.label}</Field.Label>
       <Input
         autoComplete={props.autoComplete}
@@ -386,6 +391,7 @@ type TextFieldProps = {
   autoComplete?: string | undefined;
   defaultValue?: string | null | undefined;
   hint?: string | undefined;
+  isExample?: boolean | undefined;
   isRequired?: boolean | undefined;
   kind?: TextKind | undefined;
   label: string;

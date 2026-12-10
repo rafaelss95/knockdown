@@ -12,10 +12,10 @@ test('lists no group at first and explains how to start', async () => {
   serveLocalWorker();
   openApplication('/groups');
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Grupos');
-  const dialog = await openDialog(document.body, 'Criar o grupo');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Meus grupos');
+  const dialog = await openDialog(document.body, 'Criar grupo');
   expect(within(dialog).getByLabelText('Nome do grupo')).toBeRequired();
-  expect(document.title).toBe('Grupos · knockdown');
+  expect(document.title).toBe('Meus grupos · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -35,11 +35,11 @@ test('creates a group and opens its lots', async () => {
   const worker = serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, 'Criar o grupo');
+  const dialog = await openDialog(document.body, 'Criar grupo');
   fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), {
     target: { value: '  Sócios  ' },
   });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Criar o grupo' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await expect(screen.findByRole('heading', { name: 'Sócios' })).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
@@ -57,12 +57,12 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, 'Criar o grupo');
+  const dialog = await openDialog(document.body, 'Criar grupo');
   const field = within(dialog).getByLabelText('Nome do grupo');
   fireEvent.input(field, { target: { value: '   ' } });
   fireEvent.submit(field.closest('form') ?? field);
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent('Digite um nome.');
-  expect(within(dialog).getByRole('button', { name: 'Criar o grupo' })).toBeEnabled();
+  expect(within(dialog).getByRole('button', { name: 'Salvar' })).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

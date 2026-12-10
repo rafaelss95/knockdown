@@ -194,13 +194,13 @@ test('records a debt the buyer pays and removes it', async () => {
   type(within(dialog).getByLabelText('Data de referência'), '2026-12-01');
   type(within(dialog).getByLabelText('Fonte'), 'Prefeitura');
   await chooseOption(within(dialog).getByLabelText(/^Quem paga/u), 'O comprador');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar a dívida' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um ano válido para a dívida.',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type(within(dialog).getByLabelText('Ano'), '2025');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar a dívida' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(section('Dívidas')).toHaveTextContent('Dívidas que o comprador paga: R$ 1.000,00');
   });
@@ -229,7 +229,7 @@ test('records a professional review of the assumptions it covers', async () => {
   const [firstSubject] = within(reviews).getAllByRole('checkbox');
   fireEvent.click(firstSubject ?? reviews);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(reviews).getByRole('button', { name: 'Registrar a revisão' }));
+  fireEvent.click(within(reviews).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(section('Revisões profissionais')).toHaveTextContent('Dra. Lima (OAB 123)');
   });

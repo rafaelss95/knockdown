@@ -1,0 +1,99 @@
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
+import {
+  ListView,
+  saveListView,
+  storedListView,
+  usePhoneScreen,
+} from '#source/client/view-preference.ts';
+
+export function DataTable<T>(props: DataTableProps<T>): ReactNode {
+  const isPhone = usePhoneScreen();
+  const [view, setView] = useState(() => storedListView(props.name));
+  const shown = isPhone ? ListView.CARDS : view;
+  const choose = (chosen: ListView): void => {
+    setView(chosen);
+    saveListView(props.name, chosen);
+  };
+  const [first, ...rest] = props.columns;
+  if (first == null) {
+    return null;
+  }
+  return (
+    <div className="data-table">
+      {isPhone ? null : (
+        <div className="data-table-head">
+          <ViewToggle onChoose={choose} view={view} />
+        </div>
+      )}
+      {shown === ListView.TABLE ? (
+        <table className="sheet">
+          <thead>
+            <tr>
+              {props.columns.map((column) => (
+                <th
+                  className={column.isNumber === true ? 'number' : undefined}
+                  key={column.label}
+                  scope="col"
+                >
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {props.rows.map((row) => (
+              <tr data-tone={props.rowTone?.(row) ?? undefined} key={props.rowKey(row)}>
+                <th scope="row">{first.value(row)}</th>
+                {rest.map((column) => (
+                  <td
+                    className={column.isNumber === true ? 'number' : undefined}
+                    data-label={column.label}
+                    key={column.label}
+                  >
+                    {column.value(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <ul className="data-cards">
+          {props.rows.map((row) => (
+            <li
+              className="data-card"
+              data-tone={props.rowTone?.(row) ?? undefined}
+              key={props.rowKey(row)}
+            >
+              <div className="data-card-title">{first.value(row)}</div>
+              <dl className="data-card-fields">
+                {rest.map((column) => (
+                  <div className="data-card-field" key={column.label}>
+                    <dt>{column.label}</dt>
+                    <dd>{column.value(row)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export type DataColumn<T> = {
+  isNumber?: boolean | undefined;
+  label: string;
+  value: (row: T) => ReactNode;
+};
+
+type DataTableProps<T> = {
+  columns: readonly DataColumn<T>[];
+  name: string;
+  rowKey: (row: T) => string;
+  rowTone?: ((row: T) => string | null) | undefined;
+  rows: readonly T[];
+};

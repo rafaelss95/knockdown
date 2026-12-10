@@ -68,7 +68,7 @@ Define `@keyframes` for every animation name.
 
 Use `cursor: not-allowed` on `button:disabled` and `[aria-disabled="true"]`.
 
-Space siblings with `gap` on their flex or grid parent. Reach for a margin only when no parent can hold the gap.
+Space siblings with `gap` on their flex or grid parent. Reach for a margin only when no parent can hold the gap. Do not break lines with `<br />`: put each line in its own block and let the parent's gap space them.
 
 ## Interface
 
@@ -81,6 +81,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - The vocabulary is a book icon beside the initials.
 - The menu of the person follows the canvas and offers to restart the onboarding.
 - The triage is a board of card columns side by side.
+- A phone shows no table, only cards. On a desktop, every list of records can be seen as cards or as a table.
 - The hammer of the brand strikes once when the page opens, in 150 ms, as the canvas frame of the brand shows. The mark and the name sit `1rem` apart.
 
 ## Sorting

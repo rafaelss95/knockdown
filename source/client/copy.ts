@@ -50,11 +50,9 @@ export const copy = {
   accessIdentity: 'identidade do Cloudflare Access',
   activeFilters: 'Filtros ativos',
   activityTitle: 'O que mudou',
-  addComparable: 'Registrar o anúncio',
   addCostLine: 'Adicionar uma linha',
   addDebt: 'Registrar uma dívida',
-  addMember: 'Adicionar membro',
-  addOpportunity: 'Adicionar um lote à mão',
+  addOpportunity: 'Registrar lote manualmente',
   addReview: 'Registrar uma revisão profissional',
   address: 'Endereço',
   adoptComparablePrice: 'Usar como hipótese',
@@ -117,6 +115,13 @@ export const copy = {
   bidderPending: 'Ainda sem titular',
   bids: 'Meus lances',
   bidsAboveCeiling: 'Lances acima do teto do grupo',
+  bidsHowNever:
+    'O Knockdown não envia, não paga e não dá lance: quem registra no site do leiloeiro é o titular do lance (D-35).',
+  bidsHowOutbid:
+    '“Superado” é relatado por um sócio com hora e autor. Não há monitoramento do site do leiloeiro (A3).',
+  bidsHowSnapshot:
+    'Cada lance guarda o cenário e o teto aprovado do momento em que foi registrado, o histórico não muda depois (FR-22).',
+  bidsHowTitle: 'Como isto funciona',
   blankChoice: 'Não informado',
   board: 'Quadro',
   boardColumn: 'Coluna do quadro',
@@ -182,7 +187,7 @@ export const copy = {
   costRise: 'Custos podem subir',
   costSheet: 'Planilha de custos',
   coveredAssumptions: 'Hipóteses cobertas',
-  createGroup: 'Criar o grupo',
+  createGroup: 'Criar grupo',
   createGroupShort: 'Criar grupo',
   criticalTasksOpen: 'Pendências críticas abertas',
   crossOriginRefused: 'Pedidos de outro site não podem alterar dados.',
@@ -288,6 +293,7 @@ export const copy = {
   groundFloor: 'Térreo',
   groupName: 'Nome do grupo',
   groupSettings: 'Membros e premissas',
+  groupValue: 'Valor do grupo',
   groupVote: 'Voto do grupo',
   groups: 'Grupos',
   heldNote:
@@ -308,7 +314,6 @@ export const copy = {
   interest: 'Juros',
   inviteByEmail: 'Convidar por e-mail',
   join: 'Entrar neste negócio',
-  joinOrCreateGroup: 'Entrar ou criar grupo',
   joinWithInvite: 'Entrar com convite',
   kind: 'Tipo de imóvel',
   kinds: 'Tipos de imóvel',
@@ -357,6 +362,7 @@ export const copy = {
   mortgageCreditorNotified: 'O credor da hipoteca foi intimado?',
   move: 'Mover',
   moveTo: 'Mover para',
+  myGroups: 'Meus grupos',
   myShare: 'Minha cota',
   navigation: 'Navegação',
   neededReviews: 'Revisões que este lote precisa',
@@ -425,10 +431,13 @@ export const copy = {
   paymentRules: 'Regras de pagamento',
   perSquareMeter: '/m²',
   perYear: 'ao ano',
+  photoMissing: 'Foto indisponível',
   pilotMetrics: 'Métricas do piloto',
   plannedBid: 'Lance planejado',
   pocketBidLimit: 'Lance máximo pelo bolso',
   pocketCeiling: 'Teto pelo bolso',
+  postalCode: 'CEP',
+  postalCodePending: 'Exemplo: o CEP ainda não é gravado.',
   previousPage: 'Anterior',
   price: 'Preço',
   pricePending: 'Preço pendente',
@@ -451,10 +460,8 @@ export const copy = {
   reason: 'Motivo',
   recordBid: 'Registrar o lance',
   recordClear: 'Nenhum alerta com o que foi registrado da matrícula e do edital.',
-  recordDebt: 'Registrar a dívida',
   recordFlags: 'Também aparece na matrícula',
   recordReading: 'Matrícula e edital',
-  recordReview: 'Registrar a revisão',
   recordRisk: 'Risco geral',
   recordRiskPill: 'Matrícula',
   recordText: 'Texto da matrícula',
@@ -462,7 +469,6 @@ export const copy = {
     'Cole o texto da matrícula e toque em Marcar pelo texto. As marcações são sugestões: confira antes de salvar.',
   referenceDate: 'Data de referência',
   registerBid: 'Registrar lance',
-  registerLotByHand: 'Registrar lote manualmente',
   registrationNumber: 'Número de registro',
   rejectedRows: 'Linhas não lidas',
   rejectedRowsHelp:
@@ -500,6 +506,7 @@ export const copy = {
   scenarioCases: 'Cenários',
   scope: 'Escopo e conclusão',
   searchLots: 'Lote, bairro ou matrícula',
+  seeAllGroups: 'Ver todos',
   sensitivity: 'Sensibilidade',
   shareMode: 'Cotas',
   sharesMissing: 'Faltam:',
@@ -1741,6 +1748,15 @@ export function auctionWithinText(dayCount: number): string {
 
 export function boardSummaryText(lotCount: number, columnCount: number): string {
   return `${lotCountText(lotCount)} · ${String(columnCount)} colunas · cada coluna mostra a sua regra de entrada`;
+}
+
+export function bidsSummaryText(bidCount: number, aboveCeilingCount: number): string {
+  const records = bidCount === 1 ? '1 registro' : `${String(bidCount)} registros`;
+  return `${records} · ${String(aboveCeilingCount)} acima do teto aprovado · o Knockdown nunca envia um lance`;
+}
+
+export function registeredText(date: string): string {
+  return `registrado em ${date}`;
 }
 
 export function lotCountText(count: number): string {

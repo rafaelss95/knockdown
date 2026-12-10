@@ -188,7 +188,10 @@ function CardPhoto(props: LotThumbProps): ReactNode {
   return (
     <div className="lot-card-photo" data-state={source == null ? 'empty' : 'shown'}>
       {source == null ? (
-        <Icon kind={IconKind.IMAGE_OFF} />
+        <span className="photo-missing">
+          <Icon kind={IconKind.IMAGE_OFF} />
+          {copy.photoMissing}
+        </span>
       ) : (
         <img
           alt={`${copy.lotPhoto} ${lotTitle(lot)}`}

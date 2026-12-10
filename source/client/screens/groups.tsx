@@ -18,11 +18,11 @@ import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.t
 import { groupLotsPath } from '#source/client/paths.ts';
 
 export function GroupsScreen(): ReactNode {
-  usePageTitle(copy.groups);
+  usePageTitle(copy.myGroups);
   const account = useAccount();
   return (
     <>
-      <PageHeader actions={<NewGroupDialog />} title={copy.groups} />
+      <PageHeader actions={<NewGroupDialog />} title={copy.myGroups} />
       <Loaded
         fallback={<ScreenSkeleton columnCount={1} rowCount={3} variant={SkeletonVariant.TABLE} />}
         loaded={account}
@@ -75,7 +75,7 @@ function NewGroupDialog(): ReactNode {
       isSaving={isSaving}
       onSubmit={submit}
       problems={problems}
-      submitLabel={copy.createGroup}
+      submitLabel={copy.save}
       title={copy.createGroup}
       triggerIcon={IconKind.PLUS}
       triggerLabel={copy.createGroup}

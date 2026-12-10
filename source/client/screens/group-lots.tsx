@@ -25,17 +25,12 @@ import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { FilterBar } from '#source/client/parts/lot-filters.tsx';
 import { LotCards, LotTable } from '#source/client/parts/lot-list.tsx';
+import { NewLotDialog } from '#source/client/parts/new-lot-dialog.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { Panel, PanelStyle } from '#source/client/parts/panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
-import {
-  groupLotsPath,
-  importPath,
-  lotPath,
-  membersPath,
-  newLotPath,
-} from '#source/client/paths.ts';
+import { groupLotsPath, importPath, lotPath, membersPath } from '#source/client/paths.ts';
 import {
   ListView,
   saveListView,
@@ -160,7 +155,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             <span>
               {shownLotsText(props.view.list.page.items.length, props.view.list.totalCount)}
             </span>
-            <a href={newLotPath(props.groupId)}>{copy.addOpportunity}</a>
+            <NewLotDialog groupId={props.groupId} triggerTone={ButtonTone.TEXT} />
             <span className="list-note">{copy.listNote}</span>
           </div>
           <ShowMore filter={props.view.list.filter} listPath={listPath} view={props.view} />
@@ -173,9 +168,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
           tone={EmptyTone.QUIET}
         >
           <ButtonLink href={importPath(props.groupId)}>{copy.imports}</ButtonLink>
-          <ButtonLink href={newLotPath(props.groupId)} tone={ButtonTone.SECONDARY}>
-            {copy.addOpportunity}
-          </ButtonLink>
+          <NewLotDialog groupId={props.groupId} triggerTone={ButtonTone.SECONDARY} />
         </EmptyState>
       )}
     </>

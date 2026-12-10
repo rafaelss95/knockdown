@@ -49,16 +49,17 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           ) : null}
           {props.view.comparableSummary.suggestedSalePriceInCents ? (
             <div className="button-row">
-              <p>
-                {copy.suggestedSale}:{' '}
-                <strong>
-                  {formatMoney(props.view.comparableSummary.suggestedSalePriceInCents)}
-                </strong>
-                <br />
-                <span className="muted">
+              <div className="suggested-sale">
+                <p className="suggested-sale-value">
+                  {copy.suggestedSale}:{' '}
+                  <strong>
+                    {formatMoney(props.view.comparableSummary.suggestedSalePriceInCents)}
+                  </strong>
+                </p>
+                <p className="panel-note">
                   {suggestedSaleNote(props.view.comparableSummary.negotiationDiscountInBasisPoints)}
-                </span>
-              </p>
+                </p>
+              </div>
               <button
                 className="button button-quiet"
                 disabled={action.isSaving()}
@@ -110,7 +111,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           formAction.run(async () => recordComparable(opportunityId, comparableFrom(form)))
         }
         problems={formAction.problems()}
-        submitLabel={copy.addComparable}
+        submitLabel={copy.save}
         title={copy.comparablesNew}
         triggerLabel={copy.comparablesNew}
       >

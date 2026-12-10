@@ -40,7 +40,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   type(within(dialog).getByLabelText('Preço pedido (R$)'), '300.000,00');
   type(within(dialog).getByLabelText('Área (m²)'), '60');
   await chooseOption(within(dialog).getByLabelText('Onde fica'), 'Mesma rua');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar o anúncio' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(panel).toHaveTextContent(/1 anúncio · mediana de R\$\s5\.000,00 por m²/u);
   });
@@ -61,7 +61,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   type(within(again).getByLabelText('Preço pedido (R$)'), '0');
   type(within(again).getByLabelText('Link do anúncio'), 'https://www.olx.com.br/anuncio/2');
   type(within(again).getByLabelText('Área (m²)'), '60');
-  fireEvent.click(within(again).getByRole('button', { name: 'Registrar o anúncio' }));
+  fireEvent.click(within(again).getByRole('button', { name: 'Salvar' }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Digite o preço pedido no anúncio, maior que zero.',
   );

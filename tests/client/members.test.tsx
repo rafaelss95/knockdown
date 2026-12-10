@@ -33,7 +33,7 @@ test('adds a member and refuses an invalid e-mail', async () => {
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(email, { target: { value: 'partner@example.test' } });
-  fireEvent.click(within(invite).getByRole('button', { name: 'Adicionar membro' }));
+  fireEvent.click(within(invite).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();
   await waitFor(() => {
     expect(section('Membros')).toHaveTextContent('partner@example.test');
