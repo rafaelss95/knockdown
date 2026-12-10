@@ -21,7 +21,7 @@ test("saves a planned bid and confirms a placed bid", async () => {
   const onSaved = vi.fn<() => void>();
   render(() => <BidForm onSaved={onSaved} opportunityId="lot-1" view={page()} />);
   fireEvent.input(screen.getByLabelText(copy.bidAmount), { target: { value: "1.250,50" } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await vi.waitFor(() => expect(onSaved.mock.calls.length).toBe(1));
   expect(calls.some((call) => call.method === "POST" && call.body.includes('"planned"'))).toBe(
     true,
@@ -32,13 +32,13 @@ test("saves a planned bid and confirms a placed bid", async () => {
   fireEvent.change(screen.getByLabelText(copy.paymentMethod), {
     target: { value: PaymentMethod.CASH },
   });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await expect(screen.findByRole("heading", { name: copy.confirmBid })).resolves.toBeVisible();
   expect(screen.getByText(copy.profit)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: copy.cancelBid }));
   await vi.waitFor(() => expect(screen.getByLabelText(copy.bidAmount)).toBeVisible());
   fireEvent.change(screen.getByLabelText(copy.bidStatus), { target: { value: BidStatus.PLACED } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await screen.findByRole("heading", { name: copy.confirmBid });
   fireEvent.click(screen.getByRole("button", { name: copy.confirmBid }));
   await vi.waitFor(() => expect(onSaved.mock.calls.length).toBe(1));
@@ -62,11 +62,11 @@ test("rejects a stage that is not a number and a refused confirmation", async ()
   }
   fireEvent.change(stage, { target: { value: "nope" } });
   fireEvent.input(screen.getByLabelText(copy.bidAmount), { target: { value: "-10,00" } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await expect(screen.findByText(problemTexts["bid-stage"] ?? "")).resolves.toBeVisible();
   fireEvent.change(stage, { target: { value: "1" } });
   fireEvent.change(screen.getByLabelText(copy.bidStatus), { target: { value: BidStatus.PLACED } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await expect(screen.findByText("Praça 1")).resolves.toBeVisible();
   await expect(screen.findByText("R$ 20,00")).resolves.toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: copy.confirmBid }));
@@ -80,15 +80,15 @@ test("shows form and request problems", async () => {
   );
   render(() => <BidForm onSaved={vi.fn<() => void>()} opportunityId="lot-1" view={page()} />);
   fireEvent.input(screen.getByLabelText(copy.bidAmount), { target: { value: "nope" } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await expect(screen.findByText(problemTexts["bid"] ?? "")).resolves.toBeVisible();
   fireEvent.input(screen.getByLabelText(copy.bidAmount), { target: { value: "10,00" } });
   fireEvent.input(screen.getByLabelText(copy.deposit), { target: { value: "nope" } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await expect(screen.findByText(problemTexts["bid-deposit"] ?? "")).resolves.toBeVisible();
   fireEvent.input(screen.getByLabelText(copy.deposit), { target: { value: "" } });
   fireEvent.change(screen.getByLabelText(copy.bidStatus), { target: { value: BidStatus.PLACED } });
-  fireEvent.click(screen.getByRole("button", { name: copy.recordBid }));
+  fireEvent.click(screen.getByRole("button", { name: copy.save }));
   await expect(screen.findByText(problemTexts["bid-confirmation"] ?? "")).resolves.toBeVisible();
 });
 

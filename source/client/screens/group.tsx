@@ -327,7 +327,7 @@ function InviteMemberDialog(props: InviteMemberDialogProps): JSX.Element {
       open={props.open}
       title={copy.groupInvite}
     >
-      <form onSubmit={submit}>
+      <form class="stack" onSubmit={submit}>
         <Field label={copy.email}>
           <input autocomplete="email" inputmode="email" name="email" required type="email" />
         </Field>

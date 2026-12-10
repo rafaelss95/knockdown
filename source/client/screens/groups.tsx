@@ -88,11 +88,6 @@ function InviteDialog(props: InviteDialogProps): JSX.Element {
     >
       <p>{copy.inviteText}</p>
       <p class="notice">{copy.inviteEmpty}</p>
-      <div class="dialog-actions">
-        <Button onClick={props.onClose} tone={ButtonTone.SECONDARY}>
-          {copy.close}
-        </Button>
-      </div>
     </Dialog>
   );
 }
@@ -142,7 +137,7 @@ function CreateGroupDialog(props: CreateGroupDialogProps): JSX.Element {
   };
   return (
     <Dialog closeLabel={copy.close} onClose={props.onClose} open={props.open} title={copy.newGroup}>
-      <form onSubmit={submit}>
+      <form class="stack" onSubmit={submit}>
         <Field label={copy.groupName}>
           <input name="name" required type="text" />
         </Field>
@@ -151,7 +146,7 @@ function CreateGroupDialog(props: CreateGroupDialogProps): JSX.Element {
           <Button onClick={props.onClose} tone={ButtonTone.SECONDARY}>
             {copy.cancel}
           </Button>
-          <Button isSubmit>{copy.newGroup}</Button>
+          <Button isSubmit>{copy.save}</Button>
         </div>
       </form>
     </Dialog>

@@ -114,7 +114,7 @@ function BidFormFields(props: BidFormFieldsProps): JSX.Element {
         </select>
       </Field>
       <div class="dialog-actions">
-        <Button isSubmit>{copy.recordBid}</Button>
+        <Button isSubmit>{copy.save}</Button>
       </div>
     </form>
   );
