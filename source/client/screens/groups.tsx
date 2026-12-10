@@ -86,9 +86,12 @@ function InviteDialog(props: InviteDialogProps): JSX.Element {
       open={props.open}
       title={copy.enterWithInvite}
     >
-      <p class="notice">{copy.inviteGap}</p>
+      <p>{copy.inviteText}</p>
+      <p class="notice">{copy.inviteEmpty}</p>
       <div class="dialog-actions">
-        <Button onClick={props.onClose}>{copy.close}</Button>
+        <Button onClick={props.onClose} tone={ButtonTone.SECONDARY}>
+          {copy.close}
+        </Button>
       </div>
     </Dialog>
   );

@@ -214,14 +214,25 @@ test("opens bids, import, groups, the group and the board", async () => {
   window.history.pushState({}, "", "/meus-grupos");
   window.dispatchEvent(new PopStateEvent("popstate"));
   fireEvent.click(await screen.findByRole("button", { name: copy.enterWithInvite }));
-  await expect(screen.findByText(copy.inviteGap)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.inviteText)).resolves.toBeVisible();
+  expect(screen.getByText(copy.inviteEmpty)).toBeVisible();
   window.history.pushState({}, "", "/grupo");
   window.dispatchEvent(new PopStateEvent("popstate"));
   fireEvent.click(await screen.findByRole("button", { name: copy.groupEdit }));
   await expect(screen.findByText(copy.groupEditGap)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: copy.groupInvite }));
-  const inviteNotes = await screen.findAllByText(copy.inviteGap);
-  expect(inviteNotes.length).toBeGreaterThan(0);
+  const email = await screen.findByLabelText(copy.email);
+  fireEvent.input(email, { target: { value: "ana@exemplo.com" } });
+  const inviteForm = email.closest("form");
+  if (inviteForm != null) {
+    fireEvent.submit(inviteForm);
+  }
+  await expect(screen.findByText(copy.memberAdded)).resolves.toBeVisible();
+  const memberNotice = screen.getByRole("status");
+  const memberClose = memberNotice.querySelector("button");
+  if (memberClose != null) {
+    fireEvent.click(memberClose);
+  }
 });
 
 test("creates a group and closes the notice", async () => {
@@ -243,9 +254,9 @@ test("creates a group and closes the notice", async () => {
   if (form != null) {
     fireEvent.submit(form);
   }
-  const notice = await screen.findByRole("status");
-  expect(notice).toHaveTextContent(copy.groupCreated);
-  const close = notice.querySelector("button");
+  await expect(screen.findByText(copy.groupCreated)).resolves.toBeVisible();
+  const notice = screen.getByText(copy.groupCreated).closest("[role='status']");
+  const close = notice?.querySelector("button");
   if (close != null) {
     fireEvent.click(close);
   }

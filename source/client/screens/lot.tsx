@@ -210,10 +210,10 @@ function DecidePanel(props: DecidePanelProps): JSX.Element {
       <section>
         <p class="label">{copy.lotManualChecks}</p>
         <div class="lot-actions">
-          <button class="button button-secondary example" type="button">
+          <button class="button example" data-tone="secondary" type="button">
             {copy.lotCheckRecord}
           </button>
-          <button class="button button-secondary example" type="button">
+          <button class="button example" data-tone="secondary" type="button">
             {copy.lotCheckDebts}
           </button>
         </div>

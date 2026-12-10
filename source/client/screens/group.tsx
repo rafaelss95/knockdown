@@ -1,14 +1,19 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { SettingsView } from "#source/contract/api.ts";
-import { loadSettings } from "#source/client/api/groups.ts";
+import { addMember, loadSettings } from "#source/client/api/groups.ts";
+import { problemsOf } from "#source/client/api/transport.ts";
 import { Badge, BadgeTone } from "#source/client/components/badge.tsx";
 import { Button, ButtonTone } from "#source/client/components/button.tsx";
 import { Dialog } from "#source/client/components/dialog.tsx";
+import { Field } from "#source/client/components/field.tsx";
+import { showToast, ToastTone } from "#source/client/components/toast.tsx";
 import { copy, decisionRuleLabel, decisionSubjectLabel } from "#source/client/copy.ts";
 import { currentGroupId, storedGroupId } from "#source/client/current-group.ts";
 import { formatMoney, formatPercent } from "#source/client/format.ts";
+import { formText, submittedForm } from "#source/client/forms.ts";
 import { usePageTitle } from "#source/client/page-title.ts";
+import { ProblemList } from "#source/client/parts/problem-list.tsx";
 import { SelectGroupPanel } from "#source/client/parts/select-group.tsx";
 
 const HOURS_PER_DAY = 24;
@@ -76,10 +81,14 @@ const EXAMPLE_DECISIONS = [
 export function GroupScreen(): JSX.Element {
   usePageTitle(() => copy.groupSettings);
   const groupId = createMemo(() => currentGroupId() ?? storedGroupId());
-  const view = createMemo(async () => loadSettings(groupId() ?? ""));
+  const [version, setVersion] = createSignal(0);
+  const view = createMemo(async () => {
+    version();
+    return loadSettings(groupId() ?? "");
+  });
   return (
     <Show when={groupId() != null} fallback={<SelectGroupPanel />}>
-      <GroupBody view={view()} />
+      <GroupBody onMembersChanged={() => setVersion((current) => current + 1)} view={view()} />
     </Show>
   );
 }
@@ -286,12 +295,31 @@ function GroupBody(props: GroupBodyProps): JSX.Element {
         <p>{copy.groupReviewLawyer}</p>
         <p>{copy.groupReviewAccountant}</p>
       </section>
-      <InviteMemberDialog onClose={() => setInviteOpen(false)} open={inviteOpen()} />
+      <InviteMemberDialog
+        groupId={group().id}
+        onClose={() => setInviteOpen(false)}
+        onSaved={() => {
+          setInviteOpen(false);
+          props.onMembersChanged();
+        }}
+        open={inviteOpen()}
+      />
     </article>
   );
 }
 
 function InviteMemberDialog(props: InviteMemberDialogProps): JSX.Element {
+  const [problems, setProblems] = createSignal<readonly string[]>([]);
+  const submit = async (event: SubmitEvent): Promise<void> => {
+    const email = formText(submittedForm(event), "email");
+    try {
+      await addMember(props.groupId, { email });
+      showToast(ToastTone.SUCCESS, copy.memberAdded);
+      props.onSaved();
+    } catch (error) {
+      setProblems(problemsOf(error));
+    }
+  };
   return (
     <Dialog
       closeLabel={copy.close}
@@ -299,10 +327,18 @@ function InviteMemberDialog(props: InviteMemberDialogProps): JSX.Element {
       open={props.open}
       title={copy.groupInvite}
     >
-      <p class="notice">{copy.inviteGap}</p>
-      <div class="dialog-actions">
-        <Button onClick={props.onClose}>{copy.close}</Button>
-      </div>
+      <form onSubmit={submit}>
+        <Field label={copy.email}>
+          <input autocomplete="email" inputmode="email" name="email" required type="email" />
+        </Field>
+        <ProblemList problems={problems()} />
+        <div class="dialog-actions">
+          <Button onClick={props.onClose} tone={ButtonTone.SECONDARY}>
+            {copy.cancel}
+          </Button>
+          <Button isSubmit>{copy.sendInvite}</Button>
+        </div>
+      </form>
     </Dialog>
   );
 }
@@ -320,10 +356,13 @@ function hoursLabel(hours: number | null): string {
 }
 
 type GroupBodyProps = {
+  onMembersChanged: () => void;
   view: SettingsView;
 };
 
 type InviteMemberDialogProps = {
+  groupId: string;
   onClose: () => void;
+  onSaved: () => void;
   open: boolean;
 };

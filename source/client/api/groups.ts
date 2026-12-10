@@ -8,6 +8,7 @@ import type {
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
+  MemberRequest,
   NewGroupRequest,
   SettingsView,
   SettleView,
@@ -43,6 +44,10 @@ export async function loadBids(groupId: string): Promise<BidsView> {
 
 export async function loadSettings(groupId: string): Promise<SettingsView> {
   return getJson<SettingsView>(`${GROUPS_PATH}/${groupId}/settings`);
+}
+
+export async function addMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
+  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/members`, request);
 }
 
 export async function sendListPart(
