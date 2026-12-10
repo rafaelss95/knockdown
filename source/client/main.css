@@ -3792,6 +3792,10 @@ textarea.field-control {
   max-width: 42.5rem;
 }
 
+.form-page > .field {
+  max-width: none;
+}
+
 .group-list {
   display: flex;
   flex-direction: column;

@@ -58,10 +58,11 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   );
   expect(document.title).toBe('Lotes · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const manual = await openDialog(document.body, 'Registrar lote manualmente');
+  const manual = await openDialog(document.body, 'Registrar lote');
   fireEvent.input(within(manual).getByLabelText('CEP'), { target: { value: '49000000' } });
-  fireEvent.input(within(manual).getByLabelText('Endereço'), { target: { value: 'Rua Nova, 9' } });
-  fireEvent.input(within(manual).getByLabelText('Estado'), { target: { value: 'se' } });
+  fireEvent.input(within(manual).getByLabelText('Logradouro'), { target: { value: 'Rua Nova' } });
+  fireEvent.input(within(manual).getByLabelText('Número'), { target: { value: '9' } });
+  await chooseOption(within(manual).getByLabelText('Estado'), 'SE');
   fireEvent.click(within(manual).getByRole('button', { name: 'Salvar' }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u }),

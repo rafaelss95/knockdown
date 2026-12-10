@@ -16,19 +16,19 @@ test('adds a lot by hand and opens it', async () => {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
-  await screen.findByRole('heading', { name: 'Registrar lote manualmente' });
+  await screen.findByRole('heading', { name: 'Registrar lote' });
   expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
     'href',
     `/groups/${groupId}`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  type('Endereço', 'Rua Nova, 9');
-  type('Estado', 'Sergipe');
-  fireEvent.submit(screen.getByLabelText('Endereço').closest('form') ?? document.body);
+  type('Logradouro', 'Rua Nova');
+  type('Número', '9');
+  fireEvent.submit(screen.getByLabelText('Logradouro').closest('form') ?? document.body);
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite o estado com duas letras, como SE.',
   );
-  type('Estado', 'se');
+  await chooseOption(screen.getByLabelText('Estado'), 'SE');
   type('Cidade', 'Aracaju');
   type('Preço', '120.000,00');
   await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Terreno');
@@ -46,27 +46,39 @@ test('adds a lot by hand and opens it', async () => {
 test('fills the address from the CEP and keeps what the person typed', async () => {
   const worker = serveLocalWorker();
   const workerFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) =>
-    input.startsWith('https://viacep.com.br/')
-      ? Response.json({ bairro: 'Centro', localidade: 'Aracaju', logradouro: 'Rua Nova', uf: 'SE' })
-      : workerFetch(input, options),
-  );
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (input.startsWith('https://viacep.com.br/')) {
+      return Response.json({
+        bairro: 'Centro',
+        localidade: 'Aracaju',
+        logradouro: 'Rua Nova',
+        uf: 'SE',
+      });
+    }
+    if (input.startsWith('https://servicodados.ibge.gov.br/')) {
+      return Response.json([{ nome: 'Aracaju' }, { nome: 'Lagarto' }]);
+    }
+    return workerFetch(input, options);
+  });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
-  await screen.findByRole('heading', { name: 'Registrar lote manualmente' });
+  await screen.findByRole('heading', { name: 'Registrar lote' });
   type('Cidade', 'Itabaiana');
   type('CEP', '4900');
   type('CEP', '49000-000');
   await waitFor(() => {
-    expect(screen.getByLabelText('Endereço')).toHaveValue('Rua Nova');
+    expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua Nova');
   });
   expect(screen.getByLabelText('Bairro')).toHaveValue('Centro');
-  expect(screen.getByLabelText('Estado')).toHaveValue('SE');
-  expect(screen.getByLabelText('Cidade')).toHaveValue('Itabaiana');
-  type('Endereço', 'Rua Nova, 9');
+  expect(screen.getByLabelText('Estado')).toHaveTextContent('SE');
+  await waitFor(() => {
+    expect(screen.getByLabelText('Cidade')).toHaveTextContent('Itabaiana');
+  });
+  type('Número', '9');
+  type('Complemento', 'Apto 302');
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
-  expect(opportunity?.lot.address).toBe('Rua Nova, 9 · CEP 49000-000');
+  expect(opportunity?.lot.address).toBe('Rua Nova, 9, Apto 302 · CEP 49000-000');
 });

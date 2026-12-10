@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { NewLotRequest } from '#source/contract/api.ts';
 import { createLot } from '#source/client/api/groups.ts';
+import { loadCities, stateCodes } from '#source/client/api/places.ts';
 import { lookUpPostalCode } from '#source/client/api/postal-codes.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import {
@@ -23,6 +25,11 @@ import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
 const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
+const emptyCities: StateCities = { names: [], state: '' };
+const stateOptions: readonly SelectOption[] = stateCodes.map((code) => ({
+  label: code,
+  value: code,
+}));
 const POSTAL_CODE_LENGTH = 8;
 const POSTAL_CODE_PREFIX_LENGTH = 5;
 const kindOptions = Object.values(PropertyKind).map((kind) => ({
@@ -103,8 +110,25 @@ export function NewLotFields(): ReactNode {
     (value: string): void => {
       setPlace((current) => ({ ...current, [key]: value }));
     };
+  const [cities, setCities] = useState<StateCities>(emptyCities);
+  useEffect(() => {
+    if (place.state.length === 0) {
+      return keepNothing;
+    }
+    let isCurrent = true;
+    void loadCities(place.state).then((names) => {
+      if (isCurrent) {
+        setCities({ names, state: place.state });
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [place.state]);
+  const cityNames = cities.state === place.state ? cities.names : [];
   return (
     <>
+      <TextField kind={TextKind.URL} label={copy.link} name="link" />
       <div className="field-row">
         <TextField
           autoComplete="postal-code"
@@ -116,7 +140,7 @@ export function NewLotFields(): ReactNode {
         />
         <TextField
           isRequired
-          label={copy.address}
+          label={copy.street}
           name="address"
           onChange={change('address')}
           value={place.address}
@@ -124,18 +148,38 @@ export function NewLotFields(): ReactNode {
       </div>
       <div className="field-row">
         <TextField
+          hint={copy.addressNumberHint}
+          kind={TextKind.NUMERIC}
+          label={copy.addressNumber}
+          name="number"
+        />
+        <TextField label={copy.complement} name="complement" />
+      </div>
+      <div className="field-row">
+        <SelectField
+          label={copy.state}
+          name="state"
+          onChange={change('state')}
+          options={stateOptions}
+          placeholder={copy.chooseState}
+          value={place.state}
+        />
+        {cityNames.length > 0 ? (
+          <SelectField
+            label={copy.city}
+            name="city"
+            onChange={change('city')}
+            options={cityOptions(cityNames, place.city)}
+            value={place.city}
+          />
+        ) : (
+          <TextField label={copy.city} name="city" onChange={change('city')} value={place.city} />
+        )}
+        <TextField
           label={copy.district}
           name="district"
           onChange={change('district')}
           value={place.district}
-        />
-        <TextField label={copy.city} name="city" onChange={change('city')} value={place.city} />
-        <TextField
-          isRequired
-          label={copy.state}
-          name="state"
-          onChange={change('state')}
-          value={place.state}
         />
       </div>
       <div className="field-row">
@@ -156,10 +200,18 @@ export function NewLotFields(): ReactNode {
         <TextField kind={TextKind.DECIMAL} label={copy.price} name="price" />
         <TextField kind={TextKind.DECIMAL} label={copy.appraisal} name="appraisal" />
       </div>
-      <TextField kind={TextKind.URL} label={copy.link} name="link" />
       <TextAreaField label={copy.description} name="description" />
     </>
   );
+}
+
+function cityOptions(names: readonly string[], chosen: string): readonly SelectOption[] {
+  const all = chosen.length === 0 || names.includes(chosen) ? names : [chosen, ...names];
+  return all.map((name) => ({ label: name, value: name }));
+}
+
+function keepNothing(): null {
+  return null;
 }
 
 export function newLotFrom(form: FormData): NewLotRequest {
@@ -167,7 +219,14 @@ export function newLotFrom(form: FormData): NewLotRequest {
   if (state.length !== STATE_CODE_LENGTH) {
     throw new FormError(['state']);
   }
-  const address = formText(form, 'address');
+  const address = [
+    formText(form, 'address'),
+    formText(form, 'number'),
+    formText(form, 'complement'),
+  ]
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .join(', ');
   const postalCode = postalCodeText(formText(form, 'postalCode'));
   return {
     address: postalCode.length === 0 ? address : addressWithPostalCode(address, postalCode),
@@ -203,6 +262,11 @@ function postalCodeText(typed: string): string {
   }
   return `${digits.slice(0, POSTAL_CODE_PREFIX_LENGTH)}-${digits.slice(POSTAL_CODE_PREFIX_LENGTH)}`;
 }
+
+type StateCities = {
+  names: readonly string[];
+  state: string;
+};
 
 type Place = {
   address: string;
