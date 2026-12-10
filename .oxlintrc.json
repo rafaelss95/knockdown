@@ -7,7 +7,13 @@
     "style": "error",
     "suspicious": "error"
   },
-  "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
+  "ignorePatterns": [
+    "**/.wrangler/**",
+    "**/coverage/**",
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/telas-antigas/**"
+  ],
   "plugins": ["eslint", "import", "jest", "oxc", "typescript", "unicorn", "vitest"],
   "rules": {
     "curly": "error",

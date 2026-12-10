@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      tailwind = { config: { corePlugins: { preflight: false } } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F3F4F1">
+    <div
+      data-pencil-name="Dossiê — 390 (claro)"
+      class="box-border w-[390px] h-fit flex flex-col gap-0 justify-start items-start bg-[#F3F4F1] overflow-hidden"
+    >
+      <div
+        data-pencil-name="Status Bar"
+        class="box-border w-[390px] h-[62px] shrink-0 flex flex-row gap-0 p-[0px_24px] justify-between items-center"
+      >
+        <div
+          data-pencil-name="Hora"
+          class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          9:41
+        </div>
+        <div
+          data-pencil-name="Bateria"
+          class="text-[13px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          100%
+        </div>
+      </div>
+      <div
+        data-pencil-name="Cabeçalho fixo"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[8px_20px_12px_20px] justify-start items-start bg-[#F3F4F1]"
+      >
+        <div
+          data-pencil-name="Seletor de grupo"
+          class="box-border w-fit h-fit shrink-0 flex flex-row gap-[5px] p-[3px_8px] justify-start items-center [outline:1px_solid_#DDE2DB] [outline-offset:-0.5px] rounded-[6px]"
+        >
+          <div
+            data-pencil-name="Grupo atual"
+            class="text-[11.5px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Aracaju
+          </div>
+          <svg
+            data-pencil-name="Seta do seletor"
+            viewBox="0 0 11 11"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[11px] shrink-0 h-[11px] overflow-visible"
+          >
+            <path
+              d="M2.629 3.685q-.199 .067-.298 .241-.032 .067-.032 .199 0 .132 .037 .204 .041 .07 1.464 1.496 1.426 1.423 1.496 1.464 .072 .037 .204 .037 .132 0 .201-.037 .073-.041 1.496-1.464 1.426-1.426 1.464-1.496 .04-.072 .04-.204 0-.132-.032-.199-.078-.131-.22-.209-.046-.022-.078-.032-.032-.011-.121-.011-.089 0-.121 .011-.032 .01-.088 .032-.078 .045-1.308 1.278l-1.233 1.23-2.221-2.21q-.244-.231-.33-.298-.067-.043-.156-.043h-.022q-.11 0-.142 .011z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+        <div
+          data-pencil-name="Título linha"
+          class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+        >
+          <div
+            data-pencil-name="Título"
+            class="text-[20px]/[normal] box-border [flex:1_1_0] text-[#14171A] font-[Archivo,system-ui,sans-serif] font-bold text-left"
+          >
+            Apartamento 44,25 m², Jabotiana
+          </div>
+          <div
+            data-pencil-name="Ação: Avatar"
+            class="box-border w-[28px] shrink-0 h-[28px] flex flex-col gap-0 justify-center items-center bg-[#00000000] [outline:1px_solid_#8A918F] [outline-offset:-0.5px] rounded-[14px]"
+          >
+            <div
+              data-pencil-name="Avatar iniciais"
+              class="text-[10px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              MR
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Rótulo"
+          class="text-[11px]/[normal] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+        >
+          Grupo Aracaju › Lotes › Lote 0231 › Dossiê
+        </div>
+        <div
+          data-pencil-name="Subtítulo"
+          class="text-[12px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+        >
+          Rua São Cristóvão, 214, apto 703 · matrícula 14.882 · versão 3 · gerado em 12/03, 06:12
+        </div>
+      </div>
+      <div
+        data-pencil-name="Divisor cabeçalho"
+        class="box-border w-full h-[1px] shrink-0 bg-[#E3E6DF]"
+      ></div>
+      <div
+        data-pencil-name="Conteúdo"
+        class="box-border w-[343px] h-fit shrink-0 flex flex-col gap-[12px] p-[16px_20px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Veredito"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Veredito"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            VEREDITO
+          </div>
+          <div
+            data-pencil-name="Veredito"
+            class="box-border w-fit h-fit shrink-0 flex flex-row gap-[6px] justify-start items-end"
+          >
+            <div
+              data-pencil-name="Ícone baseline"
+              class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] p-[0px_0px_7px_0px] justify-start items-start"
+            >
+              <svg
+                data-pencil-name="Ícone veredito"
+                viewBox="0 0 22 22"
+                preserveAspectRatio="xMidYMid meet"
+                data-icon-name="hammer"
+                data-icon-set="lucide"
+                xmlns="http://www.w3.org/2000/svg"
+                class="box-border w-[22px] shrink-0 h-[22px] overflow-visible"
+              >
+                <path
+                  d="M8.008 1.869q-.177 .043-.343 .188-.162 .145-.242 .29-.075 .14-.075 .381 0 .242 .043 .366 .043 .118 .241 .317 .135 .177 .618 .66 .682 .682 .902 .956 .221 .274 .441 .704 .22 .43 .327 .849 .113 .419 .135 .923l.021 .35-7.433 7.46q-.881 .902-1.144 1.209-.178 .22-.29 .461l-.022 .022q-.306 .682-.252 1.434 .053 .747 .472 1.375 .419 .623 1.123 .967 .703 .338 1.504 .274 .805-.065 1.445-.553 .198-.129 4.42-4.356l4.227-4.201 .086 .022q.134 .043 .306 .199 .177 .155 .618 .596l.548 .548-.043 .155q-.065 .151-.043 .349 .021 .199 .075 .323 .059 .118 .188 .252 .134 .129 .252 .199 .124 .064 .387 .064 .263 0 .392-.064 .134-.07 2.079-2.014 1.95-1.95 2.019-2.057 .129-.307 .065-.613-.065-.311-.312-.521-.241-.209-.569-.209-.199 0-.328 .043l-.113 .043-.703-.704q-.376-.37-.484-.505-.134-.156-.166-.284-.032-.135-.032-.441l-.022-.064q0-.462-.08-.768-.076-.312-.247-.64-.135-.22-.323-.44-.188-.22-.735-.773-.86-.881-1.279-1.241-.413-.365-.902-.65-1.166-.704-2.53-.859-.371-.043-2.267-.043-1.89 0-1.955 .021zM12.23 3.738q.44 .07 .902 .258 .462 .183 .838 .403 .242 .177 .527 .43 .29 .252 .966 .934 .903 .903 .957 1.048 .059 .139 .08 .623 .022 .419 .075 .671 .059 .252 .178 .532 .123 .274 .295 .494 .177 .22 .704 .725l.66 .682-1.45 1.45-.661-.66q-.526-.505-.757-.688-.231-.188-.542-.322-.307-.134-.516-.167-.21-.032-.693-.053h-.569l-1.322-1.322v-.746q0-.79-.069-1.273-.065-.489-.285-1.08-.306-.924-.902-1.74-.194-.242-.194-.263 0-.022 .736-.011 .736 .011 1.042 .075zM8.186 15.249q-3.787 3.802-3.916 3.867-.311 .156-.634 .113-.317-.043-.558-.274-.242-.231-.307-.564-.021-.151 0-.328 .022-.177 .086-.295 .07-.124 3.873-3.954l3.808-3.802 1.45 1.45z"
+                  fill="#2e6b4c"
+                />
+              </svg>
+            </div>
+            <div
+              data-pencil-name="Palavra veredito"
+              class="text-[26px]/[normal] box-border text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+            >
+              vale a pena
+            </div>
+          </div>
+          <div
+            data-pencil-name="Frase veredito"
+            class="text-[12px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            No custo total de R$ 112.130,89 o retorno sobre o custo é 20,40%, acima do alvo de
+            20,00% que o grupo salvou.
+          </div>
+          <div
+            data-pencil-name="Veredito Retorno sobre o custo"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Retorno sobre o custo"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Retorno sobre o custo
+            </div>
+            <div
+              data-pencil-name="Valor Retorno sobre o custo"
+              class="text-[12px]/[normal] box-border text-[#2E6B4C] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              20,40%
+            </div>
+          </div>
+          <div
+            data-pencil-name="Veredito Alvo do grupo"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Alvo do grupo"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Alvo do grupo
+            </div>
+            <div
+              data-pencil-name="Valor Alvo do grupo"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              20,00%
+            </div>
+          </div>
+          <div
+            data-pencil-name="Veredito Maior lance para o alvo"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Maior lance para o alvo"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Maior lance para o alvo
+            </div>
+            <div
+              data-pencil-name="Valor Maior lance para o alvo"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              R$ 78.930,57
+            </div>
+          </div>
+          <div
+            data-pencil-name="Veredito Custo total"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Custo total"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Custo total
+            </div>
+            <div
+              data-pencil-name="Valor Custo total"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              R$ 112.130,89
+            </div>
+          </div>
+          <div
+            data-pencil-name="Veredito Lucro"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Lucro"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Lucro
+            </div>
+            <div
+              data-pencil-name="Valor Lucro"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              R$ 22.869,11
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Identificação"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Identificação"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            IDENTIFICAÇÃO
+          </div>
+          <div
+            data-pencil-name="Identificação Tipo"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Tipo"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Tipo
+            </div>
+            <div
+              data-pencil-name="Valor Tipo"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Apartamento, 2 dorm. (1 suíte)
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Área privativa"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Área privativa"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Área privativa
+            </div>
+            <div
+              data-pencil-name="Valor Área privativa"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              44,25 m²
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Vagas"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Vagas"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Vagas
+            </div>
+            <div
+              data-pencil-name="Valor Vagas"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              1 vaga coletiva
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Modalidade"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Modalidade"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Modalidade
+            </div>
+            <div
+              data-pencil-name="Valor Modalidade"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Leilão judicial · 2ª praça
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Datas"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Datas"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Datas
+            </div>
+            <div
+              data-pencil-name="Valor Datas"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              1ª 27/02 · 2ª 12/03, 16:00
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Comissão"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Comissão"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Comissão
+            </div>
+            <div
+              data-pencil-name="Valor Comissão"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              5% do lance, pago pelo arrematante
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Financiamento / FGTS"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Financiamento / FGTS"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Financiamento / FGTS
+            </div>
+            <div
+              data-pencil-name="Valor Financiamento / FGTS"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              não confirmado
+            </div>
+          </div>
+          <div
+            data-pencil-name="Identificação Ocupação"
+            class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-between items-center"
+          >
+            <div
+              data-pencil-name="Nome Ocupação"
+              class="text-[12px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Ocupação
+            </div>
+            <div
+              data-pencil-name="Valor Ocupação"
+              class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              desocupado: relato, sem vistoria
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Premissas"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Premissas"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            PREMISSAS USADAS
+          </div>
+        </div>
+        <div
+          data-pencil-name="Planilha de custos"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Planilha de custos"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            PLANILHA DE CUSTOS
+          </div>
+        </div>
+        <div
+          data-pencil-name="Resultados"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Resultados"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            RESULTADOS E PONTOS DE EQUILÍBRIO
+          </div>
+        </div>
+        <div
+          data-pencil-name="Grupo e teto"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Grupo e teto"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            GRUPO E TETO
+          </div>
+          <div
+            data-pencil-name="Texto grupo"
+            class="text-[12px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            3 sócios em cotas iguais · aportes máximos R$ 40.000,00, R$ 30.000,00 e R$ 50.000,00 ·
+            teto do bolso R$ 90.000,00
+          </div>
+          <div
+            data-pencil-name="Nota grupo"
+            class="text-[11px]/[normal] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            o teto aprovado é um número congelado: se uma premissa mudar, o dossiê mostra o
+            calculado ao lado e o grupo vota de novo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Pendências"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Pendências"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            PENDÊNCIAS E REVISÕES
+          </div>
+          <div
+            data-pencil-name="Pendência crítica · ad"
+            class="text-[12px]/[normal] box-border w-full text-[#A8431A] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            crítica · adicionar o link da matrícula, bloqueia “pronto para lance”
+          </div>
+          <div
+            data-pencil-name="Pendência crítica · IP"
+            class="text-[12px]/[normal] box-border w-full text-[#A8431A] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            crítica · IPTU do exercício ausente, o resultado não é calculado
+          </div>
+          <div
+            data-pencil-name="Pendência advogado · q"
+            class="text-[12px]/[normal] box-border w-full text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            advogado · quem paga os débitos e a estrutura de compra (a definir)
+          </div>
+          <div
+            data-pencil-name="Pendência contador · a"
+            class="text-[12px]/[normal] box-border w-full text-[#8F600D] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            contador · alíquota do ganho (15,00% é hipótese)
+          </div>
+        </div>
+        <div
+          data-pencil-name="Histórico"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] justify-start items-start bg-[#FFFFFF] rounded-[12px]"
+        >
+          <div
+            data-pencil-name="Título Histórico"
+            class="text-[14px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            HISTÓRICO DE VERSÕES
+          </div>
+        </div>
+        <div
+          data-pencil-name="Rodapé"
+          class="text-[11px]/[normal] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+        >
+          Cálculo sobre as hipóteses do grupo. Não é recomendação, laudo, parecer jurídico ou
+          tributário.
+        </div>
+      </div>
+      <div
+        data-pencil-name="Barra de abas área"
+        class="box-border w-[390px] h-fit shrink-0 flex flex-col gap-0 p-[0px_16px_12px_16px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Barra de abas"
+          class="box-border w-full h-[56px] shrink-0 flex flex-row gap-[4px] p-[6px] justify-start items-center bg-[#FFFFFF] rounded-[28px]"
+        >
+          <div
+            data-pencil-name="Aba Lotes"
+            class="box-border [flex:1_1_0] h-[44px] flex flex-col gap-0 justify-center items-center bg-[#2A2F31] rounded-[22px]"
+          >
+            <div
+              data-pencil-name="Texto Lotes"
+              class="text-[9px]/[normal] box-border text-[#C8CCC5] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Lotes
+            </div>
+          </div>
+          <div
+            data-pencil-name="Aba Quadro"
+            class="box-border [flex:1_1_0] h-[44px] flex flex-col gap-0 justify-center items-center bg-[#00000000] rounded-[22px]"
+          >
+            <div
+              data-pencil-name="Texto Quadro"
+              class="text-[9px]/[normal] box-border text-[#8A918F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Triagem
+            </div>
+          </div>
+          <div
+            data-pencil-name="Aba Meus lances"
+            class="box-border [flex:1_1_0] h-[44px] flex flex-col gap-0 justify-center items-center bg-[#00000000] rounded-[22px]"
+          >
+            <div
+              data-pencil-name="Texto Meus lances"
+              class="text-[9px]/[normal] box-border text-[#8A918F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Meus lances
+            </div>
+          </div>
+          <div
+            data-pencil-name="Aba Grupo"
+            class="box-border [flex:1_1_0] h-[44px] flex flex-col gap-0 justify-center items-center bg-[#00000000] rounded-[22px]"
+          >
+            <div
+              data-pencil-name="Texto Grupo"
+              class="text-[9px]/[normal] box-border text-[#8A918F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Meus grupos
+            </div>
+          </div>
+          <div
+            data-pencil-name="Aba Importação"
+            class="box-border [flex:1_1_0] h-[44px] flex flex-col gap-0 justify-center items-center bg-[#00000000] rounded-[22px]"
+          >
+            <div
+              data-pencil-name="Texto Importação"
+              class="text-[9px]/[normal] box-border text-[#8A918F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Importações
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

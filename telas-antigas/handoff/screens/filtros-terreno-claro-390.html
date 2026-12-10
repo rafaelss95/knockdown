@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      tailwind = { config: { corePlugins: { preflight: false } } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F3F4F1">
+    <div
+      data-pencil-name="Filtros — Terreno (claro) 390"
+      class="box-border w-[390px] h-fit flex flex-col gap-[14px] p-[12px_20px_20px_20px] justify-start items-start bg-[#F3F4F1] rounded-[20px_20px_0px_0px] overflow-hidden"
+    >
+      <div
+        data-pencil-name="Cabeçalho filtros"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-between items-center"
+      >
+        <div
+          data-pencil-name="Título filtros"
+          class="text-[16px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+        >
+          Filtros
+        </div>
+        <div
+          data-pencil-name="Ações filtros"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[12px] justify-start items-center"
+        >
+          <svg
+            data-pencil-name="Fechar filtros"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="x"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[14px] shrink-0 h-[14px] overflow-visible"
+          >
+            <path
+              d="M3.346 2.939q-.253 .086-.379 .308-.041 .086-.041 .253 0 .167 .041 .253 .044 .082 1.623 1.664l1.583 1.583-1.583 1.583q-1.579 1.582-1.623 1.668-.041 .082-.041 .235 0 .154 .034 .24 .038 .082 .133 .181 .099 .095 .181 .133 .086 .034 .24 .034 .153 0 .236-.041 .085-.044 1.668-1.623l1.582-1.583 1.583 1.583q1.582 1.579 1.664 1.623 .086 .041 .239 .041 .154 0 .236-.034 .086-.038 .181-.133 .099-.099 .134-.181 .037-.086 .037-.24 0-.153-.044-.235-.041-.086-1.62-1.668l-1.583-1.583 1.583-1.583q1.579-1.582 1.62-1.664 .044-.086 .044-.253 0-.167-.041-.253-.099-.167-.28-.267-.058-.027-.099-.041-.041-.013-.154-.013-.113 0-.154 .013-.041 .014-.113 .041-.099 .059-1.664 1.627l-1.569 1.566-2.827-2.813q-.311-.294-.42-.38-.086-.054-.198-.054h-.028q-.14 0-.181 .013z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Veredito"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Veredito"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Veredito
+        </div>
+        <div
+          data-pencil-name="Seletor Veredito"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-between items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <div
+            data-pencil-name="Valor Veredito"
+            class="text-[13px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            Todos
+          </div>
+          <svg
+            data-pencil-name="Seta Veredito"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Coluna da triagem"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Coluna da triagem"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Coluna da triagem
+        </div>
+        <div
+          data-pencil-name="Seletor Coluna da triagem"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-between items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <div
+            data-pencil-name="Valor Coluna da triagem"
+            class="text-[13px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            Todos
+          </div>
+          <svg
+            data-pencil-name="Seta Coluna da triagem"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Opção Só os lotes esperando meu voto"
+        class="box-border w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Caixa Só os lotes esperando meu voto"
+          class="box-border w-[14px] shrink-0 h-[14px] flex flex-row gap-0 justify-start items-start [outline:1px_solid_#8A918F] [outline-offset:-0.5px] rounded-[3px]"
+        ></div>
+        <div
+          data-pencil-name="Texto Só os lotes esperando meu voto"
+          class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Só os lotes esperando meu voto
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Tipo de imóvel"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Tipo de imóvel"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Tipo de imóvel
+        </div>
+        <div
+          data-pencil-name="Seletor Tipo de imóvel"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-between items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <div
+            data-pencil-name="Valor Tipo de imóvel"
+            class="text-[13px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            Terreno
+          </div>
+          <svg
+            data-pencil-name="Seta Tipo de imóvel"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Faixa Área"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo faixa Área"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Área
+        </div>
+        <div
+          data-pencil-name="Valor faixa Área"
+          class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          0 m² a 930 m²
+        </div>
+        <div data-pencil-name="Trilho Área" class="box-border w-[310px] h-[18px] shrink-0 relative">
+          <div
+            data-pencil-name="Trilho base"
+            class="box-border w-[310px] h-[4px] absolute left-0 top-[7px] bg-[#E3E6DF] rounded-[2px] [z-index:0]"
+          ></div>
+          <div
+            data-pencil-name="Trilho ativo"
+            class="box-border w-[310px] h-[4px] absolute left-0 top-[7px] bg-[#A2700F] rounded-[2px] [z-index:1]"
+          ></div>
+          <div
+            data-pencil-name="Alça mínima"
+            class="box-border w-[14px] h-[14px] absolute left-0 top-[2px] bg-[#A2700F] rounded-[50%] [z-index:2]"
+          ></div>
+          <div
+            data-pencil-name="Alça máxima"
+            class="box-border w-[14px] h-[14px] absolute left-[296px] top-[2px] bg-[#A2700F] rounded-[50%] [z-index:3]"
+          ></div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Faixa Preço"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo faixa Preço"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Preço
+        </div>
+        <div
+          data-pencil-name="Valor faixa Preço"
+          class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          R$ 5.000 a R$ 1.435.000
+        </div>
+        <div
+          data-pencil-name="Trilho Preço"
+          class="box-border w-[310px] h-[18px] shrink-0 relative"
+        >
+          <div
+            data-pencil-name="Trilho base"
+            class="box-border w-[310px] h-[4px] absolute left-0 top-[7px] bg-[#E3E6DF] rounded-[2px] [z-index:0]"
+          ></div>
+          <div
+            data-pencil-name="Trilho ativo"
+            class="box-border w-[310px] h-[4px] absolute left-0 top-[7px] bg-[#A2700F] rounded-[2px] [z-index:1]"
+          ></div>
+          <div
+            data-pencil-name="Alça mínima"
+            class="box-border w-[14px] h-[14px] absolute left-0 top-[2px] bg-[#A2700F] rounded-[50%] [z-index:2]"
+          ></div>
+          <div
+            data-pencil-name="Alça máxima"
+            class="box-border w-[14px] h-[14px] absolute left-[296px] top-[2px] bg-[#A2700F] rounded-[50%] [z-index:3]"
+          ></div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Faixa Desconto mínimo"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo faixa Desconto mínimo"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Desconto mínimo
+        </div>
+        <div
+          data-pencil-name="Valor faixa Desconto mínimo"
+          class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          0%
+        </div>
+        <div
+          data-pencil-name="Trilho Desconto mínimo"
+          class="box-border w-[310px] h-[18px] shrink-0 relative"
+        >
+          <div
+            data-pencil-name="Trilho base"
+            class="box-border w-[310px] h-[4px] absolute left-0 top-[7px] bg-[#E3E6DF] rounded-[2px] [z-index:0]"
+          ></div>
+          <div
+            data-pencil-name="Trilho ativo"
+            class="box-border w-[310px] h-[4px] absolute left-0 top-[7px] bg-[#A2700F] rounded-[2px] [z-index:1]"
+          ></div>
+          <div
+            data-pencil-name="Alça mínima"
+            class="box-border w-[14px] h-[14px] absolute left-0 top-[2px] bg-[#A2700F] rounded-[50%] [z-index:2]"
+          ></div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Cidade"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Cidade"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Cidade
+        </div>
+        <div
+          data-pencil-name="Entrada Cidade"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-end items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <svg
+            data-pencil-name="Seta campo"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Bairro"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Bairro"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Bairro
+        </div>
+        <div
+          data-pencil-name="Entrada Bairro"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-end items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <svg
+            data-pencil-name="Seta campo"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Modalidade de venda"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Modalidade de venda"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Modalidade de venda
+        </div>
+        <div
+          data-pencil-name="Seletor Modalidade de venda"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-between items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <div
+            data-pencil-name="Valor Modalidade de venda"
+            class="text-[13px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            Todos
+          </div>
+          <svg
+            data-pencil-name="Seta Modalidade de venda"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Campo Leilão em até (dias)"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Rótulo Leilão em até (dias)"
+          class="text-[11px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Leilão em até (dias)
+        </div>
+        <div
+          data-pencil-name="Entrada Leilão em até (dias)"
+          class="box-border w-full h-[36px] shrink-0 flex flex-row gap-0 p-[0px_12px] justify-end items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[8px]"
+        >
+          <svg
+            data-pencil-name="Seta campo"
+            viewBox="0 0 12 12"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="chevron-down"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+          >
+            <path
+              d="M2.868 4.02q-.217 .073-.325 .263-.035 .073-.035 .217 0 .144 .041 .223 .044 .076 1.597 1.631 1.555 1.553 1.631 1.597 .079 .041 .223 .041 .144 0 .22-.041 .079-.044 1.632-1.597 1.555-1.555 1.596-1.631 .044-.079 .044-.223 0-.144-.035-.217-.085-.143-.24-.228-.05-.024-.085-.035-.035-.012-.132-.012-.097 0-.132 .012-.035 .011-.096 .035-.085 .049-1.427 1.394l-1.345 1.342-2.423-2.411q-.266-.252-.36-.325-.073-.047-.17-.047h-.024q-.12 0-.155 .012z"
+              fill="#68706f"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Opção Incluir os lotes em que esse dado não foi informado"
+        class="box-border w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Caixa Incluir os lotes em que esse dado não foi informado"
+          class="box-border w-[14px] shrink-0 h-[14px] flex flex-row gap-0 justify-start items-start [outline:1px_solid_#8A918F] [outline-offset:-0.5px] rounded-[3px]"
+        ></div>
+        <div
+          data-pencil-name="Texto Incluir os lotes em que esse dado não foi informado"
+          class="text-[12px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Incluir os lotes em que esse dado não foi informado
+        </div>
+      </div>
+      <div
+        data-pencil-name="Nota dados"
+        class="text-[10px]/[normal] box-border w-full text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+      >
+        Vale para quartos, banheiros, andar, elevador, área, desconto e data do leilão. A lista da
+        CAIXA não informa banheiros nem elevador, então sem esta opção esses filtros escondem os
+        lotes que ninguém preencheu.
+      </div>
+      <div
+        data-pencil-name="Ações do painel"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] justify-between items-center"
+      >
+        <div
+          data-pencil-name="Ação Limpar"
+          class="box-border [flex:1_1_0] h-[40px] flex flex-row gap-0 justify-center items-center [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[10px]"
+        >
+          <div
+            data-pencil-name="Texto Limpar"
+            class="text-[13px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Limpar
+          </div>
+        </div>
+        <div
+          data-pencil-name="Ação Filtrar"
+          class="box-border [flex:1_1_0] h-[40px] flex flex-row gap-0 justify-center items-center bg-[#14171A] rounded-[10px]"
+        >
+          <div
+            data-pencil-name="Texto Filtrar"
+            class="text-[13px]/[normal] box-border text-[#F3F4F1] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Filtrar
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
