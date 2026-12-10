@@ -9,7 +9,7 @@ import { loadGroupLots } from '#source/client/api/groups.ts';
 import {
   changesAlertText,
   copy,
-  groupTargetText,
+  groupTargetChipText,
   importedAtText,
   lotsSummaryText,
   todayWorthwhileText,
@@ -115,24 +115,26 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 groupId={props.groupId}
                 onView={() => props.onChanged()}
               />
-            ) : null}
+            ) : (
+              <TargetDialog
+                assumptions={props.view.group.assumptions}
+                groupId={props.groupId}
+                onView={() => props.onChanged()}
+                triggerIcon={IconKind.PEN}
+                triggerLabel={groupTargetChipText(
+                  formatPercent(props.view.group.assumptions.targetReturnInBasisPoints),
+                )}
+                triggerTone={ButtonTone.SECONDARY}
+              />
+            )}
           </>
         }
-        subtitle={[
-          lotsSummaryText(
-            props.view.list.totalCount,
-            props.view.digest.worthwhile.length,
-            props.view.digest.belowTargetCount,
-            props.view.digest.auctions.length,
-          ),
-          isPaused
-            ? ''
-            : groupTargetText(
-                formatPercent(props.view.group.assumptions.targetReturnInBasisPoints),
-              ),
-        ]
-          .filter((part) => part.length > 0)
-          .join(' · ')}
+        subtitle={lotsSummaryText(
+          props.view.list.totalCount,
+          props.view.digest.worthwhile.length,
+          props.view.digest.belowTargetCount,
+          props.view.digest.auctions.length,
+        )}
         title={copy.lots}
       />
       {props.view.list.totalCount === 0 ? (

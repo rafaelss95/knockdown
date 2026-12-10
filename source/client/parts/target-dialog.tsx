@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ButtonTone } from '#source/client/parts/button.tsx';
+import type { IconKind } from '#source/client/parts/icon.tsx';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import { saveAssumptions, settleBoard } from '#source/client/api/groups.ts';
 import { copy, defaultPlaceholder } from '#source/client/copy.ts';
@@ -36,7 +37,8 @@ export function TargetDialog(props: TargetDialogProps): ReactNode {
       problems={action.problems()}
       submitLabel={copy.save}
       title={copy.groupTarget}
-      triggerLabel={props.triggerLabel ?? copy.saveGroupTarget}
+      triggerIcon={props.triggerIcon}
+      triggerLabel={props.triggerLabel ?? copy.setGroupTarget}
       triggerSize={ButtonSize.SMALL}
       triggerTone={props.triggerTone}
     >
@@ -57,6 +59,7 @@ type TargetDialogProps = {
   assumptions: AssumptionsRequest;
   groupId: string;
   onView: (view: SettingsView) => void;
+  triggerIcon?: IconKind | undefined;
   triggerLabel?: string | undefined;
   triggerTone?: ButtonTone | undefined;
 };

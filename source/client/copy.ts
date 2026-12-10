@@ -460,7 +460,7 @@ export const copy = {
   partOfAggregate: 'Parte da linha a detalhar',
   partnerRole: 'sócio',
   partners: 'Sócios',
-  pausedLink: 'Salvar alvo',
+  pausedLink: 'Definir alvo',
   pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
   pausedText:
     'o Knockdown não move cards sozinho até o grupo salvar o alvo, a triagem por voto continua valendo',
@@ -531,6 +531,7 @@ export const copy = {
   ruler: 'Régua do negócio',
   rulerHelp: 'Arraste o martelo ou use as setas do teclado para testar um lance.',
   rulesAndAutomation: 'Regras e automação',
+  rulesSaved: 'Regras salvas.',
   runChanged: 'Alterados',
   runDelisted: 'Fora',
   runHistory: 'Execuções',
@@ -547,7 +548,6 @@ export const copy = {
   saleType: 'Modalidade de venda',
   saleTypes: 'Modalidades de venda',
   save: 'Salvar',
-  saveGroupTarget: 'Salvar alvo do grupo',
   savedSearch: 'Busca salva',
   scenario: 'Cenário',
   scenarioCase: 'Cenário',
@@ -561,6 +561,7 @@ export const copy = {
   sensitivity: 'Sensibilidade',
   sessionExpiredHelp: 'Entre de novo para continuar de onde parou.',
   sessionExpiredTitle: 'Sua sessão expirou',
+  setGroupTarget: 'Definir alvo do grupo',
   shareMode: 'Cotas',
   sharesMissing: 'Faltam:',
   sharesOver: 'Sobram:',
@@ -1512,8 +1513,8 @@ export function memberCountText(count: number): string {
   return count === 1 ? '1 membro' : `${String(count)} membros`;
 }
 
-export function groupTargetText(target: string): string {
-  return `alvo do grupo ${target}`;
+export function groupTargetChipText(target: string): string {
+  return `Alvo do grupo: ${target}`;
 }
 
 export function todayWorthwhileText(

@@ -25,6 +25,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
         <form
           className="dialog-form"
           onSubmit={async (event) => {
+            event.stopPropagation();
             const form = submittedForm(event);
             if (await props.onSubmit(form)) {
               close();

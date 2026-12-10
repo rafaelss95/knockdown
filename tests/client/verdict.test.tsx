@@ -314,7 +314,7 @@ test('warns that the verdicts use the system defaults until the group sets its t
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: 'Salvar alvo' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Definir alvo' }));
   const dialog = await screen.findByRole('dialog', { name: 'Alvo do grupo' });
   const target = within(dialog).getByLabelText('Retorno mínimo sobre o custo total (%)');
   fireEvent.change(target, { target: { value: '-5' } });
@@ -325,4 +325,10 @@ test('warns that the verdicts use the system defaults until the group sets its t
   await waitFor(() => {
     expect(screen.queryByText(/usam os valores padrão do sistema/u)).toBeNull();
   });
+  const chip = await screen.findByRole('button', { name: 'Alvo do grupo: 20,00%' });
+  fireEvent.click(chip);
+  const edit = await screen.findByRole('dialog', { name: 'Alvo do grupo' });
+  expect(within(edit).getByLabelText('Retorno mínimo sobre o custo total (%)')).toHaveValue(
+    '20,00',
+  );
 });

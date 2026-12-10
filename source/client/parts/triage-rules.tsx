@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { SettingsView } from '#source/contract/api.ts';
-import type { DecisionSubject } from '#source/domain/decision.ts';
 import type { SavedSearch } from '#source/domain/lot.ts';
 import { loadSettings, saveRule, saveSearch } from '#source/client/api/groups.ts';
 import {
@@ -14,9 +14,15 @@ import {
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { basisPointsToField, centsToField } from '#source/client/format.ts';
-import { formText, formTexts, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
+import {
+  formText,
+  formTexts,
+  optionalBasisPoints,
+  optionalCents,
+  submittedForm,
+} from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
-import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxGroupField,
@@ -29,7 +35,7 @@ import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
-import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
+import { useNotify } from '#source/client/parts/toast.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { BoardColumn, boardColumns } from '#source/domain/board.ts';
 import { DecisionRule } from '#source/domain/decision.ts';
@@ -52,18 +58,19 @@ const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
 export function TriageRules(props: TriageRulesProps): ReactNode {
   return (
     <Dialog
+      isCloseShown={false}
       title={copy.rulesAndAutomation}
       triggerIcon={IconKind.LIST_CHECKS}
       triggerLabel={copy.rulesAndAutomation}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
-      {() => <RulesContent groupId={props.groupId} isPaused={props.isPaused} />}
+      {(close) => <RulesContent groupId={props.groupId} onClose={close} />}
     </Dialog>
   );
 }
 
-function RulesContent(props: TriageRulesProps): ReactNode {
+function RulesContent(props: RulesContentProps): ReactNode {
   const loaded = useLoadedView(async () => loadSettings(props.groupId), props.groupId);
   const handleView = loaded.show;
   return (
@@ -74,7 +81,7 @@ function RulesContent(props: TriageRulesProps): ReactNode {
       {(view) => (
         <RulesSections
           groupId={props.groupId}
-          isPaused={props.isPaused}
+          onClose={props.onClose}
           onView={handleView}
           view={view}
         />
@@ -85,27 +92,27 @@ function RulesContent(props: TriageRulesProps): ReactNode {
 
 function RulesSections(props: RulesSectionsProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const chooseRule = (subject: DecisionSubject, value: string): void => {
-    const rule = enumValue(Object.values(DecisionRule), value);
-    if (rule == null) {
-      return;
+  const notify = useNotify();
+  const submit = async (event: FormSubmit): Promise<void> => {
+    const form = submittedForm(event);
+    const changed = props.view.details.rules.flatMap((item) => {
+      const rule = enumValue(Object.values(DecisionRule), formText(form, item.subject));
+      return rule == null || rule === item.rule ? [] : [{ rule, subject: item.subject }];
+    });
+    const isSaved = await action.run(async () => {
+      let view: SettingsView | null = null;
+      for (const request of changed) {
+        view = await saveRule(props.groupId, request);
+      }
+      return view ?? props.view;
+    });
+    if (isSaved) {
+      props.onClose();
+      notify(copy.rulesSaved);
     }
-    void action.run(async () => saveRule(props.groupId, { rule, subject }));
   };
   return (
-    <>
-      {props.isPaused ? (
-        <section className="dialog-section">
-          <h3 className="section-label">{copy.automation}</h3>
-          <p className="section-title">{copy.pausedTitle}</p>
-          <p className="panel-note">{copy.pausedRule}</p>
-          <TargetDialog
-            assumptions={props.view.details.group.assumptions}
-            groupId={props.groupId}
-            onView={props.onView}
-          />
-        </section>
-      ) : null}
+    <form className="dialog-form" onSubmit={submit}>
       <section className="dialog-section">
         <h3 className="section-label">{copy.columnRules}</h3>
         <ul className="rule-list">
@@ -131,16 +138,24 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
         <h3 className="section-label">{copy.groupVote}</h3>
         {props.view.details.rules.map((item) => (
           <SelectField
+            defaultValue={item.rule}
             key={item.subject}
             label={decisionSubjectLabel(item.subject)}
-            onChange={(value) => chooseRule(item.subject, value)}
+            name={item.subject}
             options={ruleOptions}
-            value={item.rule}
           />
         ))}
-        <ProblemList problems={action.problems()} />
       </section>
-    </>
+      <ProblemList problems={action.problems()} />
+      <div className="dialog-actions">
+        <Button onClick={props.onClose} tone={ButtonTone.SECONDARY}>
+          {copy.cancel}
+        </Button>
+        <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
+          {copy.save}
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -229,9 +244,14 @@ function membersOf<T extends string>(members: readonly T[], texts: readonly stri
   return found;
 }
 
+type RulesContentProps = {
+  groupId: string;
+  onClose: () => void;
+};
+
 type RulesSectionsProps = {
   groupId: string;
-  isPaused: boolean;
+  onClose: () => void;
   onView: (view: SettingsView) => void;
   view: SettingsView;
 };
@@ -244,5 +264,4 @@ type SearchDialogProps = {
 
 type TriageRulesProps = {
   groupId: string;
-  isPaused: boolean;
 };

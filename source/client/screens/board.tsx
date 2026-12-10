@@ -37,10 +37,11 @@ import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { StageDeadline } from '#source/client/parts/stage-deadline.tsx';
+import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { TriageRules } from '#source/client/parts/triage-rules.tsx';
 import { verdictIcon } from '#source/client/parts/verdict-badge.tsx';
-import { lotPath, membersPath } from '#source/client/paths.ts';
+import { lotPath } from '#source/client/paths.ts';
 import { verdictTone } from '#source/client/verdict-summary.ts';
 import { boardColumns, manualMoveProblem } from '#source/domain/board.ts';
 
@@ -51,13 +52,14 @@ export function BoardScreen(): ReactNode {
   const params = useParams();
   const groupId = params['groupId'] ?? '';
   const loaded = useLoadedView(async () => loadBoard(groupId), groupId);
+  const handleChanged = loaded.reload;
   usePageTitle(copy.triage);
   return (
     <Loaded
       fallback={<ScreenSkeleton columnCount={4} rowCount={4} variant={SkeletonVariant.TABLE} />}
       loaded={loaded}
     >
-      {(view) => <BoardContent groupId={groupId} view={view} />}
+      {(view) => <BoardContent groupId={groupId} onChanged={handleChanged} view={view} />}
     </Loaded>
   );
 }
@@ -76,7 +78,7 @@ function BoardContent(props: BoardContentProps): ReactNode {
               triggerSize={ButtonSize.SMALL}
               triggerTone={ButtonTone.SECONDARY}
             />
-            <TriageRules groupId={props.groupId} isPaused={isPaused} />
+            <TriageRules groupId={props.groupId} />
           </>
         }
         subtitle={boardSummaryText(view.items.length, boardColumns().length)}
@@ -86,7 +88,13 @@ function BoardContent(props: BoardContentProps): ReactNode {
         <p className="pause-strip">
           <Icon kind={IconKind.PAUSE} />
           <span className="pause-text">{copy.boardPaused}</span>
-          <a href={membersPath(props.groupId)}>{copy.pausedLink}</a>
+          <TargetDialog
+            assumptions={view.group.assumptions}
+            groupId={props.groupId}
+            onView={() => props.onChanged()}
+            triggerLabel={copy.pausedLink}
+            triggerTone={ButtonTone.TEXT}
+          />
         </p>
       ) : null}
       <p aria-live="polite" className="visually-hidden">
@@ -390,6 +398,7 @@ type BoardColumnProps = {
 
 type BoardContentProps = {
   groupId: string;
+  onChanged: () => void;
   view: BoardView;
 };
 

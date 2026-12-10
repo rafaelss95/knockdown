@@ -133,12 +133,19 @@ test('shows the rules of each column and edits the saved search and the group vo
       'SE, AL, Aracaju, Maceió',
     );
   });
+  expect(screen.getByRole('dialog', { name: 'Regras e automação' })).toBeVisible();
   const [vote] = within(rules).getAllByRole('combobox');
   await chooseOption(vote ?? rules, 'Maioria das cotas');
-  await waitFor(() => {
-    expect(vote).toHaveTextContent('Maioria das cotas');
-  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(rules).getByRole('button', { name: 'Salvar' }));
+  await expect(screen.findByText('Regras salvas.')).resolves.toBeVisible();
+  const reopened = await openDialog(document.body, 'Regras e automação');
+  const [savedVote] = await within(reopened).findAllByRole('combobox');
+  expect(savedVote).toHaveTextContent('Maioria das cotas');
+  fireEvent.click(within(reopened).getByRole('button', { name: 'Salvar' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Regras e automação' })).toBeNull();
+  });
 });
 
 function columnNamed(name: string): HTMLElement {
