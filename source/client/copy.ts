@@ -497,7 +497,7 @@ export const copy = {
   removeFilter: 'Remover o filtro',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
   resetFilters: 'Limpar filtros',
-  restartOnboarding: 'Reiniciar o onboarding',
+  restartOnboarding: 'Reiniciar onboarding',
   result: 'Resultado',
   resumeMoves: 'Retomar os movimentos automáticos',
   returnCeiling: 'Teto pelo retorno',
@@ -574,10 +574,11 @@ export const copy = {
   taskNeeds: 'Precisa de',
   taskReason: 'Por quê',
   tasks: 'Pendências abertas',
+  terms: 'Termos e privacidade',
+  termsContact: 'privacidade@knockdown.com.br',
+  termsContactTitle: 'Contato',
+  termsUpdated: 'Atualizado em 12/03. Versão 1.0.',
   theme: 'Tema',
-  themeDark: 'Escuro',
-  themeDevice: 'Dispositivo',
-  themeLight: 'Claro',
   timing: 'Quando é pago',
   todayAuctionsPrefix: 'Praças nos próximos 7 dias:',
   todaySummary: 'Resumo de hoje',
@@ -1226,6 +1227,25 @@ export function roleLabel(role: MemberRole): string {
       return 'Membro';
   }
 }
+
+export const termsSections: readonly TermsSection[] = [
+  {
+    text: 'Um caderno de análise para grupos que compram imóveis em leilão. Não é leiloeira, não dá lance, não guarda dinheiro e não substitui advogado ou contador.',
+    title: 'O que o Knockdown é',
+  },
+  {
+    text: 'Guardamos o necessário para calcular o veredito e registrar quem decidiu o quê: conta Google, dados do grupo, lotes, lances, votos e histórico.',
+    title: 'Seus dados',
+  },
+  {
+    text: 'Não vendemos dados. Não usamos seus números para treinar modelos. Não compartilhamos com terceiros fora dos prestadores de infraestrutura.',
+    title: 'O que não fazemos',
+  },
+  {
+    text: 'Ao excluir a conta, os dados pessoais saem em 30 dias. Registros de auditoria ficam anonimizados por 5 anos.',
+    title: 'Retenção e exclusão',
+  },
+];
 
 export const vocabularyTerms: readonly VocabularyTerm[] = [
   {
@@ -2225,6 +2245,11 @@ export type AttachmentPatterns = {
 export type RecordFlagPattern = {
   flag: RecordFlag;
   pattern: RegExp;
+};
+
+export type TermsSection = {
+  text: string;
+  title: string;
 };
 
 export type VocabularyTerm = {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
-import { useMatch } from 'react-router';
+import { useLocation, useMatch } from 'react-router';
 import { AccountProvider, useAccount, useAccountState } from '#source/client/account.ts';
 import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
@@ -21,8 +21,10 @@ import {
 } from '#source/client/paths.ts';
 import { useSignedOut } from '#source/client/session.ts';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme.ts';
+import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 const MENU_OFFSET_IN_PIXELS = 8;
+const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
 
 export function Shell(props: ShellProps): ReactNode {
   const account = useAccountState();
@@ -48,6 +50,7 @@ export function Shell(props: ShellProps): ReactNode {
 }
 
 function AppBar(): ReactNode {
+  const isPhone = usePhoneScreen();
   return (
     <header className="app-bar">
       <div className="app-bar-start">
@@ -55,11 +58,14 @@ function AppBar(): ReactNode {
           <BrandMark />
           <span className="brand-name">{copy.productName}</span>
         </a>
+        <GroupSelector />
         <Navigation isTabBar={false} />
       </div>
       <div className="app-bar-end">
         <ThemeToggle />
-        <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
+        {isPhone ? null : (
+          <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
+        )}
         <AccountMenu placement={MenuPlacement.BAR} />
       </div>
     </header>
@@ -74,10 +80,14 @@ function TabBar(): ReactNode {
   );
 }
 
-function Navigation(props: NavigationProps): ReactNode {
+function useShellGroupId(): string | null {
   const groupMatch = useMatch('/groups/:groupId/*');
   const screenGroupId = useCurrentGroupId();
-  const groupId = groupMatch?.params.groupId ?? screenGroupId;
+  return groupMatch?.params.groupId ?? screenGroupId;
+}
+
+function Navigation(props: NavigationProps): ReactNode {
+  const groupId = useShellGroupId();
   const isOnList = useMatch('/groups/:groupId') != null;
   const isOnLot = useMatch('/opportunities/*') != null;
   const isOnNewLot = useMatch('/groups/:groupId/opportunities/new') != null;
@@ -119,7 +129,10 @@ function Navigation(props: NavigationProps): ReactNode {
       {links.map((link) => (
         <NavigationItem isTabBar={props.isTabBar} key={link.label} link={link} />
       ))}
-      <GroupsMenu groupId={groupId} isCurrent={isOnGroups} isTabBar={props.isTabBar} />
+      <NavigationItem
+        isTabBar={props.isTabBar}
+        link={{ href: membersPath(groupId), isCurrent: isOnGroups, label: copy.myGroups }}
+      />
       <NavigationItem
         isTabBar={props.isTabBar}
         link={{ href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports }}
@@ -140,8 +153,15 @@ function NavigationItem(props: NavigationItemProps): ReactNode {
   );
 }
 
-function GroupsMenu(props: GroupsMenuProps): ReactNode {
+function GroupSelector(): ReactNode {
   const account = useAccount();
+  const groupId = useShellGroupId();
+  const location = useLocation();
+  const groups = account.view?.groups ?? [];
+  const current = groups.find((group) => group.id === groupId);
+  if (groupId == null || current == null) {
+    return null;
+  }
   return (
     <Menu.Root
       onOpenChange={(isOpen) => {
@@ -150,31 +170,27 @@ function GroupsMenu(props: GroupsMenuProps): ReactNode {
         }
       }}
     >
-      <Menu.Trigger
-        aria-current={props.isTabBar && props.isCurrent ? 'page' : undefined}
-        className={props.isTabBar ? 'tab' : 'navigation-link'}
-        data-current={props.isCurrent ? 'true' : undefined}
-      >
-        {copy.myGroups}
+      <Menu.Trigger className="group-selector">
+        <span className="group-selector-name">{current.name}</span>
+        <Icon kind={IconKind.CHEVRON_DOWN} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
-          align={props.isTabBar ? 'center' : 'start'}
+          align="start"
           className="menu-positioner"
-          side={props.isTabBar ? 'top' : 'bottom'}
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <Menu.Popup className="menu-panel groups-panel">
-            {(account.view?.groups ?? []).map((group) => (
+            {groups.map((group) => (
               <Menu.LinkItem
-                aria-current={group.id === props.groupId ? 'true' : undefined}
+                aria-current={group.id === groupId ? 'true' : undefined}
                 className="group-choice"
                 closeOnClick
-                href={membersPath(group.id)}
+                href={switchedGroupPath(location.pathname, group.id)}
                 key={group.id}
               >
                 {group.name}
-                {group.id === props.groupId ? <Icon kind={IconKind.CHECK} /> : null}
+                {group.id === groupId ? <Icon kind={IconKind.CHECK} /> : null}
               </Menu.LinkItem>
             ))}
             <Menu.Separator className="menu-divider" />
@@ -192,6 +208,15 @@ function GroupsMenu(props: GroupsMenuProps): ReactNode {
       </Menu.Portal>
     </Menu.Root>
   );
+}
+
+function switchedGroupPath(pathname: string, groupId: string): string {
+  const match = groupPathPattern.exec(pathname);
+  if (match == null) {
+    return groupLotsPath(groupId);
+  }
+  const [, rest = ''] = match;
+  return `/groups/${groupId}${rest}`;
 }
 
 function ThemeToggle(): ReactNode {
@@ -220,12 +245,6 @@ type NavigationProps = {
 type NavigationItemProps = {
   isTabBar: boolean;
   link: NavigationLink;
-};
-
-type GroupsMenuProps = {
-  groupId: string | null;
-  isCurrent: boolean;
-  isTabBar: boolean;
 };
 
 type ShellProps = {

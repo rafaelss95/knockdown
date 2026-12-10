@@ -49,6 +49,10 @@ export function dossierPath(opportunityId: string): string {
   return `${APPLICATION_BASE}/opportunities/${opportunityId}/dossier`;
 }
 
+export function termsPath(): string {
+  return `${APPLICATION_BASE}/terms`;
+}
+
 export function vocabularyPath(): string {
   return `${APPLICATION_BASE}/vocabulary`;
 }

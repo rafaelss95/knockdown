@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { importLots } from '#source/application/list-import.ts';
 import { createGroup, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { sampleLot } from '#tests/support/ports.ts';
 
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');
@@ -47,26 +49,31 @@ test('toggles between the light and the dark theme and keeps the choice', async 
   expect(window.localStorage.getItem('theme')).toBe('light');
 });
 
-test('lets the person follow the device theme from the account menu', async () => {
+test('lists the onboarding, the terms and the sign out in the account menu', async () => {
   serveLocalWorker();
-  document.documentElement.setAttribute('data-theme', 'dark');
   open('/nowhere');
   await screen.findByRole('heading', { name: 'Não encontrado' });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
-  fireEvent.click(await screen.findByRole('button', { name: 'Dispositivo' }));
-  expect(document.documentElement).toHaveAttribute('data-theme', 'system');
-  await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'Dispositivo' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
-  expect(screen.getByText('owner@example.test')).toBeVisible();
+  const terms = await screen.findByRole('link', { name: 'Termos e privacidade' });
+  expect(terms).toHaveAttribute('href', '/terms');
   expect(screen.getByRole('link', { name: 'Sair' })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
   );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(terms);
+});
+
+test('shows the terms and privacy page', async () => {
+  serveLocalWorker();
+  open('/terms');
+  await expect(
+    screen.findByRole('heading', { level: 1, name: 'Termos e privacidade' }),
+  ).resolves.toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: 'Seus dados' })).toBeVisible();
+  expect(screen.getByText('privacidade@knockdown.com.br')).toHaveAttribute('data-example', 'true');
+  expect(document.title).toBe('Termos e privacidade · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -77,13 +84,13 @@ test('restarts the onboarding from the account menu', async () => {
   await screen.findByRole('heading', { name: 'Não encontrado' });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
-  fireEvent.click(await screen.findByRole('link', { name: 'Reiniciar o onboarding' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Reiniciar onboarding' }));
   await waitFor(() => {
     expect(window.location.pathname).toBe('/onboarding');
   });
   expect(window.localStorage.getItem('onboarding')).toBeNull();
   await waitFor(() => {
-    expect(screen.queryByRole('link', { name: 'Reiniciar o onboarding' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Reiniciar onboarding' })).toBeNull();
   });
 });
 
@@ -121,6 +128,7 @@ test('repeats the main screens in the tab bar for the phone', async () => {
     'Lotes',
     'Triagem',
     'Meus lances',
+    'Meus grupos',
     'Importações',
   ]);
   await waitFor(() => {
@@ -128,25 +136,26 @@ test('repeats the main screens in the tab bar for the phone', async () => {
       within(tabBar as HTMLElement).getByRole('link', { name: 'Meus lances' }),
     ).toHaveAttribute('aria-current', 'page');
   });
-  fireEvent.click(within(tabBar as HTMLElement).getByRole('button', { name: 'Meus grupos' }));
-  const menu = await screen.findByRole('menu');
-  expect(within(menu).getByRole('menuitem', { name: 'Ver todos' })).toHaveAttribute(
+  expect(within(tabBar as HTMLElement).getByRole('link', { name: 'Meus grupos' })).toHaveAttribute(
     'href',
-    '/groups',
+    '/groups/group-one/settings',
   );
 });
 
-test('lists the groups in the groups menu and closes it with the escape key', async () => {
+test('switches the group from the selector beside the brand and keeps the screen', async () => {
   const worker = serveLocalWorker();
   const owner = await signIn(worker.ports, 'owner@example.test');
   const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
-  await createGroup(worker.ports, owner, 'Família');
+  const second = await createGroup(worker.ports, owner, 'Família');
   open(`/groups/${first.id}/board`);
-  const navigation = within(appBar()).getByRole('navigation');
-  fireEvent.click(within(navigation).getByRole('button', { name: 'Meus grupos' }));
+  fireEvent.click(await within(appBar()).findByRole('button', { name: 'Sócios de Aracaju' }));
   const current = await screen.findByRole('menuitem', { name: 'Sócios de Aracaju' });
   expect(current).toHaveAttribute('aria-current', 'true');
-  expect(current).toHaveAttribute('href', `/groups/${first.id}/settings`);
+  expect(current).toHaveAttribute('href', `/groups/${first.id}/board`);
+  expect(screen.getByRole('menuitem', { name: 'Família' })).toHaveAttribute(
+    'href',
+    `/groups/${second.id}/board`,
+  );
   expect(screen.getByRole('menuitem', { name: 'Família' })).not.toHaveAttribute('aria-current');
   expect(screen.getByRole('menuitem', { name: 'Ver todos' })).toHaveAttribute('href', '/groups');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -154,4 +163,34 @@ test('lists the groups in the groups menu and closes it with the escape key', as
   await waitFor(() => {
     expect(screen.queryByRole('menuitem', { name: 'Família' })).toBeNull();
   });
+});
+
+test('switches to the lots of another group from a lot page', async () => {
+  const worker = serveLocalWorker();
+  const owner = await signIn(worker.ports, 'owner@example.test');
+  const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
+  const second = await createGroup(worker.ports, owner, 'Família');
+  await importLots(worker.ports, owner, first.id, [sampleLot()], 'list.csv');
+  const [opportunity] = await worker.ports.opportunities.forGroup(first.id);
+  open(`/opportunities/${opportunity?.id ?? ''}`);
+  fireEvent.click(await within(appBar()).findByRole('button', { name: 'Sócios de Aracaju' }));
+  await expect(screen.findByRole('menuitem', { name: 'Família' })).resolves.toHaveAttribute(
+    'href',
+    `/groups/${second.id}`,
+  );
+});
+
+test('puts the vocabulary in the account menu on a phone', async () => {
+  vi.stubGlobal('matchMedia', () => ({
+    addEventListener: () => null,
+    matches: true,
+    removeEventListener: () => null,
+  }));
+  serveLocalWorker();
+  open('/nowhere');
+  const avatar = await within(appBar()).findByText('OW');
+  fireEvent.click(avatar.closest('button') ?? avatar);
+  const vocabulary = await screen.findByRole('link', { name: 'Vocabulário' });
+  expect(vocabulary).toHaveAttribute('href', '/vocabulary');
+  fireEvent.click(vocabulary);
 });

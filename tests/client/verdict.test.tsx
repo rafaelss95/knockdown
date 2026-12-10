@@ -316,9 +316,11 @@ test('warns that the verdicts use the system defaults until the group sets its t
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('button', { name: 'Salvar alvo' }));
   const dialog = await screen.findByRole('dialog', { name: 'Alvo do grupo' });
-  fireEvent.change(within(dialog).getByLabelText('Retorno mínimo sobre o custo total (%)'), {
-    target: { value: '20' },
-  });
+  const target = within(dialog).getByLabelText('Retorno mínimo sobre o custo total (%)');
+  fireEvent.change(target, { target: { value: '-5' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  await expect(within(dialog).findByRole('alert')).resolves.toBeVisible();
+  fireEvent.change(target, { target: { value: '20' } });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(screen.queryByText(/usam os valores padrão do sistema/u)).toBeNull();

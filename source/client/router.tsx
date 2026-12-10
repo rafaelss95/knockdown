@@ -13,6 +13,7 @@ import { MembersScreen } from '#source/client/screens/members.tsx';
 import { MissingScreen } from '#source/client/screens/missing.tsx';
 import { NewLotScreen } from '#source/client/screens/new-lot.tsx';
 import { OnboardingScreen } from '#source/client/screens/onboarding.tsx';
+import { TermsScreen } from '#source/client/screens/terms.tsx';
 import { VocabularyScreen } from '#source/client/screens/vocabulary.tsx';
 
 export function ApplicationRoutes(): ReactNode {
@@ -33,6 +34,7 @@ export function ApplicationRoutes(): ReactNode {
         element={<GroupSimulationScreen />}
         path="/opportunities/:opportunityId/group-simulation"
       />
+      <Route element={<TermsScreen />} path="/terms" />
       <Route element={<VocabularyScreen />} path="/vocabulary" />
       <Route element={<MissingScreen />} path="*" />
     </Routes>
