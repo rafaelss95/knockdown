@@ -163,6 +163,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       </div>
       <LotSort filter={props.filter} listPath={props.listPath} />
       <Sheet
+        hasFooter
         isCloseShown={false}
         isOpen={isOpen}
         onOpenChange={setIsOpen}
@@ -292,133 +293,140 @@ function FilterForm(props: FilterFormProps): ReactNode {
   const area = props.ranges.areaInSquareDecimeters;
   return (
     <form className="filter-form" onSubmit={submit}>
-      <MultipleSelectField
-        defaultValues={props.filter.verdicts}
-        label={copy.verdict}
-        name={ListQueryName.VERDICT}
-        options={verdictOptions}
-        summary={(values) => choiceSummary(labelsOf(verdictOptions, values))}
-      />
-      <MultipleSelectField
-        defaultValues={props.filter.columns}
-        label={copy.triageColumn}
-        name={ListQueryName.COLUMN}
-        options={columnOptions}
-        summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
-      />
-      <TextField
-        defaultValue={countText(props.filter.auctionDayCount)}
-        kind={TextKind.NUMERIC}
-        label={copy.filterAuctionDays}
-        name={ListQueryName.AUCTION_DAYS}
-      />
-      <CheckboxField
-        isDefaultChecked={props.filter.isAwaitingMyVote}
-        label={copy.awaitingMyVote}
-        name={ListQueryName.AWAITING_MY_VOTE}
-        value={CHECKED_VALUE}
-      />
-      <MultipleSelectField
-        defaultValues={props.filter.kinds}
-        label={copy.kind}
-        name={ListQueryName.KIND}
-        onChange={setKinds}
-        options={kindOptions}
-        summary={(values) => choiceSummary(labelsOf(kindOptions, values))}
-      />
-      <SelectField
-        defaultValue={countText(props.filter.minimumBedroomCount)}
-        label={copy.bedroomsMinimum}
-        name={ListQueryName.BEDROOMS}
-        options={countOptions}
-      />
-      <SelectField
-        defaultValue={countText(props.filter.minimumBathroomCount)}
-        label={copy.bathroomsMinimum}
-        name={ListQueryName.BATHROOMS}
-        options={countOptions}
-      />
-      <SelectField defaultValue={ANY_VALUE} isExample label={copy.garage} options={countOptions} />
-      {kinds.length === 0 || kindsWithFloors.some((kind) => kinds.includes(kind)) ? (
-        <>
-          <SelectField
-            defaultValue={props.filter.isGroundFloor ? CHECKED_VALUE : ANY_VALUE}
-            label={copy.floor}
-            name={ListQueryName.GROUND_FLOOR}
-            options={floorOptions}
-          />
-          <CheckboxField
-            isDefaultChecked={props.filter.hasElevator}
-            label={copy.elevatorChip}
-            name={ListQueryName.ELEVATOR}
-            value={CHECKED_VALUE}
-          />
-        </>
-      ) : null}
-      <RangeSliderField
-        format={formatWholeArea}
-        high={
-          props.filter.maximumAreaInSquareDecimeters ??
-          ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)
-        }
-        highLabel={copy.filterMaximumArea}
-        highName={ListQueryName.MAXIMUM_AREA}
-        label={copy.filterArea}
-        low={
-          props.filter.minimumAreaInSquareDecimeters ??
-          floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)
-        }
-        lowLabel={copy.filterMinimumArea}
-        lowName={ListQueryName.MINIMUM_AREA}
-        maximum={ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)}
-        minimum={floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)}
-        step={AREA_STEP_IN_SQUARE_DECIMETERS}
-        unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
-      />
-      <RangeSliderField
-        format={formatWholeMoney}
-        high={props.filter.maximumPriceInCents ?? ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
-        highLabel={copy.filterMaximumPrice}
-        highName={ListQueryName.MAXIMUM_PRICE}
-        label={copy.filterPrice}
-        low={props.filter.minimumPriceInCents ?? floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
-        lowLabel={copy.filterMinimumPrice}
-        lowName={ListQueryName.MINIMUM_PRICE}
-        maximum={ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
-        minimum={floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
-        step={PRICE_STEP_IN_CENTS}
-        unit={CENTS_PER_REAL}
-      />
-      <SliderField
-        defaultValue={props.filter.minimumDiscountInBasisPoints ?? 0}
-        format={formatWholePercent}
-        label={copy.minimumDiscount}
-        maximum={ceilingOf(props.ranges.discountInBasisPoints.maximum, BASIS_POINTS_PER_PERCENT)}
-        minimum={0}
-        name={ListQueryName.MINIMUM_DISCOUNT}
-        step={BASIS_POINTS_PER_PERCENT}
-        unit={BASIS_POINTS_PER_PERCENT}
-      />
-      <TextField defaultValue={props.filter.city} label={copy.city} name={ListQueryName.CITY} />
-      <TextField
-        defaultValue={props.filter.district}
-        label={copy.district}
-        name={ListQueryName.DISTRICT}
-      />
-      <MultipleSelectField
-        defaultValues={props.filter.saleTypes}
-        label={copy.saleType}
-        name={ListQueryName.SALE_TYPE}
-        options={saleTypeOptions}
-        summary={(values) => choiceSummary(labelsOf(saleTypeOptions, values))}
-      />
-      <CheckboxField
-        isDefaultChecked={props.filter.isUnknownKept}
-        label={copy.filterKeepUnknown}
-        name={ListQueryName.UNKNOWN_KEPT}
-        value={CHECKED_VALUE}
-      />
-      <p className="filter-note">{copy.filterKeepUnknownHelp}</p>
+      <div className="filter-fields">
+        <MultipleSelectField
+          defaultValues={props.filter.verdicts}
+          label={copy.verdict}
+          name={ListQueryName.VERDICT}
+          options={verdictOptions}
+          summary={(values) => choiceSummary(labelsOf(verdictOptions, values))}
+        />
+        <MultipleSelectField
+          defaultValues={props.filter.columns}
+          label={copy.triageColumn}
+          name={ListQueryName.COLUMN}
+          options={columnOptions}
+          summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
+        />
+        <TextField
+          defaultValue={countText(props.filter.auctionDayCount)}
+          kind={TextKind.NUMERIC}
+          label={copy.filterAuctionDays}
+          name={ListQueryName.AUCTION_DAYS}
+        />
+        <CheckboxField
+          isDefaultChecked={props.filter.isAwaitingMyVote}
+          label={copy.awaitingMyVote}
+          name={ListQueryName.AWAITING_MY_VOTE}
+          value={CHECKED_VALUE}
+        />
+        <MultipleSelectField
+          defaultValues={props.filter.kinds}
+          label={copy.kind}
+          name={ListQueryName.KIND}
+          onChange={setKinds}
+          options={kindOptions}
+          summary={(values) => choiceSummary(labelsOf(kindOptions, values))}
+        />
+        <SelectField
+          defaultValue={countText(props.filter.minimumBedroomCount)}
+          label={copy.bedroomsMinimum}
+          name={ListQueryName.BEDROOMS}
+          options={countOptions}
+        />
+        <SelectField
+          defaultValue={countText(props.filter.minimumBathroomCount)}
+          label={copy.bathroomsMinimum}
+          name={ListQueryName.BATHROOMS}
+          options={countOptions}
+        />
+        <SelectField
+          defaultValue={ANY_VALUE}
+          isExample
+          label={copy.garage}
+          options={countOptions}
+        />
+        {kinds.length === 0 || kindsWithFloors.some((kind) => kinds.includes(kind)) ? (
+          <>
+            <SelectField
+              defaultValue={props.filter.isGroundFloor ? CHECKED_VALUE : ANY_VALUE}
+              label={copy.floor}
+              name={ListQueryName.GROUND_FLOOR}
+              options={floorOptions}
+            />
+            <CheckboxField
+              isDefaultChecked={props.filter.hasElevator}
+              label={copy.elevatorChip}
+              name={ListQueryName.ELEVATOR}
+              value={CHECKED_VALUE}
+            />
+          </>
+        ) : null}
+        <RangeSliderField
+          format={formatWholeArea}
+          high={
+            props.filter.maximumAreaInSquareDecimeters ??
+            ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)
+          }
+          highLabel={copy.filterMaximumArea}
+          highName={ListQueryName.MAXIMUM_AREA}
+          label={copy.filterArea}
+          low={
+            props.filter.minimumAreaInSquareDecimeters ??
+            floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)
+          }
+          lowLabel={copy.filterMinimumArea}
+          lowName={ListQueryName.MINIMUM_AREA}
+          maximum={ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)}
+          minimum={floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)}
+          step={AREA_STEP_IN_SQUARE_DECIMETERS}
+          unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
+        />
+        <RangeSliderField
+          format={formatWholeMoney}
+          high={props.filter.maximumPriceInCents ?? ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
+          highLabel={copy.filterMaximumPrice}
+          highName={ListQueryName.MAXIMUM_PRICE}
+          label={copy.filterPrice}
+          low={props.filter.minimumPriceInCents ?? floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
+          lowLabel={copy.filterMinimumPrice}
+          lowName={ListQueryName.MINIMUM_PRICE}
+          maximum={ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
+          minimum={floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
+          step={PRICE_STEP_IN_CENTS}
+          unit={CENTS_PER_REAL}
+        />
+        <SliderField
+          defaultValue={props.filter.minimumDiscountInBasisPoints ?? 0}
+          format={formatWholePercent}
+          label={copy.minimumDiscount}
+          maximum={ceilingOf(props.ranges.discountInBasisPoints.maximum, BASIS_POINTS_PER_PERCENT)}
+          minimum={0}
+          name={ListQueryName.MINIMUM_DISCOUNT}
+          step={BASIS_POINTS_PER_PERCENT}
+          unit={BASIS_POINTS_PER_PERCENT}
+        />
+        <TextField defaultValue={props.filter.city} label={copy.city} name={ListQueryName.CITY} />
+        <TextField
+          defaultValue={props.filter.district}
+          label={copy.district}
+          name={ListQueryName.DISTRICT}
+        />
+        <MultipleSelectField
+          defaultValues={props.filter.saleTypes}
+          label={copy.saleType}
+          name={ListQueryName.SALE_TYPE}
+          options={saleTypeOptions}
+          summary={(values) => choiceSummary(labelsOf(saleTypeOptions, values))}
+        />
+        <CheckboxField
+          isDefaultChecked={props.filter.isUnknownKept}
+          label={copy.filterKeepUnknown}
+          name={ListQueryName.UNKNOWN_KEPT}
+          value={CHECKED_VALUE}
+        />
+        <p className="filter-note">{copy.filterKeepUnknownHelp}</p>
+      </div>
       <div className="dialog-actions sheet-actions">
         <Button onClick={props.onDone} tone={ButtonTone.SECONDARY}>
           {copy.cancel}

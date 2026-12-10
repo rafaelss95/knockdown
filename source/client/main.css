@@ -2175,7 +2175,7 @@ textarea,
 .filter-form {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  min-height: 0;
 }
 
 .filter-note {
@@ -3319,9 +3319,8 @@ textarea.field-control {
 
 .side-sheet {
   height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1.5rem 1.5rem 0;
+  overflow: hidden;
+  padding: 0;
   transform: translateX(var(--drawer-swipe-movement-x));
   transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
   width: 23.75rem;
@@ -3341,14 +3340,48 @@ textarea.field-control {
   transform: translateX(-100%);
 }
 
-.sheet-actions {
+.side-sheet > .dialog-head {
+  flex: none;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.sheet-content > .filter-form {
+  height: 100%;
+}
+
+.side-sheet[data-layout="footer"] .sheet-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.filter-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 1rem;
+}
+
+.filter-form > .sheet-actions {
   align-self: stretch;
   background: var(--color-background);
   border-top: 0.0625rem solid var(--color-line);
-  bottom: 0;
-  padding: 0.75rem 0 1.25rem;
-  position: sticky;
-  z-index: 1;
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0.75rem 1.5rem 1.25rem;
 }
 
 .side-sheet[data-swiping] {
@@ -5063,7 +5096,7 @@ li:last-child > .row-trigger {
     grid-auto-flow: row;
   }
 
-  .sheet-actions {
+  .filter-form > .sheet-actions {
     grid-auto-flow: column;
   }
 
@@ -5305,8 +5338,23 @@ li:last-child > .row-trigger {
 
   .side-sheet {
     border-radius: 1.25rem 1.25rem 0 0;
-    padding: 1.25rem;
     width: 100%;
+  }
+
+  .side-sheet > .dialog-head {
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .sheet-content {
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  .filter-fields {
+    padding: 0 1.25rem 1rem;
+  }
+
+  .filter-form > .sheet-actions {
+    padding: 0.75rem 1.25rem 1.25rem;
   }
 
   .split,

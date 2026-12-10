@@ -157,7 +157,11 @@ export function Sheet(props: SheetProps): ReactNode {
       <Drawer.Portal>
         <Drawer.Backdrop className="sheet-backdrop" />
         <Drawer.Viewport className="sheet-viewport" data-side={side}>
-          <Drawer.Popup className="side-sheet" data-side={side}>
+          <Drawer.Popup
+            className="side-sheet"
+            data-layout={props.hasFooter === true ? 'footer' : undefined}
+            data-side={side}
+          >
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
@@ -212,6 +216,7 @@ type ModalDialogProps = {
 
 type SheetProps = {
   children: ReactNode;
+  hasFooter?: boolean | undefined;
   headAction?: ReactNode;
   isCloseShown?: boolean | undefined;
   isOpen: boolean;
