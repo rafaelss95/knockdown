@@ -2,7 +2,7 @@
 
 Knockdown helps a small group of partners find Brazilian real estate auction lots, check the evidence behind each one, agree on a bid ceiling, and split a purchase between the people who fund it.
 
-The product is described in [docs/product-requirements.md](docs/product-requirements.md). Every product and technical decision is recorded in [docs/decisions.md](docs/decisions.md). The system design is in [docs/architecture.md](docs/architecture.md), and the delivery order is in [docs/implementation-plan.md](docs/implementation-plan.md). Brazilian terms and their English names are in [docs/glossary.md](docs/glossary.md). Setup and deployment steps are in [docs/operations.md](docs/operations.md). The move of the screens to Solid 2.0 follows [docs/solid-migration.md](docs/solid-migration.md).
+The product is described in [docs/product-requirements.md](docs/product-requirements.md). Every product and technical decision is recorded in [docs/decisions.md](docs/decisions.md). The system design is in [docs/architecture.md](docs/architecture.md), and the delivery order is in [docs/implementation-plan.md](docs/implementation-plan.md). Brazilian terms and their English names are in [docs/glossary.md](docs/glossary.md). Setup and deployment steps are in [docs/operations.md](docs/operations.md). The screens are a React app (D-77), and [docs/solid-migration.md](docs/solid-migration.md) records their earlier move to Solid 2.0.
 
 ## Stack
 

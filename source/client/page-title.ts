@@ -1,11 +1,10 @@
-import { createEffect } from 'solid-js';
+import { useEffect } from 'react';
 import { pageTitle } from '#source/client/copy.ts';
 
-export function usePageTitle(title: () => string): void {
-  createEffect(
-    () => pageTitle(title()),
-    (text) => {
-      document.title = text;
-    },
-  );
+export function usePageTitle(title: string | null): void {
+  useEffect(() => {
+    if (title != null) {
+      document.title = pageTitle(title);
+    }
+  }, [title]);
 }

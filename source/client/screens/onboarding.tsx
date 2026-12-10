@@ -1,6 +1,6 @@
-import type { JSX } from '@solidjs/web';
-import { useNavigate } from '@solidjs/router';
-import { createSignal, For, Loading, Match, Show, Switch } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { GroupsView } from '#source/contract/api.ts';
 import { useAccount } from '#source/client/account.ts';
 import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy.ts';
@@ -9,6 +9,7 @@ import { usePageTitle } from '#source/client/page-title.ts';
 import { Button, ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths.ts';
 
@@ -38,11 +39,12 @@ const nextSteps = [
   [copy.onboardingNextFirstStep, copy.onboardingNextFirstStepNote],
 ] as const;
 
-export function OnboardingScreen(): JSX.Element {
-  const [stepNumber, setStepNumber] = createSignal(1);
-  usePageTitle(() => stepNames[stepNumber() - 1] ?? copy.onboardingStepGroup);
+export function OnboardingScreen(): ReactNode {
+  const [stepNumber, setStepNumber] = useState(1);
+  usePageTitle(stepNames[stepNumber - 1] ?? copy.onboardingStepGroup);
+  const account = useAccount();
   return (
-    <Loading
+    <Loaded
       fallback={
         <ScreenSkeleton
           columnCount={SKELETON_COLUMN_COUNT}
@@ -50,54 +52,56 @@ export function OnboardingScreen(): JSX.Element {
           variant={SkeletonVariant.FORM}
         />
       }
+      loaded={account}
     >
-      <OnboardingContent onStep={setStepNumber} stepNumber={stepNumber()} />
-    </Loading>
-  );
-}
-
-function OnboardingContent(props: OnboardingContentProps): JSX.Element {
-  const account = useAccount();
-  const group = (): GroupItem | null => account.view().groups[0] ?? null;
-  return (
-    <Show fallback={<FirstGroup />} when={group()}>
-      {(current) => (
-        <div class="onboarding">
-          <header class="onboarding-bar">
-            <span class="onboarding-brand">
-              <span aria-hidden="true" class="brand-mark" data-variant="onboarding">
-                <Icon kind={IconKind.HAMMER} />
-              </span>
-              <span class="brand-name">{copy.productName}</span>
-            </span>
-            <span class="onboarding-bar-end">
-              <span>{current().name}</span>
-              <a href={signOutPath()}>{copy.signOut}</a>
-            </span>
-          </header>
-          <ol class="onboarding-steps">
-            <For each={stepNames}>
-              {(name, index) => (
-                <li data-state={stepState(index() + 1, props.stepNumber)}>
-                  <span class="step-number">{String(index() + 1)}</span>
-                  <span class="step-name">{name}</span>
-                  <span class="step-name-numbered">{numberedText(index() + 1, name)}</span>
-                </li>
-              )}
-            </For>
-          </ol>
-          <div class="onboarding-columns">
-            <EvidenceClasses />
-            <StepCard group={current()} onStep={props.onStep} stepNumber={props.stepNumber} />
-            <NextSteps />
-          </div>
-        </div>
+      {(view) => (
+        <OnboardingContent
+          group={view.groups[0] ?? null}
+          onStep={setStepNumber}
+          stepNumber={stepNumber}
+        />
       )}
-    </Show>
+    </Loaded>
   );
 }
 
-function StepCard(props: StepCardProps): JSX.Element {
+function OnboardingContent(props: OnboardingContentProps): ReactNode {
+  const current = props.group;
+  return current ? (
+    <div className="onboarding">
+      <header className="onboarding-bar">
+        <span className="onboarding-brand">
+          <span aria-hidden="true" className="brand-mark" data-variant="onboarding">
+            <Icon kind={IconKind.HAMMER} />
+          </span>
+          <span className="brand-name">{copy.productName}</span>
+        </span>
+        <span className="onboarding-bar-end">
+          <span>{current.name}</span>
+          <a href={signOutPath()}>{copy.signOut}</a>
+        </span>
+      </header>
+      <ol className="onboarding-steps">
+        {stepNames.map((name, index) => (
+          <li key={name} data-state={stepState(index + 1, props.stepNumber)}>
+            <span className="step-number">{String(index + 1)}</span>
+            <span className="step-name">{name}</span>
+            <span className="step-name-numbered">{numberedText(index + 1, name)}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="onboarding-columns">
+        <EvidenceClasses />
+        <StepCard group={current} onStep={props.onStep} stepNumber={props.stepNumber} />
+        <NextSteps />
+      </div>
+    </div>
+  ) : (
+    <FirstGroup />
+  );
+}
+
+function StepCard(props: StepCardProps): ReactNode {
   const navigate = useNavigate();
   const leave = (path: string): void => {
     finishOnboarding();
@@ -111,8 +115,8 @@ function StepCard(props: StepCardProps): JSX.Element {
     props.onStep(props.stepNumber + 1);
   };
   return (
-    <section aria-labelledby="onboarding-title" class="onboarding-card">
-      <p class="onboarding-eyebrow">
+    <section aria-labelledby="onboarding-title" className="onboarding-card">
+      <p className="onboarding-eyebrow">
         {onboardingStepLabel(
           props.stepNumber,
           STEP_COUNT,
@@ -121,41 +125,42 @@ function StepCard(props: StepCardProps): JSX.Element {
             : (stepNames[props.stepNumber - 1] ?? ''),
         )}
       </p>
-      <Switch>
-        <Match when={props.stepNumber === 1}>
-          <h1 class="onboarding-title" id="onboarding-title">
+      {props.stepNumber === 1 ? (
+        <>
+          <h1 className="onboarding-title" id="onboarding-title">
             {joinedGroupText(props.group.name)}
           </h1>
-          <p class="onboarding-text">
+          <p className="onboarding-text">
             <span data-example="true">{copy.onboardingInvitation}</span> {copy.onboardingAccess}
           </p>
-          <ul class="onboarding-limits">
-            <For each={limits}>
-              {([tag, text]) => (
-                <li>
-                  <span class="limit-tag">{tag}</span>
-                  <span class="limit-text">{text}</span>
-                </li>
-              )}
-            </For>
+          <ul className="onboarding-limits">
+            {limits.map(([tag, text]) => (
+              <li key={tag}>
+                <span className="limit-tag">{tag}</span>
+                <span className="limit-text">{text}</span>
+              </li>
+            ))}
           </ul>
-          <p class="onboarding-source">
+          <p className="onboarding-source">
             {copy.onboardingSource} · {copy.exampleShort}
           </p>
-        </Match>
-        <Match when={props.stepNumber > 1}>
-          <h1 class="onboarding-title" id="onboarding-title">
+        </>
+      ) : (
+        <>
+          <h1 className="onboarding-title" id="onboarding-title">
             {nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER]?.[0]}
           </h1>
-          <p class="onboarding-text">{nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER]?.[1]}</p>
-          <Show when={props.stepNumber === STEP_COUNT}>
-            <p class="notice">
+          <p className="onboarding-text">
+            {nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER]?.[1]}
+          </p>
+          {props.stepNumber === STEP_COUNT ? (
+            <p className="notice">
               <strong>{copy.onboardingWhy}</strong> {copy.onboardingWhyText}
             </p>
-          </Show>
-        </Match>
-      </Switch>
-      <div class="onboarding-actions">
+          ) : null}
+        </>
+      )}
+      <div className="onboarding-actions">
         <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
           {copy.onboardingSkip}
         </Button>
@@ -167,47 +172,43 @@ function StepCard(props: StepCardProps): JSX.Element {
   );
 }
 
-function EvidenceClasses(): JSX.Element {
+function EvidenceClasses(): ReactNode {
   return (
-    <aside aria-labelledby="classes-title" class="onboarding-aside" data-part="classes">
-      <p class="onboarding-eyebrow">{copy.onboardingClassLabel}</p>
-      <h2 class="onboarding-aside-title" id="classes-title">
+    <aside aria-labelledby="classes-title" className="onboarding-aside" data-part="classes">
+      <p className="onboarding-eyebrow">{copy.onboardingClassLabel}</p>
+      <h2 className="onboarding-aside-title" id="classes-title">
         {copy.onboardingClassTitle}
       </h2>
-      <ul class="evidence-classes">
-        <For each={evidenceClasses}>
-          {([kind, name, note]) => (
-            <li>
-              <span class="evidence-token" data-evidence={kind} />
-              <span class="evidence-name">{name}</span>
-              <span class="evidence-note">{note}</span>
-            </li>
-          )}
-        </For>
+      <ul className="evidence-classes">
+        {evidenceClasses.map(([kind, name, note]) => (
+          <li key={kind}>
+            <span className="evidence-token" data-evidence={kind} />
+            <span className="evidence-name">{name}</span>
+            <span className="evidence-note">{note}</span>
+          </li>
+        ))}
       </ul>
-      <p class="onboarding-footnote">{copy.onboardingClassFooter}</p>
+      <p className="onboarding-footnote">{copy.onboardingClassFooter}</p>
     </aside>
   );
 }
 
-function NextSteps(): JSX.Element {
+function NextSteps(): ReactNode {
   return (
-    <aside aria-labelledby="next-title" class="onboarding-aside" data-part="next">
-      <h2 class="onboarding-eyebrow" id="next-title">
+    <aside aria-labelledby="next-title" className="onboarding-aside" data-part="next">
+      <h2 className="onboarding-eyebrow" id="next-title">
         {copy.onboardingNextLabel}
       </h2>
-      <ol class="next-steps">
-        <For each={nextSteps}>
-          {([name, note], index) => (
-            <li>
-              <span class="next-number">{String(index() + FIRST_NEXT_STEP_NUMBER)}</span>
-              <span class="next-name">{name}</span>
-              <span class="next-note">{note}</span>
-            </li>
-          )}
-        </For>
+      <ol className="next-steps">
+        {nextSteps.map(([name, note], index) => (
+          <li key={name}>
+            <span className="next-number">{String(index + FIRST_NEXT_STEP_NUMBER)}</span>
+            <span className="next-name">{name}</span>
+            <span className="next-note">{note}</span>
+          </li>
+        ))}
       </ol>
-      <p class="onboarding-why">
+      <p className="onboarding-why">
         <strong>{copy.onboardingWhy}</strong>
         <span>{copy.onboardingWhyText}</span>
       </p>
@@ -215,9 +216,9 @@ function NextSteps(): JSX.Element {
   );
 }
 
-function FirstGroup(): JSX.Element {
+function FirstGroup(): ReactNode {
   return (
-    <div class="state-page">
+    <div className="state-page">
       <EmptyState
         icon={IconKind.USERS}
         text={copy.firstGroupText}
@@ -243,6 +244,7 @@ function stepState(stepNumber: number, currentNumber: number): string {
 type GroupItem = GroupsView['groups'][number];
 
 type OnboardingContentProps = {
+  group: GroupItem | null;
   onStep: (stepNumber: number) => void;
   stepNumber: number;
 };

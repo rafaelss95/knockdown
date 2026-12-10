@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { CostLineRequest, LotPageView } from '#source/contract/api.ts';
 import type { LotAnalysis, StoredCostLine } from '#source/contract/shared.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
@@ -20,31 +20,31 @@ import {
   optionalCents,
   submittedForm,
 } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
-export function CostSheet(props: CostSheetProps): JSX.Element {
+export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>
     props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
-    <section aria-labelledby="costs-title" class="panel">
+    <section aria-labelledby="costs-title" className="panel">
       <h2 id="costs-title">{copy.costSheet}</h2>
-      <ul class="stack">
-        <For each={props.analysis.scenario.costLines}>
-          {(line, index) => (
-            <CostLineItem
-              amountInCents={amountAt(index())}
-              itemizedInCents={props.analysis.evaluation.result?.itemizedInCents ?? null}
-              line={line}
-              onView={props.onView}
-              opportunityId={props.opportunityId}
-            />
-          )}
-        </For>
-        <Show when={props.analysis.debtLine}>{(line) => <DebtCostLine line={line()} />}</Show>
+      <ul className="stack">
+        {props.analysis.scenario.costLines.map((line, index) => (
+          <CostLineItem
+            key={contentKey(line)}
+            amountInCents={amountAt(index)}
+            itemizedInCents={props.analysis.evaluation.result?.itemizedInCents ?? null}
+            line={line}
+            onView={props.onView}
+            opportunityId={props.opportunityId}
+          />
+        ))}
+        {props.analysis.debtLine ? <DebtCostLine line={props.analysis.debtLine} /> : null}
       </ul>
       <details>
         <summary>{copy.addCostLine}</summary>
@@ -54,36 +54,38 @@ export function CostSheet(props: CostSheetProps): JSX.Element {
   );
 }
 
-function CostLineItem(props: CostLineItemProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
+function CostLineItem(props: CostLineItemProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
   return (
-    <li class="cost-line" data-evidence={props.line.evidence.evidenceClass}>
+    <li className="cost-line" data-evidence={props.line.evidence.evidenceClass}>
       <p>
         <strong>{props.line.label}</strong>{' '}
-        <Show when={props.line.isItemized}>
-          <span class="badge">{copy.partOfAggregate}</span>{' '}
-        </Show>
-        <span class="muted">
+        {props.line.isItemized ? (
+          <>
+            <span className="badge">{copy.partOfAggregate}</span>{' '}
+          </>
+        ) : null}
+        <span className="muted">
           {costGroupLabel(props.line.group)} · {costKindLabel(props.line.kind)} ·{' '}
           {timingLabel(props.line.timing)} · {evidenceLabel(props.line.evidence.evidenceClass)}
         </span>{' '}
-        <span class="number">
+        <span className="number">
           {props.amountInCents == null ? copy.calculationPending : formatMoney(props.amountInCents)}
         </span>
       </p>
-      <Show when={props.line.kind === CostLineKind.AGGREGATE}>
-        <p class="muted">
+      {props.line.kind === CostLineKind.AGGREGATE ? (
+        <p className="muted">
           {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
           {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{' '}
           {formatMoney(props.amountInCents)}
         </p>
-      </Show>
+      ) : null}
       <details>
         <summary>{copy.editCostLine}</summary>
         <CostLineForm line={props.line} onView={props.onView} opportunityId={props.opportunityId} />
         <ProblemList problems={action.problems()} />
         <button
-          class="button button-quiet"
+          className="button button-quiet"
           disabled={action.isSaving()}
           onClick={() => action.run(async () => removeCostLine(props.opportunityId, props.line.id))}
           type="button"
@@ -95,24 +97,24 @@ function CostLineItem(props: CostLineItemProps): JSX.Element {
   );
 }
 
-function DebtCostLine(props: DebtCostLineProps): JSX.Element {
+function DebtCostLine(props: DebtCostLineProps): ReactNode {
   return (
-    <li class="cost-line" data-evidence={props.line.evidence.evidenceClass}>
+    <li className="cost-line" data-evidence={props.line.evidence.evidenceClass}>
       <p>
         <strong>{copy.buyerDebts}</strong>{' '}
-        <span class="muted">
+        <span className="muted">
           {costGroupLabel(props.line.group)} · {evidenceLabel(props.line.evidence.evidenceClass)}
         </span>{' '}
-        <span class="number">{formatMoney(props.line.amountInCents)}</span>
+        <span className="number">{formatMoney(props.line.amountInCents)}</span>
       </p>
     </li>
   );
 }
 
-function CostLineForm(props: CostLineFormProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
-  const prefix = (): string => props.line?.id ?? 'new';
-  const submit = async (event: SubmitEvent): Promise<void> => {
+function CostLineForm(props: CostLineFormProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const prefix: string = props.line?.id ?? 'new';
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = event.currentTarget;
     const isSaved = await action.run(async () =>
       saveCostLine(props.opportunityId, props.line?.id ?? null, costLineFrom(submittedForm(event))),
@@ -122,61 +124,55 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
     }
   };
   return (
-    <form class="form form-inline" onSubmit={submit}>
-      <label for={`${prefix()}-label`}>{copy.label}</label>
+    <form className="form form-inline" key={contentKey(props.line)} onSubmit={submit}>
+      <label htmlFor={`${prefix}-label`}>{copy.label}</label>
       <input
         defaultValue={props.line?.label ?? ''}
-        id={`${prefix()}-label`}
+        id={`${prefix}-label`}
         name="label"
         required
         type="text"
       />
-      <label for={`${prefix()}-group`}>{copy.costGroup}</label>
-      <select id={`${prefix()}-group`} name="group">
-        <For each={Object.values(CostGroup)}>
-          {(group) => (
-            <option selected={props.line?.group === group} value={group}>
-              {costGroupLabel(group)}
-            </option>
-          )}
-        </For>
+      <label htmlFor={`${prefix}-group`}>{copy.costGroup}</label>
+      <select defaultValue={props.line?.group} id={`${prefix}-group`} name="group">
+        {Object.values(CostGroup).map((group) => (
+          <option key={group} value={group}>
+            {costGroupLabel(group)}
+          </option>
+        ))}
       </select>
-      <label for={`${prefix()}-kind`}>{copy.formula}</label>
-      <select id={`${prefix()}-kind`} name="kind">
-        <For each={Object.values(CostLineKind)}>
-          {(kind) => (
-            <option selected={props.line?.kind === kind} value={kind}>
-              {costKindLabel(kind)}
-            </option>
-          )}
-        </For>
+      <label htmlFor={`${prefix}-kind`}>{copy.formula}</label>
+      <select defaultValue={props.line?.kind} id={`${prefix}-kind`} name="kind">
+        {Object.values(CostLineKind).map((kind) => (
+          <option key={kind} value={kind}>
+            {costKindLabel(kind)}
+          </option>
+        ))}
       </select>
-      <label for={`${prefix()}-parameter`}>
+      <label htmlFor={`${prefix}-parameter`}>
         {copy.amount} / {copy.rate}
       </label>
       <input
         defaultValue={props.line == null ? '' : parameterText(props.line)}
-        id={`${prefix()}-parameter`}
-        inputmode="decimal"
+        id={`${prefix}-parameter`}
+        inputMode="decimal"
         name="parameter"
         type="text"
       />
-      <label for={`${prefix()}-timing`}>{copy.timing}</label>
-      <select id={`${prefix()}-timing`} name="timing">
-        <For each={Object.values(CostTiming)}>
-          {(timing) => (
-            <option selected={props.line?.timing === timing} value={timing}>
-              {timingLabel(timing)}
-            </option>
-          )}
-        </For>
+      <label htmlFor={`${prefix}-timing`}>{copy.timing}</label>
+      <select defaultValue={props.line?.timing} id={`${prefix}-timing`} name="timing">
+        {Object.values(CostTiming).map((timing) => (
+          <option key={timing} value={timing}>
+            {timingLabel(timing)}
+          </option>
+        ))}
       </select>
       <EvidenceFields
         evidenceClass={props.line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS}
-        prefix={prefix()}
+        prefix={prefix}
         source={props.line?.evidence.source ?? ''}
       />
-      <label class="check">
+      <label className="check">
         <input
           defaultChecked={props.line?.isItemized === true}
           name="itemized"
@@ -186,7 +182,7 @@ function CostLineForm(props: CostLineFormProps): JSX.Element {
         {copy.partOfAggregate}
       </label>
       <ProblemList problems={action.problems()} />
-      <button class="button" disabled={action.isSaving()} type="submit">
+      <button className="button" disabled={action.isSaving()} type="submit">
         {copy.save}
       </button>
     </form>

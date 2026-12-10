@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import type { ReactNode } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { FieldRequest, LotPageView } from '#source/contract/api.ts';
 import type { FieldView } from '#source/domain/lot-evidence.ts';
 import type { LotFieldValue } from '#source/domain/lot.ts';
@@ -22,40 +22,40 @@ import {
   parseCents,
 } from '#source/client/format.ts';
 import { FormError, formText, submittedForm } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { LotField } from '#source/domain/lot.ts';
 
-export function LotFacts(props: LotFactsProps): JSX.Element {
+export function LotFacts(props: LotFactsProps): ReactNode {
   return (
-    <section aria-labelledby="facts-title" class="panel">
+    <section aria-labelledby="facts-title" className="panel">
       <h2 id="facts-title">{copy.lotFacts}</h2>
-      <ul class="stack">
-        <For each={props.view.fields}>
-          {(entry) => (
-            <FactItem
-              entry={entry}
-              onView={props.onView}
-              opportunityId={props.view.opportunity.id}
-            />
-          )}
-        </For>
+      <ul className="stack">
+        {props.view.fields.map((entry) => (
+          <FactItem
+            key={contentKey(entry)}
+            entry={entry}
+            onView={props.onView}
+            opportunityId={props.view.opportunity.id}
+          />
+        ))}
       </ul>
     </section>
   );
 }
 
-function FactItem(props: FactItemProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
+function FactItem(props: FactItemProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
   const evidence = (): FieldEvidence =>
     props.entry.current?.evidence ?? { evidenceClass: EvidenceClass.MISSING, source: '' };
   const value = (): LotFieldValue => props.entry.current?.value ?? null;
-  const prefix = (): string => `field-${props.entry.field}`;
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const prefix = `field-${props.entry.field}`;
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () =>
       recordField(props.opportunityId, fieldRequestFrom(props.entry.field, form)),
@@ -68,111 +68,107 @@ function FactItem(props: FactItemProps): JSX.Element {
           {lotFieldLabel(props.entry.field)}: {fieldValueText(props.entry.field, value())} ·{' '}
           {evidenceLabel(evidence().evidenceClass)}
           {evidence().source.length > 0 ? ` · ${evidence().source}` : ''}
-          <Show when={props.entry.current}>
-            {(current) => (
-              <>
-                {' '}
-                <span class="muted">
-                  · {current().authorName},{' '}
-                  {formatCalendarDate(calendarDateOf(current().createdAt))}
-                </span>
-              </>
-            )}
-          </Show>
+          {props.entry.current ? (
+            <>
+              {' '}
+              <span className="muted">
+                · {props.entry.current.authorName},{' '}
+                {formatCalendarDate(calendarDateOf(props.entry.current.createdAt))}
+              </span>
+            </>
+          ) : null}
         </summary>
-        <form class="form form-inline" onSubmit={submit}>
-          <label for={`${prefix()}-value`}>{copy.value}</label>
-          <FieldInput field={props.entry.field} id={`${prefix()}-value`} value={value()} />
-          <label for={`${prefix()}-evidence`}>{copy.evidence}</label>
-          <select id={`${prefix()}-evidence`} name="evidence">
-            <For each={Object.values(EvidenceClass)}>
-              {(evidenceClass) => (
-                <option selected={evidence().evidenceClass === evidenceClass} value={evidenceClass}>
-                  {evidenceLabel(evidenceClass)}
-                </option>
-              )}
-            </For>
+        <form className="form form-inline" key={contentKey(props.entry.current)} onSubmit={submit}>
+          <label htmlFor={`${prefix}-value`}>{copy.value}</label>
+          <FieldInput field={props.entry.field} id={`${prefix}-value`} value={value()} />
+          <label htmlFor={`${prefix}-evidence`}>{copy.evidence}</label>
+          <select id={`${prefix}-evidence`} name="evidence">
+            {Object.values(EvidenceClass).map((evidenceClass) => (
+              <option
+                key={evidenceClass}
+                selected={evidence().evidenceClass === evidenceClass}
+                value={evidenceClass}
+              >
+                {evidenceLabel(evidenceClass)}
+              </option>
+            ))}
           </select>
-          <label for={`${prefix()}-source`}>{copy.source}</label>
-          <input id={`${prefix()}-source`} name="source" type="text" />
+          <label htmlFor={`${prefix}-source`}>{copy.source}</label>
+          <input id={`${prefix}-source`} name="source" type="text" />
           <ProblemList problems={action.problems()} />
-          <button class="button" disabled={action.isSaving()} type="submit">
+          <button className="button" disabled={action.isSaving()} type="submit">
             {copy.save}
           </button>
         </form>
         <h3>{copy.fieldHistory}</h3>
-        <ol class="activity">
-          <For each={props.entry.history}>
-            {(version) => (
-              <li>
-                {formatDateTime(version.createdAt)} ·{' '}
-                {fieldValueText(props.entry.field, version.value)} ·{' '}
-                {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
-                {version.authorName}
-              </li>
-            )}
-          </For>
+        <ol className="activity">
+          {props.entry.history.map((version) => (
+            <li key={contentKey(version)}>
+              {formatDateTime(version.createdAt)} ·{' '}
+              {fieldValueText(props.entry.field, version.value)} ·{' '}
+              {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
+              {version.authorName}
+            </li>
+          ))}
         </ol>
       </details>
     </li>
   );
 }
 
-function FieldInput(props: FieldInputProps): JSX.Element {
+function FieldInput(props: FieldInputProps): ReactNode {
+  if (props.field === LotField.ELEVATOR) {
+    return (
+      <select defaultValue={elevatorText(props.value)} id={props.id} name="value">
+        <option value="">-</option>
+        <option value="1">{copy.answerFor}</option>
+        <option value="0">{copy.answerAgainst}</option>
+      </select>
+    );
+  }
+  if (isCountField(props.field)) {
+    return (
+      <input
+        defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
+        id={props.id}
+        inputMode="numeric"
+        name="value"
+        type="text"
+      />
+    );
+  }
+  if (props.field === LotField.SALE_TYPE) {
+    return (
+      <select
+        defaultValue={typeof props.value === 'string' ? props.value : ''}
+        id={props.id}
+        name="value"
+      >
+        <option value="">-</option>
+        {Object.values(SaleType).map((saleType) => (
+          <option key={saleType} value={saleType}>
+            {saleTypeLabel(saleType)}
+          </option>
+        ))}
+      </select>
+    );
+  }
   return (
-    <Switch
-      fallback={
-        <input
-          defaultValue={typeof props.value === 'number' ? centsToField(props.value) : ''}
-          id={props.id}
-          inputmode="decimal"
-          name="value"
-          type="text"
-        />
-      }
-    >
-      <Match when={props.field === LotField.ELEVATOR}>
-        <select id={props.id} name="value">
-          <option value="">-</option>
-          <option selected={props.value === 1} value="1">
-            {copy.answerFor}
-          </option>
-          <option selected={props.value === 0} value="0">
-            {copy.answerAgainst}
-          </option>
-        </select>
-      </Match>
-      <Match when={isCountField(props.field)}>
-        <input
-          defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
-          id={props.id}
-          inputmode="numeric"
-          name="value"
-          type="text"
-        />
-      </Match>
-      <Match when={props.field === LotField.SALE_TYPE}>
-        <SaleTypeSelect id={props.id} value={props.value} />
-      </Match>
-    </Switch>
+    <input
+      defaultValue={typeof props.value === 'number' ? centsToField(props.value) : ''}
+      id={props.id}
+      inputMode="decimal"
+      name="value"
+      type="text"
+    />
   );
 }
 
-function SaleTypeSelect(props: SaleTypeSelectProps): JSX.Element {
-  return (
-    <>
-      <select id={props.id} name="value">
-        <option value="">-</option>
-        <For each={Object.values(SaleType)}>
-          {(saleType) => (
-            <option selected={props.value === saleType} value={saleType}>
-              {saleTypeLabel(saleType)}
-            </option>
-          )}
-        </For>
-      </select>
-    </>
-  );
+function elevatorText(value: LotFieldValue): string {
+  if (value === 1) {
+    return '1';
+  }
+  return value === 0 ? '0' : '';
 }
 
 function isCountField(field: LotField): boolean {
@@ -253,11 +249,6 @@ type FactItemProps = {
 };
 
 type FieldEvidence = FieldRequest['evidence'];
-
-type SaleTypeSelectProps = {
-  id: string;
-  value: LotFieldValue;
-};
 
 type FieldInputProps = {
   field: LotField;

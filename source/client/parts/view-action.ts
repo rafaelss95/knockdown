@@ -1,11 +1,11 @@
-import { createSignal } from 'solid-js';
+import { useState } from 'react';
 import { problemsOf } from '#source/client/api/transport.ts';
 
-export function createViewAction<T>(show: (view: T) => void): ViewAction<T> {
-  const [problems, setProblems] = createSignal<readonly string[]>([]);
-  const [isSaving, setSaving] = createSignal(false);
+export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
   const run = async (call: () => Promise<T>): Promise<boolean> => {
-    setSaving(true);
+    setIsSaving(true);
     try {
       const view = await call();
       setProblems([]);
@@ -15,11 +15,11 @@ export function createViewAction<T>(show: (view: T) => void): ViewAction<T> {
       setProblems(problemsOf(error));
       return false;
     } finally {
-      setSaving(false);
+      setIsSaving(false);
     }
   };
   const attempt = async (work: () => Promise<void>): Promise<boolean> => {
-    setSaving(true);
+    setIsSaving(true);
     try {
       await work();
       setProblems([]);
@@ -28,10 +28,10 @@ export function createViewAction<T>(show: (view: T) => void): ViewAction<T> {
       setProblems(problemsOf(error));
       return false;
     } finally {
-      setSaving(false);
+      setIsSaving(false);
     }
   };
-  return { attempt, isSaving, problems, run };
+  return { attempt, isSaving: () => isSaving, problems: () => problems, run };
 }
 
 export type ViewAction<T> = {

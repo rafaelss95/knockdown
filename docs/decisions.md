@@ -276,7 +276,7 @@ Why: fewer dependencies mean fewer updates and a smaller attack surface.
 
 ### D-44 Static screens and a JSON API
 
-The screens are a Solid app built into static files (D-64). Cloudflare serves the files without running the Worker, and the Worker answers only under `/api`, with one view per screen and one call per action. The draggable hammer, the dragged board cards, the live figures, and the import of a state list in parts run in the app. Until December 2026 the Worker rendered HTML pages with small browser modules and form fallbacks.
+The screens are a React app built into static files (D-77). Cloudflare serves the files without running the Worker, and the Worker answers only under `/api`, with one view per screen and one call per action. The draggable hammer, the dragged board cards, the live figures, and the import of a state list in parts run in the app. Until December 2026 the Worker rendered HTML pages with small browser modules and form fallbacks.
 
 Why: a static file costs no Worker CPU time, and each screen needs one API call, so a screen stays fast on a phone.
 
@@ -374,7 +374,7 @@ Why: the choice should survive a visit without an account setting.
 
 The owner chose to build the screens with components instead of HTML assembled in the Worker, and chose Solid 2.0 over React and Svelte. The screens become a single-page app served as static files, and the Worker answers JSON under `/api`. The domain, the use cases, and the database stay as they are. [solid-migration.md](solid-migration.md) has the plan and its progress. The cutover in December 2026 moved the app to `/` and removed the HTML pages.
 
-Why: components with typed props are easier to grow than template strings. Solid writes components in TSX, which is plain TypeScript, so oxlint, the compiler, and the checks of this repository keep working, while Svelte files would sit outside them. Solid 2.0 has been stable since November 2026, and static files cost no Worker CPU time on the Free plan.
+Why: components with typed props are easier to grow than template strings. Solid writes components in TSX, which is plain TypeScript, so oxlint, the compiler, and the checks of this repository keep working, while Svelte files would sit outside them. Solid 2.0 has been stable since November 2026, and static files cost no Worker CPU time on the Free plan. D-77 replaced Solid with React in December 2026.
 
 ### D-65 Every press answers at once
 
@@ -435,6 +435,12 @@ Why: the analysis guides of the group's legal advisor rate each debt as low, med
 A member records listings near the lot with the link, the asking price, the area, the date of the check, and whether the listing is in the same building, street, or district. The lot shows the count, the median price per square meter, and the range, warns when there are fewer than three, and suggests a sale price: the median times the area of the lot, less 10% of negotiation on the asking price. One click saves that price as a hypothesis whose source names the count of listings.
 
 Why: the analysis guides of the group's legal advisor build the sale price from listings in the same building, then the same street, then the same district, use the median, and take 10% off the asking price. The listings stay as links the group can open again, and nothing is read from the listing sites.
+
+### D-77 The screens move to React with Base UI and Motion
+
+The owner chose React 19 for the screens, with Base UI for the behavior of the controls and Motion for the animations, in place of Solid 2.0 (D-64). Base UI ships no styles, so the look still comes from `main.css` and the tokens of the canvas. React Router serves the routes, and the Worker, the API, and the database stay as they are. The React and jsx-a11y plugins of oxlint run on the client and its tests.
+
+Why: the owner wants the app polished, fluid, and animated in the colors of the canvas. Base UI brings tested keyboard, focus, touch, and screen reader behavior for selects, dialogs, drawers, and menus, and Motion brings exit and layout animations. Both are maintained by teams and exist for React, while the Solid ports have a single maintainer and little use.
 
 ## Process
 

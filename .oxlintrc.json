@@ -8,6 +8,17 @@
     "suspicious": "error"
   },
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
+  "overrides": [
+    {
+      "files": ["source/client/**", "tests/client/**"],
+      "plugins": ["jsx-a11y", "react"],
+      "rules": {
+        "react/jsx-max-depth": ["error", { "max": 12 }],
+        // because the automatic JSX runtime of React 19 brings React into scope
+        "react/react-in-jsx-scope": "off"
+      }
+    }
+  ],
   "plugins": ["eslint", "import", "jest", "oxc", "typescript", "unicorn", "vitest"],
   "rules": {
     "curly": "error",

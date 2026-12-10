@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { createGroup, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
@@ -53,20 +53,18 @@ test('lets the person follow the device theme from the account menu', async () =
   document.documentElement.setAttribute('data-theme', 'dark');
   open('/nowhere');
   await screen.findByRole('heading', { name: 'Não encontrado' });
-  const menu = appBar().querySelector('.account-menu') ?? appBar();
-  await waitFor(() => {
-    expect(within(menu as HTMLElement).getAllByText('OW').length).toBeGreaterThan(0);
-  });
-  menu.setAttribute('open', '');
-  fireEvent.click(within(menu as HTMLElement).getByRole('button', { name: 'Dispositivo' }));
+  const avatar = await within(appBar()).findByText('OW');
+  fireEvent.click(avatar.closest('button') ?? avatar);
+  fireEvent.click(await screen.findByRole('button', { name: 'Dispositivo' }));
   expect(document.documentElement).toHaveAttribute('data-theme', 'system');
   await waitFor(() => {
-    expect(
-      within(menu as HTMLElement).getByRole('button', { name: 'Dispositivo' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Dispositivo' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
-  expect(within(menu as HTMLElement).getByText('owner@example.test')).toBeVisible();
-  expect(within(menu as HTMLElement).getByRole('link', { name: 'Sair' })).toHaveAttribute(
+  expect(screen.getByText('owner@example.test')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Sair' })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
   );
@@ -117,29 +115,25 @@ test('repeats the main screens in the tab bar for the phone', async () => {
   });
 });
 
-test('lists the groups in the groups menu and closes it on a click outside', async () => {
+test('lists the groups in the groups menu and closes it with the escape key', async () => {
   const worker = serveLocalWorker();
   const owner = await signIn(worker.ports, 'owner@example.test');
   const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
   await createGroup(worker.ports, owner, 'Família');
   open(`/groups/${first.id}/board`);
   const navigation = within(appBar()).getByRole('navigation');
-  const menu = navigation.querySelector('details') ?? navigation;
-  menu.setAttribute('open', '');
-  fireEvent(menu, new Event('toggle'));
-  const current = await within(navigation).findByRole('link', { name: 'Sócios de Aracaju' });
+  fireEvent.click(within(navigation).getByRole('button', { name: 'Grupos' }));
+  const current = await screen.findByRole('menuitem', { name: 'Sócios de Aracaju' });
   expect(current).toHaveAttribute('aria-current', 'true');
   expect(current).toHaveAttribute('href', `/groups/${first.id}/settings`);
-  expect(within(navigation).getByRole('link', { name: 'Família' })).not.toHaveAttribute(
-    'aria-current',
-  );
-  expect(within(navigation).getByRole('link', { name: 'Entrar ou criar grupo' })).toHaveAttribute(
+  expect(screen.getByRole('menuitem', { name: 'Família' })).not.toHaveAttribute('aria-current');
+  expect(screen.getByRole('menuitem', { name: 'Entrar ou criar grupo' })).toHaveAttribute(
     'href',
     '/groups',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(document.body);
+  fireEvent.keyDown(current, { key: 'Escape' });
   await waitFor(() => {
-    expect(menu).not.toHaveAttribute('open');
+    expect(screen.queryByRole('menuitem', { name: 'Família' })).toBeNull();
   });
 });

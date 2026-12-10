@@ -1,10 +1,10 @@
-import type { JSX } from '@solidjs/web';
+import type { ReactNode } from 'react';
 import { verdictLabel } from '#source/client/copy.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { Verdict } from '#source/domain/verdict.ts';
 
-export function VerdictBadge(props: VerdictBadgeProps): JSX.Element {
+export function VerdictBadge(props: VerdictBadgeProps): ReactNode {
   return (
     <Badge icon={verdictIcon(props.verdict)} isStrong tone={badgeTone(props.verdict)}>
       {verdictLabel(props.verdict)}

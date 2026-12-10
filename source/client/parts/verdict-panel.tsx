@@ -1,5 +1,4 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy.ts';
 import {
@@ -8,6 +7,7 @@ import {
   formatPercent,
   formatShortDate,
 } from '#source/client/format.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { Icon } from '#source/client/parts/icon.tsx';
 import { VerdictBadge, verdictIcon } from '#source/client/parts/verdict-badge.tsx';
@@ -19,31 +19,29 @@ import {
 } from '#source/client/verdict-summary.ts';
 import { isWellAboveDistrict } from '#source/domain/district.ts';
 
-export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
+export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
   return (
-    <section aria-labelledby="verdict-title" class="panel verdict" data-style="framed">
-      <div class="verdict-top">
-        <p class="verdict-eyebrow">{copy.verdictEyebrow}</p>
-        <Show when={props.analysis.upcomingStage}>
-          {(stage) => (
-            <p class="verdict-basis">
-              {calculatedAtText(
-                `${stageLabel(stage().stageNumber)}, ${formatShortDate(stage().startsOn)}`,
-                formatMoney(judgment().bidInCents),
-              )}
-            </p>
-          )}
-        </Show>
+    <section aria-labelledby="verdict-title" className="panel verdict" data-style="framed">
+      <div className="verdict-top">
+        <p className="verdict-eyebrow">{copy.verdictEyebrow}</p>
+        {props.analysis.upcomingStage ? (
+          <p className="verdict-basis">
+            {calculatedAtText(
+              `${stageLabel(props.analysis.upcomingStage.stageNumber)}, ${formatShortDate(props.analysis.upcomingStage.startsOn)}`,
+              formatMoney(judgment().bidInCents),
+            )}
+          </p>
+        ) : null}
       </div>
-      <h2 class="visually-hidden" id="verdict-title">
+      <h2 className="visually-hidden" id="verdict-title">
         {copy.verdict}
       </h2>
-      <p class="verdict-headline" data-tone={verdictTone(judgment().verdict)}>
+      <p className="verdict-headline" data-tone={verdictTone(judgment().verdict)}>
         <Icon kind={verdictIcon(judgment().verdict)} />
         {verdictLabel(judgment().verdict).toLocaleLowerCase('pt-BR')}
       </p>
-      <p class="verdict-sentence">{verdictReason(judgment())}</p>
+      <p className="verdict-sentence">{verdictReason(judgment())}</p>
       <FigureList
         figures={[
           {
@@ -64,50 +62,48 @@ export function VerdictPanel(props: VerdictPanelProps): JSX.Element {
           },
         ]}
       />
-      <Show when={props.analysis.stageWait}>
-        {(wait) => <p class="notice">{stageWaitSummary(wait())}</p>}
-      </Show>
-      <Show when={props.analysis.usesDefaultTarget}>
-        <p class="notice">{copy.defaultsNotice}</p>
-      </Show>
-      <Show when={judgment().maximumBidInCents}>
-        {(maximumBidInCents) => (
-          <p class="verdict-maximum">
-            {copy.verdictMaximumBid}: <strong>{formatMoney(maximumBidInCents())}</strong>
+      {props.analysis.stageWait ? (
+        <p className="notice">{stageWaitSummary(props.analysis.stageWait)}</p>
+      ) : null}
+      {props.analysis.usesDefaultTarget ? <p className="notice">{copy.defaultsNotice}</p> : null}
+      {((maximumBidInCents) =>
+        maximumBidInCents ? (
+          <p className="verdict-maximum">
+            {copy.verdictMaximumBid}: <strong>{formatMoney(maximumBidInCents)}</strong>
           </p>
-        )}
-      </Show>
-      <Show when={props.analysis.districtComparison}>
-        {(comparison) => (
-          <>
-            <p class="muted">
-              {copy.districtAppraisal} {formatMoney(comparison().lotPerSquareMeterInCents)}
-              {copy.perSquareMeter} · {copy.districtMedian} ({String(comparison().lotCount)}{' '}
-              {copy.districtLots}) {formatMoney(comparison().medianPerSquareMeterInCents)}
-              {copy.perSquareMeter} ({signedPercent(comparison().differenceInBasisPoints)})
-            </p>
-            <Show when={isWellAboveDistrict(comparison())}>
-              <p class="warning">{copy.districtAboveWarning}</p>
-            </Show>
-          </>
-        )}
-      </Show>
-      <Show when={props.analysis.stageJudgments.length > 1}>
-        <h3>{copy.verdictStages}</h3>
-        <ul class="stage-verdicts">
-          <For each={props.analysis.stageJudgments}>
-            {(stage) => (
-              <li>
+        ) : null)(judgment().maximumBidInCents)}
+      {props.analysis.districtComparison ? (
+        <>
+          <p className="muted">
+            {copy.districtAppraisal}{' '}
+            {formatMoney(props.analysis.districtComparison.lotPerSquareMeterInCents)}
+            {copy.perSquareMeter} · {copy.districtMedian} (
+            {String(props.analysis.districtComparison.lotCount)} {copy.districtLots}){' '}
+            {formatMoney(props.analysis.districtComparison.medianPerSquareMeterInCents)}
+            {copy.perSquareMeter} (
+            {signedPercent(props.analysis.districtComparison.differenceInBasisPoints)})
+          </p>
+          {isWellAboveDistrict(props.analysis.districtComparison) ? (
+            <p className="warning">{copy.districtAboveWarning}</p>
+          ) : null}
+        </>
+      ) : null}
+      {props.analysis.stageJudgments.length > 1 ? (
+        <>
+          <h3>{copy.verdictStages}</h3>
+          <ul className="stage-verdicts">
+            {props.analysis.stageJudgments.map((stage) => (
+              <li key={contentKey(stage)}>
                 <span>
                   {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)}
                 </span>
                 <VerdictBadge verdict={stage.judgment.verdict} />
               </li>
-            )}
-          </For>
-        </ul>
-      </Show>
-      <p class="example-note">{copy.verdictNote}</p>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <p className="example-note">{copy.verdictNote}</p>
     </section>
   );
 }

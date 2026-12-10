@@ -1,4 +1,4 @@
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 beforeEach(() => {

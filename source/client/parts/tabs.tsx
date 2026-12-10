@@ -1,22 +1,21 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
+import { contentKey } from '#source/client/keys.ts';
 
-export function Tabs<T extends string>(props: TabsProps<T>): JSX.Element {
+export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
   return (
-    <div aria-label={props.label} class="tabs" role="tablist">
-      <For each={props.tabs}>
-        {(tab) => (
-          <button
-            aria-selected={tab.value === props.value ? 'true' : 'false'}
-            class="tab-button"
-            onClick={() => props.onChoose(tab.value)}
-            role="tab"
-            type="button"
-          >
-            {tab.label}
-          </button>
-        )}
-      </For>
+    <div aria-label={props.label} className="tabs" role="tablist">
+      {props.tabs.map((tab) => (
+        <button
+          key={contentKey(tab)}
+          aria-selected={tab.value === props.value ? 'true' : 'false'}
+          className="tab-button"
+          onClick={() => props.onChoose(tab.value)}
+          role="tab"
+          type="button"
+        >
+          {tab.label}
+        </button>
+      ))}
     </div>
   );
 }

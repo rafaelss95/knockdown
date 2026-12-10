@@ -1,5 +1,4 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { DecisionView } from '#source/contract/shared.ts';
 import { castVote } from '#source/client/api/lots.ts';
@@ -9,37 +8,35 @@ import {
   decisionSubjectLabel,
   outcomeLabel,
 } from '#source/client/copy.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 
-export function DecisionPanel(props: DecisionPanelProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
+export function DecisionPanel(props: DecisionPanelProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
   const vote = async (choice: VoteChoice): Promise<boolean> =>
     action.run(async () =>
       castVote(props.view.opportunity.id, { choice, subject: DecisionSubject.ENTER_AUCTION }),
     );
   return (
-    <section aria-labelledby="decision-title" class="panel">
+    <section aria-labelledby="decision-title" className="panel">
       <h2 id="decision-title">{copy.vote}</h2>
-      <For each={props.view.decisions}>
-        {(decision) => (
-          <div>
-            <p>
-              {decisionSubjectLabel(decision.subject)}: {outcomeLabel(decision.outcome)} ·{' '}
-              {decisionRuleLabel(decision.rule)}
-            </p>
-            <p class="muted">{votersText(decision)}</p>
-          </div>
-        )}
-      </For>
-      <div
+      {props.view.decisions.map((decision) => (
+        <div key={contentKey(decision)}>
+          <p>
+            {decisionSubjectLabel(decision.subject)}: {outcomeLabel(decision.outcome)} ·{' '}
+            {decisionRuleLabel(decision.rule)}
+          </p>
+          <p className="muted">{votersText(decision)}</p>
+        </div>
+      ))}
+      <fieldset
         aria-label={decisionSubjectLabel(DecisionSubject.ENTER_AUCTION)}
-        class="vote-form"
-        role="group"
+        className="vote-form"
       >
         <button
-          class="button"
+          className="button"
           disabled={action.isSaving()}
           onClick={() => vote(VoteChoice.FOR)}
           type="button"
@@ -47,14 +44,14 @@ export function DecisionPanel(props: DecisionPanelProps): JSX.Element {
           {copy.voteFor}
         </button>
         <button
-          class="button button-quiet"
+          className="button button-quiet"
           disabled={action.isSaving()}
           onClick={() => vote(VoteChoice.AGAINST)}
           type="button"
         >
           {copy.voteAgainst}
         </button>
-      </div>
+      </fieldset>
       <ProblemList problems={action.problems()} />
     </section>
   );

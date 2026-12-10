@@ -1,4 +1,4 @@
-import { screen, within } from '@solidjs/testing-library';
+import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { changeBidStatus, recordBid } from '#source/application/bids.ts';
 import { importLots } from '#source/application/list-import.ts';

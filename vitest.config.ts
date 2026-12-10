@@ -1,4 +1,4 @@
-import solid from '@solidjs/vite-plugin';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
@@ -28,12 +28,12 @@ export default defineConfig({
         },
       },
       {
-        plugins: [solid()],
+        plugins: [react()],
         test: {
           environment: 'jsdom',
           include: ['tests/client/**/*.test.{ts,tsx}'],
           name: 'client',
-          setupFiles: ['tests/client/setup.ts'],
+          setupFiles: ['@testing-library/jest-dom/vitest', 'tests/client/setup.ts'],
         },
       },
     ],

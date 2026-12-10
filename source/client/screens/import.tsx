@@ -1,29 +1,31 @@
-import type { JSX } from '@solidjs/web';
-import { useParams } from '@solidjs/router';
-import { createSignal, For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useParams } from 'react-router';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { ImportOutcome } from '#source/client/list-import-job.ts';
 import type { ImportResultView } from '#source/contract/api.ts';
 import { caixaHeadings, copy, rowProblemLabel } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ListProblem, RowProblem } from '#source/contract/list-import.ts';
 
-export function ImportScreen(): JSX.Element {
+export function ImportScreen(): ReactNode {
   const params = useParams();
-  const [isRunning, setRunning] = createSignal(false);
-  const [progress, setProgress] = createSignal<ImportProgress>({ lineCount: 1, sentLineCount: 0 });
-  const [outcome, setOutcome] = createSignal<ImportOutcome | null>(null);
-  usePageTitle(() => copy.import);
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const [isRunning, setIsRunning] = useState(false);
+  const [progress, setProgress] = useState<ImportProgress>({ lineCount: 1, sentLineCount: 0 });
+  const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
+  usePageTitle(copy.import);
+  const submit = async (event: FormSubmit): Promise<void> => {
     event.preventDefault();
     const form = event.currentTarget;
     const input = form instanceof HTMLFormElement ? form.querySelector('input') : null;
     const file = input?.files?.[0] ?? null;
-    if (file == null || isRunning()) {
+    if (file == null || isRunning) {
       return;
     }
-    setRunning(true);
+    setIsRunning(true);
     setOutcome(null);
     const ended = await importListInParts({
       bytes: new Uint8Array(await file.arrayBuffer()),
@@ -39,59 +41,57 @@ export function ImportScreen(): JSX.Element {
       },
     });
     setOutcome(ended);
-    setRunning(false);
+    setIsRunning(false);
   };
   return (
     <>
       <h1>{copy.import}</h1>
-      <p class="muted">{copy.importHelp}</p>
-      <div class="stack">
-        <Show when={outcome()?.end === ImportEnd.REFUSED}>
-          <ForeignListPanel problem={outcome()?.problem ?? ''} />
-        </Show>
-        <Show when={outcome()?.result}>{(result) => <ImportResult result={result()} />}</Show>
-        <Show when={outcome()?.end === ImportEnd.STOPPED}>
-          <section aria-labelledby="stopped-title" class="panel" role="alert">
+      <p className="muted">{copy.importHelp}</p>
+      <div className="stack">
+        {outcome?.end === ImportEnd.REFUSED ? (
+          <ForeignListPanel problem={outcome?.problem ?? ''} />
+        ) : null}
+        {outcome?.result == null ? null : <ImportResult result={outcome.result} />}
+        {outcome?.end === ImportEnd.STOPPED ? (
+          <section aria-labelledby="stopped-title" className="panel" role="alert">
             <h2 id="stopped-title">{copy.importStoppedTitle}</h2>
             <p>{copy.importStoppedHelp}</p>
           </section>
-        </Show>
-        <form class="panel form" onSubmit={submit}>
-          <label for="import-file">{copy.importFile}</label>
+        ) : null}
+        <form className="panel form" onSubmit={submit}>
+          <label htmlFor="import-file">{copy.importFile}</label>
           <input accept=".csv,text/csv" id="import-file" name="file" required type="file" />
-          <button aria-disabled={isRunning() ? 'true' : 'false'} class="button" type="submit">
+          <button aria-disabled={isRunning ? 'true' : 'false'} className="button" type="submit">
             {copy.import}
           </button>
-          <Show when={isRunning()}>
-            <div class="stack">
-              <label for="import-progress">{copy.importProgress}</label>
+          {isRunning ? (
+            <div className="stack">
+              <label htmlFor="import-progress">{copy.importProgress}</label>
               <progress
-                class="progress"
+                className="progress"
                 id="import-progress"
-                max={progress().lineCount}
-                value={progress().sentLineCount}
+                max={progress.lineCount}
+                value={progress.sentLineCount}
               />
             </div>
-          </Show>
+          ) : null}
         </form>
       </div>
     </>
   );
 }
 
-function ForeignListPanel(props: ForeignListPanelProps): JSX.Element {
-  return (
-    <Show when={enumValue(Object.values(ListProblem), props.problem)}>
-      <section aria-labelledby="foreign-title" class="panel" role="alert">
-        <h2 id="foreign-title">{copy.foreignListTitle}</h2>
-        <p>{copy.foreignListHelp}</p>
-        <p>{caixaHeadings.join(', ')}</p>
-      </section>
-    </Show>
-  );
+function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
+  return enumValue(Object.values(ListProblem), props.problem) ? (
+    <section aria-labelledby="foreign-title" className="panel" role="alert">
+      <h2 id="foreign-title">{copy.foreignListTitle}</h2>
+      <p>{copy.foreignListHelp}</p>
+      <p>{caixaHeadings.join(', ')}</p>
+    </section>
+  ) : null;
 }
 
-function ImportResult(props: ImportResultProps): JSX.Element {
+function ImportResult(props: ImportResultProps): ReactNode {
   const figures = (): readonly ResultFigure[] => [
     { count: props.result.summary.created, label: copy.lotsCreated },
     { count: props.result.summary.changed, label: copy.lotsChanged },
@@ -102,34 +102,30 @@ function ImportResult(props: ImportResultProps): JSX.Element {
   ];
   return (
     <>
-      <section aria-labelledby="result-title" class="panel">
+      <section aria-labelledby="result-title" className="panel">
         <h2 id="result-title">{copy.importResult}</h2>
-        <dl class="figures">
-          <For each={figures()}>
-            {(figure) => (
-              <div class="figure-item">
-                <dt>{figure.label}</dt>
-                <dd>{figure.count}</dd>
-              </div>
-            )}
-          </For>
+        <dl className="figures">
+          {figures().map((figure) => (
+            <div key={contentKey(figure)} className="figure-item">
+              <dt>{figure.label}</dt>
+              <dd>{figure.count}</dd>
+            </div>
+          ))}
         </dl>
       </section>
-      <Show when={props.result.rejectedRows.length > 0}>
-        <section aria-labelledby="rejected-title" class="panel">
+      {props.result.rejectedRows.length > 0 ? (
+        <section aria-labelledby="rejected-title" className="panel">
           <h2 id="rejected-title">{copy.rejectedRows}</h2>
-          <p class="muted">{copy.rejectedRowsHelp}</p>
-          <ul class="stack">
-            <For each={props.result.rejectedRows}>
-              {(row) => (
-                <li>
-                  {copy.fileLine} {row.lineNumber}: {rowProblemText(row.problem)}
-                </li>
-              )}
-            </For>
+          <p className="muted">{copy.rejectedRowsHelp}</p>
+          <ul className="stack">
+            {props.result.rejectedRows.map((row) => (
+              <li key={contentKey(row)}>
+                {copy.fileLine} {row.lineNumber}: {rowProblemText(row.problem)}
+              </li>
+            ))}
           </ul>
         </section>
-      </Show>
+      ) : null}
     </>
   );
 }

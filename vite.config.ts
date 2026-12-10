@@ -1,4 +1,4 @@
-import solid from '@solidjs/vite-plugin';
+import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
@@ -12,6 +12,6 @@ export default defineConfig({
     lightningcss: { drafts: { customMedia: true } },
     transformer: 'lightningcss',
   },
-  plugins: [solid()],
+  plugins: [react()],
   root: fileURLToPath(new URL('source/client', import.meta.url)),
 });

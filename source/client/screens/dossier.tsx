@@ -1,119 +1,135 @@
-import type { JSX } from '@solidjs/web';
-import { useParams } from '@solidjs/router';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useParams } from 'react-router';
 import type { DossierView, LotPageView } from '#source/contract/api.ts';
 import { loadDossier } from '#source/client/api/lots.ts';
 import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
 import { formatDateTime, formatMoney } from '#source/client/format.ts';
+import { contentKey } from '#source/client/keys.ts';
+import { useLoadedView } from '#source/client/loaded-view.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
 import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
+import { Loaded } from '#source/client/parts/loaded.tsx';
 import { fieldValueText } from '#source/client/parts/lot-facts.tsx';
 import { HistoryPanel } from '#source/client/parts/lot-records.tsx';
 import { ResultsPanel } from '#source/client/parts/results-panel.tsx';
 import { ReviewsSummary } from '#source/client/parts/reviews-panel.tsx';
 import { SaleTermsFigures } from '#source/client/parts/sale-terms-panel.tsx';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
-export function DossierScreen(): JSX.Element {
+export function DossierScreen(): ReactNode {
   const params = useParams();
-  const opportunityId = createMemo(() => params['opportunityId'] ?? '');
-  const [view, setView] = createSignal(async () => loadDossier(opportunityId()));
-  const showLot = (lot: LotPageView): void => {
-    setView((current: DossierView) => ({ ...current, lot }));
-  };
-  usePageTitle(() => copy.dossier);
-  useCurrentGroup(() => view().lot.opportunity.groupId);
+  const opportunityId = params['opportunityId'] ?? '';
+  const loaded = useLoadedView(async () => loadDossier(opportunityId), opportunityId);
+  usePageTitle(copy.dossier);
+  useCurrentGroup(loaded.view?.lot.opportunity.groupId ?? null);
   return (
-    <article class="dossier">
+    <Loaded
+      fallback={<ScreenSkeleton columnCount={2} rowCount={6} variant={SkeletonVariant.FORM} />}
+      loaded={loaded}
+    >
+      {(view) => (
+        <DossierContent
+          onLot={(lot) => {
+            loaded.show({ ...view, lot });
+          }}
+          view={view}
+        />
+      )}
+    </Loaded>
+  );
+}
+
+function DossierContent(props: DossierContentProps): ReactNode {
+  const { view } = props;
+  return (
+    <article className="dossier">
       <h1>
-        {copy.dossier} · {lotTitle(view().lot.opportunity.lot)}
+        {copy.dossier} · {lotTitle(view.lot.opportunity.lot)}
       </h1>
-      <p class="muted">
-        {copy.generatedBy} {view().generatedBy} · {formatDateTime(view().generatedAt)} ·{' '}
-        {view().lot.opportunity.lot.district},{' '}
-        {view().lot.opportunity.lot.city ?? copy.locationPending} -{' '}
-        {view().lot.opportunity.lot.state}
+      <p className="muted">
+        {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)} ·{' '}
+        {view.lot.opportunity.lot.district}, {view.lot.opportunity.lot.city ?? copy.locationPending}{' '}
+        - {view.lot.opportunity.lot.state}
       </p>
-      <p class="muted">{copy.breakEvenNote}</p>
-      <ResultsPanel analysis={view().lot.analysis} />
-      <CostTable view={view().lot} />
-      <section class="panel">
+      <p className="muted">{copy.breakEvenNote}</p>
+      <ResultsPanel analysis={view.lot.analysis} />
+      <CostTable view={view.lot} />
+      <section className="panel">
         <h2>{copy.saleTerms}</h2>
-        <SaleTermsFigures terms={view().lot.saleTerms} />
+        <SaleTermsFigures terms={view.lot.saleTerms} />
       </section>
-      <FactsTable view={view().lot} />
-      <TasksPanel view={view().lot} />
-      <ChecklistPanel onView={showLot} view={view().lot} />
-      <section class="panel">
+      <FactsTable view={view.lot} />
+      <TasksPanel view={view.lot} />
+      <ChecklistPanel onView={props.onLot} view={view.lot} />
+      <section className="panel">
         <h2>{copy.debtList}</h2>
-        <DebtsSummary onRemove={null} view={view().lot} />
+        <DebtsSummary onRemove={null} view={view.lot} />
       </section>
-      <section class="panel">
+      <section className="panel">
         <h2>{copy.professionalReviews}</h2>
-        <ReviewsSummary view={view().lot} />
+        <ReviewsSummary view={view.lot} />
       </section>
-      <HistoryPanel view={view().lot} />
+      <HistoryPanel view={view.lot} />
     </article>
   );
 }
 
-function CostTable(props: DossierPartProps): JSX.Element {
+function CostTable(props: DossierPartProps): ReactNode {
   return (
-    <section class="panel">
+    <section className="panel">
       <h2>{copy.costSheet}</h2>
-      <table class="sheet">
+      <table className="sheet">
         <thead>
           <tr>
             <th scope="col">{copy.metric}</th>
             <th scope="col">{copy.formula}</th>
             <th scope="col">{copy.evidence}</th>
-            <th class="number" scope="col">
+            <th className="number" scope="col">
               {copy.result}
             </th>
           </tr>
         </thead>
         <tbody>
-          <For each={props.view.analysis.scenario.costLines}>
-            {(line, index) => (
-              <tr>
-                <th scope="row">{line.label}</th>
-                <td data-label={copy.formula}>{costKindLabel(line.kind)}</td>
-                <td data-label={copy.evidence}>{evidenceLabel(line.evidence.evidenceClass)}</td>
-                <td class="number" data-label={copy.result}>
-                  {formatMoney(
-                    props.view.analysis.evaluation.result?.lineAmountsInCents[index()] ?? null,
-                  )}
-                </td>
-              </tr>
-            )}
-          </For>
-          <Show when={props.view.analysis.debtLine}>
-            {(line) => (
-              <tr>
-                <th scope="row">{copy.buyerDebts}</th>
-                <td data-label={copy.formula}>{costKindLabel(line().kind)}</td>
-                <td data-label={copy.evidence}>{evidenceLabel(line().evidence.evidenceClass)}</td>
-                <td class="number" data-label={copy.result}>
-                  {formatMoney(line().amountInCents)}
-                </td>
-              </tr>
-            )}
-          </Show>
+          {props.view.analysis.scenario.costLines.map((line, index) => (
+            <tr key={contentKey(line)}>
+              <th scope="row">{line.label}</th>
+              <td data-label={copy.formula}>{costKindLabel(line.kind)}</td>
+              <td data-label={copy.evidence}>{evidenceLabel(line.evidence.evidenceClass)}</td>
+              <td className="number" data-label={copy.result}>
+                {formatMoney(
+                  props.view.analysis.evaluation.result?.lineAmountsInCents[index] ?? null,
+                )}
+              </td>
+            </tr>
+          ))}
+          {props.view.analysis.debtLine ? (
+            <tr>
+              <th scope="row">{copy.buyerDebts}</th>
+              <td data-label={copy.formula}>{costKindLabel(props.view.analysis.debtLine.kind)}</td>
+              <td data-label={copy.evidence}>
+                {evidenceLabel(props.view.analysis.debtLine.evidence.evidenceClass)}
+              </td>
+              <td className="number" data-label={copy.result}>
+                {formatMoney(props.view.analysis.debtLine.amountInCents)}
+              </td>
+            </tr>
+          ) : null}
         </tbody>
       </table>
     </section>
   );
 }
 
-function FactsTable(props: DossierPartProps): JSX.Element {
+function FactsTable(props: DossierPartProps): ReactNode {
   return (
-    <section class="panel">
+    <section className="panel">
       <h2>{copy.lotFacts}</h2>
-      <table class="sheet">
+      <table className="sheet">
         <thead>
           <tr>
             <th scope="col">{copy.label}</th>
@@ -123,20 +139,18 @@ function FactsTable(props: DossierPartProps): JSX.Element {
           </tr>
         </thead>
         <tbody>
-          <For each={props.view.fields}>
-            {(entry) => (
-              <tr>
-                <th scope="row">{lotFieldLabel(entry.field)}</th>
-                <td data-label={copy.value}>
-                  {fieldValueText(entry.field, entry.current?.value ?? null)}
-                </td>
-                <td data-label={copy.evidence}>
-                  {evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}
-                </td>
-                <td data-label={copy.source}>{entry.current?.evidence.source ?? ''}</td>
-              </tr>
-            )}
-          </For>
+          {props.view.fields.map((entry) => (
+            <tr key={contentKey(entry)}>
+              <th scope="row">{lotFieldLabel(entry.field)}</th>
+              <td data-label={copy.value}>
+                {fieldValueText(entry.field, entry.current?.value ?? null)}
+              </td>
+              <td data-label={copy.evidence}>
+                {evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING)}
+              </td>
+              <td data-label={copy.source}>{entry.current?.evidence.source ?? ''}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </section>
@@ -145,4 +159,9 @@ function FactsTable(props: DossierPartProps): JSX.Element {
 
 type DossierPartProps = {
   view: LotPageView;
+};
+
+type DossierContentProps = {
+  onLot: (lot: LotPageView) => void;
+  view: DossierView;
 };

@@ -1,4 +1,4 @@
-import type { JSX } from '@solidjs/web';
+import type { ReactNode } from 'react';
 
 export enum IconKind {
   ALERT = 'alert',
@@ -51,9 +51,9 @@ export enum IconKind {
   USERS = 'users',
 }
 
-export function Icon(props: IconProps): JSX.Element {
+export function Icon(props: IconProps): ReactNode {
   return (
-    <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
+    <svg aria-hidden="true" className="icon" viewBox="0 0 24 24">
       <path d={iconPath(props.kind)} />
     </svg>
   );

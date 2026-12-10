@@ -1,16 +1,17 @@
-import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { FeedEntry } from '#source/contract/shared.ts';
 import { activityDetail } from '#source/client/activity.ts';
 import { undoMove } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { activityLabel, copy } from '#source/client/copy.ts';
 import { formatDateTime } from '#source/client/format.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { lotPath } from '#source/client/paths.ts';
 
-export function ActivityFeed(props: ActivityFeedProps): JSX.Element {
-  const [problems, setProblems] = createSignal<readonly string[]>([]);
+export function ActivityFeed(props: ActivityFeedProps): ReactNode {
+  const [problems, setProblems] = useState<readonly string[]>([]);
   const undo = async (opportunityId: string): Promise<void> => {
     try {
       await undoMove(opportunityId);
@@ -21,41 +22,44 @@ export function ActivityFeed(props: ActivityFeedProps): JSX.Element {
     }
   };
   return (
-    <aside aria-labelledby="activity-title" class="panel">
+    <aside aria-labelledby="activity-title" className="panel">
       <h2 id="activity-title">{copy.activityTitle}</h2>
-      <ProblemList problems={problems()} />
-      <Show fallback={<p class="muted">{copy.emptyActivity}</p>} when={props.feed.length > 0}>
-        <ol class="activity">
-          <For each={props.feed}>{(entry) => <FeedItem entry={entry} onUndo={undo} />}</For>
+      <ProblemList problems={problems} />
+      {props.feed.length > 0 ? (
+        <ol className="activity">
+          {props.feed.map((entry) => (
+            <FeedItem key={contentKey(entry)} entry={entry} onUndo={undo} />
+          ))}
         </ol>
-      </Show>
+      ) : (
+        <p className="muted">{copy.emptyActivity}</p>
+      )}
     </aside>
   );
 }
 
-function FeedItem(props: FeedItemProps): JSX.Element {
+function FeedItem(props: FeedItemProps): ReactNode {
   return (
     <li>
       <span>{activityLabel(props.entry.activity.kind)}</span>{' '}
-      <Show when={props.entry.opportunity}>
-        {(opportunity) => <a href={lotPath(opportunity().id)}>{opportunity().lot.address}</a>}
-      </Show>{' '}
+      {props.entry.opportunity ? (
+        <a href={lotPath(props.entry.opportunity.id)}>{props.entry.opportunity.lot.address}</a>
+      ) : null}{' '}
       <span>{activityDetail(props.entry.activity)}</span>{' '}
-      <span class="muted">{formatDateTime(props.entry.activity.createdAt)}</span>
-      <Show when={props.entry.canUndo ? props.entry.activity.opportunityId : null}>
-        {(opportunityId) => (
+      <span className="muted">{formatDateTime(props.entry.activity.createdAt)}</span>
+      {((opportunityId) =>
+        opportunityId ? (
           <>
             {' '}
             <button
-              class="button button-quiet"
-              onClick={() => props.onUndo(opportunityId())}
+              className="button button-quiet"
+              onClick={() => props.onUndo(opportunityId)}
               type="button"
             >
               {copy.undo}
             </button>
           </>
-        )}
-      </Show>
+        ) : null)(props.entry.canUndo ? props.entry.activity.opportunityId : null)}
     </li>
   );
 }

@@ -1,5 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { runDailyJob } from '#source/application/board-automation.ts';
@@ -77,7 +76,6 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   const analyze = screen.getByRole('button', { name: 'Analisar Casa · Rua A, 1' });
   expect(analyze).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(analyze);
-  flush();
   expect(analyze).toHaveAttribute('aria-pressed', 'true');
   expect(analyze).toHaveAttribute('aria-busy', 'true');
   await waitFor(() => {
@@ -110,17 +108,14 @@ test('filters the lots and pages through a long list', async () => {
   const kinds = await screen.findByRole('group', { name: 'Tipo de imóvel' });
   expect(screen.queryByRole('group', { name: 'Apartamento' })).toBeNull();
   fireEvent.click(within(kinds).getByLabelText('Apartamento'));
-  flush();
   const apartment = screen.getByRole('group', { name: 'Apartamento' });
   expect(within(apartment).getByLabelText('Só térreo')).not.toBeChecked();
   fireEvent.click(within(kinds).getByLabelText('Casa'));
   fireEvent.click(within(kinds).getByLabelText('Terreno'));
-  flush();
   expect(kinds.closest('details')?.querySelector('summary')).toHaveTextContent(
     'Apartamento, Casa, Terreno',
   );
   fireEvent.click(within(kinds).getByLabelText('Comercial'));
-  flush();
   expect(kinds.closest('details')?.querySelector('summary')).toHaveTextContent(
     'Apartamento e mais 3',
   );
@@ -128,7 +123,6 @@ test('filters the lots and pages through a long list', async () => {
     fireEvent.click(within(kinds).getByLabelText(name));
   }
   fireEvent.input(screen.getByLabelText('Desconto mínimo (%)'), { target: { value: '3000' } });
-  flush();
   expect(screen.getByText('30,00%')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Quartos'), { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
@@ -258,7 +252,6 @@ test('filters the lots by a price range and shows the chosen values', async () =
   const highest = await screen.findByLabelText('Preço máximo');
   expect(highest).toHaveValue(String(DEAR_PRICE_IN_CENTS));
   fireEvent.input(highest, { target: { value: String(RANGE_TOP_IN_CENTS) } });
-  flush();
   expect(screen.getByText(/R\$\s50\.000 – R\$\s100\.000/u)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
@@ -283,7 +276,6 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   const photo = await screen.findByAltText(/^Foto da CAIXA de Apartamento/u);
   expect(photo).toHaveAttribute('src', PHOTO_LINK);
   fireEvent.error(photo);
-  flush();
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
   fireEvent.click(screen.getByRole('link', { name: /^Apartamento/u }));
   const map = await screen.findByRole('link', { name: 'Ver no mapa' });

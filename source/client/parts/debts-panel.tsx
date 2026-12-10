@@ -1,5 +1,6 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { Fragment } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { DebtRequest, LotPageView } from '#source/contract/api.ts';
 import type { StoredDebt } from '#source/contract/shared.ts';
 import type { LikelihoodEntry } from '#source/domain/debt.ts';
@@ -24,8 +25,9 @@ import {
   optionalCents,
   submittedForm,
 } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
   DebtKind,
   DebtLikelihood,
@@ -45,9 +47,9 @@ const periodOrder = [
   DebtPeriod.WITHOUT_YEAR,
 ] as const;
 
-export function DebtsPanel(props: DebtsPanelProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: SubmitEvent): Promise<void> => {
+export function DebtsPanel(props: DebtsPanelProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const submit = async (event: FormSubmit): Promise<void> => {
     const formElement = event.currentTarget;
     const isSaved = await action.run(async () =>
       recordDebt(props.view.opportunity.id, debtFrom(submittedForm(event))),
@@ -57,9 +59,9 @@ export function DebtsPanel(props: DebtsPanelProps): JSX.Element {
     }
   };
   return (
-    <section aria-labelledby="debts-title" class="panel">
+    <section aria-labelledby="debts-title" className="panel">
       <h2 id="debts-title">{copy.debtList}</h2>
-      <p class="muted">{copy.propertyTaxSteps}</p>
+      <p className="muted">{copy.propertyTaxSteps}</p>
       <DebtsSummary
         onRemove={async (debtId) =>
           action.run(async () => removeDebt(props.view.opportunity.id, debtId))
@@ -68,49 +70,47 @@ export function DebtsPanel(props: DebtsPanelProps): JSX.Element {
       />
       <details>
         <summary>{copy.addDebt}</summary>
-        <form class="form form-inline" onSubmit={submit}>
-          <label for="debt-kind">{copy.debtKind}</label>
-          <select id="debt-kind" name="kind">
-            <For each={Object.values(DebtKind)}>
-              {(kind) => (
-                <option selected={kind === DebtKind.MUNICIPAL_PROPERTY_TAX} value={kind}>
-                  {debtKindLabel(kind)}
-                </option>
-              )}
-            </For>
+        <form className="form form-inline" onSubmit={submit}>
+          <label htmlFor="debt-kind">{copy.debtKind}</label>
+          <select defaultValue={DebtKind.MUNICIPAL_PROPERTY_TAX} id="debt-kind" name="kind">
+            {Object.values(DebtKind).map((kind) => (
+              <option key={kind} value={kind}>
+                {debtKindLabel(kind)}
+              </option>
+            ))}
           </select>
-          <label for="debt-year">{copy.debtYear}</label>
-          <input id="debt-year" inputmode="numeric" name="year" type="text" />
-          <label for="debt-description">{copy.description}</label>
+          <label htmlFor="debt-year">{copy.debtYear}</label>
+          <input id="debt-year" inputMode="numeric" name="year" type="text" />
+          <label htmlFor="debt-description">{copy.description}</label>
           <input id="debt-description" name="description" type="text" />
-          <label for="debt-principal">{copy.principal}</label>
-          <input id="debt-principal" inputmode="decimal" name="principal" required type="text" />
-          <label for="debt-fine">{copy.fine}</label>
-          <input id="debt-fine" inputmode="decimal" name="fine" type="text" />
-          <label for="debt-interest">{copy.interest}</label>
-          <input id="debt-interest" inputmode="decimal" name="interest" type="text" />
-          <label for="debt-reference-date">{copy.referenceDate}</label>
+          <label htmlFor="debt-principal">{copy.principal}</label>
+          <input id="debt-principal" inputMode="decimal" name="principal" required type="text" />
+          <label htmlFor="debt-fine">{copy.fine}</label>
+          <input id="debt-fine" inputMode="decimal" name="fine" type="text" />
+          <label htmlFor="debt-interest">{copy.interest}</label>
+          <input id="debt-interest" inputMode="decimal" name="interest" type="text" />
+          <label htmlFor="debt-reference-date">{copy.referenceDate}</label>
           <input id="debt-reference-date" name="referenceDate" required type="date" />
-          <label for="debt-status">{copy.debtStatus}</label>
-          <select id="debt-status" name="status">
-            <For each={Object.values(DebtStatus)}>
-              {(status) => (
-                <option selected={status === DebtStatus.OPEN} value={status}>
-                  {debtStatusLabel(status)}
-                </option>
-              )}
-            </For>
+          <label htmlFor="debt-status">{copy.debtStatus}</label>
+          <select defaultValue={DebtStatus.OPEN} id="debt-status" name="status">
+            {Object.values(DebtStatus).map((status) => (
+              <option key={status} value={status}>
+                {debtStatusLabel(status)}
+              </option>
+            ))}
           </select>
-          <label for="debt-payer">{copy.debtPayer}</label>
+          <label htmlFor="debt-payer">{copy.debtPayer}</label>
           <select id="debt-payer" name="payer">
-            <For each={Object.values(DebtPayer)}>
-              {(payer) => <option value={payer}>{debtPayerLabel(payer)}</option>}
-            </For>
+            {Object.values(DebtPayer).map((payer) => (
+              <option key={payer} value={payer}>
+                {debtPayerLabel(payer)}
+              </option>
+            ))}
           </select>
-          <label for="debt-source">{copy.source}</label>
+          <label htmlFor="debt-source">{copy.source}</label>
           <input id="debt-source" name="source" required type="text" />
           <ProblemList problems={action.problems()} />
-          <button class="button" disabled={action.isSaving()} type="submit">
+          <button className="button" disabled={action.isSaving()} type="submit">
             {copy.recordDebt}
           </button>
         </form>
@@ -119,38 +119,35 @@ export function DebtsPanel(props: DebtsPanelProps): JSX.Element {
   );
 }
 
-export function DebtsSummary(props: DebtsSummaryProps): JSX.Element {
-  return (
-    <Show
-      fallback={<p class="muted">{copy.emptyDebts}</p>}
-      when={props.view.analysis.debts.length > 0}
-    >
-      <For each={debtGroups(props.view.analysis.debts, props.view.acquisitionYear)}>
-        {(group) => (
-          <>
-            <Show when={group.period}>{(period) => <h3>{debtPeriodLabel(period())}</h3>}</Show>
-            <ul class="stack">
-              <For each={group.debts}>
-                {(entry) => (
-                  <DebtItem
-                    entry={entry}
-                    onRemove={props.onRemove}
-                    saleType={props.view.opportunity.lot.saleType}
-                  />
-                )}
-              </For>
-            </ul>
-          </>
-        )}
-      </For>
+export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
+  return props.view.analysis.debts.length > 0 ? (
+    <>
+      {debtGroups(props.view.analysis.debts, props.view.acquisitionYear).map((group) => (
+        <Fragment key={contentKey(group)}>
+          {group.period ? <h3>{debtPeriodLabel(group.period)}</h3> : null}
+          <ul className="stack">
+            {group.debts.map((entry) => (
+              <DebtItem
+                key={contentKey(entry)}
+                entry={entry}
+                onRemove={props.onRemove}
+                saleType={props.view.opportunity.lot.saleType}
+              />
+            ))}
+          </ul>
+        </Fragment>
+      ))}
       <p>
         {copy.buyerDebts}: {formatMoney(props.view.analysis.debtLine?.amountInCents ?? 0)}
       </p>
-    </Show>
+    </>
+  ) : (
+    <p className="muted">{copy.emptyDebts}</p>
   );
 }
 
-function DebtItem(props: DebtItemProps): JSX.Element {
+function DebtItem(props: DebtItemProps): ReactNode {
+  const { onRemove } = props;
   const likelihood = (): LikelihoodEntry => debtLikelihood(props.entry.debt, props.saleType);
   return (
     <li>
@@ -160,9 +157,9 @@ function DebtItem(props: DebtItemProps): JSX.Element {
           {props.entry.debt.year == null ? '' : String(props.entry.debt.year)}
         </strong>{' '}
         {props.entry.debt.description}{' '}
-        <span class="number">{formatMoney(debtTotalInCents(props.entry.debt))}</span>
+        <span className="number">{formatMoney(debtTotalInCents(props.entry.debt))}</span>
       </p>
-      <p class="muted">
+      <p className="muted">
         {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{' '}
         {formatMoney(props.entry.debt.fineInCents)} · {copy.interest}{' '}
         {formatMoney(props.entry.debt.interestInCents)} · {debtStatusLabel(props.entry.debt.status)}{' '}
@@ -170,21 +167,19 @@ function DebtItem(props: DebtItemProps): JSX.Element {
         {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{' '}
         {props.entry.debt.source}
       </p>
-      <p class="debt-likelihood" data-tone={likelihoodTone(likelihood().likelihood)}>
+      <p className="debt-likelihood" data-tone={likelihoodTone(likelihood().likelihood)}>
         {copy.debtLikelihood}: <strong>{debtLikelihoodLabel(likelihood().likelihood)}</strong>,{' '}
         {likelihoodReasonText(likelihood().reason)}.
       </p>
-      <Show when={props.onRemove}>
-        {(remove) => (
-          <button
-            class="button button-quiet"
-            onClick={() => remove()(props.entry.id)}
-            type="button"
-          >
-            {copy.remove}
-          </button>
-        )}
-      </Show>
+      {onRemove ? (
+        <button
+          className="button button-quiet"
+          onClick={() => onRemove(props.entry.id)}
+          type="button"
+        >
+          {copy.remove}
+        </button>
+      ) : null}
     </li>
   );
 }

@@ -57,6 +57,7 @@ export const copy = {
   addOpportunity: 'Adicionar um lote à mão',
   addReview: 'Registrar uma revisão profissional',
   address: 'Endereço',
+  adoptComparablePrice: 'Usar como preço de venda',
   afterAuction: 'Depois do arremate',
   afterAuctionNote:
     'Os prazos são os que o curso ensina. Confira cada um no edital e com o advogado. Os dias úteis não descontam feriados.',
@@ -141,6 +142,7 @@ export const copy = {
   clashingLots: 'Mesmo horário de leilão que',
   clearAll: 'Limpar tudo',
   clearFilters: 'Limpar',
+  close: 'Fechar',
   closeFilters: 'Fechar filtros',
   columnBid: 'Maior lance',
   columnLot: 'Lote / imóvel',
@@ -530,7 +532,6 @@ export const copy = {
   undo: 'Desfazer',
   unknownAnswer: 'Não sei',
   unknownKeptChip: 'Inclui dados não informados',
-  useComparablePrice: 'Usar como preço de venda',
   value: 'Valor',
   valuePending: '—',
   verdict: 'Veredito',
@@ -1254,10 +1255,6 @@ export function outcomeLabel(outcome: DecisionOutcome): string {
   }
 }
 
-export function pageText(pageNumber: number, pageCount: number): string {
-  return `Página ${String(pageNumber)} de ${String(pageCount)}`;
-}
-
 export function paymentMethodLabel(method: PaymentMethod): string {
   switch (method) {
     case PaymentMethod.CASH: {
@@ -1714,10 +1711,6 @@ export function bathroomCountText(count: number): string {
 
 export function parkingCountText(count: number): string {
   return count === 1 ? '1 vaga' : `${String(count)} vagas`;
-}
-
-export function discountBelowText(percentText: string): string {
-  return `${percentText} abaixo da avaliação`;
 }
 
 export function floorWithElevatorText(floorNumber: number, hasElevator: boolean | null): string {

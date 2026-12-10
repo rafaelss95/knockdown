@@ -1,5 +1,4 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
 
 export enum SkeletonVariant {
@@ -7,27 +6,26 @@ export enum SkeletonVariant {
   TABLE = 'table',
 }
 
-export function ScreenSkeleton(props: ScreenSkeletonProps): JSX.Element {
-  const rows = (): readonly number[] => Array.from({ length: props.rowCount }, (_, index) => index);
-  const columns = (): readonly number[] =>
-    Array.from({ length: props.columnCount }, (_, index) => index);
+export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
+  const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
+  const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (
-    <div aria-busy="true" aria-label={copy.loading} class="skeleton" role="status">
-      <div class="skeleton-header">
-        <span class="skeleton-bar" data-size="title" />
-        <span class="skeleton-bar" data-size="line" />
+    <output aria-busy="true" aria-label={copy.loading} className="skeleton">
+      <div className="skeleton-header">
+        <span className="skeleton-bar" data-size="title" />
+        <span className="skeleton-bar" data-size="line" />
       </div>
-      <div class="skeleton-body" data-variant={props.variant}>
-        <For each={rows()}>
-          {() => (
-            <div class="skeleton-item">
-              <span class="skeleton-bar" data-size="media" />
-              <For each={columns()}>{() => <span class="skeleton-bar" />}</For>
-            </div>
-          )}
-        </For>
+      <div className="skeleton-body" data-variant={props.variant}>
+        {rows.map((row) => (
+          <div className="skeleton-item" key={row}>
+            <span className="skeleton-bar" data-size="media" />
+            {columns.map((column) => (
+              <span className="skeleton-bar" key={column} />
+            ))}
+          </div>
+        ))}
       </div>
-    </div>
+    </output>
   );
 }
 

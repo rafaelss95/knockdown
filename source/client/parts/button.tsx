@@ -1,5 +1,4 @@
-import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/parts/icon.tsx';
 import { Icon } from '#source/client/parts/icon.tsx';
 
@@ -20,30 +19,25 @@ export enum IconButtonShape {
   SQUARE = 'square',
 }
 
-enum PseudoBoolean {
-  FALSE = 'false',
-  TRUE = 'true',
-}
-
 enum ButtonType {
   BUTTON = 'button',
   SUBMIT = 'submit',
 }
 
-export function Button(props: ButtonProps): JSX.Element {
+export function Button(props: ButtonProps): ReactNode {
   return (
     <button
-      aria-busy={pseudoBoolean(props.isBusy)}
+      aria-busy={props.isBusy}
       aria-disabled={props.isExample === true ? 'true' : undefined}
       aria-label={props.label}
-      aria-pressed={pseudoBoolean(props.isPressed)}
-      class={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
+      aria-pressed={props.isPressed}
+      className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
       data-example={props.isExample === true ? 'true' : undefined}
       data-size={sizeOf(props.size)}
       disabled={props.isDisabled}
       onClick={() => props.onClick?.()}
       title={props.title}
-      type={props.type ?? ButtonType.BUTTON}
+      type={props.isSubmit === true ? ButtonType.SUBMIT : ButtonType.BUTTON}
     >
       <ButtonContent icon={props.icon} trailingIcon={props.trailingIcon}>
         {props.children}
@@ -52,11 +46,11 @@ export function Button(props: ButtonProps): JSX.Element {
   );
 }
 
-export function ButtonLink(props: ButtonLinkProps): JSX.Element {
+export function ButtonLink(props: ButtonLinkProps): ReactNode {
   return (
     <a
       aria-label={props.label}
-      class={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
+      className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
       data-size={sizeOf(props.size)}
       href={props.href}
       onClick={() => props.onClick?.()}
@@ -68,14 +62,14 @@ export function ButtonLink(props: ButtonLinkProps): JSX.Element {
   );
 }
 
-export function IconButton(props: IconButtonProps): JSX.Element {
+export function IconButton(props: IconButtonProps): ReactNode {
   return (
     <button
-      aria-busy={pseudoBoolean(props.isBusy)}
+      aria-busy={props.isBusy}
       aria-disabled={props.isExample === true ? 'true' : undefined}
       aria-label={props.label}
-      aria-pressed={pseudoBoolean(props.isPressed)}
-      class={props.shape === IconButtonShape.PILL ? 'icon-pill' : 'icon-action'}
+      aria-pressed={props.isPressed}
+      className={props.shape === IconButtonShape.PILL ? 'icon-pill' : 'icon-action'}
       data-example={props.isExample === true ? 'true' : undefined}
       data-shape={props.shape === IconButtonShape.SQUARE ? 'square' : undefined}
       onClick={() => props.onClick?.()}
@@ -87,21 +81,14 @@ export function IconButton(props: IconButtonProps): JSX.Element {
   );
 }
 
-function ButtonContent(props: ButtonContentProps): JSX.Element {
+function ButtonContent(props: ButtonContentProps): ReactNode {
   return (
     <>
-      <Show when={props.icon}>{(kind) => <Icon kind={kind()} />}</Show>
+      {props.icon ? <Icon kind={props.icon} /> : null}
       {props.children}
-      <Show when={props.trailingIcon}>{(kind) => <Icon kind={kind()} />}</Show>
+      {props.trailingIcon ? <Icon kind={props.trailingIcon} /> : null}
     </>
   );
-}
-
-function pseudoBoolean(value: boolean | undefined): PseudoBoolean | false {
-  if (value == null) {
-    return false;
-  }
-  return value ? PseudoBoolean.TRUE : PseudoBoolean.FALSE;
 }
 
 function buttonClass(tone: ButtonTone): string {
@@ -120,45 +107,45 @@ function sizeOf(size: ButtonSize | undefined): string | null {
 }
 
 type ButtonContentProps = {
-  children: JSX.Element;
+  children: ReactNode;
   icon?: IconKind | undefined;
   trailingIcon?: IconKind | undefined;
 };
 
 type ButtonProps = {
-  children: JSX.Element;
-  icon?: IconKind;
-  isBusy?: boolean;
-  isDisabled?: boolean;
-  isExample?: boolean;
-  isPressed?: boolean;
-  label?: string;
-  onClick?: () => void;
-  size?: ButtonSize;
-  title?: string;
-  tone?: ButtonTone;
-  trailingIcon?: IconKind;
-  type?: ButtonType;
+  children: ReactNode;
+  icon?: IconKind | undefined;
+  isBusy?: boolean | undefined;
+  isDisabled?: boolean | undefined;
+  isExample?: boolean | undefined;
+  isPressed?: boolean | undefined;
+  isSubmit?: boolean | undefined;
+  label?: string | undefined;
+  onClick?: (() => unknown) | undefined;
+  size?: ButtonSize | undefined;
+  title?: string | undefined;
+  tone?: ButtonTone | undefined;
+  trailingIcon?: IconKind | undefined;
 };
 
 type IconButtonProps = {
   icon: IconKind;
-  isBusy?: boolean;
-  isExample?: boolean;
-  isPressed?: boolean;
+  isBusy?: boolean | undefined;
+  isExample?: boolean | undefined;
+  isPressed?: boolean | undefined;
   label: string;
-  onClick?: () => void;
+  onClick?: (() => unknown) | undefined;
   shape: IconButtonShape;
-  title?: string;
+  title?: string | undefined;
 };
 
 type ButtonLinkProps = {
-  children: JSX.Element;
+  children: ReactNode;
   href: string;
-  icon?: IconKind;
-  label?: string;
-  onClick?: () => void;
-  size?: ButtonSize;
-  tone?: ButtonTone;
-  trailingIcon?: IconKind;
+  icon?: IconKind | undefined;
+  label?: string | undefined;
+  onClick?: (() => unknown) | undefined;
+  size?: ButtonSize | undefined;
+  tone?: ButtonTone | undefined;
+  trailingIcon?: IconKind | undefined;
 };

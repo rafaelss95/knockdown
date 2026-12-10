@@ -1,4 +1,4 @@
-import { render } from '@solidjs/testing-library';
+import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { Ports } from '#source/application/ports.ts';
 import {
@@ -41,7 +41,7 @@ export function appBar(): HTMLElement {
 
 export function openApplication(path: string): void {
   window.history.pushState({}, '', path);
-  render(() => <Application />);
+  render(<Application />);
 }
 
 export type LocalWorker = {

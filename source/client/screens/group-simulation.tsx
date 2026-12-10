@@ -1,7 +1,12 @@
-import type { JSX } from '@solidjs/web';
-import { useParams } from '@solidjs/router';
-import { createMemo, createSignal, For, Show } from 'solid-js';
-import type { GroupSimulationRequest, GroupSimulationView } from '#source/contract/api.ts';
+import type { ReactNode } from 'react';
+import { Fragment, useState } from 'react';
+import { useParams } from 'react-router';
+import type { FormSubmit } from '#source/client/forms.ts';
+import type {
+  GroupSimulationRequest,
+  GroupSimulationView,
+  LotPageView,
+} from '#source/contract/api.ts';
 import { loadLot, simulateGroup } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy.ts';
@@ -16,32 +21,48 @@ import {
   parseCents,
 } from '#source/client/format.ts';
 import { FormError, formText, formTexts, submittedForm } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
+import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { ShareMode } from '#source/domain/group.ts';
 
 const EXTRA_ROW_COUNT = 2;
 
-export function GroupSimulationScreen(): JSX.Element {
+export function GroupSimulationScreen(): ReactNode {
   const params = useParams();
-  const opportunityId = createMemo(() => params['opportunityId'] ?? '');
-  const lot = createMemo(async () => loadLot(opportunityId()));
-  const [simulated, setSimulated] = createSignal<GroupSimulationView | null>(null);
-  const [problems, setProblems] = createSignal<readonly string[]>([]);
-  usePageTitle(() => copy.simulateGroup);
-  useCurrentGroup(() => lot().opportunity.groupId);
-  const rows = (): readonly SimulationRow[] => [
-    ...lot().analysis.members.map((member) => ({
+  const opportunityId = params['opportunityId'] ?? '';
+  const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
+  usePageTitle(copy.simulateGroup);
+  useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
+  return (
+    <Loaded
+      fallback={<ScreenSkeleton columnCount={2} rowCount={4} variant={SkeletonVariant.FORM} />}
+      loaded={loaded}
+    >
+      {(lot) => <SimulationContent lot={lot} opportunityId={opportunityId} />}
+    </Loaded>
+  );
+}
+
+function SimulationContent(props: SimulationContentProps): ReactNode {
+  const { lot, opportunityId } = props;
+  const [simulated, setSimulated] = useState<GroupSimulationView | null>(null);
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const rows: readonly SimulationRow[] = [
+    ...lot.analysis.members.map((member) => ({
       contribution: centsToField(member.maximumContributionInCents),
       share: basisPointsToField(member.typedShareInBasisPoints),
     })),
     ...Array.from({ length: EXTRA_ROW_COUNT }, () => ({ contribution: '', share: '' })),
   ];
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     try {
-      setSimulated(await simulateGroup(opportunityId(), simulationFrom(form)));
+      setSimulated(await simulateGroup(opportunityId, simulationFrom(form)));
       setProblems([]);
     } catch (error) {
       setProblems(problemsOf(error));
@@ -50,145 +71,146 @@ export function GroupSimulationScreen(): JSX.Element {
   return (
     <>
       <h1>{copy.simulateGroup}</h1>
-      <p class="muted">
-        {lot().opportunity.lot.address} · {copy.simulationNote}
+      <p className="muted">
+        {lot.opportunity.lot.address} · {copy.simulationNote}
       </p>
-      <div class="split split-wide-end">
-        <form class="panel form" onSubmit={submit}>
-          <label for="simulation-share-mode">{copy.shareMode}</label>
-          <select id="simulation-share-mode" name="shareMode">
-            <For each={Object.values(ShareMode)}>
-              {(mode) => (
-                <option selected={lot().opportunity.shareMode === mode} value={mode}>
-                  {shareModeLabel(mode)}
-                </option>
-              )}
-            </For>
+      <div className="split split-wide-end">
+        <form className="panel form" onSubmit={submit}>
+          <label htmlFor="simulation-share-mode">{copy.shareMode}</label>
+          <select
+            defaultValue={lot.opportunity.shareMode}
+            id="simulation-share-mode"
+            name="shareMode"
+          >
+            {Object.values(ShareMode).map((mode) => (
+              <option key={mode} value={mode}>
+                {shareModeLabel(mode)}
+              </option>
+            ))}
           </select>
-          <For each={rows()}>
-            {(row, index) => (
-              <>
-                <label for={`contribution-${String(index())}`}>
-                  {copy.member} {index() + 1} · {copy.maximumContribution}
-                </label>
-                <input
-                  defaultValue={row.contribution}
-                  id={`contribution-${String(index())}`}
-                  inputmode="decimal"
-                  name="contribution"
-                  type="text"
-                />
-                <label for={`share-${String(index())}`}>
-                  {copy.member} {index() + 1} · {copy.typedShare}
-                </label>
-                <input
-                  defaultValue={row.share}
-                  id={`share-${String(index())}`}
-                  inputmode="decimal"
-                  name="share"
-                  type="text"
-                />
-              </>
-            )}
-          </For>
-          <ProblemList problems={problems()} />
-          <button class="button" type="submit">
+          {rows.map((row, index) => (
+            <Fragment key={contentKey(row)}>
+              <label htmlFor={`contribution-${String(index)}`}>
+                {copy.member} {index + 1} · {copy.maximumContribution}
+              </label>
+              <input
+                defaultValue={row.contribution}
+                id={`contribution-${String(index)}`}
+                inputMode="decimal"
+                name="contribution"
+                type="text"
+              />
+              <label htmlFor={`share-${String(index)}`}>
+                {copy.member} {index + 1} · {copy.typedShare}
+              </label>
+              <input
+                defaultValue={row.share}
+                id={`share-${String(index)}`}
+                inputMode="decimal"
+                name="share"
+                type="text"
+              />
+            </Fragment>
+          ))}
+          <ProblemList problems={problems} />
+          <button className="button" type="submit">
             {copy.runSimulation}
           </button>
-          <a class="button button-quiet" href={lotPath(opportunityId())}>
+          <a className="button button-quiet" href={lotPath(opportunityId)}>
             {copy.lotPage}
           </a>
         </form>
-        <Show when={simulated()}>{(result) => <SimulationResult simulated={result()} />}</Show>
+        {simulated == null ? null : <SimulationResult simulated={simulated} />}
       </div>
     </>
   );
 }
 
-function SimulationResult(props: SimulationResultProps): JSX.Element {
+function SimulationResult(props: SimulationResultProps): ReactNode {
+  const { plan } = props.simulated;
   return (
-    <section aria-labelledby="simulation-title" class="panel">
+    <section aria-labelledby="simulation-title" className="panel">
       <h2 id="simulation-title">{copy.simulationResult}</h2>
-      <Show when={props.simulated.problems.length > 0}>
-        <ul class="stack">
-          <For each={props.simulated.problems}>
-            {(problem) => <li class="warning">{groupProblemLabel(problem)}</li>}
-          </For>
+      {props.simulated.problems.length > 0 ? (
+        <ul className="stack">
+          {props.simulated.problems.map((problem) => (
+            <li key={problem} className="warning">
+              {groupProblemLabel(problem)}
+            </li>
+          ))}
         </ul>
-      </Show>
-      <Show fallback={<p class="muted">{copy.calculationPending}</p>} when={props.simulated.plan}>
-        {(plan) => (
-          <>
-            <dl class="figures">
-              <div class="figure-item">
-                <dt>{copy.bidAmount}</dt>
-                <dd>{formatMoney(props.simulated.bidInCents)}</dd>
-              </div>
-              <div class="figure-item">
-                <dt>{copy.pocketCeiling}</dt>
-                <dd>{formatMoney(plan().pocketCeilingInCents)}</dd>
-              </div>
-              <div class="figure-item">
-                <dt>{copy.pocketBidLimit}</dt>
-                <dd>{formatMoney(plan().pocketBidLimitInCents)}</dd>
-              </div>
-              <div class="figure-item">
-                <dt>{copy.ceiling}</dt>
-                <dd>{formatMoney(plan().groupBidCeilingInCents)}</dd>
-              </div>
-            </dl>
-            <p class="muted">{bindingLabel(plan().bindingLimit)}</p>
-            <table class="sheet">
-              <thead>
-                <tr>
-                  <th scope="col">{copy.member}</th>
-                  <th class="number" scope="col">
-                    {copy.shareMode}
+      ) : null}
+      {plan ? (
+        <>
+          <dl className="figures">
+            <div className="figure-item">
+              <dt>{copy.bidAmount}</dt>
+              <dd>{formatMoney(props.simulated.bidInCents)}</dd>
+            </div>
+            <div className="figure-item">
+              <dt>{copy.pocketCeiling}</dt>
+              <dd>{formatMoney(plan.pocketCeilingInCents)}</dd>
+            </div>
+            <div className="figure-item">
+              <dt>{copy.pocketBidLimit}</dt>
+              <dd>{formatMoney(plan.pocketBidLimitInCents)}</dd>
+            </div>
+            <div className="figure-item">
+              <dt>{copy.ceiling}</dt>
+              <dd>{formatMoney(plan.groupBidCeilingInCents)}</dd>
+            </div>
+          </dl>
+          <p className="muted">{bindingLabel(plan.bindingLimit)}</p>
+          <table className="sheet">
+            <thead>
+              <tr>
+                <th scope="col">{copy.member}</th>
+                <th className="number" scope="col">
+                  {copy.shareMode}
+                </th>
+                <th className="number" scope="col">
+                  {copy.bidAmount}
+                </th>
+                <th className="number" scope="col">
+                  {copy.cashBeforeSale}
+                </th>
+                <th className="number" scope="col">
+                  {copy.profitShare}
+                </th>
+                <th className="number" scope="col">
+                  {copy.shortfall}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {plan.members.map((member, index) => (
+                <tr key={contentKey(member)}>
+                  <th scope="row">
+                    {copy.member} {index + 1}
                   </th>
-                  <th class="number" scope="col">
-                    {copy.bidAmount}
-                  </th>
-                  <th class="number" scope="col">
-                    {copy.cashBeforeSale}
-                  </th>
-                  <th class="number" scope="col">
-                    {copy.profitShare}
-                  </th>
-                  <th class="number" scope="col">
-                    {copy.shortfall}
-                  </th>
+                  <td className="number" data-label={copy.shareMode}>
+                    {formatPercent(plan.sharesInBasisPoints[index] ?? null)}
+                  </td>
+                  <td className="number" data-label={copy.bidAmount}>
+                    {formatMoney(member.bidShareInCents)}
+                  </td>
+                  <td className="number" data-label={copy.cashBeforeSale}>
+                    {formatMoney(member.cashBeforeSaleInCents)}
+                  </td>
+                  <td className="number" data-label={copy.profitShare}>
+                    {formatMoney(member.profitShareInCents)}
+                  </td>
+                  <td className="number" data-label={copy.shortfall}>
+                    {formatMoney(member.shortfallInCents)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                <For each={plan().members}>
-                  {(member, index) => (
-                    <tr>
-                      <th scope="row">
-                        {copy.member} {index() + 1}
-                      </th>
-                      <td class="number" data-label={copy.shareMode}>
-                        {formatPercent(plan().sharesInBasisPoints[index()] ?? null)}
-                      </td>
-                      <td class="number" data-label={copy.bidAmount}>
-                        {formatMoney(member.bidShareInCents)}
-                      </td>
-                      <td class="number" data-label={copy.cashBeforeSale}>
-                        {formatMoney(member.cashBeforeSaleInCents)}
-                      </td>
-                      <td class="number" data-label={copy.profitShare}>
-                        {formatMoney(member.profitShareInCents)}
-                      </td>
-                      <td class="number" data-label={copy.shortfall}>
-                        {formatMoney(member.shortfallInCents)}
-                      </td>
-                    </tr>
-                  )}
-                </For>
-              </tbody>
-            </table>
-          </>
-        )}
-      </Show>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p className="muted">{copy.calculationPending}</p>
+      )}
     </section>
   );
 }
@@ -223,4 +245,9 @@ type SimulationResultProps = {
 type SimulationRow = {
   contribution: string;
   share: string;
+};
+
+type SimulationContentProps = {
+  lot: LotPageView;
+  opportunityId: string;
 };

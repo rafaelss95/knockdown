@@ -1,5 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { emptySaleTerms } from '#source/domain/sale-terms.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
@@ -75,20 +74,16 @@ test('moves a card without dragging and puts it back when the move fails', async
   openApplication(`/groups/${opportunity.groupId}/board`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   fireEvent.click(handle);
-  flush();
   expect(handle).toHaveAttribute('aria-expanded', 'true');
   const destination = screen.getByLabelText('Mover para');
   expect(within(destination).queryByRole('option', { name: 'Descoberto' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-  flush();
   expect(screen.queryByLabelText('Mover para')).toBeNull();
   fireEvent.click(handle);
-  flush();
   fireEvent.change(screen.getByLabelText('Mover para'), { target: { value: 'discarded' } });
   fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
   await screen.findByLabelText('Por que mover para Descartado?');
   fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-  flush();
   expect(screen.queryByLabelText('Por que mover para Descartado?')).toBeNull();
   vi.stubGlobal(
     'fetch',
@@ -97,7 +92,6 @@ test('moves a card without dragging and puts it back when the move fails', async
     }),
   );
   fireEvent.click(handle);
-  flush();
   fireEvent.change(screen.getByLabelText('Mover para'), { target: { value: 'in-analysis' } });
   fireEvent.click(screen.getByRole('button', { name: 'Mover' }));
   await waitFor(() => {

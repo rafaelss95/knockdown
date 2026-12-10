@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@solidjs/testing-library';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { AssumptionsRequest, CreatedLot } from '#source/contract/api.ts';
 import { importLots } from '#source/application/list-import.ts';

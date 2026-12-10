@@ -1,14 +1,14 @@
-import type { JSX } from '@solidjs/web';
+import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { ListView } from '#source/client/view-preference.ts';
 
-export function ViewToggle(props: ViewToggleProps): JSX.Element {
+export function ViewToggle(props: ViewToggleProps): ReactNode {
   return (
-    <div aria-label={copy.viewLabel} class="view-toggle" role="group">
+    <fieldset aria-label={copy.viewLabel} className="view-toggle">
       <button
         aria-pressed={props.view === ListView.TABLE ? 'true' : 'false'}
-        class="view-option"
+        className="view-option"
         onClick={() => props.onChoose(ListView.TABLE)}
         type="button"
       >
@@ -17,14 +17,14 @@ export function ViewToggle(props: ViewToggleProps): JSX.Element {
       </button>
       <button
         aria-pressed={props.view === ListView.CARDS ? 'true' : 'false'}
-        class="view-option"
+        className="view-option"
         onClick={() => props.onChoose(ListView.CARDS)}
         type="button"
       >
         <Icon kind={IconKind.GRID} />
         {copy.viewCards}
       </button>
-    </div>
+    </fieldset>
   );
 }
 

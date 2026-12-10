@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { Store, useStore } from '#source/client/store.ts';
 
 export enum Theme {
   DARK = 'dark',
@@ -8,7 +8,7 @@ export enum Theme {
 
 const THEME_STORAGE_KEY = 'theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
-const [chosenTheme, setChosenTheme] = createSignal(Theme.SYSTEM);
+const chosenTheme = new Store(Theme.SYSTEM);
 
 export function storedTheme(): Theme {
   try {
@@ -18,12 +18,8 @@ export function storedTheme(): Theme {
   }
 }
 
-export function currentTheme(): Theme {
-  return chosenTheme();
-}
-
-export function shownTheme(): Theme {
-  return themeFrom(document.documentElement.getAttribute('data-theme'));
+export function useCurrentTheme(): Theme {
+  return useStore(chosenTheme);
 }
 
 function themeFrom(text: string | null): Theme {
@@ -31,7 +27,7 @@ function themeFrom(text: string | null): Theme {
 }
 
 export function showTheme(theme: Theme): void {
-  setChosenTheme(theme);
+  chosenTheme.change(theme);
   document.documentElement.setAttribute('data-theme', theme);
 }
 

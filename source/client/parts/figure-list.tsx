@@ -1,17 +1,15 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
+import { contentKey } from '#source/client/keys.ts';
 
-export function FigureList(props: FigureListProps): JSX.Element {
+export function FigureList(props: FigureListProps): ReactNode {
   return (
-    <dl class="figures">
-      <For each={props.figures}>
-        {(figure) => (
-          <div class="figure-item">
-            <dt>{figure.label}</dt>
-            <dd data-tone={figure.tone ?? false}>{figure.value}</dd>
-          </div>
-        )}
-      </For>
+    <dl className="figures">
+      {props.figures.map((figure) => (
+        <div key={contentKey(figure)} className="figure-item">
+          <dt>{figure.label}</dt>
+          <dd data-tone={figure.tone ?? false}>{figure.value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

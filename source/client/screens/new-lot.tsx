@@ -1,6 +1,7 @@
-import type { JSX } from '@solidjs/web';
-import { useNavigate, useParams } from '@solidjs/router';
-import { createSignal, For } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { NewLotRequest } from '#source/contract/api.ts';
 import { createLot } from '#source/client/api/groups.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
@@ -15,57 +16,61 @@ import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
 
-export function NewLotScreen(): JSX.Element {
+export function NewLotScreen(): ReactNode {
   const params = useParams();
   const navigate = useNavigate();
-  const [problems, setProblems] = createSignal<readonly string[]>([]);
-  const [isSaving, setSaving] = createSignal(false);
-  usePageTitle(() => copy.addOpportunity);
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  usePageTitle(copy.addOpportunity);
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    setSaving(true);
+    setIsSaving(true);
     try {
       const created = await createLot(params['groupId'] ?? '', newLotFrom(form));
       navigate(lotPath(created.opportunity.id));
     } catch (error) {
       setProblems(problemsOf(error));
-      setSaving(false);
+      setIsSaving(false);
     }
   };
   return (
     <>
       <h1>{copy.addOpportunity}</h1>
-      <form class="panel form" onSubmit={submit}>
-        <label for="lot-address">{copy.address}</label>
+      <form className="panel form" onSubmit={submit}>
+        <label htmlFor="lot-address">{copy.address}</label>
         <input id="lot-address" name="address" required type="text" />
-        <label for="lot-district">{copy.district}</label>
+        <label htmlFor="lot-district">{copy.district}</label>
         <input id="lot-district" name="district" type="text" />
-        <label for="lot-city">{copy.city}</label>
+        <label htmlFor="lot-city">{copy.city}</label>
         <input id="lot-city" name="city" type="text" />
-        <label for="lot-state">{copy.state}</label>
-        <input id="lot-state" maxlength="2" name="state" required type="text" />
-        <label for="lot-kind">{copy.kind}</label>
+        <label htmlFor="lot-state">{copy.state}</label>
+        <input id="lot-state" maxLength={2} name="state" required type="text" />
+        <label htmlFor="lot-kind">{copy.kind}</label>
         <select id="lot-kind" name="kind">
-          <For each={Object.values(PropertyKind)}>
-            {(kind) => <option value={kind}>{propertyKindLabel(kind)}</option>}
-          </For>
+          {Object.values(PropertyKind).map((kind) => (
+            <option key={kind} value={kind}>
+              {propertyKindLabel(kind)}
+            </option>
+          ))}
         </select>
-        <label for="lot-sale-type">{copy.saleType}</label>
+        <label htmlFor="lot-sale-type">{copy.saleType}</label>
         <select id="lot-sale-type" name="saleType">
-          <For each={Object.values(SaleType)}>
-            {(saleType) => <option value={saleType}>{saleTypeLabel(saleType)}</option>}
-          </For>
+          {Object.values(SaleType).map((saleType) => (
+            <option key={saleType} value={saleType}>
+              {saleTypeLabel(saleType)}
+            </option>
+          ))}
         </select>
-        <label for="lot-price">{copy.price}</label>
-        <input id="lot-price" inputmode="decimal" name="price" type="text" />
-        <label for="lot-appraisal">{copy.appraisal}</label>
-        <input id="lot-appraisal" inputmode="decimal" name="appraisal" type="text" />
-        <label for="lot-link">{copy.link}</label>
+        <label htmlFor="lot-price">{copy.price}</label>
+        <input id="lot-price" inputMode="decimal" name="price" type="text" />
+        <label htmlFor="lot-appraisal">{copy.appraisal}</label>
+        <input id="lot-appraisal" inputMode="decimal" name="appraisal" type="text" />
+        <label htmlFor="lot-link">{copy.link}</label>
         <input id="lot-link" name="link" type="url" />
-        <label for="lot-description">{copy.description}</label>
+        <label htmlFor="lot-description">{copy.description}</label>
         <textarea id="lot-description" name="description" />
-        <ProblemList problems={problems()} />
-        <button class="button" disabled={isSaving()} type="submit">
+        <ProblemList problems={problems} />
+        <button className="button" disabled={isSaving} type="submit">
           {copy.save}
         </button>
       </form>

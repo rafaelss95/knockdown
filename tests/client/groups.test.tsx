@@ -1,10 +1,11 @@
-import { fireEvent, screen, within } from '@solidjs/testing-library';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 
 const OWNER_EMAIL = 'owner@example.test';
+const FIRST_REQUEST_COUNT = 2;
 
 test('lists no group at first and explains how to start', async () => {
   serveLocalWorker();
@@ -38,12 +39,13 @@ test('creates a group and opens its lots', async () => {
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
   expect(window.location.pathname).toBe(`/groups/${group?.id ?? ''}`);
-  expect(worker.requests).toEqual([
-    'GET /api/groups',
+  expect(worker.requests.slice(0, FIRST_REQUEST_COUNT)).toEqual([
     'GET /api/groups',
     'POST /api/groups',
-    `GET /api/groups/${group?.id ?? ''}`,
   ]);
+  expect(worker.requests.slice(FIRST_REQUEST_COUNT).toSorted()).toEqual(
+    ['GET /api/groups', `GET /api/groups/${group?.id ?? ''}`].toSorted(),
+  );
 });
 
 test('shows the problem when the name is blank and keeps the form', async () => {

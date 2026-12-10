@@ -1,17 +1,17 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import { moveCard } from '#source/client/api/lots.ts';
 import { boardColumnLabel, copy } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { FormError, formText, submittedForm } from '#source/client/forms.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { boardColumns } from '#source/domain/board.ts';
 
-export function MovePanel(props: MovePanelProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: SubmitEvent): Promise<void> => {
+export function MovePanel(props: MovePanelProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () => {
       const to = enumValue(boardColumns(), formText(form, 'to'));
@@ -22,23 +22,25 @@ export function MovePanel(props: MovePanelProps): JSX.Element {
     });
   };
   return (
-    <section aria-labelledby="move-title" class="panel">
+    <section aria-labelledby="move-title" className="panel">
       <h2 id="move-title">{copy.move}</h2>
-      <form class="form" onSubmit={submit}>
-        <label for="move-to">{copy.board}</label>
+      <form className="form" onSubmit={submit}>
+        <label htmlFor="move-to">{copy.board}</label>
         <select id="move-to" name="to">
-          <For each={boardColumns()}>
-            {(column) => (
-              <option selected={props.view.opportunity.boardColumn === column} value={column}>
-                {boardColumnLabel(column)}
-              </option>
-            )}
-          </For>
+          {boardColumns().map((column) => (
+            <option
+              key={column}
+              selected={props.view.opportunity.boardColumn === column}
+              value={column}
+            >
+              {boardColumnLabel(column)}
+            </option>
+          ))}
         </select>
-        <label for="move-reason">{copy.reason}</label>
+        <label htmlFor="move-reason">{copy.reason}</label>
         <input id="move-reason" name="reason" type="text" />
         <ProblemList problems={action.problems()} />
-        <button class="button" disabled={action.isSaving()} type="submit">
+        <button className="button" disabled={action.isSaving()} type="submit">
           {copy.move}
         </button>
       </form>

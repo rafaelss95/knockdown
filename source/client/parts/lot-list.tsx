@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import {
   boardColumnLabel,
@@ -21,153 +21,154 @@ import { IconButton, IconButtonShape } from '#source/client/parts/button.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { MiniRuler } from '#source/client/parts/mini-ruler.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createTriageVote } from '#source/client/parts/triage-vote.ts';
+import { useTriageVote } from '#source/client/parts/triage-vote.ts';
 import { VerdictBadge, verdictIcon } from '#source/client/parts/verdict-badge.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { stageWaitSummary, verdictReason, verdictTone } from '#source/client/verdict-summary.ts';
 import { VoteChoice } from '#source/domain/decision.ts';
 
-export function LotTable(props: LotListProps): JSX.Element {
+export function LotTable(props: LotListProps): ReactNode {
   return (
-    <div class="lots-table-frame">
-      <table class="lots-table">
+    <div className="lots-table-frame">
+      <table className="lots-table">
         <thead>
           <tr>
-            <th class="cell-lot" scope="col">
+            <th className="cell-lot" scope="col">
               {copy.columnLot}
             </th>
-            <th class="cell-verdict" scope="col">
+            <th className="cell-verdict" scope="col">
               {copy.columnVerdict}
             </th>
-            <th class="cell-notes" scope="col">
+            <th className="cell-notes" scope="col">
               {copy.columnNotes}
             </th>
-            <th class="cell-money" scope="col">
+            <th className="cell-money" scope="col">
               {copy.columnBid}
             </th>
-            <th class="cell-money" scope="col">
+            <th className="cell-money" scope="col">
               {copy.columnMinimum}
             </th>
-            <th class="cell-stage" scope="col">
+            <th className="cell-stage" scope="col">
               {copy.columnStage}
             </th>
-            <th class="cell-ruler" scope="col">
+            <th className="cell-ruler" scope="col">
               {copy.columnRuler}
             </th>
-            <th class="cell-action" scope="col">
-              <span class="visually-hidden">{copy.triage}</span>
+            <th className="cell-action" scope="col">
+              <span className="visually-hidden">{copy.triage}</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          <For each={props.items}>
-            {(item) => <LotTableRow item={item} onChanged={props.onChanged} />}
-          </For>
+          {props.items.map((item) => (
+            <LotTableRow key={item.opportunity.id} item={item} onChanged={props.onChanged} />
+          ))}
         </tbody>
       </table>
     </div>
   );
 }
 
-function LotTableRow(props: LotItemProps): JSX.Element {
-  const analysis = (): OpportunityListItem['analysis'] => props.item.analysis;
+function LotTableRow(props: LotItemProps): ReactNode {
+  const { analysis } = props.item;
   return (
     <tr>
-      <td class="cell-lot">
-        <div class="lot-identity">
+      <td className="cell-lot">
+        <div className="lot-identity">
           <LotThumb item={props.item} />
-          <div class="lot-identity-text">
-            <p class="lot-name-line">
-              <span class="lot-number">
+          <div className="lot-identity-text">
+            <p className="lot-name-line">
+              <span className="lot-number">
                 {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
               </span>{' '}
-              <a class="lot-name" href={lotPath(props.item.opportunity.id)}>
+              <a className="lot-name" href={lotPath(props.item.opportunity.id)}>
                 {lotHeadline(props.item.opportunity.lot)}
               </a>
             </p>
-            <p class="lot-place">{lotPlace(props.item.opportunity.lot)}</p>
+            <p className="lot-place">{lotPlace(props.item.opportunity.lot)}</p>
             <Confidence item={props.item} />
           </div>
         </div>
       </td>
-      <td class="cell-verdict">
-        <p class="verdict-line" data-tone={verdictTone(analysis().judgment.verdict)}>
-          <Icon kind={verdictIcon(analysis().judgment.verdict)} />
-          <span class="verdict-word">{verdictWord(props.item)}</span>
+      <td className="cell-verdict">
+        <p className="verdict-line" data-tone={verdictTone(analysis.judgment.verdict)}>
+          <Icon kind={verdictIcon(analysis.judgment.verdict)} />
+          <span className="verdict-word">{verdictWord(props.item)}</span>
         </p>
-        <p class="verdict-reason">{verdictReason(analysis().judgment)}</p>
-        <Show when={analysis().stageWait}>
-          {(wait) => <span class="stage-chip">{stageWaitSummary(wait())}</span>}
-        </Show>
+        <p className="verdict-reason">{verdictReason(analysis.judgment)}</p>
+        {analysis.stageWait == null ? null : (
+          <span className="stage-chip">{stageWaitSummary(analysis.stageWait)}</span>
+        )}
       </td>
-      <td class="cell-notes">{notesText(props.item)}</td>
-      <td class="cell-money" data-weight="strong">
-        {moneyOrDash(analysis().judgment.maximumBidInCents)}
+      <td className="cell-notes">{notesText(props.item)}</td>
+      <td className="cell-money" data-weight="strong">
+        {moneyOrDash(analysis.judgment.maximumBidInCents)}
       </td>
-      <td class="cell-money">{moneyOrDash(props.item.opportunity.lot.priceInCents)}</td>
-      <td class="cell-stage">
-        <Show
-          fallback={<span class="muted">{copy.auctionDatesPending}</span>}
-          when={analysis().upcomingStage}
-        >
-          {(stage) => <span class="stage-text">{stageLine(stage())}</span>}
-        </Show>
+      <td className="cell-money">{moneyOrDash(props.item.opportunity.lot.priceInCents)}</td>
+      <td className="cell-stage">
+        {analysis.upcomingStage == null ? (
+          <span className="muted">{copy.auctionDatesPending}</span>
+        ) : (
+          <span className="stage-text">{stageLine(analysis.upcomingStage)}</span>
+        )}
       </td>
-      <td class="cell-ruler">
-        <MiniRuler analysis={analysis()} />
+      <td className="cell-ruler">
+        <MiniRuler analysis={analysis} />
       </td>
-      <td class="cell-action">
+      <td className="cell-action">
         <TriageButtons item={props.item} onChanged={props.onChanged} />
       </td>
     </tr>
   );
 }
 
-export function LotCards(props: LotListProps): JSX.Element {
+export function LotCards(props: LotListProps): ReactNode {
   return (
-    <ul class="lot-cards">
-      <For each={props.items}>{(item) => <LotCard item={item} onChanged={props.onChanged} />}</For>
+    <ul className="lot-cards">
+      {props.items.map((item) => (
+        <LotCard key={item.opportunity.id} item={item} onChanged={props.onChanged} />
+      ))}
     </ul>
   );
 }
 
-function LotCard(props: LotItemProps): JSX.Element {
-  const analysis = (): OpportunityListItem['analysis'] => props.item.analysis;
+function LotCard(props: LotItemProps): ReactNode {
+  const { analysis } = props.item;
   return (
-    <li class="lot-card">
-      <div class="lot-card-top">
-        <span class="lot-number">{lotNumberText(props.item.opportunity.lot.sourceIdentifier)}</span>
-        <VerdictBadge verdict={analysis().judgment.verdict} />
+    <li className="lot-card">
+      <div className="lot-card-top">
+        <span className="lot-number">
+          {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
+        </span>
+        <VerdictBadge verdict={analysis.judgment.verdict} />
       </div>
-      <a class="lot-card-title" href={lotPath(props.item.opportunity.id)}>
+      <a className="lot-card-title" href={lotPath(props.item.opportunity.id)}>
         {lotHeadline(props.item.opportunity.lot)}
       </a>
-      <p class="lot-card-place">
+      <p className="lot-card-place">
         {lotPlace(props.item.opportunity.lot)} ·{' '}
-        {confirmedCountText(confirmedFieldCount(analysis()), analysis().fields.length)}
+        {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
       </p>
-      <dl class="lot-card-figures">
+      <dl className="lot-card-figures">
         <div>
           <dt>{copy.columnBid}</dt>
-          <dd>{moneyOrDash(analysis().judgment.maximumBidInCents)}</dd>
+          <dd>{moneyOrDash(analysis.judgment.maximumBidInCents)}</dd>
         </div>
         <div>
           <dt>{copy.columnMinimum}</dt>
           <dd>{moneyOrDash(props.item.opportunity.lot.priceInCents)}</dd>
         </div>
       </dl>
-      <Show when={analysis().upcomingStage}>
-        {(stage) => <p class="lot-card-line">{stageLine(stage())}</p>}
-      </Show>
-      <p class="lot-card-note">{verdictReason(analysis().judgment)}</p>
-      <Show when={analysis().stageWait}>
-        {(wait) => (
-          <p class="lot-card-note" data-tone="warning">
-            {stageWaitSummary(wait())}
-          </p>
-        )}
-      </Show>
-      <p class="lot-card-note">
+      {analysis.upcomingStage == null ? null : (
+        <p className="lot-card-line">{stageLine(analysis.upcomingStage)}</p>
+      )}
+      <p className="lot-card-note">{verdictReason(analysis.judgment)}</p>
+      {analysis.stageWait == null ? null : (
+        <p className="lot-card-note" data-tone="warning">
+          {stageWaitSummary(analysis.stageWait)}
+        </p>
+      )}
+      <p className="lot-card-note">
         {copy.notesPrefix} {notesText(props.item)}
       </p>
       <TriageButtons item={props.item} onChanged={props.onChanged} />
@@ -175,13 +176,13 @@ function LotCard(props: LotItemProps): JSX.Element {
   );
 }
 
-function TriageButtons(props: LotItemProps): JSX.Element {
-  const triage = createTriageVote(
+function TriageButtons(props: LotItemProps): ReactNode {
+  const triage = useTriageVote(
     () => props.item,
     () => props.onChanged(),
   );
   return (
-    <div class="triage-buttons">
+    <div className="triage-buttons">
       <IconButton
         icon={IconKind.CHECK}
         isBusy={triage.sending() === VoteChoice.FOR}
@@ -205,45 +206,39 @@ function TriageButtons(props: LotItemProps): JSX.Element {
   );
 }
 
-function LotThumb(props: LotThumbProps): JSX.Element {
-  const [isBroken, setBroken] = createSignal(false);
-  return (
-    <Show
-      fallback={
-        <span class="lot-thumb" data-state={isBroken() ? 'broken' : 'empty'}>
-          <Icon kind={IconKind.IMAGE_OFF} />
-        </span>
-      }
-      when={isBroken() ? null : props.item.opportunity.lot.photoLink}
-    >
-      {(source) => (
-        <img
-          alt={`${copy.lotPhoto} ${lotTitle(props.item.opportunity.lot)}`}
-          class="lot-thumb"
-          loading="lazy"
-          onError={() => setBroken(true)}
-          referrerpolicy="no-referrer"
-          src={source()}
-        />
-      )}
-    </Show>
+function LotThumb(props: LotThumbProps): ReactNode {
+  const [isBroken, setIsBroken] = useState(false);
+  const source = isBroken ? null : props.item.opportunity.lot.photoLink;
+  return source ? (
+    <img
+      alt={`${copy.lotPhoto} ${lotTitle(props.item.opportunity.lot)}`}
+      className="lot-thumb"
+      loading="lazy"
+      onError={() => setIsBroken(true)}
+      referrerPolicy="no-referrer"
+      src={source}
+    />
+  ) : (
+    <span className="lot-thumb" data-state={isBroken ? 'broken' : 'empty'}>
+      <Icon kind={IconKind.IMAGE_OFF} />
+    </span>
   );
 }
 
-function Confidence(props: LotThumbProps): JSX.Element {
-  const confirmed = (): number => confirmedFieldCount(props.item.analysis);
-  const cells = (): readonly boolean[] =>
-    props.item.analysis.fields.map((_, index) => index < confirmed());
+function Confidence(props: LotThumbProps): ReactNode {
+  const confirmed = confirmedFieldCount(props.item.analysis);
   return (
-    <p class="confidence">
-      <span aria-hidden="true" class="confidence-cells">
-        <For each={cells()}>
-          {(isConfirmed) => (
-            <span class="confidence-cell" data-confirmed={isConfirmed ? 'true' : undefined} />
-          )}
-        </For>
+    <p className="confidence">
+      <span aria-hidden="true" className="confidence-cells">
+        {props.item.analysis.fields.map((entry, position) => (
+          <span
+            className="confidence-cell"
+            data-confirmed={position < confirmed ? 'true' : undefined}
+            key={entry.field}
+          />
+        ))}
       </span>
-      {confirmedCountText(confirmed(), props.item.analysis.fields.length)}
+      {confirmedCountText(confirmed, props.item.analysis.fields.length)}
     </p>
   );
 }

@@ -1,6 +1,7 @@
-import type { JSX } from '@solidjs/web';
-import { useParams } from '@solidjs/router';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { Fragment } from 'react';
+import { useParams } from 'react-router';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import type { CityPrice } from '#source/contract/shared.ts';
 import {
@@ -37,9 +38,13 @@ import {
   optionalWholeNumber,
   submittedForm,
 } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
+import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { defaultAssumptions } from '#source/contract/shared.ts';
 import { DecisionRule } from '#source/domain/decision.ts';
 import { SaleType } from '#source/domain/diligence.ts';
@@ -94,31 +99,36 @@ const assumptionFields: readonly AssumptionField[] = [
   { label: copy.assumedIncomeTax, name: 'incomeTaxInBasisPoints', unit: AssumptionUnit.PERCENT },
 ];
 
-export function MembersScreen(): JSX.Element {
+export function MembersScreen(): ReactNode {
   const params = useParams();
-  const groupId = createMemo(() => params['groupId'] ?? '');
-  const [view, setView] = createSignal(async () => loadSettings(groupId()));
-  const show = (next: SettingsView): void => {
-    setView(next);
-  };
-  usePageTitle(() => copy.members);
+  const groupId = params['groupId'] ?? '';
+  const loaded = useLoadedView(async () => loadSettings(groupId), groupId);
+  const handleView = loaded.show;
+  usePageTitle(copy.members);
   return (
-    <>
-      <h1>{view().details.group.name}</h1>
-      <div class="stack">
-        <MembersPanel groupId={groupId()} onView={show} view={view()} />
-        <AssumptionsPanel groupId={groupId()} onView={show} view={view()} />
-        <RulesPanel groupId={groupId()} onView={show} view={view()} />
-        <SearchPanel groupId={groupId()} onView={show} view={view()} />
-        <PilotPanel view={view()} />
-      </div>
-    </>
+    <Loaded
+      fallback={<ScreenSkeleton columnCount={2} rowCount={6} variant={SkeletonVariant.FORM} />}
+      loaded={loaded}
+    >
+      {(view) => (
+        <>
+          <h1>{view.details.group.name}</h1>
+          <div className="stack">
+            <MembersPanel groupId={groupId} onView={handleView} view={view} />
+            <AssumptionsPanel groupId={groupId} onView={handleView} view={view} />
+            <RulesPanel groupId={groupId} onView={handleView} view={view} />
+            <SearchPanel groupId={groupId} onView={handleView} view={view} />
+            <PilotPanel view={view} />
+          </div>
+        </>
+      )}
+    </Loaded>
   );
 }
 
-function MembersPanel(props: SettingsPartProps): JSX.Element {
-  const action = createViewAction<SettingsView>((view) => props.onView(view));
-  const submit = async (event: SubmitEvent): Promise<void> => {
+function MembersPanel(props: SettingsPartProps): ReactNode {
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const submit = async (event: FormSubmit): Promise<void> => {
     const formElement = event.currentTarget;
     const email = formText(submittedForm(event), 'email');
     const isSaved = await action.run(async () => addMember(props.groupId, { email }));
@@ -127,22 +137,20 @@ function MembersPanel(props: SettingsPartProps): JSX.Element {
     }
   };
   return (
-    <section aria-labelledby="members-title" class="panel">
+    <section aria-labelledby="members-title" className="panel">
       <h2 id="members-title">{copy.members}</h2>
-      <ul class="stack">
-        <For each={props.view.details.members}>
-          {(member) => (
-            <li>
-              {member.displayName} <span class="muted">{member.email}</span>
-            </li>
-          )}
-        </For>
+      <ul className="stack">
+        {props.view.details.members.map((member) => (
+          <li key={contentKey(member)}>
+            {member.displayName} <span className="muted">{member.email}</span>
+          </li>
+        ))}
       </ul>
-      <form class="form" onSubmit={submit}>
-        <label for="member-email">{copy.email}</label>
+      <form className="form" onSubmit={submit}>
+        <label htmlFor="member-email">{copy.email}</label>
         <input id="member-email" name="email" required type="email" />
         <ProblemList problems={action.problems()} />
-        <button class="button" disabled={action.isSaving()} type="submit">
+        <button className="button" disabled={action.isSaving()} type="submit">
           {copy.addMember}
         </button>
       </form>
@@ -150,9 +158,10 @@ function MembersPanel(props: SettingsPartProps): JSX.Element {
   );
 }
 
-function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
-  const action = createViewAction<SettingsView>((view) => props.onView(view));
-  const submit = async (event: SubmitEvent): Promise<void> => {
+function AssumptionsPanel(props: SettingsPartProps): ReactNode {
+  const saved = props.view.details.group.assumptions;
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     const request: AssumptionsRequest = { ...props.view.details.group.assumptions };
     for (const field of assumptionFields) {
@@ -165,69 +174,63 @@ function AssumptionsPanel(props: SettingsPartProps): JSX.Element {
     }
   };
   return (
-    <section aria-labelledby="assumptions-title" class="panel">
+    <section aria-labelledby="assumptions-title" className="panel">
       <h2 id="assumptions-title">{copy.assumptions}</h2>
-      <p class="muted">{copy.assumptionsHelp}</p>
-      <Show keyed when={props.view.details.group.assumptions}>
-        {(saved) => (
-          <form class="form" onSubmit={submit}>
-            <For each={assumptionFields}>
-              {(field) => (
-                <>
-                  <label for={`assumption-${field.name}`}>{field.label}</label>
-                  <input
-                    defaultValue={assumptionText(saved[field.name], field.unit)}
-                    id={`assumption-${field.name}`}
-                    inputmode={field.unit === AssumptionUnit.MONTHS ? 'numeric' : 'decimal'}
-                    name={field.name}
-                    placeholder={defaultText(field) ?? undefined}
-                    type="text"
-                  />
-                </>
-              )}
-            </For>
-            <fieldset class="choices">
-              <legend>{copy.assumptionsCityPrices}</legend>
-              <For each={[...saved.cityPrices, null]}>
-                {(price) => (
-                  <div class="form-inline">
-                    <input
-                      aria-label={copy.city}
-                      defaultValue={price?.city ?? ''}
-                      name="pricedCity"
-                      type="text"
-                    />
-                    <input
-                      aria-label={copy.state}
-                      defaultValue={price?.state ?? ''}
-                      maxlength="2"
-                      name="pricedState"
-                      type="text"
-                    />
-                    <input
-                      aria-label={copy.district}
-                      defaultValue={price?.district ?? ''}
-                      name="pricedDistrict"
-                      type="text"
-                    />
-                    <input
-                      aria-label={copy.pricePerSquareMeter}
-                      defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                      inputmode="decimal"
-                      name="cityPricePerSquareMeter"
-                      type="text"
-                    />
-                  </div>
-                )}
-              </For>
-            </fieldset>
-            <ProblemList problems={action.problems()} />
-            <button class="button" disabled={action.isSaving()} type="submit">
-              {copy.save}
-            </button>
-          </form>
-        )}
-      </Show>
+      <p className="muted">{copy.assumptionsHelp}</p>
+      {saved ? (
+        <form className="form" key={contentKey(saved)} onSubmit={submit}>
+          {assumptionFields.map((field) => (
+            <Fragment key={contentKey(field)}>
+              <label htmlFor={`assumption-${field.name}`}>{field.label}</label>
+              <input
+                defaultValue={assumptionText(saved[field.name], field.unit)}
+                id={`assumption-${field.name}`}
+                inputMode={field.unit === AssumptionUnit.MONTHS ? 'numeric' : 'decimal'}
+                name={field.name}
+                placeholder={defaultText(field) ?? undefined}
+                type="text"
+              />
+            </Fragment>
+          ))}
+          <fieldset className="choices">
+            <legend>{copy.assumptionsCityPrices}</legend>
+            {[...saved.cityPrices, null].map((price) => (
+              <div key={contentKey(price)} className="form-inline">
+                <input
+                  aria-label={copy.city}
+                  defaultValue={price?.city ?? ''}
+                  name="pricedCity"
+                  type="text"
+                />
+                <input
+                  aria-label={copy.state}
+                  defaultValue={price?.state ?? ''}
+                  maxLength={2}
+                  name="pricedState"
+                  type="text"
+                />
+                <input
+                  aria-label={copy.district}
+                  defaultValue={price?.district ?? ''}
+                  name="pricedDistrict"
+                  type="text"
+                />
+                <input
+                  aria-label={copy.pricePerSquareMeter}
+                  defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
+                  inputMode="decimal"
+                  name="cityPricePerSquareMeter"
+                  type="text"
+                />
+              </div>
+            ))}
+          </fieldset>
+          <ProblemList problems={action.problems()} />
+          <button className="button" disabled={action.isSaving()} type="submit">
+            {copy.save}
+          </button>
+        </form>
+      ) : null}
     </section>
   );
 }
@@ -284,50 +287,45 @@ function assumptionText(value: number | null, unit: AssumptionUnit): string {
   }
 }
 
-function RulesPanel(props: SettingsPartProps): JSX.Element {
-  const action = createViewAction<SettingsView>((view) => props.onView(view));
+function RulesPanel(props: SettingsPartProps): ReactNode {
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
   return (
-    <section aria-labelledby="rules-title" class="panel">
+    <section aria-labelledby="rules-title" className="panel">
       <h2 id="rules-title">{copy.decisionRules}</h2>
-      <For each={props.view.details.rules}>
-        {(item) => (
-          <form
-            class="form form-inline"
-            onSubmit={async (event) => {
-              const rule =
-                enumValue(Object.values(DecisionRule), formText(submittedForm(event), 'rule')) ??
-                item.rule;
-              await action.run(async () =>
-                saveRule(props.groupId, { rule, subject: item.subject }),
-              );
-            }}
-          >
-            <label for={`rule-${item.subject}`}>{decisionSubjectLabel(item.subject)}</label>
-            <select id={`rule-${item.subject}`} name="rule">
-              <For each={Object.values(DecisionRule)}>
-                {(rule) => (
-                  <option selected={item.rule === rule} value={rule}>
-                    {decisionRuleLabel(rule)}
-                  </option>
-                )}
-              </For>
-            </select>
-            <button class="button" disabled={action.isSaving()} type="submit">
-              {copy.save}
-            </button>
-          </form>
-        )}
-      </For>
+      {props.view.details.rules.map((item) => (
+        <form
+          key={contentKey(item)}
+          className="form form-inline"
+          onSubmit={async (event) => {
+            const rule =
+              enumValue(Object.values(DecisionRule), formText(submittedForm(event), 'rule')) ??
+              item.rule;
+            await action.run(async () => saveRule(props.groupId, { rule, subject: item.subject }));
+          }}
+        >
+          <label htmlFor={`rule-${item.subject}`}>{decisionSubjectLabel(item.subject)}</label>
+          <select defaultValue={item.rule} id={`rule-${item.subject}`} name="rule">
+            {Object.values(DecisionRule).map((rule) => (
+              <option key={rule} value={rule}>
+                {decisionRuleLabel(rule)}
+              </option>
+            ))}
+          </select>
+          <button className="button" disabled={action.isSaving()} type="submit">
+            {copy.save}
+          </button>
+        </form>
+      ))}
       <ProblemList problems={action.problems()} />
     </section>
   );
 }
 
-function SearchPanel(props: SettingsPartProps): JSX.Element {
-  const action = createViewAction<SettingsView>((view) => props.onView(view));
+function SearchPanel(props: SettingsPartProps): ReactNode {
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
   const search = (): SettingsView['details']['group']['savedSearch'] =>
     props.view.details.group.savedSearch;
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () =>
       saveSearch(props.groupId, {
@@ -341,85 +339,80 @@ function SearchPanel(props: SettingsPartProps): JSX.Element {
     );
   };
   return (
-    <section aria-labelledby="search-title" class="panel">
+    <section aria-labelledby="search-title" className="panel">
       <h2 id="search-title">{copy.savedSearch}</h2>
-      <Show keyed when={search()}>
-        {(saved) => (
-          <form class="form" onSubmit={submit}>
-            <label for="search-states">{copy.states}</label>
+      {((saved) =>
+        saved ? (
+          <form className="form" key={contentKey(saved)} onSubmit={submit}>
+            <label htmlFor="search-states">{copy.states}</label>
             <input
               defaultValue={saved.states.join(', ')}
               id="search-states"
               name="states"
               type="text"
             />
-            <label for="search-cities">{copy.cities}</label>
+            <label htmlFor="search-cities">{copy.cities}</label>
             <input
               defaultValue={saved.cities.join(', ')}
               id="search-cities"
               name="cities"
               type="text"
             />
-            <fieldset class="choices">
+            <fieldset className="choices">
               <legend>{copy.kinds}</legend>
-              <For each={Object.values(PropertyKind)}>
-                {(kind) => (
-                  <label>
-                    <input
-                      defaultChecked={saved.kinds.includes(kind)}
-                      name="kinds"
-                      type="checkbox"
-                      value={kind}
-                    />{' '}
-                    {propertyKindLabel(kind)}
-                  </label>
-                )}
-              </For>
+              {Object.values(PropertyKind).map((kind) => (
+                <label key={kind}>
+                  <input
+                    defaultChecked={saved.kinds.includes(kind)}
+                    name="kinds"
+                    type="checkbox"
+                    value={kind}
+                  />{' '}
+                  {propertyKindLabel(kind)}
+                </label>
+              ))}
             </fieldset>
-            <fieldset class="choices">
+            <fieldset className="choices">
               <legend>{copy.saleTypes}</legend>
-              <For each={Object.values(SaleType)}>
-                {(saleType) => (
-                  <label>
-                    <input
-                      defaultChecked={saved.saleTypes.includes(saleType)}
-                      name="saleTypes"
-                      type="checkbox"
-                      value={saleType}
-                    />{' '}
-                    {saleTypeLabel(saleType)}
-                  </label>
-                )}
-              </For>
+              {Object.values(SaleType).map((saleType) => (
+                <label key={saleType}>
+                  <input
+                    defaultChecked={saved.saleTypes.includes(saleType)}
+                    name="saleTypes"
+                    type="checkbox"
+                    value={saleType}
+                  />{' '}
+                  {saleTypeLabel(saleType)}
+                </label>
+              ))}
             </fieldset>
-            <label for="search-maximum-price">{copy.maximumPrice}</label>
+            <label htmlFor="search-maximum-price">{copy.maximumPrice}</label>
             <input
               defaultValue={centsToField(saved.maximumPriceInCents)}
               id="search-maximum-price"
-              inputmode="decimal"
+              inputMode="decimal"
               name="maximumPrice"
               type="text"
             />
-            <label for="search-minimum-discount">{copy.minimumDiscount}</label>
+            <label htmlFor="search-minimum-discount">{copy.minimumDiscount}</label>
             <input
               defaultValue={basisPointsToField(saved.minimumDiscountInBasisPoints)}
               id="search-minimum-discount"
-              inputmode="decimal"
+              inputMode="decimal"
               name="minimumDiscount"
               type="text"
             />
             <ProblemList problems={action.problems()} />
-            <button class="button" disabled={action.isSaving()} type="submit">
+            <button className="button" disabled={action.isSaving()} type="submit">
               {copy.save}
             </button>
           </form>
-        )}
-      </Show>
+        ) : null)(search())}
     </section>
   );
 }
 
-function PilotPanel(props: PilotPanelProps): JSX.Element {
+function PilotPanel(props: PilotPanelProps): ReactNode {
   const figures = (): readonly PilotFigure[] => {
     const { metrics } = props.view;
     return [
@@ -433,19 +426,17 @@ function PilotPanel(props: PilotPanelProps): JSX.Element {
     ];
   };
   return (
-    <section aria-labelledby="pilot-title" class="panel">
+    <section aria-labelledby="pilot-title" className="panel">
       <h2 id="pilot-title">{copy.pilotMetrics}</h2>
-      <dl class="figures">
-        <For each={figures()}>
-          {(figure) => (
-            <div class="figure-item">
-              <dt>{figure.label}</dt>
-              <dd>{figure.value.length === 0 ? copy.calculationPending : figure.value}</dd>
-            </div>
-          )}
-        </For>
+      <dl className="figures">
+        {figures().map((figure) => (
+          <div key={contentKey(figure)} className="figure-item">
+            <dt>{figure.label}</dt>
+            <dd>{figure.value.length === 0 ? copy.calculationPending : figure.value}</dd>
+          </div>
+        ))}
       </dl>
-      <p class="muted">
+      <p className="muted">
         {copy.weeklyTriage}:{' '}
         {props.view.metrics.weeklyTriageCounts
           .map((week) => `${formatCalendarDate(week.weekStart)}: ${String(week.count)}`)

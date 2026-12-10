@@ -1,33 +1,35 @@
-import type { JSX } from '@solidjs/web';
-import { useNavigate } from '@solidjs/router';
-import { createEffect, createMemo, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { Navigate } from 'react-router';
 import { useAccount } from '#source/client/account.ts';
 import { hasFinishedOnboarding } from '#source/client/onboarding.ts';
+import { Loaded } from '#source/client/parts/loaded.tsx';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { groupLotsPath, groupsPath, onboardingPath } from '#source/client/paths.ts';
 
-export function HomeScreen(): JSX.Element {
+const SKELETON_ROW_COUNT = 5;
+const SKELETON_COLUMN_COUNT = 4;
+
+export function HomeScreen(): ReactNode {
   const account = useAccount();
-  const firstPath = createMemo(() => {
-    const groupId = account.view().groups[0]?.id ?? null;
-    if (groupId == null) {
-      return groupsPath();
-    }
-    return hasFinishedOnboarding() ? groupLotsPath(groupId) : onboardingPath();
-  });
-  return <Show when={firstPath()}>{(path) => <Redirect path={path()} />}</Show>;
-}
-
-function Redirect(props: RedirectProps): JSX.Element {
-  const navigate = useNavigate();
-  createEffect(
-    () => props.path,
-    (path) => {
-      navigate(path, { replace: true });
-    },
+  return (
+    <Loaded
+      fallback={
+        <ScreenSkeleton
+          columnCount={SKELETON_COLUMN_COUNT}
+          rowCount={SKELETON_ROW_COUNT}
+          variant={SkeletonVariant.TABLE}
+        />
+      }
+      loaded={account}
+    >
+      {(view) => <Navigate replace to={firstPath(view.groups[0]?.id ?? null)} />}
+    </Loaded>
   );
-  return null;
 }
 
-type RedirectProps = {
-  path: string;
-};
+function firstPath(groupId: string | null): string {
+  if (groupId == null) {
+    return groupsPath();
+  }
+  return hasFinishedOnboarding() ? groupLotsPath(groupId) : onboardingPath();
+}

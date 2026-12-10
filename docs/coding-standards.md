@@ -24,11 +24,11 @@ The application follows Clean Architecture. Each layer is a folder under `source
 | `application`    | `domain` and `application`                                | Use cases and the ports they need                             |
 | `adapters`       | `domain`, `application`, `contract`, and `adapters`       | D1 repositories, Access identity, HTTP routes, views, and API |
 | `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure` | The Worker entry, the composition root, and platform bindings |
-| `client`         | `client`, `contract`, `domain`, and the Solid packages    | Browser code and the Solid app                                |
+| `client`         | `client`, `contract`, `domain`, and the React packages    | Browser code and the React app                                |
 | `contract`       | `domain`, `application`, and `contract`                   | The JSON shapes that the API and the app share                |
 | `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps         |
 
-Only the checks layer imports Node built-ins. The checks layer may import any package, and the client may import `solid-js`, `@solidjs/web`, and `@solidjs/router`. The Worker has no runtime dependency.
+Only the checks layer imports Node built-ins. The checks layer may import any package, and the client may import `react`, `react-dom/client`, `react-router`, `motion/react`, and the Base UI components it uses. The Worker has no runtime dependency.
 
 Money is an integer number of cents. Rates are integer basis points. Percent shares use the largest remainder method so the parts always add up to the whole.
 

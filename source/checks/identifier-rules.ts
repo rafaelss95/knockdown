@@ -9,6 +9,7 @@ const referenceAttributes = [
   'aria-errormessage',
   'aria-labelledby',
   'for',
+  'htmlFor',
 ] as const;
 
 export function identifierProblems(root: string): readonly string[] {

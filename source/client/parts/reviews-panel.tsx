@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView, ReviewRequest } from '#source/contract/api.ts';
 import type { ReviewSubject } from '#source/domain/review.ts';
 import { recordReview } from '#source/client/api/lots.ts';
@@ -13,8 +13,9 @@ import {
   formTexts,
   submittedForm,
 } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
   allReviewSubjects,
   Profession,
@@ -23,9 +24,9 @@ import {
   reviewSubjects,
 } from '#source/domain/review.ts';
 
-export function ReviewsPanel(props: ReviewsPanelProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
-  const submit = async (event: SubmitEvent): Promise<void> => {
+export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const submit = async (event: FormSubmit): Promise<void> => {
     const formElement = event.currentTarget;
     const isSaved = await action.run(async () =>
       recordReview(props.view.opportunity.id, reviewFrom(submittedForm(event))),
@@ -35,42 +36,42 @@ export function ReviewsPanel(props: ReviewsPanelProps): JSX.Element {
     }
   };
   return (
-    <section aria-labelledby="reviews-title" class="panel">
+    <section aria-labelledby="reviews-title" className="panel">
       <h2 id="reviews-title">{copy.professionalReviews}</h2>
       <ReviewsSummary view={props.view} />
       <details>
         <summary>{copy.addReview}</summary>
-        <form class="form" onSubmit={submit}>
-          <label for="review-profession">{copy.profession}</label>
+        <form className="form" onSubmit={submit}>
+          <label htmlFor="review-profession">{copy.profession}</label>
           <select id="review-profession" name="profession">
-            <For each={Object.values(Profession)}>
-              {(profession) => (
-                <option selected={profession === Profession.LAWYER} value={profession}>
-                  {professionLabel(profession)}
-                </option>
-              )}
-            </For>
+            {Object.values(Profession).map((profession) => (
+              <option
+                key={profession}
+                selected={profession === Profession.LAWYER}
+                value={profession}
+              >
+                {professionLabel(profession)}
+              </option>
+            ))}
           </select>
-          <label for="review-name">{copy.professionalName}</label>
+          <label htmlFor="review-name">{copy.professionalName}</label>
           <input id="review-name" name="professionalName" required type="text" />
-          <label for="review-registration">{copy.registrationNumber}</label>
+          <label htmlFor="review-registration">{copy.registrationNumber}</label>
           <input id="review-registration" name="registrationNumber" required type="text" />
-          <label for="review-date">{copy.reviewedOn}</label>
+          <label htmlFor="review-date">{copy.reviewedOn}</label>
           <input id="review-date" name="reviewedOn" required type="date" />
-          <label for="review-scope">{copy.scope}</label>
+          <label htmlFor="review-scope">{copy.scope}</label>
           <textarea id="review-scope" name="scope" required />
-          <fieldset class="choices">
+          <fieldset className="choices">
             <legend>{copy.coveredAssumptions}</legend>
-            <For each={reviewSubjects(props.view.opportunity.lot.saleType)}>
-              {(subject) => (
-                <label>
-                  <input name="subjects" type="checkbox" value={subject} /> {subjectText(subject)}
-                </label>
-              )}
-            </For>
+            {reviewSubjects(props.view.opportunity.lot.saleType).map((subject) => (
+              <label key={subject}>
+                <input name="subjects" type="checkbox" value={subject} /> {subjectText(subject)}
+              </label>
+            ))}
           </fieldset>
           <ProblemList problems={action.problems()} />
-          <button class="button" disabled={action.isSaving()} type="submit">
+          <button className="button" disabled={action.isSaving()} type="submit">
             {copy.recordReview}
           </button>
         </form>
@@ -79,37 +80,33 @@ export function ReviewsPanel(props: ReviewsPanelProps): JSX.Element {
   );
 }
 
-export function ReviewsSummary(props: ReviewsSummaryProps): JSX.Element {
+export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   return (
     <>
       <h3>{copy.neededReviews}</h3>
-      <ul class="stack">
-        <For each={props.view.analysis.neededReviews}>
-          {(subject) => (
-            <li>
-              {subjectText(subject)} ·{' '}
-              {props.view.analysis.uncoveredReviews.includes(subject)
-                ? copy.waitingForReview
-                : copy.reviewed}
-            </li>
-          )}
-        </For>
+      <ul className="stack">
+        {props.view.analysis.neededReviews.map((subject) => (
+          <li key={subject}>
+            {subjectText(subject)} ·{' '}
+            {props.view.analysis.uncoveredReviews.includes(subject)
+              ? copy.waitingForReview
+              : copy.reviewed}
+          </li>
+        ))}
       </ul>
-      <Show when={props.view.analysis.reviews.length === 0}>
-        <p class="muted">{copy.emptyReviews}</p>
-      </Show>
-      <ol class="activity">
-        <For each={props.view.analysis.reviews}>
-          {(entry) => (
-            <li>
-              {formatCalendarDate(entry.review.reviewedOn)} ·{' '}
-              {professionLabel(entry.review.profession)} · {entry.review.professionalName} (
-              {entry.review.registrationNumber}) · {entry.review.scope} ·{' '}
-              {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(', ')} ·{' '}
-              {copy.author} {entry.authorName}
-            </li>
-          )}
-        </For>
+      {props.view.analysis.reviews.length === 0 ? (
+        <p className="muted">{copy.emptyReviews}</p>
+      ) : null}
+      <ol className="activity">
+        {props.view.analysis.reviews.map((entry) => (
+          <li key={contentKey(entry)}>
+            {formatCalendarDate(entry.review.reviewedOn)} ·{' '}
+            {professionLabel(entry.review.profession)} · {entry.review.professionalName} (
+            {entry.review.registrationNumber}) · {entry.review.scope} ·{' '}
+            {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(', ')} ·{' '}
+            {copy.author} {entry.authorName}
+          </li>
+        ))}
       </ol>
     </>
   );

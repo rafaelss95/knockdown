@@ -1,0 +1,58 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedView<T> {
+  const [loaded, setLoaded] = useState<LoadedState<T>>({ error: null, key: null, view: null });
+  const [round, setRound] = useState(0);
+  const latestLoad = useRef(load);
+  useEffect(() => {
+    latestLoad.current = load;
+  });
+  const request = useMemo(() => ({ key, round }), [key, round]);
+  useEffect(() => {
+    let isCurrent = true;
+    latestLoad.current().then(
+      (view) => {
+        if (isCurrent) {
+          setLoaded({ error: null, key: request.key, view });
+        }
+      },
+      (error: unknown) => {
+        if (isCurrent) {
+          setLoaded({ error, key: request.key, view: null });
+        }
+      },
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, [request]);
+  const show = useCallback(
+    (view: T): void => {
+      setLoaded({ error: null, key, view });
+    },
+    [key],
+  );
+  const reload = useCallback((): void => {
+    setRound((current) => current + 1);
+  }, []);
+  const isCurrentKey = loaded.key === key;
+  return {
+    error: isCurrentKey ? loaded.error : null,
+    reload,
+    show,
+    view: isCurrentKey ? loaded.view : null,
+  };
+}
+
+type LoadedState<T> = {
+  error: unknown;
+  key: string | null;
+  view: T | null;
+};
+
+export type LoadedView<T> = {
+  error: unknown;
+  reload: () => void;
+  show: (view: T) => void;
+  view: T | null;
+};

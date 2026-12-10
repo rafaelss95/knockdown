@@ -1,27 +1,28 @@
-import { createContext, createEffect, createSignal, useContext } from 'solid-js';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-export const CurrentGroupContext = createContext<CurrentGroup>();
+const CurrentGroupContext = createContext<CurrentGroup>({ groupId: null, show: () => null });
+export const CurrentGroupProvider = CurrentGroupContext.Provider;
 
-export function createCurrentGroup(): CurrentGroup {
-  const [groupId, setGroupId] = createSignal<string | null>(null);
+export function useCurrentGroupState(): CurrentGroup {
+  const [groupId, setGroupId] = useState<string | null>(null);
   return { groupId, show: setGroupId };
 }
 
-export function useCurrentGroup(groupId: () => string): void {
-  const current = useContext(CurrentGroupContext);
-  createEffect(groupId, (id) => {
-    current.show(id);
+export function useCurrentGroup(groupId: string | null): void {
+  const { show } = useContext(CurrentGroupContext);
+  useEffect(() => {
+    show(groupId);
     return () => {
-      current.show(null);
+      show(null);
     };
-  });
+  }, [groupId, show]);
 }
 
-export function currentGroupId(): () => string | null {
+export function useCurrentGroupId(): string | null {
   return useContext(CurrentGroupContext).groupId;
 }
 
 export type CurrentGroup = {
-  groupId: () => string | null;
+  groupId: string | null;
   show: (groupId: string | null) => void;
 };

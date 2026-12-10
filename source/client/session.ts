@@ -1,15 +1,15 @@
-import { createSignal } from 'solid-js';
+import { Store, useStore } from '#source/client/store.ts';
 
-const [hasSessionEnded, setSessionEnded] = createSignal(false);
+const sessionEnd = new Store(false);
 
-export function isSignedOut(): boolean {
-  return hasSessionEnded();
+export function useSignedOut(): boolean {
+  return useStore(sessionEnd);
 }
 
 export function markSignedOut(): void {
-  setSessionEnded(true);
+  sessionEnd.change(true);
 }
 
 export function markSignedIn(): void {
-  setSessionEnded(false);
+  sessionEnd.change(false);
 }

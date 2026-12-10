@@ -1,7 +1,9 @@
-import type { JSX } from '@solidjs/web';
-import { useParams } from '@solidjs/router';
-import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { CardDrag } from '#source/client/parts/card-drag.ts';
+import type { BoardView } from '#source/contract/api.ts';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import type { BoardColumn } from '#source/domain/board.ts';
 import { loadBoard } from '#source/client/api/groups.ts';
@@ -18,56 +20,71 @@ import {
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { formText, submittedForm } from '#source/client/forms.ts';
+import { useLoadedView } from '#source/client/loaded-view.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { createCardDrag } from '#source/client/parts/card-drag.ts';
+import { useCardDrag } from '#source/client/parts/card-drag.ts';
+import { Loaded } from '#source/client/parts/loaded.tsx';
 import { MiniRuler } from '#source/client/parts/mini-ruler.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { StageDeadline } from '#source/client/parts/stage-deadline.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { verdictTone } from '#source/client/verdict-summary.ts';
 import { boardColumns, manualMoveProblem } from '#source/domain/board.ts';
 
-export function BoardScreen(): JSX.Element {
+export function BoardScreen(): ReactNode {
   const params = useParams();
-  const view = createMemo(async () => loadBoard(params['groupId'] ?? ''));
-  const moves = createBoardMoves(() => view().items);
-  usePageTitle(() => view().group.name);
+  const groupId = params['groupId'] ?? '';
+  const loaded = useLoadedView(async () => loadBoard(groupId), groupId);
+  usePageTitle(loaded.view?.group.name ?? null);
+  return (
+    <Loaded
+      fallback={<ScreenSkeleton columnCount={4} rowCount={4} variant={SkeletonVariant.TABLE} />}
+      loaded={loaded}
+    >
+      {(view) => <BoardContent view={view} />}
+    </Loaded>
+  );
+}
+
+function BoardContent(props: BoardContentProps): ReactNode {
+  const { view } = props;
+  const moves = useBoardMoves(view.items);
   return (
     <>
-      <h1>{view().group.name}</h1>
-      <p aria-live="polite" class="visually-hidden">
+      <h1>{view.group.name}</h1>
+      <p aria-live="polite" className="visually-hidden">
         {moves.announcement()}
       </p>
-      <div class="board" data-dragging={moves.drag.draggedId() == null ? undefined : 'true'}>
-        <For each={boardColumns()}>
-          {(column) => (
-            <section
-              class="board-column"
-              data-column={column}
-              data-drop-target={moves.isDropTarget(column) ? 'true' : undefined}
-            >
-              <h2>{boardColumnLabel(column)}</h2>
-              <p class="muted">{boardRuleLabel(column)}</p>
-              <ul class="cards">
-                <For each={moves.itemsIn(column)}>
-                  {(item) => <BoardCard item={item} moves={moves} />}
-                </For>
-                <Show when={moves.isDropTarget(column)}>
-                  <li aria-hidden="true" class="card-slot">
-                    {copy.dropHere}
-                  </li>
-                </Show>
-              </ul>
-            </section>
-          )}
-        </For>
+      <div className="board" data-dragging={moves.drag.draggedId() == null ? undefined : 'true'}>
+        {boardColumns().map((column) => (
+          <section
+            key={column}
+            className="board-column"
+            data-column={column}
+            data-drop-target={moves.isDropTarget(column) ? 'true' : undefined}
+          >
+            <h2>{boardColumnLabel(column)}</h2>
+            <p className="muted">{boardRuleLabel(column)}</p>
+            <ul className="cards">
+              {moves.itemsIn(column).map((item) => (
+                <BoardCard key={item.opportunity.id} item={item} moves={moves} />
+              ))}
+              {moves.isDropTarget(column) ? (
+                <li aria-hidden="true" className="card-slot">
+                  {copy.dropHere}
+                </li>
+              ) : null}
+            </ul>
+          </section>
+        ))}
       </div>
     </>
   );
 }
 
-function BoardCard(props: BoardCardProps): JSX.Element {
+function BoardCard(props: BoardCardProps): ReactNode {
   const opportunityId = (): string => props.item.opportunity.id;
   const title = (): string => lotTitle(props.item.opportunity.lot);
   const choose = (): void => {
@@ -79,22 +96,22 @@ function BoardCard(props: BoardCardProps): JSX.Element {
   return (
     <li
       aria-busy={props.moves.busyId() === opportunityId() ? 'true' : 'false'}
-      class="card"
+      className="card"
       data-arrived={props.moves.arrivedId() === opportunityId() ? 'true' : undefined}
       data-card={opportunityId()}
       data-dragging={props.moves.drag.draggedId() === opportunityId() ? 'true' : undefined}
     >
-      <div class="card-top">
+      <div className="card-top">
         <a href={lotPath(opportunityId())}>{title()}</a>
         <button
           aria-expanded={props.moves.chooserId() === opportunityId() ? 'true' : 'false'}
           aria-label={moveCardLabel(title())}
-          class="icon-button card-handle"
+          className="icon-button card-handle"
           onClick={choose}
           onPointerDown={(event) => props.moves.drag.press(opportunityId(), event)}
           type="button"
         >
-          <svg aria-hidden="true" class="grip-icon" viewBox="0 0 24 24">
+          <svg aria-hidden="true" className="grip-icon" viewBox="0 0 24 24">
             <circle cx="9" cy="6" r="1.5" />
             <circle cx="15" cy="6" r="1.5" />
             <circle cx="9" cy="12" r="1.5" />
@@ -104,8 +121,8 @@ function BoardCard(props: BoardCardProps): JSX.Element {
           </svg>
         </button>
       </div>
-      <p class="verdict-line">
-        <span class="badge" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
+      <p className="verdict-line">
+        <span className="badge" data-tone={verdictTone(props.item.analysis.judgment.verdict)}>
           {verdictLabel(props.item.analysis.judgment.verdict)}
         </span>
       </p>
@@ -115,21 +132,21 @@ function BoardCard(props: BoardCardProps): JSX.Element {
         stage={props.item.analysis.upcomingStage}
       />
       <MiniRuler analysis={props.item.analysis} />
-      <Show when={props.moves.chooserId() === opportunityId()}>
+      {props.moves.chooserId() === opportunityId() ? (
         <MoveChooser item={props.item} moves={props.moves} />
-      </Show>
-      <Show when={props.moves.pending()?.opportunityId === opportunityId()}>
+      ) : null}
+      {props.moves.pending()?.opportunityId === opportunityId() ? (
         <ReasonForm item={props.item} moves={props.moves} />
-      </Show>
+      ) : null}
       <ProblemList problems={props.moves.problemsOf(opportunityId())} />
     </li>
   );
 }
 
-function MoveChooser(props: BoardCardProps): JSX.Element {
+function MoveChooser(props: BoardCardProps): ReactNode {
   const fieldId = (): string => `move-to-${props.item.opportunity.id}`;
   const current = (): BoardColumn => props.moves.columnOf(props.item);
-  const submit = (event: SubmitEvent): void => {
+  const submit = (event: FormSubmit): void => {
     const form = submittedForm(event);
     const to = enumValue(boardColumns(), formText(form, 'to'));
     if (to == null) {
@@ -138,19 +155,23 @@ function MoveChooser(props: BoardCardProps): JSX.Element {
     props.moves.request(props.item, to);
   };
   return (
-    <form class="card-form" onSubmit={submit}>
-      <label for={fieldId()}>{copy.moveTo}</label>
+    <form className="card-form" onSubmit={submit}>
+      <label htmlFor={fieldId()}>{copy.moveTo}</label>
       <select id={fieldId()} name="to">
-        <For each={boardColumns().filter((column) => column !== current())}>
-          {(column) => <option value={column}>{boardColumnLabel(column)}</option>}
-        </For>
+        {boardColumns()
+          .filter((column) => column !== current())
+          .map((column) => (
+            <option key={column} value={column}>
+              {boardColumnLabel(column)}
+            </option>
+          ))}
       </select>
-      <div class="button-row">
-        <button class="button" type="submit">
+      <div className="button-row">
+        <button className="button" type="submit">
           {copy.move}
         </button>
         <button
-          class="button button-quiet"
+          className="button button-quiet"
           onClick={() => props.moves.toggleChooser(props.item.opportunity.id)}
           type="button"
         >
@@ -161,11 +182,11 @@ function MoveChooser(props: BoardCardProps): JSX.Element {
   );
 }
 
-function ReasonForm(props: BoardCardProps): JSX.Element {
+function ReasonForm(props: BoardCardProps): ReactNode {
   const fieldId = (): string => `move-reason-${props.item.opportunity.id}`;
   const to = (): BoardColumn | null => props.moves.pending()?.to ?? null;
-  let field: HTMLInputElement | null = null;
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const field = useRef<HTMLInputElement | null>(null);
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     const column = to();
     if (column == null) {
@@ -173,25 +194,24 @@ function ReasonForm(props: BoardCardProps): JSX.Element {
     }
     await props.moves.move(props.item, column, formText(form, 'reason'));
   };
-  onSettled(() => {
-    field?.focus();
-  });
+  useEffect(() => {
+    field.current?.focus();
+  }, []);
   return (
-    <form class="card-form" onSubmit={submit}>
-      <label for={fieldId()}>{moveReasonQuestion(to() ?? props.moves.columnOf(props.item))}</label>
-      <input
-        id={fieldId()}
-        name="reason"
-        ref={(element) => {
-          field = element;
-        }}
-        type="text"
-      />
-      <div class="button-row">
-        <button class="button" disabled={props.moves.busyId() != null} type="submit">
+    <form className="card-form" onSubmit={submit}>
+      <label htmlFor={fieldId()}>
+        {moveReasonQuestion(to() ?? props.moves.columnOf(props.item))}
+      </label>
+      <input id={fieldId()} name="reason" ref={field} type="text" />
+      <div className="button-row">
+        <button className="button" disabled={props.moves.busyId() != null} type="submit">
           {copy.move}
         </button>
-        <button class="button button-quiet" onClick={props.moves.closeReason} type="button">
+        <button
+          className="button button-quiet"
+          onClick={() => props.moves.closeReason()}
+          type="button"
+        >
           {copy.cancel}
         </button>
       </div>
@@ -199,18 +219,16 @@ function ReasonForm(props: BoardCardProps): JSX.Element {
   );
 }
 
-function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMoves {
-  const [placedColumns, setPlacedColumns] = createSignal<ReadonlyMap<string, BoardColumn>>(
-    new Map(),
-  );
-  const [pending, setPending] = createSignal<PendingMove | null>(null);
-  const [chooserId, setChooserId] = createSignal<string | null>(null);
-  const [busyId, setBusyId] = createSignal<string | null>(null);
-  const [arrivedId, setArrivedId] = createSignal<string | null>(null);
-  const [problems, setProblems] = createSignal<CardProblems | null>(null);
-  const [announcement, setAnnouncement] = createSignal('');
+function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves {
+  const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, BoardColumn>>(new Map());
+  const [pending, setPending] = useState<PendingMove | null>(null);
+  const [chooserId, setChooserId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [arrivedId, setArrivedId] = useState<string | null>(null);
+  const [problems, setProblems] = useState<CardProblems | null>(null);
+  const [announcement, setAnnouncement] = useState('');
   const columnOf = (item: OpportunityListItem): BoardColumn =>
-    placedColumns().get(item.opportunity.id) ?? item.opportunity.boardColumn;
+    placedColumns.get(item.opportunity.id) ?? item.opportunity.boardColumn;
   const place = (opportunityId: string, column: BoardColumn | null): void => {
     setPlacedColumns((columns) => {
       const next = new Map(columns);
@@ -233,7 +251,7 @@ function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMov
       setProblems({ opportunityId, problems: [problem] });
       return;
     }
-    const previous = placedColumns().get(opportunityId) ?? null;
+    const previous = placedColumns.get(opportunityId) ?? null;
     setProblems(null);
     setPending(null);
     setChooserId(null);
@@ -263,18 +281,18 @@ function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMov
     setProblems(null);
     setPending({ opportunityId: item.opportunity.id, to });
   };
-  const drag = createCardDrag((opportunityId, column) => {
-    const item = items().find((each) => each.opportunity.id === opportunityId);
+  const drag = useCardDrag((opportunityId, column) => {
+    const item = items.find((each) => each.opportunity.id === opportunityId);
     if (item == null || columnOf(item) === column) {
       return;
     }
     request(item, column);
   });
   return {
-    announcement,
-    arrivedId,
-    busyId,
-    chooserId,
+    announcement: () => announcement,
+    arrivedId: () => arrivedId,
+    busyId: () => busyId,
+    chooserId: () => chooserId,
     closeReason: () => {
       setPending(null);
       setProblems(null);
@@ -283,14 +301,14 @@ function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMov
     drag,
     isDropTarget: (column) => {
       const opportunityId = drag.draggedId();
-      const item = items().find((each) => each.opportunity.id === opportunityId);
+      const item = items.find((each) => each.opportunity.id === opportunityId);
       return item != null && drag.target() === column && columnOf(item) !== column;
     },
-    itemsIn: (column) => items().filter((item) => columnOf(item) === column),
+    itemsIn: (column) => items.filter((item) => columnOf(item) === column),
     move,
-    pending,
+    pending: () => pending,
     problemsOf: (opportunityId) => {
-      const shown = problems();
+      const shown = problems;
       return shown?.opportunityId === opportunityId ? shown.problems : [];
     },
     request,
@@ -301,6 +319,10 @@ function createBoardMoves(items: () => readonly OpportunityListItem[]): BoardMov
     },
   };
 }
+
+type BoardContentProps = {
+  view: BoardView;
+};
 
 type BoardCardProps = {
   item: OpportunityListItem;

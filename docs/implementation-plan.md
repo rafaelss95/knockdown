@@ -126,7 +126,7 @@ Each later requirement of section 6 of the requirements becomes its own mileston
 
 ## M8 Solid screens
 
-The steps and their rules are in [solid-migration.md](solid-migration.md) (D-64).
+The steps and their rules are in [solid-migration.md](solid-migration.md) (D-64). In December 2026 the screens moved again, from Solid to React with Base UI and Motion (D-77).
 
 | Task                                          | Acceptance                                                                      | Status |
 | --------------------------------------------- | ------------------------------------------------------------------------------- | ------ |

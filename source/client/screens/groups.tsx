@@ -1,68 +1,77 @@
-import type { JSX } from '@solidjs/web';
-import { useNavigate } from '@solidjs/router';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { GroupsView } from '#source/contract/api.ts';
-import { createGroup, loadGroups } from '#source/client/api/groups.ts';
+import { useAccount } from '#source/client/account.ts';
+import { createGroup } from '#source/client/api/groups.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { copy } from '#source/client/copy.ts';
 import { formText, submittedForm } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { groupLotsPath } from '#source/client/paths.ts';
 
-export function GroupsScreen(): JSX.Element {
-  usePageTitle(() => copy.groups);
-  const view = createMemo(async () => loadGroups());
+export function GroupsScreen(): ReactNode {
+  usePageTitle(copy.groups);
+  const account = useAccount();
   return (
     <>
       <h1>{copy.groups}</h1>
-      <div class="stack">
-        <GroupList groups={view().groups} />
+      <div className="stack">
+        <Loaded
+          fallback={<ScreenSkeleton columnCount={1} rowCount={3} variant={SkeletonVariant.TABLE} />}
+          loaded={account}
+        >
+          {(view) => <GroupList groups={view.groups} />}
+        </Loaded>
         <NewGroupForm />
       </div>
     </>
   );
 }
 
-function GroupList(props: GroupListProps): JSX.Element {
-  return (
-    <Show fallback={<p class="empty">{copy.emptyGroups}</p>} when={props.groups.length > 0}>
-      <ul class="stack">
-        <For each={props.groups}>
-          {(group) => (
-            <li>
-              <a class="lot-title" href={groupLotsPath(group.id)}>
-                {group.name}
-              </a>
-            </li>
-          )}
-        </For>
-      </ul>
-    </Show>
+function GroupList(props: GroupListProps): ReactNode {
+  return props.groups.length > 0 ? (
+    <ul className="stack">
+      {props.groups.map((group) => (
+        <li key={group.id}>
+          <a className="lot-title" href={groupLotsPath(group.id)}>
+            {group.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="empty">{copy.emptyGroups}</p>
   );
 }
 
-function NewGroupForm(): JSX.Element {
+function NewGroupForm(): ReactNode {
   const navigate = useNavigate();
-  const [problems, setProblems] = createSignal<readonly string[]>([]);
-  const [isSaving, setSaving] = createSignal(false);
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const account = useAccount();
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const submit = async (event: FormSubmit): Promise<void> => {
     const name = formText(submittedForm(event), 'name');
-    setSaving(true);
+    setIsSaving(true);
     try {
       const created = await createGroup({ name });
-      navigate(groupLotsPath(created.group.id));
+      account.reload();
+      void navigate(groupLotsPath(created.group.id));
     } catch (error) {
       setProblems(problemsOf(error));
-      setSaving(false);
+      setIsSaving(false);
     }
   };
   return (
-    <form class="panel form" onSubmit={submit}>
-      <label for="group-name">{copy.groupName}</label>
+    <form className="panel form" onSubmit={submit}>
+      <label htmlFor="group-name">{copy.groupName}</label>
       <input id="group-name" name="name" required type="text" />
-      <ProblemList problems={problems()} />
-      <button class="button" disabled={isSaving()} type="submit">
+      <ProblemList problems={problems} />
+      <button className="button" disabled={isSaving} type="submit">
         {copy.createGroup}
       </button>
     </form>

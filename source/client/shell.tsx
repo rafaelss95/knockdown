@@ -1,18 +1,14 @@
-import type { JSX } from '@solidjs/web';
-import { useMatch } from '@solidjs/router';
-import { Errored, For, Loading, refresh, Show } from 'solid-js';
-import { AccountContext, createAccount, useAccount } from '#source/client/account.ts';
+import type { ReactNode } from 'react';
+import { Menu } from '@base-ui/react/menu';
+import { useMatch } from 'react-router';
+import { AccountProvider, useAccount, useAccountState } from '#source/client/account.ts';
 import { copy } from '#source/client/copy.ts';
-import { currentGroupId } from '#source/client/current-group.ts';
-import { useOutsideClick } from '#source/client/outside-click.ts';
+import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { AccountMenu, MenuPlacement } from '#source/client/parts/account-menu.tsx';
 import { BrandMark } from '#source/client/parts/brand-mark.tsx';
 import { IconButton, IconButtonShape } from '#source/client/parts/button.tsx';
-import { FailurePanel } from '#source/client/parts/failure-panel.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import {
-  applicationBase,
   bidsPath,
   boardPath,
   groupLotsPath,
@@ -22,136 +18,116 @@ import {
   membersPath,
   onboardingPath,
 } from '#source/client/paths.ts';
-import { isSignedOut } from '#source/client/session.ts';
-import {
-  chooseTheme,
-  currentTheme,
-  isDarkShown,
-  shownTheme,
-  toggledTheme,
-} from '#source/client/theme.ts';
+import { useSignedOut } from '#source/client/session.ts';
+import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme.ts';
 
-const SKELETON_ROW_COUNT = 5;
-const SKELETON_COLUMN_COUNT = 4;
+const MENU_OFFSET_IN_PIXELS = 8;
 
-export function Shell(props: ShellProps): JSX.Element {
-  const onboarding = useMatch(() => onboardingPath());
-  const showsNavigation = (): boolean => !isSignedOut() && onboarding() == null;
+export function Shell(props: ShellProps): ReactNode {
+  const account = useAccountState();
+  const isOnboarding = useMatch(onboardingPath()) != null;
+  const isSignedOut = useSignedOut();
+  const showsNavigation = !isSignedOut && !isOnboarding;
   return (
-    <AccountContext value={createAccount()}>
-      <a class="skip-link" href="#content">
+    <AccountProvider value={account}>
+      <a className="skip-link" href="#content">
         {copy.skipLink}
       </a>
-      <Show when={showsNavigation()}>
-        <AppBar />
-      </Show>
-      <main class="content" id="content">
-        <Errored fallback={(error, reset) => <FailurePanel error={error()} onRetry={reset} />}>
-          <Loading
-            fallback={
-              <ScreenSkeleton
-                columnCount={SKELETON_COLUMN_COUNT}
-                rowCount={SKELETON_ROW_COUNT}
-                variant={SkeletonVariant.TABLE}
-              />
-            }
-          >
-            {props.children}
-          </Loading>
-        </Errored>
+      {showsNavigation ? <AppBar /> : null}
+      <main className="content" id="content">
+        {props.children}
       </main>
-      <Show when={showsNavigation()}>
-        <TabBar />
-      </Show>
-    </AccountContext>
+      {showsNavigation ? <TabBar /> : null}
+    </AccountProvider>
   );
 }
 
-function AppBar(): JSX.Element {
+function AppBar(): ReactNode {
   return (
-    <header class="app-bar">
-      <div class="app-bar-start">
-        <a aria-label={copy.productName} class="brand" href={homePath()}>
+    <header className="app-bar">
+      <div className="app-bar-start">
+        <a aria-label={copy.productName} className="brand" href={homePath()}>
           <BrandMark />
-          <span class="brand-name">{copy.productName}</span>
+          <span className="brand-name">{copy.productName}</span>
         </a>
         <Navigation isTabBar={false} />
       </div>
-      <div class="app-bar-end">
+      <div className="app-bar-end">
+        <ThemeToggle />
         <IconButton
-          icon={IconKind.HELP}
+          icon={IconKind.BOOK}
           isExample
           label={copy.vocabulary}
           shape={IconButtonShape.ROUNDED}
           title={copy.vocabulary}
         />
-        <ThemeToggle />
         <AccountMenu placement={MenuPlacement.BAR} />
       </div>
     </header>
   );
 }
 
-function TabBar(): JSX.Element {
+function TabBar(): ReactNode {
   return (
-    <div class="tab-bar">
+    <div className="tab-bar">
       <Navigation isTabBar />
     </div>
   );
 }
 
-function Navigation(props: NavigationProps): JSX.Element {
-  const groupMatch = useMatch(() => `${applicationBase()}/groups/:groupId/*rest`);
-  const screenGroupId = currentGroupId();
-  const groupId = (): string | null => groupMatch()?.params.groupId ?? screenGroupId() ?? null;
-  const listMatch = useMatch(() => `${applicationBase()}/groups/:groupId`);
-  const lotMatch = useMatch(() => `${applicationBase()}/opportunities/*rest`);
-  const showcaseMatch = useMatch(() => `${applicationBase()}/groups/:groupId/showcase`);
-  const newLotMatch = useMatch(() => `${applicationBase()}/groups/:groupId/opportunities/new`);
-  const boardMatch = useMatch(() => `${applicationBase()}/groups/:groupId/board`);
-  const bidsMatch = useMatch(() => `${applicationBase()}/groups/:groupId/bids`);
-  const importMatch = useMatch(() => `${applicationBase()}/groups/:groupId/import`);
-  const membersMatch = useMatch(() => `${applicationBase()}/groups/:groupId/settings`);
-  const groupsMatch = useMatch(() => `${applicationBase()}/groups`);
-  const pathFor = (path: (id: string) => string): string => {
-    const id = groupId();
-    return id == null ? groupsPath() : path(id);
-  };
-  const isOnLots = (): boolean =>
-    listMatch() != null || lotMatch() != null || showcaseMatch() != null || newLotMatch() != null;
-  const isOnGroups = (): boolean => membersMatch() != null || groupsMatch() != null;
-  const links = (): readonly NavigationLink[] => [
-    { href: pathFor(groupLotsPath), isCurrent: isOnLots(), label: copy.lots },
-    { href: pathFor(boardPath), isCurrent: boardMatch() != null, label: copy.triage },
-    { href: pathFor(bidsPath), isCurrent: bidsMatch() != null, label: copy.bids },
+function Navigation(props: NavigationProps): ReactNode {
+  const groupMatch = useMatch('/groups/:groupId/*');
+  const screenGroupId = useCurrentGroupId();
+  const groupId = groupMatch?.params.groupId ?? screenGroupId;
+  const isOnList = useMatch('/groups/:groupId') != null;
+  const isOnLot = useMatch('/opportunities/*') != null;
+  const isOnNewLot = useMatch('/groups/:groupId/opportunities/new') != null;
+  const isOnBoard = useMatch('/groups/:groupId/board') != null;
+  const isOnBids = useMatch('/groups/:groupId/bids') != null;
+  const isOnImport = useMatch('/groups/:groupId/import') != null;
+  const isOnMembers = useMatch('/groups/:groupId/settings') != null;
+  const isOnGroupList = useMatch('/groups') != null;
+  const pathFor = (path: (id: string) => string): string =>
+    groupId == null ? groupsPath() : path(groupId);
+  const isOnGroups = isOnMembers || isOnGroupList;
+  const links: readonly NavigationLink[] = [
+    {
+      href: pathFor(groupLotsPath),
+      isCurrent: isOnList || isOnLot || isOnNewLot,
+      label: copy.lots,
+    },
+    { href: pathFor(boardPath), isCurrent: isOnBoard, label: copy.triage },
+    { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bids },
   ];
   return (
-    <nav aria-label={copy.navigation} class={props.isTabBar ? 'tab-navigation' : 'app-navigation'}>
-      <For each={links()}>{(link) => <NavigationItem isTabBar={props.isTabBar} link={link} />}</For>
-      <Show
-        fallback={
-          <NavigationItem
-            isTabBar
-            link={{ href: pathFor(membersPath), isCurrent: isOnGroups(), label: copy.groups }}
-          />
-        }
-        when={!props.isTabBar}
-      >
-        <GroupsMenu groupId={groupId()} isCurrent={isOnGroups()} />
-      </Show>
+    <nav
+      aria-label={copy.navigation}
+      className={props.isTabBar ? 'tab-navigation' : 'app-navigation'}
+    >
+      {links.map((link) => (
+        <NavigationItem isTabBar={props.isTabBar} key={link.label} link={link} />
+      ))}
+      {props.isTabBar ? (
+        <NavigationItem
+          isTabBar
+          link={{ href: pathFor(membersPath), isCurrent: isOnGroups, label: copy.groups }}
+        />
+      ) : (
+        <GroupsMenu groupId={groupId} isCurrent={isOnGroups} />
+      )}
       <NavigationItem
         isTabBar={props.isTabBar}
-        link={{ href: pathFor(importPath), isCurrent: importMatch() != null, label: copy.imports }}
+        link={{ href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports }}
       />
     </nav>
   );
 }
 
-function NavigationItem(props: NavigationItemProps): JSX.Element {
+function NavigationItem(props: NavigationItemProps): ReactNode {
   return (
     <a
       aria-current={props.link.isCurrent ? 'page' : undefined}
-      class={props.isTabBar ? 'tab' : 'navigation-link'}
+      className={props.isTabBar ? 'tab' : 'navigation-link'}
       href={props.link.href}
     >
       {props.link.label}
@@ -159,71 +135,64 @@ function NavigationItem(props: NavigationItemProps): JSX.Element {
   );
 }
 
-function GroupsMenu(props: GroupsMenuProps): JSX.Element {
+function GroupsMenu(props: GroupsMenuProps): ReactNode {
   const account = useAccount();
-  let menu: HTMLDetailsElement | null = null;
-  const close = (): void => {
-    menu?.removeAttribute('open');
-  };
-  useOutsideClick(() => menu, close);
   return (
-    <details
-      class="groups-menu"
-      onToggle={(event) => {
-        if (event.currentTarget.open) {
-          refresh(account.view);
+    <Menu.Root
+      onOpenChange={(isOpen) => {
+        if (isOpen) {
+          account.reload();
         }
       }}
-      ref={(element) => {
-        menu = element;
-      }}
     >
-      <summary class="navigation-link" data-current={props.isCurrent ? 'true' : undefined}>
+      <Menu.Trigger className="navigation-link" data-current={props.isCurrent ? 'true' : undefined}>
         {copy.groups}
-      </summary>
-      <div class="menu-panel groups-panel">
-        <p class="menu-label">{copy.groups}</p>
-        <Errored fallback={null}>
-          <Loading fallback={null}>
-            <GroupChoices groupId={props.groupId} onChoose={close} />
-          </Loading>
-        </Errored>
-        <a class="group-choice" data-tone="quiet" href={groupsPath()} onClick={close}>
-          <Icon kind={IconKind.PLUS} />
-          {copy.joinOrCreateGroup}
-        </a>
-      </div>
-    </details>
-  );
-}
-
-function GroupChoices(props: GroupChoicesProps): JSX.Element {
-  const account = useAccount();
-  return (
-    <For each={account.view().groups}>
-      {(group) => (
-        <a
-          aria-current={group.id === props.groupId ? 'true' : undefined}
-          class="group-choice"
-          href={membersPath(group.id)}
-          onClick={props.onChoose}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          align="start"
+          className="menu-positioner"
+          sideOffset={MENU_OFFSET_IN_PIXELS}
         >
-          {group.name}
-          <Show when={group.id === props.groupId}>
-            <Icon kind={IconKind.CHECK} />
-          </Show>
-        </a>
-      )}
-    </For>
+          <Menu.Popup className="menu-panel groups-panel">
+            <Menu.Group>
+              <Menu.GroupLabel className="menu-label">{copy.groups}</Menu.GroupLabel>
+              {(account.view?.groups ?? []).map((group) => (
+                <Menu.LinkItem
+                  aria-current={group.id === props.groupId ? 'true' : undefined}
+                  className="group-choice"
+                  closeOnClick
+                  href={membersPath(group.id)}
+                  key={group.id}
+                >
+                  {group.name}
+                  {group.id === props.groupId ? <Icon kind={IconKind.CHECK} /> : null}
+                </Menu.LinkItem>
+              ))}
+            </Menu.Group>
+            <Menu.LinkItem
+              className="group-choice"
+              closeOnClick
+              data-tone="quiet"
+              href={groupsPath()}
+            >
+              <Icon kind={IconKind.PLUS} />
+              {copy.joinOrCreateGroup}
+            </Menu.LinkItem>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
-function ThemeToggle(): JSX.Element {
+function ThemeToggle(): ReactNode {
+  const theme = useCurrentTheme();
   return (
     <IconButton
-      icon={isDarkShown(currentTheme()) ? IconKind.SUN : IconKind.MOON}
+      icon={isDarkShown(theme) ? IconKind.SUN : IconKind.MOON}
       label={copy.theme}
-      onClick={() => chooseTheme(toggledTheme(shownTheme()))}
+      onClick={() => chooseTheme(toggledTheme(theme))}
       shape={IconButtonShape.SQUARE}
       title={copy.theme}
     />
@@ -250,11 +219,6 @@ type GroupsMenuProps = {
   isCurrent: boolean;
 };
 
-type GroupChoicesProps = {
-  groupId: string | null;
-  onChoose: () => void;
-};
-
 type ShellProps = {
-  children?: JSX.Element;
+  children: ReactNode;
 };

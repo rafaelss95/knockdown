@@ -1,12 +1,12 @@
-import type { JSX } from '@solidjs/web';
+import type { ReactNode } from 'react';
 import type { RulerGeometry } from '#source/client/ruler-geometry.ts';
 import { hammerPosition, hammerWidth, rulerHeight } from '#source/client/ruler-geometry.ts';
 
-export function RulerSegments(props: RulerSegmentsProps): JSX.Element {
+export function RulerSegments(props: RulerSegmentsProps): ReactNode {
   return (
     <>
       <rect
-        class="segment-bid"
+        className="segment-bid"
         data-part="segment-bid"
         height={rulerHeight()}
         width={props.geometry.bid.width}
@@ -14,7 +14,7 @@ export function RulerSegments(props: RulerSegmentsProps): JSX.Element {
         y="0"
       />
       <rect
-        class="segment-cost"
+        className="segment-cost"
         data-part="segment-cost"
         height={rulerHeight()}
         width={props.geometry.costs.width}
@@ -22,7 +22,7 @@ export function RulerSegments(props: RulerSegmentsProps): JSX.Element {
         y="0"
       />
       <rect
-        class={props.geometry.isLoss ? 'segment-loss' : 'segment-profit'}
+        className={props.geometry.isLoss ? 'segment-loss' : 'segment-profit'}
         data-part="segment-profit"
         height={rulerHeight()}
         width={props.geometry.profit.width}
@@ -30,7 +30,7 @@ export function RulerSegments(props: RulerSegmentsProps): JSX.Element {
         y="0"
       />
       <rect
-        class="hammer-mark"
+        className="hammer-mark"
         data-part="hammer-mark"
         height={rulerHeight()}
         width={hammerWidth()}

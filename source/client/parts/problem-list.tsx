@@ -1,17 +1,16 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
 import { problemText } from '#source/client/copy.ts';
 
-export function ProblemList(props: ProblemListProps): JSX.Element {
-  return (
-    <Show when={props.problems.length > 0}>
-      <ul class="stack" role="alert">
-        <For each={props.problems}>
-          {(problem) => <li class="warning">{problemText(problem)}</li>}
-        </For>
-      </ul>
-    </Show>
-  );
+export function ProblemList(props: ProblemListProps): ReactNode {
+  return props.problems.length > 0 ? (
+    <ul className="stack" role="alert">
+      {props.problems.map((problem) => (
+        <li key={problem} className="warning">
+          {problemText(problem)}
+        </li>
+      ))}
+    </ul>
+  ) : null;
 }
 
 type ProblemListProps = {

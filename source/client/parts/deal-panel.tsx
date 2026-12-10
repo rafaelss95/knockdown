@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { DealMember } from '#source/contract/shared.ts';
 import type { GroupPlan } from '#source/domain/group.ts';
@@ -24,101 +24,102 @@ import {
   optionalCents,
   submittedForm,
 } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { groupSimulationPath } from '#source/client/paths.ts';
 import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group.ts';
 
-export function DealPanel(props: DealPanelProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
-  const opportunityId = (): string => props.view.opportunity.id;
-  const plan = (): GroupPlan | null => props.view.analysis.groupPlan;
-  const chooseMode = async (event: SubmitEvent): Promise<void> => {
+export function DealPanel(props: DealPanelProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const opportunityId: string = props.view.opportunity.id;
+  const plan: GroupPlan | null = props.view.analysis.groupPlan;
+  const chooseMode = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     const shareMode =
       enumValue(Object.values(ShareMode), formText(form, 'shareMode')) ?? ShareMode.EQUAL;
-    await action.run(async () => chooseShareMode(opportunityId(), { shareMode }));
+    await action.run(async () => chooseShareMode(opportunityId, { shareMode }));
   };
   return (
-    <section aria-labelledby="deal-title" class="panel">
+    <section aria-labelledby="deal-title" className="panel">
       <h2 id="deal-title">{copy.members}</h2>
       <p>
         <button
-          class="button button-quiet"
+          className="button button-quiet"
           disabled={action.isSaving()}
-          onClick={() => action.run(async () => joinDeal(opportunityId()))}
+          onClick={() => action.run(async () => joinDeal(opportunityId))}
           type="button"
         >
           {copy.join}
         </button>
       </p>
-      <form class="form form-inline" onSubmit={chooseMode}>
-        <label for="share-mode">{copy.shareMode}</label>
-        <select id="share-mode" name="shareMode">
-          <For each={Object.values(ShareMode)}>
-            {(mode) => (
-              <option selected={props.view.opportunity.shareMode === mode} value={mode}>
-                {shareModeLabel(mode)}
-              </option>
-            )}
-          </For>
+      <form
+        className="form form-inline"
+        key={props.view.opportunity.shareMode}
+        onSubmit={chooseMode}
+      >
+        <label htmlFor="share-mode">{copy.shareMode}</label>
+        <select defaultValue={props.view.opportunity.shareMode} id="share-mode" name="shareMode">
+          {Object.values(ShareMode).map((mode) => (
+            <option key={mode} value={mode}>
+              {shareModeLabel(mode)}
+            </option>
+          ))}
         </select>
-        <button class="button" disabled={action.isSaving()} type="submit">
+        <button className="button" disabled={action.isSaving()} type="submit">
           {copy.save}
         </button>
       </form>
       <ProblemList problems={action.problems()} />
-      <ul class="stack">
-        <For each={props.view.analysis.members}>
-          {(member, index) => (
-            <MemberItem
-              index={index()}
-              member={member}
-              onView={props.onView}
-              opportunityId={opportunityId()}
-              view={props.view}
-            />
-          )}
-        </For>
+      <ul className="stack">
+        {props.view.analysis.members.map((member, index) => (
+          <MemberItem
+            key={contentKey(member)}
+            index={index}
+            member={member}
+            onView={props.onView}
+            opportunityId={opportunityId}
+            view={props.view}
+          />
+        ))}
       </ul>
-      <For each={props.view.analysis.groupProblems}>
-        {(problem) => (
-          <p class="warning">{groupProblemText(problem, props.view.analysis.members)}</p>
-        )}
-      </For>
-      <Show when={plan()}>
-        {(current) => (
+      {props.view.analysis.groupProblems.map((problem) => (
+        <p key={problem} className="warning">
+          {groupProblemText(problem, props.view.analysis.members)}
+        </p>
+      ))}
+      {((current) =>
+        current ? (
           <>
-            <dl class="figures">
-              <div class="figure-item">
+            <dl className="figures">
+              <div className="figure-item">
                 <dt>{copy.pocketCeiling}</dt>
-                <dd>{formatMoney(current().pocketCeilingInCents)}</dd>
+                <dd>{formatMoney(current.pocketCeilingInCents)}</dd>
               </div>
-              <div class="figure-item">
+              <div className="figure-item">
                 <dt>{copy.pocketBidLimit}</dt>
-                <dd>{formatMoney(current().pocketBidLimitInCents)}</dd>
+                <dd>{formatMoney(current.pocketBidLimitInCents)}</dd>
               </div>
-              <div class="figure-item">
+              <div className="figure-item">
                 <dt>{copy.ceiling}</dt>
-                <dd>{formatMoney(current().groupBidCeilingInCents)}</dd>
+                <dd>{formatMoney(current.groupBidCeilingInCents)}</dd>
               </div>
             </dl>
-            <p class="muted">{bindingLabel(current().bindingLimit)}</p>
+            <p className="muted">{bindingLabel(current.bindingLimit)}</p>
           </>
-        )}
-      </Show>
-      <a href={groupSimulationPath(opportunityId())}>{copy.simulateGroup}</a>
+        ) : null)(plan)}
+      <a href={groupSimulationPath(opportunityId)}>{copy.simulateGroup}</a>
     </section>
   );
 }
 
-function MemberItem(props: MemberItemProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
+function MemberItem(props: MemberItemProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
   const memberPlan = (): MemberPlan | null =>
     props.view.analysis.groupPlan?.members[props.index] ?? null;
   const isLimiting = (): boolean =>
     props.view.analysis.groupPlan?.limitingMemberIndexes.includes(props.index) === true;
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     await action.run(async () =>
       updateDealMember(props.opportunityId, props.member.personId, {
@@ -129,54 +130,53 @@ function MemberItem(props: MemberItemProps): JSX.Element {
     );
   };
   return (
-    <li class="member">
+    <li className="member">
       <p>
-        <span class="person-mark">{props.index + 1}</span> {props.member.displayName} ·{' '}
+        <span className="person-mark">{props.index + 1}</span> {props.member.displayName} ·{' '}
         {roleLabel(props.member.role)}
-        <Show when={isLimiting()}>
-          {' '}
-          <span class="badge">{copy.limitingMember}</span>
-        </Show>
+        {isLimiting() ? (
+          <>
+            {' '}
+            <span className="badge">{copy.limitingMember}</span>
+          </>
+        ) : null}
       </p>
-      <Show when={memberPlan()}>
-        {(current) => (
-          <p class="muted">
-            {copy.bidAmount} {formatMoney(current().bidShareInCents)} · {copy.cashBeforeSale}{' '}
-            {formatMoney(current().cashBeforeSaleInCents)} · {copy.profitShare}{' '}
-            {formatMoney(current().profitShareInCents)} · {copy.shortfall}{' '}
-            {formatMoney(current().shortfallInCents)}
+      {((current) =>
+        current ? (
+          <p className="muted">
+            {copy.bidAmount} {formatMoney(current.bidShareInCents)} · {copy.cashBeforeSale}{' '}
+            {formatMoney(current.cashBeforeSaleInCents)} · {copy.profitShare}{' '}
+            {formatMoney(current.profitShareInCents)} · {copy.shortfall}{' '}
+            {formatMoney(current.shortfallInCents)}
           </p>
-        )}
-      </Show>
-      <form class="form form-inline" onSubmit={submit}>
-        <label for={`contribution-${props.member.personId}`}>{copy.maximumContribution}</label>
+        ) : null)(memberPlan())}
+      <form className="form form-inline" key={contentKey(props.member)} onSubmit={submit}>
+        <label htmlFor={`contribution-${props.member.personId}`}>{copy.maximumContribution}</label>
         <input
           defaultValue={centsToField(props.member.maximumContributionInCents)}
           id={`contribution-${props.member.personId}`}
-          inputmode="decimal"
+          inputMode="decimal"
           name="maximumContribution"
           type="text"
         />
-        <label for={`typed-share-${props.member.personId}`}>{copy.typedShare}</label>
+        <label htmlFor={`typed-share-${props.member.personId}`}>{copy.typedShare}</label>
         <input
           defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
           id={`typed-share-${props.member.personId}`}
-          inputmode="decimal"
+          inputMode="decimal"
           name="typedShare"
           type="text"
         />
-        <label for={`role-${props.member.personId}`}>{copy.role}</label>
-        <select id={`role-${props.member.personId}`} name="role">
-          <For each={Object.values(MemberRole)}>
-            {(role) => (
-              <option selected={props.member.role === role} value={role}>
-                {roleLabel(role)}
-              </option>
-            )}
-          </For>
+        <label htmlFor={`role-${props.member.personId}`}>{copy.role}</label>
+        <select defaultValue={props.member.role} id={`role-${props.member.personId}`} name="role">
+          {Object.values(MemberRole).map((role) => (
+            <option key={role} value={role}>
+              {roleLabel(role)}
+            </option>
+          ))}
         </select>
         <ProblemList problems={action.problems()} />
-        <button class="button" disabled={action.isSaving()} type="submit">
+        <button className="button" disabled={action.isSaving()} type="submit">
           {copy.save}
         </button>
       </form>

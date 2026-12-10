@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { createGroup, signIn } from '#source/application/people.ts';
 import { initialsOf } from '#source/client/account.ts';

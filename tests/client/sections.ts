@@ -1,5 +1,4 @@
-import { fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { fireEvent, screen } from '@testing-library/react';
 
 const PANEL_HEADING_LEVEL = 2;
 
@@ -17,7 +16,6 @@ export function sectionNamed(name: string, level?: number): HTMLElement {
       break;
     }
     fireEvent.click(tab);
-    flush();
     heading = find();
   }
   if (heading == null) {

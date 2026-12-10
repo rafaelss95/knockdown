@@ -11,7 +11,7 @@ test('accepts imports that follow the dependency rule', () => {
     'source/checks/rule.ts':
       'import { readFileSync } from "node:fs";\nimport ts from "typescript";\nexport const rule = [readFileSync, ts];\n',
     'source/client/screen.tsx':
-      'import { useParams } from "@solidjs/router";\nimport { render } from "@solidjs/web";\nimport { createSignal } from "solid-js";\nimport type { GroupsView } from "#source/contract/api.ts";\nimport "#source/client/main.css";\nexport const screen = [useParams, render, createSignal];\n',
+      'import { Dialog } from "@base-ui/react/dialog";\nimport { motion } from "motion/react";\nimport { useState } from "react";\nimport { createRoot } from "react-dom/client";\nimport { useParams } from "react-router";\nimport type { GroupsView } from "#source/contract/api.ts";\nimport "#source/client/main.css";\nexport const screen = [Dialog, motion, useState, createRoot, useParams];\n',
     'source/domain/money.ts': 'export const money = 1;\n',
     'source/infrastructure/setup.ts': 'export const setup = 1;\n',
     'source/infrastructure/worker.ts':
@@ -41,7 +41,7 @@ test('rejects packages, built-ins, unknown layers, and other roots outside the c
     'source/client/ruler.ts':
       'import { open } from "#source/application/open.ts";\nexport const ruler = open;\n',
     'source/client/screen.tsx':
-      'import { useState } from "react";\nexport const screen = useState;\n',
+      'import { createSignal } from "solid-js";\nexport const screen = createSignal;\n',
     'source/domain/money.ts':
       'import { helper } from "#tests/helper.ts";\nexport const money = helper;\n',
     'source/helpers.ts': 'export const helper = 1;\n',
@@ -51,7 +51,7 @@ test('rejects packages, built-ins, unknown layers, and other roots outside the c
   expect(architectureProblems(root)).toEqual([
     'source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins',
     'source/client/ruler.ts imports #source/application/open.ts, but the client layer may only depend on client, contract, or domain',
-    'source/client/screen.tsx imports react, but the client layer may only use @solidjs/router, @solidjs/web, or solid-js',
+    'source/client/screen.tsx imports solid-js, but the client layer may only use @base-ui/react/checkbox, @base-ui/react/dialog, @base-ui/react/drawer, @base-ui/react/field, @base-ui/react/input, @base-ui/react/menu, @base-ui/react/popover, @base-ui/react/radio, @base-ui/react/radio-group, @base-ui/react/select, @base-ui/react/slider, @base-ui/react/tabs, @base-ui/react/tooltip, motion/react, react, react-dom/client, or react-router',
     'source/domain/money.ts imports #tests/helper.ts, but only the checks layer may use packages or other import roots',
     'source/helpers.ts must live in one of the adapters, application, checks, client, contract, domain, or infrastructure layers',
     'source/infrastructure/worker.ts imports library, but only the checks layer may use packages or other import roots',

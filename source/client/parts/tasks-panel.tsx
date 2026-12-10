@@ -1,5 +1,4 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { Task } from '#source/domain/tasks.ts';
 import {
@@ -9,27 +8,26 @@ import {
   taskReasonText,
   taskText,
 } from '#source/client/copy.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { taskEffects } from '#source/domain/tasks.ts';
 
-export function TasksPanel(props: TasksPanelProps): JSX.Element {
+export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>
     props.view.people.find((person) => person.id === personId)?.displayName ?? '';
   return (
-    <section aria-labelledby="tasks-title" class="panel">
+    <section aria-labelledby="tasks-title" className="panel">
       <h2 id="tasks-title">{copy.tasks}</h2>
-      <ul class="stack">
-        <For each={props.view.analysis.tasks}>
-          {(task) => (
-            <li>
-              <p data-critical={String(task.isCritical)}>{taskText(task)}</p>
-              <p class="muted">
-                {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
-                {taskEvidenceText(task.kind)} {copy.suggestedPerson}:{' '}
-                {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}
-              </p>
-            </li>
-          )}
-        </For>
+      <ul className="stack">
+        {props.view.analysis.tasks.map((task) => (
+          <li key={contentKey(task)}>
+            <p data-critical={String(task.isCritical)}>{taskText(task)}</p>
+            <p className="muted">
+              {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
+              {taskEvidenceText(task.kind)} {copy.suggestedPerson}: {nameOf(task.suggestedPersonId)}
+              . {taskEffectsText(task)}
+            </p>
+          </li>
+        ))}
       </ul>
     </section>
   );

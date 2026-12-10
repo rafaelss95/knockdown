@@ -10,7 +10,7 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 4. Run `npm run database:migrate` to create the local D1 database.
 5. Run `npm run dev` and open `http://localhost:8787`.
 
-`npm run dev` builds the Solid app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
+`npm run dev` builds the React app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
 
 ## One-time Cloudflare setup
 

@@ -1,22 +1,19 @@
-import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import type { ReactNode } from 'react';
 import { copy, evidenceLabel } from '#source/client/copy.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
-export function EvidenceFields(props: EvidenceFieldsProps): JSX.Element {
+export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
   return (
     <>
-      <label for={`${props.prefix}-evidence`}>{copy.evidence}</label>
-      <select id={`${props.prefix}-evidence`} name="evidence">
-        <For each={Object.values(EvidenceClass)}>
-          {(item) => (
-            <option selected={props.evidenceClass === item} value={item}>
-              {evidenceLabel(item)}
-            </option>
-          )}
-        </For>
+      <label htmlFor={`${props.prefix}-evidence`}>{copy.evidence}</label>
+      <select defaultValue={props.evidenceClass} id={`${props.prefix}-evidence`} name="evidence">
+        {Object.values(EvidenceClass).map((item) => (
+          <option key={item} value={item}>
+            {evidenceLabel(item)}
+          </option>
+        ))}
       </select>
-      <label for={`${props.prefix}-source`}>{copy.source}</label>
+      <label htmlFor={`${props.prefix}-source`}>{copy.source}</label>
       <input defaultValue={props.source} id={`${props.prefix}-source`} name="source" type="text" />
     </>
   );

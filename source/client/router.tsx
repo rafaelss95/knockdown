@@ -1,5 +1,5 @@
-import { createRouter } from '@solidjs/router';
-import { applicationBase } from '#source/client/paths.ts';
+import type { ReactNode } from 'react';
+import { Route, Routes } from 'react-router';
 import { BidsScreen } from '#source/client/screens/bids.tsx';
 import { BoardScreen } from '#source/client/screens/board.tsx';
 import { DossierScreen } from '#source/client/screens/dossier.tsx';
@@ -13,27 +13,26 @@ import { MembersScreen } from '#source/client/screens/members.tsx';
 import { MissingScreen } from '#source/client/screens/missing.tsx';
 import { NewLotScreen } from '#source/client/screens/new-lot.tsx';
 import { OnboardingScreen } from '#source/client/screens/onboarding.tsx';
-import { ShowcaseScreen } from '#source/client/screens/showcase.tsx';
 
-export const Router = createRouter({
-  base: applicationBase(),
-  routes: [
-    { component: HomeScreen, path: '/' },
-    { component: OnboardingScreen, path: '/onboarding' },
-    { component: GroupsScreen, path: '/groups' },
-    { component: GroupLotsScreen, path: '/groups/:groupId' },
-    { component: BoardScreen, path: '/groups/:groupId/board' },
-    { component: ShowcaseScreen, path: '/groups/:groupId/showcase' },
-    { component: BidsScreen, path: '/groups/:groupId/bids' },
-    { component: MembersScreen, path: '/groups/:groupId/settings' },
-    { component: ImportScreen, path: '/groups/:groupId/import' },
-    { component: NewLotScreen, path: '/groups/:groupId/opportunities/new' },
-    { component: LotScreen, path: '/opportunities/:opportunityId' },
-    { component: DossierScreen, path: '/opportunities/:opportunityId/dossier' },
-    {
-      component: GroupSimulationScreen,
-      path: '/opportunities/:opportunityId/group-simulation',
-    },
-    { component: MissingScreen, path: '*404' },
-  ],
-});
+export function ApplicationRoutes(): ReactNode {
+  return (
+    <Routes>
+      <Route element={<HomeScreen />} path="/" />
+      <Route element={<OnboardingScreen />} path="/onboarding" />
+      <Route element={<GroupsScreen />} path="/groups" />
+      <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
+      <Route element={<BoardScreen />} path="/groups/:groupId/board" />
+      <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
+      <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
+      <Route element={<ImportScreen />} path="/groups/:groupId/import" />
+      <Route element={<NewLotScreen />} path="/groups/:groupId/opportunities/new" />
+      <Route element={<LotScreen />} path="/opportunities/:opportunityId" />
+      <Route element={<DossierScreen />} path="/opportunities/:opportunityId/dossier" />
+      <Route
+        element={<GroupSimulationScreen />}
+        path="/opportunities/:opportunityId/group-simulation"
+      />
+      <Route element={<MissingScreen />} path="*" />
+    </Routes>
+  );
+}

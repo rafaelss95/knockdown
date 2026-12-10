@@ -101,7 +101,7 @@ export async function removeComparable(
   );
 }
 
-export async function useComparablePrice(opportunityId: string): Promise<LotPageView> {
+export async function adoptComparablePrice(opportunityId: string): Promise<LotPageView> {
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/comparables/sale-price`, {});
 }
 

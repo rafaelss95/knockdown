@@ -1,5 +1,7 @@
 # Solid migration plan
 
+This plan is a record. In December 2026 the screens moved from Solid to React with Base UI and Motion (D-77).
+
 The owner chose to build the screens with Solid 2.0 instead of HTML assembled in the Worker (D-64). This plan is the handoff for that work. It lists the target, the order of the steps, and the rules that keep the repository's guardrails green on every step. Update it in the same commit that finishes a step.
 
 ## Target

@@ -7,7 +7,7 @@ const stateToken = /^(?:is|has)-[a-z0-9-]+$/u;
 export function classProblems(filePath: string, text: string): readonly string[] {
   const problems: string[] = [];
   if (isMarkupFile(filePath) || isScriptFile(filePath)) {
-    for (const match of text.matchAll(/class="([^"]*)"/gu)) {
+    for (const match of text.matchAll(/\bclass(?:Name)?="([^"]*)"/gu)) {
       const tokens = (match[1] ?? '')
         .trim()
         .split(/\s+/u)

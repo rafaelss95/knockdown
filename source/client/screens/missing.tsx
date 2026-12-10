@@ -1,4 +1,4 @@
-import type { JSX } from '@solidjs/web';
+import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ButtonLink } from '#source/client/parts/button.tsx';
@@ -6,10 +6,10 @@ import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { groupsPath } from '#source/client/paths.ts';
 
-export function MissingScreen(): JSX.Element {
-  usePageTitle(() => copy.missingPageTitle);
+export function MissingScreen(): ReactNode {
+  usePageTitle(copy.missingPageTitle);
   return (
-    <div class="state-page">
+    <div className="state-page">
       <EmptyState
         icon={IconKind.DASHED}
         text={copy.missingPageHelp}

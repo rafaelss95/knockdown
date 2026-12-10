@@ -125,7 +125,7 @@ function classProblems(filePath: string, text: string): readonly string[] {
       problems.push(...nameProblem(filePath, name));
     }
   }
-  for (const match of text.matchAll(/\bclass="([^"]*)"/gu)) {
+  for (const match of text.matchAll(/\bclass(?:Name)?="([^"]*)"/gu)) {
     const value = match[1] ?? '';
     for (const name of value.split(/\s+/u)) {
       if (name.length > 0) {

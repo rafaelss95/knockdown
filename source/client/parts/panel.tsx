@@ -1,27 +1,28 @@
-import type { JSX } from '@solidjs/web';
-import { createUniqueId, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useId } from 'react';
 
 export enum PanelStyle {
   FRAMED = 'framed',
   PLAIN = 'plain',
 }
 
-export function Panel(props: PanelProps): JSX.Element {
-  const titleId = createUniqueId();
+export function Panel(props: PanelProps): ReactNode {
+  const titleId = useId();
   return (
     <section
       aria-labelledby={titleId}
-      class="panel"
+      className="panel"
       data-part={props.part}
       data-style={props.look === PanelStyle.FRAMED ? 'framed' : undefined}
     >
-      <div class="panel-head">
-        <h2 class={props.look === PanelStyle.FRAMED ? 'panel-title' : 'panel-label'} id={titleId}>
+      <div className="panel-head">
+        <h2
+          className={props.look === PanelStyle.FRAMED ? 'panel-title' : 'panel-label'}
+          id={titleId}
+        >
           {props.title}
         </h2>
-        <Show when={props.note}>
-          <span class="panel-note">{props.note}</span>
-        </Show>
+        {props.note ? <span className="panel-note">{props.note}</span> : null}
       </div>
       {props.children}
     </section>
@@ -29,9 +30,9 @@ export function Panel(props: PanelProps): JSX.Element {
 }
 
 type PanelProps = {
-  children: JSX.Element;
+  children: ReactNode;
   look: PanelStyle;
-  note?: JSX.Element;
+  note?: ReactNode;
   part?: string;
   title: string;
 };

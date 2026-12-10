@@ -1,5 +1,6 @@
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import type { FormSubmit } from '#source/client/forms.ts';
 import type { LotPageView, RecordReadingRequest } from '#source/contract/api.ts';
 import type { AlertEntry } from '#source/domain/record-reading.ts';
 import { saveRecordReading } from '#source/client/api/lots.ts';
@@ -21,8 +22,9 @@ import {
   optionalCents,
   submittedForm,
 } from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
-import { createViewAction } from '#source/client/parts/view-action.ts';
+import { useViewAction } from '#source/client/parts/view-action.ts';
 import { readRecordText } from '#source/client/record-text.ts';
 import {
   AlertWeight,
@@ -37,15 +39,16 @@ import {
 const NOTIFIED = 'true';
 const UNNOTIFIED = 'false';
 
-export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element {
-  const action = createViewAction<LotPageView>((view) => props.onView(view));
+export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
+  const action = useViewAction<LotPageView>((view) => props.onView(view));
   const reading = (): RecordReadingRequest => props.view.opportunity.recordReading;
-  let form: HTMLFormElement | null = null;
-  const submit = async (event: SubmitEvent): Promise<void> => {
+  const formElement = useRef<HTMLFormElement | null>(null);
+  const submit = async (event: FormSubmit): Promise<void> => {
     const data = submittedForm(event);
     await action.run(async () => saveRecordReading(props.view.opportunity.id, readingFrom(data)));
   };
   const markFromText = (): void => {
+    const form = formElement.current;
     const textArea = form?.querySelector('textarea');
     if (form == null || !(textArea instanceof HTMLTextAreaElement)) {
       return;
@@ -60,71 +63,63 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
     }
   };
   return (
-    <section aria-labelledby="record-title" class="panel">
+    <section aria-labelledby="record-title" className="panel">
       <h2 id="record-title">{copy.recordReading}</h2>
       <RiskSummary alerts={props.view.analysis.recordAlerts} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <details>
         <summary>{copy.changeRecordReading}</summary>
-        <form
-          class="form"
-          onSubmit={submit}
-          ref={(element) => {
-            form = element;
-          }}
-        >
-          <label for="record-object">{copy.saleObject}</label>
+        <form className="form" key={contentKey(reading())} onSubmit={submit} ref={formElement}>
+          <label htmlFor="record-object">{copy.saleObject}</label>
           <select id="record-object" name="saleObject">
-            <For each={Object.values(SaleObject)}>
-              {(saleObject) => (
-                <option selected={reading().saleObject === saleObject} value={saleObject}>
-                  {saleObjectLabel(saleObject)}
-                </option>
-              )}
-            </For>
+            {Object.values(SaleObject).map((saleObject) => (
+              <option
+                key={saleObject}
+                selected={reading().saleObject === saleObject}
+                value={saleObject}
+              >
+                {saleObjectLabel(saleObject)}
+              </option>
+            ))}
           </select>
-          <label for="record-balance">{copy.contractBalance}</label>
+          <label htmlFor="record-balance">{copy.contractBalance}</label>
           <input
             defaultValue={centsToField(reading().contractBalanceInCents)}
             id="record-balance"
-            inputmode="decimal"
+            inputMode="decimal"
             name="contractBalance"
             type="text"
           />
-          <label for="record-notice">{copy.noticeKind}</label>
-          <select id="record-notice" name="noticeKind">
+          <label htmlFor="record-notice">{copy.noticeKind}</label>
+          <select defaultValue={reading().noticeKind ?? ''} id="record-notice" name="noticeKind">
             <option value="">-</option>
-            <For each={Object.values(NoticeKind)}>
-              {(kind) => (
-                <option selected={reading().noticeKind === kind} value={kind}>
-                  {noticeKindLabel(kind)}
-                </option>
-              )}
-            </For>
+            {Object.values(NoticeKind).map((kind) => (
+              <option key={kind} value={kind}>
+                {noticeKindLabel(kind)}
+              </option>
+            ))}
           </select>
-          <label for="record-attachments">{copy.attachmentCount}</label>
+          <label htmlFor="record-attachments">{copy.attachmentCount}</label>
           <input
             defaultValue={String(reading().attachmentCount)}
             id="record-attachments"
-            inputmode="numeric"
+            inputMode="numeric"
             name="attachmentCount"
             type="text"
           />
-          <fieldset class="choices">
+          <fieldset className="choices">
             <legend>{copy.recordFlags}</legend>
-            <For each={recordFlags()}>
-              {(flag) => (
-                <label class="check">
-                  <input
-                    defaultChecked={reading().flags.includes(flag)}
-                    name="flags"
-                    type="checkbox"
-                    value={flag}
-                  />
-                  {recordFlagLabel(flag)}
-                </label>
-              )}
-            </For>
+            {recordFlags().map((flag) => (
+              <label key={flag} className="check">
+                <input
+                  defaultChecked={reading().flags.includes(flag)}
+                  name="flags"
+                  type="checkbox"
+                  value={flag}
+                />
+                {recordFlagLabel(flag)}
+              </label>
+            ))}
           </fieldset>
           <AnswerField
             answer={reading().isDebtorNotified}
@@ -136,7 +131,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
             id="record-dates-notified"
             label={copy.debtorToldOfDates}
           />
-          <label for="record-notified">{copy.mortgageCreditorNotified}</label>
+          <label htmlFor="record-notified">{copy.mortgageCreditorNotified}</label>
           <select id="record-notified" name="notified">
             <option selected={reading().isMortgageCreditorNotified == null} value="">
               {copy.unknownAnswer}
@@ -148,24 +143,24 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
               {copy.answerAgainst}
             </option>
           </select>
-          <label for="record-appraisal">{copy.appraisalDate}</label>
+          <label htmlFor="record-appraisal">{copy.appraisalDate}</label>
           <input
             defaultValue={reading().appraisalDate ?? ''}
             id="record-appraisal"
             name="appraisalDate"
             type="date"
           />
-          <label for="record-source">{copy.source}</label>
+          <label htmlFor="record-source">{copy.source}</label>
           <input defaultValue={reading().source} id="record-source" name="source" type="text" />
-          <label for="record-text">{copy.recordText}</label>
+          <label htmlFor="record-text">{copy.recordText}</label>
           <textarea id="record-text" name="recordText" />
-          <p class="muted">{copy.recordTextHelp}</p>
+          <p className="muted">{copy.recordTextHelp}</p>
           <ProblemList problems={action.problems()} />
-          <div class="button-row">
-            <button class="button button-quiet" onClick={markFromText} type="button">
+          <div className="button-row">
+            <button className="button button-quiet" onClick={markFromText} type="button">
               {copy.markFromText}
             </button>
-            <button class="button" disabled={action.isSaving()} type="submit">
+            <button className="button" disabled={action.isSaving()} type="submit">
               {copy.save}
             </button>
           </div>
@@ -175,10 +170,10 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): JSX.Element 
   );
 }
 
-function AnswerField(props: AnswerFieldProps): JSX.Element {
+function AnswerField(props: AnswerFieldProps): ReactNode {
   return (
     <>
-      <label for={props.id}>{props.label}</label>
+      <label htmlFor={props.id}>{props.label}</label>
       <select id={props.id} name={props.id}>
         <option selected={props.answer == null} value="">
           {copy.unknownAnswer}
@@ -194,10 +189,10 @@ function AnswerField(props: AnswerFieldProps): JSX.Element {
   );
 }
 
-function RiskSummary(props: RiskSummaryProps): JSX.Element {
+function RiskSummary(props: RiskSummaryProps): ReactNode {
   const level = (): RiskLevel => recordRiskLevel(props.alerts);
   return (
-    <p class="record-risk" data-tone={riskTone(level())}>
+    <p className="record-risk" data-tone={riskTone(level())}>
       <strong>
         {copy.recordRisk}: {riskLevelLabel(level())}.
       </strong>{' '}
@@ -225,19 +220,17 @@ function answerOf(form: FormData, name: string): boolean | null {
   return text.length === 0 ? null : text === NOTIFIED;
 }
 
-function AlertList(props: AlertListProps): JSX.Element {
-  return (
-    <Show fallback={<p class="muted">{copy.recordClear}</p>} when={props.alerts.length > 0}>
-      <ul class="stack record-alerts">
-        <For each={props.alerts}>
-          {(entry) => (
-            <li class="record-alert" data-tone={toneOf(entry.weight)}>
-              {recordAlertText(entry.alert)}
-            </li>
-          )}
-        </For>
-      </ul>
-    </Show>
+function AlertList(props: AlertListProps): ReactNode {
+  return props.alerts.length > 0 ? (
+    <ul className="stack record-alerts">
+      {props.alerts.map((entry) => (
+        <li key={contentKey(entry)} className="record-alert" data-tone={toneOf(entry.weight)}>
+          {recordAlertText(entry.alert)}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="muted">{copy.recordClear}</p>
   );
 }
 

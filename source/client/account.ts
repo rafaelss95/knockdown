@@ -1,17 +1,25 @@
-import type { SourceAccessor } from 'solid-js';
-import { createContext, createMemo, useContext } from 'solid-js';
+import { createContext, useContext } from 'react';
+import type { LoadedView } from '#source/client/loaded-view.ts';
 import type { GroupsView } from '#source/contract/api.ts';
 import { loadGroups } from '#source/client/api/groups.ts';
+import { useLoadedView } from '#source/client/loaded-view.ts';
 
 const INITIAL_COUNT = 2;
-export const AccountContext = createContext<Account>();
+const ACCOUNT_KEY = 'account';
+const AccountContext = createContext<LoadedView<GroupsView>>({
+  error: null,
+  reload: () => null,
+  show: () => null,
+  view: null,
+});
 
-export function createAccount(): Account {
-  const view = createMemo(async () => loadGroups());
-  return { view };
+export const AccountProvider = AccountContext.Provider;
+
+export function useAccountState(): LoadedView<GroupsView> {
+  return useLoadedView(loadGroups, ACCOUNT_KEY);
 }
 
-export function useAccount(): Account {
+export function useAccount(): LoadedView<GroupsView> {
   return useContext(AccountContext);
 }
 
@@ -25,7 +33,3 @@ export function initialsOf(displayName: string): string {
   const letters = last.length === 0 ? first.slice(0, INITIAL_COUNT) : `${first[0]}${last[0]}`;
   return letters.toUpperCase();
 }
-
-export type Account = {
-  view: SourceAccessor<GroupsView>;
-};

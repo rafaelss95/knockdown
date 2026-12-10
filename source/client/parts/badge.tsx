@@ -1,5 +1,4 @@
-import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/parts/icon.tsx';
 import { Icon } from '#source/client/parts/icon.tsx';
 
@@ -10,21 +9,21 @@ export enum BadgeTone {
   WARNING = 'warning',
 }
 
-export function Badge(props: BadgeProps): JSX.Element {
+export function Badge(props: BadgeProps): ReactNode {
   return (
     <span
-      class="badge"
+      className="badge"
       data-tone={props.tone === BadgeTone.NEUTRAL ? undefined : props.tone}
       data-weight={props.isStrong === true ? 'strong' : undefined}
     >
-      <Show when={props.icon}>{(kind) => <Icon kind={kind()} />}</Show>
+      {props.icon ? <Icon kind={props.icon} /> : null}
       {props.children}
     </span>
   );
 }
 
 type BadgeProps = {
-  children: JSX.Element;
+  children: ReactNode;
   icon?: IconKind;
   isStrong?: boolean;
   tone: BadgeTone;

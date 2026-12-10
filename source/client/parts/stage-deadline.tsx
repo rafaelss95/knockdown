@@ -1,43 +1,36 @@
-import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import type { ReactNode } from 'react';
 import type { UpcomingStage } from '#source/domain/sale-terms.ts';
 import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy.ts';
 import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
 
 const SOON_DAY_COUNT = 2;
 
-export function StageDeadline(props: StageDeadlineProps): JSX.Element {
+export function StageDeadline(props: StageDeadlineProps): ReactNode {
+  if (props.stage == null) {
+    return props.showsMissing ? <p className="deadline muted">{copy.auctionDatesPending}</p> : null;
+  }
   return (
-    <Show
-      fallback={
-        <Show when={props.showsMissing}>
-          <p class="deadline muted">{copy.auctionDatesPending}</p>
-        </Show>
-      }
-      when={props.stage}
-    >
-      {(stage) => (
-        <p class="deadline">
-          <span class="label">{copy.nextAuction}</span>{' '}
-          <time datetime={dateTimeOf(stage())}>
-            {stageLabel(stage().stageNumber)} ·{' '}
-            {momentText(formatCalendarDate(stage().startsOn), stage().startsAt)}
-          </time>{' '}
-          <span
-            class="badge"
-            data-tone={stage().dayCount <= SOON_DAY_COUNT ? 'warning' : undefined}
-          >
-            {dayCountText(stage().dayCount)}
+    <p className="deadline">
+      <span className="label">{copy.nextAuction}</span>{' '}
+      <time dateTime={dateTimeOf(props.stage)}>
+        {stageLabel(props.stage.stageNumber)} ·{' '}
+        {momentText(formatCalendarDate(props.stage.startsOn), props.stage.startsAt)}
+      </time>{' '}
+      <span
+        className="badge"
+        data-tone={props.stage.dayCount <= SOON_DAY_COUNT ? 'warning' : undefined}
+      >
+        {dayCountText(props.stage.dayCount)}
+      </span>
+      {props.showsPrice && props.stage.minimumPriceInCents != null ? (
+        <>
+          {' '}
+          <span className="muted">
+            {copy.stagePrice} {formatMoney(props.stage.minimumPriceInCents)}
           </span>
-          <Show when={props.showsPrice && stage().minimumPriceInCents != null}>
-            {' '}
-            <span class="muted">
-              {copy.stagePrice} {formatMoney(stage().minimumPriceInCents)}
-            </span>
-          </Show>
-        </p>
-      )}
-    </Show>
+        </>
+      ) : null}
+    </p>
   );
 }
 

@@ -1,99 +1,76 @@
-import type { JSX } from '@solidjs/web';
-import { Errored, For, Loading } from 'solid-js';
+import type { ReactNode } from 'react';
+import { Popover } from '@base-ui/react/popover';
 import { initialsOf, useAccount } from '#source/client/account.ts';
 import { copy } from '#source/client/copy.ts';
-import { useOutsideClick } from '#source/client/outside-click.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { signOutPath } from '#source/client/paths.ts';
-import { chooseTheme, currentTheme, Theme } from '#source/client/theme.ts';
+import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
 
+const POPUP_OFFSET_IN_PIXELS = 8;
 const themeChoices = [
-  [Theme.SYSTEM, copy.themeDevice],
-  [Theme.LIGHT, copy.themeLight],
-  [Theme.DARK, copy.themeDark],
+  { label: copy.themeDevice, theme: Theme.SYSTEM },
+  { label: copy.themeLight, theme: Theme.LIGHT },
+  { label: copy.themeDark, theme: Theme.DARK },
 ] as const;
 
-export function AccountMenu(props: AccountMenuProps): JSX.Element {
-  let menu: HTMLDetailsElement | null = null;
-  const close = (): void => {
-    menu?.removeAttribute('open');
-  };
-  useOutsideClick(() => menu, close);
-  return (
-    <details
-      class="account-menu"
-      data-placement={props.placement}
-      ref={(element) => {
-        menu = element;
-      }}
-    >
-      <summary class="account-button">
-        <Errored fallback={<span class="avatar" />}>
-          <Loading fallback={<span class="avatar" />}>
-            <AccountInitials />
-          </Loading>
-        </Errored>
-      </summary>
-      <div class="menu-panel account-panel">
-        <Errored fallback={null}>
-          <Loading fallback={null}>
-            <AccountIdentity />
-          </Loading>
-        </Errored>
-        <p class="account-source">{copy.accessIdentity}</p>
-        <hr class="menu-divider" />
-        <div aria-label={copy.theme} class="theme-choice" role="group">
-          <span class="menu-label">{copy.theme}</span>
-          <div class="segmented">
-            <For each={themeChoices}>
-              {([theme, label]) => (
-                <button
-                  aria-pressed={currentTheme() === theme ? 'true' : 'false'}
-                  class="segment"
-                  onClick={() => chooseTheme(theme)}
-                  type="button"
-                >
-                  {label}
-                </button>
-              )}
-            </For>
-          </div>
-        </div>
-        <button aria-disabled="true" class="menu-item" data-example="true" type="button">
-          <Icon kind={IconKind.BOOK} />
-          {copy.vocabulary}
-        </button>
-        <hr class="menu-divider" />
-        <a class="menu-item" href={signOutPath()}>
-          <Icon kind={IconKind.LOG_OUT} />
-          {copy.signOut}
-        </a>
-      </div>
-    </details>
-  );
-}
-
-function AccountInitials(): JSX.Element {
+export function AccountMenu(props: AccountMenuProps): ReactNode {
   const account = useAccount();
+  const person = account.view?.person ?? null;
+  const theme = useCurrentTheme();
   return (
-    <span class="avatar" title={account.view().person.displayName}>
-      {initialsOf(account.view().person.displayName)}
-    </span>
-  );
-}
-
-function AccountIdentity(): JSX.Element {
-  const account = useAccount();
-  return (
-    <div class="account-identity">
-      <span class="avatar" data-size="large">
-        {initialsOf(account.view().person.displayName)}
-      </span>
-      <div class="account-names">
-        <p class="account-name">{account.view().person.displayName}</p>
-        <p class="account-email">{account.view().person.email}</p>
-      </div>
-    </div>
+    <Popover.Root>
+      <Popover.Trigger
+        aria-label={person?.displayName ?? copy.accessIdentity}
+        className="account-button"
+        data-placement={props.placement}
+      >
+        <span className="avatar">{person == null ? null : initialsOf(person.displayName)}</span>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          align="end"
+          className="menu-positioner"
+          sideOffset={POPUP_OFFSET_IN_PIXELS}
+        >
+          <Popover.Popup className="menu-panel account-panel">
+            {person == null ? null : (
+              <div className="account-identity">
+                <span className="avatar" data-size="large">
+                  {initialsOf(person.displayName)}
+                </span>
+                <div className="account-names">
+                  <p className="account-name">{person.displayName}</p>
+                  <p className="account-email">{person.email}</p>
+                </div>
+              </div>
+            )}
+            <p className="account-source">{copy.accessIdentity}</p>
+            <hr className="menu-divider" />
+            <fieldset aria-label={copy.theme} className="theme-choice">
+              <span className="menu-label">{copy.theme}</span>
+              <div className="segmented">
+                {themeChoices.map((choice) => (
+                  <button
+                    aria-pressed={theme === choice.theme}
+                    className="segment"
+                    key={choice.theme}
+                    onClick={() => chooseTheme(choice.theme)}
+                    type="button"
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <hr className="menu-divider" />
+            <a className="menu-item" href={signOutPath()}>
+              <Icon kind={IconKind.LOG_OUT} />
+              {copy.signOut}
+            </a>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 

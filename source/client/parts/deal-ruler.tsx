@@ -1,5 +1,5 @@
-import type { JSX } from '@solidjs/web';
-import { createSignal, For, onSettled, Show } from 'solid-js';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import { simulateBid } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
@@ -18,38 +18,43 @@ const SIMULATION_DELAY_IN_MILLISECONDS = 120;
 const BID_STEP_IN_CENTS = 10_000;
 const LARGE_STEP_IN_CENTS = 100_000;
 
-export function DealRuler(props: DealRulerProps): JSX.Element {
-  const [shown, setShown] = createSignal(() => props.analysis);
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let requestCount = 0;
+export function DealRuler(props: DealRulerProps): ReactNode {
+  const [base, setBase] = useState(props.analysis);
+  const [shown, setShown] = useState(props.analysis);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestCount = useRef(0);
+  if (base !== props.analysis) {
+    setBase(props.analysis);
+    setShown(props.analysis);
+  }
   const simulate = async (text: string): Promise<void> => {
     const bidInCents = parseCents(text);
     if (bidInCents == null) {
       return;
     }
-    requestCount += 1;
-    const requestNumber = requestCount;
+    requestCount.current += 1;
+    const requestNumber = requestCount.current;
     try {
       const view = await simulateBid(props.opportunityId, bidInCents);
-      if (requestNumber === requestCount) {
+      if (requestNumber === requestCount.current) {
         setShown(view.analysis);
       }
     } catch {
-      setShown(() => props.analysis);
+      setShown(props.analysis);
     }
   };
   const schedule = (text: string): void => {
-    if (timer != null) {
-      clearTimeout(timer);
+    if (timer.current != null) {
+      clearTimeout(timer.current);
     }
-    timer = setTimeout(() => {
+    timer.current = setTimeout(() => {
       void simulate(text);
     }, SIMULATION_DELAY_IN_MILLISECONDS);
   };
-  const step = (event: KeyboardEvent): void => {
+  const step = (event: KeyboardEvent<HTMLInputElement>): void => {
     const direction = pageDirection(event.key);
     const hammer = event.currentTarget;
-    if (direction === 0 || !(hammer instanceof HTMLInputElement)) {
+    if (direction === 0) {
       return;
     }
     event.preventDefault();
@@ -59,112 +64,115 @@ export function DealRuler(props: DealRulerProps): JSX.Element {
     hammer.value = centsToInput(next);
     schedule(hammer.value);
   };
-  onSettled(() => () => {
-    if (timer != null) {
-      clearTimeout(timer);
-    }
-  });
-  return (
-    <Show
-      fallback={<p class="muted">{copy.calculationPending}</p>}
-      when={props.analysis.evaluation.result}
-    >
-      {(base) => (
-        <section aria-labelledby="ruler-title" class="panel ruler-panel">
-          <h2 id="ruler-title">{copy.ruler}</h2>
-          <RulerDrawing analysis={shown()} />
-          <p class="muted">
-            {copy.pocketBidLimit}{' '}
-            {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} ·{' '}
-            {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{' '}
-            {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{' '}
-            {copy.salePrice} {formatMoney(base().salePriceInCents)}
-          </p>
-          <form
-            class="hammer-form"
-            onSubmit={(event) => {
-              const form = submittedForm(event);
-              void simulate(String(form.get('bid') ?? ''));
-            }}
-          >
-            <label class="label" for="hammer">
-              {copy.bidAmount}
-            </label>
-            <input
-              class="hammer"
-              id="hammer"
-              max={centsToInput(base().salePriceInCents)}
-              min="0"
-              name="bid"
-              onInput={(event) => schedule(event.currentTarget.value)}
-              onKeyDown={step}
-              step={centsToInput(BID_STEP_IN_CENTS)}
-              type="range"
-              value={centsToInput(base().bidInCents)}
-            />
-            <p class="muted">{copy.rulerHelp}</p>
-            <button class="button" type="submit">
-              {copy.simulate}
-            </button>
-          </form>
-          <RulerFigures analysis={shown()} />
-        </section>
-      )}
-    </Show>
+  useEffect(
+    () => () => {
+      if (timer.current != null) {
+        clearTimeout(timer.current);
+      }
+    },
+    [],
+  );
+  return props.analysis.evaluation.result ? (
+    <section aria-labelledby="ruler-title" className="panel ruler-panel">
+      <h2 id="ruler-title">{copy.ruler}</h2>
+      <RulerDrawing analysis={shown} />
+      <p className="muted">
+        {copy.pocketBidLimit} {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)}{' '}
+        · {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{' '}
+        {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{' '}
+        {copy.salePrice} {formatMoney(props.analysis.evaluation.result.salePriceInCents)}
+      </p>
+      <form
+        className="hammer-form"
+        onSubmit={(event) => {
+          const form = submittedForm(event);
+          void simulate(String(form.get('bid') ?? ''));
+        }}
+      >
+        <label className="label" htmlFor="hammer">
+          {copy.bidAmount}
+        </label>
+        <input
+          className="hammer"
+          id="hammer"
+          max={centsToInput(props.analysis.evaluation.result.salePriceInCents)}
+          min="0"
+          name="bid"
+          onChange={(event) => schedule(event.currentTarget.value)}
+          onKeyDown={step}
+          step={centsToInput(BID_STEP_IN_CENTS)}
+          type="range"
+          defaultValue={centsToInput(props.analysis.evaluation.result.bidInCents)}
+        />
+        <p className="muted">{copy.rulerHelp}</p>
+        <button className="button" type="submit">
+          {copy.simulate}
+        </button>
+      </form>
+      <RulerFigures analysis={shown} />
+    </section>
+  ) : (
+    <p className="muted">{copy.calculationPending}</p>
   );
 }
 
-function RulerDrawing(props: RulerPartProps): JSX.Element {
+function RulerGeometry(props: RulerGeometryProps): ReactNode {
+  return props.geometry == null ? null : <RulerSegments geometry={props.geometry} />;
+}
+
+function RulerDrawing(props: RulerPartProps): ReactNode {
   return (
     <svg
       aria-hidden="true"
-      class="ruler ruler-large"
+      className="ruler ruler-large"
       preserveAspectRatio="none"
       viewBox={`0 0 ${String(rulerWidth())} ${String(rulerHeight())}`}
     >
-      <Show when={rulerGeometry(props.analysis)}>
-        {(geometry) => <RulerSegments geometry={geometry()} />}
-      </Show>
-      <For each={tickPositions(props.analysis)}>
-        {(position) => (
-          <rect class="tick" height={rulerHeight()} width={tickWidth()} x={position} y="0" />
-        )}
-      </For>
+      <RulerGeometry geometry={rulerGeometry(props.analysis)} />
+      {tickPositions(props.analysis).map((position) => (
+        <rect
+          key={position}
+          className="tick"
+          height={rulerHeight()}
+          width={tickWidth()}
+          x={position}
+          y="0"
+        />
+      ))}
     </svg>
   );
 }
 
-function RulerFigures(props: RulerPartProps): JSX.Element {
-  return (
-    <Show when={props.analysis.evaluation.result}>
-      {(result) => (
-        <dl class="figures">
-          <div class="figure-item">
-            <dt>{copy.bidAmount}</dt>
-            <dd data-part="bid">{formatMoney(result().bidInCents)}</dd>
-          </div>
-          <div class="figure-item">
-            <dt>{copy.profit}</dt>
-            <dd data-part="profit" data-tone={result().profitInCents < 0 ? 'loss' : 'profit'}>
-              {formatMoney(result().profitInCents)}
-            </dd>
-          </div>
-          <div class="figure-item">
-            <dt>{copy.returnOnTotalCost}</dt>
-            <dd>{formatPercent(result().returnOnTotalCostInBasisPoints)}</dd>
-          </div>
-          <div class="figure-item">
-            <dt>{copy.returnOnBid}</dt>
-            <dd>{formatPercent(result().returnOnBidInBasisPoints)}</dd>
-          </div>
-          <div class="figure-item">
-            <dt>{copy.ceiling}</dt>
-            <dd>{formatMoney(props.analysis.ceilingInCents)}</dd>
-          </div>
-        </dl>
-      )}
-    </Show>
-  );
+function RulerFigures(props: RulerPartProps): ReactNode {
+  return props.analysis.evaluation.result ? (
+    <dl className="figures">
+      <div className="figure-item">
+        <dt>{copy.bidAmount}</dt>
+        <dd data-part="bid">{formatMoney(props.analysis.evaluation.result.bidInCents)}</dd>
+      </div>
+      <div className="figure-item">
+        <dt>{copy.profit}</dt>
+        <dd
+          data-part="profit"
+          data-tone={props.analysis.evaluation.result.profitInCents < 0 ? 'loss' : 'profit'}
+        >
+          {formatMoney(props.analysis.evaluation.result.profitInCents)}
+        </dd>
+      </div>
+      <div className="figure-item">
+        <dt>{copy.returnOnTotalCost}</dt>
+        <dd>{formatPercent(props.analysis.evaluation.result.returnOnTotalCostInBasisPoints)}</dd>
+      </div>
+      <div className="figure-item">
+        <dt>{copy.returnOnBid}</dt>
+        <dd>{formatPercent(props.analysis.evaluation.result.returnOnBidInBasisPoints)}</dd>
+      </div>
+      <div className="figure-item">
+        <dt>{copy.ceiling}</dt>
+        <dd>{formatMoney(props.analysis.ceilingInCents)}</dd>
+      </div>
+    </dl>
+  ) : null;
 }
 
 function pageDirection(key: string): number {
@@ -188,4 +196,8 @@ type DealRulerProps = {
 
 type RulerPartProps = {
   analysis: LotAnalysis;
+};
+
+type RulerGeometryProps = {
+  geometry: ReturnType<typeof rulerGeometry>;
 };

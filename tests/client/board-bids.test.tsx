@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@solidjs/testing-library';
+import { cleanup, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';

@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/format.ts';
 
 export class FormError extends Error {
@@ -10,7 +11,7 @@ export class FormError extends Error {
   }
 }
 
-export function submittedForm(event: SubmitEvent): FormData {
+export function submittedForm(event: SubmitLike): FormData {
   event.preventDefault();
   const form = event.currentTarget;
   return form instanceof HTMLFormElement ? new FormData(form) : new FormData();
@@ -73,3 +74,10 @@ export function clearTypedFields(form: HTMLFormElement): void {
     field.value = '';
   }
 }
+
+export type FormSubmit = FormEvent<HTMLFormElement>;
+
+type SubmitLike = {
+  currentTarget: EventTarget | null;
+  preventDefault: () => void;
+};

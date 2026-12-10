@@ -13,7 +13,7 @@ flowchart LR
   github[GitHub Actions] -->|deploy and migrate| worker
 ```
 
-Cloudflare Access stands in front of the whole host and signs people in. Cloudflare serves the Solid app as static files without running the Worker (D-44). The Worker verifies the Access token again, answers the JSON API under `/api`, and runs the daily job. D1 stores everything.
+Cloudflare Access stands in front of the whole host and signs people in. Cloudflare serves the React app as static files without running the Worker (D-44). The Worker verifies the Access token again, answers the JSON API under `/api`, and runs the daily job. D1 stores everything.
 
 ## Layers
 
@@ -23,7 +23,7 @@ source/
   application/     use cases and the ports they need
   adapters/        D1 repositories, Access identity, the JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
-  client/          the Solid app: routes, screens, parts, copy, formats, and API calls
+  client/          the React app: routes, screens, parts, copy, formats, and API calls
   contract/        the JSON shapes and enums that the API and the app share
   checks/          repository guardrails, never shipped
 ```
@@ -36,7 +36,7 @@ The dependency rule points inward. `source/checks/architecture-rules.ts` fails t
 | application    | domain                            | What the product does, through ports       |
 | adapters       | application, contract, and domain | SQL, HTTP, JSON, the Access token, CSV     |
 | infrastructure | adapters, application, and domain | The Worker runtime and its bindings        |
-| client         | contract, domain, and Solid       | The browser DOM and the screens of the app |
+| client         | contract, domain, and React       | The browser DOM and the screens of the app |
 | contract       | application and domain            | The JSON shapes of the API                 |
 
 ## Domain
@@ -120,7 +120,7 @@ Every use case that changes data a member typed also adds an activity through `m
 
 ## Client
 
-`source/client` is the Solid 2.0 app that Vite builds into `dist`. `router.tsx` names the routes, `shell.tsx` holds the layout, the navigation, and the theme, and each route renders a screen from `screens`, built from the parts in `parts`. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts`, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
+`source/client` is the React 19 app that Vite builds into `dist` (D-77). `router.tsx` names the routes, `shell.tsx` holds the layout, the navigation, and the theme, and each route renders a screen from `screens`, built from the parts in `parts`. The controls in `parts` build on Base UI, which brings the behavior without styles, and Motion animates what CSS cannot, such as a list that reorders. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts`, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
 
 A call that answers 401, or an Access redirect, reloads the page so Access can sign the person in again, at most once every 30 seconds, and the screen shows the sign-in panel. Any other failure shows a panel with a button that tries again.
 
