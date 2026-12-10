@@ -144,7 +144,11 @@ test('offers to try again when the next page of lots fails', async () => {
   });
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${groupId}`);
-  await expect(screen.findByText('Não deu para carregar mais lotes.')).resolves.toBeVisible();
+  await expect(
+    screen.findByText('Não deu para carregar mais lotes.', undefined, {
+      timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS,
+    }),
+  ).resolves.toBeVisible();
   isFailing = false;
   fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
   await waitFor(
