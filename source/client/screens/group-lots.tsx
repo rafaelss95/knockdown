@@ -17,7 +17,7 @@ import { contentKey } from '#source/client/keys.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
-import { ButtonLink, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Sheet } from '#source/client/parts/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
@@ -167,8 +167,23 @@ function LotsContent(props: LotsContentProps): ReactNode {
               <LotList items={list.items} onChanged={props.onChanged} view={shownView} />
               {list.hasMore ? (
                 <div aria-busy={list.isLoading} className="list-sentinel" ref={list.sentinel}>
-                  <span className="list-spinner" />
-                  <output>{copy.loadingMoreLots}</output>
+                  {list.hasFailed ? (
+                    <>
+                      <output>{copy.loadingMoreLotsFailed}</output>
+                      <Button
+                        onClick={() => list.retry()}
+                        size={ButtonSize.SMALL}
+                        tone={ButtonTone.SECONDARY}
+                      >
+                        {copy.tryAgain}
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="list-spinner" />
+                      <output>{copy.loadingMoreLots}</output>
+                    </>
+                  )}
                 </div>
               ) : null}
             </>

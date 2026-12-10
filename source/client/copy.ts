@@ -340,6 +340,7 @@ export const copy = {
   listRefused: 'A CAIXA recusou o download. Continue enviando o arquivo manualmente',
   loading: 'Carregando…',
   loadingMoreLots: 'Carregando mais lotes…',
+  loadingMoreLotsFailed: 'Não deu para carregar mais lotes.',
   locationPending: 'Localização pendente',
   lotActivity: 'Tudo o que foi registrado neste lote',
   lotBids: 'Lances deste lote',

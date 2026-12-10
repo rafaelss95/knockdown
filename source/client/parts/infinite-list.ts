@@ -5,6 +5,7 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
   const [items, setItems] = useState<readonly T[]>(source.firstItems);
   const [pageNumber, setPageNumber] = useState(source.firstPageNumber);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
   const latest = useRef(source);
   useEffect(() => {
     latest.current = source;
@@ -22,13 +23,21 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
       const next = await current.load(pageNumber + 1);
       setItems((shown) => [...shown, ...next]);
       setPageNumber(pageNumber + 1);
+    } catch {
+      setHasFailed(true);
     } finally {
       setIsLoading(false);
     }
   }, [pageNumber]);
   const [element, setElement] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    if (element == null || !hasMore || isLoading || typeof IntersectionObserver !== 'function') {
+    if (
+      element == null ||
+      !hasMore ||
+      hasFailed ||
+      isLoading ||
+      typeof IntersectionObserver !== 'function'
+    ) {
       return stopNothing;
     }
     const observer = new IntersectionObserver((entries) => {
@@ -41,8 +50,15 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
     return () => {
       observer.unobserve(element);
     };
-  }, [element, hasMore, isLoading, loadMore]);
-  return { hasMore, isLoading, items, sentinel: setElement };
+  }, [element, hasFailed, hasMore, isLoading, loadMore]);
+  return {
+    hasFailed,
+    hasMore,
+    isLoading,
+    items,
+    retry: () => setHasFailed(false),
+    sentinel: setElement,
+  };
 }
 
 function stopNothing(): null {
@@ -50,9 +66,11 @@ function stopNothing(): null {
 }
 
 export type InfiniteList<T> = {
+  hasFailed: boolean;
   hasMore: boolean;
   isLoading: boolean;
   items: readonly T[];
+  retry: () => void;
   sentinel: (element: HTMLElement | null) => void;
 };
 

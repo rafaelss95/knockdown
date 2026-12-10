@@ -125,6 +125,35 @@ test('pages through a long list as it scrolls', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
+test('offers to try again when the next page of lots fails', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
+    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
+  );
+  await importLots(worker.ports, owner, groupId, lots, 'long.csv');
+  const workerFetch = globalThis.fetch;
+  let isFailing = true;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (isFailing && input.includes('page=2')) {
+      throw new TypeError('offline');
+    }
+    return workerFetch(input, options);
+  });
+  vi.stubGlobal('IntersectionObserver', ReachedObserver);
+  openApplication(`/groups/${groupId}`);
+  await expect(screen.findByText('Não deu para carregar mais lotes.')).resolves.toBeVisible();
+  isFailing = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+  await waitFor(
+    () => {
+      expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+    },
+    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
+  );
+});
+
 test('filters and sorts the lots from the filters sheet', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
