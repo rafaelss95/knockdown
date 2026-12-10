@@ -6,6 +6,6 @@
     "source/contract/*.ts",
     "source/infrastructure/worker.ts"
   ],
-  "ignore": ["legacy/**"],
+  "ignore": ["legacy/**", "telas-antigas/**"],
   "project": ["scripts/**/*.ts", "source/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
 }

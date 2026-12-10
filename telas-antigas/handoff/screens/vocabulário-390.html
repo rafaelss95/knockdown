@@ -1,0 +1,1474 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      tailwind = { config: { corePlugins: { preflight: false } } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F3F4F1">
+    <div
+      data-pencil-name="Vocabulário — 390 (claro)"
+      class="box-border w-[390px] h-fit flex flex-col gap-0 justify-start items-start bg-[#F3F4F1] overflow-hidden"
+    >
+      <div
+        data-pencil-name="Status Bar"
+        class="box-border w-[390px] h-[62px] shrink-0 flex flex-row gap-0 p-[0px_24px] justify-between items-center"
+      >
+        <div
+          data-pencil-name="Hora"
+          class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          9:41
+        </div>
+        <div
+          data-pencil-name="Bateria"
+          class="text-[13px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          100%
+        </div>
+      </div>
+      <div
+        data-pencil-name="Cabeçalho vocabulário"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] p-[20px_20px_16px_20px] justify-start items-start bg-[#F3F4F1]"
+      >
+        <div
+          data-pencil-name="Título vocabulário"
+          class="text-[24px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+        >
+          Vocabulário
+        </div>
+        <div
+          data-pencil-name="Subtítulo vocabulário"
+          class="text-[13px]/[normal] box-border text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Termos usados no Knockdown, em ordem alfabética
+        </div>
+        <div
+          data-pencil-name="Busca vocabulário"
+          class="box-border w-full h-[40px] shrink-0 flex flex-row gap-[8px] p-[0px_12px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px] rounded-[10px]"
+        >
+          <svg
+            data-pencil-name="Ícone busca"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="search"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[14px] shrink-0 h-[14px] overflow-visible"
+          >
+            <path
+              d="M6.005 1.176q-.041 .013-.235 .027-.575 .072-1.163 .291-.587 .215-1.093 .55-.393 .267-.749 .612-.355 .342-.622 .704-.646 .923-.868 2.03-.058 .28-.079 .462-.02 .181-.02 .574 0 .434 .027 .68 .027 .243 .127 .595 .194 .755 .601 1.435 .407 .677 .967 1.183 .407 .362 .817 .601 .414 .24 .92 .435 1.063 .393 2.218 .293 1.155-.099 2.15-.659 .126-.069 .335-.209 .208-.14 .294-.212l.055-.054 1.107 1.107q1.121 1.104 1.203 1.155 .086 .048 .239 .048 .154 0 .236-.034 .086-.038 .181-.133 .099-.099 .134-.181 .037-.086 .037-.24 0-.153-.051-.235-.048-.086-1.152-1.207l-1.107-1.107 .054-.069q.059-.055 .199-.253 .823-1.23 .892-2.707 .072-1.476-.639-2.765-.534-.967-1.422-1.644-.889-.68-1.955-.933-.294-.068-.54-.096-.243-.031-.605-.044-.434 0-.493 0zM6.747 2.352q.379 .013 .793 .14 .414 .126 .79 .321 .741 .393 1.288 1.08 .547 .684 .756 1.497 .071 .28 .092 .499 .02 .215 .02 .509 0 .701-.194 1.303-.394 1.162-1.34 1.91-.944 .749-2.16 .875-.199 .014-.493 .007-.294-.007-.488-.034-.534-.085-1.039-.308-.503-.225-.937-.56-.14-.127-.352-.342-.209-.219-.332-.373-.574-.769-.741-1.695-.086-.434-.065-.909 .02-.475 .119-.896 .294-1.148 1.19-1.958 .895-.814 2.057-1.025 .182-.028 .421-.041 .239-.014 .348-.014z"
+              fill="#8a918f"
+            />
+          </svg>
+          <div
+            data-pencil-name="Campo busca"
+            class="text-[13px]/[normal] box-border text-[#5F6762] font-[Archivo,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+          >
+            Buscar termo
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Lista de termos"
+        class="box-border w-full h-fit shrink-0 flex flex-col gap-0 p-[0px_20px_24px_20px] justify-start items-start bg-[#F3F4F1]"
+      >
+        <div
+          data-pencil-name="Termo Alienação fiduciária"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Alienação fiduciária"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Alienação fiduciária
+          </div>
+          <div
+            data-pencil-name="Definição Alienação fiduciária"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Garantia de empréstimo em que o credor fica com o título do imóvel até o pagamento.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Alvo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Alvo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Alvo
+          </div>
+          <div
+            data-pencil-name="Definição Alvo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Retorno mínimo sobre o custo que o grupo aceita. Hoje é 20,00%.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Aporte máximo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Aporte máximo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Aporte máximo
+          </div>
+          <div
+            data-pencil-name="Definição Aporte máximo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Quanto cada sócio pode colocar no grupo até a venda.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Arrematado"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Arrematado"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Arrematado
+          </div>
+          <div
+            data-pencil-name="Definição Arrematado"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Lote que o grupo ganhou no leilão. O lance foi registrado como ganho.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Arrematante"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Arrematante"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Arrematante
+          </div>
+          <div
+            data-pencil-name="Definição Arrematante"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Pessoa ou empresa cujo lance venceu. Paga a comissão do leiloeiro e as taxas do leilão.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Arrematação"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Arrematação"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Arrematação
+          </div>
+          <div
+            data-pencil-name="Definição Arrematação"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Momento em que um lance vence o lote.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Ausente"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Ausente"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Ausente
+          </div>
+          <div
+            data-pencil-name="Definição Ausente"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor que ninguém ainda registrou. Vira não calculado.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Automação pausada"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Automação pausada"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Automação pausada
+          </div>
+          <div
+            data-pencil-name="Definição Automação pausada"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            O Knockdown não move cards sozinho até o grupo salvar o alvo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Avaliação"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Avaliação"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Avaliação
+          </div>
+          <div
+            data-pencil-name="Definição Avaliação"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor que a avaliação do vendedor atribui ao imóvel.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo CAIXA"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome CAIXA"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            CAIXA
+          </div>
+          <div
+            data-pencil-name="Definição CAIXA"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Banco federal que vende imóveis retomados. Fonte das listas de lotes do Knockdown.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo CPF e CNPJ"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome CPF e CNPJ"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            CPF e CNPJ
+          </div>
+          <div
+            data-pencil-name="Definição CPF e CNPJ"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Identificadores fiscais de pessoa física e de empresa.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Caixa antes da venda"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Caixa antes da venda"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Caixa antes da venda
+          </div>
+          <div
+            data-pencil-name="Definição Caixa antes da venda"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Dinheiro que o grupo precisa ter para pagar o lance e os custos antes de vender.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Cartório de registro de imóveis"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Cartório de registro de imóveis"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Cartório de registro de imóveis
+          </div>
+          <div
+            data-pencil-name="Definição Cartório de registro de imóveis"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Órgão que guarda as matrículas dos imóveis.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Caução"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Caução"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Caução
+          </div>
+          <div
+            data-pencil-name="Definição Caução"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Dinheiro dado como garantia de um lance ou de uma proposta.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Cenário"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Cenário"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Cenário
+          </div>
+          <div
+            data-pencil-name="Definição Cenário"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Cada caso do lote, otimista, provável ou pessimista, com venda, prazo e custos.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Classe dos números"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Classe dos números"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Classe dos números
+          </div>
+          <div
+            data-pencil-name="Definição Classe dos números"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            De onde vem cada valor: confirmado, relato, hipótese ou ausente.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Comissão do leiloeiro"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Comissão do leiloeiro"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Comissão do leiloeiro
+          </div>
+          <div
+            data-pencil-name="Definição Comissão do leiloeiro"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Taxa paga pelo arrematante ao leiloeiro, geralmente 5% do lance.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Comparáveis"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Comparáveis"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Comparáveis
+          </div>
+          <div
+            data-pencil-name="Definição Comparáveis"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Anúncios de imóveis próximos, usados para sugerir o preço de venda.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Condomínio"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Condomínio"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Condomínio
+          </div>
+          <div
+            data-pencil-name="Definição Condomínio"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Taxa mensal do prédio.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Confirmado"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Confirmado"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Confirmado
+          </div>
+          <div
+            data-pencil-name="Definição Confirmado"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor com fonte citada.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Corretagem"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Corretagem"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Corretagem
+          </div>
+          <div
+            data-pencil-name="Definição Corretagem"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Taxa paga para vender o imóvel.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Cota"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Cota"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Cota
+          </div>
+          <div
+            data-pencil-name="Definição Cota"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Parte de cada sócio no grupo, em porcentagem. Hoje as cotas são iguais, 33,33% cada.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Custo total"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Custo total"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Custo total
+          </div>
+          <div
+            data-pencil-name="Definição Custo total"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Lance somado aos custos estimados, como reforma, débitos e comissão.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Desconto"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Desconto"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Desconto
+          </div>
+          <div
+            data-pencil-name="Definição Desconto"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Diferença entre o valor de avaliação e o preço, em porcentagem.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Desocupação"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Desocupação"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Desocupação
+          </div>
+          <div
+            data-pencil-name="Definição Desocupação"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Retirada dos ocupantes para o comprador tomar posse.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Débitos"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Débitos"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Débitos
+          </div>
+          <div
+            data-pencil-name="Definição Débitos"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Contas pendentes do imóvel, como IPTU e condomínio.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Dívida ativa"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Dívida ativa"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Dívida ativa
+          </div>
+          <div
+            data-pencil-name="Definição Dívida ativa"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Dívida com a prefeitura já inscrita para cobrança.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Edital"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Edital"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Edital
+          </div>
+          <div
+            data-pencil-name="Definição Edital"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Documento do leilão com as regras, o preço mínimo e as condições de pagamento.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Escritura"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Escritura"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Escritura
+          </div>
+          <div
+            data-pencil-name="Definição Escritura"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Instrumento público de transferência do imóvel.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo FGTS"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome FGTS"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            FGTS
+          </div>
+          <div
+            data-pencil-name="Definição FGTS"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Fundo que pode pagar parte de um imóvel em algumas vendas. Fora do escopo por enquanto.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Falta"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Falta"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Falta
+          </div>
+          <div
+            data-pencil-name="Definição Falta"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Quanto um sócio ainda precisa aportar para cobrir a sua cota.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Financiamento"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Financiamento"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Financiamento
+          </div>
+          <div
+            data-pencil-name="Definição Financiamento"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Empréstimo para pagar o imóvel. Fora do escopo por enquanto.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Fração ideal"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Fração ideal"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Fração ideal
+          </div>
+          <div
+            data-pencil-name="Definição Fração ideal"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Parte do imóvel que cabe a cada dono, quando há mais de um.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Grupo de compra"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Grupo de compra"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Grupo de compra
+          </div>
+          <div
+            data-pencil-name="Definição Grupo de compra"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Membros convidados que compram um lote juntos.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Hipótese"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Hipótese"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Hipótese
+          </div>
+          <div
+            data-pencil-name="Definição Hipótese"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor que o grupo supôs, sem fonte citada.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo IPTU"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome IPTU"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            IPTU
+          </div>
+          <div
+            data-pencil-name="Definição IPTU"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Imposto anual da prefeitura sobre imóvel urbano.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo ITBI"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome ITBI"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            ITBI
+          </div>
+          <div
+            data-pencil-name="Definição ITBI"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Imposto da prefeitura sobre a transferência do imóvel.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Imissão na posse"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Imissão na posse"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Imissão na posse
+          </div>
+          <div
+            data-pencil-name="Definição Imissão na posse"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Ato legal que coloca o comprador na posse do imóvel.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Imposto de renda sobre o ganho"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Imposto de renda sobre o ganho"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Imposto de renda sobre o ganho
+          </div>
+          <div
+            data-pencil-name="Definição Imposto de renda sobre o ganho"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Imposto sobre o lucro da venda.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Inscrição imobiliária"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Inscrição imobiliária"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Inscrição imobiliária
+          </div>
+          <div
+            data-pencil-name="Definição Inscrição imobiliária"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Número da prefeitura que identifica o imóvel no IPTU.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Knockdown"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Knockdown"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Knockdown
+          </div>
+          <div
+            data-pencil-name="Definição Knockdown"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            O app. Guarda o endereço do edital e quem o registrou, não o PDF.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Lance"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Lance"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Lance
+          </div>
+          <div
+            data-pencil-name="Definição Lance"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor oferecido no leilão para comprar o lote.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Lance máximo pelo bolso"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Lance máximo pelo bolso"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Lance máximo pelo bolso
+          </div>
+          <div
+            data-pencil-name="Definição Lance máximo pelo bolso"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Maior lance cujas necessidades de caixa cabem nos aportes máximos.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Lance mínimo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Lance mínimo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Lance mínimo
+          </div>
+          <div
+            data-pencil-name="Definição Lance mínimo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Menor lance aceito em uma praça do leilão.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Leiloeiro"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Leiloeiro"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Leiloeiro
+          </div>
+          <div
+            data-pencil-name="Definição Leiloeiro"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Profissional habilitado que conduz o leilão.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Leilão"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Leilão"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Leilão
+          </div>
+          <div
+            data-pencil-name="Definição Leilão"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Venda pública em que vence o maior lance acima do mínimo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Leilão extrajudicial"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Leilão extrajudicial"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Leilão extrajudicial
+          </div>
+          <div
+            data-pencil-name="Definição Leilão extrajudicial"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Leilão feito pelo credor com base em alienação fiduciária, sem a Justiça.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Leilão judicial"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Leilão judicial"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Leilão judicial
+          </div>
+          <div
+            data-pencil-name="Definição Leilão judicial"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Leilão determinado pela Justiça, com regras próprias.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Licitação aberta"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Licitação aberta"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Licitação aberta
+          </div>
+          <div
+            data-pencil-name="Definição Licitação aberta"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Venda da CAIXA em que propostas competem.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Lote"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Lote"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Lote
+          </div>
+          <div
+            data-pencil-name="Definição Lote"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Imóvel à venda no leilão, com código próprio.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo MSB"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome MSB"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            MSB
+          </div>
+          <div
+            data-pencil-name="Definição MSB"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Agregador privado de anúncios de leilão. Fora do escopo por enquanto.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Martelo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Martelo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Martelo
+          </div>
+          <div
+            data-pencil-name="Definição Martelo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Marcador do lance na régua do negócio.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Matrícula"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Matrícula"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Matrícula
+          </div>
+          <div
+            data-pencil-name="Definição Matrícula"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Registro oficial do imóvel, com os donos e os ônus.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Mediana do m²"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Mediana do m²"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Mediana do m²
+          </div>
+          <div
+            data-pencil-name="Definição Mediana do m²"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor do meio entre os preços por m² dos anúncios comparáveis.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo O que mudou"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome O que mudou"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            O que mudou
+          </div>
+          <div
+            data-pencil-name="Definição O que mudou"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Feed do que o Knockdown fez sozinho e do que os membros registraram.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Ocupado, desocupado"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Ocupado, desocupado"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Ocupado, desocupado
+          </div>
+          <div
+            data-pencil-name="Definição Ocupado, desocupado"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Ocupação declarada do lote.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Praça"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Praça"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Praça
+          </div>
+          <div
+            data-pencil-name="Definição Praça"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Fase do leilão. A segunda praça costuma ter preço mínimo menor.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Premissa"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Premissa"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Premissa
+          </div>
+          <div
+            data-pencil-name="Definição Premissa"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor que o grupo usa nos cálculos, como o alvo e o preço de venda.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Premissas do grupo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Premissas do grupo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Premissas do grupo
+          </div>
+          <div
+            data-pencil-name="Definição Premissas do grupo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valores que o grupo usa para tudo que ninguém registrou no lote.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Preço mínimo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Preço mínimo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Preço mínimo
+          </div>
+          <div
+            data-pencil-name="Definição Preço mínimo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor abaixo do qual o imóvel não pode ser arrematado naquela praça.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Preço sugerido"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Preço sugerido"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Preço sugerido
+          </div>
+          <div
+            data-pencil-name="Definição Preço sugerido"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Mediana do m² vezes a área do lote, menos 10% de negociação.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Pronto para lance"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Pronto para lance"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Pronto para lance
+          </div>
+          <div
+            data-pencil-name="Definição Pronto para lance"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Lote sem tarefa crítica, com teto aprovado e voto do grupo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Quadro"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Quadro"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Quadro
+          </div>
+          <div
+            data-pencil-name="Definição Quadro"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Colunas que mostram em que etapa está cada lote.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Reforma"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Reforma"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Reforma
+          </div>
+          <div
+            data-pencil-name="Definição Reforma"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Obra para deixar o imóvel pronto para vender.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Relato"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Relato"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Relato
+          </div>
+          <div
+            data-pencil-name="Definição Relato"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor que alguém disse, sem documento.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Resumo de hoje"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Resumo de hoje"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Resumo de hoje
+          </div>
+          <div
+            data-pencil-name="Definição Resumo de hoje"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Lotes que valem a pena e leilões da semana, na lista e no e-mail.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Retirado"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Retirado"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Retirado
+          </div>
+          <div
+            data-pencil-name="Definição Retirado"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Lance que saiu da disputa, com o motivo registrado.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Retorno sobre o custo"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Retorno sobre o custo"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Retorno sobre o custo
+          </div>
+          <div
+            data-pencil-name="Definição Retorno sobre o custo"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Lucro dividido pelo custo total.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Régua do negócio"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Régua do negócio"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Régua do negócio
+          </div>
+          <div
+            data-pencil-name="Definição Régua do negócio"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Barra com o lance, os custos, o lucro e o martelo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Teto aprovado"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Teto aprovado"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Teto aprovado
+          </div>
+          <div
+            data-pencil-name="Definição Teto aprovado"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Maior lance que o grupo aprovou por voto. Fica congelado até nova votação.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Teto de lance"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Teto de lance"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Teto de lance
+          </div>
+          <div
+            data-pencil-name="Definição Teto de lance"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Menor valor entre o teto de retorno e o teto do bolso.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Teto do bolso"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Teto do bolso"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Teto do bolso
+          </div>
+          <div
+            data-pencil-name="Definição Teto do bolso"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Maior negócio que os aportes máximos cobrem.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Titular do lance"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Titular do lance"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Titular do lance
+          </div>
+          <div
+            data-pencil-name="Definição Titular do lance"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Sócio que se cadastra no leiloeiro e dá o lance do grupo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Triagem"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Triagem"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Triagem
+          </div>
+          <div
+            data-pencil-name="Definição Triagem"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Voto do grupo sobre cada lote novo.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo UPI"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome UPI"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            UPI
+          </div>
+          <div
+            data-pencil-name="Definição UPI"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Unidade produtiva isolada, vendida separada de uma empresa sob proteção judicial.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Valor de avaliação"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Valor de avaliação"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Valor de avaliação
+          </div>
+          <div
+            data-pencil-name="Definição Valor de avaliação"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Valor que a avaliação do vendedor atribui ao imóvel.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Venda direta"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Venda direta"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Venda direta
+          </div>
+          <div
+            data-pencil-name="Definição Venda direta"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Venda da CAIXA a preço fixo, sem leilão.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Veredito"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Veredito"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Veredito
+          </div>
+          <div
+            data-pencil-name="Definição Veredito"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Se o lote atinge a meta do grupo no preço mínimo. Não é recomendação.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Vistoria"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Vistoria"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Vistoria
+          </div>
+          <div
+            data-pencil-name="Definição Vistoria"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Visita autorizada para avaliar o prédio.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Voto"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Voto"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Voto
+          </div>
+          <div
+            data-pencil-name="Definição Voto"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Decisão do grupo, com a regra em vigor: todos ou maioria das cotas.
+          </div>
+        </div>
+        <div
+          data-pencil-name="Termo Ônus"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[4px] p-[14px_0px] justify-start items-start [outline:1px_solid_#E3E6DF] [outline-offset:-0.5px]"
+        >
+          <div
+            data-pencil-name="Nome Ônus"
+            class="text-[15px]/[normal] box-border text-[#14171A] font-[Archivo,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Ônus
+          </div>
+          <div
+            data-pencil-name="Definição Ônus"
+            class="text-[13px]/[normal] box-border w-full text-[#68706F] font-[Archivo,system-ui,sans-serif] font-normal text-left"
+          >
+            Encargo registrado contra o imóvel.
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
