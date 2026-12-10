@@ -93,6 +93,11 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A whole lot card is a link. A broken photo says it is not available.
 - An empty state sits in the middle of the screen and enters with a short animation.
 - Data the API does not send is shown only as an example, marked as such.
+- An action label names the thing without an article, such as "Registrar lote", "Registrar lance" and "Registrar dívida".
+- A form that records something found elsewhere starts with its link. Estado comes before Cidade.
+- A minimum count is a select such as "2 ou mais". A multiple select shows a checkbox at the left of each option.
+- A choice of "Outra" opens a field to say what it is.
+- Visible text never cites internal decisions or requirements, such as D-35 or FR-30.
 
 ## Sorting
 
