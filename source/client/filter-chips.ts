@@ -1,0 +1,133 @@
+import type { ListFilter } from "#source/contract/shared.ts";
+import {
+  auctionWithinText,
+  boardColumnLabel,
+  copy,
+  countAtLeastText,
+  propertyKindLabel,
+  rangeText,
+  saleTypeLabel,
+  verdictLabel,
+} from "#source/client/copy.ts";
+import { formatArea, formatPercent, formatWholeMoney } from "#source/client/format.ts";
+
+export function filterChips(filter: ListFilter): FilterChip[] {
+  const chips: FilterChip[] = [];
+  for (const verdict of filter.verdicts) {
+    chips.push({
+      label: verdictLabel(verdict),
+      remaining: { ...filter, verdicts: filter.verdicts.filter((one) => one !== verdict) },
+    });
+  }
+  for (const column of filter.columns) {
+    chips.push({
+      label: boardColumnLabel(column),
+      remaining: { ...filter, columns: filter.columns.filter((one) => one !== column) },
+    });
+  }
+  for (const kind of filter.kinds) {
+    chips.push({
+      label: propertyKindLabel(kind),
+      remaining: { ...filter, kinds: filter.kinds.filter((one) => one !== kind) },
+    });
+  }
+  for (const saleType of filter.saleTypes) {
+    chips.push({
+      label: saleTypeLabel(saleType),
+      remaining: { ...filter, saleTypes: filter.saleTypes.filter((one) => one !== saleType) },
+    });
+  }
+  chips.push(...textChips(filter), ...rangeChips(filter), ...switchChips(filter));
+  return chips;
+}
+
+function textChips(filter: ListFilter): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (filter.city.length > 0) {
+    chips.push({ label: `${copy.city}: ${filter.city}`, remaining: { ...filter, city: "" } });
+  }
+  if (filter.district.length > 0) {
+    chips.push({
+      label: `${copy.district}: ${filter.district}`,
+      remaining: { ...filter, district: "" },
+    });
+  }
+  if (filter.auctionDayCount != null) {
+    chips.push({
+      label: auctionWithinText(filter.auctionDayCount),
+      remaining: { ...filter, auctionDayCount: null },
+    });
+  }
+  return chips;
+}
+
+function rangeChips(filter: ListFilter): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (filter.minimumPriceInCents != null || filter.maximumPriceInCents != null) {
+    chips.push({
+      label: `${copy.filterPrice}: ${rangeText(formatted(filter.minimumPriceInCents, formatWholeMoney), formatted(filter.maximumPriceInCents, formatWholeMoney))}`,
+      remaining: { ...filter, maximumPriceInCents: null, minimumPriceInCents: null },
+    });
+  }
+  if (
+    filter.minimumAreaInSquareDecimeters != null ||
+    filter.maximumAreaInSquareDecimeters != null
+  ) {
+    chips.push({
+      label: `${copy.filterArea}: ${rangeText(formatted(filter.minimumAreaInSquareDecimeters, formatArea), formatted(filter.maximumAreaInSquareDecimeters, formatArea))}`,
+      remaining: {
+        ...filter,
+        maximumAreaInSquareDecimeters: null,
+        minimumAreaInSquareDecimeters: null,
+      },
+    });
+  }
+  if (filter.minimumDiscountInBasisPoints != null) {
+    chips.push({
+      label: `${copy.discount}: ${rangeText(formatPercent(filter.minimumDiscountInBasisPoints), null)}`,
+      remaining: { ...filter, minimumDiscountInBasisPoints: null },
+    });
+  }
+  if (filter.minimumBedroomCount != null) {
+    chips.push({
+      label: `${copy.filterBedrooms}: ${countAtLeastText(filter.minimumBedroomCount)}`,
+      remaining: { ...filter, minimumBedroomCount: null },
+    });
+  }
+  if (filter.minimumBathroomCount != null) {
+    chips.push({
+      label: `${copy.filterBathrooms}: ${countAtLeastText(filter.minimumBathroomCount)}`,
+      remaining: { ...filter, minimumBathroomCount: null },
+    });
+  }
+  return chips;
+}
+
+function switchChips(filter: ListFilter): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (filter.isGroundFloor) {
+    chips.push({ label: copy.groundFloor, remaining: { ...filter, isGroundFloor: false } });
+  }
+  if (filter.hasElevator) {
+    chips.push({ label: copy.elevatorChip, remaining: { ...filter, hasElevator: false } });
+  }
+  if (filter.isAwaitingMyVote) {
+    chips.push({
+      label: copy.awaitingMyVoteChip,
+      remaining: { ...filter, isAwaitingMyVote: false },
+    });
+  }
+  if (filter.isUnknownKept) {
+    chips.push({ label: copy.unknownKeptChip, remaining: { ...filter, isUnknownKept: false } });
+  }
+  return chips;
+}
+
+function formatted(value: number | null, format: (value: number) => string): string | null {
+  return value == null ? null : format(value);
+}
+
+export type FilterChip = {
+  label: string;
+  remaining: ListFilter;
+};

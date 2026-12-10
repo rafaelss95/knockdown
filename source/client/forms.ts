@@ -1,4 +1,4 @@
-import { parseCents } from "#source/client/format.ts";
+import { parseBasisPoints, parseCents, parseWholeNumber } from "#source/client/format.ts";
 
 export class FormError extends Error {
   readonly problems: readonly string[];
@@ -21,9 +21,29 @@ export function formText(form: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
+export function formQuery(form: FormData): URLSearchParams {
+  const query = new URLSearchParams();
+  for (const [name, value] of form.entries()) {
+    if (typeof value === "string") {
+      query.append(name, value);
+    }
+  }
+  return query;
+}
+
 export function optionalCents(form: FormData, name: string): number | null {
   const text = formText(form, name);
   return text.length === 0 ? null : parseCents(text);
+}
+
+export function optionalBasisPoints(form: FormData, name: string): number | null {
+  const text = formText(form, name);
+  return text.length === 0 ? null : parseBasisPoints(text);
+}
+
+export function optionalWholeNumber(form: FormData, name: string): number | null {
+  const text = formText(form, name);
+  return text.length === 0 ? null : parseWholeNumber(text);
 }
 
 export function formTexts(form: FormData, name: string): readonly string[] {

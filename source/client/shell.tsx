@@ -1,166 +1,230 @@
 import type { JSX } from "@solidjs/web";
-import { useLocation, useNavigate } from "@solidjs/router";
-import { createMemo, Errored, For, Loading } from "solid-js";
+import { useMatch } from "@solidjs/router";
+import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
 import { loadGroups } from "#source/client/api/groups.ts";
-import { Skeleton, SkeletonVariant } from "#source/client/components/skeleton.tsx";
-import { ToastRegion } from "#source/client/components/toast.tsx";
 import { copy } from "#source/client/copy.ts";
-import { chooseCurrentGroup, currentGroupId, storedGroupId } from "#source/client/current-group.ts";
+import { currentGroupId } from "#source/client/current-group.ts";
 import { useOutsideClick } from "#source/client/outside-click.ts";
+import { FailurePanel } from "#source/client/parts/failure-panel.tsx";
 import {
+  applicationBase,
   bidsPath,
   boardPath,
-  groupPath,
+  groupLotsPath,
   groupsPath,
   homePath,
-  importsPath,
-  lotsPath,
+  importPath,
+  membersPath,
 } from "#source/client/paths.ts";
-import { FailurePanel } from "#source/client/screens/failure.tsx";
+import { isSignedOut } from "#source/client/session.ts";
 import { nextTheme, saveTheme, showTheme, shownTheme } from "#source/client/theme.ts";
 
 export function Shell(props: ShellProps): JSX.Element {
-  const navigate = useNavigate();
-  const choose = (id: string): void => {
-    chooseCurrentGroup(id);
-    navigate(lotsPath());
-  };
+  const [isMenuOpen, setMenuOpen] = createSignal(false);
+  let header: HTMLElement | null = null;
+  useOutsideClick(
+    () => header,
+    () => setMenuOpen(false),
+  );
   return (
     <>
       <a class="skip-link" href="#content">
         {copy.skipLink}
       </a>
-      <div class="chrome">
-        <header class="app-bar">
-          <a class="brand" href={homePath()}>
-            <span class="brand-mark">
-              <svg aria-hidden="true" class="brand-hammer" viewBox="0 0 14 14">
-                <path d="M11.025 9.669l.744 .306 .306 .744v.744l-.306 .743-.744 .307h-9.975l-.744-.307-.306-.743v-.744l.306-.744 .744-.306z" />
-                <path d="M7.481 6.037l.7-.218 .7 .35 4.9 5.819 .219 .743-.35 .657-.131 .087-.7 .219-.7-.35-4.856-5.819-.263-.744 .35-.656z" />
-                <path d="M7.131 .569l.875-.263 .875 .438 1.313 1.575 .306 .875-.481 .875-5.032 4.244-.918 .306-.832-.482-1.356-1.531-.262-.918 .437-.875z" />
-                <path d="M2.1 4.025l.525-.131 .481 .218 2.756 3.282 .132 .525-.219 .481 .131-.131-.525 .175-.481-.263-2.756-3.237-.175-.525 .262-.481z" />
-                <path d="M6.213 .613l.524-.175 .482 .262 2.712 3.238 .175 .525-.262 .481 .131-.088-.481 .175-.525-.262-2.713-3.282-.175-.525 .263-.481z" />
-              </svg>
-            </span>
-            {copy.productName}
-          </a>
-          <GroupSelector onChoose={choose} />
-          <ThemeButton />
-        </header>
-        <Navigation />
-      </div>
+      <header
+        class="top"
+        ref={(element) => {
+          header = element;
+        }}
+      >
+        <a class="logo" href={homePath()}>
+          <GavelMark />
+          {copy.productName}
+        </a>
+        <Show when={!isSignedOut()}>
+          <button
+            aria-controls="main-navigation"
+            aria-expanded={isMenuOpen() ? "true" : "false"}
+            aria-label={copy.menu}
+            class="icon-button menu-button"
+            onClick={() => setMenuOpen(!isMenuOpen())}
+            type="button"
+          >
+            <svg aria-hidden="true" class="menu-icon" viewBox="0 0 24 24">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <Navigation isOpen={isMenuOpen()} onNavigate={() => setMenuOpen(false)} />
+        </Show>
+        <ThemeButton />
+      </header>
       <main class="content" id="content">
         <Errored fallback={(error, reset) => <FailurePanel error={error()} onRetry={reset} />}>
-          <Loading fallback={<Skeleton variant={SkeletonVariant.LIST} />}>{props.children}</Loading>
+          <Loading fallback={<p class="muted">{copy.loading}</p>}>{props.children}</Loading>
         </Errored>
       </main>
-      <ToastRegion />
     </>
   );
 }
 
-function GroupSelector(props: GroupSelectorProps): JSX.Element {
-  const groups = createMemo(async () =>
-    loadGroups().then(
-      (view) => view.groups,
-      () => [],
-    ),
-  );
-  let details: HTMLDetailsElement | null = null;
-  const close = (): void => {
-    details?.removeAttribute("open");
-  };
-  useOutsideClick(() => details, close);
-  const current = createMemo(() => {
-    const id = currentGroupId() ?? storedGroupId();
-    return groups().find((group) => group.id === id) ?? groups()[0] ?? null;
-  });
+function Navigation(props: NavigationProps): JSX.Element {
+  const match = useMatch(() => `${applicationBase()}/groups/:groupId/*rest`);
+  const screenGroupId = currentGroupId();
+  const groupId = (): string | null => match()?.params.groupId ?? screenGroupId() ?? null;
   return (
-    <details
-      class="group-selector"
-      ref={(element) => {
-        details = element;
+    <nav
+      aria-label={copy.navigation}
+      class="links"
+      data-open={props.isOpen ? "true" : undefined}
+      id="main-navigation"
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a") != null) {
+          props.onNavigate();
+        }
       }}
     >
-      <summary>{current()?.name ?? copy.groups}</summary>
-      <ul class="group-menu">
-        <Loading fallback={<li class="muted">{copy.loading}</li>}>
-          <For each={groups()}>
-            {(group) => (
-              <li>
-                <a
-                  aria-current={group.id === current()?.id ? "true" : undefined}
-                  href={lotsPath()}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    close();
-                    props.onChoose(group.id);
-                  }}
-                >
-                  {group.name}
-                </a>
-              </li>
-            )}
-          </For>
-        </Loading>
+      <GroupMenu groupId={groupId()} />
+      <Show when={groupId()}>{(id) => <GroupLinks groupId={id()} />}</Show>
+    </nav>
+  );
+}
+
+function GroupMenu(props: GroupMenuProps): JSX.Element {
+  const [isOpen, setOpen] = createSignal(false);
+  let menu: HTMLDetailsElement | null = null;
+  const close = (): void => {
+    menu?.removeAttribute("open");
+  };
+  useOutsideClick(() => menu, close);
+  return (
+    <details
+      class="group-menu"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      ref={(element) => {
+        menu = element;
+      }}
+    >
+      <summary>{copy.groups}</summary>
+      <ul class="menu-list">
+        <Show when={isOpen()}>
+          <Loading fallback={<li class="muted">{copy.loading}</li>}>
+            <GroupMenuItems groupId={props.groupId} onChoose={close} />
+          </Loading>
+        </Show>
+        <Show when={props.groupId}>
+          {(groupId) => (
+            <li class="menu-divider">
+              <a href={membersPath(groupId())} onClick={close}>
+                {copy.groupSettings}
+              </a>
+            </li>
+          )}
+        </Show>
         <li>
-          <a href={groupPath()}>{copy.groupSettings}</a>
-        </li>
-        <li>
-          <a href={groupsPath()}>{copy.myGroups}</a>
+          <a href={groupsPath()} onClick={close}>
+            {copy.allGroups}
+          </a>
         </li>
       </ul>
     </details>
   );
 }
 
-function Navigation(): JSX.Element {
-  const location = useLocation();
-  const items = [
-    { href: lotsPath(), label: copy.lots },
-    { href: boardPath(), label: copy.triage },
-    { href: bidsPath(), label: copy.bids },
-    { href: groupsPath(), label: copy.myGroups },
-    { href: importsPath(), label: copy.importations },
-  ] as const;
-  const isCurrent = (href: string): boolean => {
-    const path = location.pathname;
-    if (href === lotsPath()) {
-      return path === "/" || path === lotsPath() || path.startsWith("/lotes/");
-    }
-    return path === href || path.startsWith(`${href}/`);
-  };
+function GroupMenuItems(props: GroupMenuItemsProps): JSX.Element {
+  const groups = createMemo(async () =>
+    loadGroups().then(
+      (view) => view.groups,
+      () => [],
+    ),
+  );
   return (
-    <nav aria-label={copy.navigation} class="tab-bar">
-      <For each={items}>
-        {(item) => (
-          <a aria-current={isCurrent(item.href) ? "page" : undefined} class="tab" href={item.href}>
-            {item.label}
+    <For each={groups()}>
+      {(group) => (
+        <li>
+          <a
+            aria-current={group.id === props.groupId ? "true" : undefined}
+            href={groupLotsPath(group.id)}
+            onClick={props.onChoose}
+          >
+            {group.name}
           </a>
-        )}
-      </For>
-    </nav>
+        </li>
+      )}
+    </For>
+  );
+}
+
+function GroupLinks(props: GroupLinksProps): JSX.Element {
+  const listMatch = useMatch(() => `${applicationBase()}/groups/:groupId`);
+  const lotMatch = useMatch(() => `${applicationBase()}/opportunities/*rest`);
+  const showcaseMatch = useMatch(() => `${applicationBase()}/groups/:groupId/showcase`);
+  const isOnLots = (): boolean =>
+    listMatch() != null || lotMatch() != null || showcaseMatch() != null;
+  return (
+    <>
+      <a aria-current={isOnLots() ? "page" : undefined} href={groupLotsPath(props.groupId)}>
+        {copy.lots}
+      </a>
+      <a href={boardPath(props.groupId)}>{copy.board}</a>
+      <a href={bidsPath(props.groupId)}>{copy.bids}</a>
+      <a href={importPath(props.groupId)}>{copy.import}</a>
+    </>
+  );
+}
+
+function GavelMark(): JSX.Element {
+  return (
+    <svg aria-hidden="true" class="logo-mark" viewBox="0 0 32 32">
+      <rect class="gavel-block" height="4" rx="1.5" width="17" x="2" y="26" />
+      <g class="gavel-swing">
+        <g transform="rotate(-40 16 13)">
+          <rect class="gavel-handle" height="16" rx="1.4" width="3" x="14.5" y="11" />
+          <rect class="gavel-head" height="8" rx="2.2" width="16" x="8" y="4" />
+          <rect class="gavel-band" height="10" rx="1.2" width="2.6" x="10.2" y="3" />
+          <rect class="gavel-band" height="10" rx="1.2" width="2.6" x="19.2" y="3" />
+        </g>
+      </g>
+    </svg>
   );
 }
 
 function ThemeButton(): JSX.Element {
-  const change = (): void => {
+  const changeTheme = (): void => {
     const next = nextTheme(shownTheme());
     showTheme(next);
     saveTheme(next);
   };
   return (
-    <button aria-label={copy.theme} class="account-button" onClick={change} type="button">
-      <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
+    <button
+      aria-label={copy.theme}
+      class="icon-button theme-button"
+      onClick={changeTheme}
+      type="button"
+    >
+      <svg aria-hidden="true" class="theme-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="2" />
+        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
       </svg>
     </button>
   );
 }
 
-type GroupSelectorProps = {
-  onChoose: (id: string) => void;
+type NavigationProps = {
+  isOpen: boolean;
+  onNavigate: () => void;
+};
+
+type GroupMenuItemsProps = {
+  groupId: string | null;
+  onChoose: () => void;
+};
+
+type GroupMenuProps = {
+  groupId: string | null;
+};
+
+type GroupLinksProps = {
+  groupId: string;
 };
 
 type ShellProps = {
