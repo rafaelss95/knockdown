@@ -104,7 +104,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('filters the lots and pages through a long list', async () => {
+test('pages through a long list as it scrolls', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -113,6 +113,19 @@ test('filters the lots and pages through a long list', async () => {
   );
   await importLots(worker.ports, owner, groupId, lots, 'long.csv');
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
+  openApplication(`/groups/${groupId}`);
+  await waitFor(() => {
+    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+  });
+  expect(document.querySelector('.list-sentinel')).toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('filters and sorts the lots from the filters sheet', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros' }));
   const kinds = await screen.findByLabelText('Tipo de imóvel');
@@ -132,10 +145,8 @@ test('filters the lots and pages through a long list', async () => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
   });
   await waitFor(() => {
-    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(1);
   });
-  expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
-  expect(document.querySelector('.list-sentinel')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await chooseOption(screen.getByRole('combobox', { name: 'Ordenar por' }), 'maior desconto');
   await waitFor(() => {
