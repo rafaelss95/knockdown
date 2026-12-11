@@ -34,7 +34,7 @@ function designSystemTestProblems(relativePaths: readonly string[]): readonly st
     if (!relativePath.startsWith(DESIGN_SYSTEM_TEST_FOLDER)) {
       continue;
     }
-    const stem = testNamePattern.exec(baseNameOf(relativePath))?.groups?.['stem'];
+    const stem = testNamePattern.exec(baseNameOf(relativePath))?.groups?.stem;
     if (stem != null && sourceStems.has(stem)) {
       continue;
     }
@@ -55,7 +55,7 @@ function stemsIn(
     if (!relativePath.startsWith(folder)) {
       continue;
     }
-    const stem = namePattern.exec(relativePath.slice(folder.length))?.groups?.['stem'];
+    const stem = namePattern.exec(relativePath.slice(folder.length))?.groups?.stem;
     if (stem != null) {
       stems.push(stem);
     }

@@ -20,7 +20,7 @@ import { usePageTitle } from '#source/client/page-title';
 
 export function PipelineScreen(): ReactNode {
   const params = useParams();
-  const groupId = params['groupId'] ?? '';
+  const groupId = params.groupId ?? '';
   const loaded = useLoadedView(async () => loadPipeline(groupId), groupId);
   const handleChanged = loaded.reload;
   usePageTitle(copy.triage);

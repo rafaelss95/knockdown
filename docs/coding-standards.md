@@ -52,6 +52,8 @@ Use an `enum` for a fixed set of values. Do not use a union of literals.
 
 Sort enum members and the fields of a `type` alias.
 
+Read a property with a dot, as in `activity.detail.part`. Brackets are only for a name a dot cannot write, such as `headers['content-type']`, a computed key, or an index.
+
 The TypeScript package is 5.9. The checks walk `createSourceFile` from that compiler.
 
 ## Style sheets
@@ -181,6 +183,7 @@ These checks complement the prose rules above. They run in `npm run check:source
 | Breakpoints use `--small-screen`, `--medium-screen`, and `--large-screen`                                                             | `source/checks/breakpoint-rules.ts`                                                |
 | Each layer imports only the layers it may depend on                                                                                   | `source/checks/architecture-rules.ts`                                              |
 | The client takes enums, types, and literal constants from the domain, never its functions, and its migration list only shrinks (D-95) | `source/checks/client-domain-rules.ts`                                             |
+| A property with a literal name is read with a dot, never with brackets                                                                | `source/checks/property-access-rules.ts`                                           |
 
 ## Guardrails
 

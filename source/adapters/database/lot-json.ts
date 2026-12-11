@@ -34,7 +34,7 @@ export function assumptionsFromJson(text: string): GroupAssumptions {
       'auctioneerCommissionInBasisPoints',
     ),
     brokerageInBasisPoints: nullableIntegerColumn(record, 'brokerageInBasisPoints'),
-    cityPrices: cityPricesOf(record['cityPrices']),
+    cityPrices: cityPricesOf(record.cityPrices),
     condominiumFeePerMonthInCents: nullableIntegerColumn(record, 'condominiumFeePerMonthInCents'),
     deedAndRegistrationInCents: nullableIntegerColumn(record, 'deedAndRegistrationInCents'),
     documentsInCents: nullableIntegerColumn(record, 'documentsInCents'),
@@ -96,12 +96,12 @@ export function lotFromJson(text: string): Lot {
     description: textColumn(record, 'description'),
     discountInBasisPoints: nullableIntegerColumn(record, 'discountInBasisPoints'),
     floorNumber: nullableIntegerColumn(record, 'floorNumber'),
-    hasElevator: typeof record['hasElevator'] === 'boolean' ? record['hasElevator'] : null,
+    hasElevator: typeof record.hasElevator === 'boolean' ? record.hasElevator : null,
     kind: enumMember(Object.values(PropertyKind), textColumn(record, 'kind')),
     link: textColumn(record, 'link'),
     neighborhood:
-      typeof record['neighborhood'] === 'string'
-        ? record['neighborhood']
+      typeof record.neighborhood === 'string'
+        ? record.neighborhood
         : textColumn(record, OLD_NEIGHBORHOOD_KEY),
     parkingSpaceCount: nullableIntegerColumn(record, 'parkingSpaceCount'),
     photoLink: Object.hasOwn(record, 'photoLink')
@@ -109,7 +109,7 @@ export function lotFromJson(text: string): Lot {
       : savedPhotoLink(source, sourceIdentifier),
     priceInCents: nullableIntegerColumn(record, 'priceInCents'),
     privateAreaInSquareDecimeters: nullableIntegerColumn(record, 'privateAreaInSquareDecimeters'),
-    recordNumber: typeof record['recordNumber'] === 'string' ? record['recordNumber'] : '',
+    recordNumber: typeof record.recordNumber === 'string' ? record.recordNumber : '',
     saleType: nullableEnumColumn(Object.values(SaleType), record, 'saleType'),
     source,
     sourceIdentifier,
@@ -137,14 +137,14 @@ export function savedSearchFromJson(text: string): SavedSearch {
 export function recordReadingFromJson(text: string): RecordReading {
   const record: Row = parseObject(text);
   const empty = emptyRecordReading();
-  const notified = record['isMortgageCreditorNotified'];
-  const debtorNotified = record['isDebtorNotified'];
-  const datesNotified = record['isDebtorToldOfDates'];
+  const notified = record.isMortgageCreditorNotified;
+  const debtorNotified = record.isDebtorNotified;
+  const datesNotified = record.isDebtorToldOfDates;
   return {
     appraisalDate: nullableTextColumn(record, 'appraisalDate'),
     attachmentCount: nullableIntegerColumn(record, 'attachmentCount') ?? empty.attachmentCount,
     contractBalanceInCents: nullableIntegerColumn(record, 'contractBalanceInCents'),
-    flags: Array.isArray(record['flags'])
+    flags: Array.isArray(record.flags)
       ? enumArray(Object.values(RecordFlag), record, 'flags')
       : empty.flags,
     isDebtorNotified: typeof debtorNotified === 'boolean' ? debtorNotified : null,

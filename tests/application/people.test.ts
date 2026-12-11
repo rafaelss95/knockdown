@@ -116,7 +116,7 @@ test('lets only the admin rename the group, with a name of 1 to 60 characters', 
   await renameGroup(ports, owner, group.id, ' Grupo Teste ');
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({ name: 'Grupo Teste' });
   const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
-  expect(feed.map((activity) => activity.detail['part'])).toContain(SettingsPart.NAME);
+  expect(feed.map((activity) => activity.detail.part)).toContain(SettingsPart.NAME);
   await renameGroup(ports, owner, group.id, 'Grupo Teste');
   await expect(
     ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH),
@@ -174,7 +174,7 @@ test('lets an admin change roles and remove members but never leave the group wi
   await addGroupMember(ports, partner, group.id, 'third@example.test');
   await expect(ports.groups.members(group.id)).resolves.toHaveLength(MEMBER_COUNT);
   const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
-  expect(feed.map((activity) => activity.detail['part'])).toEqual(
+  expect(feed.map((activity) => activity.detail.part)).toEqual(
     expect.arrayContaining([SettingsPart.REMOVAL, SettingsPart.ROLE]),
   );
 });

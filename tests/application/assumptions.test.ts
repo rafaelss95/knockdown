@@ -343,7 +343,7 @@ test('brings a lot the verdict discarded back and moves a worthwhile lot to anal
   expect(
     moves
       .filter((activity) => activity.kind === ActivityKind.CARD_MOVED)
-      .map((activity) => activity.detail['reason']),
+      .map((activity) => activity.detail.reason),
   ).toEqual([MoveReason.VERDICT_WORTHWHILE, MoveReason.VERDICT_RECOVERED, MoveReason.VERDICT_LOSS]);
   await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
 });

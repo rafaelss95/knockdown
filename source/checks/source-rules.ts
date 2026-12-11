@@ -50,6 +50,7 @@ import { nativeControlProblems } from '#source/checks/native-control-rules';
 import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
+import { bracketAccessProblems } from '#source/checks/property-access-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
 import {
@@ -96,6 +97,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...lazyRouteProblems(filePath, text));
     problems.push(...blankLineAfterImportProblems(filePath, text));
     problems.push(...blankLineInsideFunctionProblems(filePath, text));
+    problems.push(...bracketAccessProblems(filePath, text));
     if (isConventionScriptFile(filePath)) {
       problems.push(...scriptConventionProblems(filePath, text));
     } else {

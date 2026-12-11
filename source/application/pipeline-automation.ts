@@ -202,7 +202,7 @@ function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null):
   ) {
     return null;
   }
-  const reason = latestMove.detail['reason'];
+  const reason = latestMove.detail.reason;
   return Object.values(MoveReason).find((member) => member === reason) ?? null;
 }
 

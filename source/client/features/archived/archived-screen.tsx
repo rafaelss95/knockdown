@@ -35,7 +35,7 @@ const SKELETON_COLUMN_COUNT = 2;
 
 export function ArchivedScreen(): ReactNode {
   const params = useParams();
-  const groupId = params['groupId'] ?? '';
+  const groupId = params.groupId ?? '';
   const loaded = useLoadedView(async () => loadArchivedLots(groupId), groupId);
   usePageTitle(copy.archivedLots);
   return (

@@ -10,7 +10,7 @@ export function lazyRouteProblems(filePath: string, text: string): readonly stri
   }
   const problems: string[] = [];
   for (const match of text.matchAll(elementPattern)) {
-    const name = match.groups?.['name'] ?? '';
+    const name = match.groups?.name ?? '';
     const isEager = eagerScreens.some((screen) => screen === name);
     if (isEager || text.includes(`const ${name} = lazy(`)) {
       continue;

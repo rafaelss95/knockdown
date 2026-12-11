@@ -92,18 +92,18 @@ test('keeps invitations and role changes for the admins of the group', async () 
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await saveSearch(ports, owner, group.id, openSearch());
   const seenByPartner = await notifications(ports, partner);
-  expect(seenByPartner.entries.map((entry) => entry.activity.detail['part'])).toEqual([
+  expect(seenByPartner.entries.map((entry) => entry.activity.detail.part)).toEqual([
     SettingsPart.SEARCH,
   ]);
   await changeMemberRole(ports, owner, group.id, { personId: third.id, role: GroupRole.ADMIN });
   const seenByAdmin = await notifications(ports, third);
-  expect(seenByAdmin.entries.map((entry) => entry.activity.detail['part'])).toEqual([
+  expect(seenByAdmin.entries.map((entry) => entry.activity.detail.part)).toEqual([
     SettingsPart.ROLE,
     SettingsPart.SEARCH,
     SettingsPart.INVITATION,
   ]);
   const seenAgainByPartner = await notifications(ports, partner);
-  expect(seenAgainByPartner.entries.map((entry) => entry.activity.detail['part'])).toEqual([
+  expect(seenAgainByPartner.entries.map((entry) => entry.activity.detail.part)).toEqual([
     SettingsPart.SEARCH,
   ]);
 });

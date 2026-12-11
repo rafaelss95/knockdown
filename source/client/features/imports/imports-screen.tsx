@@ -28,7 +28,7 @@ import { ActivityKind } from '#source/contract/shared';
 
 export function ImportScreen(): ReactNode {
   const params = useParams();
-  const groupId = params['groupId'] ?? '';
+  const groupId = params.groupId ?? '';
   const loaded = useLoadedView(
     async () => loadGroupLots(groupId, new URLSearchParams()),
     `imports-${groupId}`,

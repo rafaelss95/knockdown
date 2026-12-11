@@ -9,7 +9,7 @@ export function EditLotRedirect(): ReactNode {
   return (
     <Navigate
       replace
-      to={`${lotPath(params['opportunityId'] ?? '')}${dialogSearch(EDIT_LOT_ROUTE)}`}
+      to={`${lotPath(params.opportunityId ?? '')}${dialogSearch(EDIT_LOT_ROUTE)}`}
     />
   );
 }

@@ -9,7 +9,7 @@ function commitText(commandArguments: readonly string[]): string {
   if (filePath != null && !filePath.startsWith('--')) {
     return readFileSync(filePath, 'utf8');
   }
-  return process.env['COMMIT_TITLE'] ?? '';
+  return process.env.COMMIT_TITLE ?? '';
 }
 
 process.exitCode = reportProblems(

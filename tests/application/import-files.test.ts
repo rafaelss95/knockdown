@@ -120,6 +120,6 @@ test('names the kept file in the import record and drops an unknown one', async 
   const activities = await ports.activities.recent(group.id, RECENT_COUNT);
   const runs = activities
     .filter((activity) => activity.kind === ActivityKind.LIST_IMPORTED)
-    .map((activity) => activity.detail['fileId'] ?? '');
+    .map((activity) => activity.detail.fileId ?? '');
   expect(runs.toSorted()).toEqual(['', fileId]);
 });

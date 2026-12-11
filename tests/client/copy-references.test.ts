@@ -38,7 +38,7 @@ test('names the visible text of the tests through the copy', () => {
     }
     const text = readFileSync(join(folder, name), 'utf8');
     for (const match of text.matchAll(visibleTextPattern)) {
-      const literal = match.groups?.['literal'] ?? '';
+      const literal = match.groups?.literal ?? '';
       if (texts.has(literal)) {
         found.push(`${name}: ${literal}`);
       }

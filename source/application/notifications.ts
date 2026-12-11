@@ -117,7 +117,7 @@ function isAdminOnly(activity: Activity): boolean {
     case ActivityKind.VOTE_CAST:
       return false;
     case ActivityKind.SETTINGS_CHANGED: {
-      const part = activity.detail['part'];
+      const part = activity.detail.part;
       return adminOnlyParts.some((adminPart) => adminPart === part);
     }
   }

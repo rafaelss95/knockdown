@@ -140,11 +140,11 @@ export function automaticMoveOrigin(
   activity: Activity,
   opportunity: Opportunity,
 ): PipelineColumn | null {
-  const to = pipelineColumnNamed(String(activity.detail['to'] ?? ''));
+  const to = pipelineColumnNamed(String(activity.detail.to ?? ''));
   if (!activity.isAutomatic || to !== opportunity.pipelineColumn) {
     return null;
   }
-  return pipelineColumnNamed(String(activity.detail['from'] ?? ''));
+  return pipelineColumnNamed(String(activity.detail.from ?? ''));
 }
 
 async function moveOpportunity(

@@ -60,7 +60,7 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
 
 export function BidsScreen(): ReactNode {
   const params = useParams();
-  const groupId = params['groupId'] ?? '';
+  const groupId = params.groupId ?? '';
   const loaded = useLoadedView(async () => loadBids(groupId), groupId);
   usePageTitle(copy.bids);
   return (

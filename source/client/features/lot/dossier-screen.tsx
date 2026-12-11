@@ -52,7 +52,7 @@ const allParts: PrintedParts = { isCostSheetPrinted: true, isHistoryPrinted: tru
 
 export function DossierScreen(): ReactNode {
   const params = useParams();
-  const opportunityId = params['opportunityId'] ?? '';
+  const opportunityId = params.opportunityId ?? '';
   const loaded = useLoadedView(async () => loadDossier(opportunityId), opportunityId);
   usePageTitle(copy.dossier);
   useCurrentGroup(loaded.view?.lot.opportunity.groupId ?? null);

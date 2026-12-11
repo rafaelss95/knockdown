@@ -12,12 +12,12 @@ const stylesheetPattern = /<link[^>]+href="\/assets\/(?<name>[^"]+\.css)"/gu;
 
 export async function bundleProblems(distributionFolder: string): Promise<readonly string[]> {
   const page = readFileSync(join(distributionFolder, 'index.html'), 'utf8');
-  const entry = entryScriptPattern.exec(page)?.groups?.['name'];
+  const entry = entryScriptPattern.exec(page)?.groups?.name;
   if (entry == null) {
     return [`${distributionFolder}/index.html loads no script from ${ASSETS_FOLDER}`];
   }
   const stylesheets = new Set(
-    [...page.matchAll(stylesheetPattern)].map((match) => match.groups?.['name'] ?? ''),
+    [...page.matchAll(stylesheetPattern)].map((match) => match.groups?.name ?? ''),
   );
   const problems: string[] = [];
   for (const name of readdirSync(join(distributionFolder, ASSETS_FOLDER))) {

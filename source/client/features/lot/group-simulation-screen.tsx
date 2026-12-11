@@ -15,7 +15,7 @@ import { lotPath } from '#source/client/paths';
 
 export function GroupSimulationScreen(): ReactNode {
   const params = useParams();
-  const opportunityId = params['opportunityId'] ?? '';
+  const opportunityId = params.opportunityId ?? '';
   const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
   usePageTitle(copy.simulateGroup);
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);

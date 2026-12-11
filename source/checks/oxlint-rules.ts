@@ -22,10 +22,10 @@ export function oxlintConfigProblems(filePath: string, text: string): readonly s
     return [`${filePath} oxlint config is not valid JSON`];
   }
   const problems = [
-    ...categoryProblems(config['categories']),
-    ...pluginProblems(config['plugins']),
-    ...magicNumberProblems(config['rules']),
-    ...disabledRuleProblems(text, config['rules']),
+    ...categoryProblems(config.categories),
+    ...pluginProblems(config.plugins),
+    ...magicNumberProblems(config.rules),
+    ...disabledRuleProblems(text, config.rules),
   ];
   return problems.map((problem) => `${filePath} ${problem}`);
 }
@@ -134,31 +134,31 @@ function magicNumberProblems(rules: unknown): readonly string[] {
     return ['no-magic-numbers is missing its options'];
   }
   const problems: string[] = [];
-  if (options['detectObjects'] !== false) {
+  if (options.detectObjects !== false) {
     problems.push('no-magic-numbers must allow object values');
   }
-  if (options['ignoreArrayIndexes'] !== true) {
+  if (options.ignoreArrayIndexes !== true) {
     problems.push('no-magic-numbers does not ignore array indexes');
   }
-  if (options['ignoreEnums'] !== true) {
+  if (options.ignoreEnums !== true) {
     problems.push('no-magic-numbers does not ignore enums');
   }
-  if (options['ignoreDefaultValues'] !== true) {
+  if (options.ignoreDefaultValues !== true) {
     problems.push('no-magic-numbers does not ignore default values');
   }
-  if (options['ignoreClassFieldInitialValues'] !== true) {
+  if (options.ignoreClassFieldInitialValues !== true) {
     problems.push('no-magic-numbers does not ignore class field initial values');
   }
-  if (options['ignoreNumericLiteralTypes'] !== true) {
+  if (options.ignoreNumericLiteralTypes !== true) {
     problems.push('no-magic-numbers does not ignore numeric literal types');
   }
-  if (options['ignoreReadonlyClassProperties'] !== true) {
+  if (options.ignoreReadonlyClassProperties !== true) {
     problems.push('no-magic-numbers does not ignore readonly class properties');
   }
-  if (options['ignoreTypeIndexes'] !== true) {
+  if (options.ignoreTypeIndexes !== true) {
     problems.push('no-magic-numbers does not ignore type indexes');
   }
-  const ignore = options['ignore'];
+  const ignore = options.ignore;
   if (!Array.isArray(ignore) || !sameNumbers(ignore, [...OXLINT_IGNORED_MAGIC_NUMBERS])) {
     problems.push(oxlintIgnoredMagicNumberListMessage());
   }

@@ -28,11 +28,11 @@ export async function discardNotes(
     if (
       opportunity.archive != null ||
       opportunity.pipelineColumn !== PipelineColumn.DISCARDED ||
-      move?.detail['to'] !== PipelineColumn.DISCARDED
+      move?.detail.to !== PipelineColumn.DISCARDED
     ) {
       continue;
     }
-    const reason = String(move.detail['reason'] ?? '');
+    const reason = String(move.detail.reason ?? '');
     notes.push({
       automaticReason: move.isAutomatic
         ? (Object.values(MoveReason).find((member) => member === reason) ?? null)

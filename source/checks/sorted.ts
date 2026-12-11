@@ -40,7 +40,7 @@ export function checkSorted(root: string): readonly string[] {
 }
 
 export function checkScriptProblems(text: string): readonly string[] {
-  const check = /"check": "(?<steps>[^"]+)"/u.exec(text)?.groups?.['steps'] ?? '';
+  const check = /"check": "(?<steps>[^"]+)"/u.exec(text)?.groups?.steps ?? '';
   const steps = check.split(' && ');
   return isInOrder(steps) ? [] : [`package.json check runs ${steps.join(', ')} out of order`];
 }
@@ -50,7 +50,7 @@ export function workflowStepProblems(filePath: string, text: string): readonly s
   for (const block of text.split(/^ {6}- run: npm ci$/mu).slice(1)) {
     const steps: string[] = [];
     for (const line of block.split('\n').slice(1)) {
-      const step = /^ {6}- run: (?<step>npm .+)$/u.exec(line)?.groups?.['step'];
+      const step = /^ {6}- run: (?<step>npm .+)$/u.exec(line)?.groups?.step;
       if (step == null) {
         break;
       }

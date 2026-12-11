@@ -57,7 +57,7 @@ const SKELETON_COLUMN_COUNT = 5;
 export function GroupLotsScreen(): ReactNode {
   const params = useParams();
   const location = useLocation();
-  const groupId = params['groupId'] ?? '';
+  const groupId = params.groupId ?? '';
   const loaded = useLoadedView(
     async () => loadGroupLots(groupId, new URLSearchParams(pageSearch(location.search))),
     `${groupId}${pageSearch(location.search)}`,

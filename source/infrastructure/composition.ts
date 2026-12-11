@@ -67,7 +67,7 @@ export function keyFetcher(fetcher: typeof fetch): KeyFetcher {
   return async (url) => {
     const response = await fetcher(url);
     const body = parseObject(await response.text());
-    const keys = body['keys'];
+    const keys = body.keys;
     if (!Array.isArray(keys)) {
       return [];
     }

@@ -54,7 +54,7 @@ const lotTabs = [
 
 export function LotScreen(): ReactNode {
   const params = useParams();
-  const opportunityId = params['opportunityId'] ?? '';
+  const opportunityId = params.opportunityId ?? '';
   const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
   const handleView = loaded.show;
   usePageTitle(loaded.view == null ? null : lotTitle(loaded.view.opportunity.lot));

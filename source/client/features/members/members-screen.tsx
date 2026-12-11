@@ -27,7 +27,7 @@ import { GroupRole } from '#source/domain/group';
 
 export function MembersScreen(): ReactNode {
   const params = useParams();
-  const groupId = params['groupId'] ?? '';
+  const groupId = params.groupId ?? '';
   const location = useLocation();
   const asked = askedAdminAction(location.search);
   const loaded = useLoadedView(async () => loadSettings(groupId), groupId);

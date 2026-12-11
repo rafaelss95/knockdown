@@ -32,11 +32,11 @@ export function accessVerifier(
     }
     const header = decodeJson(encodedHeader);
     const payload = decodeJson(encodedPayload);
-    if (header == null || payload == null || header['alg'] !== SIGNATURE_ALGORITHM) {
+    if (header == null || payload == null || header.alg !== SIGNATURE_ALGORITHM) {
       return null;
     }
     const knownKeys = await keys();
-    const jwk = knownKeys.find((key) => key.kid === header['kid']) ?? null;
+    const jwk = knownKeys.find((key) => key.kid === header.kid) ?? null;
     if (jwk == null) {
       return null;
     }
@@ -54,13 +54,13 @@ function emailFrom(
   settings: AccessSettings,
   nowInMilliseconds: number,
 ): string | null {
-  const audience = payload['aud'];
+  const audience = payload.aud;
   const audiences = Array.isArray(audience) ? audience : [audience];
-  const expiry = payload['exp'];
-  const email = payload['email'];
+  const expiry = payload.exp;
+  const email = payload.email;
   const isValid =
     audiences.includes(settings.audience) &&
-    payload['iss'] === settings.teamDomain &&
+    payload.iss === settings.teamDomain &&
     typeof expiry === 'number' &&
     expiry * SECOND_IN_MILLISECONDS > nowInMilliseconds &&
     typeof email === 'string';

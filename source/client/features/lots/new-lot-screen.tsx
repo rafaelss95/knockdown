@@ -32,7 +32,7 @@ export function NewLotScreen(): ReactNode {
     }
     setIsSaving(true);
     try {
-      const created = await createLot(params['groupId'] ?? '', newLotFrom(form));
+      const created = await createLot(params.groupId ?? '', newLotFrom(form));
       notify(copy.opportunityAdded);
       navigate(lotPath(created.opportunity.id));
     } catch (error) {
@@ -51,7 +51,7 @@ export function NewLotScreen(): ReactNode {
         }
         onSubmit={submit}
       >
-        <NewLotFields groupId={params['groupId'] ?? ''} onLinkEntryChange={setIsLinkEntry} />
+        <NewLotFields groupId={params.groupId ?? ''} onLinkEntryChange={setIsLinkEntry} />
         <ProblemList problems={problems} />
       </PageForm>
     </>

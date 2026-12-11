@@ -50,13 +50,13 @@ export async function groupPilotMetrics(
 }
 
 function isImportCreation(activity: Activity): boolean {
-  return activity.kind === ActivityKind.LOT_CREATED && activity.detail['origin'] !== MANUAL_ORIGIN;
+  return activity.kind === ActivityKind.LOT_CREATED && activity.detail.origin !== MANUAL_ORIGIN;
 }
 
 function isTriageDecision(activity: Activity): boolean {
   return (
     activity.kind === ActivityKind.CARD_MOVED &&
-    triageReasons.has(String(activity.detail['reason'] ?? ''))
+    triageReasons.has(String(activity.detail.reason ?? ''))
   );
 }
 
