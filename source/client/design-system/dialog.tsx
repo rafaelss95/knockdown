@@ -111,6 +111,15 @@ export function DialogForm(props: DialogFormProps): ReactNode {
   );
 }
 
+export function SheetForm(props: SheetFormProps): ReactNode {
+  return (
+    <form className="sheet-form" onSubmit={props.onSubmit}>
+      <div className="sheet-form-fields">{props.children}</div>
+      <div className="dialog-actions sheet-form-actions">{props.actions}</div>
+    </form>
+  );
+}
+
 export function ModalDialog(props: ModalDialogProps): ReactNode {
   const isPhone = usePhoneScreen();
   const popup = (
@@ -265,6 +274,12 @@ type DialogFormProps = {
   actions: ReactNode;
   children: ReactNode;
   onEdit?: (() => void) | undefined;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+};
+
+type SheetFormProps = {
+  actions: ReactNode;
+  children: ReactNode;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 

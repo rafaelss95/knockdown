@@ -5,9 +5,14 @@ import { activityDetail } from '#source/client/activity.ts';
 import { undoMove } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { activityLabel, copy } from '#source/client/copy.ts';
+import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Stack } from '#source/client/design-system/layout.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import { Timeline, TimelineItem } from '#source/client/design-system/timeline.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { formatShortMoment } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { lotPath } from '#source/client/paths.ts';
@@ -25,18 +30,20 @@ export function ActivityFeed(props: ActivityFeedProps): ReactNode {
     }
   };
   return (
-    <div className="feed">
+    <Stack>
       <ProblemList problems={problems} />
       {props.feed.length > 0 ? (
-        <ol className="feed-list">
+        <Timeline>
           {props.feed.map((entry) => (
             <FeedItem key={contentKey(entry)} entry={entry} onUndo={undo} />
           ))}
-        </ol>
+        </Timeline>
       ) : (
-        <p className="panel-note">{copy.emptyActivity}</p>
+        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          {copy.emptyActivity}
+        </Paragraph>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -45,27 +52,9 @@ function FeedItem(props: FeedItemProps): ReactNode {
   const detail = activityDetail(activity);
   const undoneId = props.entry.canUndo ? activity.opportunityId : null;
   return (
-    <li className="feed-item">
-      <span className="feed-icon" data-automatic={activity.isAutomatic ? 'true' : undefined}>
-        <Icon kind={activityIcon(activity.kind)} />
-      </span>
-      <div className="feed-text">
-        <p className="feed-title">
-          {activityLabel(activity.kind)}
-          {activity.isAutomatic ? <span className="feed-badge">{copy.automaticEntry}</span> : null}
-          {opportunity == null ? null : (
-            <a className="feed-lot" href={lotPath(opportunity.id)}>
-              {opportunity.lot.address}
-            </a>
-          )}
-        </p>
-        {detail.length === 0 ? null : <p className="feed-detail">{detail}</p>}
-      </div>
-      <div className="feed-side">
-        <time className="feed-time" dateTime={activity.createdAt}>
-          {formatShortMoment(activity.createdAt)}
-        </time>
-        {undoneId == null ? null : (
+    <TimelineItem
+      actions={
+        undoneId == null ? null : (
           <Button
             onClick={() => props.onUndo(undoneId)}
             size={ButtonSize.SMALL}
@@ -73,9 +62,25 @@ function FeedItem(props: FeedItemProps): ReactNode {
           >
             {copy.undo}
           </Button>
-        )}
-      </div>
-    </li>
+        )
+      }
+      dateTime={activity.createdAt}
+      detail={detail.length === 0 ? null : detail}
+      icon={activityIcon(activity.kind)}
+      isHighlighted={activity.isAutomatic}
+      momentText={formatShortMoment(activity.createdAt)}
+      title={
+        <>
+          {activityLabel(activity.kind)}
+          {activity.isAutomatic ? (
+            <Badge tone={BadgeTone.WARNING}>{copy.automaticEntry}</Badge>
+          ) : null}
+          {opportunity == null ? null : (
+            <TextLink href={lotPath(opportunity.id)}>{opportunity.lot.address}</TextLink>
+          )}
+        </>
+      }
+    />
   );
 }
 

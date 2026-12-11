@@ -3,9 +3,9 @@ import type { IconKind } from '#source/client/design-system/icon.tsx';
 import { Icon } from '#source/client/design-system/icon.tsx';
 
 export enum BadgeTone {
-  LOSS = 'loss',
+  DANGER = 'danger',
   NEUTRAL = 'neutral',
-  PROFIT = 'profit',
+  SUCCESS = 'success',
   WARNING = 'warning',
 }
 

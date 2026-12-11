@@ -60,6 +60,7 @@ export function Stack(props: StackProps): ReactNode {
       'data-gap': props.gap ?? Space.MEDIUM,
       'data-grow': props.isGrowing === true ? 'true' : undefined,
       'data-justify': props.justify,
+      'data-phone': props.isColumnOnPhone === true ? 'column' : undefined,
       'data-wrap': props.isWrapped === true ? 'true' : undefined,
     },
     props.children,
@@ -80,6 +81,7 @@ type StackProps = {
   direction?: Direction | undefined;
   element?: StackElement | undefined;
   gap?: Space | undefined;
+  isColumnOnPhone?: boolean | undefined;
   isGrowing?: boolean | undefined;
   isWrapped?: boolean | undefined;
   justify?: Justification | undefined;

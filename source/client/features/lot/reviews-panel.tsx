@@ -83,7 +83,7 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
             {props.view.analysis.uncoveredReviews.includes(subject) ? (
               <Badge tone={BadgeTone.WARNING}>{copy.waitingForReview}</Badge>
             ) : (
-              <Badge tone={BadgeTone.PROFIT}>{copy.reviewed}</Badge>
+              <Badge tone={BadgeTone.SUCCESS}>{copy.reviewed}</Badge>
             )}
           </li>
         ))}

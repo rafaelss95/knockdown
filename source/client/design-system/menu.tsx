@@ -1,0 +1,178 @@
+import type { ReactNode } from 'react';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { ButtonContent, ButtonSize, buttonLook } from '#source/client/design-system/button.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
+
+const MENU_OFFSET_IN_PIXELS = 8;
+
+export enum MenuAlignment {
+  END = 'end',
+  START = 'start',
+}
+
+export enum MenuTriggerLook {
+  BUTTON = 'button',
+  CHIP = 'chip',
+  SELECTOR = 'selector',
+}
+
+export function Menu(props: MenuProps): ReactNode {
+  return (
+    <BaseMenu.Root modal={false} onOpenChange={(isOpen) => props.onOpenChange?.(isOpen)}>
+      <MenuTrigger icon={props.icon} label={props.label} look={props.look} />
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner
+          align={props.align}
+          className="menu-positioner"
+          sideOffset={MENU_OFFSET_IN_PIXELS}
+        >
+          <BaseMenu.Popup className="menu-panel menu-list">{props.children}</BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.Root>
+  );
+}
+
+export function MenuLink(props: MenuLinkProps): ReactNode {
+  const link = (
+    <BaseMenu.LinkItem
+      aria-current={props.isCurrent === true ? 'true' : undefined}
+      className="menu-choice"
+      closeOnClick
+      data-tone={props.isQuiet === true ? 'quiet' : undefined}
+      href={props.href}
+    >
+      {props.children}
+      {props.isCurrent === true ? <Icon kind={IconKind.CHECK} /> : null}
+      {props.trailingIcon == null ? null : <Icon kind={props.trailingIcon} />}
+    </BaseMenu.LinkItem>
+  );
+  const { secondaryAction } = props;
+  return secondaryAction == null ? (
+    link
+  ) : (
+    <div className="menu-row">
+      {link}
+      <Tooltip label={secondaryAction.label}>
+        <BaseMenu.Item
+          aria-label={secondaryAction.label}
+          className="menu-row-action"
+          onClick={() => secondaryAction.onClick()}
+        >
+          <Icon kind={secondaryAction.icon} />
+        </BaseMenu.Item>
+      </Tooltip>
+    </div>
+  );
+}
+
+export function MenuAction(props: MenuActionProps): ReactNode {
+  return (
+    <BaseMenu.Item
+      className="menu-choice"
+      data-tone={props.description == null ? 'action' : 'detailed'}
+      onClick={props.onClick}
+    >
+      {props.icon == null ? null : <Icon kind={props.icon} />}
+      {props.description == null ? (
+        props.children
+      ) : (
+        <span className="menu-choice-text">
+          <Text size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
+            {props.children}
+          </Text>
+          <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+            {props.description}
+          </Text>
+        </span>
+      )}
+    </BaseMenu.Item>
+  );
+}
+
+export function MenuSeparator(): ReactNode {
+  return <BaseMenu.Separator className="menu-divider" />;
+}
+
+export function MenuNote(props: MenuNoteProps): ReactNode {
+  return (
+    <div className="menu-note">
+      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        {props.children}
+      </Paragraph>
+    </div>
+  );
+}
+
+function MenuTrigger(props: MenuTriggerProps): ReactNode {
+  switch (props.look) {
+    case MenuTriggerLook.BUTTON: {
+      const look = buttonLook(undefined, ButtonSize.SMALL);
+      return (
+        <BaseMenu.Trigger className={look.className} data-size={look.size}>
+          <ButtonContent icon={props.icon} trailingIcon={IconKind.CHEVRON_DOWN}>
+            {props.label}
+          </ButtonContent>
+        </BaseMenu.Trigger>
+      );
+    }
+    case MenuTriggerLook.CHIP:
+      return <BaseMenu.Trigger className="filter-button">{props.label}</BaseMenu.Trigger>;
+    case MenuTriggerLook.SELECTOR:
+      return (
+        <BaseMenu.Trigger className="menu-selector">
+          <span className="menu-selector-name">{props.label}</span>
+          <Icon kind={IconKind.CHEVRON_DOWN} />
+        </BaseMenu.Trigger>
+      );
+  }
+}
+
+type MenuProps = {
+  align: MenuAlignment;
+  children: ReactNode;
+  icon?: IconKind | undefined;
+  label: string;
+  look: MenuTriggerLook;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+};
+
+type MenuTriggerProps = {
+  icon?: IconKind | undefined;
+  label: string;
+  look: MenuTriggerLook;
+};
+
+type MenuLinkProps = {
+  children: ReactNode;
+  href: string;
+  isCurrent?: boolean | undefined;
+  isQuiet?: boolean | undefined;
+  secondaryAction?: MenuSecondaryAction | undefined;
+  trailingIcon?: IconKind | undefined;
+};
+
+type MenuSecondaryAction = {
+  icon: IconKind;
+  label: string;
+  onClick: () => void;
+};
+
+type MenuActionProps = {
+  children: ReactNode;
+  description?: string | undefined;
+  icon?: IconKind | undefined;
+  onClick: () => void;
+};
+
+type MenuNoteProps = {
+  children: ReactNode;
+};

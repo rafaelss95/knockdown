@@ -8,8 +8,11 @@ import {
   stageLabel,
 } from '#source/client/copy.ts';
 import { CoverLink } from '#source/client/design-system/cover-link.tsx';
-import { LotThumb } from '#source/client/features/lots/lot-list.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { Thumbnail } from '#source/client/design-system/thumbnail.tsx';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
+import { lotTitle } from '#source/client/lot-summary.ts';
 import { lotPath } from '#source/client/paths.ts';
 import { isAboveCeiling } from '#source/domain/bid.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
@@ -24,21 +27,36 @@ export function BidLot(props: BidRowProps): ReactNode {
     .filter((part) => part.length > 0)
     .join(' · ');
   return (
-    <span className="bid-identity">
+    <>
       <CoverLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />
-      <LotThumb lot={opportunity.lot} />
-      <span className="bid-lot">
-        <span className="lot-number">{lotNumberText(opportunity.lot.sourceIdentifier)}</span>
-        <span className="bid-lot-title">{opportunity.lot.address}</span>
-        {terms.length === 0 ? null : <span className="panel-note">{terms}</span>}
-        <span className="panel-note">
-          {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
-        </span>
-        {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
-          <span className="bid-alert">{copy.bidAboveCeiling}</span>
-        ) : null}
-      </span>
-    </span>
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+        <Thumbnail
+          alt={`${copy.lotPhoto} ${lotTitle(opportunity.lot)}`}
+          source={opportunity.lot.photoLink}
+        />
+        <Stack gap={Space.XXSMALL}>
+          <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>
+            {lotNumberText(opportunity.lot.sourceIdentifier)}
+          </Text>
+          <Text size={TextSize.BODY} tone={TextTone.DEFAULT} weight={TextWeight.SEMIBOLD}>
+            {opportunity.lot.address}
+          </Text>
+          {terms.length === 0 ? null : (
+            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+              {terms}
+            </Text>
+          )}
+          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+            {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
+          </Text>
+          {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
+            <Text size={TextSize.CAPTION} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
+              {copy.bidAboveCeiling}
+            </Text>
+          ) : null}
+        </Stack>
+      </Stack>
+    </>
   );
 }
 

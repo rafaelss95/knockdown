@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
-import type { Lot } from '#source/domain/lot.ts';
 import {
   boardColumnLabel,
   confirmedCountText,
@@ -12,7 +10,9 @@ import {
   stageLabel,
   verdictLabel,
 } from '#source/client/copy.ts';
+import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { IconButton, IconButtonShape } from '#source/client/design-system/button.tsx';
+import { CellMeter } from '#source/client/design-system/cell-meter.tsx';
 import { CoverLink } from '#source/client/design-system/cover-link.tsx';
 import {
   ColumnEmphasis,
@@ -20,10 +20,31 @@ import {
   DataView,
   DataViewLook,
 } from '#source/client/design-system/data-view.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { FigureList } from '#source/client/design-system/figure-list.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout.tsx';
+import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { Thumbnail } from '#source/client/design-system/thumbnail.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { MiniRuler } from '#source/client/features/common/mini-ruler.tsx';
-import { VerdictBadge, verdictIcon } from '#source/client/features/common/verdict-badge.tsx';
+import {
+  VerdictBadge,
+  verdictIcon,
+  verdictTextTone,
+} from '#source/client/features/common/verdict-badge.tsx';
 import { useTriageVote } from '#source/client/features/lots/triage-vote.ts';
 import { moneyOrDash } from '#source/client/format.ts';
 import {
@@ -34,7 +55,7 @@ import {
 } from '#source/client/lot-facts-text.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { lotPath } from '#source/client/paths.ts';
-import { stageWaitSummary, verdictReason, verdictTone } from '#source/client/verdict-summary.ts';
+import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary.ts';
 import { VoteChoice } from '#source/domain/decision.ts';
 
 export function LotTable(props: LotListProps): ReactNode {
@@ -101,25 +122,27 @@ function lotColumns(onChanged: () => void): readonly DataColumn<OpportunityListI
 }
 
 function LotIdentity(props: LotItemViewProps): ReactNode {
+  const { lot } = props.item.opportunity;
   return (
     <>
-      <CoverLink
-        href={lotPath(props.item.opportunity.id)}
-        label={lotHeadline(props.item.opportunity.lot)}
-      />
-      <div className="lot-identity">
-        <LotThumb lot={props.item.opportunity.lot} />
-        <div className="lot-identity-text">
-          <p className="lot-name-line">
-            <span className="lot-number">
-              {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
-            </span>{' '}
-            <span className="lot-name">{lotHeadline(props.item.opportunity.lot)}</span>
-          </p>
-          <p className="lot-place">{lotPlace(props.item.opportunity.lot)}</p>
+      <CoverLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+        <Thumbnail alt={`${copy.lotPhoto} ${lotTitle(lot)}`} source={lot.photoLink} />
+        <Stack gap={Space.XXSMALL}>
+          <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL}>
+            <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>
+              {lotNumberText(lot.sourceIdentifier)}
+            </Text>
+            <Text size={TextSize.SMALL} tone={TextTone.DEFAULT} weight={TextWeight.SEMIBOLD}>
+              {lotHeadline(lot)}
+            </Text>
+          </Stack>
+          <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+            {lotPlace(lot)}
+          </Text>
           <Confidence item={props.item} />
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </>
   );
 }
@@ -127,113 +150,106 @@ function LotIdentity(props: LotItemViewProps): ReactNode {
 function LotVerdict(props: LotItemViewProps): ReactNode {
   const { analysis } = props.item;
   return (
-    <>
-      <p className="verdict-line" data-tone={verdictTone(analysis.judgment.verdict)}>
-        <Icon kind={verdictIcon(analysis.judgment.verdict)} />
-        <span className="verdict-word">{verdictWord(props.item)}</span>
-      </p>
-      <p className="verdict-reason">{verdictReason(analysis.judgment, false)}</p>
+    <Stack align={Alignment.START} gap={Space.XXSMALL}>
+      <Text
+        icon={verdictIcon(analysis.judgment.verdict)}
+        size={TextSize.BODY}
+        tone={verdictTextTone(analysis.judgment.verdict)}
+        weight={TextWeight.BOLD}
+      >
+        {verdictWord(props.item)}
+      </Text>
+      <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+        {verdictReason(analysis.judgment, false)}
+      </Paragraph>
       {analysis.stageWait == null ? null : (
-        <span className="stage-chip">{stageWaitSummary(analysis.stageWait)}</span>
+        <Badge isStrong tone={BadgeTone.WARNING}>
+          {stageWaitSummary(analysis.stageWait)}
+        </Badge>
       )}
-    </>
+    </Stack>
   );
 }
 
 function StageCell(props: LotItemViewProps): ReactNode {
   const stage = props.item.analysis.upcomingStage;
   return stage == null ? (
-    <span className="muted">{copy.auctionDatesPending}</span>
+    <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+      {copy.auctionDatesPending}
+    </Text>
   ) : (
-    <span className="stage-text">{stageLine(stage)}</span>
+    <Text size={TextSize.SMALL}>{stageLine(stage)}</Text>
   );
 }
 
 export function LotCards(props: LotListProps): ReactNode {
   return (
-    <ul className="lot-cards">
+    <CardGrid>
       {props.items.map((item) => (
         <LotCard key={item.opportunity.id} item={item} onChanged={props.onChanged} />
       ))}
-    </ul>
+    </CardGrid>
   );
 }
 
 function LotCard(props: LotItemProps): ReactNode {
-  const { analysis } = props.item;
+  const { analysis, opportunity } = props.item;
+  const { lot } = opportunity;
   return (
-    <li className="lot-card">
-      <CoverLink
-        href={lotPath(props.item.opportunity.id)}
-        label={lotHeadline(props.item.opportunity.lot)}
+    <MediaCard
+      chip={analysis.upcomingStage == null ? null : stageLabel(analysis.upcomingStage.stageNumber)}
+      href={lotPath(opportunity.id)}
+      label={lotHeadline(lot)}
+      photo={{
+        alt: `${copy.lotPhoto} ${lotTitle(lot)}`,
+        missingText: copy.photoMissing,
+        source: lot.photoLink,
+      }}
+    >
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.MEDIUM}
+        justify={Justification.BETWEEN}
+      >
+        <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
+          {lotNumberText(lot.sourceIdentifier)}
+        </Text>
+        <VerdictBadge verdict={analysis.judgment.verdict} />
+      </Stack>
+      <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
+        {lotHeadline(lot)}
+      </Paragraph>
+      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        {lotPlace(lot)} ·{' '}
+        {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
+      </Paragraph>
+      <FigureList
+        figures={[
+          { label: copy.columnBid, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
+          { label: copy.columnMinimum, value: moneyOrDash(lot.priceInCents) },
+        ]}
       />
-      <CardPhoto item={props.item} />
-      <div className="lot-card-body">
-        <div className="lot-card-top">
-          <span className="lot-number">
-            {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
-          </span>
-          <VerdictBadge verdict={analysis.judgment.verdict} />
-        </div>
-        <p className="lot-card-title">{lotHeadline(props.item.opportunity.lot)}</p>
-        <p className="lot-card-place">
-          {lotPlace(props.item.opportunity.lot)} ·{' '}
-          {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
-        </p>
-        <dl className="lot-card-figures">
-          <div>
-            <dt>{copy.columnBid}</dt>
-            <dd>{moneyOrDash(analysis.judgment.maximumBidInCents)}</dd>
-          </div>
-          <div>
-            <dt>{copy.columnMinimum}</dt>
-            <dd>{moneyOrDash(props.item.opportunity.lot.priceInCents)}</dd>
-          </div>
-        </dl>
-        {analysis.upcomingStage == null ? null : (
-          <p className="lot-card-line">{stageLine(analysis.upcomingStage)}</p>
-        )}
-        <p className="lot-card-note">{verdictReason(analysis.judgment, false)}</p>
-        {analysis.stageWait == null ? null : (
-          <p className="lot-card-note" data-tone="warning">
-            {stageWaitSummary(analysis.stageWait)}
-          </p>
-        )}
-        <div className="lot-card-foot">
-          <p className="lot-card-note">
-            {copy.notesPrefix} {notesText(props.item)}
-          </p>
-          <TriageButtons item={props.item} onChanged={props.onChanged} />
-        </div>
-      </div>
-    </li>
-  );
-}
-
-function CardPhoto(props: LotThumbProps): ReactNode {
-  const [isBroken, setIsBroken] = useState(false);
-  const { lot } = props.item.opportunity;
-  const source = isBroken ? null : lot.photoLink;
-  const stage = props.item.analysis.upcomingStage;
-  return (
-    <div className="lot-card-photo" data-state={source == null ? 'empty' : 'shown'}>
-      {source == null ? (
-        <span className="photo-missing">
-          <Icon kind={IconKind.IMAGE_OFF} />
-          {copy.photoMissing}
-        </span>
-      ) : (
-        <img
-          alt={`${copy.lotPhoto} ${lotTitle(lot)}`}
-          className="lot-card-image"
-          loading="lazy"
-          onError={() => setIsBroken(true)}
-          referrerPolicy="no-referrer"
-          src={source}
-        />
+      {analysis.upcomingStage == null ? null : (
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          {stageLine(analysis.upcomingStage)}
+        </Paragraph>
       )}
-      {stage == null ? null : <span className="photo-chip">{stageLabel(stage.stageNumber)}</span>}
-    </div>
+      <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+        {verdictReason(analysis.judgment, false)}
+      </Paragraph>
+      {analysis.stageWait == null ? null : (
+        <Paragraph size={TextSize.SMALL} tone={TextTone.HIGHLIGHT} weight={TextWeight.SEMIBOLD}>
+          {stageWaitSummary(analysis.stageWait)}
+        </Paragraph>
+      )}
+      <MediaCardFooter>
+        <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+          {copy.notesPrefix} {notesText(props.item)}
+        </Paragraph>
+        <TriageButtons item={props.item} onChanged={props.onChanged} />
+      </MediaCardFooter>
+    </MediaCard>
   );
 }
 
@@ -243,7 +259,7 @@ function TriageButtons(props: LotItemProps): ReactNode {
     () => props.onChanged(),
   );
   return (
-    <div className="triage-buttons">
+    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
       <IconButton
         icon={IconKind.CLOSE}
         isBusy={triage.sending() === VoteChoice.AGAINST}
@@ -264,44 +280,18 @@ function TriageButtons(props: LotItemProps): ReactNode {
         tooltip={copy.triageAnalyze}
       />
       <ProblemList problems={triage.problems()} />
-    </div>
+    </Stack>
   );
 }
 
-export function LotThumb(props: LotPhotoProps): ReactNode {
-  const [isBroken, setIsBroken] = useState(false);
-  const source = isBroken ? null : props.lot.photoLink;
-  return source ? (
-    <img
-      alt={`${copy.lotPhoto} ${lotTitle(props.lot)}`}
-      className="lot-thumb"
-      loading="lazy"
-      onError={() => setIsBroken(true)}
-      referrerPolicy="no-referrer"
-      src={source}
-    />
-  ) : (
-    <span className="lot-thumb" data-state={isBroken ? 'broken' : 'empty'}>
-      <Icon kind={IconKind.IMAGE_OFF} />
-    </span>
-  );
-}
-
-function Confidence(props: LotThumbProps): ReactNode {
+function Confidence(props: LotItemViewProps): ReactNode {
   const confirmed = confirmedFieldCount(props.item.analysis);
   return (
-    <p className="confidence">
-      <span aria-hidden="true" className="confidence-cells">
-        {props.item.analysis.fields.map((entry, position) => (
-          <span
-            className="confidence-cell"
-            data-confirmed={position < confirmed ? 'true' : undefined}
-            key={entry.field}
-          />
-        ))}
-      </span>
-      {confirmedCountText(confirmed, props.item.analysis.fields.length)}
-    </p>
+    <CellMeter
+      cells={props.item.analysis.fields.map((entry) => entry.field)}
+      filledCount={confirmed}
+      label={confirmedCountText(confirmed, props.item.analysis.fields.length)}
+    />
   );
 }
 
@@ -321,14 +311,6 @@ type LotListProps = {
 type LotItemProps = {
   item: OpportunityListItem;
   onChanged: () => void;
-};
-
-type LotPhotoProps = {
-  lot: Lot;
-};
-
-type LotThumbProps = {
-  item: OpportunityListItem;
 };
 
 type LotItemViewProps = {

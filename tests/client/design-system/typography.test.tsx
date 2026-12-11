@@ -30,7 +30,7 @@ test('writes paragraphs and inline text on the type scale', () => {
   expect(paragraph).toHaveAttribute('data-weight', TextWeight.MEDIUM);
   const text = screen.getByText(copy.move);
   expect(text.tagName).toBe('SPAN');
-  expect(text).not.toHaveAttribute('data-tone');
+  expect(text).toHaveAttribute('data-tone', TextTone.DEFAULT);
   expect(text).toHaveAttribute('data-example', 'true');
   expect(text).toHaveAttribute('data-label', 'true');
   expect(text).toHaveAttribute('data-numeric', 'true');

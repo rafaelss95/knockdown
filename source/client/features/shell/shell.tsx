@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Menu } from '@base-ui/react/menu';
 import { useLocation, useMatch } from 'react-router';
 import { AccountProvider, useAccount, useAccountState } from '#source/client/account.ts';
 import { useOnline } from '#source/client/connection.ts';
@@ -7,6 +6,13 @@ import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import {
+  Menu,
+  MenuAlignment,
+  MenuLink,
+  MenuSeparator,
+  MenuTriggerLook,
+} from '#source/client/design-system/menu.tsx';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 import { AccountMenu, MenuPlacement } from '#source/client/features/shell/account-menu.tsx';
@@ -24,7 +30,6 @@ import {
 import { useSignedOut } from '#source/client/session.ts';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme.ts';
 
-const MENU_OFFSET_IN_PIXELS = 8;
 const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
 
 export function Shell(props: ShellProps): ReactNode {
@@ -185,50 +190,30 @@ function GroupSelector(): ReactNode {
     return null;
   }
   return (
-    <Menu.Root
+    <Menu
+      align={MenuAlignment.START}
+      label={current.name}
+      look={MenuTriggerLook.SELECTOR}
       onOpenChange={(isOpen) => {
         if (isOpen) {
           account.reload();
         }
       }}
     >
-      <Menu.Trigger className="group-selector">
-        <span className="group-selector-name">{current.name}</span>
-        <Icon kind={IconKind.CHEVRON_DOWN} />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner
-          align="start"
-          className="menu-positioner"
-          sideOffset={MENU_OFFSET_IN_PIXELS}
+      {groups.map((group) => (
+        <MenuLink
+          href={switchedGroupPath(location.pathname, group.id)}
+          isCurrent={group.id === groupId}
+          key={group.id}
         >
-          <Menu.Popup className="menu-panel groups-panel">
-            {groups.map((group) => (
-              <Menu.LinkItem
-                aria-current={group.id === groupId ? 'true' : undefined}
-                className="group-choice"
-                closeOnClick
-                href={switchedGroupPath(location.pathname, group.id)}
-                key={group.id}
-              >
-                {group.name}
-                {group.id === groupId ? <Icon kind={IconKind.CHECK} /> : null}
-              </Menu.LinkItem>
-            ))}
-            <Menu.Separator className="menu-divider" />
-            <Menu.LinkItem
-              className="group-choice"
-              closeOnClick
-              data-tone="quiet"
-              href={groupsPath()}
-            >
-              {copy.seeAllGroups}
-              <Icon kind={IconKind.ARROW_RIGHT} />
-            </Menu.LinkItem>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+          {group.name}
+        </MenuLink>
+      ))}
+      <MenuSeparator />
+      <MenuLink href={groupsPath()} isQuiet trailingIcon={IconKind.ARROW_RIGHT}>
+        {copy.seeAllGroups}
+      </MenuLink>
+    </Menu>
   );
 }
 

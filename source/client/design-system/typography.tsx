@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
+import type { IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon } from '#source/client/design-system/icon.tsx';
 
 export enum TextSize {
   BODY = 'body',
@@ -44,6 +46,14 @@ export function Text(props: TextProps): ReactNode {
   return <TextElement element="span" look={props} />;
 }
 
+export function Status(props: TextProps): ReactNode {
+  return <TextElement element="output" look={props} />;
+}
+
+export function Time(props: TimeProps): ReactNode {
+  return <TextElement dateTime={props.dateTime} element="time" look={props} />;
+}
+
 export function Heading(props: HeadingProps): ReactNode {
   return (
     <TextElement
@@ -61,14 +71,17 @@ function TextElement(props: TextElementProps): ReactNode {
     {
       className: 'text',
       'data-example': look.isExample === true ? 'true' : undefined,
+      'data-icon': look.icon == null ? undefined : 'true',
       'data-label': look.isLabel === true ? 'true' : undefined,
       'data-numeric': look.isNumeric === true ? 'true' : undefined,
       'data-size': look.size,
-      'data-tone': look.tone === TextTone.DEFAULT ? undefined : look.tone,
+      'data-tone': look.tone,
       'data-weight': look.weight,
       'data-wrap': look.isSingleLine === true ? 'none' : undefined,
+      dateTime: props.dateTime,
       id: props.id,
     },
+    look.icon == null ? null : <Icon kind={look.icon} />,
     look.children,
   );
 }
@@ -88,6 +101,7 @@ function headingElement(level: HeadingLevel): string {
 
 type TextProps = {
   children: ReactNode;
+  icon?: IconKind | undefined;
   isExample?: boolean | undefined;
   isLabel?: boolean | undefined;
   isNumeric?: boolean | undefined;
@@ -99,12 +113,19 @@ type TextProps = {
 
 type HeadingProps = HeadingPlace & TextProps;
 
+type TimeProps = TimeMoment & TextProps;
+
+type TimeMoment = {
+  dateTime: string;
+};
+
 type HeadingPlace = {
   id?: string | undefined;
   level: HeadingLevel;
 };
 
 type TextElementProps = {
+  dateTime?: string | undefined;
   element: string;
   id?: string | undefined;
   look: TextProps;

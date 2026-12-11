@@ -22,6 +22,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
         direction={Direction.ROW}
         element={StackElement.NAVIGATION}
         gap={Space.LARGE}
+        isColumnOnPhone
         isGrowing
         isWrapped
         justify={Justification.BETWEEN}
@@ -40,6 +41,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
   expect(row).toHaveAttribute('data-justify', Justification.BETWEEN);
   expect(row).toHaveAttribute('data-gap', Space.LARGE);
   expect(row).toHaveAttribute('data-grow', 'true');
+  expect(row).toHaveAttribute('data-phone', 'column');
   expect(row).toHaveAttribute('data-wrap', 'true');
   const column = screen.getByRole('region', { name: copy.city });
   expect(column).not.toHaveAttribute('data-direction');

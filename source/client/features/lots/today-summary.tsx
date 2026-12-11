@@ -3,6 +3,13 @@ import { Fragment } from 'react';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import { copy, todayWorthwhileText } from '#source/client/copy.ts';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import {
+  Paragraph,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { formatShortDate } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { lotPath } from '#source/client/paths.ts';
@@ -12,24 +19,24 @@ export function TodaySummary(props: TodaySummaryProps): ReactNode {
     props.digest.worthwhile.filter((lot) => lot.laterStageNumber != null).length;
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.todaySummary}>
-      <p className="today-line">
+      <Paragraph size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
         {todayWorthwhileText(
           props.digest.worthwhile.length - laterCount(),
           laterCount(),
           props.digest.belowTargetCount,
         )}
-      </p>
+      </Paragraph>
       {props.digest.auctions.length > 0 ? (
-        <p className="today-auctions">
+        <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
           {copy.todayAuctionsPrefix}{' '}
           {props.digest.auctions.map((auction, index) => (
             <Fragment key={contentKey(auction)}>
               {index > 0 ? <> · </> : null}
-              <a href={lotPath(auction.opportunityId)}>{auction.address}</a>{' '}
+              <TextLink href={lotPath(auction.opportunityId)}>{auction.address}</TextLink>{' '}
               {formatShortDate(auction.startsOn)}
             </Fragment>
           ))}
-        </p>
+        </Paragraph>
       ) : null}
     </Panel>
   );

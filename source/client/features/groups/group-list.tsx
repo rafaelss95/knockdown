@@ -21,7 +21,7 @@ export function GroupList(props: GroupListProps): ReactNode {
             <Icon kind={IconKind.USERS} />
             <span className="group-name">{group.name}</span>
             {group.id === currentId ? (
-              <Badge tone={BadgeTone.PROFIT}>{copy.currentGroupTag}</Badge>
+              <Badge tone={BadgeTone.SUCCESS}>{copy.currentGroupTag}</Badge>
             ) : null}
             <span className="group-open">
               {copy.openGroup}

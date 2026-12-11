@@ -11,6 +11,7 @@ import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.
 import { SearchBox } from '#source/client/design-system/fields/search-box.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { useInfiniteList } from '#source/client/design-system/infinite-list.ts';
+import { ListSentinel } from '#source/client/design-system/list-sentinel.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import {
   ListSkeleton,
@@ -28,7 +29,6 @@ import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { NewLotForm } from '#source/client/features/common/new-lot-form.tsx';
 import { TargetForm } from '#source/client/features/common/target-form.tsx';
 import { ChangesStrip } from '#source/client/features/lots/changes-strip.tsx';
-import { ListSentinel } from '#source/client/features/lots/list-sentinel.tsx';
 import { FilterBar } from '#source/client/features/lots/lot-filters.tsx';
 import { LotCards, LotTable } from '#source/client/features/lots/lot-list.tsx';
 import { PauseStrip } from '#source/client/features/lots/pause-strip.tsx';
@@ -112,8 +112,10 @@ function LotResults(props: LotResultsProps): ReactNode {
       <LotList items={list.items} onChanged={props.onChanged} view={props.view} />
       {list.hasMore ? (
         <ListSentinel
+          failedText={copy.loadingMoreLotsFailed}
           hasFailed={list.hasFailed}
           isLoading={list.isLoading}
+          loadingText={copy.loadingMoreLots}
           onRetry={() => list.retry()}
           sentinel={list.sentinel}
         />

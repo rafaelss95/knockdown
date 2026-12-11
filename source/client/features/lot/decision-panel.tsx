@@ -109,11 +109,11 @@ function choiceText(choice: VoteChoice | null): string {
 function outcomeTone(outcome: DecisionOutcome): BadgeTone {
   switch (outcome) {
     case DecisionOutcome.APPROVED:
-      return BadgeTone.PROFIT;
+      return BadgeTone.SUCCESS;
     case DecisionOutcome.OPEN:
       return BadgeTone.NEUTRAL;
     case DecisionOutcome.REJECTED:
-      return BadgeTone.LOSS;
+      return BadgeTone.DANGER;
   }
 }
 

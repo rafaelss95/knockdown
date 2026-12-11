@@ -4,6 +4,7 @@ import type { CreatedLot } from '#source/contract/api.ts';
 import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
+import { copy } from '#source/client/copy.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import {
   chooseOption,
@@ -136,7 +137,7 @@ test('pages through a long list as it scrolls', async () => {
     },
     { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
   );
-  expect(document.querySelector('.list-sentinel')).toBeNull();
+  expect(screen.queryByText(copy.loadingMoreLots)).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -488,7 +489,7 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
   const cardPhoto = await screen.findByAltText(/^Foto da CAIXA de Apartamento/u);
-  expect(cardPhoto).toHaveClass('lot-card-image');
+  expect(cardPhoto.closest('li')).not.toBeNull();
   fireEvent.error(cardPhoto);
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Tabela' }));

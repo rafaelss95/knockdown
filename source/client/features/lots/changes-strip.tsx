@@ -4,8 +4,19 @@ import type { FeedEntry } from '#source/contract/shared.ts';
 import { activityDetail } from '#source/client/activity.ts';
 import { changesAlertText, copy, importedAtText } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { Count } from '#source/client/design-system/count.tsx';
 import { Sheet } from '#source/client/design-system/dialog.tsx';
+import { Dot, DotTone } from '#source/client/design-system/dot.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import {
+  Alignment,
+  Direction,
+  Space,
+  Stack,
+  StackElement,
+} from '#source/client/design-system/layout.tsx';
+import { Strip } from '#source/client/design-system/strip.tsx';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { ActivityFeed } from '#source/client/features/lots/activity-feed.tsx';
 import { formatShortMoment } from '#source/client/format.ts';
 import { ActivityKind } from '#source/contract/shared.ts';
@@ -20,39 +31,31 @@ export function ChangesStrip(props: ChangesStripProps): ReactNode {
       (entry) => entry.activity.kind === ActivityKind.LOT_CHANGED && entry.opportunity != null,
     ) ?? null;
   return (
-    <section aria-label={copy.activityTitle} className="changes">
-      <div className="changes-strip">
-        <div className="changes-summary">
-          <span aria-hidden="true" className="changes-dot" />
+    <Stack element={StackElement.SECTION} label={copy.activityTitle}>
+      <Strip>
+        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
+          <Dot tone={DotTone.SUCCESS} />
           {alert?.opportunity == null ? null : (
-            <span className="changes-alert">
+            <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
               {changesAlertText(
                 activityDetail(alert.activity),
                 alert.opportunity.lot.sourceIdentifier,
               )}
-            </span>
+            </Text>
           )}
           {((entry) =>
             entry ? (
               <>
-                <span className="changes-time">
+                <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
                   {importedAtText(formatShortMoment(entry.activity.createdAt))}
-                </span>
-                <span className="changes-count">
-                  <strong>{count('created')}</strong> {copy.changesNew}
-                </span>
-                <span className="changes-count">
-                  <strong>{count('changed')}</strong> {copy.changesChanged}
-                </span>
-                <span className="changes-count">
-                  <strong>{count('delisted')}</strong> {copy.changesDelisted}
-                </span>
-                <span className="changes-count" data-tone="loss">
-                  <strong>{count('rejected')}</strong> {copy.changesRejected}
-                </span>
+                </Text>
+                <Count label={copy.changesNew} value={count('created')} />
+                <Count label={copy.changesChanged} value={count('changed')} />
+                <Count label={copy.changesDelisted} value={count('delisted')} />
+                <Count isAlarming label={copy.changesRejected} value={count('rejected')} />
               </>
             ) : null)(latestImport())}
-        </div>
+        </Stack>
         <Button
           isExpanded={isOpen}
           onClick={() => setIsOpen(true)}
@@ -62,11 +65,11 @@ export function ChangesStrip(props: ChangesStripProps): ReactNode {
         >
           {copy.activityTitle}
         </Button>
-      </div>
+      </Strip>
       <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.activityTitle}>
         <ActivityFeed feed={props.feed} onChanged={props.onChanged} />
       </Sheet>
-    </section>
+    </Stack>
   );
 }
 
