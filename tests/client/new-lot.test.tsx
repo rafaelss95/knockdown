@@ -8,18 +8,25 @@ import { testPorts } from '#tests/support/ports.ts';
 
 const PRICE_IN_CENTS = 12_000_000;
 const FLOOR_NUMBER = 3;
-const TEXT_SUGGESTION_COUNT = 2;
 const FULL_LISTING = [
   'Apartamento no 4º andar, 2 banheiros, 1 vaga, área total: 60,00 m²',
   'Lance mínimo: R$ 82.000,00 - Leilão extrajudicial',
   'Endereço: Rua das Flores, 10',
   'Bairro: Jabotiana',
+  'Matrícula: 16.357 do 5º Ofício',
+  'Descrição: Apartamento com varanda e vista para o rio.',
 ].join('\n');
 const LISTING =
   'Casa com 2 quartos e 44,25 m² de área privativa. Valor de Avaliação: R$ 150.000,00. Cidade: Aracaju/SE';
 
 function type(label: string, value: string): void {
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
+}
+
+async function openManualEntry(path: string): Promise<void> {
+  openApplication(path);
+  await screen.findByRole('heading', { name: 'Registrar lote' });
+  fireEvent.click(screen.getByRole('button', { name: 'Registrar manualmente' }));
 }
 
 test('adds a lot by hand and opens it', async () => {
@@ -33,6 +40,13 @@ test('adds a lot by hand and opens it', async () => {
     `/groups/${groupId}`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(screen.queryByLabelText('Logradouro')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  type('Link', 'https://example.test/lote/1');
+  fireEvent.click(screen.getByRole('button', { name: 'Registrar manualmente' }));
+  expect(screen.queryByLabelText('Link')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Registrar manualmente' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   type('Logradouro', 'Rua Nova');
   type('Número', '9');
   fireEvent.submit(screen.getByLabelText('Logradouro').closest('form') ?? document.body);
@@ -52,6 +66,7 @@ test('adds a lot by hand and opens it', async () => {
     expect(window.location.pathname).toBe(`/opportunities/${opportunity?.id ?? ''}`);
   });
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
+  expect(opportunity?.lot.link).toBe('');
 });
 
 test('fills the address from the CEP and locks what it brought', async () => {
@@ -64,8 +79,7 @@ test('fills the address from the CEP and locks what it brought', async () => {
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
-  openApplication(`/groups/${groupId}/opportunities/new`);
-  await screen.findByRole('heading', { name: 'Registrar lote' });
+  await openManualEntry(`/groups/${groupId}/opportunities/new`);
   expect(screen.getByLabelText('Cidade')).toBeDisabled();
   type('Bairro', 'Siqueira Campos');
   type('CEP', '4900');
@@ -108,8 +122,7 @@ test('clears the city and the district when the state changes and unlocks on a n
     },
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
-  await screen.findByRole('heading', { name: 'Registrar lote' });
+  await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
   type('CEP', '49000000');
   await waitFor(() => {
     expect(screen.getByLabelText('Bairro')).toBeDisabled();
@@ -130,8 +143,7 @@ test('clears the city and the district when the state changes and unlocks on a n
 test('keeps only digits in number fields and shapes the CEP as it is typed', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
-  await screen.findByRole('heading', { name: 'Registrar lote' });
+  await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
   type('Andar', '1a2º');
   expect(screen.getByLabelText('Andar')).toHaveValue('12');
   type('Andar', '123');
@@ -144,7 +156,7 @@ test('keeps only digits in number fields and shapes the CEP as it is typed', asy
   expect(screen.getByLabelText('CEP')).toHaveValue('49000-123');
 });
 
-test('reads the link, suggests values with their source, and fills what is accepted', async () => {
+test('reads the link, fills the form, and shows where each value came from', async () => {
   const pages = {
     text: vi.fn<(link: string) => Promise<string | null>>(async (link: string) =>
       link.includes('falha') ? null : LISTING,
@@ -155,44 +167,50 @@ test('reads the link, suggests values with their source, and fills what is accep
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: 'Registrar lote' });
+  type('Link', 'https://example.test/falha');
+  await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
+  expect(screen.queryByLabelText('Quartos')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  type('Se o link não abrir, cole aqui o texto do anúncio ou do edital', 'Página sem nada');
+  fireEvent.click(screen.getByRole('button', { name: 'Ler o texto' }));
+  await expect(screen.findByText(/não encontramos valores/u)).resolves.toBeVisible();
+  expect(screen.queryByLabelText('Quartos')).toBeNull();
   type('Link', 'https://www.lancese.com.br/item/59530/detalhes');
-  await expect(screen.findByText(/Link lido com sucesso/u)).resolves.toBeVisible();
+  await expect(
+    screen.findByText(/^Preenchemos 6 campos com o que lemos no link/u),
+  ).resolves.toBeVisible();
   expect(pages.text).toHaveBeenCalledWith('https://www.lancese.com.br/item/59530/detalhes');
-  const suggestions = screen.getByText(/^Sugestões do link/u).nextElementSibling as HTMLElement;
-  expect(suggestions).toHaveTextContent('Quartos: 2');
-  expect(suggestions).toHaveTextContent('de onde veio: link de origem, "2 quartos"');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  for (const label of [
-    'Quartos: 2',
-    'Avaliação',
-    'Área privativa',
-    'Cidade',
-    'Estado',
-    'Tipo de imóvel',
-  ]) {
-    const row = within(suggestions)
-      .getByText(new RegExp(`^${label}`, 'u'))
-      .closest('li');
-    fireEvent.click(within(row ?? suggestions).getByRole('button', { name: 'Aceitar' }));
-  }
+  expect(screen.queryByRole('button', { name: 'Aceitar' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Registrar manualmente' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  expect(screen.getByLabelText('Link')).toHaveValue(
+    'https://www.lancese.com.br/item/59530/detalhes',
+  );
   expect(screen.getByLabelText('Quartos')).toHaveValue('2');
+  expect(screen.getByLabelText('Quartos')).toHaveAccessibleDescription('Veio do link: "2 quartos"');
   expect(screen.getByLabelText('Avaliação (R$)')).toHaveValue('150.000,00');
   expect(screen.getByLabelText('Área privativa (m²)')).toHaveValue('44,25');
   expect(screen.getByLabelText('Estado')).toHaveTextContent('Sergipe');
   expect(screen.getByLabelText('Tipo de imóvel')).toHaveTextContent('Casa');
-  expect(within(suggestions).queryByText(/^Quartos/u)).toBeNull();
-  type('Link', 'https://example.test/falha');
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  type('Quartos', '3');
+  expect(screen.getByLabelText('Quartos')).not.toHaveAccessibleDescription(/Veio do link/u);
+  type('Link', 'https://example.test/falha-de-novo');
   await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
-  type('Se o link não abrir, cole aqui o texto do anúncio ou do edital', 'Página sem nada');
-  fireEvent.click(screen.getByRole('button', { name: 'Ler o texto' }));
-  await expect(screen.findByText(/não encontramos valores/u)).resolves.toBeVisible();
+  expect(screen.getByLabelText('Quartos')).toHaveValue('3');
   type('Se o link não abrir, cole aqui o texto do anúncio ou do edital', 'Casa com 3 banheiros');
   fireEvent.click(screen.getByRole('button', { name: 'Ler o texto' }));
-  await expect(screen.findByText(/^Sugestões do texto \(2\)/u)).resolves.toBeVisible();
-  expect(screen.getAllByText(/texto colado/u)).toHaveLength(TEXT_SUGGESTION_COUNT);
+  await expect(
+    screen.findByText(/^Preenchemos 2 campos com o que lemos no texto colado/u),
+  ).resolves.toBeVisible();
+  expect(screen.getByLabelText('Banheiros')).toHaveValue('3');
+  expect(screen.getByLabelText('Banheiros')).toHaveAccessibleDescription(
+    'Veio do texto colado: "3 banheiros"',
+  );
+  expect(screen.getByLabelText('Avaliação (R$)')).toHaveAccessibleDescription(/^Veio do link/u);
 });
 
-test('fills every kind of value the reader can suggest', async () => {
+test('fills every kind of value the reader finds and saves them with the lot', async () => {
   const pages = {
     text: vi.fn<(link: string) => Promise<string | null>>(async () => FULL_LISTING),
   };
@@ -201,20 +219,7 @@ test('fills every kind of value the reader can suggest', async () => {
   openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
   await screen.findByRole('heading', { name: 'Registrar lote' });
   type('Link', 'https://leiloes.example.test/lote/7');
-  const title = await screen.findByText(/^Sugestões do link/u);
-  const suggestions = title.nextElementSibling as HTMLElement;
-  expect(suggestions).toHaveTextContent('Andar: 4º andar');
-  expect(suggestions).toHaveTextContent('Modalidade de venda: Leilão extrajudicial');
-  expect(suggestions).toHaveTextContent('Preço mínimo da 1ª praça: R$ 82.000,00');
-  expect(suggestions).toHaveTextContent('Área total: 60,00 m²');
-  const acceptCount = within(suggestions).getAllByRole('button', { name: 'Aceitar' }).length;
-  for (let index = 0; index < acceptCount; index += 1) {
-    const [first] = within(suggestions).queryAllByRole('button', { name: 'Aceitar' });
-    if (first != null) {
-      fireEvent.click(first);
-    }
-  }
-  expect(screen.queryByText(/^Sugestões do link/u)).toBeNull();
+  await expect(screen.findByText(/^Preenchemos 11 campos/u)).resolves.toBeVisible();
   expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua das Flores, 10');
   expect(screen.getByLabelText('Bairro')).toHaveValue('Jabotiana');
   expect(screen.getByLabelText('Andar')).toHaveValue('4');
@@ -223,9 +228,30 @@ test('fills every kind of value the reader can suggest', async () => {
   expect(screen.getByLabelText('Área total (m²)')).toHaveValue('60,00');
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toHaveValue('82.000,00');
   expect(screen.getByLabelText('Modalidade de venda')).toHaveTextContent('Leilão extrajudicial');
+  expect(screen.getByLabelText('Matrícula')).toHaveValue('16.357 do 5º Ofício');
+  expect(screen.getByLabelText('Descrição')).toHaveValue(
+    'Apartamento com varanda e vista para o rio.',
+  );
+  await chooseOption(screen.getByLabelText('Estado'), 'Sergipe');
+  expect(screen.getByLabelText('Bairro')).toHaveValue('');
+  expect(screen.getByLabelText('Bairro')).not.toHaveAccessibleDescription(/Veio do link/u);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await expect(
+    screen.findByRole('heading', { level: 1, name: /^Apartamento · /u }),
+  ).resolves.toBeVisible();
+  expect(screen.getByText('16.357 do 5º Ofício')).toBeVisible();
+  expect(screen.getByText('Apartamento com varanda e vista para o rio.')).toBeVisible();
+});
+
+test('says the link could not be read when the request fails', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
+  await screen.findByRole('heading', { name: 'Registrar lote' });
   vi.stubGlobal('fetch', async () => {
     throw new TypeError('offline');
   });
   type('Link', 'https://leiloes.example.test/lote/8');
   await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
+  expect(screen.getByRole('button', { name: 'Registrar manualmente' })).toBeVisible();
 });

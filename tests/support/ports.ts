@@ -48,6 +48,7 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
     photoLink: null,
     priceInCents: SAMPLE_PRICE_IN_CENTS,
     privateAreaInSquareDecimeters: SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS,
+    recordNumber: '',
     saleType: SaleType.EXTRAJUDICIAL,
     source: LotSource.CAIXA,
     sourceIdentifier: '8444411404840',

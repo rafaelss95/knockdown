@@ -216,6 +216,7 @@ export type NewLotRequest = {
   parkingSpaceCount: number | null;
   priceInCents: number | null;
   privateAreaInSquareDecimeters: number | null;
+  recordNumber: string;
   saleType: SaleType | null;
   state: string;
   totalAreaInSquareDecimeters: number | null;

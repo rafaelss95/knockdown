@@ -30,6 +30,10 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
       label: copy.discount,
       value: lot.discountInBasisPoints == null ? null : formatPercent(lot.discountInBasisPoints),
     },
+    {
+      label: copy.recordNumberLabel,
+      value: lot.recordNumber.length === 0 ? null : lot.recordNumber,
+    },
   ];
   return (
     <section aria-labelledby="summary-title" className="panel">
@@ -42,6 +46,9 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
           </div>
         ))}
       </dl>
+      {lot.description.trim().length === 0 ? null : (
+        <p className="summary-description">{lot.description}</p>
+      )}
     </section>
   );
 }

@@ -44,7 +44,11 @@ export function FormDialog(props: FormDialogProps): ReactNode {
                 >
                   {copy.cancel}
                 </Button>
-                <Button isBusy={props.isSaving || isSubmitting} isSubmit>
+                <Button
+                  isBusy={props.isSaving || isSubmitting}
+                  isDisabled={props.isSubmitDisabled === true}
+                  isSubmit
+                >
                   {props.submitLabel}
                 </Button>
               </>
@@ -105,6 +109,7 @@ type FormDialogProps = {
   doneText?: string | undefined;
   isOpen?: boolean | undefined;
   isSaving: boolean;
+  isSubmitDisabled?: boolean | undefined;
   isTriggerIconOnly?: boolean | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;

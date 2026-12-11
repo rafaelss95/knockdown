@@ -35,6 +35,7 @@ const lot: Lot = {
   photoLink: null,
   priceInCents: PRICE_IN_CENTS,
   privateAreaInSquareDecimeters: 4425,
+  recordNumber: '',
   saleType: SaleType.EXTRAJUDICIAL,
   source: LotSource.CAIXA,
   sourceIdentifier: '8444411404840',

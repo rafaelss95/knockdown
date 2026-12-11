@@ -11,7 +11,10 @@ export enum ReadingState {
   READING = 'reading',
 }
 
-export function useListingReading(groupId: string): ListingReading {
+export function useListingReading(
+  groupId: string,
+  onRead: (suggestions: readonly ListingSuggestion[], isFromText: boolean) => void,
+): ListingReading {
   const [state, setState] = useState(ReadingState.IDLE);
   const [status, setStatus] = useState<ListingReadingStatus | null>(null);
   const [suggestions, setSuggestions] = useState<readonly ListingSuggestion[]>([]);
@@ -29,11 +32,13 @@ export function useListingReading(groupId: string): ListingReading {
         setStatus(reading.status);
         setSuggestions(reading.suggestions);
         setIsFromText(pasted.length > 0);
+        onRead(reading.suggestions, pasted.length > 0);
       }
     } catch {
       if (turn === asked.current) {
         setStatus(ListingReadingStatus.FAILED);
         setSuggestions([]);
+        onRead([], pasted.length > 0);
       }
     } finally {
       if (turn === asked.current) {
@@ -61,9 +66,6 @@ export function useListingReading(groupId: string): ListingReading {
       }
     },
     setText,
-    settle: (suggestion) => {
-      setSuggestions((current) => current.filter((entry) => entry !== suggestion));
-    },
     state: () => state,
     status: () => status,
     suggestions: () => suggestions,
@@ -76,7 +78,6 @@ export type ListingReading = {
   readLink: (link: string) => void;
   readText: () => void;
   setText: (text: string) => void;
-  settle: (suggestion: ListingSuggestion) => void;
   state: () => ReadingState;
   status: () => ListingReadingStatus | null;
   suggestions: () => readonly ListingSuggestion[];

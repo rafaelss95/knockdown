@@ -17,6 +17,7 @@ const LANCESE_TEXT = [
   'LEILÃO JUDICIAL Online',
   'Cidade: Aracaju/SE',
   'Endereço: Rua José Honorino Gama, 268',
+  'Matrícula: 16.357 do 5º Ofício da Comarca de Aracaju',
   'Descrição: lote no 14, da Quadra A, com área de 1.090,00 m², medindo 54 m de frente.',
 ].join('\n');
 const APARTMENT_TEXT =
@@ -37,6 +38,10 @@ test('reads the values of an auctioneer page with the passage each came from', (
   expect(byField.get(ListingField.CITY)?.value).toBe('Aracaju');
   expect(byField.get(ListingField.STATE)?.value).toBe('SE');
   expect(byField.get(ListingField.ADDRESS)?.value).toBe('Rua José Honorino Gama, 268');
+  expect(byField.get(ListingField.RECORD_NUMBER)?.value).toBe(
+    '16.357 do 5º Ofício da Comarca de Aracaju',
+  );
+  expect(String(byField.get(ListingField.DESCRIPTION)?.value)).toMatch(/^lote no 14, da Quadra A/u);
   expect(byField.has(ListingField.BEDROOMS)).toBe(false);
 });
 

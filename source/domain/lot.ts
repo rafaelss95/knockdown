@@ -163,6 +163,7 @@ export type Lot = {
   photoLink: string | null;
   priceInCents: number | null;
   privateAreaInSquareDecimeters: number | null;
+  recordNumber: string;
   saleType: SaleType | null;
   source: LotSource;
   sourceIdentifier: string;

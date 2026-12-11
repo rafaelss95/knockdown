@@ -7,12 +7,14 @@ export enum ListingField {
   BATHROOMS = 'bathrooms',
   BEDROOMS = 'bedrooms',
   CITY = 'city',
+  DESCRIPTION = 'description',
   DISTRICT = 'district',
   FLOOR = 'floor',
   KIND = 'kind',
   PARKING = 'parking',
   PRICE = 'price',
   PRIVATE_AREA = 'private-area',
+  RECORD_NUMBER = 'record-number',
   SALE_TYPE = 'sale-type',
   STATE = 'state',
   TOTAL_AREA = 'total-area',
@@ -29,6 +31,7 @@ const SHORT_WORD_LENGTH = 2;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const MAXIMUM_QUOTE_LENGTH = 120;
 const MAXIMUM_TEXT_LENGTH = 200;
+const MAXIMUM_DESCRIPTION_LENGTH = 2000;
 const money = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
 const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
 const kindWords: readonly KindWord[] = [
@@ -80,7 +83,12 @@ const countPatterns: readonly AmountPattern[] = [
 const textPatterns: readonly AmountPattern[] = [
   { field: ListingField.ADDRESS, pattern: /\bendere[çc]o\s*:\s*([^\n]+)/iu },
   { field: ListingField.DISTRICT, pattern: /\bbairro\s*:\s*([^\n,]+)/iu },
+  {
+    field: ListingField.RECORD_NUMBER,
+    pattern: /\bmatr[íi]cula\s*(?:n[º°o.]*)?\s*:?\s*([\d.]+[^\n]*)/iu,
+  },
 ];
+const descriptionPattern = /\bdescri[çc][ãa]o\s*:\s*([^\n]+)/iu;
 const cityPattern = /\b[Cc]idade\s*:\s*([A-Za-zÀ-ÿ' ]+?)\s*[/-]\s*([A-Z]{2})\b/u;
 const headingCityPattern = /\b([A-ZÀ-Ý][A-ZÀ-Ý' ]{2,})\s*\/\s*([A-Z]{2})\b/u;
 const groundFloorPattern = /\bt[ée]rreo\b/iu;
@@ -155,6 +163,15 @@ function placeSuggestions(text: string): ListingSuggestion[] {
     if (match != null && value.length > 0) {
       suggestions.push({ field: entry.field, quote: quoteOf(match[0]), value });
     }
+  }
+  const description = descriptionPattern.exec(text);
+  if (description != null) {
+    const [quote, value = ''] = description;
+    suggestions.push({
+      field: ListingField.DESCRIPTION,
+      quote: quoteOf(quote),
+      value: value.trim().slice(0, MAXIMUM_DESCRIPTION_LENGTH),
+    });
   }
   const city = cityPattern.exec(text) ?? headingCityPattern.exec(text);
   if (city != null) {

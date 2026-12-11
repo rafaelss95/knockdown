@@ -140,6 +140,7 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
     photoLink: caixaPhotoUrl(identifierOf(row, columns)),
     priceInCents: brazilianAmount(read(CaixaColumn.PRICE)),
     privateAreaInSquareDecimeters: area(normalizedDescription, descriptionPatterns.privateArea),
+    recordNumber: '',
     saleType: saleTypeFromText(normalizedPlaceName(read(CaixaColumn.SALE_TYPE))),
     source: LotSource.CAIXA,
     sourceIdentifier: identifierOf(row, columns),

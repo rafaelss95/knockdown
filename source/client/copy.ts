@@ -29,7 +29,6 @@ import {
   PurchaseStructure,
   ShareMode,
 } from '#source/domain/group.ts';
-import { ListingField } from '#source/domain/listing-reading.ts';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot.ts';
 import {
   NoticeKind,
@@ -77,7 +76,6 @@ const stateNames: Readonly<Record<string, string>> = {
   TO: 'Tocantins',
 };
 export const copy = {
-  accept: 'Aceitar',
   accessIdentity: 'identidade do Cloudflare Access',
   activeFilters: 'Filtros ativos',
   activityTitle: 'O que mudou',
@@ -405,8 +403,8 @@ export const copy = {
   layoutChoice: 'Forma de mostrar os lotes',
   limitingMember: 'Limita o grupo',
   link: 'Link',
-  linkOrigin: 'link de origem',
   linkPending: 'falta o link',
+  linkSourceName: 'link',
   listAvailable: 'A lista pode ser baixada sem upload',
   listDownload: 'Download diário da lista da CAIXA',
   listLayout: 'Ver em lista',
@@ -418,7 +416,8 @@ export const copy = {
   lotActivity: 'Tudo o que foi registrado neste lote',
   lotBids: 'Lances deste lote',
   lotFacts: 'Dados do lote e suas evidências',
-  lotLinkHint: 'Cole o endereço da página do lote no site do leiloeiro.',
+  lotLinkHint:
+    'Cole o link da página do lote. Lemos o anúncio e preenchemos o formulário para você conferir.',
   lotPage: 'Lote',
   lotPhoto: 'Foto da CAIXA de',
   lotStatus: 'Situação do lote',
@@ -430,6 +429,7 @@ export const copy = {
   lotsSkipped: 'Fora da busca salva',
   lotsUnchanged: 'Sem mudança',
   lotsWorthwhile: 'Lotes que valem a pena',
+  manualEntry: 'Registrar manualmente',
   manualImport: 'Importar manualmente',
   manualImportNote:
     'A importação automática continua sendo o padrão. O envio manual é exceção: corrige uma falha do dia ou traz um estado que não veio.',
@@ -563,13 +563,10 @@ export const copy = {
   quickTriage: 'Lotes triados em até dois dias depois da importação',
   rate: 'Taxa',
   readText: 'Ler o texto',
-  readingDone:
-    'Link lido com sucesso. Confira os valores encontrados e aceite apenas o que estiver correto.',
   readingEmpty:
     'O link foi lido, mas não encontramos valores para sugerir. Preencha os campos à mão.',
   readingFailed:
     'Não foi possível ler o link. Ele continua salvo. Cole o texto do anúncio ou edital para tentar extrair os dados.',
-  readingNote: 'Campos vazios continuam para preencher à mão.',
   readingNow: 'Lendo o link…',
   readingPasteLabel: 'Se o link não abrir, cole aqui o texto do anúncio ou do edital',
   readingTitle: 'Ler do link ou do texto',
@@ -577,6 +574,7 @@ export const copy = {
   recordBid: 'Registrar lance',
   recordClear: 'Nenhum alerta com o que foi registrado da matrícula e do edital.',
   recordFlags: 'Também aparece na matrícula',
+  recordNumberLabel: 'Matrícula',
   recordReading: 'Matrícula e edital',
   recordRisk: 'Risco geral',
   recordRiskPill: 'Matrícula',
@@ -690,7 +688,7 @@ export const copy = {
   termsContact: 'privacidade@knockdown.com.br',
   termsContactTitle: 'Contato',
   termsUpdated: 'Atualizado em 12/03. Versão 1.0.',
-  textOrigin: 'texto colado',
+  textSourceName: 'texto colado',
   theme: 'Tema',
   themeDark: 'Escuro',
   themeDevice: 'Dispositivo',
@@ -1669,45 +1667,12 @@ export function answerText(isTrue: boolean | null): string {
   return isTrue ? copy.answerFor : copy.answerAgainst;
 }
 
-export function suggestionsTitle(count: number, isFromText: boolean): string {
-  return `${isFromText ? 'Sugestões do texto' : 'Sugestões do link'} (${String(count)})`;
-}
-
 export function suggestionSourceText(origin: string, quote: string): string {
-  return `de onde veio: ${origin}, "${quote}"`;
+  return `Veio do ${origin}: "${quote}"`;
 }
 
-export function listingFieldLabel(field: ListingField): string {
-  switch (field) {
-    case ListingField.ADDRESS:
-      return 'Logradouro';
-    case ListingField.APPRAISAL:
-      return 'Avaliação';
-    case ListingField.BATHROOMS:
-      return 'Banheiros';
-    case ListingField.BEDROOMS:
-      return 'Quartos';
-    case ListingField.CITY:
-      return 'Cidade';
-    case ListingField.DISTRICT:
-      return 'Bairro';
-    case ListingField.FLOOR:
-      return 'Andar';
-    case ListingField.KIND:
-      return 'Tipo de imóvel';
-    case ListingField.PARKING:
-      return 'Vagas de garagem';
-    case ListingField.PRICE:
-      return 'Preço mínimo da 1ª praça';
-    case ListingField.PRIVATE_AREA:
-      return 'Área privativa';
-    case ListingField.SALE_TYPE:
-      return 'Modalidade de venda';
-    case ListingField.STATE:
-      return 'Estado';
-    case ListingField.TOTAL_AREA:
-      return 'Área total';
-  }
+export function filledFromReadingText(count: number, origin: string): string {
+  return `Preenchemos ${String(count)} ${count === 1 ? 'campo' : 'campos'} com o que lemos no ${origin}. Confira e ajuste antes de salvar.`;
 }
 
 export function discardedCountText(count: number): string {

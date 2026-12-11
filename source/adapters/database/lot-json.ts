@@ -101,6 +101,7 @@ export function lotFromJson(text: string): Lot {
       : savedPhotoLink(source, sourceIdentifier),
     priceInCents: nullableIntegerColumn(record, 'priceInCents'),
     privateAreaInSquareDecimeters: nullableIntegerColumn(record, 'privateAreaInSquareDecimeters'),
+    recordNumber: typeof record['recordNumber'] === 'string' ? record['recordNumber'] : '',
     saleType: nullableEnumColumn(Object.values(SaleType), record, 'saleType'),
     source,
     sourceIdentifier,

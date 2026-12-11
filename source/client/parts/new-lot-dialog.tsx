@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { NewLotRequest } from '#source/contract/api.ts';
 import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
@@ -14,11 +13,13 @@ import {
   propertyKindLabel,
   saleTypeLabel,
   stateNameOf,
+  suggestionSourceText,
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { centsToField } from '#source/client/format.ts';
 import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
 import { useListingReading } from '#source/client/listing-reading.ts';
+import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
@@ -35,15 +36,24 @@ const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
 const emptyCities: StateCities = { names: [], state: '' };
 const placeParts = ['address', 'city', 'district', 'state'] as const;
 const COUNT_DIGIT_COUNT = 2;
+const emptySources: ReadingSources = {};
+
+enum LotEntry {
+  LINK = 'link',
+  MANUAL = 'manual',
+  READ = 'read',
+}
 const emptyFacts: LotFacts = {
   [ListingField.APPRAISAL]: '',
   [ListingField.BATHROOMS]: '',
   [ListingField.BEDROOMS]: '',
+  [ListingField.DESCRIPTION]: '',
   [ListingField.FLOOR]: '',
   [ListingField.KIND]: PropertyKind.APARTMENT,
   [ListingField.PARKING]: '',
   [ListingField.PRICE]: '',
   [ListingField.PRIVATE_AREA]: '',
+  [ListingField.RECORD_NUMBER]: '',
   [ListingField.SALE_TYPE]: SaleType.JUDICIAL,
   [ListingField.TOTAL_AREA]: '',
 };
@@ -65,6 +75,7 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
   const navigate = useNavigate();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isReady, setIsReady] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
     setIsSaving(true);
     try {
@@ -81,6 +92,12 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
   return (
     <FormDialog
       isSaving={isSaving}
+      isSubmitDisabled={!isReady}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          setIsReady(false);
+        }
+      }}
       onSubmit={submit}
       problems={problems}
       submitLabel={copy.save}
@@ -90,7 +107,7 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
     >
-      <NewLotFields groupId={props.groupId} />
+      <NewLotFields groupId={props.groupId} onReadyChange={setIsReady} />
     </FormDialog>
   );
 }
@@ -98,11 +115,13 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
 export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const [place, setPlace] = useState<Place>(emptyPlace);
   const [facts, setFacts] = useState<LotFacts>(emptyFacts);
-  const reading = useListingReading(props.groupId);
-  const [isLooking, setIsLooking] = useState(false);
-  const [filledParts, setFilledParts] = useState<readonly PlacePart[]>([]);
-  const accept = (suggestion: ListingSuggestion): void => {
-    reading.settle(suggestion);
+  const [sources, setSources] = useState<ReadingSources>(emptySources);
+  const [entry, setEntry] = useState(LotEntry.LINK);
+  const chooseEntry = (next: LotEntry): void => {
+    setEntry(next);
+    props.onReadyChange(next !== LotEntry.LINK);
+  };
+  const fillOne = (suggestion: ListingSuggestion): void => {
     const { field, value } = suggestion;
     switch (field) {
       case ListingField.ADDRESS:
@@ -121,17 +140,44 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         break;
       case ListingField.BATHROOMS:
       case ListingField.BEDROOMS:
+      case ListingField.DESCRIPTION:
       case ListingField.FLOOR:
       case ListingField.KIND:
       case ListingField.PARKING:
+      case ListingField.RECORD_NUMBER:
       case ListingField.SALE_TYPE:
         setFacts((current) => ({ ...current, [field]: String(value) }));
         break;
     }
   };
+  const fill = (suggestions: readonly ListingSuggestion[], isFromText: boolean): void => {
+    if (suggestions.length === 0) {
+      return;
+    }
+    const origin = isFromText ? copy.textSourceName : copy.linkSourceName;
+    const quotes: Partial<Record<ListingField, string>> = {};
+    for (const suggestion of suggestions) {
+      quotes[suggestion.field] = suggestionSourceText(origin, suggestion.quote);
+      fillOne(suggestion);
+    }
+    setSources((current) => ({ ...current, ...quotes }));
+    chooseEntry(LotEntry.READ);
+  };
+  const reading = useListingReading(props.groupId, fill);
+  const [isLooking, setIsLooking] = useState(false);
+  const [filledParts, setFilledParts] = useState<readonly PlacePart[]>([]);
+  const hintOf = (field: ListingField, hint?: string): string | undefined => sources[field] ?? hint;
+  const forget = (fields: readonly ListingField[]): void => {
+    setSources((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([key]) => !fields.some((field) => field === key)),
+      ),
+    );
+  };
   const factOf =
     (field: ListingField) =>
     (value: string): void => {
+      forget([field]);
       setFacts((current) => ({ ...current, [field]: value }));
     };
   const asked = useRef('');
@@ -161,6 +207,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         district: address.district,
         state: address.state,
       };
+      forget([ListingField.ADDRESS, ListingField.CITY, ListingField.DISTRICT, ListingField.STATE]);
       setPlace(next);
       setFilledParts(placeParts.filter((part) => next[part].length > 0));
     });
@@ -168,6 +215,11 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const change =
     (key: PlacePart) =>
     (value: string): void => {
+      forget(
+        key === 'state'
+          ? [ListingField.STATE, ListingField.CITY, ListingField.DISTRICT]
+          : [placeFieldOf(key)],
+      );
       setPlace((current) =>
         key === 'state'
           ? { ...current, city: '', district: '', state: value }
@@ -194,30 +246,66 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const cityNames = cities.state === place.state ? cities.names : [];
   return (
     <>
-      <TextField
-        hint={copy.lotLinkHint}
-        kind={TextKind.URL}
-        label={copy.link}
-        name="link"
-        onChange={(link) => reading.readLink(link)}
-      />
-      <ListingReadingPanel onAccept={accept} reading={reading} />
+      {entry === LotEntry.MANUAL ? null : (
+        <>
+          <TextField
+            hint={copy.lotLinkHint}
+            kind={TextKind.URL}
+            label={copy.link}
+            name="link"
+            onChange={(link) => reading.readLink(link)}
+          />
+          <ListingReadingPanel reading={reading} />
+        </>
+      )}
+      {entry === LotEntry.LINK ? (
+        <div className="entry-choice">
+          <Button
+            onClick={() => chooseEntry(LotEntry.MANUAL)}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.TEXT}
+            trailingIcon={IconKind.ARROW_RIGHT}
+          >
+            {copy.manualEntry}
+          </Button>
+        </div>
+      ) : (
+        <LotDetailFields
+          cityNames={cityNames}
+          change={change}
+          choosePostalCode={choosePostalCode}
+          disabledReasonOf={disabledReasonOf}
+          factOf={factOf}
+          facts={facts}
+          hintOf={hintOf}
+          isLooking={isLooking}
+          place={place}
+        />
+      )}
+    </>
+  );
+}
+
+function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
+  return (
+    <>
       <div className="field-row">
         <TextField
           autoComplete="postal-code"
-          hint={isLooking ? copy.postalCodeLooking : copy.postalCodeHint}
+          hint={props.isLooking ? copy.postalCodeLooking : copy.postalCodeHint}
           kind={TextKind.POSTAL_CODE}
           label={copy.postalCode}
           name="postalCode"
-          onChange={choosePostalCode}
+          onChange={(typed) => props.choosePostalCode(typed)}
         />
         <TextField
+          hint={props.hintOf(ListingField.ADDRESS)}
           isRequired
           label={copy.street}
-          disabledReason={disabledReasonOf('address')}
+          disabledReason={props.disabledReasonOf('address')}
           name="address"
-          onChange={change('address')}
-          value={place.address}
+          onChange={props.change('address')}
+          value={props.place.address}
         />
       </div>
       <div className="field-row">
@@ -229,136 +317,156 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         />
         <TextField label={copy.complement} name="complement" />
         <TextField
-          disabledReason={disabledReasonOf('district')}
+          disabledReason={props.disabledReasonOf('district')}
+          hint={props.hintOf(ListingField.DISTRICT)}
           label={copy.district}
           name="district"
-          onChange={change('district')}
-          value={place.district}
+          onChange={props.change('district')}
+          value={props.place.district}
         />
       </div>
       <div className="field-row">
         <SelectField
-          disabledReason={disabledReasonOf('state')}
+          disabledReason={props.disabledReasonOf('state')}
+          hint={props.hintOf(ListingField.STATE)}
           label={copy.state}
           name="state"
-          onChange={change('state')}
+          onChange={props.change('state')}
           options={stateOptions}
-          value={place.state}
+          value={props.place.state}
         />
-        {cityNames.length > 0 ? (
+        {props.cityNames.length > 0 ? (
           <SelectField
-            disabledReason={disabledReasonOf('city')}
+            disabledReason={props.disabledReasonOf('city')}
+            hint={props.hintOf(ListingField.CITY)}
             label={copy.city}
             name="city"
-            onChange={change('city')}
-            options={cityOptions(cityNames, place.city)}
-            value={place.city}
+            onChange={props.change('city')}
+            options={cityOptions(props.cityNames, props.place.city)}
+            value={props.place.city}
           />
         ) : (
           <TextField
             disabledReason={
-              place.state.length === 0 ? copy.chooseStateFirst : disabledReasonOf('city')
+              props.place.state.length === 0
+                ? copy.chooseStateFirst
+                : props.disabledReasonOf('city')
             }
             label={copy.city}
             name="city"
-            onChange={change('city')}
-            value={place.city}
+            onChange={props.change('city')}
+            value={props.place.city}
           />
         )}
       </div>
       <div className="field-row">
         <SelectField
+          hint={props.hintOf(ListingField.KIND)}
           label={copy.kind}
           name="kind"
-          onChange={factOf(ListingField.KIND)}
+          onChange={props.factOf(ListingField.KIND)}
           options={kindOptions}
-          value={facts[ListingField.KIND]}
+          value={props.facts[ListingField.KIND]}
         />
         <SelectField
+          hint={props.hintOf(ListingField.SALE_TYPE)}
           label={copy.saleType}
           name="saleType"
-          onChange={factOf(ListingField.SALE_TYPE)}
+          onChange={props.factOf(ListingField.SALE_TYPE)}
           options={saleTypeOptions}
-          value={facts[ListingField.SALE_TYPE]}
+          value={props.facts[ListingField.SALE_TYPE]}
         />
       </div>
       <div className="field-row">
         <TextField
-          hint={copy.areaHint}
+          hint={props.hintOf(ListingField.PRIVATE_AREA, copy.areaHint)}
           kind={TextKind.DECIMAL}
           label={copy.privateAreaLabel}
           name="privateArea"
-          onChange={factOf(ListingField.PRIVATE_AREA)}
-          value={facts[ListingField.PRIVATE_AREA]}
+          onChange={props.factOf(ListingField.PRIVATE_AREA)}
+          value={props.facts[ListingField.PRIVATE_AREA]}
         />
         <TextField
-          hint={copy.areaHint}
+          hint={props.hintOf(ListingField.TOTAL_AREA, copy.areaHint)}
           kind={TextKind.DECIMAL}
           label={copy.totalAreaLabel}
           name="totalArea"
-          onChange={factOf(ListingField.TOTAL_AREA)}
-          value={facts[ListingField.TOTAL_AREA]}
+          onChange={props.factOf(ListingField.TOTAL_AREA)}
+          value={props.facts[ListingField.TOTAL_AREA]}
         />
       </div>
       <div className="field-row">
         <TextField
-          hint={copy.countHint}
+          hint={props.hintOf(ListingField.BEDROOMS, copy.countHint)}
           kind={TextKind.NUMERIC}
           label={copy.filterBedrooms}
           maximumLength={COUNT_DIGIT_COUNT}
           name="bedrooms"
-          onChange={factOf(ListingField.BEDROOMS)}
-          value={facts[ListingField.BEDROOMS]}
+          onChange={props.factOf(ListingField.BEDROOMS)}
+          value={props.facts[ListingField.BEDROOMS]}
         />
         <TextField
-          hint={copy.countHint}
+          hint={props.hintOf(ListingField.BATHROOMS, copy.countHint)}
           kind={TextKind.NUMERIC}
           label={copy.filterBathrooms}
           maximumLength={COUNT_DIGIT_COUNT}
           name="bathrooms"
-          onChange={factOf(ListingField.BATHROOMS)}
-          value={facts[ListingField.BATHROOMS]}
+          onChange={props.factOf(ListingField.BATHROOMS)}
+          value={props.facts[ListingField.BATHROOMS]}
         />
         <TextField
-          hint={copy.countHint}
+          hint={props.hintOf(ListingField.PARKING, copy.countHint)}
           kind={TextKind.NUMERIC}
           label={copy.garage}
           maximumLength={COUNT_DIGIT_COUNT}
           name="parking"
-          onChange={factOf(ListingField.PARKING)}
-          value={facts[ListingField.PARKING]}
+          onChange={props.factOf(ListingField.PARKING)}
+          value={props.facts[ListingField.PARKING]}
         />
-        {facts[ListingField.KIND] === PropertyKind.APARTMENT ? (
+        {props.facts[ListingField.KIND] === PropertyKind.APARTMENT ? (
           <TextField
-            hint={copy.floorHint}
+            hint={props.hintOf(ListingField.FLOOR, copy.floorHint)}
             kind={TextKind.NUMERIC}
             label={copy.floor}
             maximumLength={FLOOR_DIGIT_COUNT}
             name="floorNumber"
-            onChange={factOf(ListingField.FLOOR)}
-            value={facts[ListingField.FLOOR]}
+            onChange={props.factOf(ListingField.FLOOR)}
+            value={props.facts[ListingField.FLOOR]}
           />
         ) : null}
       </div>
       <div className="field-row">
         <TextField
-          hint={copy.moneyHint}
+          hint={props.hintOf(ListingField.PRICE, copy.moneyHint)}
           kind={TextKind.MONEY}
           label={copy.firstStagePrice}
           name="price"
-          onChange={factOf(ListingField.PRICE)}
-          value={facts[ListingField.PRICE]}
+          onChange={props.factOf(ListingField.PRICE)}
+          value={props.facts[ListingField.PRICE]}
         />
         <TextField
-          hint={copy.moneyHint}
+          hint={props.hintOf(ListingField.APPRAISAL, copy.moneyHint)}
           kind={TextKind.MONEY}
           label={copy.appraisal}
           name="appraisal"
-          onChange={factOf(ListingField.APPRAISAL)}
-          value={facts[ListingField.APPRAISAL]}
+          onChange={props.factOf(ListingField.APPRAISAL)}
+          value={props.facts[ListingField.APPRAISAL]}
         />
       </div>
-      <TextAreaField label={copy.description} name="description" />
+      <TextField
+        hint={props.hintOf(ListingField.RECORD_NUMBER)}
+        label={copy.recordNumberLabel}
+        name="recordNumber"
+        onChange={props.factOf(ListingField.RECORD_NUMBER)}
+        value={props.facts[ListingField.RECORD_NUMBER]}
+      />
+      <TextAreaField
+        hint={props.hintOf(ListingField.DESCRIPTION)}
+        label={copy.description}
+        name="description"
+        onChange={props.factOf(ListingField.DESCRIPTION)}
+        value={props.facts[ListingField.DESCRIPTION]}
+      />
     </>
   );
 }
@@ -371,6 +479,17 @@ function placePartOf(field: PlaceField): PlacePart {
       return 'city';
     case ListingField.DISTRICT:
       return 'district';
+  }
+}
+
+function placeFieldOf(part: Exclude<PlacePart, 'state'>): PlaceField {
+  switch (part) {
+    case 'address':
+      return ListingField.ADDRESS;
+    case 'city':
+      return ListingField.CITY;
+    case 'district':
+      return ListingField.DISTRICT;
   }
 }
 
@@ -411,6 +530,7 @@ export function newLotFrom(form: FormData): NewLotRequest {
     parkingSpaceCount: optionalWholeNumber(form, 'parking'),
     priceInCents: optionalCents(form, 'price'),
     privateAreaInSquareDecimeters: optionalCents(form, 'privateArea'),
+    recordNumber: formText(form, 'recordNumber'),
     saleType: enumValue(Object.values(SaleType), formText(form, 'saleType')),
     state,
     totalAreaInSquareDecimeters: optionalCents(form, 'totalArea'),
@@ -434,8 +554,23 @@ type FactField = Exclude<
 
 type PlaceField = ListingField.ADDRESS | ListingField.CITY | ListingField.DISTRICT;
 
+type LotDetailFieldsProps = {
+  change: (key: PlacePart) => (value: string) => void;
+  choosePostalCode: (typed: string) => void;
+  cityNames: readonly string[];
+  disabledReasonOf: (part: PlacePart) => string | null;
+  factOf: (field: ListingField) => (value: string) => void;
+  facts: LotFacts;
+  hintOf: (field: ListingField, hint?: string) => string | undefined;
+  isLooking: boolean;
+  place: Place;
+};
+
+type ReadingSources = Partial<Record<ListingField, string>>;
+
 type NewLotFieldsProps = {
   groupId: string;
+  onReadyChange: (isReady: boolean) => void;
 };
 
 type StateCities = {
