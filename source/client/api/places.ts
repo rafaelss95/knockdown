@@ -22,3 +22,23 @@ export async function loadCities(state: string): Promise<readonly string[]> {
     return [];
   }
 }
+
+export async function loadNeighborhoods(
+  groupId: string,
+  place: NeighborhoodPlace,
+): Promise<readonly string[]> {
+  try {
+    const view = await callApi(endpoints.neighborhoods, {
+      body: null,
+      parameters: { city: place.city, groupId, state: place.state },
+    });
+    return view.neighborhoods;
+  } catch {
+    return [];
+  }
+}
+
+type NeighborhoodPlace = {
+  city: string;
+  state: string;
+};

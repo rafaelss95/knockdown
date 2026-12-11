@@ -1,11 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { createOpportunity } from '#source/application/opportunities.ts';
+import { signIn } from '#source/application/people.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
-import { testPorts } from '#tests/support/ports.ts';
+import { sampleLot, testPorts } from '#tests/support/ports.ts';
 
 const PRICE_IN_CENTS = 12_000_000;
 const FLOOR_NUMBER = 3;
@@ -98,6 +100,40 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await expect(
     screen.findByRole('heading', { level: 1, name: /^Não identificado · /u }),
   ).resolves.toBeVisible();
+});
+
+test('suggests the neighborhoods the group already knows in the chosen city', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace('/api/groups/', '');
+  const owner = await signIn(worker.ports, 'owner@example.test');
+  const city = 'Nossa Senhora do Socorro';
+  await createOpportunity(
+    worker.ports,
+    owner,
+    groupId,
+    sampleLot({ city, neighborhood: 'Taiçoca de Fora' }),
+    { noticeLink: '', propertyRecordLink: '' },
+  );
+  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  type('Logradouro', 'Rua Nova');
+  type('Número', '9');
+  await chooseOption(screen.getByLabelText('Estado'), 'Sergipe');
+  type('Cidade', city);
+  type('Preço mínimo da 1ª praça (R$)', '90.000,00');
+  await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Casa');
+  type('Bairro', 'taico');
+  fireEvent.click(await screen.findByRole('button', { name: 'Taiçoca de Fora' }));
+  expect(screen.getByLabelText('Bairro')).toHaveValue('Taiçoca de Fora');
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await expect(
+    screen.findByRole('heading', { level: 1, name: /^Casa · /u }),
+  ).resolves.toBeVisible();
+  const opportunities = await worker.ports.opportunities.forGroup(groupId);
+  expect(opportunities.map((opportunity) => opportunity.lot.neighborhood).toSorted()).toEqual([
+    'Taiçoca de Fora',
+    'Taiçoca de Fora',
+  ]);
 });
 
 test('fills the address from the CEP and locks what it brought', async () => {

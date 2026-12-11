@@ -177,6 +177,10 @@ export type ListingReadingRequest = ListingRequest;
 
 export type ListingReadingView = ListingReading;
 
+export type NeighborhoodsView = {
+  neighborhoods: readonly string[];
+};
+
 export type ListSearchesView = {
   searches: readonly ListSearchView[];
 };

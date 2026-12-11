@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { SelectOption } from '#source/client/design-system/select.tsx';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type { ListSearchView } from '#source/contract/api.ts';
 import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
-import { loadCities } from '#source/client/api/places.ts';
 import {
   atLeastText,
   auctionSoonText,
@@ -37,6 +36,7 @@ import { NumberField } from '#source/client/design-system/fields/number-field.ts
 import { RangeSliderField } from '#source/client/design-system/fields/range-slider-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { SliderField } from '#source/client/design-system/fields/slider-field.tsx';
+import { SuggestionField } from '#source/client/design-system/fields/suggestion-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import {
@@ -59,6 +59,7 @@ import { labelsOf, Select, SelectLook } from '#source/client/design-system/selec
 import { useNotify } from '#source/client/design-system/toast.tsx';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
+import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names.ts';
 import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
@@ -193,6 +194,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       >
         <FilterForm
           filter={props.filter}
+          groupId={props.groupId}
           listPath={props.listPath}
           onDone={() => setIsOpen(false)}
           ranges={props.ranges}
@@ -301,22 +303,8 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
   const [state, setState] = useState(props.state);
   const [city, setCity] = useState(props.city);
   const [neighborhood, setNeighborhood] = useState(props.neighborhood);
-  const [cities, setCities] = useState<StateCities>({ names: [], state: '' });
-  useEffect(() => {
-    if (state.length === 0) {
-      return keepNothing;
-    }
-    let isCurrent = true;
-    void loadCities(state).then((names) => {
-      if (isCurrent) {
-        setCities({ names, state });
-      }
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [state]);
-  const names = cities.state === state ? cities.names : [];
+  const names = useCityNames(state);
+  const neighborhoodNames = useNeighborhoodNames(props.groupId, state, city);
   return (
     <>
       <SelectField
@@ -341,10 +329,12 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
       ) : (
         <TextField label={copy.city} name={ListQueryName.CITY} onChange={setCity} value={city} />
       )}
-      <TextField
+      <SuggestionField
         label={copy.neighborhood}
         name={ListQueryName.NEIGHBORHOOD}
         onChange={setNeighborhood}
+        suggestions={neighborhoodNames}
+        suggestionsLabel={copy.neighborhoodSuggestions}
         value={neighborhood}
       />
     </>
@@ -354,10 +344,6 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
 function cityOptions(names: readonly string[], chosen: string): readonly SelectOption[] {
   const all = chosen.length === 0 || names.includes(chosen) ? names : [chosen, ...names];
   return all.map((name) => ({ label: name, value: name }));
-}
-
-function keepNothing(): null {
-  return null;
 }
 
 function FilterForm(props: FilterFormProps): ReactNode {
@@ -499,6 +485,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <PlaceFields
         city={props.filter.city}
+        groupId={props.groupId}
         neighborhood={props.filter.neighborhood}
         state={props.filter.state}
       />
@@ -568,12 +555,8 @@ function ceilingOf(value: number, step: number): number {
 
 type PlaceFieldsProps = {
   city: string;
+  groupId: string;
   neighborhood: string;
-  state: string;
-};
-
-type StateCities = {
-  names: readonly string[];
   state: string;
 };
 
@@ -593,6 +576,7 @@ type FilterBarProps = {
 
 type FilterFormProps = {
   filter: ListFilter;
+  groupId: string;
   listPath: (query: URLSearchParams) => string;
   onDone: () => void;
   ranges: ListRanges;

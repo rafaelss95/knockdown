@@ -66,6 +66,70 @@ export function appraisalPerSquareMeterInCents(lot: Lot): number | null {
   );
 }
 
+export function neighborhoodNames(
+  places: readonly NeighborhoodPlace[],
+  state: string,
+  city: string,
+): readonly string[] {
+  const cityName = normalizedPlaceName(city);
+  const stateCode = state.toUpperCase();
+  const spellingsByName = new Map<string, Map<string, number>>();
+  for (const place of places) {
+    const name = normalizedPlaceName(place.neighborhood);
+    const isElsewhere =
+      place.state.toUpperCase() !== stateCode || normalizedPlaceName(place.city ?? '') !== cityName;
+    if (isElsewhere || name.length === 0) {
+      continue;
+    }
+    const spelling = place.neighborhood.trim().replaceAll(/\s+/gu, ' ');
+    const spellings = spellingsByName.get(name) ?? new Map<string, number>();
+    spellings.set(spelling, (spellings.get(spelling) ?? 0) + 1);
+    spellingsByName.set(name, spellings);
+  }
+  const names: string[] = [];
+  for (const spellings of spellingsByName.values()) {
+    names.push(preferredSpelling(spellings));
+  }
+  return names.toSorted((one, other) => one.localeCompare(other, 'pt-BR'));
+}
+
+function preferredSpelling(spellings: ReadonlyMap<string, number>): string {
+  let chosen = '';
+  let chosenCount = 0;
+  for (const [spelling, count] of spellings) {
+    if (chosen.length === 0 || spellingOrder([spelling, count], [chosen, chosenCount]) < 0) {
+      chosen = spelling;
+      chosenCount = count;
+    }
+  }
+  return chosen;
+}
+
+function spellingOrder(one: CountedSpelling, other: CountedSpelling): number {
+  const [oneSpelling, oneCount] = one;
+  const [otherSpelling, otherCount] = other;
+  if (oneCount !== otherCount) {
+    return otherCount - oneCount;
+  }
+  const caseOrder = Number(isShouted(oneSpelling)) - Number(isShouted(otherSpelling));
+  if (caseOrder !== 0) {
+    return caseOrder;
+  }
+  const accentOrder = accentCount(otherSpelling) - accentCount(oneSpelling);
+  if (accentOrder !== 0) {
+    return accentOrder;
+  }
+  return oneSpelling.localeCompare(otherSpelling, 'pt-BR');
+}
+
+function isShouted(spelling: string): boolean {
+  return spelling === spelling.toUpperCase() && spelling !== spelling.toLowerCase();
+}
+
+function accentCount(spelling: string): number {
+  return spelling.normalize('NFD').length - spelling.length;
+}
+
 function neighborhoodKey(lot: Lot): string | null {
   const city = normalizedPlaceName(lot.city ?? '');
   const neighborhood = normalizedPlaceName(lot.neighborhood);
@@ -86,6 +150,8 @@ function median(prices: readonly number[]): number {
   return roundedQuotient(BigInt(lower + upper), MEDIAN_PAIR_DIVISOR);
 }
 
+type CountedSpelling = readonly [string, number];
+
 type NeighborhoodBenchmark = {
   lotCount: number;
   medianInCents: number;
@@ -98,4 +164,10 @@ export type NeighborhoodComparison = {
   lotCount: number;
   lotPerSquareMeterInCents: number;
   medianPerSquareMeterInCents: number;
+};
+
+export type NeighborhoodPlace = {
+  city: string | null;
+  neighborhood: string;
+  state: string;
 };

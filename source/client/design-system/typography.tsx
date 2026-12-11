@@ -46,8 +46,8 @@ export function Paragraph(props: TextProps): ReactNode {
   return <TextElement element="p" look={props} />;
 }
 
-export function Text(props: TextProps): ReactNode {
-  return <TextElement element="span" look={props} />;
+export function Text(props: LabelTextProps): ReactNode {
+  return <TextElement element="span" id={props.id} look={props} />;
 }
 
 export function Subheading(props: SubheadingProps): ReactNode {
@@ -138,6 +138,8 @@ type TextProps = {
 
 type HeadingProps = HeadingPlace & TextProps;
 
+type LabelTextProps = TextProps & TextTarget;
+
 type SubheadingProps = {
   children: ReactNode;
 };
@@ -151,6 +153,10 @@ type TimeMoment = {
 type HeadingPlace = {
   id?: string | undefined;
   level: HeadingLevel;
+};
+
+type TextTarget = {
+  id?: string | undefined;
 };
 
 type TextElementProps = {

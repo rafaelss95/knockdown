@@ -468,6 +468,7 @@ export const copy = {
   neighborhoodAppraisal: 'Avaliação da CAIXA deste lote',
   neighborhoodLots: 'lotes',
   neighborhoodMedian: 'mediana do bairro',
+  neighborhoodSuggestions: 'Já usados no grupo:',
   nextAuction: 'Próximo leilão',
   nextPage: 'Próxima',
   note: 'Observação',
@@ -768,6 +769,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'bid-stage': 'Escolha uma praça válida.',
   checklist: 'Escolha um item do checklist e a situação dele.',
   'checklist-item': 'Esse item do checklist não vale para a modalidade de venda deste lote.',
+  city: 'Digite a cidade.',
   'city-price':
     'Cada cidade precisa de nome, UF com duas letras e um valor de zero ou mais por m².',
   'class-without-value': 'Digite o valor ou marque que ele está faltando.',

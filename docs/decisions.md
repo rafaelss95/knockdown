@@ -460,6 +460,12 @@ A lot can be rural, a parking space, or of a kind not identified, besides apartm
 
 Why: the old screens list these kinds, and a farm or a parking space priced by the square meter of an apartment gave a sale price and a renovation far from the truth. Unidentified tells the group that nobody read the kind yet, while other says somebody did and it fits no list.
 
+### D-81 Neighborhood suggestions come from the group
+
+`GET /api/groups/:groupId/neighborhoods/:state/:city` answers the neighborhoods of that city found in the lots of the group and in its prices per square meter, for members of the group only. It refuses a state that is not two letters and an empty city. A name is matched without case or accents, and the spelling used most wins, preferring one in mixed case with accents on a tie.
+
+Why: no public service lists the neighborhoods of every Brazilian city, and the names the group already used are the ones its filters and prices must match. One spelling per neighborhood keeps the filter from splitting a name written in capitals without accents, as the CAIXA list writes it, from the same name typed by a member.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

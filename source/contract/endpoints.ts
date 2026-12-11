@@ -6,6 +6,7 @@ import type {
   PipelineView,
   ChecklistRequest,
   CitiesView,
+  NeighborhoodsView,
   ComparableRequest,
   CostLineRequest,
   CreatedGroup,
@@ -154,6 +155,7 @@ export const endpoints = {
     '/api/opportunities/:opportunityId/move',
     parseMoveRequest,
   ),
+  neighborhoods: get<NeighborhoodsView>()('/api/groups/:groupId/neighborhoods/:state/:city'),
   pipeline: get<PipelineView>()('/api/groups/:groupId/pipeline'),
   placeBid: post<BidRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids',

@@ -222,7 +222,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
 });
 
-test('filters by state, city, neighborhood, garage, and floor and clears the search', async () => {
+test('filters by state, city, a suggested neighborhood, garage, and floor and clears the search', async () => {
   const worker = serveLocalWorker({
     ...testPorts(),
     places: { address: async () => null, cities: async () => ['Aracaju', 'Lagarto'] },
@@ -237,7 +237,9 @@ test('filters by state, city, neighborhood, garage, and floor and clears the sea
   await chooseOption(within(sheet).getByLabelText('Estado'), 'Sergipe');
   expect(within(sheet).getByLabelText('Bairro')).toHaveValue('');
   await chooseOption(await within(sheet).findByRole('combobox', { name: 'Cidade' }), 'Aracaju');
-  fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'Jabotiana' } });
+  fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'jabo' } });
+  fireEvent.click(await within(sheet).findByRole('button', { name: 'Jabotiana' }));
+  expect(within(sheet).getByLabelText('Bairro')).toHaveValue('Jabotiana');
   await chooseOption(within(sheet).getByLabelText('Vagas de garagem'), '1 ou mais');
   fireEvent.input(within(sheet).getByLabelText('Andar'), { target: { value: '2' } });
   fireEvent.click(within(sheet).getByRole('button', { name: 'Filtrar' }));

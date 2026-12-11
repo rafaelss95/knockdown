@@ -11,6 +11,7 @@ import type {
   ImportResultView,
   ListingReadingView,
   ListSearchesView,
+  NeighborhoodsView,
   SettingsView,
   SettleView,
 } from '#source/contract/api.ts';
@@ -53,6 +54,7 @@ import {
 import { groupPilotMetrics } from '#source/application/pilot.ts';
 import { settleTriage } from '#source/application/pipeline-automation.ts';
 import { activityFeed } from '#source/application/pipeline-moves.ts';
+import { groupNeighborhoods } from '#source/application/places.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query.ts';
 import { bodyOf } from '#source/contract/request-body.ts';
@@ -80,6 +82,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.addMember, newMember),
   route(endpoints.saveSearch, search),
   route(endpoints.listSearches, listSearches),
+  route(endpoints.neighborhoods, neighborhoods),
   route(endpoints.readListing, listingReading),
   route(endpoints.saveListSearch, newListSearch),
   route(endpoints.removeListSearch, listSearchRemoval),
@@ -270,6 +273,18 @@ async function listingReading(context: ApiContext): Promise<Response> {
 async function listSearches(context: ApiContext): Promise<Response> {
   const stored = await listSearchesOf(context.ports, context.actor, parameter(context, 'groupId'));
   return jsonResponse(listSearchesView(stored));
+}
+
+async function neighborhoods(context: ApiContext): Promise<Response> {
+  const view: NeighborhoodsView = {
+    neighborhoods: await groupNeighborhoods(
+      context.ports,
+      context.actor,
+      parameter(context, 'groupId'),
+      { city: parameter(context, 'city'), state: parameter(context, 'state') },
+    ),
+  };
+  return jsonResponse(view);
 }
 
 async function newListSearch(context: ApiContext): Promise<Response> {

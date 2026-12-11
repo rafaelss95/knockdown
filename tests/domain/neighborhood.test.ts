@@ -3,8 +3,9 @@ import { PropertyKind } from '#source/domain/lot.ts';
 import {
   appraisalPerSquareMeterInCents,
   compareWithNeighborhood,
-  neighborhoodBenchmarks,
   isWellAboveNeighborhood,
+  neighborhoodBenchmarks,
+  neighborhoodNames,
 } from '#source/domain/neighborhood.ts';
 import { sampleLot } from '#tests/support/ports.ts';
 
@@ -95,4 +96,45 @@ test('compares nothing without enough neighbors, a neighborhood, or an appraisal
       neighborhoodBenchmarks([sampleLot({ city: null })]),
     ),
   ).toBeNull();
+});
+
+test('suggests each neighborhood of the city once, in its most used spelling', () => {
+  const place = (neighborhood: string, city: string | null = 'Aracaju', state = 'SE') => ({
+    city,
+    neighborhood,
+    state,
+  });
+  expect(
+    neighborhoodNames(
+      [
+        place('FAROLANDIA'),
+        place('Farolândia'),
+        place('Farolandia'),
+        place(' Jabotiana '),
+        place('jabotiana'),
+        place('Jabotiana'),
+        place('Grageru', 'ARACAJU', 'se'),
+        place('Centro', 'Nossa Senhora do Socorro'),
+        place('Centro', 'Aracaju', 'AL'),
+        place('Atalaia', null),
+        place('   '),
+      ],
+      'se',
+      'aracaju',
+    ),
+  ).toEqual(['Farolândia', 'Grageru', 'Jabotiana']);
+});
+
+test('prefers the spelling used most even when it is written in capitals', () => {
+  expect(
+    neighborhoodNames(
+      [
+        { city: 'Aracaju', neighborhood: 'ATALAIA', state: 'SE' },
+        { city: 'Aracaju', neighborhood: 'ATALAIA', state: 'SE' },
+        { city: 'Aracaju', neighborhood: 'Atalaia', state: 'SE' },
+      ],
+      'SE',
+      'Aracaju',
+    ),
+  ).toEqual(['ATALAIA']);
 });
