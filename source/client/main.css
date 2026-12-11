@@ -4949,7 +4949,18 @@ textarea.field-control {
   flex: 1;
   font-size: var(--font-size-small);
   padding: 0.3125rem 0;
+  position: relative;
   transition: background var(--motion-quick) ease-out, color var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
+}
+
+.toggle[data-look="segment"]:not([aria-pressed="true"]) + .toggle[data-look="segment"]:not([aria-pressed="true"])::before {
+  background: var(--color-line);
+  bottom: 25%;
+  content: "";
+  left: -0.15625rem;
+  position: absolute;
+  top: 25%;
+  width: 0.0625rem;
 }
 
 .toggle[data-look="segment"]:hover {
