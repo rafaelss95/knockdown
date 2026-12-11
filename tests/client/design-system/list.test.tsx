@@ -24,7 +24,7 @@ test('lists items with bullets, numbers, or nothing, and announces an alert list
       <List look={ListLook.BOXED} marker={ListMarker.NUMBER}>
         <ListItem>{copy.move}</ListItem>
       </List>
-      <List isAlert look={ListLook.PLAIN} marker={ListMarker.NONE}>
+      <List isAnnounced look={ListLook.PLAIN} marker={ListMarker.NONE}>
         <ListItem>{copy.city}</ListItem>
       </List>
     </>,

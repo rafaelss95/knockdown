@@ -55,7 +55,7 @@ const fieldPrimitiveFiles = [
 const primitiveFiles = [
   'accordion.tsx',
   'alert-dialog.tsx',
-  'alert-region.tsx',
+  'announcement.tsx',
   'app-shell.tsx',
   'avatar.tsx',
   'badge.tsx',

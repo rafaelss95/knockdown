@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { AlertRegion } from '#source/client/design-system/alert-region';
+import { Announcement } from '#source/client/design-system/announcement';
 
 export function StatePage(props: StatePageProps): ReactNode {
   const page = <div className="state-page">{props.children}</div>;
-  return props.isAlert === true ? <AlertRegion>{page}</AlertRegion> : page;
+  return props.isAnnounced === true ? <Announcement>{page}</Announcement> : page;
 }
 
 type StatePageProps = {
   children: ReactNode;
-  isAlert?: boolean | undefined;
+  isAnnounced?: boolean | undefined;
 };

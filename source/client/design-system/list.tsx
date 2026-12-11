@@ -36,7 +36,7 @@ export function List(props: ListProps): ReactNode {
   const marker = props.marker ?? ListMarker.NONE;
   const gap = props.gap ?? Space.SMALL;
   const look = props.look ?? ListLook.PLAIN;
-  const role = props.isAlert === true ? 'alert' : undefined;
+  const role = props.isAnnounced === true ? 'alert' : undefined;
   return isNumbered(marker) ? (
     <ol className="list" data-gap={gap} data-look={look} data-marker={marker} role={role}>
       {props.children}
@@ -72,7 +72,7 @@ export function Definition(props: DefinitionProps): ReactNode {
 type ListProps = {
   children: ReactNode;
   gap?: Space | undefined;
-  isAlert?: boolean | undefined;
+  isAnnounced?: boolean | undefined;
   look?: ListLook | undefined;
   marker?: ListMarker | undefined;
 };

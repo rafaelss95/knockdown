@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { Tone } from '#source/client/design-system/tone';
-import { AlertRegion } from '#source/client/design-system/alert-region';
+import { Announcement } from '#source/client/design-system/announcement';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
 import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography';
@@ -34,14 +34,14 @@ export function Callout(props: CalloutProps): ReactNode {
       </Stack>
     </Surface>
   );
-  return props.isAlert === true ? <AlertRegion>{notice}</AlertRegion> : notice;
+  return props.isAnnounced === true ? <Announcement>{notice}</Announcement> : notice;
 }
 
 type CalloutProps = {
   action?: ReactNode;
   children: ReactNode;
   icon?: IconComponent | undefined;
-  isAlert?: boolean | undefined;
+  isAnnounced?: boolean | undefined;
   title?: string | undefined;
   tone: Tone.DANGER | Tone.WARNING;
 };

@@ -84,7 +84,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
 
 function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
   return enumValue(Object.values(ListProblem), props.problem) ? (
-    <Callout isAlert title={copy.foreignListTitle} tone={Tone.DANGER}>
+    <Callout isAnnounced title={copy.foreignListTitle} tone={Tone.DANGER}>
       <Paragraph size={TextSize.BODY}>{copy.foreignListHelp}</Paragraph>
       <Paragraph size={TextSize.BODY}>{caixaHeadings.join(', ')}</Paragraph>
     </Callout>
@@ -142,7 +142,7 @@ function ImportEndNotice(props: ImportEndNoticeProps): ReactNode {
       return <ForeignListPanel problem={outcome.problem ?? ''} />;
     case ImportEnd.STOPPED:
       return (
-        <Callout isAlert title={copy.importStoppedTitle} tone={Tone.WARNING}>
+        <Callout isAnnounced title={copy.importStoppedTitle} tone={Tone.WARNING}>
           {copy.importStoppedHelp}
         </Callout>
       );

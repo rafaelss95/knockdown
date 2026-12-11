@@ -23,7 +23,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
   }
   if (problems.includes(ApiProblem.SIGNED_OUT)) {
     return (
-      <StatePage isAlert>
+      <StatePage isAnnounced>
         <EmptyState
           icon={LogOutIcon}
           text={copy.signInHelp}
@@ -34,7 +34,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
     );
   }
   return (
-    <StatePage isAlert>
+    <StatePage isAnnounced>
       <EmptyState
         icon={StopIcon}
         text={copy.failedHelp}
@@ -55,7 +55,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
 
 export function SessionExpiredPage(): ReactNode {
   return (
-    <StatePage isAlert>
+    <StatePage isAnnounced>
       <EmptyState
         icon={LogOutIcon}
         text={copy.sessionExpiredHelp}

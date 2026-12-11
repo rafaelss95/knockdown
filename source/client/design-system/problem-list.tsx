@@ -7,7 +7,7 @@ import { Text, TextSize, TextTone } from '#source/client/design-system/typograph
 
 export function ProblemList(props: ProblemListProps): ReactNode {
   return props.problems.length > 0 ? (
-    <List isAlert>
+    <List isAnnounced>
       {props.problems.map((problem) => (
         <ListItem key={problem}>
           <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.SMALL}>
