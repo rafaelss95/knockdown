@@ -22,11 +22,13 @@ export function Callout(props: CalloutProps): ReactNode {
         </Text>
       )}
       <Text size={TextSize.BODY}>{props.children}</Text>
+      {props.action}
     </div>
   );
 }
 
 type CalloutProps = {
+  action?: ReactNode;
   children: ReactNode;
   icon?: IconKind | undefined;
   isAlert?: boolean | undefined;

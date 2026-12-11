@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { ButtonContent, ButtonSize, buttonLook } from '#source/client/design-system/button.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
@@ -41,6 +41,39 @@ export function Menu(props: MenuProps): ReactNode {
   );
 }
 
+export function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
+  return (
+    <BaseMenu.Root
+      modal={false}
+      onOpenChange={(isOpen, details) => {
+        if (isOpen || props.anchor.current?.contains(eventTarget(details.event)) === true) {
+          return;
+        }
+        props.onClose();
+      }}
+      open={props.isOpen}
+    >
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner
+          align="end"
+          anchor={props.anchor}
+          className="menu-positioner"
+          sideOffset={MENU_OFFSET_IN_PIXELS}
+        >
+          <BaseMenu.Popup aria-label={props.label} className="menu-panel menu-list">
+            <div className="menu-label">
+              <Text isLabel size={TextSize.CAPTION} tone={TextTone.SOFT}>
+                {props.label}
+              </Text>
+            </div>
+            {props.children}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.Root>
+  );
+}
+
 export function MenuLink(props: MenuLinkProps): ReactNode {
   const link = (
     <BaseMenu.LinkItem
@@ -76,11 +109,7 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
 
 export function MenuAction(props: MenuActionProps): ReactNode {
   return (
-    <BaseMenu.Item
-      className="menu-choice"
-      data-tone={props.description == null ? 'action' : 'detailed'}
-      onClick={props.onClick}
-    >
+    <BaseMenu.Item className="menu-choice" data-tone={actionTone(props)} onClick={props.onClick}>
       {props.icon == null ? null : <Icon kind={props.icon} />}
       {props.description == null ? (
         props.children
@@ -110,6 +139,18 @@ export function MenuNote(props: MenuNoteProps): ReactNode {
       </Paragraph>
     </div>
   );
+}
+
+function actionTone(props: MenuActionProps): string | undefined {
+  if (props.description != null) {
+    return 'detailed';
+  }
+  return props.icon == null ? undefined : 'action';
+}
+
+function eventTarget(event: Event | undefined): Node | null {
+  const target = event?.target;
+  return target instanceof Node ? target : null;
 }
 
 function MenuTrigger(props: MenuTriggerProps): ReactNode {
@@ -143,6 +184,14 @@ type MenuProps = {
   label: string;
   look: MenuTriggerLook;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
+};
+
+type AnchoredMenuProps = {
+  anchor: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  isOpen: boolean;
+  label: string;
+  onClose: () => void;
 };
 
 type MenuTriggerProps = {

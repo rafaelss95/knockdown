@@ -22,10 +22,12 @@ import { MoneyField } from '#source/client/design-system/fields/money-field.tsx'
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow, FormSection } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
@@ -152,8 +154,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
       onEdit={props.onEdit}
       onSubmit={(event) => void submit(event)}
     >
-      <section className="dialog-section">
-        <h3 className="section-label">{copy.columnRules}</h3>
+      <FormSection title={copy.columnRules}>
         <Accordion
           entries={boardColumns().map((column) => ({
             content:
@@ -164,15 +165,16 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
                   search={props.view.details.group.savedSearch}
                 />
               ) : (
-                <p className="rule-text">{boardRuleLabel(column)}</p>
+                <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
+                  {boardRuleLabel(column)}
+                </Paragraph>
               ),
             label: boardColumnLabel(column),
             value: column,
           }))}
         />
-      </section>
-      <section className="dialog-section">
-        <h3 className="section-label">{copy.groupVote}</h3>
+      </FormSection>
+      <FormSection title={copy.groupVote}>
         {props.view.details.rules.map((item) => (
           <SelectField
             defaultValue={item.rule}
@@ -182,7 +184,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
             options={ruleOptions}
           />
         ))}
-      </section>
+      </FormSection>
       <ProblemList problems={action.problems()} />
     </DialogForm>
   );
@@ -210,21 +212,17 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       problems={action.problems()}
       submitLabel={copy.save}
       title={copy.editSavedSearch}
-      triggerContent={
-        <>
-          <span className="row-trigger-title">
-            {copy.savedSearch}
-            <span className="row-trigger-note">{boardRuleLabel(BoardColumn.DISCOVERED)}</span>
-          </span>
-          <span className="row-trigger-value">{places.length === 0 ? '-' : places.join(', ')}</span>
-        </>
-      }
       triggerLabel={copy.editSavedSearch}
+      triggerRow={{
+        note: boardRuleLabel(BoardColumn.DISCOVERED),
+        title: copy.savedSearch,
+        value: places.length === 0 ? '-' : places.join(', '),
+      }}
     >
-      <div className="field-row">
+      <FieldRow>
         <TextField defaultValue={search.states.join(', ')} label={copy.states} name="states" />
         <TextField defaultValue={search.cities.join(', ')} label={copy.cities} name="cities" />
-      </div>
+      </FieldRow>
       <CheckboxGroupField
         defaultValues={search.kinds}
         label={copy.kinds}
@@ -237,7 +235,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
         name="saleTypes"
         options={saleTypeOptions}
       />
-      <div className="field-row">
+      <FieldRow>
         <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
           label={copy.maximumPrice}
@@ -248,7 +246,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
           label={copy.minimumDiscount}
           name="minimumDiscount"
         />
-      </div>
+      </FieldRow>
     </FormDialog>
   );
 }

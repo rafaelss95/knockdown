@@ -4,11 +4,13 @@ import { Drawer } from '@base-ui/react/drawer';
 import { useState } from 'react';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
+import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
 import { copy } from '#source/client/copy.ts';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button.tsx';
 import { FormEdit } from '#source/client/design-system/form-edit.ts';
 import { Icon, IconKind as Icons } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import { TriggerRowContent } from '#source/client/design-system/trigger-row.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 
 export function Dialog(props: DialogProps): ReactNode {
@@ -33,9 +35,12 @@ export function Dialog(props: DialogProps): ReactNode {
     }
     changeOpen(isNowOpen);
   };
-  const label = props.triggerContent ?? (
-    <ButtonContent icon={props.triggerIcon}>{props.triggerLabel}</ButtonContent>
-  );
+  const label =
+    props.triggerRow == null ? (
+      <ButtonContent icon={props.triggerIcon}>{props.triggerLabel}</ButtonContent>
+    ) : (
+      <TriggerRowContent row={props.triggerRow} />
+    );
   const popup = (
     <DialogPopup
       description={props.description}
@@ -195,7 +200,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
 }
 
 function triggerLook(props: DialogProps): TriggerLook {
-  if (props.triggerContent != null) {
+  if (props.triggerRow != null) {
     return { className: 'row-trigger', size: null };
   }
   return buttonLook(props.triggerTone, props.triggerSize);
@@ -263,9 +268,9 @@ type DialogProps = {
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   title: string;
-  triggerContent?: ReactNode;
   triggerIcon?: IconKind | undefined;
   triggerLabel: string;
+  triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
   triggerTone?: ButtonTone | undefined;
 };

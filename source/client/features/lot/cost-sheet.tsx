@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
 import type { CostLineRequest, LotPageView } from '#source/contract/api.ts';
 import type { LotAnalysis, StoredCostLine } from '#source/contract/shared.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
@@ -18,6 +19,7 @@ import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { enumValue } from '#source/client/enums.ts';
+import { evidenceFill } from '#source/client/features/common/evidence-fill.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format.ts';
@@ -66,20 +68,26 @@ export function CostSheet(props: CostSheetProps): ReactNode {
 function CostLineItem(props: CostLineItemProps): ReactNode {
   return (
     <li className="cost-line" data-evidence={props.line.evidence.evidenceClass}>
-      <CostLineDialog line={props.line} onView={props.onView} opportunityId={props.opportunityId}>
-        <span className="evidence-mark" data-evidence={props.line.evidence.evidenceClass} />
-        <span className="row-trigger-title">
-          {props.line.label}
-          {props.line.isItemized ? <span className="badge">{copy.partOfAggregate}</span> : null}
-          <span className="row-trigger-note">
-            {costGroupLabel(props.line.group)} · {costKindLabel(props.line.kind)} ·{' '}
-            {timingLabel(props.line.timing)} · {evidenceLabel(props.line.evidence.evidenceClass)}
-          </span>
-        </span>
-        <span className="row-trigger-value">
-          {props.amountInCents == null ? copy.calculationPending : formatMoney(props.amountInCents)}
-        </span>
-      </CostLineDialog>
+      <CostLineDialog
+        line={props.line}
+        onView={props.onView}
+        opportunityId={props.opportunityId}
+        row={{
+          badge: props.line.isItemized ? copy.partOfAggregate : null,
+          fill: evidenceFill(props.line.evidence.evidenceClass),
+          note: [
+            costGroupLabel(props.line.group),
+            costKindLabel(props.line.kind),
+            timingLabel(props.line.timing),
+            evidenceLabel(props.line.evidence.evidenceClass),
+          ].join(' · '),
+          title: props.line.label,
+          value:
+            props.amountInCents == null
+              ? copy.calculationPending
+              : formatMoney(props.amountInCents),
+        }}
+      />
       {props.line.kind === CostLineKind.AGGREGATE ? (
         <p className="muted">
           {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
@@ -130,9 +138,9 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       }
       submitLabel={copy.save}
       title={line?.label ?? copy.addCostLine}
-      triggerContent={props.children}
       triggerIcon={IconKind.PLUS}
       triggerLabel={copy.addCostLine}
+      triggerRow={props.row}
     >
       <TextField defaultValue={line?.label ?? ''} isRequired label={copy.label} name="label" />
       <div className="field-row">
@@ -206,10 +214,10 @@ function parameterText(line: StoredCostLine): string {
 }
 
 type CostLineDialogProps = {
-  children?: ReactNode;
   line: StoredCostLine | null;
   onView: (view: LotPageView) => void;
   opportunityId: string;
+  row?: TriggerRow | undefined;
 };
 
 type CostLineItemProps = {

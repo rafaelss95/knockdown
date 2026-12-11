@@ -20,7 +20,7 @@ test('shows every lane of the triage with the lot in its own', async () => {
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = card.closest('section') ?? document.body;
   expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent('A triar');
-  expect(card).toHaveTextContent('R$ 78.556,78');
+  expect(card.closest('li')).toHaveTextContent('R$ 78.556,78');
   expect(within(appBar()).getByRole('link', { name: 'Triagem' })).toHaveAttribute(
     'href',
     `/groups/${opportunity.groupId}/board`,

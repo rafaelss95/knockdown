@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { ButtonSize } from '#source/client/design-system/button.tsx';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
+import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
 import { ConfirmModal } from '#source/client/design-system/confirm-dialog.tsx';
@@ -26,9 +27,9 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       onOpenChange={props.onOpenChange}
       title={props.title}
       isTriggerIconOnly={props.isTriggerIconOnly}
-      triggerContent={props.triggerContent}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
+      triggerRow={props.triggerRow}
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
     >
@@ -117,9 +118,9 @@ type FormDialogProps = {
   secondaryAction?: ReactNode;
   submitLabel: string;
   title: string;
-  triggerContent?: ReactNode;
   triggerIcon?: IconKind | undefined;
   triggerLabel: string;
+  triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
   triggerTone?: ButtonTone | undefined;
 };

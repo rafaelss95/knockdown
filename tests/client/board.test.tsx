@@ -19,12 +19,14 @@ test('drags a card forward to the column under the pointer', async () => {
   expect(handle.closest('li')).toHaveTextContent(
     /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
   );
-  const top = handle.closest('li')?.querySelector('.card-top');
+  const top = handle.closest('li')?.querySelector('[data-direction="row"]');
   expect(top?.firstElementChild).toHaveTextContent(/^Lote /u);
-  expect(top?.lastElementChild).toHaveClass('card-verdict');
+  expect(top?.lastElementChild).toHaveTextContent(
+    /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
+  );
   for (const card of document.querySelectorAll('[data-card]')) {
-    expect(card.getAttribute('data-tone') === 'profit').toBe(
-      card.querySelector('.card-verdict')?.textContent === 'Vale a pena',
+    expect(card.getAttribute('data-tone') === 'success').toBe(
+      card.querySelector('[data-direction="row"]')?.lastElementChild?.textContent === 'Vale a pena',
     );
   }
   pointAt('in-analysis');
@@ -118,15 +120,15 @@ test('groups analysis and diligence in one lane and names the stage of each card
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
   ).toEqual(['A triar', 'Em análise', 'Pronto para lance', 'Lance']);
-  expect(within(columnNamed('Em análise')).getByText('0')).toHaveClass('board-column-count');
+  expect(columnCount('Em análise')).toBe('0');
   fireEvent.click(handle);
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Em análise' }));
   await waitFor(() => {
     expect(
-      within(columnNamed('Em análise')).getByText('Em análise', { selector: '.card-stage' }),
+      within(columnNamed('Em análise')).getByText('Em análise', { selector: '.badge' }),
     ).toBeVisible();
   });
-  expect(within(columnNamed('Em análise')).getByText('1')).toHaveClass('board-column-count');
+  expect(columnCount('Em análise')).toBe('1');
   expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
   await expect(
@@ -238,6 +240,11 @@ test('shows the rules of each column and edits the saved search and the group vo
     expect(screen.queryByRole('dialog', { name: 'Regras e automação' })).toBeNull();
   });
 });
+
+function columnCount(name: string): string | null {
+  const heading = screen.getByRole('heading', { level: 2, name });
+  return heading.nextElementSibling?.textContent ?? null;
+}
 
 function columnNamed(name: string): HTMLElement {
   const heading = screen.getByRole('heading', { level: 2, name });

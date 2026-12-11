@@ -16,6 +16,7 @@ import { NumberField } from '#source/client/design-system/fields/number-field.ts
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { enumValue } from '#source/client/enums.ts';
+import { evidenceFill } from '#source/client/features/common/evidence-fill.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
 import {
@@ -87,17 +88,13 @@ function FactItem(props: FactItemProps): ReactNode {
         problems={action.problems()}
         submitLabel={copy.save}
         title={label}
-        triggerContent={
-          <>
-            <span className="evidence-mark" data-evidence={evidence.evidenceClass} />
-            <span className="row-trigger-title">
-              {label}
-              <span className="row-trigger-note">{factNote(props.entry, evidence)}</span>
-            </span>
-            <span className="row-trigger-value">{fieldValueText(props.entry.field, value)}</span>
-          </>
-        }
         triggerLabel={label}
+        triggerRow={{
+          fill: evidenceFill(evidence.evidenceClass),
+          note: factNote(props.entry, evidence),
+          title: label,
+          value: fieldValueText(props.entry.field, value),
+        }}
       >
         <FieldInput field={props.entry.field} value={value} />
         <EvidenceFields evidenceClass={evidence.evidenceClass} source="" />

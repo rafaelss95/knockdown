@@ -1,36 +1,33 @@
 import type { ReactNode } from 'react';
 import type { UpcomingStage } from '#source/domain/sale-terms.ts';
 import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy.ts';
-import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
+import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  Time,
+} from '#source/client/design-system/typography.tsx';
+import { formatCalendarDate } from '#source/client/format.ts';
 
 const SOON_DAY_COUNT = 2;
 
 export function StageDeadline(props: StageDeadlineProps): ReactNode {
   if (props.stage == null) {
-    return props.showsMissing ? <p className="deadline muted">{copy.auctionDatesPending}</p> : null;
+    return null;
   }
   return (
-    <p className="deadline">
-      <span className="label">{copy.nextAuction}</span>{' '}
-      <time dateTime={dateTimeOf(props.stage)}>
+    <Paragraph size={TextSize.TINY}>
+      <Text tone={TextTone.SOFT}>{copy.nextAuction}</Text>{' '}
+      <Time dateTime={dateTimeOf(props.stage)}>
         {stageLabel(props.stage.stageNumber)} ·{' '}
         {momentText(formatCalendarDate(props.stage.startsOn), props.stage.startsAt)}
-      </time>{' '}
-      <span
-        className="badge"
-        data-tone={props.stage.dayCount <= SOON_DAY_COUNT ? 'warning' : undefined}
-      >
+      </Time>{' '}
+      <Badge tone={props.stage.dayCount <= SOON_DAY_COUNT ? BadgeTone.WARNING : BadgeTone.NEUTRAL}>
         {dayCountText(props.stage.dayCount)}
-      </span>
-      {props.showsPrice && props.stage.minimumPriceInCents != null ? (
-        <>
-          {' '}
-          <span className="muted">
-            {copy.stagePrice} {formatMoney(props.stage.minimumPriceInCents)}
-          </span>
-        </>
-      ) : null}
-    </p>
+      </Badge>
+    </Paragraph>
   );
 }
 
@@ -39,7 +36,5 @@ function dateTimeOf(stage: UpcomingStage): string {
 }
 
 type StageDeadlineProps = {
-  showsMissing: boolean;
-  showsPrice: boolean;
   stage: UpcomingStage | null;
 };

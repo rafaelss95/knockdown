@@ -57,16 +57,12 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         problems={action.problems()}
         submitLabel={copy.save}
         title={checklistLabel(props.entry.item)}
-        triggerContent={
-          <>
-            <span className="row-trigger-title">
-              {checklistLabel(props.entry.item)}
-              {props.entry.needsLawyer ? <span className="badge">{copy.needsLawyer}</span> : null}
-            </span>
-            <span className="row-trigger-note">{answerText(props.answer)}</span>
-          </>
-        }
         triggerLabel={checklistLabel(props.entry.item)}
+        triggerRow={{
+          badge: props.entry.needsLawyer ? copy.needsLawyer : null,
+          note: answerText(props.answer),
+          title: checklistLabel(props.entry.item),
+        }}
       >
         <SelectField
           defaultValue={props.answer?.status ?? ChecklistStatus.OPEN}
