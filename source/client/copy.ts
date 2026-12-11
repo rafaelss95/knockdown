@@ -1875,7 +1875,7 @@ export function lotsSummaryText(
 
 export function groupsSubtitleText(count: number): string {
   const groups = count === 1 ? '1 grupo' : `${String(count)} grupos`;
-  return `Você está em ${groups}.`;
+  return `Você está em ${groups}. O grupo atual aparece marcado, e é nele que a triagem e os lotes mostram os números.`;
 }
 
 function memberCountText(count: number): string {

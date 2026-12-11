@@ -39,6 +39,11 @@ test('lists the groups of the person with a link to each one', async () => {
     name: /^Sócios de Aracaju/u,
   });
   expect(link).toHaveAttribute('href', `/groups/${group.id}`);
+  expect(
+    screen.getByText(
+      'Você está em 1 grupo. O grupo atual aparece marcado, e é nele que a triagem e os lotes mostram os números.',
+    ),
+  ).toBeVisible();
   expect(screen.queryByText(/Crie um grupo/u)).toBeNull();
 });
 
