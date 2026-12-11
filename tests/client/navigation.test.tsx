@@ -37,7 +37,10 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
   await openLots();
   fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
   expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true');
-  expect(document.querySelector('.lot-card-title')).toHaveAttribute(
+  const card = document.querySelector('.lot-card') ?? document.body;
+  expect(card.querySelector('.lot-card-title')?.tagName).toBe('P');
+  expect(card.querySelectorAll('a')).toHaveLength(1);
+  expect(card.querySelector('a')).toHaveAttribute(
     'href',
     expect.stringContaining('/opportunities/'),
   );

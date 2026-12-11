@@ -18,6 +18,7 @@ import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { BidRowActions } from '#source/client/parts/bid-row-actions.tsx';
+import { CoverLink } from '#source/client/parts/cover-link.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
@@ -120,12 +121,11 @@ function BidLot(props: BidRowProps): ReactNode {
     .join(' · ');
   return (
     <span className="bid-identity">
+      <CoverLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />
       <LotThumb lot={opportunity.lot} />
       <span className="bid-lot">
         <span className="lot-number">{lotNumberText(opportunity.lot.sourceIdentifier)}</span>
-        <a className="bid-lot-title" href={lotPath(opportunity.id)}>
-          {opportunity.lot.address}
-        </a>
+        <span className="bid-lot-title">{opportunity.lot.address}</span>
         {terms.length === 0 ? null : <span className="panel-note">{terms}</span>}
         <span className="panel-note">
           {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}

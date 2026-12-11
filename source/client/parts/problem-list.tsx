@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { problemText } from '#source/client/copy.ts';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 
 export function ProblemList(props: ProblemListProps): ReactNode {
   return props.problems.length > 0 ? (
     <ul className="stack" role="alert">
       {props.problems.map((problem) => (
-        <li key={problem} className="warning">
-          {problemText(problem)}
+        <li key={problem} className="problem">
+          <Icon kind={IconKind.ALERT} />
+          <span>{problemText(problem)}</span>
         </li>
       ))}
     </ul>

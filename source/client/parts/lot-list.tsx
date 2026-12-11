@@ -20,6 +20,7 @@ import {
 } from '#source/client/lot-facts-text.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { IconButton, IconButtonShape } from '#source/client/parts/button.tsx';
+import { CoverLink } from '#source/client/parts/cover-link.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { MiniRuler } from '#source/client/parts/mini-ruler.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -76,6 +77,10 @@ function LotTableRow(props: LotItemProps): ReactNode {
   return (
     <tr>
       <td className="cell-lot">
+        <CoverLink
+          href={lotPath(props.item.opportunity.id)}
+          label={lotHeadline(props.item.opportunity.lot)}
+        />
         <div className="lot-identity">
           <LotThumb lot={props.item.opportunity.lot} />
           <div className="lot-identity-text">
@@ -83,9 +88,7 @@ function LotTableRow(props: LotItemProps): ReactNode {
               <span className="lot-number">
                 {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
               </span>{' '}
-              <a className="lot-name" href={lotPath(props.item.opportunity.id)}>
-                {lotHeadline(props.item.opportunity.lot)}
-              </a>
+              <span className="lot-name">{lotHeadline(props.item.opportunity.lot)}</span>
             </p>
             <p className="lot-place">{lotPlace(props.item.opportunity.lot)}</p>
             <Confidence item={props.item} />
@@ -138,6 +141,10 @@ function LotCard(props: LotItemProps): ReactNode {
   const { analysis } = props.item;
   return (
     <li className="lot-card">
+      <CoverLink
+        href={lotPath(props.item.opportunity.id)}
+        label={lotHeadline(props.item.opportunity.lot)}
+      />
       <CardPhoto item={props.item} />
       <div className="lot-card-body">
         <div className="lot-card-top">
@@ -146,9 +153,7 @@ function LotCard(props: LotItemProps): ReactNode {
           </span>
           <VerdictBadge verdict={analysis.judgment.verdict} />
         </div>
-        <a className="lot-card-title" href={lotPath(props.item.opportunity.id)}>
-          {lotHeadline(props.item.opportunity.lot)}
-        </a>
+        <p className="lot-card-title">{lotHeadline(props.item.opportunity.lot)}</p>
         <p className="lot-card-place">
           {lotPlace(props.item.opportunity.lot)} ·{' '}
           {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
