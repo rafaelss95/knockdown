@@ -1334,6 +1334,12 @@ export function propertyKindLabel(kind: PropertyKind): string {
       return 'Terreno';
     case PropertyKind.OTHER:
       return 'Outro';
+    case PropertyKind.PARKING_SPACE:
+      return 'Vaga/box';
+    case PropertyKind.RURAL:
+      return 'Rural';
+    case PropertyKind.UNIDENTIFIED:
+      return 'Não identificado';
   }
 }
 

@@ -454,6 +454,12 @@ The code calls the columns a lot moves through the pipeline, so `BoardColumn` is
 
 Why: "board" named the drawing, not the process. Pipeline names the stages a lot goes through from triage to the bid, and it leaves the Kanban free to draw any board.
 
+### D-80 Rural, parking space, and unidentified are property kinds
+
+A lot can be rural, a parking space, or of a kind not identified, besides apartment, house, plot of land, commercial, and other. The CAIXA importer and the reader of a listing recognize a farm, a country house, or any rural property, and a parking space or a garage box, and a CAIXA description with no known word is unidentified instead of other. A new lot starts unidentified. Only built urban kinds use the city price and the renovation per square meter of the group.
+
+Why: the old screens list these kinds, and a farm or a parking space priced by the square meter of an apartment gave a sale price and a renovation far from the truth. Unidentified tells the group that nobody read the kind yet, while other says somebody did and it fits no list.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

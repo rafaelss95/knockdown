@@ -75,3 +75,15 @@ test('reads the ground floor and finds nothing in an unrelated text', () => {
   );
   expect(listingSuggestions('Página não encontrada')).toEqual([]);
 });
+
+test('tells a rural property and a parking space from the other kinds', () => {
+  const kindOf = (text: string): unknown =>
+    new Map(listingSuggestions(text).map((entry) => [entry.field, entry.value])).get(
+      ListingField.KIND,
+    );
+  expect(kindOf('Chácara com casa sede e pomar, 2 ha.')).toBe(PropertyKind.RURAL);
+  expect(kindOf('Imóvel rural na zona de expansão.')).toBe(PropertyKind.RURAL);
+  expect(kindOf('Box de garagem no subsolo do edifício.')).toBe(PropertyKind.PARKING_SPACE);
+  expect(kindOf('Vaga de garagem coberta e demarcada.')).toBe(PropertyKind.PARKING_SPACE);
+  expect(kindOf('Apartamento com 1 vaga de garagem.')).toBe(PropertyKind.APARTMENT);
+});

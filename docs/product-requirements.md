@@ -281,6 +281,7 @@ The group records its assumptions once: the target return on total cost, the sha
 - With a price of R$ 2,500.00 per square meter for Aracaju, SE, a lot of 44.25 square meters there gets R$ 110,625.00, the lower of that and the share of the appraisal value.
 - A price may name a neighborhood. With R$ 2,000.00 per square meter for Jabotiana, the same lot in Jabotiana gets R$ 88,500.00. A lot in a neighborhood without a price uses the price of its city.
 - With a renovation of R$ 300.00 per square meter, the same lot gets a renovation of R$ 13,275.00. A lot without an area keeps the fixed renovation.
+- A plot of land, a rural property, or a parking space gets no price per square meter of the city and no renovation per square meter, because those prices describe built urban homes and shops (D-80). A parking space keeps the fixed renovation of the group.
 - A negative assumption, or a city price without a two-letter state, is refused.
 - Changing an assumption changes every lot that still relies on it, without touching the values members recorded.
 

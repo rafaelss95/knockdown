@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { PropertyKind } from '#source/domain/lot.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
@@ -67,6 +68,36 @@ test('adds a lot by hand and opens it', async () => {
   });
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
   expect(opportunity?.lot.link).toBe('');
+});
+
+test('registers a parking space and a lot whose kind is not identified', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace('/api/groups/', '');
+  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  type('Logradouro', 'Rua da Garagem');
+  type('Número', '1');
+  await chooseOption(screen.getByLabelText('Estado'), 'Sergipe');
+  type('Cidade', 'Aracaju');
+  type('Preço mínimo da 1ª praça (R$)', '20.000,00');
+  await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Vaga/box');
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await expect(
+    screen.findByRole('heading', { level: 1, name: /^Vaga\/box · /u }),
+  ).resolves.toBeVisible();
+  const [parking] = await worker.ports.opportunities.forGroup(groupId);
+  expect(parking?.lot.kind).toBe(PropertyKind.PARKING_SPACE);
+  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  type('Logradouro', 'Rua Sem Nome');
+  type('Número', '2');
+  await chooseOption(screen.getByLabelText('Estado'), 'Sergipe');
+  type('Cidade', 'Aracaju');
+  type('Preço mínimo da 1ª praça (R$)', '30.000,00');
+  await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Não identificado');
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await expect(
+    screen.findByRole('heading', { level: 1, name: /^Não identificado · /u }),
+  ).resolves.toBeVisible();
 });
 
 test('fills the address from the CEP and locks what it brought', async () => {

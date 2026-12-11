@@ -52,6 +52,7 @@ const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
 const PRICE_PER_SQUARE_METER_IN_CENTS = 250_000;
 const NEIGHBORHOOD_PRICE_IN_CENTS = 200_000;
 const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
+const URBAN_SALE_PRICE_IN_CENTS = 11_062_500;
 const LIST_CHECK_COUNT = 2;
 const OK_STATUS = 200;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
@@ -342,7 +343,31 @@ test('estimates the sale price and the renovation from the area of the lot', asy
     renovation: analysis.scenario.costLines.find((line) => line.group === CostGroup.RENOVATION)
       ?.amountInCents,
     salePrice: analysis.scenario.salePriceInCents,
-  }).toEqual({ renovation: 1_327_500, salePrice: 11_062_500 });
+  }).toEqual({ renovation: 1_327_500, salePrice: URBAN_SALE_PRICE_IN_CENTS });
+});
+
+test('prices rural lots and parking spaces without the urban price per square meter', async () => {
+  for (const kind of [PropertyKind.PARKING_SPACE, PropertyKind.RURAL]) {
+    const { opportunityId, owner, ports } = await importedLot(
+      groupAssumptions({
+        cityPrices: [
+          {
+            city: 'Aracaju',
+            neighborhood: '',
+            pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
+            state: 'SE',
+          },
+        ],
+        renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
+      }),
+      sampleLot({ kind }),
+    );
+    const { analysis } = await showLot(ports, owner, opportunityId, null);
+    expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(
+      RENOVATION_IN_CENTS,
+    );
+    expect(analysis.scenario.salePriceInCents).not.toBe(URBAN_SALE_PRICE_IN_CENTS);
+  }
 });
 
 test('keeps the appraisal estimate when it is lower or the lot has no area', async () => {

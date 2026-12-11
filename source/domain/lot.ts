@@ -25,6 +25,24 @@ export enum PropertyKind {
   HOUSE = 'house',
   LAND = 'land',
   OTHER = 'other',
+  PARKING_SPACE = 'parking-space',
+  RURAL = 'rural',
+  UNIDENTIFIED = 'unidentified',
+}
+
+export function usesUrbanAreaPrices(kind: PropertyKind): boolean {
+  switch (kind) {
+    case PropertyKind.APARTMENT:
+    case PropertyKind.COMMERCIAL:
+    case PropertyKind.HOUSE:
+    case PropertyKind.OTHER:
+    case PropertyKind.UNIDENTIFIED:
+      return true;
+    case PropertyKind.LAND:
+    case PropertyKind.PARKING_SPACE:
+    case PropertyKind.RURAL:
+      return false;
+  }
 }
 
 export function isFloorNumber(value: number): boolean {

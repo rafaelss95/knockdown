@@ -37,8 +37,17 @@ const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
 const kindWords: readonly KindWord[] = [
   { kind: PropertyKind.APARTMENT, pattern: /\bapartamento\b/iu },
   { kind: PropertyKind.HOUSE, pattern: /\bcasa\b/iu },
+  {
+    kind: PropertyKind.RURAL,
+    pattern: /\b(?:im[óo]vel\s+rural|ch[áa]cara|s[íi]tio|fazenda)\b/iu,
+  },
   { kind: PropertyKind.LAND, pattern: /\b(?:terreno|gleba|lote\s+n[º°o.]?\s*\d)/iu },
   { kind: PropertyKind.COMMERCIAL, pattern: /\b(?:sala\s+comercial|loja|galp[ãa]o|pr[ée]dio)\b/iu },
+  {
+    kind: PropertyKind.PARKING_SPACE,
+    pattern:
+      /\b(?:vaga\s+(?:de\s+)?garagem|box\s+(?:de\s+)?garagem|vaga\s+de\s+estacionamento)\b/iu,
+  },
 ];
 const saleTypeWords: readonly SaleTypeWord[] = [
   { pattern: /\bleil[ãa]o\s+extrajudicial\b/iu, saleType: SaleType.EXTRAJUDICIAL },

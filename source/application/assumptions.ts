@@ -16,7 +16,7 @@ import { ValidationError } from '#source/application/validation-error.ts';
 import { isRateKind } from '#source/domain/cost-line.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
-import { normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
+import { normalizedPlaceName, PropertyKind, usesUrbanAreaPrices } from '#source/domain/lot.ts';
 import { percentageOfAmount, roundedQuotient } from '#source/domain/money.ts';
 import { Occupancy } from '#source/domain/sale-terms.ts';
 
@@ -135,8 +135,7 @@ function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedV
       value: percentageOfAmount(lot.appraisalValueInCents, appliedShare),
     });
   }
-  const cityPrice =
-    lot.kind === PropertyKind.LAND ? null : cityPriceOf(lot, assumptions.cityPrices);
+  const cityPrice = usesUrbanAreaPrices(lot.kind) ? cityPriceOf(lot, assumptions.cityPrices) : null;
   const cityEstimate =
     cityPrice == null ? null : areaAmount(cityPrice.pricePerSquareMeterInCents, lot);
   if (cityEstimate != null) {
@@ -224,7 +223,7 @@ function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
       return lot.kind === PropertyKind.APARTMENT ? systemDefaults.condominiumFeePerMonthInCents : 0;
     case TemplateItem.RENOVATION: {
       const perSquareMeterInCents = systemDefaults.renovationPerSquareMeterInCents;
-      if (lot.kind === PropertyKind.LAND) {
+      if (!usesUrbanAreaPrices(lot.kind)) {
         return 0;
       }
       return perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
@@ -282,7 +281,9 @@ function assumedParameter(
     case TemplateItem.PROPERTY_TRANSFER_TAX:
       return assumptions.propertyTransferTaxInBasisPoints;
     case TemplateItem.RENOVATION: {
-      const perSquareMeterInCents = assumptions.renovationPerSquareMeterInCents;
+      const perSquareMeterInCents = usesUrbanAreaPrices(facts.lot.kind)
+        ? assumptions.renovationPerSquareMeterInCents
+        : null;
       const byArea =
         perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, facts.lot);
       return byArea ?? assumptions.renovationInCents;

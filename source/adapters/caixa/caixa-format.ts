@@ -50,7 +50,14 @@ const kindWords: readonly KindWord[] = [
   { kind: PropertyKind.COMMERCIAL, word: 'sala' },
   { kind: PropertyKind.COMMERCIAL, word: 'predio' },
   { kind: PropertyKind.COMMERCIAL, word: 'galpao' },
+  { kind: PropertyKind.PARKING_SPACE, word: 'vaga' },
+  { kind: PropertyKind.PARKING_SPACE, word: 'box' },
+  { kind: PropertyKind.PARKING_SPACE, word: 'garagem' },
+  { kind: PropertyKind.RURAL, word: 'chacara' },
+  { kind: PropertyKind.RURAL, word: 'sitio' },
+  { kind: PropertyKind.RURAL, word: 'fazenda' },
 ];
+const ruralPattern = /\brural\b/u;
 const saleTypeWords: readonly SaleTypeWord[] = [
   { saleType: SaleType.OPEN_BIDDING, word: 'licitacao' },
   { saleType: SaleType.EXTRAJUDICIAL, word: 'leilao' },
@@ -73,7 +80,11 @@ export const descriptionPatterns = {
 
 export function kindFromDescription(normalizedDescription: string): PropertyKind {
   const [firstWord] = normalizedDescription.split(/[\s,]/u);
-  return kindWords.find((entry) => entry.word === firstWord)?.kind ?? PropertyKind.OTHER;
+  const found = kindWords.find((entry) => entry.word === firstWord)?.kind ?? null;
+  if (found != null) {
+    return found;
+  }
+  return ruralPattern.test(normalizedDescription) ? PropertyKind.RURAL : PropertyKind.UNIDENTIFIED;
 }
 
 export function saleTypeFromText(normalizedText: string): SaleType | null {

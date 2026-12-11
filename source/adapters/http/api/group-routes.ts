@@ -202,7 +202,7 @@ async function newLot(context: ApiContext): Promise<Response> {
         discountInBasisPoints: null,
         floorNumber: request.floorNumber,
         hasElevator: null,
-        kind: request.kind ?? PropertyKind.OTHER,
+        kind: request.kind ?? PropertyKind.UNIDENTIFIED,
         link: request.link,
         neighborhood: request.neighborhood,
         parkingSpaceCount: request.parkingSpaceCount,

@@ -2,14 +2,15 @@ import { expect, test } from 'vitest';
 import type { Lot, SavedSearch } from '#source/domain/lot.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import {
-  LotField,
   lotChanges,
+  LotField,
   lotFieldValue,
   LotSource,
   matchesSearch,
   mergeReportedLot,
   normalizedPlaceName,
   PropertyKind,
+  usesUrbanAreaPrices,
   withFieldValue,
 } from '#source/domain/lot.ts';
 
@@ -155,4 +156,20 @@ test('keeps a member correction when a later list changes another field', () => 
     ...reported,
     privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,
   });
+});
+
+test('prices only built urban kinds by the area', () => {
+  expect(
+    Object.values(PropertyKind)
+      .filter((kind) => usesUrbanAreaPrices(kind))
+      .toSorted(),
+  ).toEqual(
+    [
+      PropertyKind.APARTMENT,
+      PropertyKind.COMMERCIAL,
+      PropertyKind.HOUSE,
+      PropertyKind.OTHER,
+      PropertyKind.UNIDENTIFIED,
+    ].toSorted(),
+  );
 });

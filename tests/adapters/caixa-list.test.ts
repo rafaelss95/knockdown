@@ -128,11 +128,24 @@ test('reads Brazilian amounts', () => {
   }).toEqual({ large: 123_456_789, plain: 123_450, wrong: null });
 });
 
-test('falls back to other kinds and leaves an unknown sale type empty', () => {
+test('reads rural lots and parking spaces and leaves the rest unidentified', () => {
   expect({
-    kind: kindFromDescription('fazenda, 10.00 de area total'),
+    box: kindFromDescription('box, 12.00 de area privativa'),
+    farm: kindFromDescription('fazenda, 10.00 de area total'),
+    garage: kindFromDescription('vaga de garagem, 12.00 de area privativa'),
+    hotel: kindFromDescription('hotel, 900.00 de area total'),
+    rural: kindFromDescription('imovel rural, 5.00 de area do terreno'),
     saleType: saleTypeFromText('permuta'),
-  }).toEqual({ kind: PropertyKind.OTHER, saleType: null });
+    smallFarm: kindFromDescription('chacara, 1000.00 de area do terreno'),
+  }).toEqual({
+    box: PropertyKind.PARKING_SPACE,
+    farm: PropertyKind.RURAL,
+    garage: PropertyKind.PARKING_SPACE,
+    hotel: PropertyKind.UNIDENTIFIED,
+    rural: PropertyKind.RURAL,
+    saleType: null,
+    smallFarm: PropertyKind.RURAL,
+  });
 });
 
 test('reads the land area of a plot when it has no built area', () => {
