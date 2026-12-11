@@ -22,7 +22,7 @@ import {
 import { FormError, formText, formTexts } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { ButtonSize } from '#source/client/parts/button.tsx';
-import { Disclosure } from '#source/client/parts/disclosure.tsx';
+import { Collapsible } from '#source/client/parts/collapsible.tsx';
 import { DateField } from '#source/client/parts/fields/date-field.tsx';
 import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
 import { SelectField } from '#source/client/parts/fields/select-field.tsx';
@@ -186,7 +186,7 @@ function historyEntries(history: SaleTermsHistoryProps['history']): readonly His
 function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
   const entries = historyEntries(props.history);
   return (
-    <Disclosure label={copy.saleTermsHistory}>
+    <Collapsible label={copy.saleTermsHistory}>
       <ol className="stack">
         {entries.map((entry) => (
           <li key={contentKey(entry)}>
@@ -205,7 +205,7 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
           </li>
         ))}
       </ol>
-    </Disclosure>
+    </Collapsible>
   );
 }
 

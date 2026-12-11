@@ -23,9 +23,9 @@ import {
   submittedForm,
 } from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
+import { Accordion } from '#source/client/parts/accordion.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog, DialogForm } from '#source/client/parts/dialog.tsx';
-import { Disclosure } from '#source/client/parts/disclosure.tsx';
 import { CheckboxGroupField } from '#source/client/parts/fields/checkbox-group-field.tsx';
 import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
 import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
@@ -154,23 +154,22 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     >
       <section className="dialog-section">
         <h3 className="section-label">{copy.columnRules}</h3>
-        <ul className="rule-list">
-          {boardColumns().map((column) => (
-            <li key={column}>
-              <Disclosure label={boardColumnLabel(column)}>
-                {column === BoardColumn.DISCOVERED ? (
-                  <SearchDialog
-                    groupId={props.groupId}
-                    onView={props.onView}
-                    search={props.view.details.group.savedSearch}
-                  />
-                ) : (
-                  <p className="rule-text">{boardRuleLabel(column)}</p>
-                )}
-              </Disclosure>
-            </li>
-          ))}
-        </ul>
+        <Accordion
+          entries={boardColumns().map((column) => ({
+            content:
+              column === BoardColumn.DISCOVERED ? (
+                <SearchDialog
+                  groupId={props.groupId}
+                  onView={props.onView}
+                  search={props.view.details.group.savedSearch}
+                />
+              ) : (
+                <p className="rule-text">{boardRuleLabel(column)}</p>
+              ),
+            label: boardColumnLabel(column),
+            value: column,
+          }))}
+        />
       </section>
       <section className="dialog-section">
         <h3 className="section-label">{copy.groupVote}</h3>
