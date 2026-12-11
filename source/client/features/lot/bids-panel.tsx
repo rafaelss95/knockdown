@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { RequestedBid } from '#source/client/features/common/bid-form';
 import type { LotPageView } from '#source/contract/api';
-import type { Bid, LotAnalysis } from '#source/contract/shared';
+import type { BidView, LotAnalysis } from '#source/contract/shared';
 import type { BidTerms } from '#source/domain/bid';
 import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
 import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
@@ -30,7 +30,7 @@ import { bidFrom } from '#source/client/features/common/bid-form';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField, formatMoney } from '#source/client/format';
 import { submittedForm } from '#source/client/forms';
-import { BidStatus, isAboveCeiling, nextStatuses, PaymentMethod } from '#source/domain/bid';
+import { BidStatus, PaymentMethod } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;
 const statusOptions = [BidStatus.PLANNED, BidStatus.PLACED].map((status) => ({
@@ -263,7 +263,7 @@ function BidItem(props: BidItemProps): ReactNode {
             <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
               {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)}
             </Text>
-            {isAboveCeiling(props.bid.amountInCents, props.bid.ceilingInCents) ? (
+            {props.bid.isAboveCeiling ? (
               <Badge tone={BadgeTone.WARNING}>{copy.bidAboveCeiling}</Badge>
             ) : null}
           </Stack>
@@ -273,7 +273,7 @@ function BidItem(props: BidItemProps): ReactNode {
           </Paragraph>
         </Stack>
         <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
-          {nextStatuses(props.bid.status).map((status) => (
+          {props.bid.nextStatuses.map((status) => (
             <Button
               key={status}
               onClick={() => props.onStatus(status)}
@@ -319,7 +319,7 @@ type BidFieldsProps = {
 };
 
 type BidItemProps = {
-  bid: Bid;
+  bid: BidView;
   isBusy: boolean;
   onStatus: (status: BidStatus) => Promise<boolean>;
   onUndo: () => Promise<boolean>;

@@ -25,8 +25,6 @@ import { bidTone, myShareText } from '#source/client/features/bids/bid-text';
 import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
-import { isAboveCeiling } from '#source/domain/bid';
-import { calendarDateOf } from '#source/domain/calendar';
 
 export function BidCards(props: BidCardsProps): ReactNode {
   return (
@@ -79,14 +77,14 @@ function BidCard(props: BidCardProps): ReactNode {
           { label: copy.bidder, value: props.item.bidderName ?? copy.bidderPending },
         ]}
       />
-      {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
+      {bid.isAboveCeiling ? (
         <Paragraph size={TextSize.SMALL} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
           {copy.bidAboveCeiling}
         </Paragraph>
       ) : null}
       <MediaCardFooter>
         <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
-          {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
+          {registeredText(formatCalendarDate(bid.registeredOn))}
         </Paragraph>
         <BidRowActions item={props.item} onChanged={props.onChanged} />
       </MediaCardFooter>

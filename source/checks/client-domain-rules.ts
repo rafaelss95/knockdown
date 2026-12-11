@@ -13,12 +13,7 @@ const DOMAIN_PREFIX = '#source/domain/';
 const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   'source/client/activity.ts': ['pipelineColumnNamed'],
   'source/client/copy.ts': ['isDealAssumption'],
-  'source/client/features/bids/bid-cards.tsx': ['calendarDateOf', 'isAboveCeiling'],
-  'source/client/features/bids/bid-lot.tsx': ['calendarDateOf', 'isAboveCeiling'],
-  'source/client/features/bids/bid-row-actions.tsx': ['nextStatuses'],
-  'source/client/features/bids/bids-screen.tsx': ['isAboveCeiling'],
   'source/client/features/common/new-lot-form.tsx': ['isLinkLocked', 'lockedLotFields'],
-  'source/client/features/lot/bids-panel.tsx': ['isAboveCeiling', 'nextStatuses'],
   'source/client/features/lot/checklist-panel.tsx': ['checklist'],
   'source/client/features/lot/comparables-panel.tsx': ['auctionDateOf', 'pricePerSquareMeter'],
   'source/client/features/lot/cost-sheet.tsx': ['isRateKind'],

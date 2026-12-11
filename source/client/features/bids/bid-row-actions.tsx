@@ -16,7 +16,7 @@ import { MoneyField } from '#source/client/design-system/money-field';
 import { SelectField } from '#source/client/design-system/select-field';
 import { bidFrom } from '#source/client/features/common/bid-form';
 import { centsToField } from '#source/client/format';
-import { nextStatuses, PaymentMethod } from '#source/domain/bid';
+import { PaymentMethod } from '#source/domain/bid';
 
 const STAGE_CHOICE_COUNT = 2;
 const stageOptions = [
@@ -56,7 +56,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
       setIsSaving(false);
     }
   };
-  const statuses = [bid.status, ...nextStatuses(bid.status)];
+  const statuses = [bid.status, ...bid.nextStatuses];
   return (
     <RowActions>
       <FormDialog

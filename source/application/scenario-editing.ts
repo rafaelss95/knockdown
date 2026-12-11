@@ -1,7 +1,7 @@
 import type { LotAnalysis } from '#source/application/analysis';
+import type { BidView } from '#source/application/bids';
 import type {
   Activity,
-  Bid,
   LotVersion,
   Opportunity,
   Person,
@@ -22,6 +22,7 @@ import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity, storedScenario } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
+import { bidView } from '#source/application/bids';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
@@ -64,7 +65,7 @@ export async function showLot(
           }),
     analysis,
     approvedCeiling: await approvedCeiling(ports, opportunity, people),
-    bids,
+    bids: bids.map((bid) => bidView(bid)),
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     comparableSummary: comparableSummary(
       comparables.map((entry) => entry.comparable),
@@ -253,7 +254,7 @@ export type LotView = {
   afterAuction: readonly AfterAuctionEntry[] | null;
   analysis: LotAnalysis;
   approvedCeiling: ApprovedAmount | null;
-  bids: readonly Bid[];
+  bids: readonly BidView[];
   clashingLots: readonly ClashingLot[];
   comparableSummary: ComparableSummary | null;
   comparables: readonly StoredComparable[];

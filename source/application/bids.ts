@@ -9,12 +9,14 @@ import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
 import {
-  bidTermsProblems,
   BidStatus,
+  bidTermsProblems,
   canChangeStatus,
   isAboveCeiling,
+  nextStatuses,
   openBidTerms,
 } from '#source/domain/bid';
+import { calendarDateOf } from '#source/domain/calendar';
 import { MemberRole, shareWeights } from '#source/domain/group';
 import { splitByWeights } from '#source/domain/money';
 
@@ -184,7 +186,7 @@ export async function groupBids(ports: Ports, actor: Person, groupId: string): P
     const isInDeal = members.some((member) => member.personId === actor.id);
     for (const bid of bidsByOpportunity.get(opportunity.id) ?? []) {
       bids.push({
-        bid,
+        bid: bidView(bid),
         bidderName: bidder?.displayName ?? null,
         isInDeal,
         myShareInCents: memberShare(members, opportunity.shareMode, actor.id, bid.amountInCents),
@@ -209,6 +211,15 @@ function memberShare(
   return splitByWeights(amountInCents, weights)[index] ?? null;
 }
 
+export function bidView(bid: Bid): BidView {
+  return {
+    ...bid,
+    isAboveCeiling: isAboveCeiling(bid.amountInCents, bid.ceilingInCents),
+    nextStatuses: nextStatuses(bid.status),
+    registeredOn: calendarDateOf(bid.createdAt),
+  };
+}
+
 export type BidRecord = {
   bid: Bid;
   isAboveCeiling: boolean;
@@ -220,8 +231,16 @@ export type BidChange = {
   terms: BidTerms;
 };
 
+export type BidView = Bid & BidVerdict;
+
+type BidVerdict = {
+  isAboveCeiling: boolean;
+  nextStatuses: readonly BidStatus[];
+  registeredOn: string;
+};
+
 export type GroupBid = {
-  bid: Bid;
+  bid: BidView;
   bidderName: string | null;
   isInDeal: boolean;
   myShareInCents: number | null;

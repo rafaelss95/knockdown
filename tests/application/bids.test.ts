@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { editBid, groupBids, recordBid } from '#source/application/bids';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
-import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProblem, BidStatus, nextStatuses, PaymentMethod } from '#source/domain/bid';
+import { calendarDateOf } from '#source/domain/calendar';
 import { GroupRole } from '#source/domain/group';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
@@ -34,6 +35,11 @@ test('shows each member the bidder and their own share of a group bid', async ()
     myShareInCents: SMALLER_BID_SHARE_IN_CENTS,
   });
   expect(seenByOutsider).toMatchObject({ isInDeal: false, myShareInCents: null });
+  expect(seenByFirst?.bid).toMatchObject({
+    isAboveCeiling: true,
+    nextStatuses: nextStatuses(BidStatus.PLANNED),
+    registeredOn: calendarDateOf(seenByFirst?.bid.createdAt ?? ''),
+  });
 });
 
 test('keeps the stage, the deposit, and the payment method of a bid', async () => {

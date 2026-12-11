@@ -15,8 +15,6 @@ import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-syst
 import { formatCalendarDate, formatMoney } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
-import { isAboveCeiling } from '#source/domain/bid';
-import { calendarDateOf } from '#source/domain/calendar';
 
 export function bidTermsText(bid: GroupBid['bid']): string {
   return [
@@ -52,9 +50,9 @@ export function BidLot(props: BidRowProps): ReactNode {
             </Text>
           )}
           <Text size={TextSize.TINY} tone={TextTone.SOFT}>
-            {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
+            {registeredText(formatCalendarDate(bid.registeredOn))}
           </Text>
-          {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
+          {bid.isAboveCeiling ? (
             <Text size={TextSize.CAPTION} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
               {copy.bidAboveCeiling}
             </Text>

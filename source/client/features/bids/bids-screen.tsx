@@ -28,7 +28,6 @@ import { Loaded } from '#source/client/features/common/loaded';
 import { formatMoney, moneyOrDash } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
-import { isAboveCeiling } from '#source/domain/bid';
 
 const BIDS_SCREEN = 'bids';
 const SKELETON_ROW_COUNT = 5;
@@ -110,9 +109,7 @@ function BidsContent(props: BidsContentProps): ReactNode {
   };
   const isSmallScreen = useSmallScreen();
   const shownView: ListView = isSmallScreen ? ListView.CARDS : listView;
-  const aboveCount = bids.filter((item) =>
-    isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents),
-  ).length;
+  const aboveCount = bids.filter((item) => item.bid.isAboveCeiling).length;
   return (
     <>
       <PageHeader
