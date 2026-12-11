@@ -17,15 +17,19 @@ import { lotPath } from '#source/client/paths';
 import { isAboveCeiling } from '#source/domain/bid';
 import { calendarDateOf } from '#source/domain/calendar';
 
-export function BidLot(props: BidRowProps): ReactNode {
-  const { bid, opportunity } = props.item;
-  const terms = [
+export function bidTermsText(bid: GroupBid['bid']): string {
+  return [
     bid.stageNumber == null ? '' : stageLabel(bid.stageNumber),
     bid.depositInCents == null ? '' : `${copy.deposit} ${formatMoney(bid.depositInCents)}`,
     bid.paymentMethod == null ? '' : paymentMethodLabel(bid.paymentMethod),
   ]
     .filter((part) => part.length > 0)
     .join(' · ');
+}
+
+export function BidLot(props: BidRowProps): ReactNode {
+  const { bid, opportunity } = props.item;
+  const terms = bidTermsText(bid);
   return (
     <>
       <CoverLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />

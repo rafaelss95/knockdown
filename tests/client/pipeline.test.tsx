@@ -108,7 +108,10 @@ test('asks why before a card is discarded and lists it under Descartados', async
   const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
   fireEvent.click(discarded);
   const sheet = await screen.findByRole('dialog', { name: 'Descartados' });
-  expect(within(sheet).getByRole('link', { name: /Rua Exemplo/u })).toBeVisible();
+  const discardedCard = within(sheet)
+    .getByRole('link', { name: /Rua Exemplo/u })
+    .closest('li');
+  expect(discardedCard?.querySelector('.thumbnail')).not.toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

@@ -5100,6 +5100,13 @@ textarea.field-control {
   position: absolute;
 }
 
+.data-card:has(.cover-link) :is(a, button):not(.cover-link),
+.media-card:has(.cover-link) :is(a, button):not(.cover-link),
+.sheet tbody tr:has(.cover-link) :is(a, button):not(.cover-link) {
+  position: relative;
+  z-index: 1;
+}
+
 .cover-link:focus-visible {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: -0.125rem;

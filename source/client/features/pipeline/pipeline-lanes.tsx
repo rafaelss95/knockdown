@@ -38,6 +38,7 @@ import { LiveRegion } from '#source/client/design-system/live-region';
 import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextField } from '#source/client/design-system/text-field';
+import { Thumbnail } from '#source/client/design-system/thumbnail';
 import {
   Paragraph,
   Text,
@@ -55,6 +56,12 @@ import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
+
+enum CardLook {
+  COLUMN = 'column',
+  GROUPED_COLUMN = 'grouped-column',
+  SHEET = 'sheet',
+}
 
 export function PipelineLanes(props: PipelineLanesProps): ReactNode {
   return (
@@ -110,7 +117,7 @@ function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
             key={item.opportunity.id}
             item={item}
             moves={props.moves}
-            showsColumn={lane.columns.length > 1}
+            look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
           />
         ))}
         {isTarget ? <KanbanSlot key="slot" label={copy.dropHere} /> : null}
@@ -148,7 +155,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
                 key={item.opportunity.id}
                 item={item}
                 moves={props.moves}
-                showsColumn={false}
+                look={CardLook.SHEET}
               />
             ))}
           </KanbanCards>
@@ -180,32 +187,17 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
       isHighlighted={verdict === Verdict.WORTHWHILE}
     >
       <CoverLink href={lotPath(opportunityId)} label={title} />
-      <Stack
-        align={Alignment.END}
-        direction={Direction.ROW}
-        gap={Space.SMALL}
-        justify={Justification.BETWEEN}
-      >
-        <Text isSingleLine size={TextSize.TINY} tone={TextTone.FAINT}>
-          {lotNumberText(lot.sourceIdentifier)}
-        </Text>
-        <Text
-          icon={verdictIcon(verdict)}
-          isSingleLine
-          size={TextSize.TINY}
-          tone={verdictTextTone(verdict)}
-          weight={TextWeight.BOLD}
-        >
-          {verdictLabel(verdict)}
-        </Text>
-      </Stack>
-      <Paragraph size={TextSize.CAPTION} weight={TextWeight.SEMIBOLD}>
-        {title}
-      </Paragraph>
-      <Paragraph isNumeric size={TextSize.TINY}>
-        {moneyOrDash(lot.priceInCents)}
-      </Paragraph>
-      {props.showsColumn ? (
+      {props.look === CardLook.SHEET ? (
+        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+          <Thumbnail alt={`${copy.lotPhoto} ${title}`} source={lot.photoLink} />
+          <Stack gap={Space.XXSMALL} isGrowing>
+            <CardSummary item={props.item} />
+          </Stack>
+        </Stack>
+      ) : (
+        <CardSummary item={props.item} />
+      )}
+      {props.look === CardLook.GROUPED_COLUMN ? (
         <Badge tone={BadgeTone.NEUTRAL}>{pipelineColumnLabel(current)}</Badge>
       ) : null}
       <StageDeadline stage={props.item.analysis.upcomingStage} />
@@ -233,6 +225,40 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
       </AnchoredMenu>
       <ProblemList problems={props.moves.problemsOf(opportunityId)} />
     </KanbanCard>
+  );
+}
+
+function CardSummary(props: CardSummaryProps): ReactNode {
+  const { lot } = props.item.opportunity;
+  const { verdict } = props.item.analysis.judgment;
+  return (
+    <>
+      <Stack
+        align={Alignment.END}
+        direction={Direction.ROW}
+        gap={Space.SMALL}
+        justify={Justification.BETWEEN}
+      >
+        <Text isSingleLine size={TextSize.TINY} tone={TextTone.FAINT}>
+          {lotNumberText(lot.sourceIdentifier)}
+        </Text>
+        <Text
+          icon={verdictIcon(verdict)}
+          isSingleLine
+          size={TextSize.TINY}
+          tone={verdictTextTone(verdict)}
+          weight={TextWeight.BOLD}
+        >
+          {verdictLabel(verdict)}
+        </Text>
+      </Stack>
+      <Paragraph size={TextSize.CAPTION} weight={TextWeight.SEMIBOLD}>
+        {lotTitle(lot)}
+      </Paragraph>
+      <Paragraph isNumeric size={TextSize.TINY}>
+        {moneyOrDash(lot.priceInCents)}
+      </Paragraph>
+    </>
   );
 }
 
@@ -283,14 +309,18 @@ type PipelineLaneProps = {
   moves: PipelineMoves;
 };
 
+type CardSummaryProps = {
+  item: OpportunityListItem;
+};
+
 type DiscardedLotsProps = {
   moves: PipelineMoves;
 };
 
 type PipelineCardProps = {
   item: OpportunityListItem;
+  look: CardLook;
   moves: PipelineMoves;
-  showsColumn: boolean;
 };
 
 type ReasonDialogProps = {

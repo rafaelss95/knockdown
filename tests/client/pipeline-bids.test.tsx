@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { LotPageView } from '#source/contract/api';
+import { bidStatusLabel, copy, lotNumberText } from '#source/client/copy';
+import { BidStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -106,4 +108,26 @@ test('lists no bid at first and then the bids of the group with my share', async
   const confirm = await screen.findByRole('dialog', { name: 'Remover lance' });
   fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
   await expect(screen.findByText('Nenhum lance registrado ainda.')).resolves.toBeVisible();
+});
+
+test('shows each bid as a lot card with its status beside the lot number', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
+    amountInCents: HIGH_BID_IN_CENTS,
+    isConfirmed: true,
+    status: 'placed',
+    terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
+  });
+  openApplication(`/groups/${opportunity.groupId}/bids`);
+  fireEvent.click(await screen.findByRole('button', { name: copy.viewCards }));
+  const link = await screen.findByRole('link', { name: /Rua Exemplo/u });
+  const card = link.closest('li') ?? document.body;
+  expect(within(card).getByText(copy.photoMissing)).toBeVisible();
+  const status = within(card).getByText(bidStatusLabel(BidStatus.PLACED));
+  const number = within(card).getByText(lotNumberText(opportunity.lot.sourceIdentifier));
+  expect(status.closest('.stack')).toBe(number.closest('.stack'));
+  expect(card).toHaveTextContent(copy.bidAboveCeiling);
+  expect(within(card).getByRole('button', { name: copy.remove })).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
