@@ -12,7 +12,8 @@ import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { ConfirmDialog } from '#source/client/parts/confirm-dialog.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -154,10 +155,9 @@ function BidFields(props: BidFieldsProps): ReactNode {
   const upcomingStageNumber = props.view.analysis.upcomingStage?.stageNumber ?? null;
   return (
     <>
-      <TextField
+      <MoneyField
         defaultValue={centsToField(props.view.analysis.bidInCents)}
         isRequired
-        kind={TextKind.MONEY}
         label={copy.bidAmount}
         name="amount"
       />
@@ -176,7 +176,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
         />
       </div>
       <div className="field-row">
-        <TextField kind={TextKind.MONEY} label={copy.deposit} name="deposit" />
+        <MoneyField label={copy.deposit} name="deposit" />
         <SelectField
           defaultValue=""
           label={copy.paymentMethod}

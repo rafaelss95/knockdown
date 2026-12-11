@@ -22,7 +22,7 @@ import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
-import { CheckboxField } from '#source/client/parts/fields.tsx';
+import { CheckboxField } from '#source/client/parts/fields/checkbox-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';

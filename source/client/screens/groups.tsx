@@ -11,7 +11,7 @@ import { formText } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
-import { TextField } from '#source/client/parts/fields.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';

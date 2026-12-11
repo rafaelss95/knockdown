@@ -30,15 +30,13 @@ import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
 import { Button, ButtonTone, ChipButton } from '#source/client/parts/button.tsx';
 import { ConfirmModal } from '#source/client/parts/confirm-dialog.tsx';
 import { ModalDialog, Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
-import {
-  CheckboxField,
-  MultipleSelectField,
-  RangeSliderField,
-  SelectField,
-  SliderField,
-  TextField,
-  TextKind,
-} from '#source/client/parts/fields.tsx';
+import { CheckboxField } from '#source/client/parts/fields/checkbox-field.tsx';
+import { MultipleSelectField } from '#source/client/parts/fields/multiple-select-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
+import { RangeSliderField } from '#source/client/parts/fields/range-slider-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { SliderField } from '#source/client/parts/fields/slider-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { labelsOf, Select, SelectLook } from '#source/client/parts/select.tsx';
 import { useNotify } from '#source/client/parts/toast.tsx';
@@ -383,9 +381,8 @@ function FilterForm(props: FilterFormProps): ReactNode {
           options={columnOptions}
           summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
         />
-        <TextField
+        <NumberField
           defaultValue={countText(props.filter.auctionDayCount)}
-          kind={TextKind.NUMERIC}
           label={copy.filterAuctionDays}
           name={ListQueryName.AUCTION_DAYS}
         />
@@ -423,10 +420,9 @@ function FilterForm(props: FilterFormProps): ReactNode {
         />
         {kinds.length === 0 || floorKindList().some((kind) => kinds.includes(kind)) ? (
           <>
-            <TextField
+            <NumberField
               defaultValue={countText(props.filter.floorNumber)}
               hint={copy.floorHint}
-              kind={TextKind.NUMERIC}
               label={copy.floor}
               maximumLength={FLOOR_DIGIT_COUNT}
               name={ListQueryName.FLOOR}

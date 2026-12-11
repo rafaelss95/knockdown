@@ -1,0 +1,29 @@
+import type { ReactNode } from 'react';
+import type { SelectOption } from '#source/client/parts/select.tsx';
+import { CheckboxField } from '#source/client/parts/fields/checkbox-field.tsx';
+
+export function CheckboxGroupField(props: CheckboxGroupFieldProps): ReactNode {
+  return (
+    <fieldset className="field-group">
+      <legend className="field-label">{props.label}</legend>
+      <div className="check-list">
+        {props.options.map((option) => (
+          <CheckboxField
+            isDefaultChecked={props.defaultValues?.includes(option.value)}
+            key={option.value}
+            label={option.label}
+            name={props.name}
+            value={option.value}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+type CheckboxGroupFieldProps = {
+  defaultValues?: readonly string[] | undefined;
+  label: string;
+  name: string;
+  options: readonly SelectOption[];
+};

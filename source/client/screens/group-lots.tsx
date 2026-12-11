@@ -22,7 +22,7 @@ import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
 import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Sheet } from '#source/client/parts/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
-import { SearchBox } from '#source/client/parts/fields.tsx';
+import { SearchBox } from '#source/client/parts/fields/search-box.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { useInfiniteList } from '#source/client/parts/infinite-list.ts';
 import { Loaded } from '#source/client/parts/loaded.tsx';

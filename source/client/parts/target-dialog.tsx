@@ -7,7 +7,7 @@ import { copy, defaultPlaceholder } from '#source/client/copy.ts';
 import { basisPointsToField } from '#source/client/format.ts';
 import { optionalBasisPoints } from '#source/client/forms.ts';
 import { ButtonSize } from '#source/client/parts/button.tsx';
-import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { defaultAssumptions } from '#source/contract/shared.ts';
@@ -42,9 +42,8 @@ export function TargetDialog(props: TargetDialogProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={props.triggerTone}
     >
-      <TextField
+      <DecimalField
         defaultValue={basisPointsToField(props.assumptions.targetReturnInBasisPoints)}
-        kind={TextKind.DECIMAL}
         label={copy.targetReturn}
         name={TARGET_FIELD}
         placeholder={

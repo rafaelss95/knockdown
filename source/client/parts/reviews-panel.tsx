@@ -8,13 +8,11 @@ import { formatCalendarDate } from '#source/client/format.ts';
 import { FormError, formText, formTexts } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
-import {
-  CheckboxGroupField,
-  SelectField,
-  TextAreaField,
-  TextField,
-  TextKind,
-} from '#source/client/parts/fields.tsx';
+import { CheckboxGroupField } from '#source/client/parts/fields/checkbox-group-field.tsx';
+import { DateField } from '#source/client/parts/fields/date-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextAreaField } from '#source/client/parts/fields/text-area-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import {
@@ -56,7 +54,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
           <TextField isRequired label={copy.professionalName} name="professionalName" />
           <TextField isRequired label={copy.registrationNumber} name="registrationNumber" />
         </div>
-        <TextField isRequired kind={TextKind.DATE} label={copy.reviewedOn} name="reviewedOn" />
+        <DateField isRequired label={copy.reviewedOn} name="reviewedOn" />
         <TextAreaField isRequired label={copy.scope} name="scope" />
         <CheckboxGroupField
           label={copy.coveredAssumptions}

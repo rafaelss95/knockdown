@@ -19,7 +19,12 @@ import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/clien
 import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { Button, ButtonTone } from '#source/client/parts/button.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DateField } from '#source/client/parts/fields/date-field.tsx';
+import { LinkField } from '#source/client/parts/fields/link-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
@@ -78,13 +83,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         triggerIcon={IconKind.PLUS}
         triggerLabel={copy.addDebt}
       >
-        <TextField
-          hint={copy.debtLinkHint}
-          isRequired
-          kind={TextKind.URL}
-          label={copy.debtLink}
-          name="source"
-        />
+        <LinkField hint={copy.debtLinkHint} isRequired label={copy.debtLink} name="source" />
         <SelectField
           label={copy.debtKind}
           name="kind"
@@ -96,30 +95,23 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           <TextField isRequired label={copy.otherDebtWhat} name="description" />
         ) : null}
         <div className="field-row">
-          <TextField
-            hint={copy.debtYearHint}
-            kind={TextKind.NUMERIC}
-            label={copy.debtYear}
-            name="year"
-          />
-          <TextField
+          <NumberField hint={copy.debtYearHint} label={copy.debtYear} name="year" />
+          <DateField
             hint={copy.referenceDateHint}
             isRequired
-            kind={TextKind.DATE}
             label={copy.referenceDate}
             name="referenceDate"
           />
         </div>
         <div className="field-row">
-          <TextField
+          <MoneyField
             hint={copy.principalHint}
             isRequired
-            kind={TextKind.MONEY}
             label={copy.principal}
             name="principal"
           />
-          <TextField kind={TextKind.MONEY} label={copy.fine} name="fine" />
-          <TextField kind={TextKind.MONEY} label={copy.interest} name="interest" />
+          <MoneyField label={copy.fine} name="fine" />
+          <MoneyField label={copy.interest} name="interest" />
         </div>
         <div className="field-row">
           <SelectField

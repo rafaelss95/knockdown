@@ -23,7 +23,12 @@ import { FormError, formText, formTexts } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { ButtonSize } from '#source/client/parts/button.tsx';
 import { Disclosure } from '#source/client/parts/disclosure.tsx';
-import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DateField } from '#source/client/parts/fields/date-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextAreaField } from '#source/client/parts/fields/text-area-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
+import { TimeField } from '#source/client/parts/fields/time-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
@@ -115,21 +120,18 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
 function StageFields(props: StageFieldsProps): ReactNode {
   return (
     <div className="field-row">
-      <TextField
+      <DateField
         defaultValue={props.stage?.startsOn ?? ''}
-        kind={TextKind.DATE}
         label={`${copy.stageDate} ${String(props.number)}`}
         name="stageDate"
       />
-      <TextField
+      <TimeField
         defaultValue={props.stage?.startsAt ?? ''}
-        kind={TextKind.TIME}
         label={copy.stageTime}
         name="stageTime"
       />
-      <TextField
+      <MoneyField
         defaultValue={centsToField(props.stage?.minimumPriceInCents ?? null)}
-        kind={TextKind.MONEY}
         label={copy.stagePrice}
         name="stagePrice"
       />

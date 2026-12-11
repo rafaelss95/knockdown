@@ -4,7 +4,8 @@ import { copy } from '#source/client/copy.ts';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { Dialog, ModalDialog, Sheet } from '#source/client/parts/dialog.tsx';
 import { Disclosure } from '#source/client/parts/disclosure.tsx';
-import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
 import { MultipleSelect, Select, SelectLook } from '#source/client/parts/select.tsx';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption, toggleOptions } from '#tests/client/controls.ts';
@@ -143,10 +144,10 @@ test('shows records as a table or as cards and only as cards on a phone', () => 
 test('masks money and decimal fields and names money in reais once', () => {
   render(
     <>
-      <TextField defaultValue="1200000,5" kind={TextKind.MONEY} label="Lance" name="bid" />
-      <TextField kind={TextKind.MONEY} label="Preço pedido (R$)" name="asked" />
-      <TextField kind={TextKind.DECIMAL} label="Área" name="area" />
-      <TextField kind={TextKind.DECIMAL} label="Fração" name="fraction" value="0012,345" />
+      <MoneyField defaultValue="1200000,5" label="Lance" name="bid" />
+      <MoneyField label="Preço pedido (R$)" name="asked" />
+      <DecimalField label="Área" name="area" />
+      <DecimalField label="Fração" name="fraction" value="0012,345" />
     </>,
   );
   expect(screen.getByLabelText('Lance (R$)')).toHaveValue('1.200.000,5');
@@ -156,4 +157,8 @@ test('masks money and decimal fields and names money in reais once', () => {
   expect(screen.getByLabelText('Área')).toHaveValue('1.090,50');
   fireEvent.input(screen.getByLabelText('Área'), { target: { value: '000' } });
   expect(screen.getByLabelText('Área')).toHaveValue('0');
+  fireEvent.input(screen.getByLabelText('Área'), { target: { value: ',5' } });
+  expect(screen.getByLabelText('Área')).toHaveValue('0,5');
+  fireEvent.input(screen.getByLabelText('Lance (R$)'), { target: { value: ',' } });
+  expect(screen.getByLabelText('Lance (R$)')).toHaveValue('0,');
 });

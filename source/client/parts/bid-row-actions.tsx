@@ -9,7 +9,8 @@ import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/cl
 import { centsToField } from '#source/client/format.ts';
 import { bidFrom } from '#source/client/parts/bids-panel.tsx';
 import { ConfirmDialog } from '#source/client/parts/confirm-dialog.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { nextStatuses, PaymentMethod } from '#source/domain/bid.ts';
@@ -67,10 +68,9 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         triggerIcon={IconKind.PEN}
         triggerLabel={copy.editBid}
       >
-        <TextField
+        <MoneyField
           defaultValue={centsToField(bid.amountInCents)}
           isRequired
-          kind={TextKind.MONEY}
           label={copy.bidAmount}
           name="amount"
         />
@@ -89,9 +89,8 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
           />
         </div>
         <div className="field-row">
-          <TextField
+          <MoneyField
             defaultValue={bid.depositInCents == null ? '' : centsToField(bid.depositInCents)}
-            kind={TextKind.MONEY}
             label={copy.deposit}
             name="deposit"
           />

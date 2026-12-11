@@ -2,10 +2,11 @@ import { extname, sep } from 'node:path';
 
 const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const COMPONENT_EXTENSION = '.tsx';
-const fieldFiles = ['fields.tsx', 'select.tsx'] as const;
+const FIELD_FOLDER = `${sep}client${sep}parts${sep}fields${sep}`;
+const fieldFiles = ['select.tsx'] as const;
 const buttonFiles = [
   'button.tsx',
-  'fields.tsx',
+  `fields${sep}search-box.tsx`,
   'segmented-control.tsx',
   'tabs.tsx',
   'view-toggle.tsx',
@@ -18,7 +19,8 @@ export function nativeControlProblems(filePath: string, text: string): readonly 
     return [];
   }
   const problems: string[] = [];
-  if (!isComponentFile(filePath, fieldFiles) && fieldPattern.test(text)) {
+  const isFieldFile = filePath.includes(FIELD_FOLDER) || isComponentFile(filePath, fieldFiles);
+  if (!isFieldFile && fieldPattern.test(text)) {
     problems.push(
       `${filePath} uses a native input, select, or textarea instead of the field components`,
     );

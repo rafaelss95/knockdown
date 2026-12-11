@@ -23,7 +23,10 @@ import {
 import { FormError, formText } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
@@ -142,10 +145,9 @@ function FieldInput(props: FieldInputProps): ReactNode {
   }
   if (isCountField(props.field)) {
     return (
-      <TextField
+      <NumberField
         defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
         hint={props.field === LotField.FLOOR ? copy.floorHint : undefined}
-        kind={TextKind.NUMERIC}
         label={copy.value}
         maximumLength={props.field === LotField.FLOOR ? FLOOR_DIGIT_COUNT : undefined}
         name="value"
@@ -162,17 +164,11 @@ function FieldInput(props: FieldInputProps): ReactNode {
       />
     );
   }
-  return (
-    <TextField
-      defaultValue={typeof props.value === 'number' ? centsToField(props.value) : ''}
-      kind={
-        props.field === LotField.PRICE || props.field === LotField.APPRAISAL_VALUE
-          ? TextKind.MONEY
-          : TextKind.DECIMAL
-      }
-      label={copy.value}
-      name="value"
-    />
+  const amount = typeof props.value === 'number' ? centsToField(props.value) : '';
+  return props.field === LotField.PRICE || props.field === LotField.APPRAISAL_VALUE ? (
+    <MoneyField defaultValue={amount} label={copy.value} name="value" />
+  ) : (
+    <DecimalField defaultValue={amount} label={copy.value} name="value" />
   );
 }
 

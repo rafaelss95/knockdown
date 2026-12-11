@@ -29,7 +29,7 @@ import { usePageTitle } from '#source/client/page-title.ts';
 import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/parts/button.tsx';
 import { useCardDrag } from '#source/client/parts/card-drag.ts';
 import { ModalDialog, Sheet } from '#source/client/parts/dialog.tsx';
-import { TextField } from '#source/client/parts/fields.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { NewLotDialog } from '#source/client/parts/new-lot-dialog.tsx';

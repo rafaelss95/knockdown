@@ -16,7 +16,10 @@ import { formText, optionalBasisPoints, optionalCents } from '#source/client/for
 import { contentKey } from '#source/client/keys.ts';
 import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
-import { CheckboxField, SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { CheckboxField } from '#source/client/parts/fields/checkbox-field.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
@@ -147,9 +150,8 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         />
       </div>
       <div className="field-row">
-        <TextField
+        <DecimalField
           defaultValue={line == null ? '' : parameterText(line)}
-          kind={TextKind.DECIMAL}
           label={`${copy.amount} / ${copy.rate}`}
           name="parameter"
         />

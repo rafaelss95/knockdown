@@ -23,7 +23,9 @@ import {
 import { FormError, formText, formTexts, submittedForm } from '#source/client/forms.ts';
 import { Button } from '#source/client/parts/button.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ShareMode } from '#source/domain/group.ts';
 
@@ -69,15 +71,13 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
         />
         {rows.map((row, index) => (
           <div className="field-row" key={row.key}>
-            <TextField
+            <MoneyField
               defaultValue={row.contribution}
-              kind={TextKind.MONEY}
               label={`${copy.member} ${String(index + 1)} · ${copy.maximumContribution}`}
               name="contribution"
             />
-            <TextField
+            <DecimalField
               defaultValue={row.share}
-              kind={TextKind.DECIMAL}
               label={`${copy.member} ${String(index + 1)} · ${copy.typedShare}`}
               name="share"
             />

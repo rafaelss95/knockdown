@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { copy, vocabularyTerms } from '#source/client/copy.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
-import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { LiveSearchField } from '#source/client/parts/fields/live-search-field.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 
@@ -17,9 +17,8 @@ export function VocabularyScreen(): ReactNode {
   return (
     <div className="vocabulary">
       <PageHeader subtitle={copy.vocabularySubtitle} title={copy.vocabulary} />
-      <TextField
+      <LiveSearchField
         isLabelHidden
-        kind={TextKind.SEARCH}
         label={copy.searchTerm}
         onChange={setSearch}
         placeholder={copy.searchTerm}

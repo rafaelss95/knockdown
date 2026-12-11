@@ -6,8 +6,9 @@ const parts = join('/repo', 'source', 'client', 'parts');
 const screens = join('/repo', 'source', 'client', 'screens');
 
 test('keeps native fields and buttons inside the component files', () => {
+  expect(nativeControlProblems(join(parts, 'fields', 'text-input.tsx'), '<input />')).toEqual([]);
   expect(
-    nativeControlProblems(join(parts, 'fields.tsx'), '<input /><textarea /><button />'),
+    nativeControlProblems(join(parts, 'fields', 'search-box.tsx'), '<input /><button />'),
   ).toEqual([]);
   expect(nativeControlProblems(join(parts, 'select.tsx'), '<select></select>')).toEqual([]);
   expect(nativeControlProblems(join(parts, 'button.tsx'), '<button type="button" />')).toEqual([]);
@@ -23,6 +24,10 @@ test('reports a native field or button outside the component files', () => {
   ).toEqual([
     `${screen} uses a native input, select, or textarea instead of the field components`,
     `${screen} uses a native button instead of the button components`,
+  ]);
+  const field = join(parts, 'fields', 'text-field.tsx');
+  expect(nativeControlProblems(field, '<button type="button" />')).toEqual([
+    `${field} uses a native button instead of the button components`,
   ]);
   const panel = join(parts, 'debts-panel.tsx');
   expect(nativeControlProblems(panel, '<select name="kind">')).toEqual([

@@ -22,7 +22,9 @@ import { formText, optionalBasisPoints, optionalCents } from '#source/client/for
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog } from '#source/client/parts/dialog.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -157,15 +159,13 @@ function MemberItem(props: MemberItemProps): ReactNode {
         triggerSize={ButtonSize.SMALL}
       >
         <div className="field-row">
-          <TextField
+          <MoneyField
             defaultValue={centsToField(props.member.maximumContributionInCents)}
-            kind={TextKind.MONEY}
             label={copy.maximumContribution}
             name="maximumContribution"
           />
-          <TextField
+          <DecimalField
             defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
-            kind={TextKind.DECIMAL}
             label={copy.typedShare}
             name="typedShare"
           />

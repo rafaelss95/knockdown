@@ -15,7 +15,11 @@ import { enumValue } from '#source/client/enums.ts';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format.ts';
 import { formText, optionalCents } from '#source/client/forms.ts';
 import { Button, ButtonTone } from '#source/client/parts/button.tsx';
-import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DateField } from '#source/client/parts/fields/date-field.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { LinkField } from '#source/client/parts/fields/link-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
@@ -114,16 +118,15 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
         title={copy.comparablesNew}
         triggerLabel={copy.comparablesNew}
       >
-        <TextField
+        <LinkField
           hint={copy.comparableLinkHint}
           isRequired
-          kind={TextKind.URL}
           label={copy.comparableLink}
           name="link"
         />
         <div className="field-row">
-          <TextField isRequired kind={TextKind.MONEY} label={copy.comparablePrice} name="price" />
-          <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparableArea} name="area" />
+          <MoneyField isRequired label={copy.comparablePrice} name="price" />
+          <DecimalField isRequired label={copy.comparableArea} name="area" />
         </div>
         <div className="field-row">
           <SelectField
@@ -132,10 +135,9 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
             name="reach"
             options={reachOptions}
           />
-          <TextField
+          <DateField
             defaultValue={todayDate()}
             isRequired
-            kind={TextKind.DATE}
             label={copy.comparableObservedOn}
             name="observedOn"
           />

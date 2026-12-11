@@ -24,7 +24,7 @@ import {
 } from '#source/client/parts/button.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { ModalDialog } from '#source/client/parts/dialog.tsx';
-import { FileField } from '#source/client/parts/fields.tsx';
+import { FileField } from '#source/client/parts/fields/file-field.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';

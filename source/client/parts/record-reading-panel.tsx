@@ -17,13 +17,13 @@ import { centsToField } from '#source/client/format.ts';
 import { FormError, formText, formTexts, optionalCents } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { Button, ButtonTone } from '#source/client/parts/button.tsx';
-import {
-  CheckboxField,
-  SelectField,
-  TextAreaField,
-  TextField,
-  TextKind,
-} from '#source/client/parts/fields.tsx';
+import { CheckboxField } from '#source/client/parts/fields/checkbox-field.tsx';
+import { DateField } from '#source/client/parts/fields/date-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextAreaField } from '#source/client/parts/fields/text-area-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { readRecordText } from '#source/client/record-text.ts';
@@ -106,14 +106,12 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         options={saleObjectOptions}
       />
       <div className="field-row">
-        <TextField
+        <MoneyField
           defaultValue={centsToField(props.reading.contractBalanceInCents)}
-          kind={TextKind.MONEY}
           label={copy.contractBalance}
           name="contractBalance"
         />
-        <TextField
-          kind={TextKind.NUMERIC}
+        <NumberField
           label={copy.attachmentCount}
           name="attachmentCount"
           onChange={setAttachmentText}
@@ -164,9 +162,8 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         options={answerOptions}
       />
       <div className="field-row">
-        <TextField
+        <DateField
           defaultValue={props.reading.appraisalDate ?? ''}
-          kind={TextKind.DATE}
           label={copy.appraisalDate}
           name="appraisalDate"
         />

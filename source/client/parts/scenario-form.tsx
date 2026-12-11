@@ -8,7 +8,8 @@ import { centsToField, moneyOrDash } from '#source/client/format.ts';
 import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
 import { ButtonSize } from '#source/client/parts/button.tsx';
 import { EvidenceFields } from '#source/client/parts/evidence-fields.tsx';
-import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
@@ -44,9 +45,8 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         triggerLabel={copy.editScenario}
         triggerSize={ButtonSize.SMALL}
       >
-        <TextField
+        <MoneyField
           defaultValue={centsToField(scenario.salePriceInCents)}
-          kind={TextKind.MONEY}
           label={copy.salePrice}
           name="salePrice"
         />
@@ -55,22 +55,19 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
           source={scenario.salePriceEvidence.source}
         />
         <div className="field-row">
-          <TextField
+          <NumberField
             defaultValue={scenario.monthsToSale == null ? '' : String(scenario.monthsToSale)}
-            kind={TextKind.NUMERIC}
             label={copy.monthsToSale}
             name="monthsToSale"
           />
-          <TextField
+          <MoneyField
             defaultValue={centsToField(scenario.plannedBidInCents)}
-            kind={TextKind.MONEY}
             label={copy.plannedBid}
             name="plannedBid"
           />
         </div>
-        <TextField
+        <MoneyField
           defaultValue={centsToField(scenario.targetProfitInCents)}
-          kind={TextKind.MONEY}
           label={copy.targetProfit}
           name="targetProfit"
         />

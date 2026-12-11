@@ -26,12 +26,11 @@ import { useLoadedView } from '#source/client/loaded-view.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog, DialogForm } from '#source/client/parts/dialog.tsx';
 import { Disclosure } from '#source/client/parts/disclosure.tsx';
-import {
-  CheckboxGroupField,
-  SelectField,
-  TextField,
-  TextKind,
-} from '#source/client/parts/fields.tsx';
+import { CheckboxGroupField } from '#source/client/parts/fields/checkbox-group-field.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { DiscardDialog, FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
@@ -240,15 +239,13 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
         options={saleTypeOptions}
       />
       <div className="field-row">
-        <TextField
+        <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          kind={TextKind.MONEY}
           label={copy.maximumPrice}
           name="maximumPrice"
         />
-        <TextField
+        <DecimalField
           defaultValue={basisPointsToField(search.minimumDiscountInBasisPoints)}
-          kind={TextKind.DECIMAL}
           label={copy.minimumDiscount}
           name="minimumDiscount"
         />

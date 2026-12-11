@@ -6,7 +6,8 @@ import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy.
 import { enumValue } from '#source/client/enums.ts';
 import { formText } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
-import { SelectField, TextField } from '#source/client/parts/fields.tsx';
+import { SelectField } from '#source/client/parts/fields/select-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
 import { checklist, ChecklistStatus } from '#source/domain/diligence.ts';

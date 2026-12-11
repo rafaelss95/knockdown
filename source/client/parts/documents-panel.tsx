@@ -5,7 +5,7 @@ import { saveDocuments } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
 import { formText } from '#source/client/forms.ts';
 import { ButtonSize, RowButton } from '#source/client/parts/button.tsx';
-import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { LinkField } from '#source/client/parts/fields/link-field.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
@@ -66,11 +66,10 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         triggerSize={ButtonSize.SMALL}
       >
         {documents.map((document) => (
-          <TextField
+          <LinkField
             defaultValue={document.link}
             hint={copy.documentLinkHint}
             key={document.name}
-            kind={TextKind.URL}
             label={document.label}
             name={document.name}
           />

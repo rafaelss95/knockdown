@@ -30,7 +30,11 @@ import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
-import { TextField, TextKind } from '#source/client/parts/fields.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { EmailField } from '#source/client/parts/fields/email-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
@@ -178,7 +182,7 @@ function InviteDialog(props: SettingsPartProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
-      <TextField isRequired kind={TextKind.EMAIL} label={copy.email} name="email" />
+      <EmailField isRequired label={copy.email} name="email" />
     </FormDialog>
   );
 }
@@ -224,13 +228,13 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         >
           <div className="field-row">
             {assumptionFields.map((field) => (
-              <TextField
+              <AssumptionInput
                 defaultValue={assumptionText(saved[field.name], field.unit)}
                 key={field.name}
-                kind={assumptionKind(field.unit)}
                 label={field.label}
                 name={field.name}
                 placeholder={defaultText(field) ?? undefined}
+                unit={field.unit}
               />
             ))}
           </div>
@@ -249,9 +253,8 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                   label={copy.district}
                   name="pricedDistrict"
                 />
-                <TextField
+                <MoneyField
                   defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                  kind={TextKind.MONEY}
                   label={copy.pricePerSquareMeter}
                   name="cityPricePerSquareMeter"
                 />
@@ -353,16 +356,45 @@ function PilotPanel(props: PilotPanelProps): ReactNode {
   );
 }
 
-function assumptionKind(unit: AssumptionUnit): TextKind {
-  switch (unit) {
+function AssumptionInput(props: AssumptionInputProps): ReactNode {
+  switch (props.unit) {
     case AssumptionUnit.MONEY:
-      return TextKind.MONEY;
+      return (
+        <MoneyField
+          defaultValue={props.defaultValue}
+          label={props.label}
+          name={props.name}
+          placeholder={props.placeholder}
+        />
+      );
     case AssumptionUnit.MONTHS:
-      return TextKind.NUMERIC;
+      return (
+        <NumberField
+          defaultValue={props.defaultValue}
+          label={props.label}
+          name={props.name}
+          placeholder={props.placeholder}
+        />
+      );
     case AssumptionUnit.PERCENT:
-      return TextKind.DECIMAL;
+      return (
+        <DecimalField
+          defaultValue={props.defaultValue}
+          label={props.label}
+          name={props.name}
+          placeholder={props.placeholder}
+        />
+      );
   }
 }
+
+type AssumptionInputProps = {
+  defaultValue: string;
+  label: string;
+  name: string;
+  placeholder: string | undefined;
+  unit: AssumptionUnit;
+};
 
 type GroupMember = SettingsView['details']['members'][number];
 

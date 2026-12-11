@@ -3,7 +3,7 @@ import type { ListingReading } from '#source/client/listing-reading.ts';
 import { copy, filledFromReadingText } from '#source/client/copy.ts';
 import { ReadingState } from '#source/client/listing-reading.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
-import { TextAreaField } from '#source/client/parts/fields.tsx';
+import { TextAreaField } from '#source/client/parts/fields/text-area-field.tsx';
 import { ListingReadingStatus } from '#source/domain/listing-reading.ts';
 
 const PASTE_ROW_COUNT = 3;
