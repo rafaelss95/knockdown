@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { emptyAssumptions } from '#source/application/assumptions.ts';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { emptyAssumptions } from '#source/application/assumptions';
 import {
   addGroupMember,
   changeMemberRole,
@@ -14,11 +14,11 @@ import {
   saveSearch,
   SettingsPart,
   signIn,
-} from '#source/application/people.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { GroupRole, GroupSettingsProblem } from '#source/domain/group.ts';
-import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/people';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const TOO_LONG_NAME_LENGTH = 41;
 const TOO_LONG_GROUP_NAME_LENGTH = 61;

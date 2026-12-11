@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isPolarityStyleFile, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { isPolarityStyleFile, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 
 const negativeWords = ['cannot', 'hasno', 'isnot', 'isun', 'no', 'non', 'nor', 'not'];
 const negativePrefixes = [

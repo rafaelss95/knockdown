@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { SaleTerms } from '#source/domain/sale-terms.ts';
+import type { SaleTerms } from '#source/domain/sale-terms';
 import {
   Acceptance,
   emptySaleTerms,
@@ -11,7 +11,7 @@ import {
   SaleTermsProblem,
   saleTermsProblems,
   upcomingStages,
-} from '#source/domain/sale-terms.ts';
+} from '#source/domain/sale-terms';
 
 const FIRST_STAGE_PRICE_IN_CENTS = 13_093_000;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_855_678;

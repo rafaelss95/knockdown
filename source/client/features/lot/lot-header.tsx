@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import { restoreLot } from '#source/client/api/groups.ts';
-import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots.ts';
+import type { LotPageView } from '#source/contract/api';
+import { restoreLot } from '#source/client/api/groups';
+import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots';
 import {
   archivedLotText,
   clashingAuctionText,
@@ -14,32 +14,27 @@ import {
   pipelineColumnLabel,
   saleTypeLabel,
   sourceText,
-} from '#source/client/copy.ts';
-import {
-  Button,
-  ButtonLink,
-  ButtonSize,
-  ButtonTone,
-} from '#source/client/design-system/button.tsx';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { Pill, PillTone } from '#source/client/design-system/pill.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatLocalDay } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
+} from '#source/client/copy';
+import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { IconKind } from '#source/client/design-system/icon';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { Pill, PillTone } from '#source/client/design-system/pill';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { TextLink } from '#source/client/design-system/text-link';
+import { TextSize, TextTone } from '#source/client/design-system/typography';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatLocalDay } from '#source/client/format';
+import { contentKey } from '#source/client/keys';
 import {
   confirmedFieldCount,
   lotHeadline,
   lotPlace,
   stageLine,
-} from '#source/client/lot-facts-text.ts';
-import { mapLink } from '#source/client/lot-summary.ts';
-import { dossierPath, editLotPath, groupLotsPath, lotPath } from '#source/client/paths.ts';
+} from '#source/client/lot-facts-text';
+import { mapLink } from '#source/client/lot-summary';
+import { dossierPath, editLotPath, groupLotsPath, lotPath } from '#source/client/paths';
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));

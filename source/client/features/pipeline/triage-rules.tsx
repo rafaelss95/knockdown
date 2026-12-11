@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
-import type { SettingsView } from '#source/contract/api.ts';
-import type { SavedSearch } from '#source/domain/lot.ts';
-import { loadSettings, saveRule, saveSearch } from '#source/client/api/groups.ts';
+import type { FormSubmit } from '#source/client/forms';
+import type { SettingsView } from '#source/contract/api';
+import type { SavedSearch } from '#source/domain/lot';
+import { loadSettings, saveRule, saveSearch } from '#source/client/api/groups';
 import {
   pipelineColumnLabel,
   pipelineRuleLabel,
@@ -12,38 +12,38 @@ import {
   decisionSubjectLabel,
   propertyKindLabel,
   saleTypeLabel,
-} from '#source/client/copy.ts';
-import { Accordion } from '#source/client/design-system/accordion.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog.tsx';
-import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow, FormSection } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { basisPointsToField, centsToField } from '#source/client/format.ts';
+} from '#source/client/copy';
+import { Accordion } from '#source/client/design-system/accordion';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow, FormSection } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectField } from '#source/client/design-system/select-field';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { TextField } from '#source/client/design-system/text-field';
+import { useNotify } from '#source/client/design-system/toast';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { Loaded } from '#source/client/features/common/loaded';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { basisPointsToField, centsToField } from '#source/client/format';
 import {
   formText,
   formTexts,
   optionalBasisPoints,
   optionalCents,
   submittedForm,
-} from '#source/client/forms.ts';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { DecisionRule } from '#source/domain/decision.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline.ts';
+} from '#source/client/forms';
+import { useLoadedView } from '#source/client/loaded-view';
+import { DecisionRule } from '#source/domain/decision';
+import { SaleType } from '#source/domain/diligence';
+import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline';
 
 const ruleOptions = Object.values(DecisionRule).map((rule) => ({
   label: decisionRuleLabel(rule),

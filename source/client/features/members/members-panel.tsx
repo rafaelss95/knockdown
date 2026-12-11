@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-view.tsx';
-import type { SettingsView } from '#source/contract/api.ts';
-import { initialsOf } from '#source/client/account.ts';
+import type { DataColumn } from '#source/client/design-system/data-view';
+import type { SettingsView } from '#source/contract/api';
+import { initialsOf } from '#source/client/account';
 import {
   cancelInvitation,
   changeRole,
@@ -10,7 +10,7 @@ import {
   removeMember,
   renameGroup,
   resendInvitation,
-} from '#source/client/api/groups.ts';
+} from '#source/client/api/groups';
 import {
   bouncedInvitationText,
   cancelInvitationText,
@@ -19,42 +19,42 @@ import {
   inviteDescription,
   pendingInvitationsTitle,
   removeMemberText,
-} from '#source/client/copy.ts';
-import { RowActions } from '#source/client/design-system/action-group.tsx';
-import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
-import { DataView } from '#source/client/design-system/data-view.tsx';
-import { EmailField } from '#source/client/design-system/email-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/copy';
+import { RowActions } from '#source/client/design-system/action-group';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
+import { DataView } from '#source/client/design-system/data-view';
+import { EmailField } from '#source/client/design-system/email-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
+} from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { TextField } from '#source/client/design-system/text-field';
+import { useNotify } from '#source/client/design-system/toast';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatLocalDay } from '#source/client/format.ts';
-import { formText } from '#source/client/forms.ts';
-import { ApiProblem } from '#source/contract/api.ts';
-import { GroupRole } from '#source/domain/group.ts';
-import { DeliveryStatus } from '#source/domain/invitation.ts';
+} from '#source/client/design-system/typography';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatLocalDay } from '#source/client/format';
+import { formText } from '#source/client/forms';
+import { ApiProblem } from '#source/contract/api';
+import { GroupRole } from '#source/domain/group';
+import { DeliveryStatus } from '#source/domain/invitation';
 
 const INVITATION_FAILED = 'invitation-failed';
 

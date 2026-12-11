@@ -7,13 +7,13 @@ import {
   lotSourceLabel,
   parkingCountText,
   rangeText,
-} from '#source/client/copy.ts';
-import { filterChips } from '#source/client/filter-chips.ts';
-import { emptyListFilter } from '#source/contract/list-query.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { LotSource, PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/client/copy';
+import { filterChips } from '#source/client/filter-chips';
+import { emptyListFilter } from '#source/contract/list-query';
+import { SaleType } from '#source/domain/diligence';
+import { LotSource, PropertyKind } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
 
 const AUCTION_DAY_COUNT = 7;
 const MINIMUM_AREA = 5000;

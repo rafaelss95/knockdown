@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Debt } from '#source/domain/debt.ts';
+import type { Debt } from '#source/domain/debt';
 import {
   DebtKind,
   DebtLikelihood,
@@ -7,8 +7,8 @@ import {
   DebtPayer,
   DebtStatus,
   LikelihoodReason,
-} from '#source/domain/debt.ts';
-import { SaleType } from '#source/domain/diligence.ts';
+} from '#source/domain/debt';
+import { SaleType } from '#source/domain/diligence';
 
 const PRINCIPAL_IN_CENTS = 100_000;
 

@@ -1,4 +1,4 @@
-import type { InvitationMail } from '#source/application/ports.ts';
+import type { InvitationMail } from '#source/application/ports';
 
 export function invitationSubject(groupName: string): string {
   return `Knockdown · Convite para o grupo ${groupName}`;

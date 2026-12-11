@@ -1,24 +1,19 @@
 import type { ReactNode } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-view.tsx';
-import type { LotAnalysis } from '#source/contract/shared.ts';
+import type { DataColumn } from '#source/client/design-system/data-view';
+import type { LotAnalysis } from '#source/contract/shared';
 import {
   copy,
   missingInputLabel,
   saleInMonthsText,
   scenarioCaseLabel,
   scenarioCasesNote,
-} from '#source/client/copy.ts';
-import { DataView } from '#source/client/design-system/data-view.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import {
-  Paragraph,
-  Subheading,
-  TextSize,
-  TextTone,
-} from '#source/client/design-system/typography.tsx';
-import { formatMoney, formatPercent } from '#source/client/format.ts';
-import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases.ts';
+} from '#source/client/copy';
+import { DataView } from '#source/client/design-system/data-view';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Paragraph, Subheading, TextSize, TextTone } from '#source/client/design-system/typography';
+import { formatMoney, formatPercent } from '#source/client/format';
+import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases';
 
 const resultColumns: readonly DataColumn<ResultLine>[] = [
   { label: copy.metric, value: (line) => line.metric },

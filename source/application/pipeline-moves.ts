@@ -1,19 +1,19 @@
-import type { SelectionResult } from '#source/application/lot-archive.ts';
-import type { Activity, Opportunity, Person, Ports } from '#source/application/ports.ts';
-import type { PipelineColumn } from '#source/domain/pipeline.ts';
-import { requireGroup, requireOpportunity } from '#source/application/access.ts';
-import { selectedOpportunities } from '#source/application/lot-archive.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { SelectionProblem } from '#source/domain/lot-selection.ts';
+import type { SelectionResult } from '#source/application/lot-archive';
+import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
+import type { PipelineColumn } from '#source/domain/pipeline';
+import { requireGroup, requireOpportunity } from '#source/application/access';
+import { selectedOpportunities } from '#source/application/lot-archive';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { SelectionProblem } from '#source/domain/lot-selection';
 import {
   isHoldingMove,
   ManualMoveProblem,
   manualMoveProblem,
   MoveReason,
   pipelineColumnNamed,
-} from '#source/domain/pipeline.ts';
+} from '#source/domain/pipeline';
 
 const feedKinds = [
   ActivityKind.BID_RECORDED,

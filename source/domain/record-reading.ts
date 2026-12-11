@@ -1,6 +1,6 @@
-import { auctionDateOf, isCalendarDate, shiftedDate } from '#source/domain/calendar.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { ratioInBasisPoints } from '#source/domain/money.ts';
+import { auctionDateOf, isCalendarDate, shiftedDate } from '#source/domain/calendar';
+import { SaleType } from '#source/domain/diligence';
+import { ratioInBasisPoints } from '#source/domain/money';
 
 const STALE_APPRAISAL_DAY_COUNT = 365;
 const LOW_PRICE_IN_BASIS_POINTS = 5000;

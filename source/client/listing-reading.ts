@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
-import { readListing } from '#source/client/api/groups.ts';
-import { ListingReadingStatus } from '#source/domain/listing-reading.ts';
+import type { ListingSuggestion } from '#source/domain/listing-reading';
+import { readListing } from '#source/client/api/groups';
+import { ListingReadingStatus } from '#source/domain/listing-reading';
 
 const READ_DELAY_IN_MILLISECONDS = 700;
 const webLink = /^https?:\/\/\S+\.\S+/u;

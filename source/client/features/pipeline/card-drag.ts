@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { PipelineColumn } from '#source/domain/pipeline.ts';
-import { enumValue } from '#source/client/enums.ts';
-import { pipelineColumns } from '#source/domain/pipeline.ts';
+import type { PipelineColumn } from '#source/domain/pipeline';
+import { enumValue } from '#source/client/enums';
+import { pipelineColumns } from '#source/domain/pipeline';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
 const restingOffset: DragOffset = { x: 0, y: 0 };

@@ -1,5 +1,5 @@
-import type { Digest } from '#source/application/ports.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+import type { Digest } from '#source/application/ports';
+import { Verdict } from '#source/domain/verdict';
 
 const LISTED_LOT_COUNT = 5;
 const CENTS_PER_REAL = 100;

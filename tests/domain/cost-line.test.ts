@@ -6,14 +6,14 @@ import {
   isRateKind,
   lineAmountBeforeTax,
   lineParameter,
-} from '#source/domain/cost-line.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/domain/cost-line';
+import { EvidenceClass } from '#source/domain/evidence';
 import {
   costLine,
   REFERENCE_BID_IN_CENTS,
   REFERENCE_MONTHS_TO_SALE,
   REFERENCE_SALE_PRICE_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const FIXED_COST_IN_CENTS = 100_000;
 const MONTHLY_COST_IN_CENTS = 50_000;

@@ -1,23 +1,23 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
-import { ArchivedScreen } from '#source/client/features/archived/archived-screen.tsx';
-import { BidsScreen } from '#source/client/features/bids/bids-screen.tsx';
-import { MissingScreen } from '#source/client/features/common/missing-screen.tsx';
-import { GroupsScreen } from '#source/client/features/groups/groups-screen.tsx';
-import { HomeScreen } from '#source/client/features/home/home-screen.tsx';
-import { ImportScreen } from '#source/client/features/imports/imports-screen.tsx';
-import { DossierScreen } from '#source/client/features/lot/dossier-screen.tsx';
-import { EditLotScreen } from '#source/client/features/lot/edit-lot-screen.tsx';
-import { GroupSimulationScreen } from '#source/client/features/lot/group-simulation-screen.tsx';
-import { LotScreen } from '#source/client/features/lot/lot-screen.tsx';
-import { GroupLotsScreen } from '#source/client/features/lots/lots-screen.tsx';
-import { NewLotScreen } from '#source/client/features/lots/new-lot-screen.tsx';
-import { MembersScreen } from '#source/client/features/members/members-screen.tsx';
-import { OnboardingScreen } from '#source/client/features/onboarding/onboarding-screen.tsx';
-import { PipelineRedirect } from '#source/client/features/pipeline/pipeline-redirect.tsx';
-import { PipelineScreen } from '#source/client/features/pipeline/pipeline-screen.tsx';
-import { TermsScreen } from '#source/client/features/terms/terms-screen.tsx';
-import { VocabularyScreen } from '#source/client/features/vocabulary/vocabulary-screen.tsx';
+import { ArchivedScreen } from '#source/client/features/archived/archived-screen';
+import { BidsScreen } from '#source/client/features/bids/bids-screen';
+import { MissingScreen } from '#source/client/features/common/missing-screen';
+import { GroupsScreen } from '#source/client/features/groups/groups-screen';
+import { HomeScreen } from '#source/client/features/home/home-screen';
+import { ImportScreen } from '#source/client/features/imports/imports-screen';
+import { DossierScreen } from '#source/client/features/lot/dossier-screen';
+import { EditLotScreen } from '#source/client/features/lot/edit-lot-screen';
+import { GroupSimulationScreen } from '#source/client/features/lot/group-simulation-screen';
+import { LotScreen } from '#source/client/features/lot/lot-screen';
+import { GroupLotsScreen } from '#source/client/features/lots/lots-screen';
+import { NewLotScreen } from '#source/client/features/lots/new-lot-screen';
+import { MembersScreen } from '#source/client/features/members/members-screen';
+import { OnboardingScreen } from '#source/client/features/onboarding/onboarding-screen';
+import { PipelineRedirect } from '#source/client/features/pipeline/pipeline-redirect';
+import { PipelineScreen } from '#source/client/features/pipeline/pipeline-screen';
+import { TermsScreen } from '#source/client/features/terms/terms-screen';
+import { VocabularyScreen } from '#source/client/features/vocabulary/vocabulary-screen';
 
 export function ApplicationRoutes(): ReactNode {
   return (

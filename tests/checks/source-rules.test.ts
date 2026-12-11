@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { booleanPrefixViolationMessage } from '#source/checks/boolean-prefix-rules.ts';
-import { checkSourceRules } from '#source/checks/source-rules.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
-import { writeTree } from '#tests/temporary-files.ts';
+import { booleanPrefixViolationMessage } from '#source/checks/boolean-prefix-rules';
+import { checkSourceRules } from '#source/checks/source-rules';
+import { repositoryRoot } from '#tests/repository-root';
+import { writeTree } from '#tests/temporary-files';
 
 const card = [
   ':root {',
@@ -185,7 +185,7 @@ describe('source rules', () => {
       'sheet.css': `@import ${paper};\n.card { color: var(--ink); }\n`,
     });
     const subpath = writeTree({
-      'sample.ts': 'import { copy } from "#source/copy.ts";\nexport const copy = {};\n',
+      'sample.ts': 'import { copy } from "#source/copy";\nexport const copy = {};\n',
     });
     expect(checkSourceRules(relative).some((problem) => problem.includes('relative import'))).toBe(
       true,

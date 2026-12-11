@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { endpointProblems } from '#source/checks/endpoint-rules.ts';
+import { endpointProblems } from '#source/checks/endpoint-rules';
 
 const source = join('/repo', 'source');
 

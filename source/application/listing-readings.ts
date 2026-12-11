@@ -1,8 +1,8 @@
-import type { Person, Ports } from '#source/application/ports.ts';
-import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
-import { requireGroup } from '#source/application/access.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { ListingReadingStatus, listingSuggestions } from '#source/domain/listing-reading.ts';
+import type { Person, Ports } from '#source/application/ports';
+import type { ListingSuggestion } from '#source/domain/listing-reading';
+import { requireGroup } from '#source/application/access';
+import { ValidationError } from '#source/application/validation-error';
+import { ListingReadingStatus, listingSuggestions } from '#source/domain/listing-reading';
 
 const privateHost =
   /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|\[?::1\]?$|0\.)/u;

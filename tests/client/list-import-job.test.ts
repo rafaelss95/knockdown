@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { ImportEnd, importListInParts } from '#source/client/list-import-job.ts';
+import { ImportEnd, importListInParts } from '#source/client/list-import-job';
 
 const PART_ANSWER = {
   changed: 0,

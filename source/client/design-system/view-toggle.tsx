@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { ToggleButton, ToggleLook } from '#source/client/design-system/button.tsx';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Group, GroupLook } from '#source/client/design-system/form.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { ListView } from '#source/client/design-system/view-preference.ts';
+import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
+import { designText } from '#source/client/design-system/design-text';
+import { Group, GroupLook } from '#source/client/design-system/form';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { ListView } from '#source/client/design-system/view-preference';
 
 export function ViewToggle(props: ViewToggleProps): ReactNode {
   return (

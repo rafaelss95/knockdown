@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { useId, useState } from 'react';
-import { designText } from '#source/client/design-system/design-text.ts';
+import { designText } from '#source/client/design-system/design-text';
 
 export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
   const [values, setValues] = useState<readonly number[]>([props.low, props.high]);

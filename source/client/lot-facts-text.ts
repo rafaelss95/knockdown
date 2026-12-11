@@ -1,9 +1,9 @@
-import type { LotAnalysis } from '#source/contract/shared.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import type { UpcomingStage } from '#source/domain/sale-terms.ts';
-import { dayCountText, propertyKindLabel, stageLabel } from '#source/client/copy.ts';
-import { formatArea, formatShortDate } from '#source/client/format.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+import type { LotAnalysis } from '#source/contract/shared';
+import type { Lot } from '#source/domain/lot';
+import type { UpcomingStage } from '#source/domain/sale-terms';
+import { dayCountText, propertyKindLabel, stageLabel } from '#source/client/copy';
+import { formatArea, formatShortDate } from '#source/client/format';
+import { EvidenceClass } from '#source/domain/evidence';
 
 export function lotHeadline(lot: Lot): string {
   const area = formatArea(lot.privateAreaInSquareDecimeters);

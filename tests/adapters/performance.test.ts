@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import type { Ports } from '#source/application/ports.ts';
-import { developmentAuthentication } from '#source/adapters/access/authentication.ts';
-import { handleRequest } from '#source/adapters/http/application-handler.ts';
-import { HttpStatus } from '#source/adapters/http/responses.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+import type { Ports } from '#source/application/ports';
+import { developmentAuthentication } from '#source/adapters/access/authentication';
+import { handleRequest } from '#source/adapters/http/application-handler';
+import { HttpStatus } from '#source/adapters/http/responses';
+import { importLots } from '#source/application/list-import';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const LOT_COUNT = 500;
 const MAXIMUM_RENDER_MILLISECONDS = 300;

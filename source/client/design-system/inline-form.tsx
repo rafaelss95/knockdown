@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
-import { Form, FormLook } from '#source/client/design-system/form.tsx';
-import { Status, TextSize, TextWeight } from '#source/client/design-system/typography.tsx';
+import type { FormSubmit } from '#source/client/forms';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { Form, FormLook } from '#source/client/design-system/form';
+import { Status, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function InlineForm(props: InlineFormProps): ReactNode {
   return (

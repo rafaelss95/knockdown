@@ -1,21 +1,21 @@
-import type { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import type { Comparable } from '#source/domain/comparable.ts';
-import type { CostLine } from '#source/domain/cost-line.ts';
-import type { Debt } from '#source/domain/debt.ts';
-import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import type { ChecklistAnswer } from '#source/domain/diligence.ts';
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
-import type { DeliveryStatus, InvitationStatus } from '#source/domain/invitation.ts';
-import type { ListSearch } from '#source/domain/list-search.ts';
-import type { FieldVersion } from '#source/domain/lot-evidence.ts';
-import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
-import type { PipelineColumn } from '#source/domain/pipeline.ts';
-import type { PostalAddress } from '#source/domain/place.ts';
-import type { RecordReading } from '#source/domain/record-reading.ts';
-import type { ProfessionalReview } from '#source/domain/review.ts';
-import type { SaleTerms } from '#source/domain/sale-terms.ts';
-import type { Verdict } from '#source/domain/verdict.ts';
+import type { BidStatus, PaymentMethod } from '#source/domain/bid';
+import type { Comparable } from '#source/domain/comparable';
+import type { CostLine } from '#source/domain/cost-line';
+import type { Debt } from '#source/domain/debt';
+import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
+import type { ChecklistAnswer } from '#source/domain/diligence';
+import type { Evidence } from '#source/domain/evidence';
+import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
+import type { DeliveryStatus, InvitationStatus } from '#source/domain/invitation';
+import type { ListSearch } from '#source/domain/list-search';
+import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
+import type { FieldVersion } from '#source/domain/lot-evidence';
+import type { PipelineColumn } from '#source/domain/pipeline';
+import type { PostalAddress } from '#source/domain/place';
+import type { RecordReading } from '#source/domain/record-reading';
+import type { ProfessionalReview } from '#source/domain/review';
+import type { SaleTerms } from '#source/domain/sale-terms';
+import type { Verdict } from '#source/domain/verdict';
 
 export enum ActivityKind {
   BID_EDITED = 'bid-edited',

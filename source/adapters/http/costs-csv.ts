@@ -1,6 +1,6 @@
-import type { LotView } from '#source/application/scenario-editing.ts';
-import type { CostLine } from '#source/domain/cost-line.ts';
-import { csvResponse } from '#source/adapters/http/responses.ts';
+import type { LotView } from '#source/application/scenario-editing';
+import type { CostLine } from '#source/domain/cost-line';
+import { csvResponse } from '#source/adapters/http/responses';
 
 const formulaStarts = ['\t', '\r', '+', '-', '=', '@'] as const;
 const CENTS_PER_REAL = 100;

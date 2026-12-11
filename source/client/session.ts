@@ -1,4 +1,4 @@
-import { Store, useStore } from '#source/client/store.ts';
+import { Store, useStore } from '#source/client/store';
 
 const sessionEnd = new Store(false);
 const earlierSignIn = new Store(false);

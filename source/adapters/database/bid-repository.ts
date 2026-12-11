@@ -1,5 +1,5 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { Bid, BidRepository } from '#source/application/ports.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { Bid, BidRepository } from '#source/application/ports';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
@@ -8,8 +8,8 @@ import {
   nullableEnumColumn,
   nullableIntegerColumn,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
+} from '#source/adapters/database/rows';
+import { BidStatus, PaymentMethod } from '#source/domain/bid';
 
 export function bidRepository(database: Database): BidRepository {
   return {

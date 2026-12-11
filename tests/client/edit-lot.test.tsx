@@ -1,12 +1,12 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { CreatedLot } from '#source/contract/api.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { signIn } from '#source/application/people.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import type { CreatedLot } from '#source/contract/api';
+import { importLots } from '#source/application/list-import';
+import { signIn } from '#source/application/people';
+import { markupProblems } from '#tests/client/clean-markup';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleLot } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 9_000_000;
 const EDITED_PRICE_IN_CENTS = 8_200_000;

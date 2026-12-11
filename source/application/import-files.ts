@@ -1,7 +1,7 @@
-import type { ImportFile, Person, Ports } from '#source/application/ports.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { requireGroup } from '#source/application/access.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
+import type { ImportFile, Person, Ports } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { requireGroup } from '#source/application/access';
+import { ValidationError } from '#source/application/validation-error';
 
 const RETENTION_IN_DAYS = 90;
 const MILLISECONDS_PER_DAY = 86_400_000;

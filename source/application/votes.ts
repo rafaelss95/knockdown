@@ -1,16 +1,11 @@
-import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports.ts';
-import type {
-  ApprovedAmount,
-  DecisionOutcome,
-  DecisionRule,
-  Tally,
-} from '#source/domain/decision.ts';
-import { requireOpportunity } from '#source/application/access.ts';
-import { analyzeOpportunity } from '#source/application/analysis.ts';
-import { ruleFor } from '#source/application/people.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
+import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports';
+import type { ApprovedAmount, DecisionOutcome, DecisionRule, Tally } from '#source/domain/decision';
+import { requireOpportunity } from '#source/application/access';
+import { analyzeOpportunity } from '#source/application/analysis';
+import { ruleFor } from '#source/application/people';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
 import {
   approvedAmount,
   DecisionSubject,
@@ -19,7 +14,7 @@ import {
   tallyVotes,
   VoteChoice,
   VoteProblem,
-} from '#source/domain/decision.ts';
+} from '#source/domain/decision';
 
 const MAXIMUM_GROUP_DECISION_COUNT = 10;
 

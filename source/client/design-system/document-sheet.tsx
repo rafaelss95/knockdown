@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb.tsx';
-import { Breadcrumb } from '#source/client/design-system/breadcrumb.tsx';
+import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb';
+import { Breadcrumb } from '#source/client/design-system/breadcrumb';
 import {
   Heading,
   HeadingLevel,
@@ -8,7 +8,7 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 export function DocumentSheet(props: DocumentSheetProps): ReactNode {
   return <article className="document-sheet">{props.children}</article>;

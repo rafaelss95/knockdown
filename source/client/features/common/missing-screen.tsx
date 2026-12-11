@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { copy } from '#source/client/copy.ts';
-import { useCurrentGroupId } from '#source/client/current-group.ts';
-import { ButtonLink } from '#source/client/design-system/button.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { StatePage } from '#source/client/design-system/state-page.tsx';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
+import { copy } from '#source/client/copy';
+import { useCurrentGroupId } from '#source/client/current-group';
+import { ButtonLink } from '#source/client/design-system/button';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { IconKind } from '#source/client/design-system/icon';
+import { StatePage } from '#source/client/design-system/state-page';
+import { usePageTitle } from '#source/client/page-title';
+import { groupLotsPath, groupsPath } from '#source/client/paths';
 
 export function MissingScreen(): ReactNode {
   const groupId = useCurrentGroupId();

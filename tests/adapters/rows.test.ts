@@ -11,8 +11,8 @@ import {
   parseTextArray,
   textArray,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/adapters/database/rows';
+import { EvidenceClass } from '#source/domain/evidence';
 
 const row = {
   count: 3,

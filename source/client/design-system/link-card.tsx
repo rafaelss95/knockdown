@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Icon, IconKind as Icons } from '#source/client/design-system/icon.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Icon, IconKind as Icons } from '#source/client/design-system/icon';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function LinkCardList(props: LinkCardListProps): ReactNode {
   return <ul className="group-list">{props.children}</ul>;

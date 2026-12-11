@@ -1,7 +1,7 @@
-import type { Scenario, ScenarioResult } from '#source/domain/scenario.ts';
-import { CostLineKind } from '#source/domain/cost-line.ts';
-import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money.ts';
-import { evaluateScenario, withSalePrice } from '#source/domain/scenario.ts';
+import type { Scenario, ScenarioResult } from '#source/domain/scenario';
+import { CostLineKind } from '#source/domain/cost-line';
+import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money';
+import { evaluateScenario, withSalePrice } from '#source/domain/scenario';
 
 const SALE_PRICE_STEP_IN_BASIS_POINTS = 1000;
 const SALE_PRICE_STEPS_BELOW_BASE = 2;

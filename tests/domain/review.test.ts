@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { ProfessionalReview } from '#source/domain/review.ts';
-import { ChecklistItem, SaleType } from '#source/domain/diligence.ts';
+import type { ProfessionalReview } from '#source/domain/review';
+import { ChecklistItem, SaleType } from '#source/domain/diligence';
 import {
   allReviewSubjects,
   DealAssumption,
@@ -13,7 +13,7 @@ import {
   reviewProblems,
   reviewSubjects,
   uncoveredSubjects,
-} from '#source/domain/review.ts';
+} from '#source/domain/review';
 
 function lawyerReview(overrides: Partial<ProfessionalReview> = {}): ProfessionalReview {
   return {

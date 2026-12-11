@@ -1,6 +1,6 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
-import { formatList } from '#source/checks/format-list.ts';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { formatList } from '#source/checks/format-list';
 
 export const BOOLEAN_PREFIXES = ['can', 'has', 'is', 'should'] as const;
 

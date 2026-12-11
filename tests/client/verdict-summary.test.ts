@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { verdictReason } from '#source/client/verdict-summary.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+import { verdictReason } from '#source/client/verdict-summary';
+import { Verdict } from '#source/domain/verdict';
 
 const LOSS_IN_CENTS = -207_411;
 

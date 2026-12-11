@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { contentKey } from '#source/client/keys.ts';
+import { contentKey } from '#source/client/keys';
 
 export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
   return (

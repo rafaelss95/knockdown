@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
+import { jsonResponse } from '#source/adapters/http/responses';
+import { repositoryRoot } from '#tests/repository-root';
 
 const headerLinePattern = /^\s+([A-Za-z-]+): (.+)$/u;
 

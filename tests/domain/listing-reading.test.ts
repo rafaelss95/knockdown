@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { SaleType } from '#source/domain/diligence.ts';
-import { ListingField, listingSuggestions } from '#source/domain/listing-reading.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
+import { SaleType } from '#source/domain/diligence';
+import { ListingField, listingSuggestions } from '#source/domain/listing-reading';
+import { PropertyKind } from '#source/domain/lot';
 
 const QUOTE_LENGTH = 60;
 const LANCESE_PRICE_IN_CENTS = 72_000_000;

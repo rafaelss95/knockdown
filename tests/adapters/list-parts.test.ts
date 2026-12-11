@@ -1,15 +1,11 @@
 import { expect, test } from 'vitest';
-import type { JsonBody } from '#source/contract/request-body.ts';
-import { jsonValue } from '#source/adapters/http/api/json-body.ts';
-import {
-  finishedListFromJson,
-  listPartFrom,
-  partResult,
-} from '#source/adapters/http/list-parts.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { HEAD_LINE_COUNT, ListProblem, RowProblem } from '#source/contract/list-import.ts';
-import { bodyOf } from '#source/contract/request-body.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import type { JsonBody } from '#source/contract/request-body';
+import { jsonValue } from '#source/adapters/http/api/json-body';
+import { finishedListFromJson, listPartFrom, partResult } from '#source/adapters/http/list-parts';
+import { ValidationError } from '#source/application/validation-error';
+import { HEAD_LINE_COUNT, ListProblem, RowProblem } from '#source/contract/list-import';
+import { bodyOf } from '#source/contract/request-body';
+import { sampleLot } from '#tests/support/ports';
 
 const LATER_LINE_NUMBER = 41;
 const REJECTED_LINE_NUMBER = 8;

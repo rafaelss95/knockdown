@@ -5,17 +5,17 @@ import type {
   Person,
   Ports,
   PurchaseGroup,
-} from '#source/application/ports.ts';
-import type { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
-import type { SavedSearch } from '#source/domain/lot.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { requireAdmin, requireGroup } from '#source/application/access.ts';
-import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions.ts';
-import { groupActivity } from '#source/application/audit.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { decisionSubjects, defaultRule } from '#source/domain/decision.ts';
-import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group.ts';
+} from '#source/application/ports';
+import type { DecisionRule, DecisionSubject } from '#source/domain/decision';
+import type { SavedSearch } from '#source/domain/lot';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { requireAdmin, requireGroup } from '#source/application/access';
+import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions';
+import { groupActivity } from '#source/application/audit';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { decisionSubjects, defaultRule } from '#source/domain/decision';
+import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
 
 export enum SettingsPart {
   ASSUMPTIONS = 'assumptions',

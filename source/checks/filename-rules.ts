@@ -1,5 +1,5 @@
 import { relative } from 'node:path';
-import { listFiles } from '#source/checks/files.ts';
+import { listFiles } from '#source/checks/files';
 
 const portuguesePrepositionPattern = /-(de|para|da|do)-/iu;
 

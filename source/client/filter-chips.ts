@@ -1,4 +1,4 @@
-import type { ListFilter } from '#source/contract/shared.ts';
+import type { ListFilter } from '#source/contract/shared';
 import {
   auctionWithinText,
   pipelineColumnLabel,
@@ -10,8 +10,8 @@ import {
   saleTypeLabel,
   stateNameOf,
   verdictLabel,
-} from '#source/client/copy.ts';
-import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format.ts';
+} from '#source/client/copy';
+import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format';
 
 export function filterChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];

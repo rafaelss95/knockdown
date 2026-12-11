@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
-import { bidLimit, breakEvenPoints, returnCeiling } from '#source/domain/ceiling.ts';
-import { CostLineKind } from '#source/domain/cost-line.ts';
+import { bidLimit, breakEvenPoints, returnCeiling } from '#source/domain/ceiling';
+import { CostLineKind } from '#source/domain/cost-line';
 import {
   aggregateLine,
   costLine,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const TARGET_PROFIT_IN_CENTS = 1_000_000;
 const UNREACHABLE_TARGET_IN_CENTS = 20_000_000;

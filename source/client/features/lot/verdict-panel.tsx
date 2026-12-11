@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import type { LotAnalysis } from '#source/contract/shared.ts';
-import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy.ts';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
+import type { LotAnalysis } from '#source/contract/shared';
+import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { FigureList } from '#source/client/design-system/figure-list';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { Separator } from '#source/client/design-system/separator.tsx';
-import { Surface } from '#source/client/design-system/surface.tsx';
+} from '#source/client/design-system/layout';
+import { List, ListItem } from '#source/client/design-system/list';
+import { Separator } from '#source/client/design-system/separator';
+import { Surface } from '#source/client/design-system/surface';
 import {
   Heading,
   HeadingLevel,
@@ -23,21 +23,21 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 import {
   VerdictBadge,
   verdictIcon,
   verdictTextTone,
-} from '#source/client/features/common/verdict-badge.tsx';
+} from '#source/client/features/common/verdict-badge';
 import {
   formatCalendarDate,
   formatMoney,
   formatPercent,
   formatShortDate,
-} from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/verdict-summary.ts';
-import { isWellAboveNeighborhood } from '#source/domain/neighborhood.ts';
+} from '#source/client/format';
+import { contentKey } from '#source/client/keys';
+import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
+import { isWellAboveNeighborhood } from '#source/domain/neighborhood';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;

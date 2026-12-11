@@ -1,22 +1,22 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useAccount } from '#source/client/account.ts';
-import { createGroup } from '#source/client/api/groups.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { copy, groupsSubtitleText } from '#source/client/copy.ts';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { GroupList } from '#source/client/features/groups/group-list.tsx';
-import { JoinDialog } from '#source/client/features/groups/join-dialog.tsx';
-import { formText } from '#source/client/forms.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { membersPath } from '#source/client/paths.ts';
+import { useAccount } from '#source/client/account';
+import { createGroup } from '#source/client/api/groups';
+import { problemsOf } from '#source/client/api/transport';
+import { copy, groupsSubtitleText } from '#source/client/copy';
+import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { TextField } from '#source/client/design-system/text-field';
+import { Loaded } from '#source/client/features/common/loaded';
+import { GroupList } from '#source/client/features/groups/group-list';
+import { JoinDialog } from '#source/client/features/groups/join-dialog';
+import { formText } from '#source/client/forms';
+import { usePageTitle } from '#source/client/page-title';
+import { membersPath } from '#source/client/paths';
 
 export function GroupsScreen(): ReactNode {
   usePageTitle(copy.myGroups);

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
-import { Group, GroupLook } from '#source/client/design-system/form.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { Group, GroupLook } from '#source/client/design-system/form';
 import {
   Heading,
   HeadingLevel,
@@ -9,7 +9,7 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 export function FormSection(props: FormSectionProps): ReactNode {
   const titleId = useId();

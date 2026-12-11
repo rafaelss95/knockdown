@@ -1,13 +1,13 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { ChecklistRepository } from '#source/application/ports.ts';
-import type { ChecklistAnswer } from '#source/domain/diligence.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { ChecklistRepository } from '#source/application/ports';
+import type { ChecklistAnswer } from '#source/domain/diligence';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence.ts';
+} from '#source/adapters/database/rows';
+import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
 
 export function checklistRepository(database: Database): ChecklistRepository {
   return {

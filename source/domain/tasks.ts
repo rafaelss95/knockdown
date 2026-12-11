@@ -1,9 +1,9 @@
-import type { ChecklistItem } from '#source/domain/diligence.ts';
-import type { GroupProblem } from '#source/domain/group.ts';
-import type { LotField } from '#source/domain/lot.ts';
-import type { Profession } from '#source/domain/review.ts';
-import type { MissingInput } from '#source/domain/scenario.ts';
-import { ScenarioInput } from '#source/domain/scenario.ts';
+import type { ChecklistItem } from '#source/domain/diligence';
+import type { GroupProblem } from '#source/domain/group';
+import type { LotField } from '#source/domain/lot';
+import type { Profession } from '#source/domain/review';
+import type { MissingInput } from '#source/domain/scenario';
+import { ScenarioInput } from '#source/domain/scenario';
 
 export enum TaskEffect {
   BID_CEILING = 'bid-ceiling',

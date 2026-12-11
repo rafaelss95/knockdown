@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
-import type { LoadedView } from '#source/client/loaded-view.ts';
-import type { GroupsView } from '#source/contract/api.ts';
-import { loadGroups } from '#source/client/api/groups.ts';
-import { useLoadedView } from '#source/client/loaded-view.ts';
+import type { LoadedView } from '#source/client/loaded-view';
+import type { GroupsView } from '#source/contract/api';
+import { loadGroups } from '#source/client/api/groups';
+import { useLoadedView } from '#source/client/loaded-view';
 
 const INITIAL_COUNT = 2;
 const ACCOUNT_KEY = 'account';

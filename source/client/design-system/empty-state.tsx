@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Box, BoxElement, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Box, BoxElement, BoxLook, BoxTone } from '#source/client/design-system/box';
+import { Icon } from '#source/client/design-system/icon';
 import {
   Heading,
   HeadingLevel,
@@ -9,7 +9,7 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 export enum EmptyTone {
   ERROR = 'error',

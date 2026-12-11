@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { CreatedLot } from '#source/contract/api.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { Store } from '#source/client/store.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import type { CreatedLot } from '#source/contract/api';
+import { contentKey } from '#source/client/keys';
+import { Store } from '#source/client/store';
+import { markupProblems } from '#tests/client/clean-markup';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 
 const PRICE_IN_CENTS = 9_000_000;
 const SECONDARY_BUTTON = 1;

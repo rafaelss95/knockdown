@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/format.ts';
+import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/format';
 
 export class FormError extends Error {
   readonly problems: readonly string[];

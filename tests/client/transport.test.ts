@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import type { NewGroupRequest } from '#source/contract/api.ts';
-import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport.ts';
-import { FormError } from '#source/client/forms.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+import type { NewGroupRequest } from '#source/contract/api';
+import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport';
+import { FormError } from '#source/client/forms';
+import { endpoints } from '#source/contract/endpoints';
 
 async function loadGroups(): Promise<unknown> {
   return callApi(endpoints.groups, { body: null, parameters: {} });

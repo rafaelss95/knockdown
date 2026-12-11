@@ -1,44 +1,44 @@
 import type { ReactNode } from 'react';
-import type { LotPageView, ReviewRequest } from '#source/contract/api.ts';
-import type { ReviewSubject } from '#source/domain/review.ts';
-import { recordReview } from '#source/client/api/lots.ts';
-import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field.tsx';
-import { DateField } from '#source/client/design-system/date-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { Space, Stack } from '#source/client/design-system/layout.tsx';
+import type { LotPageView, ReviewRequest } from '#source/contract/api';
+import type { ReviewSubject } from '#source/domain/review';
+import { recordReview } from '#source/client/api/lots';
+import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
+import { DateField } from '#source/client/design-system/date-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { Space, Stack } from '#source/client/design-system/layout';
 import {
   Definition,
   DefinitionList,
   DefinitionLook,
   List,
   ListItem,
-} from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
+} from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { TextField } from '#source/client/design-system/text-field';
 import {
   Paragraph,
   Subheading,
   Text,
   TextSize,
   TextTone,
-} from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatCalendarDate } from '#source/client/format.ts';
-import { FormError, formText, formTexts } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
+} from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatCalendarDate } from '#source/client/format';
+import { FormError, formText, formTexts } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
 import {
   allReviewSubjects,
   Profession,
   professionFor,
   ReviewProblem,
   reviewSubjects,
-} from '#source/domain/review.ts';
+} from '#source/domain/review';
 
 const professionOptions = Object.values(Profession).map((profession) => ({
   label: professionLabel(profession),

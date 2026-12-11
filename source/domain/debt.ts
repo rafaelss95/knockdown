@@ -1,5 +1,5 @@
-import { isCalendarDate } from '#source/domain/calendar.ts';
-import { SaleType } from '#source/domain/diligence.ts';
+import { isCalendarDate } from '#source/domain/calendar';
+import { SaleType } from '#source/domain/diligence';
 
 export enum DebtKind {
   CONDOMINIUM = 'condominium',

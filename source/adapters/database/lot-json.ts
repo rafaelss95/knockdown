@@ -1,8 +1,8 @@
-import type { Row } from '#source/adapters/database/database.ts';
-import type { CityPrice, GroupAssumptions } from '#source/application/ports.ts';
-import type { Lot, SavedSearch } from '#source/domain/lot.ts';
-import type { RecordReading } from '#source/domain/record-reading.ts';
-import { caixaPhotoUrl } from '#source/adapters/caixa/caixa-format.ts';
+import type { Row } from '#source/adapters/database/database';
+import type { CityPrice, GroupAssumptions } from '#source/application/ports';
+import type { Lot, SavedSearch } from '#source/domain/lot';
+import type { RecordReading } from '#source/domain/record-reading';
+import { caixaPhotoUrl } from '#source/adapters/caixa/caixa-format';
 import {
   enumArray,
   enumMember,
@@ -13,15 +13,15 @@ import {
   parseObject,
   textArray,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { LotSource, PropertyKind } from '#source/domain/lot.ts';
+} from '#source/adapters/database/rows';
+import { SaleType } from '#source/domain/diligence';
+import { LotSource, PropertyKind } from '#source/domain/lot';
 import {
   emptyRecordReading,
   NoticeKind,
   RecordFlag,
   SaleObject,
-} from '#source/domain/record-reading.ts';
+} from '#source/domain/record-reading';
 
 const OLD_NEIGHBORHOOD_KEY = 'district';
 

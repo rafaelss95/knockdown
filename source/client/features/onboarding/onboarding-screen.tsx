@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { useAccount } from '#source/client/account.ts';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
+import { useAccount } from '#source/client/account';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { Loaded } from '#source/client/features/common/loaded';
 import {
   OnboardingFlow,
   onboardingStepName,
-} from '#source/client/features/onboarding/onboarding-flow.tsx';
-import { usePageTitle } from '#source/client/page-title.ts';
+} from '#source/client/features/onboarding/onboarding-flow';
+import { usePageTitle } from '#source/client/page-title';
 
 const SKELETON_ROW_COUNT = 3;
 const SKELETON_COLUMN_COUNT = 3;

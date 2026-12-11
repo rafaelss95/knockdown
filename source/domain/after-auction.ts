@@ -1,6 +1,6 @@
-import { auctionDateOf, shiftedDate } from '#source/domain/calendar.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { Occupancy } from '#source/domain/sale-terms.ts';
+import { auctionDateOf, shiftedDate } from '#source/domain/calendar';
+import { SaleType } from '#source/domain/diligence';
+import { Occupancy } from '#source/domain/sale-terms';
 
 const PAYMENT_DAY_COUNT = 1;
 const CHALLENGE_BUSINESS_DAY_COUNT = 10;

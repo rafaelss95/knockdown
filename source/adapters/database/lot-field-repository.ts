@@ -1,16 +1,16 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { LotFieldRepository } from '#source/application/ports.ts';
-import type { FieldVersion } from '#source/domain/lot-evidence.ts';
-import type { LotFieldValue } from '#source/domain/lot.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { LotFieldRepository } from '#source/application/ports';
+import type { LotFieldValue } from '#source/domain/lot';
+import type { FieldVersion } from '#source/domain/lot-evidence';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { LotField } from '#source/domain/lot.ts';
+} from '#source/adapters/database/rows';
+import { SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { LotField } from '#source/domain/lot';
 
 export function lotFieldRepository(database: Database): LotFieldRepository {
   return {

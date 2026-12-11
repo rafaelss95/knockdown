@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
-import { recordDebt, removeDebt } from '#source/application/debts.ts';
-import { answerChecklistItem } from '#source/application/diligence.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt.ts';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence.ts';
-import { DealAssumption } from '#source/domain/review.ts';
-import { TaskKind } from '#source/domain/tasks.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+import { recordDebt, removeDebt } from '#source/application/debts';
+import { answerChecklistItem } from '#source/application/diligence';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { DealAssumption } from '#source/domain/review';
+import { TaskKind } from '#source/domain/tasks';
+import { referenceDeal } from '#tests/support/deal-setup';
 
 const PRINCIPAL_IN_CENTS = 100_000;
 const FINE_IN_CENTS = 20_000;

@@ -1,4 +1,4 @@
-import { isOxfmtConfigFile } from '#source/checks/file-kinds.ts';
+import { isOxfmtConfigFile } from '#source/checks/file-kinds';
 
 const COMMENT_MARK_LENGTH = 2;
 enum Kind {

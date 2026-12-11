@@ -1,23 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import type { CaixaList } from '#source/adapters/caixa/caixa-list.ts';
-import type { Lot } from '#source/domain/lot.ts';
+import type { CaixaList } from '#source/adapters/caixa/caixa-list';
+import type { Lot } from '#source/domain/lot';
 import {
   caixaHeadings,
   kindFromDescription,
   saleTypeFromText,
-} from '#source/adapters/caixa/caixa-format.ts';
+} from '#source/adapters/caixa/caixa-format';
 import {
   brazilianAmount,
   decodeListFile,
   readCaixaList,
   readCaixaRows,
-} from '#source/adapters/caixa/caixa-list.ts';
-import { ListProblem, RowProblem } from '#source/contract/list-import.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { LotSource, PropertyKind } from '#source/domain/lot.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
+} from '#source/adapters/caixa/caixa-list';
+import { ListProblem, RowProblem } from '#source/contract/list-import';
+import { SaleType } from '#source/domain/diligence';
+import { LotSource, PropertyKind } from '#source/domain/lot';
+import { repositoryRoot } from '#tests/repository-root';
 
 const REJECTED_LINE_NUMBER = 8;
 const STATE_LINE_NUMBER = 2;

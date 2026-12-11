@@ -1,20 +1,20 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import { saveDealTerms } from '#source/client/api/lots.ts';
-import { copy, purchaseStructureLabel } from '#source/client/copy.ts';
-import { ButtonSize } from '#source/client/design-system/button.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formText } from '#source/client/forms.ts';
-import { PurchaseStructure } from '#source/domain/group.ts';
-import { DealAssumption } from '#source/domain/review.ts';
+import type { LotPageView } from '#source/contract/api';
+import { saveDealTerms } from '#source/client/api/lots';
+import { copy, purchaseStructureLabel } from '#source/client/copy';
+import { ButtonSize } from '#source/client/design-system/button';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formText } from '#source/client/forms';
+import { PurchaseStructure } from '#source/domain/group';
+import { DealAssumption } from '#source/domain/review';
 
 const structureOptions = [
   { label: '-', value: '' },

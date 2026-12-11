@@ -1,6 +1,6 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { ListSearchRepository, StoredListSearch } from '#source/application/ports.ts';
-import { textColumn } from '#source/adapters/database/rows.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { ListSearchRepository, StoredListSearch } from '#source/application/ports';
+import { textColumn } from '#source/adapters/database/rows';
 
 export function listSearchRepository(database: Database): ListSearchRepository {
   return {

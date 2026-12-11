@@ -5,7 +5,7 @@ import {
   databaseName,
   deployConfiguration,
   deploySettings,
-} from '#source/checks/deployment.ts';
+} from '#source/checks/deployment';
 
 const deployConfigurationFile = 'wrangler.deploy.json';
 const databaseLocation = 'enam';

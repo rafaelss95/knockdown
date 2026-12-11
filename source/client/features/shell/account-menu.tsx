@@ -1,25 +1,25 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { GroupsView } from '#source/contract/api.ts';
-import { initialsOf, useAccount } from '#source/client/account.ts';
-import { renameMe } from '#source/client/api/people.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { copy } from '#source/client/copy.ts';
+import type { GroupsView } from '#source/contract/api';
+import { initialsOf, useAccount } from '#source/client/account';
+import { renameMe } from '#source/client/api/people';
+import { problemsOf } from '#source/client/api/transport';
+import { copy } from '#source/client/copy';
 import {
   AvatarMenu,
   IdentityCard,
   PopoverDivider,
   PopoverLink,
-} from '#source/client/design-system/avatar-menu.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { SegmentedControl } from '#source/client/design-system/segmented-control.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
-import { formText } from '#source/client/forms.ts';
-import { restartOnboarding } from '#source/client/onboarding.ts';
-import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths.ts';
-import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
+} from '#source/client/design-system/avatar-menu';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
+import { SegmentedControl } from '#source/client/design-system/segmented-control';
+import { TextField } from '#source/client/design-system/text-field';
+import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { formText } from '#source/client/forms';
+import { restartOnboarding } from '#source/client/onboarding';
+import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths';
+import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme';
 
 const themeChoices = [
   { label: copy.themeDevice, value: Theme.SYSTEM },

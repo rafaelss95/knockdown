@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { EmailField } from '#source/client/design-system/email-field.tsx';
+import { EmailField } from '#source/client/design-system/email-field';
 
 test('opens the email keyboard for an e-mail address', () => {
   render(<EmailField label="E-mail" name="email" />);

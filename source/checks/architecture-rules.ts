@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { isTypeScriptSourceFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
-import { formatList } from '#source/checks/format-list.ts';
+import { isTypeScriptSourceFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
+import { formatList } from '#source/checks/format-list';
 
 enum Layer {
   ADAPTERS = 'adapters',

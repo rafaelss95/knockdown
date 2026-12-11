@@ -13,5 +13,10 @@ export default defineConfig({
     transformer: 'lightningcss',
   },
   plugins: [react()],
+  resolve: {
+    alias: [
+      { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
+    ],
+  },
   root: fileURLToPath(new URL('source/client', import.meta.url)),
 });

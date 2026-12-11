@@ -1,22 +1,22 @@
-import type { LotAnalysis } from '#source/application/analysis.ts';
-import type { Bid, DealMember, Opportunity, Person, Ports } from '#source/application/ports.ts';
-import type { BidTerms } from '#source/domain/bid.ts';
-import type { ShareMode } from '#source/domain/group.ts';
-import { requireGroup, requireOpportunity } from '#source/application/access.ts';
-import { analyzeOpportunity } from '#source/application/analysis.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { approvedCeiling } from '#source/application/votes.ts';
+import type { LotAnalysis } from '#source/application/analysis';
+import type { Bid, DealMember, Opportunity, Person, Ports } from '#source/application/ports';
+import type { BidTerms } from '#source/domain/bid';
+import type { ShareMode } from '#source/domain/group';
+import { requireGroup, requireOpportunity } from '#source/application/access';
+import { analyzeOpportunity } from '#source/application/analysis';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { approvedCeiling } from '#source/application/votes';
 import {
   bidTermsProblems,
   BidStatus,
   canChangeStatus,
   isAboveCeiling,
   openBidTerms,
-} from '#source/domain/bid.ts';
-import { MemberRole, shareWeights } from '#source/domain/group.ts';
-import { splitByWeights } from '#source/domain/money.ts';
+} from '#source/domain/bid';
+import { MemberRole, shareWeights } from '#source/domain/group';
+import { splitByWeights } from '#source/domain/money';
 
 export async function recordBid(
   ports: Ports,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Space } from '#source/client/design-system/layout.tsx';
+import { Space } from '#source/client/design-system/layout';
 
 export enum DefinitionLook {
   DIVIDED = 'divided',

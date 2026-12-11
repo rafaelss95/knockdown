@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { typeScaleProblems } from '#source/checks/type-scale-rules.ts';
+import { typeScaleProblems } from '#source/checks/type-scale-rules';
 
 const stylesheet = join('/repo', 'source', 'client', 'main.css');
 
@@ -16,7 +16,7 @@ test('keeps every font size of the client on the type scale', () => {
     `${stylesheet} sets font-size 0.71875rem outside the type scale`,
     `${stylesheet} sets font-size 13px outside the type scale`,
   ]);
-  expect(typeScaleProblems(join('/repo', 'legacy', 'main.css'), '.c { font-size: 1px; }')).toEqual(
+  expect(typeScaleProblems(join('/repo', 'archive', 'main.css'), '.c { font-size: 1px; }')).toEqual(
     [],
   );
   expect(

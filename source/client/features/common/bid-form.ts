@@ -1,8 +1,8 @@
-import type { BidTerms } from '#source/domain/bid.ts';
-import { enumValue } from '#source/client/enums.ts';
-import { parseCents, parseWholeNumber } from '#source/client/format.ts';
-import { FormError, formText } from '#source/client/forms.ts';
-import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid.ts';
+import type { BidTerms } from '#source/domain/bid';
+import { enumValue } from '#source/client/enums';
+import { parseCents, parseWholeNumber } from '#source/client/format';
+import { FormError, formText } from '#source/client/forms';
+import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid';
 
 export function bidFrom(form: FormData): RequestedBid {
   const amountInCents = parseCents(formText(form, 'amount'));

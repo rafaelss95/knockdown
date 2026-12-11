@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import type { DealMember } from '#source/contract/shared.ts';
-import { initialsOf } from '#source/client/account.ts';
-import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots.ts';
+import type { LotPageView } from '#source/contract/api';
+import type { DealMember } from '#source/contract/shared';
+import { initialsOf } from '#source/client/account';
+import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots';
 import {
   copy,
   editMemberText,
@@ -10,39 +10,39 @@ import {
   memberTermsText,
   roleLabel,
   shareModeLabel,
-} from '#source/client/copy.ts';
-import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { Dialog } from '#source/client/design-system/dialog.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
+} from '#source/client/copy';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { Dialog } from '#source/client/design-system/dialog';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectField } from '#source/client/design-system/select-field';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { SimulationTool } from '#source/client/features/lot/simulation-tool.tsx';
+} from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { SimulationTool } from '#source/client/features/lot/simulation-tool';
 import {
   basisPointsToField,
   centsToField,
   formatMoney,
   formatPercent,
-} from '#source/client/format.ts';
-import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
-import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group.ts';
+} from '#source/client/format';
+import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
+import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group';
 
 const shareModeOptions = Object.values(ShareMode).map((mode) => ({
   label: shareModeLabel(mode),

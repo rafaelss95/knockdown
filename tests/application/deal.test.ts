@@ -6,25 +6,25 @@ import {
   setDealTerms,
   setShareMode,
   updateDealMember,
-} from '#source/application/deal.ts';
-import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
-import { simulateGroup } from '#source/application/group-simulation.ts';
-import { recordLotField } from '#source/application/lot-fields.ts';
-import { signIn } from '#source/application/people.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { DealAssumption, Profession, ReviewProblem } from '#source/domain/review.ts';
-import { TaskKind } from '#source/domain/tasks.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+} from '#source/application/deal';
+import { answerChecklistItem, recordReview } from '#source/application/diligence';
+import { simulateGroup } from '#source/application/group-simulation';
+import { recordLotField } from '#source/application/lot-fields';
+import { signIn } from '#source/application/people';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
+import { LotField } from '#source/domain/lot';
+import { DealAssumption, Profession, ReviewProblem } from '#source/domain/review';
+import { TaskKind } from '#source/domain/tasks';
+import { referenceDeal } from '#tests/support/deal-setup';
 import {
   FIRST_CONTRIBUTION_IN_CENTS,
   SECOND_CONTRIBUTION_IN_CENTS,
   THIRD_CONTRIBUTION_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
 const POCKET_CEILING_IN_CENTS = 9_000_000;

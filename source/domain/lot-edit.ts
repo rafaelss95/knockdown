@@ -1,7 +1,7 @@
-import type { SaleType } from '#source/domain/diligence.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import { ListingField } from '#source/domain/listing-reading.ts';
-import { LotField, LotSource, PropertyKind } from '#source/domain/lot.ts';
+import type { SaleType } from '#source/domain/diligence';
+import type { Lot } from '#source/domain/lot';
+import { ListingField } from '#source/domain/listing-reading';
+import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 
 export enum LotEditProblem {
   LOCKED = 'locked',

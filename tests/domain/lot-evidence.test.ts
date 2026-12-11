@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
-import type { FieldVersion, ReportedVersion } from '#source/domain/lot-evidence.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass, EvidenceProblem } from '#source/domain/evidence.ts';
+import type { FieldVersion, ReportedVersion } from '#source/domain/lot-evidence';
+import { SaleType } from '#source/domain/diligence';
+import { EvidenceClass, EvidenceProblem } from '#source/domain/evidence';
+import { LotField } from '#source/domain/lot';
 import {
   confirmedFields,
   conflictingFields,
@@ -9,9 +10,8 @@ import {
   fieldHistory,
   fieldProblems,
   fieldViews,
-} from '#source/domain/lot-evidence.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+} from '#source/domain/lot-evidence';
+import { sampleLot } from '#tests/support/ports';
 
 const HALF_ROOM = 1.5;
 const HIGHEST_FLOOR_NUMBER = 99;

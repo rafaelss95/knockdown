@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { designText } from '#source/client/design-system/design-text';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem } from '#source/client/design-system/list';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function ProblemList(props: ProblemListProps): ReactNode {
   return props.problems.length > 0 ? (

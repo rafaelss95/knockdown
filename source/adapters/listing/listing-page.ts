@@ -1,4 +1,4 @@
-import type { ListingPages } from '#source/application/ports.ts';
+import type { ListingPages } from '#source/application/ports';
 
 const READ_TIMEOUT_IN_MILLISECONDS = 8000;
 const HEX_PREFIX_LENGTH = 2;

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy.ts';
-import { Collapsible } from '#source/client/design-system/collapsible.tsx';
+import { copy } from '#source/client/copy';
+import { Collapsible } from '#source/client/design-system/collapsible';
 
 test('opens and closes a collapsible section', async () => {
   render(

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { contentKey } from '#source/client/keys.ts';
+import { contentKey } from '#source/client/keys';
 
 export enum VectorMotion {
   STRIKE = 'strike',

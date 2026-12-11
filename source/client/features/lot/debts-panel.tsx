@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Fragment, useState } from 'react';
-import type { DebtRequest, LotPageView } from '#source/contract/api.ts';
-import type { StoredDebt } from '#source/contract/shared.ts';
-import type { LikelihoodEntry } from '#source/domain/debt.ts';
-import type { SaleType } from '#source/domain/diligence.ts';
-import { recordDebt, removeDebt } from '#source/client/api/lots.ts';
+import type { DebtRequest, LotPageView } from '#source/contract/api';
+import type { StoredDebt } from '#source/contract/shared';
+import type { LikelihoodEntry } from '#source/domain/debt';
+import type { SaleType } from '#source/domain/diligence';
+import { recordDebt, removeDebt } from '#source/client/api/lots';
 import {
   copy,
   debtKindLabel,
@@ -13,20 +13,20 @@ import {
   debtPeriodLabel,
   debtStatusLabel,
   likelihoodReasonText,
-} from '#source/client/copy.ts';
-import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DateField } from '#source/client/design-system/date-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Space } from '#source/client/design-system/layout.tsx';
-import { LinkField } from '#source/client/design-system/link-field.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
+} from '#source/client/copy';
+import { Button, ButtonTone } from '#source/client/design-system/button';
+import { DateField } from '#source/client/design-system/date-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { Space } from '#source/client/design-system/layout';
+import { LinkField } from '#source/client/design-system/link-field';
+import { List, ListItem } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { NumberField } from '#source/client/design-system/number-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextField } from '#source/client/design-system/text-field';
 import {
   Paragraph,
   Subheading,
@@ -34,12 +34,12 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format.ts';
-import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
+} from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format';
+import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
 import {
   DebtKind,
   DebtLikelihood,
@@ -50,7 +50,7 @@ import {
   DebtProblem,
   DebtStatus,
   debtTotalInCents,
-} from '#source/domain/debt.ts';
+} from '#source/domain/debt';
 
 const debtKindOptions = Object.values(DebtKind).map((kind) => ({
   label: debtKindLabel(kind),

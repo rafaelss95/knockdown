@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { nullComparisonProblems } from '#source/checks/null-comparison-rules.ts';
-import { writeTree } from '#tests/temporary-files.ts';
+import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
+import { writeTree } from '#tests/temporary-files';
 
 describe('null comparison rules', () => {
   test('rejects strict comparisons to undefined', () => {

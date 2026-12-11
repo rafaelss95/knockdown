@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { copy } from '#source/client/copy.ts';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+import { copy } from '#source/client/copy';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { IconKind } from '#source/client/design-system/icon';
 
 export function PauseStrip(): ReactNode {
   return (

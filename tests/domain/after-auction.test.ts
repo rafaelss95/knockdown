@@ -5,9 +5,9 @@ import {
   businessDayAfter,
   resaleChecklist,
   ResaleDocument,
-} from '#source/domain/after-auction.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { Occupancy } from '#source/domain/sale-terms.ts';
+} from '#source/domain/after-auction';
+import { SaleType } from '#source/domain/diligence';
+import { Occupancy } from '#source/domain/sale-terms';
 
 const WORK_WEEK_DAY_COUNT = 5;
 const RESALE_DOCUMENT_COUNT = 5;

@@ -1,13 +1,10 @@
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
-import type { Ports } from '#source/application/ports.ts';
-import {
-  developmentAuthentication,
-  refuseEveryone,
-} from '#source/adapters/access/authentication.ts';
-import { handleRequest } from '#source/adapters/http/application-handler.ts';
-import { Application } from '#source/client/application.tsx';
-import { testPorts } from '#tests/support/ports.ts';
+import type { Ports } from '#source/application/ports';
+import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
+import { handleRequest } from '#source/adapters/http/application-handler';
+import { Application } from '#source/client/application';
+import { testPorts } from '#tests/support/ports';
 
 const ORIGIN = 'http://localhost';
 const OWNER_EMAIL = 'owner@example.test';

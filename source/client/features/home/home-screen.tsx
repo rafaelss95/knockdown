@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
-import { useAccount } from '#source/client/account.ts';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { hasFinishedOnboarding } from '#source/client/onboarding.ts';
-import { groupLotsPath, groupsPath, onboardingPath } from '#source/client/paths.ts';
+import { useAccount } from '#source/client/account';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { Loaded } from '#source/client/features/common/loaded';
+import { hasFinishedOnboarding } from '#source/client/onboarding';
+import { groupLotsPath, groupsPath, onboardingPath } from '#source/client/paths';
 
 const SKELETON_ROW_COUNT = 5;
 const SKELETON_COLUMN_COUNT = 4;

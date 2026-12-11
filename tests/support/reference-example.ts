@@ -1,9 +1,9 @@
-import type { CostLine } from '#source/domain/cost-line.ts';
-import type { Member } from '#source/domain/group.ts';
-import type { Scenario } from '#source/domain/scenario.ts';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { MemberRole } from '#source/domain/group.ts';
+import type { CostLine } from '#source/domain/cost-line';
+import type { Member } from '#source/domain/group';
+import type { Scenario } from '#source/domain/scenario';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
+import { EvidenceClass } from '#source/domain/evidence';
+import { MemberRole } from '#source/domain/group';
 
 export const REFERENCE_BID_IN_CENTS = 7_855_678;
 export const REFERENCE_SALE_PRICE_IN_CENTS = 13_500_000;

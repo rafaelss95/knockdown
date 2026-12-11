@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { LotPageView, RecordReadingRequest } from '#source/contract/api.ts';
-import type { AlertEntry } from '#source/domain/record-reading.ts';
-import { saveRecordReading } from '#source/client/api/lots.ts';
+import type { LotPageView, RecordReadingRequest } from '#source/contract/api';
+import type { AlertEntry } from '#source/domain/record-reading';
+import { saveRecordReading } from '#source/client/api/lots';
 import {
   copy,
   noticeKindLabel,
@@ -11,34 +11,34 @@ import {
   riskLevelLabel,
   riskLevelReason,
   saleObjectLabel,
-} from '#source/client/copy.ts';
-import { Box, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
-import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { CheckboxField } from '#source/client/design-system/checkbox-field.tsx';
-import { DateField } from '#source/client/design-system/date-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
+} from '#source/client/copy';
+import { Box, BoxLook, BoxTone } from '#source/client/design-system/box';
+import { Button, ButtonTone } from '#source/client/design-system/button';
+import { CheckboxField } from '#source/client/design-system/checkbox-field';
+import { DateField } from '#source/client/design-system/date-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { NumberField } from '#source/client/design-system/number-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { TextField } from '#source/client/design-system/text-field';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { centsToField } from '#source/client/format.ts';
-import { FormError, formText, formTexts, optionalCents } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { readRecordText } from '#source/client/record-text.ts';
+} from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { centsToField } from '#source/client/format';
+import { FormError, formText, formTexts, optionalCents } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
+import { readRecordText } from '#source/client/record-text';
 import {
   AlertWeight,
   NoticeKind,
@@ -47,7 +47,7 @@ import {
   recordRiskLevel,
   RiskLevel,
   SaleObject,
-} from '#source/domain/record-reading.ts';
+} from '#source/domain/record-reading';
 
 const NOTIFIED = 'true';
 const UNNOTIFIED = 'false';

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
+import { NumberField } from '#source/client/design-system/number-field';
 
 const FLOOR_DIGIT_COUNT = 2;
 

@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { createGroup, signIn } from '#source/application/people.ts';
-import { initialsOf } from '#source/client/account.ts';
-import { loadFonts } from '#source/client/fonts.ts';
-import { finishOnboarding, hasFinishedOnboarding } from '#source/client/onboarding.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { createGroup, signIn } from '#source/application/people';
+import { initialsOf } from '#source/client/account';
+import { loadFonts } from '#source/client/fonts';
+import { finishOnboarding, hasFinishedOnboarding } from '#source/client/onboarding';
+import { markupProblems } from '#tests/client/clean-markup';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 
 const OWNER_EMAIL = 'owner@example.test';
 const FONT_FILE_COUNT = 2;

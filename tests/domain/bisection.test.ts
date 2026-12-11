@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { largestAtLeast, largestSatisfying } from '#source/domain/bisection.ts';
+import { largestAtLeast, largestSatisfying } from '#source/domain/bisection';
 
 const LIMIT = 37;
 const HIGHEST = 100;

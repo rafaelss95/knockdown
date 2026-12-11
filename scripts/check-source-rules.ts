@@ -1,4 +1,4 @@
-import { reportProblems } from '#source/checks/report.ts';
-import { checkSourceRules } from '#source/checks/source-rules.ts';
+import { reportProblems } from '#source/checks/report';
+import { checkSourceRules } from '#source/checks/source-rules';
 
 process.exitCode = reportProblems(checkSourceRules(process.cwd()));

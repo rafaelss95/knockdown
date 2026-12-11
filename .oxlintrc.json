@@ -17,13 +17,6 @@
         // because the automatic JSX runtime of React 19 brings React into scope
         "react/react-in-jsx-scope": "off"
       }
-    },
-    {
-      "files": ["legacy/**"],
-      "rules": {
-        // because the legacy client stays byte for byte as it was
-        "unicorn/switch-case-braces": "off"
-      }
     }
   ],
   "plugins": ["eslint", "import", "jest", "oxc", "typescript", "unicorn", "vitest"],

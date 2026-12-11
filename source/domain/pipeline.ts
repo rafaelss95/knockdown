@@ -1,6 +1,6 @@
-import { BidStatus } from '#source/domain/bid.ts';
-import { DecisionOutcome } from '#source/domain/decision.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+import { BidStatus } from '#source/domain/bid';
+import { DecisionOutcome } from '#source/domain/decision';
+import { Verdict } from '#source/domain/verdict';
 
 export enum PipelineColumn {
   BID_PLACED = 'bid-placed',

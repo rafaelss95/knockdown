@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { blankLineBetweenMemberProblemsFromSource } from '#source/checks/blank-line-rules.ts';
-import { booleanPrefixProblemsFromSource } from '#source/checks/boolean-prefix-rules.ts';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
-import { polarityScriptProblemsFromSource } from '#source/checks/polarity-rules.ts';
-import { timingNamingProblemsFromSource } from '#source/checks/timing-naming-rules.ts';
+import { blankLineBetweenMemberProblemsFromSource } from '#source/checks/blank-line-rules';
+import { booleanPrefixProblemsFromSource } from '#source/checks/boolean-prefix-rules';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { polarityScriptProblemsFromSource } from '#source/checks/polarity-rules';
+import { timingNamingProblemsFromSource } from '#source/checks/timing-naming-rules';
 
 const BORDER_RADIUS_CUSTOM_PROPERTY_PREFIX = '--radius-';
 const siteStylePath = join('source', 'client', 'main.css');

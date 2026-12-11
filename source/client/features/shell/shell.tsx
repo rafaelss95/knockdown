@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useLocation, useMatch } from 'react-router';
-import type { NavigationLink } from '#source/client/design-system/app-shell.tsx';
-import { AccountProvider, useAccount, useAccountState } from '#source/client/account.ts';
-import { useOnline } from '#source/client/connection.ts';
-import { copy } from '#source/client/copy.ts';
-import { useCurrentGroupId } from '#source/client/current-group.ts';
+import type { NavigationLink } from '#source/client/design-system/app-shell';
+import { AccountProvider, useAccount, useAccountState } from '#source/client/account';
+import { useOnline } from '#source/client/connection';
+import { copy } from '#source/client/copy';
+import { useCurrentGroupId } from '#source/client/current-group';
 import {
   AppBar,
   AppShell,
@@ -12,19 +12,14 @@ import {
   NavigationBar,
   OfflineBanner,
   TabBar,
-} from '#source/client/design-system/app-shell.tsx';
-import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import {
-  Menu,
-  MenuLink,
-  MenuSeparator,
-  MenuTriggerLook,
-} from '#source/client/design-system/menu.tsx';
-import { PageHeaderAccessory } from '#source/client/design-system/page-header.tsx';
-import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
-import { BrandMark } from '#source/client/features/common/brand-mark.tsx';
-import { AccountMenu } from '#source/client/features/shell/account-menu.tsx';
+} from '#source/client/design-system/app-shell';
+import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button';
+import { IconKind } from '#source/client/design-system/icon';
+import { Menu, MenuLink, MenuSeparator, MenuTriggerLook } from '#source/client/design-system/menu';
+import { PageHeaderAccessory } from '#source/client/design-system/page-header';
+import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { BrandMark } from '#source/client/features/common/brand-mark';
+import { AccountMenu } from '#source/client/features/shell/account-menu';
 import {
   bidsPath,
   pipelinePath,
@@ -34,9 +29,9 @@ import {
   importPath,
   onboardingPath,
   vocabularyPath,
-} from '#source/client/paths.ts';
-import { useSignedOut } from '#source/client/session.ts';
-import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme.ts';
+} from '#source/client/paths';
+import { useSignedOut } from '#source/client/session';
+import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme';
 
 const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
 

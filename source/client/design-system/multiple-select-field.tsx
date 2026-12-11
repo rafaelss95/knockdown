@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import type { SelectOption } from '#source/client/design-system/select.tsx';
-import { MultipleSelect } from '#source/client/design-system/select.tsx';
+import type { SelectOption } from '#source/client/design-system/select';
+import { MultipleSelect } from '#source/client/design-system/select';
 
 export function MultipleSelectField(props: MultipleSelectFieldProps): ReactNode {
   const id = useId();

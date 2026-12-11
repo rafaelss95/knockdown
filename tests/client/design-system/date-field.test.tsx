@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { DateField } from '#source/client/design-system/date-field.tsx';
+import { DateField } from '#source/client/design-system/date-field';
 
 test('uses the date picker of the device', () => {
   render(<DateField defaultValue="2026-12-10" label="Data" name="date" />);

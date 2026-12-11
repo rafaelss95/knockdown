@@ -1,25 +1,25 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { FeedEntry } from '#source/contract/shared.ts';
-import { activityDetail } from '#source/client/activity.ts';
-import { changesAlertText, copy, importedAtText } from '#source/client/copy.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Count } from '#source/client/design-system/count.tsx';
-import { Sheet } from '#source/client/design-system/dialog.tsx';
-import { Dot, DotTone } from '#source/client/design-system/dot.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+import type { FeedEntry } from '#source/contract/shared';
+import { activityDetail } from '#source/client/activity';
+import { changesAlertText, copy, importedAtText } from '#source/client/copy';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Count } from '#source/client/design-system/count';
+import { Sheet } from '#source/client/design-system/dialog';
+import { Dot, DotTone } from '#source/client/design-system/dot';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Space,
   Stack,
   StackElement,
-} from '#source/client/design-system/layout.tsx';
-import { Strip } from '#source/client/design-system/strip.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { ActivityFeed } from '#source/client/features/lots/activity-feed.tsx';
-import { formatShortMoment } from '#source/client/format.ts';
-import { ActivityKind } from '#source/contract/shared.ts';
+} from '#source/client/design-system/layout';
+import { Strip } from '#source/client/design-system/strip';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { ActivityFeed } from '#source/client/features/lots/activity-feed';
+import { formatShortMoment } from '#source/client/format';
+import { ActivityKind } from '#source/contract/shared';
 
 export function ChangesStrip(props: ChangesStripProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);

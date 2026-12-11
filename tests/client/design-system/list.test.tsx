@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy.ts';
-import { Space } from '#source/client/design-system/layout.tsx';
+import { copy } from '#source/client/copy';
+import { Space } from '#source/client/design-system/layout';
 import {
   Definition,
   DefinitionList,
@@ -10,10 +10,10 @@ import {
   ListLook,
   ListItem,
   ListMarker,
-} from '#source/client/design-system/list.tsx';
-import { Separator } from '#source/client/design-system/separator.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+} from '#source/client/design-system/list';
+import { Separator } from '#source/client/design-system/separator';
+import { TextLink } from '#source/client/design-system/text-link';
+import { markupProblems } from '#tests/client/clean-markup';
 
 test('lists items with bullets, numbers, or nothing, and announces an alert list', () => {
   render(

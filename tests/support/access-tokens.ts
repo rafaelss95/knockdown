@@ -1,4 +1,4 @@
-import type { JsonWebKeyWithIdentifier } from '#source/adapters/access/access-token.ts';
+import type { JsonWebKeyWithIdentifier } from '#source/adapters/access/access-token';
 
 const MODULUS_LENGTH_IN_BITS = 2048;
 const PUBLIC_EXPONENT = new Uint8Array([1, 0, 1]);

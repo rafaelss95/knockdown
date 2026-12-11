@@ -22,9 +22,9 @@ import type {
   SimulationView,
   VoteRequest,
   NewLotRequest,
-} from '#source/contract/api.ts';
-import { callApi, linkOf } from '#source/client/api/transport.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+} from '#source/contract/api';
+import { callApi, linkOf } from '#source/client/api/transport';
+import { endpoints } from '#source/contract/endpoints';
 
 export async function castVote(opportunityId: string, request: VoteRequest): Promise<LotPageView> {
   return callApi(endpoints.castVote, { body: request, parameters: { opportunityId } });

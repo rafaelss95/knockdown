@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function TextInput(props: TextInputProps): ReactNode {
   const { field, format } = props;

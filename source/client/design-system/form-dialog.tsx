@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { ButtonSize } from '#source/client/design-system/button.tsx';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
-import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { ConfirmModal } from '#source/client/design-system/confirm-dialog.tsx';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
-import { submittedForm } from '#source/client/forms.ts';
+import type { ButtonSize } from '#source/client/design-system/button';
+import type { IconKind } from '#source/client/design-system/icon';
+import type { TriggerRow } from '#source/client/design-system/trigger-row';
+import { Button, ButtonTone } from '#source/client/design-system/button';
+import { ConfirmModal } from '#source/client/design-system/confirm-dialog';
+import { designText } from '#source/client/design-system/design-text';
+import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { useNotify } from '#source/client/design-system/toast';
+import { submittedForm } from '#source/client/forms';
 
 export function FormDialog(props: FormDialogProps): ReactNode {
   const notify = useNotify();

@@ -1,4 +1,4 @@
-import type { Activity } from '#source/contract/shared.ts';
+import type { Activity } from '#source/contract/shared';
 import {
   pipelineColumnLabel,
   comparableReachLabel,
@@ -21,26 +21,21 @@ import {
   saleTermsPartLabel,
   settingsPartLabel,
   shareModeLabel,
-} from '#source/client/copy.ts';
-import { enumValue } from '#source/client/enums.ts';
-import {
-  formatArea,
-  formatCalendarDate,
-  formatMoney,
-  formatPercent,
-} from '#source/client/format.ts';
-import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared.ts';
-import { ComparableReach } from '#source/domain/comparable.ts';
-import { DebtKind, DebtPayer } from '#source/domain/debt.ts';
-import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
-import { ListingField } from '#source/domain/listing-reading.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { pipelineColumnNamed, MoveReason } from '#source/domain/pipeline.ts';
-import { Profession } from '#source/domain/review.ts';
-import { SaleTermsPart } from '#source/domain/sale-terms.ts';
+} from '#source/client/copy';
+import { enumValue } from '#source/client/enums';
+import { formatArea, formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
+import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
+import { ComparableReach } from '#source/domain/comparable';
+import { DebtKind, DebtPayer } from '#source/domain/debt';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
+import { ListingField } from '#source/domain/listing-reading';
+import { LotField } from '#source/domain/lot';
+import { pipelineColumnNamed, MoveReason } from '#source/domain/pipeline';
+import { Profession } from '#source/domain/review';
+import { SaleTermsPart } from '#source/domain/sale-terms';
 
 export function activityDetail(activity: Activity): string {
   return detailParts(activity)

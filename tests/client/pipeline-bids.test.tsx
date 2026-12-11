@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { LotPageView } from '#source/contract/api.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, openDialog } from '#tests/client/controls.ts';
-import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, jsonOf } from '#tests/support/api-client.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+import type { LotPageView } from '#source/contract/api';
+import { markupProblems } from '#tests/client/clean-markup';
+import { chooseOption, openDialog } from '#tests/client/controls';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, jsonOf } from '#tests/support/api-client';
+import { referenceDeal } from '#tests/support/deal-setup';
 
 const FIRST_EMAIL = 'first@example.test';
 const COLUMN_COUNT = 4;

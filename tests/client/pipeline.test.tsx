@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { emptySaleTerms } from '#source/domain/sale-terms.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient } from '#tests/support/api-client.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+import { emptySaleTerms } from '#source/domain/sale-terms';
+import { markupProblems } from '#tests/client/clean-markup';
+import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient } from '#tests/support/api-client';
+import { referenceDeal } from '#tests/support/deal-setup';
 
 const FIRST_EMAIL = 'first@example.test';
 const FAR_IN_PIXELS = 120;

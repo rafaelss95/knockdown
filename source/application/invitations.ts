@@ -1,13 +1,13 @@
-import type { Invitation, Person, Ports } from '#source/application/ports.ts';
-import type { DeliveryStatus } from '#source/domain/invitation.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { requireAdmin } from '#source/application/access.ts';
-import { groupActivity } from '#source/application/audit.ts';
-import { checkedEmail, SettingsPart } from '#source/application/people.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { GroupRole } from '#source/domain/group.ts';
-import { InvitationProblem, InvitationStatus } from '#source/domain/invitation.ts';
+import type { Invitation, Person, Ports } from '#source/application/ports';
+import type { DeliveryStatus } from '#source/domain/invitation';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { requireAdmin } from '#source/application/access';
+import { groupActivity } from '#source/application/audit';
+import { checkedEmail, SettingsPart } from '#source/application/people';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { GroupRole } from '#source/domain/group';
+import { InvitationProblem, InvitationStatus } from '#source/domain/invitation';
 
 export async function inviteMember(
   ports: Ports,

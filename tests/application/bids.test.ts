@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { editBid, groupBids, recordBid } from '#source/application/bids.ts';
-import { signIn } from '#source/application/people.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { GroupRole } from '#source/domain/group.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example.ts';
+import { editBid, groupBids, recordBid } from '#source/application/bids';
+import { signIn } from '#source/application/people';
+import { ValidationError } from '#source/application/validation-error';
+import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid';
+import { GroupRole } from '#source/domain/group';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 
 const LARGER_BID_SHARE_IN_CENTS = 2_618_560;
 const SMALLER_BID_SHARE_IN_CENTS = 2_618_559;

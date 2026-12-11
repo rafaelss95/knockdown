@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy } from '#source/client/copy.ts';
-import { MultipleSelect, Select, SelectLook } from '#source/client/design-system/select.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, toggleOptions } from '#tests/client/controls.ts';
+import { copy } from '#source/client/copy';
+import { MultipleSelect, Select, SelectLook } from '#source/client/design-system/select';
+import { markupProblems } from '#tests/client/clean-markup';
+import { chooseOption, toggleOptions } from '#tests/client/controls';
 
 const options = [
   { label: copy.city, value: 'house' },

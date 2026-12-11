@@ -23,7 +23,7 @@ import {
   shareModeLabel,
   taskLabel,
   timingLabel,
-} from '#source/client/copy.ts';
+} from '#source/client/copy';
 import {
   basisPointsToField,
   centsToInput,
@@ -34,18 +34,18 @@ import {
   parseBasisPoints,
   parseCents,
   parseWholeNumber,
-} from '#source/client/format.ts';
-import { RowProblem } from '#source/contract/list-import.ts';
-import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared.ts';
-import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
-import { DecisionOutcome, DecisionSubject } from '#source/domain/decision.ts';
-import { ChecklistItem, SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { BindingLimit, GroupProblem, MemberRole, ShareMode } from '#source/domain/group.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
-import { TaskKind } from '#source/domain/tasks.ts';
+} from '#source/client/format';
+import { RowProblem } from '#source/contract/list-import';
+import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared';
+import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
+import { DecisionOutcome, DecisionSubject } from '#source/domain/decision';
+import { ChecklistItem, SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { BindingLimit, GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
+import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
+import { TaskKind } from '#source/domain/tasks';
 
 const AREA_IN_SQUARE_DECIMETERS = 4425;
 const AMOUNT_IN_CENTS = 2_286_911;

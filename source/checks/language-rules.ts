@@ -8,7 +8,7 @@ import {
   isMarkdownFile,
   isMjsFile,
   isTypeScriptSourceFile,
-} from '#source/checks/file-kinds.ts';
+} from '#source/checks/file-kinds';
 
 const COMMENT_MARK_LENGTH = 2;
 const britishSpellings = [

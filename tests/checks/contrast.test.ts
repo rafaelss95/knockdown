@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { repositoryRoot } from '#tests/repository-root.ts';
+import { repositoryRoot } from '#tests/repository-root';
 
 const TEXT_CONTRAST = 4.5;
 const GRAPHIC_CONTRAST = 3;

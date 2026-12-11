@@ -1,4 +1,4 @@
-import type { SaleType } from '#source/domain/diligence.ts';
+import type { SaleType } from '#source/domain/diligence';
 
 const MAXIMUM_FLOOR_NUMBER = 99;
 

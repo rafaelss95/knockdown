@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { markupProblems } from '#tests/client/clean-markup';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 
 test('shows the failure and tries the call again when the person asks', async () => {
   const worker = serveLocalWorker();

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { Evidence } from '#source/domain/evidence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { pilotMetrics } from '#source/domain/pilot-metrics.ts';
+import type { Evidence } from '#source/domain/evidence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { pilotMetrics } from '#source/domain/pilot-metrics';
 
 const HALF_IN_BASIS_POINTS = 5000;
 const MEDIAN_HOURS = 60;

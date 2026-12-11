@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Icon } from '#source/client/design-system/icon';
 
 export enum BadgeTone {
   ACCENT = 'accent',

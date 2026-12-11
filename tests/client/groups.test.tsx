@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { CreatedGroup } from '#source/contract/api.ts';
-import { createGroup, groupsOf, signIn } from '#source/application/people.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { dialogClosed, openDialog } from '#tests/client/controls.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import type { CreatedGroup } from '#source/contract/api';
+import { createGroup, groupsOf, signIn } from '#source/application/people';
+import { markupProblems } from '#tests/client/clean-markup';
+import { dialogClosed, openDialog } from '#tests/client/controls';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 
 const INVITEE_EMAIL = 'invitee@example.test';
 const INVITATION_COUNT = 2;

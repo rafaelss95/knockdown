@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import type { GroupLotsView } from '#source/contract/api.ts';
-import { copy } from '#source/client/copy.ts';
-import { FigureList, FigureTone } from '#source/client/design-system/figure-list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { formatShortDate } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { lotPath } from '#source/client/paths.ts';
+import type { GroupLotsView } from '#source/contract/api';
+import { copy } from '#source/client/copy';
+import { FigureList, FigureTone } from '#source/client/design-system/figure-list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { formatShortDate } from '#source/client/format';
+import { contentKey } from '#source/client/keys';
+import { lotPath } from '#source/client/paths';
 
 export function TodaySummary(props: TodaySummaryProps): ReactNode {
   const laterCount = (): number =>

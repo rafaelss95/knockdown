@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { apiRoutes } from '#source/adapters/http/api/api-handler.ts';
-import { allEndpoints, endpoints, pathOf } from '#source/contract/endpoints.ts';
+import { apiRoutes } from '#source/adapters/http/api/api-handler';
+import { allEndpoints, endpoints, pathOf } from '#source/contract/endpoints';
 
 test('serves every endpoint of the contract and nothing outside it', () => {
   const served = apiRoutes().map((route) => `${route.method} ${route.pattern}`);

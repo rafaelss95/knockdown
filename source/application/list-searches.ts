@@ -1,8 +1,8 @@
-import type { Person, Ports, StoredListSearch } from '#source/application/ports.ts';
-import type { ListSearch } from '#source/domain/list-search.ts';
-import { requireGroup } from '#source/application/access.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { listSearchProblems } from '#source/domain/list-search.ts';
+import type { Person, Ports, StoredListSearch } from '#source/application/ports';
+import type { ListSearch } from '#source/domain/list-search';
+import { requireGroup } from '#source/application/access';
+import { ValidationError } from '#source/application/validation-error';
+import { listSearchProblems } from '#source/domain/list-search';
 
 export async function listSearchesOf(
   ports: Ports,

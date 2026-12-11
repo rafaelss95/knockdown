@@ -5,7 +5,7 @@ import {
   isClientStylesheet,
   isDesignSystemMarkup,
   strayClassProblems,
-} from '#source/checks/design-system-rules.ts';
+} from '#source/checks/design-system-rules';
 
 const client = join('/repo', 'source', 'client');
 const feature = join(client, 'features', 'lots', 'lot-list.tsx');
@@ -38,9 +38,9 @@ test('keeps features off the UI libraries and out of each other', () => {
     `${feature} imports motion/react; wrap it in a design-system component`,
   ]);
   const imports = [
-    "import { A } from '#source/client/features/lots/lot-filters.tsx';",
-    "import { B } from '#source/client/features/common/verdict-badge.tsx';",
-    "import { C } from '#source/client/features/pipeline/pipeline-lanes.tsx';",
+    "import { A } from '#source/client/features/lots/lot-filters';",
+    "import { B } from '#source/client/features/common/verdict-badge';",
+    "import { C } from '#source/client/features/pipeline/pipeline-lanes';",
   ].join('\n');
   expect(designSystemProblems(feature, imports)).toEqual([
     `${feature} imports the pipeline feature; share it through features/common`,
@@ -49,17 +49,17 @@ test('keeps features off the UI libraries and out of each other', () => {
 
 test('keeps the design system free of the app and its text in the typography primitives', () => {
   const imports = [
-    "import { copy } from '#source/client/copy.ts';",
-    "import { Icon } from '#source/client/design-system/icon.tsx';",
-    "import { lotPath } from '#source/client/paths.ts';",
-    "import { Shell } from '#source/client/features/shell/shell.tsx';",
+    "import { copy } from '#source/client/copy';",
+    "import { Icon } from '#source/client/design-system/icon';",
+    "import { lotPath } from '#source/client/paths';",
+    "import { Shell } from '#source/client/features/shell/shell';",
     "import { useState } from 'react';",
   ].join('\n');
   const composite = join(client, 'design-system', 'figure-list.tsx');
   expect(designSystemProblems(composite, imports)).toEqual([
-    `${composite} imports #source/client/copy.ts; the design system knows nothing of the app`,
-    `${composite} imports #source/client/paths.ts; the design system knows nothing of the app`,
-    `${composite} imports #source/client/features/shell/shell.tsx; the design system knows nothing of the app`,
+    `${composite} imports #source/client/copy; the design system knows nothing of the app`,
+    `${composite} imports #source/client/paths; the design system knows nothing of the app`,
+    `${composite} imports #source/client/features/shell/shell; the design system knows nothing of the app`,
   ]);
   expect(
     designSystemProblems(part, 'export const v = <section><h2>x</h2><p>y</p></section>;'),
@@ -106,7 +106,7 @@ test('finds stylesheet classes that no design-system markup uses', () => {
     'CSS class .orphan is not used by the design system',
   ]);
   expect(isClientStylesheet(join(client, 'main.css'))).toBe(true);
-  expect(isClientStylesheet(join('/repo', 'legacy', 'main.css'))).toBe(false);
+  expect(isClientStylesheet(join('/repo', 'archive', 'main.css'))).toBe(false);
   expect(isDesignSystemMarkup(part)).toBe(true);
   expect(isDesignSystemMarkup(join(client, 'index.html'))).toBe(true);
   expect(isDesignSystemMarkup(feature)).toBe(false);

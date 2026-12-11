@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { Text } from '#source/client/design-system/typography.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Text } from '#source/client/design-system/typography';
 
 export function AppShell(props: AppShellProps): ReactNode {
   return (

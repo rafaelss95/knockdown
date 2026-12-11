@@ -1,11 +1,11 @@
-import type { Opportunity, Person, Ports, StoredDebt } from '#source/application/ports.ts';
-import type { Debt } from '#source/domain/debt.ts';
-import { requireOpportunity } from '#source/application/access.ts';
-import { memberActivity } from '#source/application/audit.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { debtProblems, debtTotalInCents } from '#source/domain/debt.ts';
+import type { Opportunity, Person, Ports, StoredDebt } from '#source/application/ports';
+import type { Debt } from '#source/domain/debt';
+import { requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { debtProblems, debtTotalInCents } from '#source/domain/debt';
 
 export async function recordDebt(
   ports: Ports,

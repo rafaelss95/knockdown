@@ -6,7 +6,7 @@ import {
   isCalendarDate,
   isClockTime,
   shiftedDate,
-} from '#source/domain/calendar.ts';
+} from '#source/domain/calendar';
 
 const WEEK_DAY_COUNT = 7;
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
-import { Group, GroupLook } from '#source/client/design-system/form.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { Group, GroupLook } from '#source/client/design-system/form';
 
 export function ActionGroup(props: ActionGroupProps): ReactNode {
   return (

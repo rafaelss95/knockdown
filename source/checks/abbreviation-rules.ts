@@ -1,4 +1,4 @@
-import { isAbbreviationCheckedFile } from '#source/checks/file-kinds.ts';
+import { isAbbreviationCheckedFile } from '#source/checks/file-kinds';
 
 const forbiddenWords = [
   'act',

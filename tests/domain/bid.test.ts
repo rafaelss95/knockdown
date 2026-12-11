@@ -8,7 +8,7 @@ import {
   nextStatuses,
   openBidTerms,
   PaymentMethod,
-} from '#source/domain/bid.ts';
+} from '#source/domain/bid';
 
 const CEILING_IN_CENTS = 5_642_589;
 

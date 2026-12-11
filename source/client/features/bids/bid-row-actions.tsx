@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { BidRequest } from '#source/contract/api.ts';
-import type { GroupBid } from '#source/contract/shared.ts';
-import { useAccount } from '#source/client/account.ts';
-import { editBid, undoBid } from '#source/client/api/lots.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy.ts';
-import { RowActions } from '#source/client/design-system/action-group.tsx';
-import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { bidFrom } from '#source/client/features/common/bid-form.ts';
-import { centsToField } from '#source/client/format.ts';
-import { nextStatuses, PaymentMethod } from '#source/domain/bid.ts';
+import type { BidRequest } from '#source/contract/api';
+import type { GroupBid } from '#source/contract/shared';
+import { useAccount } from '#source/client/account';
+import { editBid, undoBid } from '#source/client/api/lots';
+import { problemsOf } from '#source/client/api/transport';
+import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import { RowActions } from '#source/client/design-system/action-group';
+import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { SelectField } from '#source/client/design-system/select-field';
+import { bidFrom } from '#source/client/features/common/bid-form';
+import { centsToField } from '#source/client/format';
+import { nextStatuses, PaymentMethod } from '#source/domain/bid';
 
 const STAGE_CHOICE_COUNT = 2;
 const stageOptions = [

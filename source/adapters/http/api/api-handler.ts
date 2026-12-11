@@ -1,19 +1,19 @@
-import type { ApiHandler } from '#source/adapters/http/api/api-context.ts';
-import type { Route } from '#source/adapters/http/router.ts';
-import type { Ports } from '#source/application/ports.ts';
-import type { ApiError } from '#source/contract/api.ts';
-import { groupRoutes } from '#source/adapters/http/api/group-routes.ts';
-import { importFileRoutes } from '#source/adapters/http/api/import-file-routes.ts';
-import { lotRoutes } from '#source/adapters/http/api/lot-routes.ts';
-import { personRoutes } from '#source/adapters/http/api/person-routes.ts';
-import { placeRoutes } from '#source/adapters/http/api/place-routes.ts';
-import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
-import { matchRoute } from '#source/adapters/http/router.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { signIn } from '#source/application/people.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { ApiProblem } from '#source/contract/api.ts';
-import { HttpMethod } from '#source/contract/endpoints.ts';
+import type { ApiHandler } from '#source/adapters/http/api/api-context';
+import type { Route } from '#source/adapters/http/router';
+import type { Ports } from '#source/application/ports';
+import type { ApiError } from '#source/contract/api';
+import { groupRoutes } from '#source/adapters/http/api/group-routes';
+import { importFileRoutes } from '#source/adapters/http/api/import-file-routes';
+import { lotRoutes } from '#source/adapters/http/api/lot-routes';
+import { personRoutes } from '#source/adapters/http/api/person-routes';
+import { placeRoutes } from '#source/adapters/http/api/place-routes';
+import { HttpStatus, jsonResponse } from '#source/adapters/http/responses';
+import { matchRoute } from '#source/adapters/http/router';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { signIn } from '#source/application/people';
+import { ValidationError } from '#source/application/validation-error';
+import { ApiProblem } from '#source/contract/api';
+import { HttpMethod } from '#source/contract/endpoints';
 
 const routes: readonly Route<ApiHandler>[] = [
   groupRoutes(),

@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
-import { copy } from '#source/client/copy.ts';
-import { DataView } from '#source/client/design-system/data-view.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { phoneScreen } from '#tests/client/phone-screen.ts';
+import { copy } from '#source/client/copy';
+import { DataView } from '#source/client/design-system/data-view';
+import { markupProblems } from '#tests/client/clean-markup';
+import { phoneScreen } from '#tests/client/phone-screen';
 
 const SHORT_NAME_LENGTH = 4;
 const TABLE_ROW_COUNT = 3;

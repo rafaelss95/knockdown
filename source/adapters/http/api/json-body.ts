@@ -1,4 +1,4 @@
-import { ValidationError } from '#source/application/validation-error.ts';
+import { ValidationError } from '#source/application/validation-error';
 
 const BODY_PROBLEM = 'request-body';
 

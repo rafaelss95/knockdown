@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
+import { Box, BoxLook } from '#source/client/design-system/box';
 
 export function CenteredColumn(props: CenteredColumnProps): ReactNode {
   return <Box look={BoxLook.CENTERED}>{props.children}</Box>;

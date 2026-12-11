@@ -1,6 +1,6 @@
-import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
-import type { Route } from '#source/adapters/http/router.ts';
-import type { StoredListSearch } from '#source/application/ports.ts';
+import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
+import type { Route } from '#source/adapters/http/router';
+import type { StoredListSearch } from '#source/application/ports';
 import type {
   ArchivedLotsView,
   BidsView,
@@ -16,43 +16,39 @@ import type {
   SelectionResultView,
   SettingsView,
   SettleView,
-} from '#source/contract/api.ts';
-import { readCaixaRows } from '#source/adapters/caixa/caixa-list.ts';
-import { parameter } from '#source/adapters/http/api/api-context.ts';
-import { jsonValue } from '#source/adapters/http/api/json-body.ts';
-import {
-  finishedListFromJson,
-  listPartFrom,
-  partResult,
-} from '#source/adapters/http/list-parts.ts';
-import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
-import { route } from '#source/adapters/http/router.ts';
-import { isGroupAdmin } from '#source/application/access.ts';
-import { assumedLotCount } from '#source/application/analysis.ts';
-import { groupBids } from '#source/application/bids.ts';
-import { buildDigest } from '#source/application/digest.ts';
-import { keptImportFileIds } from '#source/application/import-files.ts';
+} from '#source/contract/api';
+import { readCaixaRows } from '#source/adapters/caixa/caixa-list';
+import { parameter } from '#source/adapters/http/api/api-context';
+import { jsonValue } from '#source/adapters/http/api/json-body';
+import { finishedListFromJson, listPartFrom, partResult } from '#source/adapters/http/list-parts';
+import { HttpStatus, jsonResponse } from '#source/adapters/http/responses';
+import { route } from '#source/adapters/http/router';
+import { isGroupAdmin } from '#source/application/access';
+import { assumedLotCount } from '#source/application/analysis';
+import { groupBids } from '#source/application/bids';
+import { buildDigest } from '#source/application/digest';
+import { keptImportFileIds } from '#source/application/import-files';
 import {
   cancelInvitation,
   groupInvitations,
   inviteMember,
   resendInvitation,
-} from '#source/application/invitations.ts';
+} from '#source/application/invitations';
 import {
   filterOpportunities,
   listRanges,
   pageOf,
   sortedLots,
-} from '#source/application/list-filter.ts';
-import { finishListImport, importListPart } from '#source/application/list-import.ts';
+} from '#source/application/list-filter';
+import { finishListImport, importListPart } from '#source/application/list-import';
 import {
   listSearchesOf,
   removeListSearch,
   saveListSearch,
-} from '#source/application/list-searches.ts';
-import { readListing } from '#source/application/listing-readings.ts';
-import { archivedLots, archiveLots } from '#source/application/lot-archive.ts';
-import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
+} from '#source/application/list-searches';
+import { readListing } from '#source/application/listing-readings';
+import { archivedLots, archiveLots } from '#source/application/lot-archive';
+import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import {
   changeMemberRole,
   createGroup,
@@ -63,15 +59,15 @@ import {
   saveDecisionRule,
   saveSearch,
   showGroup,
-} from '#source/application/people.ts';
-import { groupPilotMetrics } from '#source/application/pilot.ts';
-import { settleTriage } from '#source/application/pipeline-automation.ts';
-import { activityFeed, classifyLots } from '#source/application/pipeline-moves.ts';
-import { groupNeighborhoods } from '#source/application/places.ts';
-import { groupDecisions } from '#source/application/votes.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
-import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query.ts';
-import { bodyOf } from '#source/contract/request-body.ts';
+} from '#source/application/people';
+import { groupPilotMetrics } from '#source/application/pilot';
+import { settleTriage } from '#source/application/pipeline-automation';
+import { activityFeed, classifyLots } from '#source/application/pipeline-moves';
+import { groupNeighborhoods } from '#source/application/places';
+import { groupDecisions } from '#source/application/votes';
+import { endpoints } from '#source/contract/endpoints';
+import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query';
+import { bodyOf } from '#source/contract/request-body';
 import {
   parseAssumptionsRequest,
   parseClassifyRequest,
@@ -84,9 +80,9 @@ import {
   parseRoleRequest,
   parseRuleRequest,
   parseSearchRequest,
-} from '#source/contract/requests.ts';
-import { calendarDateOf } from '#source/domain/calendar.ts';
-import { LotSource, PropertyKind } from '#source/domain/lot.ts';
+} from '#source/contract/requests';
+import { calendarDateOf } from '#source/domain/calendar';
+import { LotSource, PropertyKind } from '#source/domain/lot';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [

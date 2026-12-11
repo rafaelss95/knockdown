@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { fileExtensionProblems } from '#source/checks/file-extension-rules.ts';
-import { writeTree } from '#tests/temporary-files.ts';
+import { fileExtensionProblems } from '#source/checks/file-extension-rules';
+import { writeTree } from '#tests/temporary-files';
 
 describe('file extension rules', () => {
   test('rejects raw endsWith extension checks in scoped trees', () => {

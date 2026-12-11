@@ -1,14 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { CreatedLot } from '#source/contract/api.ts';
-import { castVote } from '#source/application/votes.ts';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { panelSection } from '#tests/client/sections.ts';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+import type { CreatedLot } from '#source/contract/api';
+import { castVote } from '#source/application/votes';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { markupProblems } from '#tests/client/clean-markup';
+import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { panelSection } from '#tests/client/sections';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { referenceDeal } from '#tests/support/deal-setup';
 
 const FIRST_EMAIL = 'first@example.test';
 const PRICE_IN_CENTS = 9_000_000;

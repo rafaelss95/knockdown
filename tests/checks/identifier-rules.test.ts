@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { pageIdentifierProblems } from '#source/checks/identifier-rules.ts';
+import { pageIdentifierProblems } from '#source/checks/identifier-rules';
 
 test('checks the ids of a rendered page against the references in that page', () => {
   const markup = [

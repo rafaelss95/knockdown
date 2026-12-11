@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { controlFlowProblems } from '#source/checks/control-flow-rules.ts';
+import { controlFlowProblems } from '#source/checks/control-flow-rules';
 
 test('requires each condition to be negated individually', () => {
   expect(

@@ -1,6 +1,6 @@
-import type { Lot } from '#source/domain/lot.ts';
-import { normalizedPlaceName } from '#source/domain/lot.ts';
-import { ratioInBasisPoints, roundedQuotient } from '#source/domain/money.ts';
+import type { Lot } from '#source/domain/lot';
+import { normalizedPlaceName } from '#source/domain/lot';
+import { ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const MIDDLE_DIVISOR = 2;

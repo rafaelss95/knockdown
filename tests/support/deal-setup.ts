@@ -1,14 +1,14 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
-import { joinDeal, updateDealMember } from '#source/application/deal.ts';
-import { importLots } from '#source/application/list-import.ts';
+import type { Opportunity, Person, Ports } from '#source/application/ports';
+import { joinDeal, updateDealMember } from '#source/application/deal';
+import { importLots } from '#source/application/list-import';
 import {
   removeCostLine,
   saveCostLine,
   saveScenarioInputs,
-} from '#source/application/scenario-editing.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { MemberRole } from '#source/domain/group.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/scenario-editing';
+import { EvidenceClass } from '#source/domain/evidence';
+import { MemberRole } from '#source/domain/group';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 import {
   aggregateLine,
   FIRST_CONTRIBUTION_IN_CENTS,
@@ -17,7 +17,7 @@ import {
   REFERENCE_SALE_PRICE_IN_CENTS,
   SECOND_CONTRIBUTION_IN_CENTS,
   THIRD_CONTRIBUTION_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 export async function referenceDeal(): Promise<ReferenceDeal> {
   const ports = testPorts();

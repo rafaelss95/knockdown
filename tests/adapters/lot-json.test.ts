@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { assumptionsFromJson, lotFromJson } from '#source/adapters/database/lot-json.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import { assumptionsFromJson, lotFromJson } from '#source/adapters/database/lot-json';
+import { sampleLot } from '#tests/support/ports';
 
 const PRICE_PER_SQUARE_METER_IN_CENTS = 500_000;
 

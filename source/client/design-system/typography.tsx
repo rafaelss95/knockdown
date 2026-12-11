@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Icon } from '#source/client/design-system/icon';
 
 export enum TextSize {
   BODY = 'body',

@@ -1,11 +1,11 @@
-import type { ImportPartView, ImportResultView } from '#source/contract/api.ts';
+import type { ImportPartView, ImportResultView } from '#source/contract/api';
 import {
   finishListImport,
   keepImportFile,
   sendListPart,
   settlePipeline,
-} from '#source/client/api/groups.ts';
-import { HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import.ts';
+} from '#source/client/api/groups';
+import { HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import';
 
 const MAXIMUM_FAILURE_COUNT = 4;
 const MINIMUM_PART_LINE_COUNT = 1;

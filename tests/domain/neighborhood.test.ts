@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
-import { PropertyKind } from '#source/domain/lot.ts';
+import { PropertyKind } from '#source/domain/lot';
 import {
   appraisalPerSquareMeterInCents,
   compareWithNeighborhood,
   isWellAboveNeighborhood,
   neighborhoodBenchmarks,
   neighborhoodNames,
-} from '#source/domain/neighborhood.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+} from '#source/domain/neighborhood';
+import { sampleLot } from '#tests/support/ports';
 
 const AREA_IN_SQUARE_DECIMETERS = 5000;
 const FIRST_APPRAISAL_IN_CENTS = 10_000_000;

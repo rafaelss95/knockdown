@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy.ts';
+import { copy } from '#source/client/copy';
 import {
   Heading,
   HeadingLevel,
@@ -9,8 +9,8 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+} from '#source/client/design-system/typography';
+import { markupProblems } from '#tests/client/clean-markup';
 
 test('writes paragraphs and inline text on the type scale', () => {
   render(

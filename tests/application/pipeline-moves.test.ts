@@ -1,20 +1,20 @@
 import { expect, test } from 'vitest';
-import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { updateDocuments } from '#source/application/opportunities.ts';
-import { signIn } from '#source/application/people.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
+import type { Opportunity, Person, Ports } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { importLots } from '#source/application/list-import';
+import { updateDocuments } from '#source/application/opportunities';
+import { signIn } from '#source/application/people';
+import { runDailyJob } from '#source/application/pipeline-automation';
 import {
   activityFeed,
   moveCard,
   resumeAutomaticMoves,
   undoAutomaticMove,
-} from '#source/application/pipeline-moves.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/pipeline-moves';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const FEED_LENGTH = 20;
 

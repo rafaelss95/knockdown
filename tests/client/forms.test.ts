@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formText, submittedForm } from '#source/client/forms.ts';
+import { formText, submittedForm } from '#source/client/forms';
 
 test('reads the text fields of the submitted form and nothing else', () => {
   const form = document.createElement('form');

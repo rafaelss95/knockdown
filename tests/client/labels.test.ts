@@ -37,27 +37,27 @@ import {
   taskEffectLabel,
   taskLabel,
   timingLabel,
-} from '#source/client/copy.ts';
-import { RowProblem } from '#source/contract/list-import.ts';
-import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared.ts';
-import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
-import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from '#source/domain/debt.ts';
-import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/client/copy';
+import { RowProblem } from '#source/contract/list-import';
+import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
+import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
+import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from '#source/domain/debt';
+import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
 import {
   BindingLimit,
   GroupProblem,
   MemberRole,
   PurchaseStructure,
   ShareMode,
-} from '#source/domain/group.ts';
-import { LotField, PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
-import { Profession } from '#source/domain/review.ts';
-import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms.ts';
-import { TaskEffect, TaskKind } from '#source/domain/tasks.ts';
+} from '#source/domain/group';
+import { LotField, PropertyKind } from '#source/domain/lot';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
+import { Profession } from '#source/domain/review';
+import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms';
+import { TaskEffect, TaskKind } from '#source/domain/tasks';
 
 function labelProblems<T extends string>(
   name: string,

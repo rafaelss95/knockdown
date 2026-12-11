@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 test('draws every icon of the set with its own path', () => {
   const paths = new Set<string>();

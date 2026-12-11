@@ -1,20 +1,20 @@
-import type { JsonWebKeyWithIdentifier, KeyFetcher } from '#source/adapters/access/access-token.ts';
-import type { Authenticate } from '#source/adapters/access/authentication.ts';
-import type { Dependencies } from '#source/adapters/http/application-handler.ts';
-import type { Notifier } from '#source/application/ports.ts';
-import type { Environment } from '#source/infrastructure/cloudflare.ts';
-import { accessVerifier } from '#source/adapters/access/access-token.ts';
+import type { JsonWebKeyWithIdentifier, KeyFetcher } from '#source/adapters/access/access-token';
+import type { Authenticate } from '#source/adapters/access/authentication';
+import type { Dependencies } from '#source/adapters/http/application-handler';
+import type { Notifier } from '#source/application/ports';
+import type { Environment } from '#source/infrastructure/cloudflare';
+import { accessVerifier } from '#source/adapters/access/access-token';
 import {
   accessAuthentication,
   developmentAuthentication,
   refuseEveryone,
-} from '#source/adapters/access/authentication.ts';
-import { caixaListProbe } from '#source/adapters/caixa/caixa-download.ts';
-import { databasePorts } from '#source/adapters/database/ports.ts';
-import { parseObject } from '#source/adapters/database/rows.ts';
-import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier.ts';
-import { listingPageSource } from '#source/adapters/listing/listing-page.ts';
-import { placeLookup } from '#source/adapters/places/place-lookup.ts';
+} from '#source/adapters/access/authentication';
+import { caixaListProbe } from '#source/adapters/caixa/caixa-download';
+import { databasePorts } from '#source/adapters/database/ports';
+import { parseObject } from '#source/adapters/database/rows';
+import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
+import { listingPageSource } from '#source/adapters/listing/listing-page';
+import { placeLookup } from '#source/adapters/places/place-lookup';
 
 const DEVELOPMENT_MODE = 'development';
 

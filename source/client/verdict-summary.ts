@@ -1,5 +1,5 @@
-import type { LotAnalysis } from '#source/contract/shared.ts';
-import type { Judgment } from '#source/domain/verdict.ts';
+import type { LotAnalysis } from '#source/contract/shared';
+import type { Judgment } from '#source/domain/verdict';
 import {
   copy,
   missingInputLabel,
@@ -7,10 +7,10 @@ import {
   pessimisticLossText,
   stageLabel,
   stageWaitText,
-} from '#source/client/copy.ts';
-import { formatCalendarDate, formatMoney, formatPercent } from '#source/client/format.ts';
-import { caseSettings } from '#source/domain/scenario-cases.ts';
-import { losesInPessimisticCase, Verdict } from '#source/domain/verdict.ts';
+} from '#source/client/copy';
+import { formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
+import { caseSettings } from '#source/domain/scenario-cases';
+import { losesInPessimisticCase, Verdict } from '#source/domain/verdict';
 
 export function verdictReason(judgment: Judgment, isTargetShown = true): string {
   switch (judgment.verdict) {

@@ -29,13 +29,13 @@ import type {
   ShareModeRequest,
   VoteRequest,
   RoleRequest,
-} from '#source/contract/api.ts';
-import type { JsonBody } from '#source/contract/request-body.ts';
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { LotFieldValue } from '#source/domain/lot.ts';
-import type { AuctionStage } from '#source/domain/sale-terms.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { listFilterFrom, listQuery } from '#source/contract/list-query.ts';
+} from '#source/contract/api';
+import type { JsonBody } from '#source/contract/request-body';
+import type { Evidence } from '#source/domain/evidence';
+import type { LotFieldValue } from '#source/domain/lot';
+import type { AuctionStage } from '#source/domain/sale-terms';
+import { ValidationError } from '#source/application/validation-error';
+import { listFilterFrom, listQuery } from '#source/contract/list-query';
 import {
   bodyBoolean,
   bodyEnum,
@@ -47,14 +47,14 @@ import {
   bodyOf,
   bodyText,
   bodyTexts,
-} from '#source/contract/request-body.ts';
-import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { ComparableReach } from '#source/domain/comparable.ts';
-import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line.ts';
-import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt.ts';
-import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/contract/request-body';
+import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { ComparableReach } from '#source/domain/comparable';
+import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line';
+import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
 import {
   GroupRole,
   GroupSettingsProblem,
@@ -62,14 +62,14 @@ import {
   MemberRole,
   PurchaseStructure,
   ShareMode,
-} from '#source/domain/group.ts';
-import { FieldProblem } from '#source/domain/lot-evidence.ts';
-import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection.ts';
-import { isFloorNumber, LotField, PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { NoticeKind, RecordFlag, SaleObject } from '#source/domain/record-reading.ts';
-import { allReviewSubjects, Profession } from '#source/domain/review.ts';
-import { Acceptance, Occupancy } from '#source/domain/sale-terms.ts';
+} from '#source/domain/group';
+import { isFloorNumber, LotField, PropertyKind } from '#source/domain/lot';
+import { FieldProblem } from '#source/domain/lot-evidence';
+import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { NoticeKind, RecordFlag, SaleObject } from '#source/domain/record-reading';
+import { allReviewSubjects, Profession } from '#source/domain/review';
+import { Acceptance, Occupancy } from '#source/domain/sale-terms';
 
 const FILE_PROBLEM = 'request-file';
 

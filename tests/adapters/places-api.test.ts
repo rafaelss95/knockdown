@@ -1,12 +1,12 @@
 import { expect, test, vi } from 'vitest';
-import { placeLookup, unreachablePlaces } from '#source/adapters/places/place-lookup.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { emptyAssumptions } from '#source/application/assumptions.ts';
-import { createOpportunity } from '#source/application/opportunities.ts';
-import { saveAssumptions, signIn } from '#source/application/people.ts';
-import { groupNeighborhoods, postalAddress, stateCities } from '#source/application/places.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+import { placeLookup, unreachablePlaces } from '#source/adapters/places/place-lookup';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { emptyAssumptions } from '#source/application/assumptions';
+import { createOpportunity } from '#source/application/opportunities';
+import { saveAssumptions, signIn } from '#source/application/people';
+import { groupNeighborhoods, postalAddress, stateCities } from '#source/application/places';
+import { ValidationError } from '#source/application/validation-error';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const CITY_PRICE_IN_CENTS = 250_000;
 

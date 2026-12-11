@@ -1,51 +1,46 @@
-import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
-import type { Route } from '#source/adapters/http/router.ts';
+import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
+import type { Route } from '#source/adapters/http/router';
 import type {
   ArchivedLotsView,
   DossierView,
   GroupSimulationView,
   LotPageView,
   SimulationView,
-} from '#source/contract/api.ts';
-import { parameter } from '#source/adapters/http/api/api-context.ts';
-import { jsonValue } from '#source/adapters/http/api/json-body.ts';
-import { costsCsvResponse } from '#source/adapters/http/costs-csv.ts';
-import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { route } from '#source/adapters/http/router.ts';
-import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids.ts';
+} from '#source/contract/api';
+import { parameter } from '#source/adapters/http/api/api-context';
+import { jsonValue } from '#source/adapters/http/api/json-body';
+import { costsCsvResponse } from '#source/adapters/http/costs-csv';
+import { jsonResponse } from '#source/adapters/http/responses';
+import { route } from '#source/adapters/http/router';
+import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids';
 import {
   addComparable,
   removeComparable,
   useComparablePrice,
-} from '#source/application/comparables.ts';
-import {
-  joinDeal,
-  setDealTerms,
-  setShareMode,
-  updateDealMember,
-} from '#source/application/deal.ts';
-import { recordDebt, removeDebt } from '#source/application/debts.ts';
-import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
-import { simulateGroup } from '#source/application/group-simulation.ts';
-import { restoreLot } from '#source/application/lot-archive.ts';
-import { recordLotField } from '#source/application/lot-fields.ts';
-import { editLot, updateDocuments } from '#source/application/opportunities.ts';
+} from '#source/application/comparables';
+import { joinDeal, setDealTerms, setShareMode, updateDealMember } from '#source/application/deal';
+import { recordDebt, removeDebt } from '#source/application/debts';
+import { answerChecklistItem, recordReview } from '#source/application/diligence';
+import { simulateGroup } from '#source/application/group-simulation';
+import { restoreLot } from '#source/application/lot-archive';
+import { recordLotField } from '#source/application/lot-fields';
+import { editLot, updateDocuments } from '#source/application/opportunities';
 import {
   moveCard,
   resumeAutomaticMoves,
   undoAutomaticMove,
-} from '#source/application/pipeline-moves.ts';
-import { saveRecordReading } from '#source/application/record-reading.ts';
-import { saveSaleTerms } from '#source/application/sale-terms.ts';
+} from '#source/application/pipeline-moves';
+import { saveRecordReading } from '#source/application/record-reading';
+import { saveSaleTerms } from '#source/application/sale-terms';
 import {
   removeCostLine,
   saveCostLine,
   saveScenarioInputs,
   showLot,
-} from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { castVote } from '#source/application/votes.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+} from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { castVote } from '#source/application/votes';
+import { endpoints } from '#source/contract/endpoints';
 import {
   parseBidRequest,
   parseBidStatusRequest,
@@ -66,7 +61,7 @@ import {
   parseScenarioRequest,
   parseShareModeRequest,
   parseVoteRequest,
-} from '#source/contract/requests.ts';
+} from '#source/contract/requests';
 
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.lot, lot),

@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
-import type { Person, Ports } from '#source/application/ports.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { archivedLots, archiveLots, restoreLot } from '#source/application/lot-archive.ts';
-import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
-import { signIn } from '#source/application/people.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
-import { activityFeed, classifyLots, moveCard } from '#source/application/pipeline-moves.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { SelectionProblem } from '#source/domain/lot-selection.ts';
-import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+import type { Person, Ports } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { archivedLots, archiveLots, restoreLot } from '#source/application/lot-archive';
+import { createOpportunity, listOpportunities } from '#source/application/opportunities';
+import { signIn } from '#source/application/people';
+import { runDailyJob } from '#source/application/pipeline-automation';
+import { activityFeed, classifyLots, moveCard } from '#source/application/pipeline-moves';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { SelectionProblem } from '#source/domain/lot-selection';
+import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;

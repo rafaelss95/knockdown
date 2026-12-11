@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export enum AvatarChipTone {
   DANGER = 'danger',

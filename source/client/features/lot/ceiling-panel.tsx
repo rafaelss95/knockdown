@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import { bindingLabel, copy, pocketBindingText } from '#source/client/copy.ts';
-import { Space, Stack } from '#source/client/design-system/layout.tsx';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
-import { formatMoney } from '#source/client/format.ts';
+import type { LotPageView } from '#source/contract/api';
+import { bindingLabel, copy, pocketBindingText } from '#source/client/copy';
+import { Space, Stack } from '#source/client/design-system/layout';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { formatMoney } from '#source/client/format';
 
 export function CeilingPanel(props: CeilingPanelProps): ReactNode {
   const { analysis } = props.view;

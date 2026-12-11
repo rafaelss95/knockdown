@@ -1,6 +1,6 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { PeopleRepository, Person } from '#source/application/ports.ts';
-import { textColumn } from '#source/adapters/database/rows.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { PeopleRepository, Person } from '#source/application/ports';
+import { textColumn } from '#source/adapters/database/rows';
 
 export function peopleRepository(database: Database): PeopleRepository {
   return {

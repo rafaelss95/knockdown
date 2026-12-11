@@ -1,12 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { importLots } from '#source/application/list-import.ts';
-import { signIn } from '#source/application/people.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, openDialog } from '#tests/client/controls.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import { importLots } from '#source/application/list-import';
+import { signIn } from '#source/application/people';
+import { markupProblems } from '#tests/client/clean-markup';
+import { chooseOption, openDialog } from '#tests/client/controls';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const LOT_AREA_IN_SQUARE_DECIMETERS = 5000;

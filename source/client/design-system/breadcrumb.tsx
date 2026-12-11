@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Text } from '#source/client/design-system/typography.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Text } from '#source/client/design-system/typography';
 
 export function Breadcrumb(props: BreadcrumbProps): ReactNode {
   return (

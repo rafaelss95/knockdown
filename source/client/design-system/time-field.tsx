@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { FieldProps, InputFormat } from '#source/client/design-system/text-input.tsx';
-import { keptText } from '#source/client/design-system/masks.ts';
-import { sameLabel, TextInput } from '#source/client/design-system/text-input.tsx';
+import type { FieldProps, InputFormat } from '#source/client/design-system/text-input';
+import { keptText } from '#source/client/design-system/masks';
+import { sameLabel, TextInput } from '#source/client/design-system/text-input';
 
 const timeFormat: InputFormat = {
   clean: keptText,

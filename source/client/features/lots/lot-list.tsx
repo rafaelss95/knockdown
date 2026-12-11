@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-view.tsx';
-import type { OpportunityListItem } from '#source/contract/shared.ts';
+import type { DataColumn } from '#source/client/design-system/data-view';
+import type { OpportunityListItem } from '#source/contract/shared';
 import {
   pipelineColumnLabel,
   confirmedCountText,
@@ -10,56 +10,56 @@ import {
   selectLotText,
   stageLabel,
   verdictLabel,
-} from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { IconButton, IconButtonShape } from '#source/client/design-system/button.tsx';
-import { CellMeter } from '#source/client/design-system/cell-meter.tsx';
-import { CoverLink } from '#source/client/design-system/cover-link.tsx';
+} from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { IconButton, IconButtonShape } from '#source/client/design-system/button';
+import { CellMeter } from '#source/client/design-system/cell-meter';
+import { CoverLink } from '#source/client/design-system/cover-link';
 import {
   ColumnEmphasis,
   ColumnWidth,
   DataView,
   DataViewLook,
   toggled,
-} from '#source/client/design-system/data-view.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/design-system/data-view';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectCheck } from '#source/client/design-system/select-check.tsx';
-import { Thumbnail } from '#source/client/design-system/thumbnail.tsx';
+} from '#source/client/design-system/layout';
+import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectCheck } from '#source/client/design-system/select-check';
+import { Thumbnail } from '#source/client/design-system/thumbnail';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { MiniRuler } from '#source/client/features/common/mini-ruler.tsx';
+} from '#source/client/design-system/typography';
+import { MiniRuler } from '#source/client/features/common/mini-ruler';
 import {
   VerdictBadge,
   verdictIcon,
   verdictTextTone,
-} from '#source/client/features/common/verdict-badge.tsx';
-import { useTriageVote } from '#source/client/features/lots/triage-vote.ts';
-import { moneyOrDash } from '#source/client/format.ts';
+} from '#source/client/features/common/verdict-badge';
+import { useTriageVote } from '#source/client/features/lots/triage-vote';
+import { moneyOrDash } from '#source/client/format';
 import {
   confirmedFieldCount,
   lotHeadline,
   lotPlace,
   stageLine,
-} from '#source/client/lot-facts-text.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
-import { lotPath } from '#source/client/paths.ts';
-import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary.ts';
-import { VoteChoice } from '#source/domain/decision.ts';
+} from '#source/client/lot-facts-text';
+import { lotTitle } from '#source/client/lot-summary';
+import { lotPath } from '#source/client/paths';
+import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
+import { VoteChoice } from '#source/domain/decision';
 
 export function LotTable(props: LotListProps): ReactNode {
   return (

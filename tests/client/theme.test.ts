@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { isDarkShown, saveTheme, storedTheme, Theme, toggledTheme } from '#source/client/theme.ts';
+import { isDarkShown, saveTheme, storedTheme, Theme, toggledTheme } from '#source/client/theme';
 
 test('reads the stored theme and falls back to the device theme', () => {
   expect(storedTheme()).toBe(Theme.SYSTEM);

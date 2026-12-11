@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react';
-import type { ChecklistRequest, LotPageView } from '#source/contract/api.ts';
-import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence.ts';
-import { answerChecklist } from '#source/client/api/lots.ts';
-import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy.ts';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { Space } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formText } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { checklist, ChecklistStatus } from '#source/domain/diligence.ts';
+import type { ChecklistRequest, LotPageView } from '#source/contract/api';
+import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
+import { answerChecklist } from '#source/client/api/lots';
+import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { Space } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextField } from '#source/client/design-system/text-field';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formText } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
+import { checklist, ChecklistStatus } from '#source/domain/diligence';
 
 const statusOptions = Object.values(ChecklistStatus).map((status) => ({
   label: checklistStatusLabel(status),

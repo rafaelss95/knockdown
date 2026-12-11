@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function Count(props: CountProps): ReactNode {
   return (

@@ -1,6 +1,6 @@
-import type { Evidence } from '#source/domain/evidence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { percentageOfAmount } from '#source/domain/money.ts';
+import type { Evidence } from '#source/domain/evidence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { percentageOfAmount } from '#source/domain/money';
 
 export enum CostGroup {
   ACQUISITION = 'acquisition',

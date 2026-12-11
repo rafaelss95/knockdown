@@ -1,20 +1,20 @@
 import { expect, test } from 'vitest';
-import { emptyAssumptions } from '#source/application/assumptions.ts';
-import { contractLineText } from '#source/application/cost-template.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { saveAssumptions } from '#source/application/people.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { saveRecordReading } from '#source/application/record-reading.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
+import { emptyAssumptions } from '#source/application/assumptions';
+import { contractLineText } from '#source/application/cost-template';
+import { importLots } from '#source/application/list-import';
+import { saveAssumptions } from '#source/application/people';
+import { ActivityKind } from '#source/application/ports';
+import { saveRecordReading } from '#source/application/record-reading';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
 import {
   AlertWeight,
   emptyRecordReading,
   RecordAlert,
   SaleObject,
-} from '#source/domain/record-reading.ts';
-import { Verdict } from '#source/domain/verdict.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/domain/record-reading';
+import { Verdict } from '#source/domain/verdict';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const CHEAP_PRICE_IN_CENTS = 3_000_000;
 const BALANCE_IN_CENTS = 2_500_000;

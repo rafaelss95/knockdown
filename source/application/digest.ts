@@ -1,8 +1,8 @@
-import type { LotAnalysis } from '#source/application/analysis.ts';
-import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports.ts';
-import { shiftedDate } from '#source/domain/calendar.ts';
-import { isActiveColumn } from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+import type { LotAnalysis } from '#source/application/analysis';
+import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports';
+import { shiftedDate } from '#source/domain/calendar';
+import { isActiveColumn } from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
 
 const AUCTION_WINDOW_DAY_COUNT = 7;
 

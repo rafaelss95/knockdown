@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { FileField } from '#source/client/design-system/file-field.tsx';
+import { FileField } from '#source/client/design-system/file-field';
 
 test('shows the chosen file name and reports the file', () => {
   const chosen = vi.fn<(file: File | null) => void>();

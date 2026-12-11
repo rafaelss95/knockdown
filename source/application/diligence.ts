@@ -1,13 +1,13 @@
-import type { Opportunity, Person, Ports, StoredReview } from '#source/application/ports.ts';
-import type { ChecklistAnswer } from '#source/domain/diligence.ts';
-import type { ProfessionalReview } from '#source/domain/review.ts';
-import { requireOpportunity } from '#source/application/access.ts';
-import { memberActivity } from '#source/application/audit.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { checklist } from '#source/domain/diligence.ts';
-import { reviewProblems, reviewSubjects } from '#source/domain/review.ts';
+import type { Opportunity, Person, Ports, StoredReview } from '#source/application/ports';
+import type { ChecklistAnswer } from '#source/domain/diligence';
+import type { ProfessionalReview } from '#source/domain/review';
+import { requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { checklist } from '#source/domain/diligence';
+import { reviewProblems, reviewSubjects } from '#source/domain/review';
 
 export async function answerChecklistItem(
   ports: Ports,

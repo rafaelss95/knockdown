@@ -1,5 +1,5 @@
-import { isAstroFile, isStyleSourceFile } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
+import { isAstroFile, isStyleSourceFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 const COMMENT_MARK_LENGTH = 2;
 const FOLDER_DEPTH_ADJUSTMENT = 2;

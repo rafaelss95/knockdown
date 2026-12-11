@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function CellMeter(props: CellMeterProps): ReactNode {
   return (

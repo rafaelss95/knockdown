@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
-import type { Database } from '#source/adapters/database/database.ts';
-import type { ImportSummary } from '#source/application/list-import.ts';
-import type { Activity, Person, Ports, PurchaseGroup } from '#source/application/ports.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { finishListImport, importListPart, importLots } from '#source/application/list-import.ts';
-import { openSearch, saveSearch, signIn } from '#source/application/people.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { LotField, LotSource } from '#source/domain/lot.ts';
-import { countedDatabase, queriesOf } from '#tests/support/counted-database.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
-import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
+import type { Database } from '#source/adapters/database/database';
+import type { ImportSummary } from '#source/application/list-import';
+import type { Activity, Person, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Lot } from '#source/domain/lot';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { finishListImport, importListPart, importLots } from '#source/application/list-import';
+import { openSearch, saveSearch, signIn } from '#source/application/people';
+import { ActivityKind } from '#source/application/ports';
+import { LotField, LotSource } from '#source/domain/lot';
+import { countedDatabase, queriesOf } from '#tests/support/counted-database';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const NEW_PRICE_IN_CENTS = 7_000_000;
 const RECENT_ACTIVITY_COUNT = 20;

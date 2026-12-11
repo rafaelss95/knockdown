@@ -7,7 +7,7 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 export enum PanelStyle {
   FRAMED = 'framed',

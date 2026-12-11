@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { EvidenceClass, EvidenceProblem, evidenceProblem } from '#source/domain/evidence.ts';
+import { EvidenceClass, EvidenceProblem, evidenceProblem } from '#source/domain/evidence';
 
 test('requires a source to confirm a value', () => {
   expect(evidenceProblem({ evidenceClass: EvidenceClass.CONFIRMED, source: ' ' })).toBe(

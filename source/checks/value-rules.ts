@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isScriptFile, isTypeScriptSourceFile } from '#source/checks/file-kinds.ts';
+import { isScriptFile, isTypeScriptSourceFile } from '#source/checks/file-kinds';
 
 export function valueProblems(filePath: string, text: string): readonly string[] {
   if (!isScriptFile(filePath)) {

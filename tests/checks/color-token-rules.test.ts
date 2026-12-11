@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { actionColorProblems, colorTokenProblems } from '#source/checks/color-token-rules.ts';
-import { writeTree } from '#tests/temporary-files.ts';
+import { actionColorProblems, colorTokenProblems } from '#source/checks/color-token-rules';
+import { writeTree } from '#tests/temporary-files';
 
 test('requires semantic palette tokens and rejects literal white backgrounds', () => {
   const root = writeTree({

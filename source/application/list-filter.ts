@@ -1,11 +1,11 @@
-import type { OpportunityListItem } from '#source/application/opportunities.ts';
-import type { SaleType } from '#source/domain/diligence.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import type { PipelineColumn } from '#source/domain/pipeline.ts';
-import type { Verdict } from '#source/domain/verdict.ts';
-import { DecisionOutcome } from '#source/domain/decision.ts';
-import { normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
-import { verdictRank } from '#source/domain/verdict.ts';
+import type { OpportunityListItem } from '#source/application/opportunities';
+import type { SaleType } from '#source/domain/diligence';
+import type { Lot } from '#source/domain/lot';
+import type { PipelineColumn } from '#source/domain/pipeline';
+import type { Verdict } from '#source/domain/verdict';
+import { DecisionOutcome } from '#source/domain/decision';
+import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
+import { verdictRank } from '#source/domain/verdict';
 
 const LOTS_PER_PAGE = 50;
 const kindsWithFloors = [

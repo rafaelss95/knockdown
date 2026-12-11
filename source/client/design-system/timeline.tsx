@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
-import { Paragraph, TextSize, TextTone, Time } from '#source/client/design-system/typography.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Icon } from '#source/client/design-system/icon';
+import { Paragraph, TextSize, TextTone, Time } from '#source/client/design-system/typography';
 
 export function Timeline(props: TimelineProps): ReactNode {
   return <ol className="timeline">{props.children}</ol>;

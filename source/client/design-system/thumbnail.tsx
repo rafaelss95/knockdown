@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 export function Thumbnail(props: ThumbnailProps): ReactNode {
   const [isBroken, setIsBroken] = useState(false);

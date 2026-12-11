@@ -1,4 +1,4 @@
-import { stripJsonComments } from '#source/checks/oxlint-rules.ts';
+import { stripJsonComments } from '#source/checks/oxlint-rules';
 
 const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;

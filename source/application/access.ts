@@ -1,7 +1,7 @@
-import type { Opportunity, Ports, PurchaseGroup } from '#source/application/ports.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { GroupRole, GroupSettingsProblem } from '#source/domain/group.ts';
+import type { Opportunity, Ports, PurchaseGroup } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { ValidationError } from '#source/application/validation-error';
+import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 
 export async function requireGroup(
   ports: Ports,

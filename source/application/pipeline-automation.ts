@@ -1,5 +1,5 @@
-import type { LotAnalysis } from '#source/application/analysis.ts';
-import type { DigestEntry } from '#source/application/digest.ts';
+import type { LotAnalysis } from '#source/application/analysis';
+import type { DigestEntry } from '#source/application/digest';
 import type {
   Activity,
   ActivityDetail,
@@ -11,30 +11,30 @@ import type {
   PurchaseGroup,
   SettledCard,
   StoredVote,
-} from '#source/application/ports.ts';
-import type { DecisionRule, Voter } from '#source/domain/decision.ts';
-import type { CardFacts } from '#source/domain/pipeline.ts';
-import { requireGroup } from '#source/application/access.ts';
+} from '#source/application/ports';
+import type { DecisionRule, Voter } from '#source/domain/decision';
+import type { CardFacts } from '#source/domain/pipeline';
+import { requireGroup } from '#source/application/access';
 import {
   AnalysisDepth,
   analyzeOpportunity,
   analyzeRecords,
   groupRecords,
-} from '#source/application/analysis.ts';
-import { buildDigest, hasNews } from '#source/application/digest.ts';
-import { ruleFor } from '#source/application/people.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { calendarDateOf } from '#source/domain/calendar.ts';
-import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
+} from '#source/application/analysis';
+import { buildDigest, hasNews } from '#source/application/digest';
+import { ruleFor } from '#source/application/people';
+import { ActivityKind } from '#source/application/ports';
+import { calendarDateOf } from '#source/domain/calendar';
+import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision';
 import {
   PipelineColumn,
   isActiveColumn,
   isSettlingColumn,
   MoveReason,
   settleColumn,
-} from '#source/domain/pipeline.ts';
-import { criticalTaskCount } from '#source/domain/tasks.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/domain/pipeline';
+import { criticalTaskCount } from '#source/domain/tasks';
+import { Verdict } from '#source/domain/verdict';
 
 const triageColumns: ReadonlySet<PipelineColumn> = new Set([
   PipelineColumn.DISCARDED,

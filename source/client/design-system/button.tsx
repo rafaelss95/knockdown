@@ -1,7 +1,7 @@
 import type { PointerEvent, ReactNode, RefObject } from 'react';
-import { Icon, IconKind, IconTone } from '#source/client/design-system/icon.tsx';
-import { Tooltip } from '#source/client/design-system/tooltip.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+import { Icon, IconKind, IconTone } from '#source/client/design-system/icon';
+import { Tooltip } from '#source/client/design-system/tooltip';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export enum ButtonTone {
   DANGER = 'danger',

@@ -3,22 +3,22 @@ import type {
   GroupAssumptions,
   StoredCostLine,
   StoredScenario,
-} from '#source/application/ports.ts';
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { Lot } from '#source/domain/lot.ts';
+} from '#source/application/ports';
+import type { Evidence } from '#source/domain/evidence';
+import type { Lot } from '#source/domain/lot';
 import {
   assumptionSource,
   costTemplate,
   defaultSource,
   TemplateItem,
-} from '#source/application/cost-template.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { isRateKind } from '#source/domain/cost-line.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { normalizedPlaceName, PropertyKind, usesUrbanAreaPrices } from '#source/domain/lot.ts';
-import { percentageOfAmount, roundedQuotient } from '#source/domain/money.ts';
-import { Occupancy } from '#source/domain/sale-terms.ts';
+} from '#source/application/cost-template';
+import { ValidationError } from '#source/application/validation-error';
+import { isRateKind } from '#source/domain/cost-line';
+import { SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { normalizedPlaceName, PropertyKind, usesUrbanAreaPrices } from '#source/domain/lot';
+import { percentageOfAmount, roundedQuotient } from '#source/domain/money';
+import { Occupancy } from '#source/domain/sale-terms';
 
 const AMOUNT_PROBLEM = 'amount';
 const CITY_PRICE_PROBLEM = 'city-price';

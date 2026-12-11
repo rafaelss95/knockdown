@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import type { SettingsView } from '#source/contract/api.ts';
-import { copy, hoursText } from '#source/client/copy.ts';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { formatCalendarDate, formatPercent } from '#source/client/format.ts';
+import type { SettingsView } from '#source/contract/api';
+import { copy, hoursText } from '#source/client/copy';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { formatCalendarDate, formatPercent } from '#source/client/format';
 
 export function PilotPanel(props: PilotPanelProps): ReactNode {
   const figures = (): readonly PilotFigure[] => {

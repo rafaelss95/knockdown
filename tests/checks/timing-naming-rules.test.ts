@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { timingNamingProblems } from '#source/checks/timing-naming-rules.ts';
+import { timingNamingProblems } from '#source/checks/timing-naming-rules';
 
 const filePath = 'sample.ts';
 const TIMEOUT_IN_MILLISECONDS = 100;

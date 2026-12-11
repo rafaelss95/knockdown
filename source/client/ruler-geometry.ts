@@ -1,4 +1,4 @@
-import type { LotAnalysis } from '#source/contract/shared.ts';
+import type { LotAnalysis } from '#source/contract/shared';
 
 const RULER_WIDTH_IN_PIXELS = 1000;
 const RULER_HEIGHT_IN_PIXELS = 24;

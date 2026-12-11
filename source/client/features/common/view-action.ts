@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { problemsOf } from '#source/client/api/transport.ts';
+import { problemsOf } from '#source/client/api/transport';
 
 export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
   const [problems, setProblems] = useState<readonly string[]>([]);

@@ -1,14 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { Ports } from '#source/application/ports.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { signIn } from '#source/application/people.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { phoneScreen } from '#tests/client/phone-screen.ts';
-import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import type { Ports } from '#source/application/ports';
+import { importLots } from '#source/application/list-import';
+import { signIn } from '#source/application/people';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { markupProblems } from '#tests/client/clean-markup';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { phoneScreen } from '#tests/client/phone-screen';
+import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const ARCHIVED_COUNT = 2;

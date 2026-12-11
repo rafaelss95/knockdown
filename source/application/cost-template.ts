@@ -1,4 +1,4 @@
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 
 export enum TemplateItem {
   AUCTIONEER_COMMISSION = 'auctioneer-commission',

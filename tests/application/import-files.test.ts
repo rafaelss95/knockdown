@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest';
-import type { Ports } from '#source/application/ports.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import type { Ports } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
 import {
   importFile,
   keepImportFile,
   keptImportFileIds,
   retentionStart,
-} from '#source/application/import-files.ts';
-import { finishListImport } from '#source/application/list-import.ts';
-import { signIn } from '#source/application/people.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/import-files';
+import { finishListImport } from '#source/application/list-import';
+import { signIn } from '#source/application/people';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const GZIP_FIRST_BYTE = 31;
 const GZIP_SECOND_BYTE = 139;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
-import { Form, FormLook } from '#source/client/design-system/form.tsx';
+import type { FormSubmit } from '#source/client/forms';
+import { Box, BoxLook } from '#source/client/design-system/box';
+import { Form, FormLook } from '#source/client/design-system/form';
 
 export function PageForm(props: PageFormProps): ReactNode {
   return (

@@ -1,13 +1,13 @@
-import type { Database, PreparedStatement, Row } from '#source/adapters/database/database.ts';
-import type { Activity, ActivityDetail, ActivityRepository } from '#source/application/ports.ts';
+import type { Database, PreparedStatement, Row } from '#source/adapters/database/database';
+import type { Activity, ActivityDetail, ActivityRepository } from '#source/application/ports';
 import {
   booleanColumn,
   enumMember,
   nullableTextColumn,
   parseObject,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { ActivityKind } from '#source/application/ports.ts';
+} from '#source/adapters/database/rows';
+import { ActivityKind } from '#source/application/ports';
 
 export function activityStatement(database: Database, activity: Activity): PreparedStatement {
   return database

@@ -1,6 +1,6 @@
-import type { PlaceLookup } from '#source/application/ports.ts';
-import { loadCities } from '#source/adapters/places/cities.ts';
-import { lookUpPostalCode } from '#source/adapters/places/postal-codes.ts';
+import type { PlaceLookup } from '#source/application/ports';
+import { loadCities } from '#source/adapters/places/cities';
+import { lookUpPostalCode } from '#source/adapters/places/postal-codes';
 
 export function placeLookup(fetcher: typeof fetch): PlaceLookup {
   return {

@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import { moveCard } from '#source/client/api/lots.ts';
-import { pipelineColumnLabel, copy } from '#source/client/copy.ts';
-import { ButtonSize } from '#source/client/design-system/button.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { FormError, formText } from '#source/client/forms.ts';
-import { pipelineColumns } from '#source/domain/pipeline.ts';
+import type { LotPageView } from '#source/contract/api';
+import { moveCard } from '#source/client/api/lots';
+import { pipelineColumnLabel, copy } from '#source/client/copy';
+import { ButtonSize } from '#source/client/design-system/button';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextField } from '#source/client/design-system/text-field';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { FormError, formText } from '#source/client/forms';
+import { pipelineColumns } from '#source/domain/pipeline';
 
 const columnOptions = pipelineColumns().map((column) => ({
   label: pipelineColumnLabel(column),

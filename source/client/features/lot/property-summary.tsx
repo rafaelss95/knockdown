@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
+import type { LotPageView } from '#source/contract/api';
 import {
   copy,
   floorText,
@@ -7,9 +7,9 @@ import {
   missingDataText,
   missingLinksText,
   answerText,
-} from '#source/client/copy.ts';
-import { RowButton } from '#source/client/design-system/button.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/copy';
+import { RowButton } from '#source/client/design-system/button';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Definition,
   DefinitionList,
@@ -17,19 +17,19 @@ import {
   List,
   ListItem,
   ListLook,
-} from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+} from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { LotAnchor } from '#source/client/features/lot/lot-anchor.ts';
-import { formatArea, formatPercent, moneyOrDash } from '#source/client/format.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { LotField } from '#source/domain/lot.ts';
+} from '#source/client/design-system/typography';
+import { LotAnchor } from '#source/client/features/lot/lot-anchor';
+import { formatArea, formatPercent, moneyOrDash } from '#source/client/format';
+import { EvidenceClass } from '#source/domain/evidence';
+import { LotField } from '#source/domain/lot';
 
 export function PropertySummary(props: PropertySummaryProps): ReactNode {
   const { lot } = props.view.opportunity;

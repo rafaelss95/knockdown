@@ -1,10 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { importLots } from '#source/application/list-import.ts';
-import { createGroup, signIn } from '#source/application/people.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { sampleLot } from '#tests/support/ports.ts';
+import { importLots } from '#source/application/list-import';
+import { createGroup, signIn } from '#source/application/people';
+import { markupProblems } from '#tests/client/clean-markup';
+import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
+import { sampleLot } from '#tests/support/ports';
 
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');

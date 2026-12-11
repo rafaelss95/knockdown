@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, selectedLotsText } from '#source/client/copy.ts';
-import { Button } from '#source/client/design-system/button.tsx';
-import { SelectionBar } from '#source/client/design-system/selection-bar.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+import { copy, selectedLotsText } from '#source/client/copy';
+import { Button } from '#source/client/design-system/button';
+import { SelectionBar } from '#source/client/design-system/selection-bar';
+import { markupProblems } from '#tests/client/clean-markup';
 
 const CHOSEN_COUNT = 2;
 

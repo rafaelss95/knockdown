@@ -1,7 +1,7 @@
-import type { Notifier } from '#source/application/ports.ts';
-import { digestSubject, digestText } from '#source/adapters/email/digest-email.ts';
-import { invitationSubject, invitationText } from '#source/adapters/email/invitation-email.ts';
-import { DeliveryStatus } from '#source/domain/invitation.ts';
+import type { Notifier } from '#source/application/ports';
+import { digestSubject, digestText } from '#source/adapters/email/digest-email';
+import { invitationSubject, invitationText } from '#source/adapters/email/invitation-email';
+import { DeliveryStatus } from '#source/domain/invitation';
 
 export function silentNotifier(): Notifier {
   return {

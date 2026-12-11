@@ -1,11 +1,11 @@
-import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
-import type { Route } from '#source/adapters/http/router.ts';
-import type { KeptImportFileView } from '#source/contract/api.ts';
-import { parameter } from '#source/adapters/http/api/api-context.ts';
-import { fileResponse, HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
-import { route } from '#source/adapters/http/router.ts';
-import { importFile, keepImportFile } from '#source/application/import-files.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
+import type { Route } from '#source/adapters/http/router';
+import type { KeptImportFileView } from '#source/contract/api';
+import { parameter } from '#source/adapters/http/api/api-context';
+import { fileResponse, HttpStatus, jsonResponse } from '#source/adapters/http/responses';
+import { route } from '#source/adapters/http/router';
+import { importFile, keepImportFile } from '#source/application/import-files';
+import { endpoints } from '#source/contract/endpoints';
 
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.keepImportFile, keep),

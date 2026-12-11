@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { markupProblems } from '#source/checks/markup-rules.ts';
+import { markupProblems } from '#source/checks/markup-rules';
 
 const client = join('/repo', 'source', 'client');
 

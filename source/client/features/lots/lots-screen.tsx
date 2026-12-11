@@ -1,52 +1,47 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import type { InfiniteList } from '#source/client/design-system/infinite-list.ts';
-import type { LotSelection } from '#source/client/features/lots/lot-list.tsx';
-import type { GroupLotsView } from '#source/contract/api.ts';
-import type { ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
-import { loadGroupLots } from '#source/client/api/groups.ts';
-import {
-  copy,
-  emptySearchTitle,
-  groupTargetChipText,
-  lotsSummaryText,
-} from '#source/client/copy.ts';
-import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { useInfiniteList } from '#source/client/design-system/infinite-list.ts';
-import { ListSentinel } from '#source/client/design-system/list-sentinel.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { SearchBox } from '#source/client/design-system/search-box.tsx';
+import type { InfiniteList } from '#source/client/design-system/infinite-list';
+import type { LotSelection } from '#source/client/features/lots/lot-list';
+import type { GroupLotsView } from '#source/contract/api';
+import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
+import { loadGroupLots } from '#source/client/api/groups';
+import { copy, emptySearchTitle, groupTargetChipText, lotsSummaryText } from '#source/client/copy';
+import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { IconKind } from '#source/client/design-system/icon';
+import { useInfiniteList } from '#source/client/design-system/infinite-list';
+import { ListSentinel } from '#source/client/design-system/list-sentinel';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { SearchBox } from '#source/client/design-system/search-box';
 import {
   ListSkeleton,
   ScreenSkeleton,
   SkeletonVariant,
-} from '#source/client/design-system/skeleton.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { TextSize } from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/skeleton';
+import { TextLink } from '#source/client/design-system/text-link';
+import { TextSize } from '#source/client/design-system/typography';
 import {
   ListView,
   saveListView,
   storedListView,
   usePhoneScreen,
-} from '#source/client/design-system/view-preference.ts';
-import { ViewToggle } from '#source/client/design-system/view-toggle.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { NewLotForm } from '#source/client/features/common/new-lot-form.tsx';
-import { TargetForm } from '#source/client/features/common/target-form.tsx';
-import { ChangesStrip } from '#source/client/features/lots/changes-strip.tsx';
-import { FilterBar } from '#source/client/features/lots/lot-filters.tsx';
-import { LotCards, LotTable } from '#source/client/features/lots/lot-list.tsx';
-import { SelectionActions } from '#source/client/features/lots/lot-selection.tsx';
-import { PauseStrip } from '#source/client/features/lots/pause-strip.tsx';
-import { TodaySummary } from '#source/client/features/lots/today-summary.tsx';
-import { formatPercent } from '#source/client/format.ts';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { archivedPath, groupLotsPath, importPath } from '#source/client/paths.ts';
-import { listQuery } from '#source/contract/list-query.ts';
+} from '#source/client/design-system/view-preference';
+import { ViewToggle } from '#source/client/design-system/view-toggle';
+import { Loaded } from '#source/client/features/common/loaded';
+import { NewLotForm } from '#source/client/features/common/new-lot-form';
+import { TargetForm } from '#source/client/features/common/target-form';
+import { ChangesStrip } from '#source/client/features/lots/changes-strip';
+import { FilterBar } from '#source/client/features/lots/lot-filters';
+import { LotCards, LotTable } from '#source/client/features/lots/lot-list';
+import { SelectionActions } from '#source/client/features/lots/lot-selection';
+import { PauseStrip } from '#source/client/features/lots/pause-strip';
+import { TodaySummary } from '#source/client/features/lots/today-summary';
+import { formatPercent } from '#source/client/format';
+import { useLoadedView } from '#source/client/loaded-view';
+import { usePageTitle } from '#source/client/page-title';
+import { archivedPath, groupLotsPath, importPath } from '#source/client/paths';
+import { listQuery } from '#source/contract/list-query';
 
 const LOTS_SCREEN = 'lots';
 const FIRST_PAGE_NUMBER = 1;

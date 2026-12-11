@@ -1,25 +1,25 @@
 import { expect, test } from 'vitest';
-import { changeBidStatus, recordBid, undoBid } from '#source/application/bids.ts';
-import { listOpportunities, updateDocuments } from '#source/application/opportunities.ts';
-import { ruleFor, saveDecisionRule } from '#source/application/people.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { saveSaleTerms } from '#source/application/sale-terms.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { castVote } from '#source/application/votes.ts';
-import { AfterAuctionStep } from '#source/domain/after-auction.ts';
-import { BidStatus } from '#source/domain/bid.ts';
+import { changeBidStatus, recordBid, undoBid } from '#source/application/bids';
+import { listOpportunities, updateDocuments } from '#source/application/opportunities';
+import { ruleFor, saveDecisionRule } from '#source/application/people';
+import { runDailyJob } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { saveSaleTerms } from '#source/application/sale-terms';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { castVote } from '#source/application/votes';
+import { AfterAuctionStep } from '#source/domain/after-auction';
+import { BidStatus } from '#source/domain/bid';
 import {
   DecisionOutcome,
   DecisionRule,
   DecisionSubject,
   defaultRule,
   VoteChoice,
-} from '#source/domain/decision.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { emptySaleTerms } from '#source/domain/sale-terms.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+} from '#source/domain/decision';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { emptySaleTerms } from '#source/domain/sale-terms';
+import { referenceDeal } from '#tests/support/deal-setup';
 
 const AUCTION_DATE = '2027-01-15';
 const NOTICE_LINK = 'https://example.test/notice.pdf';

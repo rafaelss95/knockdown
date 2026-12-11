@@ -1,4 +1,4 @@
-import type { Database } from '#source/adapters/database/database.ts';
+import type { Database } from '#source/adapters/database/database';
 import type {
   Clock,
   IdentifierSource,
@@ -7,29 +7,29 @@ import type {
   Notifier,
   PlaceLookup,
   Ports,
-} from '#source/application/ports.ts';
-import { unreachableListProbe } from '#source/adapters/caixa/caixa-download.ts';
-import { activityRepository } from '#source/adapters/database/activity-repository.ts';
-import { bidRepository } from '#source/adapters/database/bid-repository.ts';
-import { checklistRepository } from '#source/adapters/database/checklist-repository.ts';
-import { comparableRepository } from '#source/adapters/database/comparable-repository.ts';
-import { dealRepository } from '#source/adapters/database/deal-repository.ts';
-import { debtRepository } from '#source/adapters/database/debt-repository.ts';
-import { groupRepository } from '#source/adapters/database/group-repository.ts';
-import { importFileRepository } from '#source/adapters/database/import-file-repository.ts';
-import { importRepository } from '#source/adapters/database/import-repository.ts';
-import { invitationRepository } from '#source/adapters/database/invitation-repository.ts';
-import { listSearchRepository } from '#source/adapters/database/list-search-repository.ts';
-import { lotFieldRepository } from '#source/adapters/database/lot-field-repository.ts';
-import { opportunityRepository } from '#source/adapters/database/opportunity-repository.ts';
-import { peopleRepository } from '#source/adapters/database/people-repository.ts';
-import { reviewRepository } from '#source/adapters/database/review-repository.ts';
-import { saleTermsRepository } from '#source/adapters/database/sale-terms-repository.ts';
-import { scenarioRepository } from '#source/adapters/database/scenario-repository.ts';
-import { voteRepository } from '#source/adapters/database/vote-repository.ts';
-import { silentNotifier } from '#source/adapters/email/notifier.ts';
-import { unreachableListingPages } from '#source/adapters/listing/listing-page.ts';
-import { unreachablePlaces } from '#source/adapters/places/place-lookup.ts';
+} from '#source/application/ports';
+import { unreachableListProbe } from '#source/adapters/caixa/caixa-download';
+import { activityRepository } from '#source/adapters/database/activity-repository';
+import { bidRepository } from '#source/adapters/database/bid-repository';
+import { checklistRepository } from '#source/adapters/database/checklist-repository';
+import { comparableRepository } from '#source/adapters/database/comparable-repository';
+import { dealRepository } from '#source/adapters/database/deal-repository';
+import { debtRepository } from '#source/adapters/database/debt-repository';
+import { groupRepository } from '#source/adapters/database/group-repository';
+import { importFileRepository } from '#source/adapters/database/import-file-repository';
+import { importRepository } from '#source/adapters/database/import-repository';
+import { invitationRepository } from '#source/adapters/database/invitation-repository';
+import { listSearchRepository } from '#source/adapters/database/list-search-repository';
+import { lotFieldRepository } from '#source/adapters/database/lot-field-repository';
+import { opportunityRepository } from '#source/adapters/database/opportunity-repository';
+import { peopleRepository } from '#source/adapters/database/people-repository';
+import { reviewRepository } from '#source/adapters/database/review-repository';
+import { saleTermsRepository } from '#source/adapters/database/sale-terms-repository';
+import { scenarioRepository } from '#source/adapters/database/scenario-repository';
+import { voteRepository } from '#source/adapters/database/vote-repository';
+import { silentNotifier } from '#source/adapters/email/notifier';
+import { unreachableListingPages } from '#source/adapters/listing/listing-page';
+import { unreachablePlaces } from '#source/adapters/places/place-lookup';
 
 export function databasePorts(
   database: Database,

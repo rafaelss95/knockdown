@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { CoverLink } from '#source/client/design-system/cover-link.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+import { CoverLink } from '#source/client/design-system/cover-link';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function CardGrid(props: CardGridProps): ReactNode {
   return <ul className="card-grid">{props.children}</ul>;

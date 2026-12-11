@@ -3,7 +3,7 @@ import {
   listingPageSource,
   pageText,
   unreachableListingPages,
-} from '#source/adapters/listing/listing-page.ts';
+} from '#source/adapters/listing/listing-page';
 
 const PAGE = [
   '<html><head><meta property="og:title" content="Lance Inicial R$720.000,00">',

@@ -1,4 +1,4 @@
-import type { Endpoint, HttpMethod } from '#source/contract/endpoints.ts';
+import type { Endpoint, HttpMethod } from '#source/contract/endpoints';
 
 export function route<T>(endpoint: Endpoint<unknown, unknown, string>, handler: T): Route<T> {
   return { handler, method: endpoint.method, pattern: endpoint.path };

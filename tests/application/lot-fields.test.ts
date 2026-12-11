@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
-import { importLots } from '#source/application/list-import.ts';
-import { recordLotField } from '#source/application/lot-fields.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { FieldProblem } from '#source/domain/lot-evidence.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { TaskKind } from '#source/domain/tasks.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+import { importLots } from '#source/application/list-import';
+import { recordLotField } from '#source/application/lot-fields';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { EvidenceClass } from '#source/domain/evidence';
+import { LotField } from '#source/domain/lot';
+import { FieldProblem } from '#source/domain/lot-evidence';
+import { TaskKind } from '#source/domain/tasks';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 7_000_000;

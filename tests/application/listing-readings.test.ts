@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { readListing } from '#source/application/listing-readings.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { ListingField, ListingReadingStatus } from '#source/domain/listing-reading.ts';
-import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
+import { readListing } from '#source/application/listing-readings';
+import { ValidationError } from '#source/application/validation-error';
+import { ListingField, ListingReadingStatus } from '#source/domain/listing-reading';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const PAGE_TEXT = 'Apartamento com 2 quartos. Valor de Avaliação: R$ 150.000,00';
 

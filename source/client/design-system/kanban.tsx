@@ -6,7 +6,7 @@ import {
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
+} from '#source/client/design-system/layout';
 import {
   Heading,
   HeadingLevel,
@@ -15,7 +15,7 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
 const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;

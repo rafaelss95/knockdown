@@ -1,4 +1,4 @@
-import type { PostalAddress } from '#source/domain/place.ts';
+import type { PostalAddress } from '#source/domain/place';
 
 const LOOKUP_TIMEOUT_IN_MILLISECONDS = 4000;
 const STATE_CODE_LENGTH = 2;

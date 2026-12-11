@@ -1,12 +1,12 @@
-import type { Database } from '#source/adapters/database/database.ts';
-import type { Person, Ports, PurchaseGroup } from '#source/application/ports.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import { databasePorts } from '#source/adapters/database/ports.ts';
-import { createGroup, signIn } from '#source/application/people.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { GroupRole } from '#source/domain/group.ts';
-import { LotSource, PropertyKind } from '#source/domain/lot.ts';
-import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
+import type { Database } from '#source/adapters/database/database';
+import type { Person, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Lot } from '#source/domain/lot';
+import { databasePorts } from '#source/adapters/database/ports';
+import { createGroup, signIn } from '#source/application/people';
+import { SaleType } from '#source/domain/diligence';
+import { GroupRole } from '#source/domain/group';
+import { LotSource, PropertyKind } from '#source/domain/lot';
+import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const START_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;

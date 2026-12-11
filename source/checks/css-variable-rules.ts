@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { isCssFile } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
+import { isCssFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 type StyleSource = {
   filePath: string;

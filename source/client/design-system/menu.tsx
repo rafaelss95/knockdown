@@ -1,21 +1,21 @@
 import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
+import { Box, BoxLook } from '#source/client/design-system/box';
 import {
   ButtonContent,
   buttonLook,
   ButtonSize,
   ButtonTone,
-} from '#source/client/design-system/button.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+} from '#source/client/design-system/button';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Tooltip } from '#source/client/design-system/tooltip';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 const MENU_OFFSET_IN_PIXELS = 8;
 

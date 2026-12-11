@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-view.tsx';
-import type { FeedEntry } from '#source/contract/shared.ts';
-import { importFilePath } from '#source/client/api/groups.ts';
-import { caixaHeadings, copy } from '#source/client/copy.ts';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view';
+import type { FeedEntry } from '#source/contract/shared';
+import { importFilePath } from '#source/client/api/groups';
+import { caixaHeadings, copy } from '#source/client/copy';
+import { IconKind } from '#source/client/design-system/icon';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import {
   Menu,
   MenuAction,
   MenuAlignment,
   MenuNote,
   MenuTriggerLook,
-} from '#source/client/design-system/menu.tsx';
-import { TagList } from '#source/client/design-system/tag-list.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
-import { formatShortMoment } from '#source/client/format.ts';
+} from '#source/client/design-system/menu';
+import { TagList } from '#source/client/design-system/tag-list';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { formatShortMoment } from '#source/client/format';
 
 export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
   return (

@@ -1,15 +1,15 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { castVote } from '#source/application/votes.ts';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { DeliveryStatus } from '#source/domain/invitation.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { dialogClosed, openDialog } from '#tests/client/controls.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { panelSection } from '#tests/client/sections.ts';
-import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { testPorts } from '#tests/support/ports.ts';
+import { castVote } from '#source/application/votes';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { DeliveryStatus } from '#source/domain/invitation';
+import { markupProblems } from '#tests/client/clean-markup';
+import { dialogClosed, openDialog } from '#tests/client/controls';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { panelSection } from '#tests/client/sections';
+import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { testPorts } from '#tests/support/ports';
 
 const PARTNER_EMAIL = 'partner@example.test';
 

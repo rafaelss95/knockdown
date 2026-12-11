@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest';
-import type { Person, Ports, PurchaseGroup } from '#source/application/ports.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { importLots } from '#source/application/list-import.ts';
+import type { Person, Ports, PurchaseGroup } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { importLots } from '#source/application/list-import';
 import {
   createOpportunity,
   listOpportunities,
   updateDocuments,
-} from '#source/application/opportunities.ts';
-import { moveCard } from '#source/application/pipeline-moves.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { LotSource } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/opportunities';
+import { moveCard } from '#source/application/pipeline-moves';
+import { ValidationError } from '#source/application/validation-error';
+import { LotSource } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const NOTICE_LINK = 'https://example.test/notice.pdf';
 const RECORD_LINK = 'https://example.test/record.pdf';

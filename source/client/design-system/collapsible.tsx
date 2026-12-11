@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Box, BoxLook } from '#source/client/design-system/box';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 export function Collapsible(props: CollapsibleProps): ReactNode {
   return (

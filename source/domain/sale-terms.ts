@@ -5,7 +5,7 @@ import {
   isCalendarDate,
   isClockTime,
   shiftedDate,
-} from '#source/domain/calendar.ts';
+} from '#source/domain/calendar';
 
 const FRESH_CHECK_DAY_COUNT = 7;
 const LAST_MINUTE_OF_DAY = '23:59';

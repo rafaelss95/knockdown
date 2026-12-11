@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ReadingSheet } from '#source/client/design-system/document-sheet.tsx';
-import { Space, Stack, StackElement } from '#source/client/design-system/layout.tsx';
+import { ReadingSheet } from '#source/client/design-system/document-sheet';
+import { Space, Stack, StackElement } from '#source/client/design-system/layout';
 import {
   Heading,
   HeadingLevel,
@@ -8,7 +8,7 @@ import {
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 export function TermsDocument(props: TermsDocumentProps): ReactNode {
   return (

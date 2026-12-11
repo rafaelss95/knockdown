@@ -1,7 +1,7 @@
-import type { Database, PreparedStatement, Row } from '#source/adapters/database/database.ts';
-import type { LotVersion, Opportunity, OpportunityRepository } from '#source/application/ports.ts';
-import { activityStatement } from '#source/adapters/database/activity-repository.ts';
-import { lotFromJson, recordReadingFromJson } from '#source/adapters/database/lot-json.ts';
+import type { Database, PreparedStatement, Row } from '#source/adapters/database/database';
+import type { LotVersion, Opportunity, OpportunityRepository } from '#source/application/ports';
+import { activityStatement } from '#source/adapters/database/activity-repository';
+import { lotFromJson, recordReadingFromJson } from '#source/adapters/database/lot-json';
 import {
   booleanColumn,
   enumMember,
@@ -11,10 +11,10 @@ import {
   nullableTextColumn,
   parseTextArray,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { PurchaseStructure, ShareMode } from '#source/domain/group.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
+} from '#source/adapters/database/rows';
+import { PurchaseStructure, ShareMode } from '#source/domain/group';
+import { LotField } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
 
 export function opportunityRepository(database: Database): OpportunityRepository {
   return {

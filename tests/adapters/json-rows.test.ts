@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows.ts';
+import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows';
 
 const TWO_ROWS_BYTE_COUNT = 26;
 const TWO_ACCENTED_ROWS_CHARACTER_COUNT = 27;

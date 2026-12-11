@@ -1,25 +1,25 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
+import type { LotPageView } from '#source/contract/api';
 import {
   afterAuctionStepLabel,
   afterAuctionStepText,
   copy,
   resaleDocumentLabel,
-} from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { Space } from '#source/client/design-system/layout.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+} from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Space } from '#source/client/design-system/layout';
+import { List, ListItem } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import {
   Paragraph,
   Subheading,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { formatCalendarDate } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { resaleChecklist } from '#source/domain/after-auction.ts';
+} from '#source/client/design-system/typography';
+import { formatCalendarDate } from '#source/client/format';
+import { contentKey } from '#source/client/keys';
+import { resaleChecklist } from '#source/domain/after-auction';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
   return props.view.afterAuction ? (

@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
-import type { Lot, SavedSearch } from '#source/domain/lot.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { lotPhotos } from '#source/domain/lot-photo.ts';
+import type { Lot, SavedSearch } from '#source/domain/lot';
+import { SaleType } from '#source/domain/diligence';
 import {
   lotChanges,
   LotField,
@@ -13,8 +12,9 @@ import {
   PropertyKind,
   usesUrbanAreaPrices,
   withFieldValue,
-} from '#source/domain/lot.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+} from '#source/domain/lot';
+import { lotPhotos } from '#source/domain/lot-photo';
+import { sampleLot } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 4000;

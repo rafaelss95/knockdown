@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import type { FillLevel } from '#source/client/design-system/fill-mark.tsx';
-import { FillMark } from '#source/client/design-system/fill-mark.tsx';
+import type { FillLevel } from '#source/client/design-system/fill-mark';
+import { FillMark } from '#source/client/design-system/fill-mark';
 import {
   Heading,
   HeadingLevel,
   Paragraph,
   Text,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 export enum StepState {
   CURRENT = 'current',

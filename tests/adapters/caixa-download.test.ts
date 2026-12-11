@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { caixaListProbe, unreachableListProbe } from '#source/adapters/caixa/caixa-download.ts';
-import { HttpStatus } from '#source/adapters/http/responses.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
+import { caixaListProbe, unreachableListProbe } from '#source/adapters/caixa/caixa-download';
+import { HttpStatus } from '#source/adapters/http/responses';
+import { repositoryRoot } from '#tests/repository-root';
 
 const REFUSED_STATUS = 403;
 

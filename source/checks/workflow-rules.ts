@@ -1,4 +1,4 @@
-import { isWorkflowFile } from '#source/checks/file-kinds.ts';
+import { isWorkflowFile } from '#source/checks/file-kinds';
 
 const draftCondition = 'github.event.pull_request.draft == false';
 const pullRequestTypes = ['opened', 'ready_for_review', 'reopened', 'synchronize'];

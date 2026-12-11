@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { loadCities } from '#source/adapters/places/cities.ts';
+import { loadCities } from '#source/adapters/places/cities';
 
 const FAILED_STATUS = 500;
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { Debt } from '#source/domain/debt.ts';
-import { isCalendarDate } from '#source/domain/calendar.ts';
+import type { Debt } from '#source/domain/debt';
+import { isCalendarDate } from '#source/domain/calendar';
 import {
   buyerDebtInCents,
   DebtKind,
@@ -12,7 +12,7 @@ import {
   DebtStatus,
   debtTotalInCents,
   hasPropertyTaxDebt,
-} from '#source/domain/debt.ts';
+} from '#source/domain/debt';
 
 const PRINCIPAL_IN_CENTS = 120_000;
 const FINE_IN_CENTS = 2400;

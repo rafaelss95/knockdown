@@ -1,21 +1,16 @@
 import { expect, test } from 'vitest';
-import { recordBid } from '#source/application/bids.ts';
-import { updateDealMember } from '#source/application/deal.ts';
-import { createOpportunity } from '#source/application/opportunities.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { approvedCeiling, castVote, groupDecisions } from '#source/application/votes.ts';
-import { BidStatus } from '#source/domain/bid.ts';
-import {
-  DecisionOutcome,
-  DecisionSubject,
-  VoteChoice,
-  VoteProblem,
-} from '#source/domain/decision.ts';
-import { MemberRole } from '#source/domain/group.ts';
-import { LotSource } from '#source/domain/lot.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import { recordBid } from '#source/application/bids';
+import { updateDealMember } from '#source/application/deal';
+import { createOpportunity } from '#source/application/opportunities';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { approvedCeiling, castVote, groupDecisions } from '#source/application/votes';
+import { BidStatus } from '#source/domain/bid';
+import { DecisionOutcome, DecisionSubject, VoteChoice, VoteProblem } from '#source/domain/decision';
+import { MemberRole } from '#source/domain/group';
+import { LotSource } from '#source/domain/lot';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const GROUP_CEILING_IN_CENTS = 5_642_589;
 const LARGER_CONTRIBUTION_IN_CENTS = 6_000_000;

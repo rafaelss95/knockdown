@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { ListSearchRequest, ListSearchView } from '#source/contract/api.ts';
-import { loadListSearches, removeListSearch, saveListSearch } from '#source/client/api/groups.ts';
+import type { ListSearchRequest, ListSearchView } from '#source/contract/api';
+import { loadListSearches, removeListSearch, saveListSearch } from '#source/client/api/groups';
 
 export function useListSearches(groupId: string): ListSearches {
   const [loaded, setLoaded] = useState<LoadedSearches>({ groupId: '', searches: [] });

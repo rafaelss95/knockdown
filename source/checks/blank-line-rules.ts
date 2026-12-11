@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isAstroFile, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { isAstroFile, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 
 const FRONTMATTER_FENCE_LENGTH = 3;
 

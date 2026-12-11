@@ -1,13 +1,13 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { ReviewRepository, StoredReview } from '#source/application/ports.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { ReviewRepository, StoredReview } from '#source/application/ports';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   parseTextArray,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { allReviewSubjects, Profession } from '#source/domain/review.ts';
+} from '#source/adapters/database/rows';
+import { allReviewSubjects, Profession } from '#source/domain/review';
 
 export function reviewRepository(database: Database): ReviewRepository {
   return {

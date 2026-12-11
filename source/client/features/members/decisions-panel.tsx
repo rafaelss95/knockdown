@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SettingsView } from '#source/contract/api.ts';
+import type { SettingsView } from '#source/contract/api';
 import {
   copy,
   decisionOutcomeText,
@@ -7,14 +7,14 @@ import {
   decisionRuleText,
   groupDecisionTitle,
   voteNamesText,
-} from '#source/client/copy.ts';
-import { Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { formatLocalDay, formatMoney } from '#source/client/format.ts';
-import { lotPath } from '#source/client/paths.ts';
+} from '#source/client/copy';
+import { Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { formatLocalDay, formatMoney } from '#source/client/format';
+import { lotPath } from '#source/client/paths';
 
 export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   const { decisions } = props.view;

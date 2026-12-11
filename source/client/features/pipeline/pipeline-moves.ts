@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { CardDrag } from '#source/client/features/pipeline/card-drag.ts';
-import type { OpportunityListItem } from '#source/contract/shared.ts';
-import { moveCard } from '#source/client/api/lots.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { pipelineRuleLabel, copy, movedText } from '#source/client/copy.ts';
-import { useCardDrag } from '#source/client/features/pipeline/card-drag.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
-import { PipelineColumn, manualMoveProblem } from '#source/domain/pipeline.ts';
+import type { CardDrag } from '#source/client/features/pipeline/card-drag';
+import type { OpportunityListItem } from '#source/contract/shared';
+import { moveCard } from '#source/client/api/lots';
+import { problemsOf } from '#source/client/api/transport';
+import { pipelineRuleLabel, copy, movedText } from '#source/client/copy';
+import { useCardDrag } from '#source/client/features/pipeline/card-drag';
+import { lotTitle } from '#source/client/lot-summary';
+import { PipelineColumn, manualMoveProblem } from '#source/domain/pipeline';
 
 export const pipelineLanes: readonly PipelineLane[] = [
   {

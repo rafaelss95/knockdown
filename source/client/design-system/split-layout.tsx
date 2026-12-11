@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
 
 export function SplitLayout(props: SplitLayoutProps): ReactNode {
   return (

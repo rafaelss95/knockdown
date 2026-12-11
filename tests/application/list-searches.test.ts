@@ -3,10 +3,10 @@ import {
   listSearchesOf,
   removeListSearch,
   saveListSearch,
-} from '#source/application/list-searches.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { ListSearchProblem } from '#source/domain/list-search.ts';
-import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/list-searches';
+import { ValidationError } from '#source/application/validation-error';
+import { ListSearchProblem } from '#source/domain/list-search';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const SAVED_COUNT = 2;
 

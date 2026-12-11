@@ -28,10 +28,6 @@
   "engines": {
     "node": ">=22.23.5 <23"
   },
-  "imports": {
-    "#source/*": "./source/*",
-    "#tests/*": "./tests/*"
-  },
   "name": "knockdown",
   "private": true,
   "scripts": {

@@ -1,9 +1,9 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
-import type { GroupPlan, GroupProblem, Member, ShareMode } from '#source/domain/group.ts';
-import { requireOpportunity } from '#source/application/access.ts';
-import { opportunityScenario } from '#source/application/analysis.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { groupPlan, groupProblems, MemberRole } from '#source/domain/group.ts';
+import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { GroupPlan, GroupProblem, Member, ShareMode } from '#source/domain/group';
+import { requireOpportunity } from '#source/application/access';
+import { opportunityScenario } from '#source/application/analysis';
+import { ValidationError } from '#source/application/validation-error';
+import { groupPlan, groupProblems, MemberRole } from '#source/domain/group';
 
 export async function simulateGroup(
   ports: Ports,

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy.ts';
+import { copy } from '#source/client/copy';
 import {
   Alignment,
   ColumnSize,
@@ -10,9 +10,9 @@ import {
   Space,
   Stack,
   StackElement,
-} from '#source/client/design-system/layout.tsx';
-import { Paragraph } from '#source/client/design-system/typography.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+} from '#source/client/design-system/layout';
+import { Paragraph } from '#source/client/design-system/typography';
+import { markupProblems } from '#tests/client/clean-markup';
 
 test('stacks content in a row or a column with a gap from the spacing scale', () => {
   render(

@@ -2,10 +2,10 @@ import type {
   Environment,
   ExecutionContext,
   ScheduledController,
-} from '#source/infrastructure/cloudflare.ts';
-import { handleRequest } from '#source/adapters/http/application-handler.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
-import { dependencies } from '#source/infrastructure/composition.ts';
+} from '#source/infrastructure/cloudflare';
+import { handleRequest } from '#source/adapters/http/application-handler';
+import { runDailyJob } from '#source/application/pipeline-automation';
+import { dependencies } from '#source/infrastructure/composition';
 
 const worker = {
   fetch: async (request: Request, environment: Environment): Promise<Response> =>

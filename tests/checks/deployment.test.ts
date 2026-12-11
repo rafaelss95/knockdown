@@ -4,7 +4,7 @@ import {
   databaseName,
   deployConfiguration,
   deploySettings,
-} from '#source/checks/deployment.ts';
+} from '#source/checks/deployment';
 
 test('skips the deploy until both Cloudflare secrets exist', () => {
   expect(deploySettings({})).toBeNull();

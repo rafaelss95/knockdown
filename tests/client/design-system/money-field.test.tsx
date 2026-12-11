@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
+import { MoneyField } from '#source/client/design-system/money-field';
 
 test('masks an amount and names it in reais once', () => {
   render(

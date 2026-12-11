@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import type { Digest, DigestAuction } from '#source/application/ports.ts';
-import { digestSubject, digestText } from '#source/adapters/email/digest-email.ts';
-import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier.ts';
-import { DeliveryStatus } from '#source/domain/invitation.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+import type { Digest, DigestAuction } from '#source/application/ports';
+import { digestSubject, digestText } from '#source/adapters/email/digest-email';
+import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
+import { DeliveryStatus } from '#source/domain/invitation';
+import { Verdict } from '#source/domain/verdict';
 
 const BID_IN_CENTS = 7_855_678;
 const MAXIMUM_BID_IN_CENTS = 7_893_057;

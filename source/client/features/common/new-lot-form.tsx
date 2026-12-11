@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { SelectOption } from '#source/client/design-system/select.tsx';
-import type { NewLotRequest } from '#source/contract/api.ts';
-import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import { createLot } from '#source/client/api/groups.ts';
-import { lookUpPostalCode } from '#source/client/api/places.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
+import type { SelectOption } from '#source/client/design-system/select';
+import type { NewLotRequest } from '#source/contract/api';
+import type { ListingSuggestion } from '#source/domain/listing-reading';
+import type { Lot } from '#source/domain/lot';
+import { createLot } from '#source/client/api/groups';
+import { lookUpPostalCode } from '#source/client/api/places';
+import { problemsOf } from '#source/client/api/transport';
 import {
   addressWithPostalCode,
   copy,
@@ -15,33 +15,33 @@ import {
   saleTypeLabel,
   stateNameOf,
   suggestionSourceText,
-} from '#source/client/copy.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Alignment, Stack } from '#source/client/design-system/layout.tsx';
-import { LinkField } from '#source/client/design-system/link-field.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
-import { PostalCodeField } from '#source/client/design-system/postal-code-field.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { SuggestionField } from '#source/client/design-system/suggestion-field.tsx';
-import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { ListingReadingPanel } from '#source/client/features/common/listing-reading-panel.tsx';
-import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names.ts';
-import { centsToField } from '#source/client/format.ts';
-import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
-import { useListingReading } from '#source/client/listing-reading.ts';
-import { lotPath } from '#source/client/paths.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { ListingField } from '#source/domain/listing-reading.ts';
-import { isLinkLocked, lockedLotFields } from '#source/domain/lot-edit.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { stateCodes } from '#source/domain/place.ts';
+} from '#source/client/copy';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { Alignment, Stack } from '#source/client/design-system/layout';
+import { LinkField } from '#source/client/design-system/link-field';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { NumberField } from '#source/client/design-system/number-field';
+import { PostalCodeField } from '#source/client/design-system/postal-code-field';
+import { SelectField } from '#source/client/design-system/select-field';
+import { SuggestionField } from '#source/client/design-system/suggestion-field';
+import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { TextField } from '#source/client/design-system/text-field';
+import { enumValue } from '#source/client/enums';
+import { ListingReadingPanel } from '#source/client/features/common/listing-reading-panel';
+import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
+import { centsToField } from '#source/client/format';
+import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
+import { useListingReading } from '#source/client/listing-reading';
+import { lotPath } from '#source/client/paths';
+import { SaleType } from '#source/domain/diligence';
+import { ListingField } from '#source/domain/listing-reading';
+import { PropertyKind } from '#source/domain/lot';
+import { isLinkLocked, lockedLotFields } from '#source/domain/lot-edit';
+import { stateCodes } from '#source/domain/place';
 
 const STATE_CODE_LENGTH = 2;
 const FLOOR_DIGIT_COUNT = 2;

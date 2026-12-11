@@ -1,16 +1,12 @@
-import type {
-  BoundValue,
-  Database,
-  PreparedStatement,
-} from '#source/adapters/database/database.ts';
+import type { BoundValue, Database, PreparedStatement } from '#source/adapters/database/database';
 import type {
   Activity,
   ImportRepository,
   ListingChange,
   Opportunity,
   VersionRecord,
-} from '#source/application/ports.ts';
-import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows.ts';
+} from '#source/application/ports';
+import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows';
 
 const ACTIVITY_COLUMNS = {
   createdAt: 'created_at',

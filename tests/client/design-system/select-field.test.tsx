@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
+import { SelectField } from '#source/client/design-system/select-field';
 
 test('locks a select with its reason and shows its hint', () => {
   const { container } = render(

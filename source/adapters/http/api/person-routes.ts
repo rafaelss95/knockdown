@@ -1,18 +1,18 @@
-import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
-import type { Route } from '#source/adapters/http/router.ts';
-import type { InvitationsView, JoinedGroupView, PersonView } from '#source/contract/api.ts';
-import { parameter } from '#source/adapters/http/api/api-context.ts';
-import { jsonValue } from '#source/adapters/http/api/json-body.ts';
-import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { route } from '#source/adapters/http/router.ts';
+import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
+import type { Route } from '#source/adapters/http/router';
+import type { InvitationsView, JoinedGroupView, PersonView } from '#source/contract/api';
+import { parameter } from '#source/adapters/http/api/api-context';
+import { jsonValue } from '#source/adapters/http/api/json-body';
+import { jsonResponse } from '#source/adapters/http/responses';
+import { route } from '#source/adapters/http/router';
 import {
   acceptInvitation,
   declineInvitation,
   myInvitations,
-} from '#source/application/invitations.ts';
-import { renamePerson } from '#source/application/people.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
-import { parseDisplayNameRequest } from '#source/contract/requests.ts';
+} from '#source/application/invitations';
+import { renamePerson } from '#source/application/people';
+import { endpoints } from '#source/contract/endpoints';
+import { parseDisplayNameRequest } from '#source/contract/requests';
 
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.acceptInvitation, accept),

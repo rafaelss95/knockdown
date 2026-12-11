@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy } from '#source/client/copy.ts';
-import { Dialog, Sheet } from '#source/client/design-system/dialog.tsx';
-import { phoneScreen } from '#tests/client/phone-screen.ts';
+import { copy } from '#source/client/copy';
+import { Dialog, Sheet } from '#source/client/design-system/dialog';
+import { phoneScreen } from '#tests/client/phone-screen';
 
 test('opens a dialog as a bottom sheet on a phone and closes it from inside', async () => {
   phoneScreen();

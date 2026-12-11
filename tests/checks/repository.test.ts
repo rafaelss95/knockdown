@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { commitTypeTokens } from '#source/checks/commit-type.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
+import { commitTypeTokens } from '#source/checks/commit-type';
+import { repositoryRoot } from '#tests/repository-root';
 
 const LIST_MARKER_LENGTH = 2;
 

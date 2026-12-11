@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { ListFilter } from '#source/application/list-filter.ts';
-import type { OpportunityListItem } from '#source/application/opportunities.ts';
-import type { Lot } from '#source/domain/lot.ts';
+import type { ListFilter } from '#source/application/list-filter';
+import type { OpportunityListItem } from '#source/application/opportunities';
+import type { Lot } from '#source/domain/lot';
 import {
   emptyListFilter,
   filterOpportunities,
@@ -9,17 +9,17 @@ import {
   LotOrder,
   pageOf,
   sortedLots,
-} from '#source/application/list-filter.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { listOpportunities } from '#source/application/opportunities.ts';
-import { moveCard } from '#source/application/pipeline-moves.ts';
-import { castVote } from '#source/application/votes.ts';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/list-filter';
+import { importLots } from '#source/application/list-import';
+import { listOpportunities } from '#source/application/opportunities';
+import { moveCard } from '#source/application/pipeline-moves';
+import { castVote } from '#source/application/votes';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { SaleType } from '#source/domain/diligence';
+import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;

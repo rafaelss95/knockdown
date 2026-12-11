@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function ProgressBar(props: ProgressBarProps): ReactNode {
   const id = useId();

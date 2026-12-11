@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
-import { useFormEdit } from '#source/client/design-system/form-edit.ts';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { useFormEdit } from '#source/client/design-system/form-edit';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 const LIST_OFFSET_IN_PIXELS = 6;
 

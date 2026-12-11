@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { AlertRegion } from '#source/client/design-system/alert-region.tsx';
-import { Box, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
-import { Space, Stack } from '#source/client/design-system/layout.tsx';
-import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { AlertRegion } from '#source/client/design-system/alert-region';
+import { Box, BoxLook, BoxTone } from '#source/client/design-system/box';
+import { Icon } from '#source/client/design-system/icon';
+import { Space, Stack } from '#source/client/design-system/layout';
+import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography';
 
 export enum CalloutTone {
   DANGER = 'danger',

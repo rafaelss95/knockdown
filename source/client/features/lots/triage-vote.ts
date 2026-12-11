@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { OpportunityListItem } from '#source/contract/shared.ts';
-import type { VoteChoice } from '#source/domain/decision.ts';
-import { castVote } from '#source/client/api/lots.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { DecisionSubject } from '#source/domain/decision.ts';
+import type { OpportunityListItem } from '#source/contract/shared';
+import type { VoteChoice } from '#source/domain/decision';
+import { castVote } from '#source/client/api/lots';
+import { problemsOf } from '#source/client/api/transport';
+import { DecisionSubject } from '#source/domain/decision';
 
 export function useTriageVote(item: () => OpportunityListItem, onChanged: () => void): TriageVote {
   const [problems, setProblems] = useState<readonly string[]>([]);

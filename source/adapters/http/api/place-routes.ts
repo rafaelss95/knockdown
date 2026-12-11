@@ -1,11 +1,11 @@
-import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
-import type { Route } from '#source/adapters/http/router.ts';
-import type { CitiesView, PostalAddressView } from '#source/contract/api.ts';
-import { parameter } from '#source/adapters/http/api/api-context.ts';
-import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { route } from '#source/adapters/http/router.ts';
-import { postalAddress, stateCities } from '#source/application/places.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
+import type { Route } from '#source/adapters/http/router';
+import type { CitiesView, PostalAddressView } from '#source/contract/api';
+import { parameter } from '#source/adapters/http/api/api-context';
+import { jsonResponse } from '#source/adapters/http/responses';
+import { route } from '#source/adapters/http/router';
+import { postalAddress, stateCities } from '#source/application/places';
+import { endpoints } from '#source/contract/endpoints';
 
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.postalCode, address),

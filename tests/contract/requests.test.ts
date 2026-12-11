@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { allEndpoints, endpoints, HttpMethod } from '#source/contract/endpoints.ts';
-import { carriedProblems } from '#source/contract/request-body.ts';
+import { ValidationError } from '#source/application/validation-error';
+import { allEndpoints, endpoints, HttpMethod } from '#source/contract/endpoints';
+import { carriedProblems } from '#source/contract/request-body';
 import {
   parseClassifyRequest,
   parseDebtRequest,
@@ -13,11 +13,11 @@ import {
   parseMoveRequest,
   parseNewGroupRequest,
   parseVoteRequest,
-} from '#source/contract/requests.ts';
-import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt.ts';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { SelectionProblem } from '#source/domain/lot-selection.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
+} from '#source/contract/requests';
+import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { SelectionProblem } from '#source/domain/lot-selection';
+import { PipelineColumn } from '#source/domain/pipeline';
 
 const BODY_PROBLEM = 'request-body';
 const FILE_PROBLEM = 'request-file';

@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import type { DossierView } from '#source/contract/api.ts';
-import { copy, lotNumberText } from '#source/client/copy.ts';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { CheckboxField } from '#source/client/design-system/checkbox-field.tsx';
-import { DocumentHeader } from '#source/client/design-system/document-sheet.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { formatDateTime } from '#source/client/format.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
-import { groupLotsPath, lotPath } from '#source/client/paths.ts';
+import type { DossierView } from '#source/contract/api';
+import { copy, lotNumberText } from '#source/client/copy';
+import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { CheckboxField } from '#source/client/design-system/checkbox-field';
+import { DocumentHeader } from '#source/client/design-system/document-sheet';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { formatDateTime } from '#source/client/format';
+import { lotTitle } from '#source/client/lot-summary';
+import { groupLotsPath, lotPath } from '#source/client/paths';
 
 export enum PrintedPart {
   COST_SHEET = 'costSheet',

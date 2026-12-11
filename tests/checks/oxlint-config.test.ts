@@ -4,8 +4,8 @@ import { expect, test } from 'vitest';
 import {
   oxlintConfigProblems,
   oxlintIgnoredMagicNumberListMessage,
-} from '#source/checks/oxlint-rules.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
+} from '#source/checks/oxlint-rules';
+import { repositoryRoot } from '#tests/repository-root';
 
 const magic =
   '"no-magic-numbers": ["error", { "detectObjects": false, "ignore": [-1, 0, 1], "ignoreArrayIndexes": true, "ignoreEnums": true, "ignoreDefaultValues": true, "ignoreClassFieldInitialValues": true, "ignoreNumericLiteralTypes": true, "ignoreReadonlyClassProperties": true, "ignoreTypeIndexes": true }]';

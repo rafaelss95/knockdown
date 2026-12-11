@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { HttpStatus } from '#source/adapters/http/responses.ts';
-import { dependencies, keyFetcher } from '#source/infrastructure/composition.ts';
-import worker from '#source/infrastructure/worker.ts';
-import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
+import { HttpStatus } from '#source/adapters/http/responses';
+import { dependencies, keyFetcher } from '#source/infrastructure/composition';
+import worker from '#source/infrastructure/worker';
+import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const LOCAL_URL = 'http://localhost/api/groups';
 

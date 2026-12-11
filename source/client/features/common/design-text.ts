@@ -1,5 +1,5 @@
-import type { DesignText } from '#source/client/design-system/design-text.ts';
-import { copy, problemText, rangeText } from '#source/client/copy.ts';
+import type { DesignText } from '#source/client/design-system/design-text';
+import { copy, problemText, rangeText } from '#source/client/copy';
 
 export const applicationDesignText: DesignText = {
   cancel: copy.cancel,

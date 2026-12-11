@@ -1,6 +1,6 @@
-import type { PostalAddress } from '#source/domain/place.ts';
-import { callApi } from '#source/client/api/transport.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+import type { PostalAddress } from '#source/domain/place';
+import { callApi } from '#source/client/api/transport';
+import { endpoints } from '#source/contract/endpoints';
 
 export async function lookUpPostalCode(digits: string): Promise<PostalAddress | null> {
   try {

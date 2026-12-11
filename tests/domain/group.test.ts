@@ -11,7 +11,7 @@ import {
   ShareMode,
   shareWeights,
   typedShareGap,
-} from '#source/domain/group.ts';
+} from '#source/domain/group';
 import {
   FIRST_CONTRIBUTION_IN_CENTS,
   FOURTH_CONTRIBUTION_IN_CENTS,
@@ -20,7 +20,7 @@ import {
   referenceScenario,
   SECOND_CONTRIBUTION_IN_CENTS,
   THIRD_CONTRIBUTION_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const MATCHING_CONTRIBUTION_IN_CENTS = 4_500_000;
 const LARGE_CONTRIBUTION_IN_CENTS = 6_000_000;

@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
-import type { Comparable } from '#source/domain/comparable.ts';
+import type { Comparable } from '#source/domain/comparable';
 import {
   comparableProblems,
   ComparableProblem,
   ComparableReach,
   comparableSummary,
   pricePerSquareMeter,
-} from '#source/domain/comparable.ts';
+} from '#source/domain/comparable';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;

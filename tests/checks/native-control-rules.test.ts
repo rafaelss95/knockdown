@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { nativeControlProblems } from '#source/checks/native-control-rules.ts';
+import { nativeControlProblems } from '#source/checks/native-control-rules';
 
 const parts = join('/repo', 'source', 'client', 'design-system');
 const screens = join('/repo', 'source', 'client', 'features', 'lots');

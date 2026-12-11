@@ -1,4 +1,4 @@
-import type { Person, Ports } from '#source/application/ports.ts';
+import type { Person, Ports } from '#source/application/ports';
 
 export function parameter(context: ApiContext, name: string): string {
   return context.parameters[name] ?? '';

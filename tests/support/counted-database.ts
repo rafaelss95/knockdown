@@ -1,4 +1,4 @@
-import type { Database } from '#source/adapters/database/database.ts';
+import type { Database } from '#source/adapters/database/database';
 
 export function countedDatabase(database: Database): CountedDatabase {
   const counter = { queryCount: 0 };

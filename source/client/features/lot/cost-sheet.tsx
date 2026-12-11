@@ -1,43 +1,43 @@
 import type { ReactNode } from 'react';
-import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
-import type { CostLineRequest, LotPageView } from '#source/contract/api.ts';
-import type { LotAnalysis, StoredCostLine } from '#source/contract/shared.ts';
-import type { CostLine } from '#source/domain/cost-line.ts';
-import { removeCostLine, saveCostLine } from '#source/client/api/lots.ts';
+import type { TriggerRow } from '#source/client/design-system/trigger-row';
+import type { CostLineRequest, LotPageView } from '#source/contract/api';
+import type { LotAnalysis, StoredCostLine } from '#source/contract/shared';
+import type { CostLine } from '#source/domain/cost-line';
+import { removeCostLine, saveCostLine } from '#source/client/api/lots';
 import {
   copy,
   costGroupLabel,
   costKindLabel,
   evidenceLabel,
   timingLabel,
-} from '#source/client/copy.ts';
-import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { CheckboxField } from '#source/client/design-system/checkbox-field.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Space } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
+} from '#source/client/copy';
+import { Button, ButtonTone } from '#source/client/design-system/button';
+import { CheckboxField } from '#source/client/design-system/checkbox-field';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { Space } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextField } from '#source/client/design-system/text-field';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { evidenceFill } from '#source/client/features/common/evidence-fill.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
-import { basisPointsToField, centsToField, formatMoney } from '#source/client/format.ts';
-import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { evidenceFill } from '#source/client/features/common/evidence-fill';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
+import { basisPointsToField, centsToField, formatMoney } from '#source/client/format';
+import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
+import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line';
+import { EvidenceClass } from '#source/domain/evidence';
 
 const groupOptions = Object.values(CostGroup).map((group) => ({
   label: costGroupLabel(group),

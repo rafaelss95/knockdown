@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 
 const TIME_CONSTANT_MILLISECONDS_SUFFIX = '_IN_MILLISECONDS';
 const timeMeasurePattern =

@@ -1,8 +1,8 @@
 import { cleanup } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { provideDesignText } from '#source/client/design-system/design-text.ts';
-import { applicationDesignText } from '#source/client/features/common/design-text.ts';
+import { provideDesignText } from '#source/client/design-system/design-text';
+import { applicationDesignText } from '#source/client/features/common/design-text';
 
 MotionGlobalConfig.skipAnimations = true;
 provideDesignText(applicationDesignText);

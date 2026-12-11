@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest';
 import {
   BOOLEAN_PREFIXES,
   booleanPrefixViolationMessage,
-} from '#source/checks/boolean-prefix-rules.ts';
-import { formatList } from '#source/checks/format-list.ts';
-import { oxlintIgnoredMagicNumberListMessage } from '#source/checks/oxlint-rules.ts';
+} from '#source/checks/boolean-prefix-rules';
+import { formatList } from '#source/checks/format-list';
+import { oxlintIgnoredMagicNumberListMessage } from '#source/checks/oxlint-rules';
 
 describe('format list helper', () => {
   test('joins lists for guardrail messages', () => {

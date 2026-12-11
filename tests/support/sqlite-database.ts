@@ -3,8 +3,8 @@ import type {
   Database,
   PreparedStatement,
   Row,
-} from '#source/adapters/database/database.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
+} from '#source/adapters/database/database';
+import { repositoryRoot } from '#tests/repository-root';
 
 const { readdirSync, readFileSync } = process.getBuiltinModule('node:fs');
 const { join } = process.getBuiltinModule('node:path');

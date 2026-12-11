@@ -1,7 +1,7 @@
-import type { MissingInput, Scenario, ScenarioResult } from '#source/domain/scenario.ts';
-import { largestAtLeast } from '#source/domain/bisection.ts';
-import { pessimisticProfit } from '#source/domain/scenario-cases.ts';
-import { evaluateScenario } from '#source/domain/scenario.ts';
+import type { MissingInput, Scenario, ScenarioResult } from '#source/domain/scenario';
+import { largestAtLeast } from '#source/domain/bisection';
+import { evaluateScenario } from '#source/domain/scenario';
+import { pessimisticProfit } from '#source/domain/scenario-cases';
 
 export enum Verdict {
   AT_RISK = 'at-risk',

@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
-import { SuggestionField } from '#source/client/design-system/suggestion-field.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+import { SuggestionField } from '#source/client/design-system/suggestion-field';
+import { markupProblems } from '#tests/client/clean-markup';
 
 const LABEL = 'Já usados no grupo:';
 const SHOWN_COUNT = 6;

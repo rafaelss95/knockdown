@@ -1,13 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { createOpportunity } from '#source/application/opportunities.ts';
-import { signIn } from '#source/application/people.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, chooseSuggestion } from '#tests/client/controls.ts';
-import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
-import { sampleLot, testPorts } from '#tests/support/ports.ts';
+import { createOpportunity } from '#source/application/opportunities';
+import { signIn } from '#source/application/people';
+import { PropertyKind } from '#source/domain/lot';
+import { markupProblems } from '#tests/client/clean-markup';
+import { chooseOption, chooseSuggestion } from '#tests/client/controls';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { sampleLot, testPorts } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 12_000_000;
 const FLOOR_NUMBER = 3;

@@ -1,30 +1,30 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-view.tsx';
-import type { FormSubmit } from '#source/client/forms.ts';
+import type { DataColumn } from '#source/client/design-system/data-view';
+import type { FormSubmit } from '#source/client/forms';
 import type {
   GroupSimulationRequest,
   GroupSimulationView,
   LotPageView,
-} from '#source/contract/api.ts';
-import type { GroupPlan } from '#source/domain/group.ts';
-import { simulateGroup } from '#source/client/api/lots.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy.ts';
-import { Button } from '#source/client/design-system/button.tsx';
-import { DataView } from '#source/client/design-system/data-view.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { PageForm } from '#source/client/design-system/page-form.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
+} from '#source/contract/api';
+import type { GroupPlan } from '#source/domain/group';
+import { simulateGroup } from '#source/client/api/lots';
+import { problemsOf } from '#source/client/api/transport';
+import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy';
+import { Button } from '#source/client/design-system/button';
+import { DataView } from '#source/client/design-system/data-view';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { PageForm } from '#source/client/design-system/page-form';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectField } from '#source/client/design-system/select-field';
+import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
 import {
   basisPointsToField,
   centsToField,
@@ -32,9 +32,9 @@ import {
   formatPercent,
   parseBasisPoints,
   parseCents,
-} from '#source/client/format.ts';
-import { FormError, formText, formTexts, submittedForm } from '#source/client/forms.ts';
-import { ShareMode } from '#source/domain/group.ts';
+} from '#source/client/format';
+import { FormError, formText, formTexts, submittedForm } from '#source/client/forms';
+import { ShareMode } from '#source/domain/group';
 
 const EXTRA_ROW_COUNT = 2;
 const shareModeOptions = Object.values(ShareMode).map((mode) => ({

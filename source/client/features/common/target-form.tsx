@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
-import type { ButtonTone } from '#source/client/design-system/button.tsx';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
-import { saveAssumptions, settlePipeline } from '#source/client/api/groups.ts';
-import { copy, defaultPlaceholder } from '#source/client/copy.ts';
-import { ButtonSize } from '#source/client/design-system/button.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { basisPointsToField } from '#source/client/format.ts';
-import { optionalBasisPoints } from '#source/client/forms.ts';
-import { defaultAssumptions } from '#source/contract/shared.ts';
+import type { ButtonTone } from '#source/client/design-system/button';
+import type { IconKind } from '#source/client/design-system/icon';
+import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
+import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
+import { copy, defaultPlaceholder } from '#source/client/copy';
+import { ButtonSize } from '#source/client/design-system/button';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { basisPointsToField } from '#source/client/format';
+import { optionalBasisPoints } from '#source/client/forms';
+import { defaultAssumptions } from '#source/contract/shared';
 
 const TARGET_FIELD = 'targetReturnInBasisPoints';
 

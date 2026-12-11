@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { isTypeScriptSourceFile } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
+import { isTypeScriptSourceFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 const stylePath = join('source', 'client', 'main.css');
 const RULE_PATTERN = /([^{}]+)\{([^{}]*)\}/gu;

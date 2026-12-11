@@ -1,30 +1,30 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
-import type { CityPrice } from '#source/contract/shared.ts';
-import { saveAssumptions, settlePipeline } from '#source/client/api/groups.ts';
-import { assumedLotText, copy, defaultPlaceholder } from '#source/client/copy.ts';
-import { ButtonSize } from '#source/client/design-system/button.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { basisPointsToField, centsToField, parseCents } from '#source/client/format.ts';
+import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
+import type { CityPrice } from '#source/contract/shared';
+import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
+import { assumedLotText, copy, defaultPlaceholder } from '#source/client/copy';
+import { ButtonSize } from '#source/client/design-system/button';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { NumberField } from '#source/client/design-system/number-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { TextField } from '#source/client/design-system/text-field';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { basisPointsToField, centsToField, parseCents } from '#source/client/format';
 import {
   formTexts,
   optionalBasisPoints,
   optionalCents,
   optionalWholeNumber,
-} from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { defaultAssumptions } from '#source/contract/shared.ts';
+} from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
+import { defaultAssumptions } from '#source/contract/shared';
 
 enum AssumptionUnit {
   MONEY = 'money',

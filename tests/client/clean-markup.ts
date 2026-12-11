@@ -1,7 +1,7 @@
-import { classProblems } from '#source/checks/class-rules.ts';
-import { hrefProblems } from '#source/checks/href-rules.ts';
-import { pageIdentifierProblems } from '#source/checks/identifier-rules.ts';
-import { labelProblems } from '#source/checks/label-rules.ts';
+import { classProblems } from '#source/checks/class-rules';
+import { hrefProblems } from '#source/checks/href-rules';
+import { pageIdentifierProblems } from '#source/checks/identifier-rules';
+import { labelProblems } from '#source/checks/label-rules';
 
 const openingTag = /<[a-z][^<>]*>/gu;
 const libraryMarker =

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import type { FillLevel } from '#source/client/design-system/fill-mark.tsx';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
-import { FillMark } from '#source/client/design-system/fill-mark.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+import type { FillLevel } from '#source/client/design-system/fill-mark';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { FillMark } from '#source/client/design-system/fill-mark';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
   const { row } = props;

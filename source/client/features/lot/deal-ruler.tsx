@@ -1,27 +1,27 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import type { LotAnalysis } from '#source/contract/shared.ts';
-import { saveScenario, simulateBid } from '#source/client/api/lots.ts';
-import { copy } from '#source/client/copy.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { FigureList, FigureTone } from '#source/client/design-system/figure-list.tsx';
-import { InlineForm, ValueBox } from '#source/client/design-system/inline-form.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ScrubSlider } from '#source/client/design-system/scrub-slider.tsx';
-import { SegmentBar, SegmentBarSize } from '#source/client/design-system/segment-bar.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { hammerMark, rulerSegments } from '#source/client/features/common/ruler-parts.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatMoney, formatPercent } from '#source/client/format.ts';
+import type { LotPageView } from '#source/contract/api';
+import type { LotAnalysis } from '#source/contract/shared';
+import { saveScenario, simulateBid } from '#source/client/api/lots';
+import { copy } from '#source/client/copy';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { FigureList, FigureTone } from '#source/client/design-system/figure-list';
+import { InlineForm, ValueBox } from '#source/client/design-system/inline-form';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ScrubSlider } from '#source/client/design-system/scrub-slider';
+import { SegmentBar, SegmentBarSize } from '#source/client/design-system/segment-bar';
+import { useNotify } from '#source/client/design-system/toast';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { hammerMark, rulerSegments } from '#source/client/features/common/ruler-parts';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatMoney, formatPercent } from '#source/client/format';
 import {
   rulerGeometry,
   rulerHeight,
   rulerWidth,
   tickPositions,
   tickWidth,
-} from '#source/client/ruler-geometry.ts';
+} from '#source/client/ruler-geometry';
 
 const SIMULATION_DELAY_IN_MILLISECONDS = 120;
 const CENTS_PER_REAL = 100;

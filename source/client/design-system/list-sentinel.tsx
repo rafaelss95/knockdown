@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Spinner } from '#source/client/design-system/spinner.tsx';
-import { Status, TextSize, TextWeight } from '#source/client/design-system/typography.tsx';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { designText } from '#source/client/design-system/design-text';
+import { Spinner } from '#source/client/design-system/spinner';
+import { Status, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function ListSentinel(props: ListSentinelProps): ReactNode {
   return (

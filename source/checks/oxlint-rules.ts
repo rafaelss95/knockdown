@@ -1,5 +1,5 @@
-import { isOxlintConfigFile } from '#source/checks/file-kinds.ts';
-import { formatList } from '#source/checks/format-list.ts';
+import { isOxlintConfigFile } from '#source/checks/file-kinds';
+import { formatList } from '#source/checks/format-list';
 
 const commentMarkerLength = 2;
 const recommendedCategories = ['correctness', 'pedantic', 'perf', 'style', 'suspicious'];

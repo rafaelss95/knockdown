@@ -1,10 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  LiveMode,
-  Paragraph,
-  TextSize,
-  TextTone,
-} from '#source/client/design-system/typography.tsx';
+import { LiveMode, Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function LiveRegion(props: LiveRegionProps): ReactNode {
   return (

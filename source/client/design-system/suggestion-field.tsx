@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Field } from '@base-ui/react/field';
-import type { FieldProps, InputFormat } from '#source/client/design-system/text-input.tsx';
-import { keptText } from '#source/client/design-system/masks.ts';
-import { sameLabel, TextInput } from '#source/client/design-system/text-input.tsx';
+import type { FieldProps, InputFormat } from '#source/client/design-system/text-input';
+import { keptText } from '#source/client/design-system/masks';
+import { sameLabel, TextInput } from '#source/client/design-system/text-input';
 
 const MAXIMUM_SHOWN_COUNT = 6;
 const LIST_OFFSET_IN_PIXELS = 4;

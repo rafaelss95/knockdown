@@ -1,7 +1,7 @@
-import type { BarMark, BarSegment } from '#source/client/design-system/segment-bar.tsx';
-import type { RulerGeometry } from '#source/client/ruler-geometry.ts';
-import { SegmentTone } from '#source/client/design-system/segment-bar.tsx';
-import { hammerPosition, hammerWidth } from '#source/client/ruler-geometry.ts';
+import type { BarMark, BarSegment } from '#source/client/design-system/segment-bar';
+import type { RulerGeometry } from '#source/client/ruler-geometry';
+import { SegmentTone } from '#source/client/design-system/segment-bar';
+import { hammerPosition, hammerWidth } from '#source/client/ruler-geometry';
 
 export function rulerSegments(geometry: RulerGeometry): readonly BarSegment[] {
   return [

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { verdictLabel } from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { TextTone } from '#source/client/design-system/typography.tsx';
-import { Verdict } from '#source/domain/verdict.ts';
+import { verdictLabel } from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { IconKind } from '#source/client/design-system/icon';
+import { TextTone } from '#source/client/design-system/typography';
+import { Verdict } from '#source/domain/verdict';
 
 export function VerdictBadge(props: VerdictBadgeProps): ReactNode {
   return (

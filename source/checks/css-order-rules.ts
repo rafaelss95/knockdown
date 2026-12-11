@@ -1,4 +1,4 @@
-import { isCssFile } from '#source/checks/file-kinds.ts';
+import { isCssFile } from '#source/checks/file-kinds';
 
 const commentMarkLength = 2;
 const maximumOrderPasses = 8;

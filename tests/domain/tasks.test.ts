@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest';
-import type { TaskFacts } from '#source/domain/tasks.ts';
-import { ChecklistItem } from '#source/domain/diligence.ts';
-import { GroupProblem } from '#source/domain/group.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { Profession } from '#source/domain/review.ts';
-import { ScenarioInput } from '#source/domain/scenario.ts';
+import type { TaskFacts } from '#source/domain/tasks';
+import { ChecklistItem } from '#source/domain/diligence';
+import { GroupProblem } from '#source/domain/group';
+import { LotField } from '#source/domain/lot';
+import { Profession } from '#source/domain/review';
+import { ScenarioInput } from '#source/domain/scenario';
 import {
   criticalTaskCount,
   derivedTasks,
   TaskEffect,
   taskEffects,
   TaskKind,
-} from '#source/domain/tasks.ts';
+} from '#source/domain/tasks';
 
 const settled: TaskFacts = {
   bidderId: null,

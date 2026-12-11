@@ -1,7 +1,7 @@
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { Lot, LotFieldValue } from '#source/domain/lot.ts';
-import { EvidenceClass, evidenceProblem } from '#source/domain/evidence.ts';
-import { isFloorNumber, LotField, lotFieldValue } from '#source/domain/lot.ts';
+import type { Evidence } from '#source/domain/evidence';
+import type { Lot, LotFieldValue } from '#source/domain/lot';
+import { EvidenceClass, evidenceProblem } from '#source/domain/evidence';
+import { isFloorNumber, LotField, lotFieldValue } from '#source/domain/lot';
 
 export enum FieldProblem {
   CLASS_WITHOUT_VALUE = 'class-without-value',

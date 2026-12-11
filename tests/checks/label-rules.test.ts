@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { labelProblems } from '#source/checks/label-rules.ts';
+import { labelProblems } from '#source/checks/label-rules';
 
 test('accepts a field with a label, a wrapping label, or an accessible name', () => {
   const markup = [

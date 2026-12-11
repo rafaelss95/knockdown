@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, openPhotosText, photoCounterText } from '#source/client/copy.ts';
-import { PhotoGallery } from '#source/client/design-system/photo-gallery.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+import { copy, openPhotosText, photoCounterText } from '#source/client/copy';
+import { PhotoGallery } from '#source/client/design-system/photo-gallery';
+import { markupProblems } from '#tests/client/clean-markup';
 
 const labels = {
   counter: photoCounterText,

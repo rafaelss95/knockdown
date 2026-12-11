@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
+import { DecimalField } from '#source/client/design-system/decimal-field';
 
 test('keeps digits, groups thousands and stops at two decimals', () => {
   render(

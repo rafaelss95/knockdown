@@ -1,4 +1,4 @@
-import type { Lot, LotSource } from '#source/domain/lot.ts';
+import type { Lot, LotSource } from '#source/domain/lot';
 
 export function lotPhotos(lot: Lot, readAt: string): readonly LotPhoto[] {
   const link = lot.photoLink?.trim() ?? '';

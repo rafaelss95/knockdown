@@ -1,7 +1,12 @@
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
+const importAliases = [
+  { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
+  { find: /^#tests\//u, replacement: fileURLToPath(new URL('tests/', import.meta.url)) },
+];
 const COVERAGE_BRANCH_MINIMUM_IN_PERCENT = 89;
 
 export default defineConfig({
@@ -20,6 +25,7 @@ export default defineConfig({
     },
     projects: [
       {
+        resolve: { alias: importAliases },
         test: {
           environment: 'node',
           exclude: ['**/dist/**', '**/node_modules/**', 'tests/client/**'],
@@ -29,6 +35,7 @@ export default defineConfig({
       },
       {
         plugins: [react()],
+        resolve: { alias: importAliases },
         test: {
           environment: 'jsdom',
           include: ['tests/client/**/*.test.{ts,tsx}'],

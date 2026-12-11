@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react';
-import type { GroupBid } from '#source/contract/shared.ts';
+import type { GroupBid } from '#source/contract/shared';
 import {
   copy,
   lotNumberText,
   paymentMethodLabel,
   registeredText,
   stageLabel,
-} from '#source/client/copy.ts';
-import { CoverLink } from '#source/client/design-system/cover-link.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { Thumbnail } from '#source/client/design-system/thumbnail.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
-import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
-import { lotPath } from '#source/client/paths.ts';
-import { isAboveCeiling } from '#source/domain/bid.ts';
-import { calendarDateOf } from '#source/domain/calendar.ts';
+} from '#source/client/copy';
+import { CoverLink } from '#source/client/design-system/cover-link';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { Thumbnail } from '#source/client/design-system/thumbnail';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { formatCalendarDate, formatMoney } from '#source/client/format';
+import { lotTitle } from '#source/client/lot-summary';
+import { lotPath } from '#source/client/paths';
+import { isAboveCeiling } from '#source/domain/bid';
+import { calendarDateOf } from '#source/domain/calendar';
 
 export function BidLot(props: BidRowProps): ReactNode {
   const { bid, opportunity } = props.item;

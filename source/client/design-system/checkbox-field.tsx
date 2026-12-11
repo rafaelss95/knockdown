@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { useId } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 export function CheckboxField(props: CheckboxFieldProps): ReactNode {
   const id = useId();

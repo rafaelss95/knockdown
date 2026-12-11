@@ -1,28 +1,28 @@
 import type { ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router';
-import type { SettingsView } from '#source/contract/api.ts';
-import { loadSettings } from '#source/client/api/groups.ts';
-import { adminLinkText, copy, groupSummaryText } from '#source/client/copy.ts';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { SplitLayout } from '#source/client/design-system/split-layout.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { AdminAction, askedAdminAction } from '#source/client/features/members/admin-action.ts';
-import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel.tsx';
-import { DecisionsPanel } from '#source/client/features/members/decisions-panel.tsx';
+import type { SettingsView } from '#source/contract/api';
+import { loadSettings } from '#source/client/api/groups';
+import { adminLinkText, copy, groupSummaryText } from '#source/client/copy';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { IconKind } from '#source/client/design-system/icon';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { SplitLayout } from '#source/client/design-system/split-layout';
+import { Loaded } from '#source/client/features/common/loaded';
+import { AdminAction, askedAdminAction } from '#source/client/features/members/admin-action';
+import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel';
+import { DecisionsPanel } from '#source/client/features/members/decisions-panel';
 import {
   EditGroupForm,
   InvitationsPanel,
   InviteForm,
   MembersPanel,
-} from '#source/client/features/members/members-panel.tsx';
-import { PilotPanel } from '#source/client/features/members/pilot-panel.tsx';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { groupsPath } from '#source/client/paths.ts';
-import { GroupRole } from '#source/domain/group.ts';
+} from '#source/client/features/members/members-panel';
+import { PilotPanel } from '#source/client/features/members/pilot-panel';
+import { useLoadedView } from '#source/client/loaded-view';
+import { usePageTitle } from '#source/client/page-title';
+import { groupsPath } from '#source/client/paths';
+import { GroupRole } from '#source/domain/group';
 
 export function MembersScreen(): ReactNode {
   const params = useParams();

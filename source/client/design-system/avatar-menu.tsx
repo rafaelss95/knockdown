@@ -1,14 +1,9 @@
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
-import {
-  Paragraph,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
+import { Icon } from '#source/client/design-system/icon';
+import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
 

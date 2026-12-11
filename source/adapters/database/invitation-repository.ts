@@ -1,7 +1,7 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { Invitation, InvitationRepository } from '#source/application/ports.ts';
-import { enumMember, textColumn } from '#source/adapters/database/rows.ts';
-import { DeliveryStatus, InvitationStatus } from '#source/domain/invitation.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { Invitation, InvitationRepository } from '#source/application/ports';
+import { enumMember, textColumn } from '#source/adapters/database/rows';
+import { DeliveryStatus, InvitationStatus } from '#source/domain/invitation';
 
 export function invitationRepository(database: Database): InvitationRepository {
   return {

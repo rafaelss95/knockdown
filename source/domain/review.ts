@@ -1,6 +1,6 @@
-import type { SaleType } from '#source/domain/diligence.ts';
-import { isCalendarDate } from '#source/domain/calendar.ts';
-import { checklist, ChecklistItem } from '#source/domain/diligence.ts';
+import type { SaleType } from '#source/domain/diligence';
+import { isCalendarDate } from '#source/domain/calendar';
+import { checklist, ChecklistItem } from '#source/domain/diligence';
 
 export enum DealAssumption {
   DEBT_PAYER = 'debt-payer',

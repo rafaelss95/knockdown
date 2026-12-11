@@ -8,15 +8,15 @@ import type {
   Ports,
   PurchaseGroup,
   VersionRecord,
-} from '#source/application/ports.ts';
-import type { Lot, LotField } from '#source/domain/lot.ts';
-import { requireGroup } from '#source/application/access.ts';
-import { keptImportFileIds } from '#source/application/import-files.ts';
-import { newOpportunity } from '#source/application/opportunities.ts';
-import { automaticActivity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { confirmedFields } from '#source/domain/lot-evidence.ts';
-import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from '#source/domain/lot.ts';
+} from '#source/application/ports';
+import type { Lot, LotField } from '#source/domain/lot';
+import { requireGroup } from '#source/application/access';
+import { keptImportFileIds } from '#source/application/import-files';
+import { newOpportunity } from '#source/application/opportunities';
+import { automaticActivity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from '#source/domain/lot';
+import { confirmedFields } from '#source/domain/lot-evidence';
 
 export async function importLots(
   ports: Ports,

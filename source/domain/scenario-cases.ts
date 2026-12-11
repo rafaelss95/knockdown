@@ -1,6 +1,6 @@
-import type { Scenario } from '#source/domain/scenario.ts';
-import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money.ts';
-import { evaluateScenario } from '#source/domain/scenario.ts';
+import type { Scenario } from '#source/domain/scenario';
+import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money';
+import { evaluateScenario } from '#source/domain/scenario';
 
 const MONTHS_PER_YEAR = 12;
 const OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS = 500;

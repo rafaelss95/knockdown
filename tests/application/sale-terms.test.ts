@@ -1,15 +1,15 @@
 import { expect, test } from 'vitest';
-import { databasePorts } from '#source/adapters/database/ports.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { listOpportunities } from '#source/application/opportunities.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { saveSaleTerms } from '#source/application/sale-terms.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms.ts';
-import { TaskKind } from '#source/domain/tasks.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
-import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
+import { databasePorts } from '#source/adapters/database/ports';
+import { importLots } from '#source/application/list-import';
+import { listOpportunities } from '#source/application/opportunities';
+import { ActivityKind } from '#source/application/ports';
+import { saveSaleTerms } from '#source/application/sale-terms';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
+import { TaskKind } from '#source/domain/tasks';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;

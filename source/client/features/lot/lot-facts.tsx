@@ -1,29 +1,23 @@
 import type { ReactNode } from 'react';
-import type { FieldRequest, LotPageView } from '#source/contract/api.ts';
-import type { FieldView } from '#source/domain/lot-evidence.ts';
-import type { LotFieldValue } from '#source/domain/lot.ts';
-import { recordField } from '#source/client/api/lots.ts';
-import {
-  copy,
-  evidenceLabel,
-  floorText,
-  lotFieldLabel,
-  saleTypeLabel,
-} from '#source/client/copy.ts';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { evidenceFill } from '#source/client/features/common/evidence-fill.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
-import { LotAnchor } from '#source/client/features/lot/lot-anchor.ts';
+import type { FieldRequest, LotPageView } from '#source/contract/api';
+import type { LotFieldValue } from '#source/domain/lot';
+import type { FieldView } from '#source/domain/lot-evidence';
+import { recordField } from '#source/client/api/lots';
+import { copy, evidenceLabel, floorText, lotFieldLabel, saleTypeLabel } from '#source/client/copy';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { NumberField } from '#source/client/design-system/number-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { evidenceFill } from '#source/client/features/common/evidence-fill';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
+import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import {
   centsToField,
   formatArea,
@@ -32,14 +26,14 @@ import {
   formatMoney,
   formatPercent,
   parseCents,
-} from '#source/client/format.ts';
-import { FormError, formText } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { calendarDateOf } from '#source/domain/calendar.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { FieldProblem } from '#source/domain/lot-evidence.ts';
-import { LotField } from '#source/domain/lot.ts';
+} from '#source/client/format';
+import { FormError, formText } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
+import { calendarDateOf } from '#source/domain/calendar';
+import { SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { LotField } from '#source/domain/lot';
+import { FieldProblem } from '#source/domain/lot-evidence';
 
 const FLOOR_DIGIT_COUNT = 2;
 const elevatorOptions = [

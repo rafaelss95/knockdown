@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import { saveDocuments } from '#source/client/api/lots.ts';
-import { copy } from '#source/client/copy.ts';
-import { ButtonSize, RowButton, RowLink } from '#source/client/design-system/button.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { LinkField } from '#source/client/design-system/link-field.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { LotAnchor } from '#source/client/features/lot/lot-anchor.ts';
-import { formText } from '#source/client/forms.ts';
+import type { LotPageView } from '#source/contract/api';
+import { saveDocuments } from '#source/client/api/lots';
+import { copy } from '#source/client/copy';
+import { ButtonSize, RowButton, RowLink } from '#source/client/design-system/button';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { IconKind } from '#source/client/design-system/icon';
+import { LinkField } from '#source/client/design-system/link-field';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { LotAnchor } from '#source/client/features/lot/lot-anchor';
+import { formText } from '#source/client/forms';
 
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));

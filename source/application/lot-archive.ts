@@ -1,11 +1,11 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { requireGroup, requireOpportunity } from '#source/application/access.ts';
-import { memberActivity } from '#source/application/audit.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection.ts';
+import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Lot } from '#source/domain/lot';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { requireGroup, requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection';
 
 export async function selectedOpportunities(
   ports: Ports,

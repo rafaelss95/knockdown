@@ -1,4 +1,4 @@
-import { isMarkupFile } from '#source/checks/file-kinds.ts';
+import { isMarkupFile } from '#source/checks/file-kinds';
 
 const skipLink = 'skip-link';
 const allowedHashHrefs = new Set(['#content']);

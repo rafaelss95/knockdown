@@ -1,15 +1,15 @@
-import type { ReviewSubject } from '#source/domain/review.ts';
-import type { CaseSettings } from '#source/domain/scenario-cases.ts';
-import type { MissingInput } from '#source/domain/scenario.ts';
-import type { Task } from '#source/domain/tasks.ts';
-import { enumValue } from '#source/client/enums.ts';
-import { RowProblem } from '#source/contract/list-import.ts';
-import { LotOrder } from '#source/contract/list-query.ts';
-import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared.ts';
-import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction.ts';
-import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { ComparableReach } from '#source/domain/comparable.ts';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
+import type { ReviewSubject } from '#source/domain/review';
+import type { MissingInput } from '#source/domain/scenario';
+import type { CaseSettings } from '#source/domain/scenario-cases';
+import type { Task } from '#source/domain/tasks';
+import { enumValue } from '#source/client/enums';
+import { RowProblem } from '#source/contract/list-import';
+import { LotOrder } from '#source/contract/list-query';
+import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
+import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
+import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { ComparableReach } from '#source/domain/comparable';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 import {
   DebtKind,
   DebtLikelihood,
@@ -17,33 +17,33 @@ import {
   DebtPeriod,
   DebtStatus,
   LikelihoodReason,
-} from '#source/domain/debt.ts';
-import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/domain/debt';
+import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
 import {
   BindingLimit,
   GroupProblem,
   MemberRole,
   PurchaseStructure,
   ShareMode,
-} from '#source/domain/group.ts';
-import { ListingField } from '#source/domain/listing-reading.ts';
-import { LotField, LotSource, PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
+} from '#source/domain/group';
+import { ListingField } from '#source/domain/listing-reading';
+import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import {
   NoticeKind,
   RecordAlert,
   RecordFlag,
   RiskLevel,
   SaleObject,
-} from '#source/domain/record-reading.ts';
-import { DealAssumption, isDealAssumption, Profession } from '#source/domain/review.ts';
-import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms.ts';
-import { ScenarioCase } from '#source/domain/scenario-cases.ts';
-import { ScenarioInput } from '#source/domain/scenario.ts';
-import { TaskEffect, TaskKind } from '#source/domain/tasks.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/domain/record-reading';
+import { DealAssumption, isDealAssumption, Profession } from '#source/domain/review';
+import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms';
+import { ScenarioInput } from '#source/domain/scenario';
+import { ScenarioCase } from '#source/domain/scenario-cases';
+import { TaskEffect, TaskKind } from '#source/domain/tasks';
+import { Verdict } from '#source/domain/verdict';
 
 const CHOICE_SUMMARY_LENGTH = 26;
 const BASIS_POINTS_PER_PERCENT = 100;

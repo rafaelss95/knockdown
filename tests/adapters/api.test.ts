@@ -8,15 +8,15 @@ import type {
   GroupsView,
   SettingsView,
   SettleView,
-} from '#source/contract/api.ts';
-import { HttpStatus } from '#source/adapters/http/responses.ts';
-import { emptyListFilter } from '#source/application/list-filter.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
-import { sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/contract/api';
+import { HttpStatus } from '#source/adapters/http/responses';
+import { emptyListFilter } from '#source/application/list-filter';
+import { importLots } from '#source/application/list-import';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { SaleType } from '#source/domain/diligence';
+import { PropertyKind } from '#source/domain/lot';
+import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleLot, testPorts } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const MAXIMUM_PRICE_IN_CENTS = 15_000_000;

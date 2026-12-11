@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { submitButtonProblems } from '#source/checks/submit-button-rules.ts';
+import { submitButtonProblems } from '#source/checks/submit-button-rules';
 
 const screen = join('/repo', 'source', 'client', 'features', 'lots', 'new-lot-screen.tsx');
 

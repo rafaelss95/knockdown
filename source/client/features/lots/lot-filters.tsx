@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { SelectOption } from '#source/client/design-system/select.tsx';
-import type { FormSubmit } from '#source/client/forms.ts';
-import type { ListSearchView } from '#source/contract/api.ts';
-import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
+import type { SelectOption } from '#source/client/design-system/select';
+import type { FormSubmit } from '#source/client/forms';
+import type { ListSearchView } from '#source/contract/api';
+import type { ListFilter, ListRanges } from '#source/contract/shared';
 import {
   atLeastText,
   auctionSoonText,
@@ -20,25 +20,25 @@ import {
   sortText,
   stateNameOf,
   verdictLabel,
-} from '#source/client/copy.ts';
-import { Button, ButtonTone, ChipButton } from '#source/client/design-system/button.tsx';
-import { CheckboxField } from '#source/client/design-system/checkbox-field.tsx';
-import { ConfirmModal } from '#source/client/design-system/confirm-dialog.tsx';
+} from '#source/client/copy';
+import { Button, ButtonTone, ChipButton } from '#source/client/design-system/button';
+import { CheckboxField } from '#source/client/design-system/checkbox-field';
+import { ConfirmModal } from '#source/client/design-system/confirm-dialog';
 import {
   Dialog,
   DialogForm,
   Sheet,
   SheetForm,
   SheetSide,
-} from '#source/client/design-system/dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/design-system/dialog';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
+} from '#source/client/design-system/layout';
 import {
   Menu,
   MenuAction,
@@ -46,35 +46,35 @@ import {
   MenuNote,
   MenuSeparator,
   MenuTriggerLook,
-} from '#source/client/design-system/menu.tsx';
-import { MultipleSelectField } from '#source/client/design-system/multiple-select-field.tsx';
-import { NumberField } from '#source/client/design-system/number-field.tsx';
-import { RangeSliderField } from '#source/client/design-system/range-slider-field.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { labelsOf, Select, SelectLook } from '#source/client/design-system/select.tsx';
-import { SliderField } from '#source/client/design-system/slider-field.tsx';
-import { SuggestionField } from '#source/client/design-system/suggestion-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names.ts';
-import { filterChips } from '#source/client/filter-chips.ts';
-import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
-import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
-import { useListSearches } from '#source/client/saved-searches.ts';
+} from '#source/client/design-system/menu';
+import { MultipleSelectField } from '#source/client/design-system/multiple-select-field';
+import { NumberField } from '#source/client/design-system/number-field';
+import { RangeSliderField } from '#source/client/design-system/range-slider-field';
+import { labelsOf, Select, SelectLook } from '#source/client/design-system/select';
+import { SelectField } from '#source/client/design-system/select-field';
+import { SliderField } from '#source/client/design-system/slider-field';
+import { SuggestionField } from '#source/client/design-system/suggestion-field';
+import { TextField } from '#source/client/design-system/text-field';
+import { useNotify } from '#source/client/design-system/toast';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
+import { filterChips } from '#source/client/filter-chips';
+import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format';
+import { formQuery, formText, submittedForm } from '#source/client/forms';
+import { useListSearches } from '#source/client/saved-searches';
 import {
   floorKindList,
   listFilterFrom,
   listQuery,
   ListQueryName,
   lotOrderList,
-} from '#source/contract/list-query.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { pipelineColumns } from '#source/domain/pipeline.ts';
-import { stateCodes } from '#source/domain/place.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/contract/list-query';
+import { SaleType } from '#source/domain/diligence';
+import { PropertyKind } from '#source/domain/lot';
+import { pipelineColumns } from '#source/domain/pipeline';
+import { stateCodes } from '#source/domain/place';
+import { Verdict } from '#source/domain/verdict';
 
 const FIRST_PAGE_NUMBER = 1;
 const CENTS_PER_REAL = 100;

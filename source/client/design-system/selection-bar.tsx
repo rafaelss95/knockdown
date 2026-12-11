@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
-import { Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { LiveMode, Text, TextSize, TextWeight } from '#source/client/design-system/typography.tsx';
+import { Box, BoxLook } from '#source/client/design-system/box';
+import { Direction, Space, Stack } from '#source/client/design-system/layout';
+import { LiveMode, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function SelectionBar(props: SelectionBarProps): ReactNode {
   return (

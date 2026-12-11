@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import type { SelectOption } from '#source/client/design-system/select.tsx';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Select } from '#source/client/design-system/select.tsx';
-import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import type { SelectOption } from '#source/client/design-system/select';
+import { designText } from '#source/client/design-system/design-text';
+import { Select } from '#source/client/design-system/select';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function SelectField(props: SelectFieldProps): ReactNode {
   const id = useId();

@@ -1,10 +1,10 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { GroupRepository, PurchaseGroup } from '#source/application/ports.ts';
-import { assumptionsFromJson, savedSearchFromJson } from '#source/adapters/database/lot-json.ts';
-import { personFrom } from '#source/adapters/database/people-repository.ts';
-import { enumMember, textColumn } from '#source/adapters/database/rows.ts';
-import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
-import { GroupRole } from '#source/domain/group.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { GroupRepository, PurchaseGroup } from '#source/application/ports';
+import { assumptionsFromJson, savedSearchFromJson } from '#source/adapters/database/lot-json';
+import { personFrom } from '#source/adapters/database/people-repository';
+import { enumMember, textColumn } from '#source/adapters/database/rows';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { GroupRole } from '#source/domain/group';
 
 export function groupRepository(database: Database): GroupRepository {
   return {

@@ -8,9 +8,9 @@ import {
   isPackageLockJsonFile,
   isTypeScriptSourceFile,
   scriptKindForPath,
-} from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
-import { stripJsonComments } from '#source/checks/oxlint-rules.ts';
+} from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
+import { stripJsonComments } from '#source/checks/oxlint-rules';
 
 const LIST_MARKER_LENGTH = 2;
 const MIN_SORTABLE_LITERAL_COUNT = 2;

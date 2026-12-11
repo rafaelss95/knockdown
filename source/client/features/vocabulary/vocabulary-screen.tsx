@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { copy, vocabularyTerms } from '#source/client/copy.ts';
-import { CenteredColumn } from '#source/client/design-system/centered-column.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { Glossary } from '#source/client/design-system/glossary.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { LiveSearchField } from '#source/client/design-system/live-search-field.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { usePageTitle } from '#source/client/page-title.ts';
+import { copy, vocabularyTerms } from '#source/client/copy';
+import { CenteredColumn } from '#source/client/design-system/centered-column';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { Glossary } from '#source/client/design-system/glossary';
+import { IconKind } from '#source/client/design-system/icon';
+import { LiveSearchField } from '#source/client/design-system/live-search-field';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { usePageTitle } from '#source/client/page-title';
 
 export function VocabularyScreen(): ReactNode {
   const [search, setSearch] = useState('');

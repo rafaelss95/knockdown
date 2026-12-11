@@ -1,25 +1,22 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
-import type { PipelineView } from '#source/contract/api.ts';
-import { loadPipeline } from '#source/client/api/groups.ts';
-import { pipelineSummaryText, copy } from '#source/client/copy.ts';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { NewLotForm } from '#source/client/features/common/new-lot-form.tsx';
+import type { PipelineView } from '#source/contract/api';
+import { loadPipeline } from '#source/client/api/groups';
+import { pipelineSummaryText, copy } from '#source/client/copy';
+import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { Loaded } from '#source/client/features/common/loaded';
+import { NewLotForm } from '#source/client/features/common/new-lot-form';
 import {
   PipelineLanes,
   PipelinePause,
   DiscardedLots,
-} from '#source/client/features/pipeline/pipeline-lanes.tsx';
-import {
-  pipelineLanes,
-  usePipelineMoves,
-} from '#source/client/features/pipeline/pipeline-moves.ts';
-import { TriageRules } from '#source/client/features/pipeline/triage-rules.tsx';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
+} from '#source/client/features/pipeline/pipeline-lanes';
+import { pipelineLanes, usePipelineMoves } from '#source/client/features/pipeline/pipeline-moves';
+import { TriageRules } from '#source/client/features/pipeline/triage-rules';
+import { useLoadedView } from '#source/client/loaded-view';
+import { usePageTitle } from '#source/client/page-title';
 
 export function PipelineScreen(): ReactNode {
   const params = useParams();

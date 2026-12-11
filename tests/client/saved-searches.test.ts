@@ -1,8 +1,8 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { useListSearches } from '#source/client/saved-searches.ts';
-import { serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
+import { useListSearches } from '#source/client/saved-searches';
+import { serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, newGroupPath } from '#tests/support/api-client';
 
 test('keeps the searches of a person on the server and removes them', async () => {
   const worker = serveLocalWorker();

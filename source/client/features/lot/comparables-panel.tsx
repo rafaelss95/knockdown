@@ -1,42 +1,38 @@
 import type { ReactNode } from 'react';
-import type { ComparableRequest, LotPageView } from '#source/contract/api.ts';
-import {
-  adoptComparablePrice,
-  recordComparable,
-  removeComparable,
-} from '#source/client/api/lots.ts';
+import type { ComparableRequest, LotPageView } from '#source/contract/api';
+import { adoptComparablePrice, recordComparable, removeComparable } from '#source/client/api/lots';
 import {
   comparableReachLabel,
   comparableSummaryText,
   copy,
   suggestedSaleNote,
-} from '#source/client/copy.ts';
-import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DateField } from '#source/client/design-system/date-field.tsx';
-import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { LinkField } from '#source/client/design-system/link-field.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
+} from '#source/client/copy';
+import { Button, ButtonTone } from '#source/client/design-system/button';
+import { DateField } from '#source/client/design-system/date-field';
+import { DecimalField } from '#source/client/design-system/decimal-field';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { LinkField } from '#source/client/design-system/link-field';
+import { List, ListItem } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextLink } from '#source/client/design-system/text-link';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format.ts';
-import { formText, optionalCents } from '#source/client/forms.ts';
-import { auctionDateOf } from '#source/domain/calendar.ts';
-import { ComparableReach, pricePerSquareMeter } from '#source/domain/comparable.ts';
+} from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
+import { formText, optionalCents } from '#source/client/forms';
+import { auctionDateOf } from '#source/domain/calendar';
+import { ComparableReach, pricePerSquareMeter } from '#source/domain/comparable';
 
 const reachOptions = [
   ComparableReach.BUILDING,

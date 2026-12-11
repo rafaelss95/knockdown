@@ -1,8 +1,8 @@
-import type { Evidence } from '#source/domain/evidence.ts';
-import { isAboveCeiling } from '#source/domain/bid.ts';
-import { calendarDateOf, shiftedDate } from '#source/domain/calendar.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { ratioInBasisPoints } from '#source/domain/money.ts';
+import type { Evidence } from '#source/domain/evidence';
+import { isAboveCeiling } from '#source/domain/bid';
+import { calendarDateOf, shiftedDate } from '#source/domain/calendar';
+import { EvidenceClass } from '#source/domain/evidence';
+import { ratioInBasisPoints } from '#source/domain/money';
 
 const TRIAGE_WINDOW_IN_MILLISECONDS = 172_800_000;
 const MILLISECONDS_PER_HOUR = 3_600_000;

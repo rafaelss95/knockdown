@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import type {
-  PipelineLane,
-  PipelineMoves,
-} from '#source/client/features/pipeline/pipeline-moves.ts';
-import type { FormSubmit } from '#source/client/forms.ts';
-import type { PipelineView } from '#source/contract/api.ts';
-import type { OpportunityListItem } from '#source/contract/shared.ts';
+import type { PipelineLane, PipelineMoves } from '#source/client/features/pipeline/pipeline-moves';
+import type { FormSubmit } from '#source/client/forms';
+import type { PipelineView } from '#source/contract/api';
+import type { OpportunityListItem } from '#source/contract/shared';
 import {
   pipelineColumnLabel,
   copy,
@@ -15,54 +12,49 @@ import {
   moveCardLabel,
   moveReasonQuestion,
   verdictLabel,
-} from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import {
-  Button,
-  ButtonSize,
-  ButtonTone,
-  HandleButton,
-} from '#source/client/design-system/button.tsx';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { CoverLink } from '#source/client/design-system/cover-link.tsx';
-import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/design-system/button';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { CoverLink } from '#source/client/design-system/cover-link';
+import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Kanban,
   KanbanCard,
   KanbanCards,
   KanbanColumn,
   KanbanSlot,
-} from '#source/client/design-system/kanban.tsx';
+} from '#source/client/design-system/kanban';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { LiveRegion } from '#source/client/design-system/live-region.tsx';
-import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
+} from '#source/client/design-system/layout';
+import { LiveRegion } from '#source/client/design-system/live-region';
+import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { TextField } from '#source/client/design-system/text-field';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { TargetForm } from '#source/client/features/common/target-form.tsx';
-import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge.tsx';
-import { pipelineLanes } from '#source/client/features/pipeline/pipeline-moves.ts';
-import { StageDeadline } from '#source/client/features/pipeline/stage-deadline.tsx';
-import { moneyOrDash } from '#source/client/format.ts';
-import { formText, submittedForm } from '#source/client/forms.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
-import { lotPath } from '#source/client/paths.ts';
-import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/client/design-system/typography';
+import { TargetForm } from '#source/client/features/common/target-form';
+import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
+import { pipelineLanes } from '#source/client/features/pipeline/pipeline-moves';
+import { StageDeadline } from '#source/client/features/pipeline/stage-deadline';
+import { moneyOrDash } from '#source/client/format';
+import { formText, submittedForm } from '#source/client/forms';
+import { lotTitle } from '#source/client/lot-summary';
+import { lotPath } from '#source/client/paths';
+import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
 
 export function PipelineLanes(props: PipelineLanesProps): ReactNode {
   return (

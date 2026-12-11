@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadCities, loadNeighborhoods } from '#source/client/api/places.ts';
+import { loadCities, loadNeighborhoods } from '#source/client/api/places';
 
 const NEIGHBORHOOD_DELAY_IN_MILLISECONDS = 300;
 const emptyNames: LoadedNames = { key: '', names: [] };

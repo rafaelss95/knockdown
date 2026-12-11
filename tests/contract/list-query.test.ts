@@ -5,11 +5,11 @@ import {
   listFilterFrom,
   listQuery,
   pageNumberFrom,
-} from '#source/contract/list-query.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/contract/list-query';
+import { SaleType } from '#source/domain/diligence';
+import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
 
 const THIRD_PAGE_NUMBER = 3;
 const FOURTH_FLOOR_NUMBER = 4;

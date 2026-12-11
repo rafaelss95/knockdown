@@ -7,7 +7,7 @@ import {
   defaultRule,
   tallyVotes,
   VoteChoice,
-} from '#source/domain/decision.ts';
+} from '#source/domain/decision';
 
 const HALF_SHARE_IN_BASIS_POINTS = 5000;
 const LARGER_SHARE_IN_BASIS_POINTS = 3000;

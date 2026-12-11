@@ -1,25 +1,21 @@
 import { expect, test } from 'vitest';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { costTemplate } from '#source/application/cost-template.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { signIn } from '#source/application/people.ts';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { costTemplate } from '#source/application/cost-template';
+import { importLots } from '#source/application/list-import';
+import { signIn } from '#source/application/people';
 import {
   removeCostLine,
   saveCostLine,
   saveScenarioInputs,
   showLot,
-} from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { BindingLimit } from '#source/domain/group.ts';
-import { TaskKind } from '#source/domain/tasks.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
-import {
-  aggregateLine,
-  costLine,
-  REFERENCE_BID_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { EvidenceClass } from '#source/domain/evidence';
+import { BindingLimit } from '#source/domain/group';
+import { TaskKind } from '#source/domain/tasks';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { aggregateLine, costLine, REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 
 const FIXED_COST_IN_CENTS = 100_000;
 const PLAN_BID_IN_CENTS = 5_642_589;

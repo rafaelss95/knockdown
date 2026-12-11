@@ -1,16 +1,16 @@
-import type { CaixaList, RejectedRow } from '#source/adapters/caixa/caixa-list.ts';
-import type { ImportSummary, ListReport } from '#source/application/list-import.ts';
-import type { ImportPartRequest, ImportPartView } from '#source/contract/api.ts';
-import type { JsonBody } from '#source/contract/request-body.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { HEAD_LINE_COUNT, RowProblem } from '#source/contract/list-import.ts';
+import type { CaixaList, RejectedRow } from '#source/adapters/caixa/caixa-list';
+import type { ImportSummary, ListReport } from '#source/application/list-import';
+import type { ImportPartRequest, ImportPartView } from '#source/contract/api';
+import type { JsonBody } from '#source/contract/request-body';
+import { ValidationError } from '#source/application/validation-error';
+import { HEAD_LINE_COUNT, RowProblem } from '#source/contract/list-import';
 import {
   bodyEnum,
   bodyInteger,
   bodyObjects,
   bodyText,
   bodyTexts,
-} from '#source/contract/request-body.ts';
+} from '#source/contract/request-body';
 
 const MAXIMUM_PART_LINE_COUNT = 200;
 const MAXIMUM_LINE_LENGTH = 5000;

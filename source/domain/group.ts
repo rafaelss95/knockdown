@@ -1,9 +1,9 @@
-import type { Scenario, ScenarioResult } from '#source/domain/scenario.ts';
-import { largestSatisfying } from '#source/domain/bisection.ts';
-import { returnCeiling } from '#source/domain/ceiling.ts';
-import { CostTiming } from '#source/domain/cost-line.ts';
-import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money.ts';
-import { evaluateScenario } from '#source/domain/scenario.ts';
+import type { Scenario, ScenarioResult } from '#source/domain/scenario';
+import { largestSatisfying } from '#source/domain/bisection';
+import { returnCeiling } from '#source/domain/ceiling';
+import { CostTiming } from '#source/domain/cost-line';
+import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money';
+import { evaluateScenario } from '#source/domain/scenario';
 
 const MINIMUM_MEMBER_COUNT = 2;
 const MAXIMUM_GROUP_NAME_LENGTH = 60;

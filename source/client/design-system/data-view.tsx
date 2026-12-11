@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
-import { SelectCheck } from '#source/client/design-system/select-check.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { designText } from '#source/client/design-system/design-text';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { SelectCheck } from '#source/client/design-system/select-check';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
 import {
   ListView,
   saveListView,
   storedListView,
   usePhoneScreen,
-} from '#source/client/design-system/view-preference.ts';
-import { ViewToggle } from '#source/client/design-system/view-toggle.tsx';
+} from '#source/client/design-system/view-preference';
+import { ViewToggle } from '#source/client/design-system/view-toggle';
 
 export enum ColumnEmphasis {
   SOFT = 'soft',

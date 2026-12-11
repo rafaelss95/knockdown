@@ -1,5 +1,5 @@
-import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
+import { SaleType } from '#source/domain/diligence';
+import { PropertyKind } from '#source/domain/lot';
 
 export enum CaixaColumn {
   ADDRESS = 'endereco',

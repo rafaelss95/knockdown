@@ -1,9 +1,9 @@
-import type { ListFilter } from '#source/application/list-filter.ts';
-import { LotOrder } from '#source/application/list-filter.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { isFloorNumber, PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn } from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+import type { ListFilter } from '#source/application/list-filter';
+import { LotOrder } from '#source/application/list-filter';
+import { SaleType } from '#source/domain/diligence';
+import { isFloorNumber, PropertyKind } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
 
 export {
   emptyListFilter,
@@ -11,7 +11,7 @@ export {
   isFiltering,
   LotOrder,
   lotOrderList,
-} from '#source/application/list-filter.ts';
+} from '#source/application/list-filter';
 
 export enum ListQueryName {
   AUCTION_DAYS = 'auctionDays',

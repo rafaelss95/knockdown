@@ -1,19 +1,19 @@
-import type { LotAnalysis } from '#source/application/analysis.ts';
-import type { GroupBid } from '#source/application/bids.ts';
-import type { DealMemberUpdate, DealTerms } from '#source/application/deal.ts';
-import type { SimulatedGroup } from '#source/application/group-simulation.ts';
+import type { LotAnalysis } from '#source/application/analysis';
+import type { GroupBid } from '#source/application/bids';
+import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
+import type { SimulatedGroup } from '#source/application/group-simulation';
 import type {
   AcceptedInvitation,
   PendingInvitation,
   ReceivedInvitation,
-} from '#source/application/invitations.ts';
-import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter.ts';
-import type { ImportSummary } from '#source/application/list-import.ts';
-import type { ListingReading, ListingRequest } from '#source/application/listing-readings.ts';
-import type { ArchivedLot, SelectionResult } from '#source/application/lot-archive.ts';
-import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities.ts';
-import type { GroupDetails } from '#source/application/people.ts';
-import type { FeedEntry } from '#source/application/pipeline-moves.ts';
+} from '#source/application/invitations';
+import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter';
+import type { ImportSummary } from '#source/application/list-import';
+import type { ListingReading, ListingRequest } from '#source/application/listing-readings';
+import type { ArchivedLot, SelectionResult } from '#source/application/lot-archive';
+import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities';
+import type { GroupDetails } from '#source/application/people';
+import type { FeedEntry } from '#source/application/pipeline-moves';
 import type {
   Digest,
   GroupAssumptions,
@@ -21,25 +21,25 @@ import type {
   Opportunity,
   Person,
   PurchaseGroup,
-} from '#source/application/ports.ts';
-import type { LotView, ScenarioInputs } from '#source/application/scenario-editing.ts';
-import type { GroupDecision } from '#source/application/votes.ts';
-import type { BidStatus, BidTerms } from '#source/domain/bid.ts';
-import type { Comparable } from '#source/domain/comparable.ts';
-import type { CostLine } from '#source/domain/cost-line.ts';
-import type { Debt } from '#source/domain/debt.ts';
-import type { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import type { ChecklistAnswer, SaleType } from '#source/domain/diligence.ts';
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { GroupRole, ShareMode } from '#source/domain/group.ts';
-import type { ListSearch } from '#source/domain/list-search.ts';
-import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot.ts';
-import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
-import type { PipelineColumn } from '#source/domain/pipeline.ts';
-import type { PostalAddress } from '#source/domain/place.ts';
-import type { RecordReading } from '#source/domain/record-reading.ts';
-import type { ProfessionalReview } from '#source/domain/review.ts';
-import type { SaleTerms } from '#source/domain/sale-terms.ts';
+} from '#source/application/ports';
+import type { LotView, ScenarioInputs } from '#source/application/scenario-editing';
+import type { GroupDecision } from '#source/application/votes';
+import type { BidStatus, BidTerms } from '#source/domain/bid';
+import type { Comparable } from '#source/domain/comparable';
+import type { CostLine } from '#source/domain/cost-line';
+import type { Debt } from '#source/domain/debt';
+import type { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import type { ChecklistAnswer, SaleType } from '#source/domain/diligence';
+import type { Evidence } from '#source/domain/evidence';
+import type { GroupRole, ShareMode } from '#source/domain/group';
+import type { ListSearch } from '#source/domain/list-search';
+import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot';
+import type { PilotMetrics } from '#source/domain/pilot-metrics';
+import type { PipelineColumn } from '#source/domain/pipeline';
+import type { PostalAddress } from '#source/domain/place';
+import type { RecordReading } from '#source/domain/record-reading';
+import type { ProfessionalReview } from '#source/domain/review';
+import type { SaleTerms } from '#source/domain/sale-terms';
 
 export enum ApiProblem {
   CROSS_ORIGIN = 'cross-origin',

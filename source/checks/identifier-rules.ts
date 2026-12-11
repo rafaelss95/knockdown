@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { isCssFile, isMarkupFile, isScriptWithCjsFile } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
+import { isCssFile, isMarkupFile, isScriptWithCjsFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 const skipLinkTarget = 'content';
 const referenceAttributes = [

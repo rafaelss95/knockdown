@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { quoteProblems } from '#source/checks/quote-rules.ts';
+import { quoteProblems } from '#source/checks/quote-rules';
 
 const OPENING_QUOTE = '\u201C';
 const CLOSING_QUOTE = '\u201D';

@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import type { GroupsView } from '#source/contract/api.ts';
-import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy.ts';
-import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { FillLevel } from '#source/client/design-system/fill-mark.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { StatePage } from '#source/client/design-system/state-page.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Text } from '#source/client/design-system/typography.tsx';
+import type { GroupsView } from '#source/contract/api';
+import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy';
+import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button';
+import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { FillLevel } from '#source/client/design-system/fill-mark';
+import { IconKind } from '#source/client/design-system/icon';
+import { StatePage } from '#source/client/design-system/state-page';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Text } from '#source/client/design-system/typography';
 import {
   LegendList,
   NoteGrid,
@@ -24,10 +24,10 @@ import {
   WizardFootnote,
   WizardSource,
   WizardWhy,
-} from '#source/client/design-system/wizard.tsx';
-import { BrandMark } from '#source/client/features/common/brand-mark.tsx';
-import { finishOnboarding } from '#source/client/onboarding.ts';
-import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths.ts';
+} from '#source/client/design-system/wizard';
+import { BrandMark } from '#source/client/features/common/brand-mark';
+import { finishOnboarding } from '#source/client/onboarding';
+import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
 
 const STEP_COUNT = 4;
 const FIRST_NEXT_STEP_NUMBER = 2;

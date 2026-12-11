@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { ScenarioInput } from '#source/domain/scenario.ts';
-import { judgeLot, Verdict, verdictRank } from '#source/domain/verdict.ts';
+import { ScenarioInput } from '#source/domain/scenario';
+import { judgeLot, Verdict, verdictRank } from '#source/domain/verdict';
 import {
   aggregateLine,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const TWENTY_PERCENT_IN_BASIS_POINTS = 2000;
 const TWENTY_FIVE_PERCENT_IN_BASIS_POINTS = 2500;

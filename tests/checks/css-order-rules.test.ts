@@ -4,7 +4,7 @@ import {
   propertyOrderProblems,
   sortCustomProperties,
   sortStyleOrder,
-} from '#source/checks/css-order-rules.ts';
+} from '#source/checks/css-order-rules';
 
 describe('css ordering rules', () => {
   test('ignores paths that are not CSS', () => {

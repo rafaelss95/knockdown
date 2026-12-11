@@ -1,4 +1,4 @@
-import { isCssFile, isMarkupFile, isScriptFile } from '#source/checks/file-kinds.ts';
+import { isCssFile, isMarkupFile, isScriptFile } from '#source/checks/file-kinds';
 
 const stateCall = /classList\.(?:add|remove|toggle|contains)\(\s*["'`](?:is|has)-[a-z0-9-]+/u;
 const stateSelector = /\.(?:is|has)-[a-z0-9-]+/u;

@@ -1,21 +1,21 @@
 import { expect, test } from 'vitest';
-import { recordBid } from '#source/application/bids.ts';
-import { updateDocuments } from '#source/application/opportunities.ts';
-import { groupPilotMetrics } from '#source/application/pilot.ts';
-import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/pipeline-moves.ts';
-import { saveSaleTerms } from '#source/application/sale-terms.ts';
-import { saveScenarioInputs } from '#source/application/scenario-editing.ts';
-import { castVote } from '#source/application/votes.ts';
-import { BidStatus } from '#source/domain/bid.ts';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { emptySaleTerms } from '#source/domain/sale-terms.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
+import { recordBid } from '#source/application/bids';
+import { updateDocuments } from '#source/application/opportunities';
+import { groupPilotMetrics } from '#source/application/pilot';
+import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/pipeline-moves';
+import { saveSaleTerms } from '#source/application/sale-terms';
+import { saveScenarioInputs } from '#source/application/scenario-editing';
+import { castVote } from '#source/application/votes';
+import { BidStatus } from '#source/domain/bid';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { EvidenceClass } from '#source/domain/evidence';
+import { emptySaleTerms } from '#source/domain/sale-terms';
+import { referenceDeal } from '#tests/support/deal-setup';
 import {
   REFERENCE_BID_IN_CENTS,
   REFERENCE_MONTHS_TO_SALE,
   REFERENCE_SALE_PRICE_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const AUCTION_DATE = '2027-01-15';
 const APPRAISAL_LINK = 'https://example.test/appraisal.pdf';

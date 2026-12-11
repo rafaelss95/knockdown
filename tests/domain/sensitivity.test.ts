@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
-import { CostLineKind } from '#source/domain/cost-line.ts';
-import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity.ts';
+import { CostLineKind } from '#source/domain/cost-line';
+import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity';
 import {
   aggregateLine,
   costLine,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const MONTHLY_COST_IN_CENTS = 100_000;
 

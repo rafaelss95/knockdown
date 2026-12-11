@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { stripBlankLinesInsideFunctions } from '#source/checks/blank-line-rules.ts';
-import { isAstroFile, isScriptFile } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
+import { stripBlankLinesInsideFunctions } from '#source/checks/blank-line-rules';
+import { isAstroFile, isScriptFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 const root = process.cwd();
 const check = process.argv.includes('--check');

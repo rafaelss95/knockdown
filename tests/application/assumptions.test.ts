@@ -7,33 +7,33 @@ import type {
   Person,
   Ports,
   StoredCostLine,
-} from '#source/application/ports.ts';
-import type { Lot } from '#source/domain/lot.ts';
-import { assumedLotCount } from '#source/application/analysis.ts';
-import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions.ts';
+} from '#source/application/ports';
+import type { Lot } from '#source/domain/lot';
+import { assumedLotCount } from '#source/application/analysis';
+import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions';
 import {
   assumptionSource,
   costTemplate,
   defaultSource,
   TemplateItem,
-} from '#source/application/cost-template.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { archiveLots } from '#source/application/lot-archive.ts';
-import { openSearch, saveAssumptions, saveSearch } from '#source/application/people.ts';
-import { runDailyJob, settleTriage } from '#source/application/pipeline-automation.ts';
-import { undoAutomaticMove } from '#source/application/pipeline-moves.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { saveSaleTerms } from '#source/application/sale-terms.ts';
-import { saveScenarioInputs, showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { CostGroup } from '#source/domain/cost-line.ts';
-import { SaleType } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
-import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms.ts';
-import { Verdict } from '#source/domain/verdict.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/cost-template';
+import { importLots } from '#source/application/list-import';
+import { archiveLots } from '#source/application/lot-archive';
+import { openSearch, saveAssumptions, saveSearch } from '#source/application/people';
+import { runDailyJob, settleTriage } from '#source/application/pipeline-automation';
+import { undoAutomaticMove } from '#source/application/pipeline-moves';
+import { ActivityKind } from '#source/application/ports';
+import { saveSaleTerms } from '#source/application/sale-terms';
+import { saveScenarioInputs, showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { CostGroup } from '#source/domain/cost-line';
+import { SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
+import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms';
+import { Verdict } from '#source/domain/verdict';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const LOSING_PRICE_IN_CENTS = 13_093_000;

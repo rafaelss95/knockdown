@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { FormSubmit } from '#source/client/forms.ts';
-import { archiveLots, classifyLots } from '#source/client/api/groups.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
+import type { FormSubmit } from '#source/client/forms';
+import { archiveLots, classifyLots } from '#source/client/api/groups';
+import { problemsOf } from '#source/client/api/transport';
 import {
   applyToSelectedText,
   archivedDoneText,
@@ -11,16 +11,16 @@ import {
   moveReasonQuestion,
   pipelineColumnLabel,
   selectedLotsText,
-} from '#source/client/copy.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog.tsx';
-import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectionBar } from '#source/client/design-system/selection-bar.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
-import { formText, submittedForm } from '#source/client/forms.ts';
-import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline.ts';
+} from '#source/client/copy';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectionBar } from '#source/client/design-system/selection-bar';
+import { TextField } from '#source/client/design-system/text-field';
+import { useNotify } from '#source/client/design-system/toast';
+import { formText, submittedForm } from '#source/client/forms';
+import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
 
 const classifyColumns = [
   PipelineColumn.DISCOVERED,

@@ -1,4 +1,4 @@
-import type { AccessVerifier } from '#source/adapters/access/access-token.ts';
+import type { AccessVerifier } from '#source/adapters/access/access-token';
 
 const ACCESS_HEADER = 'Cf-Access-Jwt-Assertion';
 const localHosts = new Set(['127.0.0.1', 'localhost']);

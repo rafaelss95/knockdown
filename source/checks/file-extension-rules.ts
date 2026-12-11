@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { listFiles } from '#source/checks/files.ts';
+import { listFiles } from '#source/checks/files';
 
 const extensionEndsWithPattern = /\.endsWith\s*\(\s*["'`]\.[^"'`]+["'`]\s*\)/gu;
 const scopedPrefixes = ['scripts/', 'source/checks/'];

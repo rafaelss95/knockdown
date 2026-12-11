@@ -1,5 +1,5 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { DebtRepository, StoredDebt } from '#source/application/ports.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { DebtRepository, StoredDebt } from '#source/application/ports';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
@@ -7,8 +7,8 @@ import {
   integerColumn,
   nullableIntegerColumn,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt.ts';
+} from '#source/adapters/database/rows';
+import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt';
 
 export function debtRepository(database: Database): DebtRepository {
   return {

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   blankLineInsideFunctionProblems,
   stripBlankLinesInsideFunctions,
-} from '#source/checks/blank-line-rules.ts';
+} from '#source/checks/blank-line-rules';
 
 const EXPECTED_BLANK_LINE_COUNT = 4;
 const filePath = 'sample.ts';

@@ -1,14 +1,14 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { changeBidStatus, recordBid } from '#source/application/bids.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { saveSaleTerms } from '#source/application/sale-terms.ts';
-import { BidStatus } from '#source/domain/bid.ts';
-import { emptySaleTerms } from '#source/domain/sale-terms.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import { changeBidStatus, recordBid } from '#source/application/bids';
+import { importLots } from '#source/application/list-import';
+import { saveSaleTerms } from '#source/application/sale-terms';
+import { BidStatus } from '#source/domain/bid';
+import { emptySaleTerms } from '#source/domain/sale-terms';
+import { markupProblems } from '#tests/client/clean-markup';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
 const BID_IN_CENTS = 9_000_000;

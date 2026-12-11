@@ -6,11 +6,11 @@ import {
   roundedQuotient,
   splitByWeights,
   wholeInBasisPoints,
-} from '#source/domain/money.ts';
+} from '#source/domain/money';
 import {
   REFERENCE_AGGREGATE_COST_IN_CENTS,
   REFERENCE_BID_IN_CENTS,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const COMMISSION_IN_BASIS_POINTS = 500;
 const HALF_IN_BASIS_POINTS = 5000;

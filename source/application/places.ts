@@ -1,10 +1,10 @@
-import type { Person, Ports } from '#source/application/ports.ts';
-import type { PostalAddress } from '#source/domain/place.ts';
-import { requireGroup } from '#source/application/access.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { normalizedPlaceName } from '#source/domain/lot.ts';
-import { neighborhoodNames } from '#source/domain/neighborhood.ts';
-import { isPostalCode, isStateCode } from '#source/domain/place.ts';
+import type { Person, Ports } from '#source/application/ports';
+import type { PostalAddress } from '#source/domain/place';
+import { requireGroup } from '#source/application/access';
+import { ValidationError } from '#source/application/validation-error';
+import { normalizedPlaceName } from '#source/domain/lot';
+import { neighborhoodNames } from '#source/domain/neighborhood';
+import { isPostalCode, isStateCode } from '#source/domain/place';
 
 export async function postalAddress(
   ports: Ports,

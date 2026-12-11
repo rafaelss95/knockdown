@@ -6,9 +6,9 @@ import {
   pessimisticProfit,
   ScenarioCase,
   scenarioCases,
-} from '#source/domain/scenario-cases.ts';
-import { judgeLot, losesInPessimisticCase, Verdict } from '#source/domain/verdict.ts';
-import { REFERENCE_BID_IN_CENTS, referenceScenario } from '#tests/support/reference-example.ts';
+} from '#source/domain/scenario-cases';
+import { judgeLot, losesInPessimisticCase, Verdict } from '#source/domain/verdict';
+import { REFERENCE_BID_IN_CENTS, referenceScenario } from '#tests/support/reference-example';
 
 const YEAR = 12;
 const TWO_YEARS = 24;

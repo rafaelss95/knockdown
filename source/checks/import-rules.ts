@@ -1,9 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import { isScriptFile } from '#source/checks/file-kinds.ts';
-import { listFiles } from '#source/checks/files.ts';
+import { isScriptFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 const hashImportPattern = /(?:\bfrom\s+|\bimport\s+)["'](#[^"']+)["']/gu;
+const extensionImportPattern =
+  /(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\bvi\.mock\(\s*)["'](#[^"']+\.tsx?)["']/gu;
+const moduleExtensions = ['.ts', '.tsx'] as const;
 const cycleRoots = new Set(['scripts', 'source']);
 
 export function relativeImportProblems(filePath: string, text: string): readonly string[] {
@@ -20,8 +23,17 @@ export function relativeImportProblems(filePath: string, text: string): readonly
   return problems;
 }
 
+export function importExtensionProblems(filePath: string, text: string): readonly string[] {
+  const problems: string[] = [];
+  for (const match of text.matchAll(extensionImportPattern)) {
+    const [, specifier = ''] = match;
+    problems.push(`${filePath} imports ${specifier} with its extension; drop the .ts or .tsx`);
+  }
+  return problems;
+}
+
 export function importCycleProblems(root: string): readonly string[] {
-  if (!existsSync(join(root, 'package.json'))) {
+  if (!existsSync(join(root, 'tsconfig.json'))) {
     return [];
   }
   const aliases = readImportAliases(root);
@@ -71,21 +83,22 @@ type ImportAlias = {
 
 type ImportAliases = readonly ImportAlias[];
 
-type PackageImportsField = {
-  imports?: Record<string, string>;
+type TypeScriptPaths = {
+  compilerOptions?: TypeScriptCompilerOptions;
+};
+
+type TypeScriptCompilerOptions = {
+  paths?: Record<string, readonly string[]>;
 };
 
 function readImportAliases(root: string): ImportAliases {
-  const packagePath = join(root, 'package.json');
-  const packageText = readFileSync(packagePath, 'utf8');
-  const packageJson = JSON.parse(packageText) as PackageImportsField;
-  const imports = packageJson.imports ?? {};
-  return Object.entries(imports)
-    .map(([key, target]) => ({
-      prefix: key.replace(/\*$/u, ''),
-      target,
-    }))
-    .sort((left, right) => right.prefix.length - left.prefix.length);
+  const settings = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8')) as TypeScriptPaths;
+  const paths = settings.compilerOptions?.paths ?? {};
+  const aliases: ImportAlias[] = [];
+  for (const [key, [target = ''] = []] of Object.entries(paths)) {
+    aliases.push({ prefix: key.replace(/\*$/u, ''), target });
+  }
+  return aliases.toSorted((one, other) => other.prefix.length - one.prefix.length);
 }
 
 function resolveHashImport(root: string, aliases: ImportAliases, specifier: string): string | null {
@@ -93,10 +106,12 @@ function resolveHashImport(root: string, aliases: ImportAliases, specifier: stri
     if (!specifier.startsWith(alias.prefix)) {
       continue;
     }
-    const rest = specifier.slice(alias.prefix.length);
-    const mapped = alias.target.replace(/\*$/u, rest);
-    const candidate = normalize(join(root, mapped));
-    if (existsSync(candidate)) {
+    const mapped = alias.target.replace(/\*$/u, specifier.slice(alias.prefix.length));
+    const base = normalize(join(root, mapped));
+    const candidate = moduleExtensions
+      .map((extension) => `${base}${extension}`)
+      .find((path) => existsSync(path));
+    if (candidate != null) {
       return candidate;
     }
   }

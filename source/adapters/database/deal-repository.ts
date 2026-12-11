@@ -1,5 +1,5 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { DealMember, DealRepository } from '#source/application/ports.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { DealMember, DealRepository } from '#source/application/ports';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
@@ -7,8 +7,8 @@ import {
   integerColumn,
   nullableIntegerColumn,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { MemberRole } from '#source/domain/group.ts';
+} from '#source/adapters/database/rows';
+import { MemberRole } from '#source/domain/group';
 
 export function dealRepository(database: Database): DealRepository {
   return {

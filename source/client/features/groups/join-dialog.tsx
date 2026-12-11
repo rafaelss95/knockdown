@@ -1,41 +1,41 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { InvitationsView } from '#source/contract/api.ts';
-import type { ReceivedInvitation } from '#source/contract/shared.ts';
-import { useAccount } from '#source/client/account.ts';
-import { acceptInvitation, declineInvitation, loadInvitations } from '#source/client/api/groups.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
+import type { InvitationsView } from '#source/contract/api';
+import type { ReceivedInvitation } from '#source/contract/shared';
+import { useAccount } from '#source/client/account';
+import { acceptInvitation, declineInvitation, loadInvitations } from '#source/client/api/groups';
+import { problemsOf } from '#source/client/api/transport';
 import {
   copy,
   joinedToastText,
   pendingInvitationsText,
   receivedInvitationText,
-} from '#source/client/copy.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Dialog } from '#source/client/design-system/dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/copy';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Dialog } from '#source/client/design-system/dialog';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { useNotify } from '#source/client/design-system/toast.tsx';
+} from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { useNotify } from '#source/client/design-system/toast';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { formatLocalDay } from '#source/client/format.ts';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { membersPath } from '#source/client/paths.ts';
+} from '#source/client/design-system/typography';
+import { Loaded } from '#source/client/features/common/loaded';
+import { formatLocalDay } from '#source/client/format';
+import { useLoadedView } from '#source/client/loaded-view';
+import { membersPath } from '#source/client/paths';
 
 const INVITATIONS_KEY = 'invitations';
 

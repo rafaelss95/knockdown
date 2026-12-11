@@ -1,9 +1,5 @@
-import type { Database, PreparedStatement, Row } from '#source/adapters/database/database.ts';
-import type {
-  ScenarioRepository,
-  StoredCostLine,
-  StoredScenario,
-} from '#source/application/ports.ts';
+import type { Database, PreparedStatement, Row } from '#source/adapters/database/database';
+import type { ScenarioRepository, StoredCostLine, StoredScenario } from '#source/application/ports';
 import {
   booleanColumn,
   enumMember,
@@ -12,9 +8,9 @@ import {
   integerColumn,
   nullableIntegerColumn,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+} from '#source/adapters/database/rows';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
+import { EvidenceClass } from '#source/domain/evidence';
 
 export function scenarioRepository(database: Database): ScenarioRepository {
   return {

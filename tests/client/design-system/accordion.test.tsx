@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy.ts';
-import { Accordion } from '#source/client/design-system/accordion.tsx';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+import { copy } from '#source/client/copy';
+import { Accordion } from '#source/client/design-system/accordion';
+import { markupProblems } from '#tests/client/clean-markup';
 
 test('opens several sections of an accordion at once under their headings', async () => {
   render(

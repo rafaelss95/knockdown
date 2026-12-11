@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import { copy, openPhotosText, photoCaptionText, photoCounterText } from '#source/client/copy.ts';
-import { PhotoGallery } from '#source/client/design-system/photo-gallery.tsx';
-import { formatLocalDay } from '#source/client/format.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
+import type { LotPageView } from '#source/contract/api';
+import { copy, openPhotosText, photoCaptionText, photoCounterText } from '#source/client/copy';
+import { PhotoGallery } from '#source/client/design-system/photo-gallery';
+import { formatLocalDay } from '#source/client/format';
+import { lotTitle } from '#source/client/lot-summary';
 
 const galleryLabels = {
   counter: photoCounterText,

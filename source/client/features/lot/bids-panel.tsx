@@ -1,36 +1,36 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { RequestedBid } from '#source/client/features/common/bid-form.ts';
-import type { LotPageView } from '#source/contract/api.ts';
-import type { Bid, LotAnalysis } from '#source/contract/shared.ts';
-import type { BidTerms } from '#source/domain/bid.ts';
-import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots.ts';
-import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
-import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
+import type { RequestedBid } from '#source/client/features/common/bid-form';
+import type { LotPageView } from '#source/contract/api';
+import type { Bid, LotAnalysis } from '#source/contract/shared';
+import type { BidTerms } from '#source/domain/bid';
+import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
+import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
+import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { SelectField } from '#source/client/design-system/select-field';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { bidFrom } from '#source/client/features/common/bid-form.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { centsToField, formatMoney } from '#source/client/format.ts';
-import { submittedForm } from '#source/client/forms.ts';
-import { BidStatus, isAboveCeiling, nextStatuses, PaymentMethod } from '#source/domain/bid.ts';
+} from '#source/client/design-system/typography';
+import { bidFrom } from '#source/client/features/common/bid-form';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { centsToField, formatMoney } from '#source/client/format';
+import { submittedForm } from '#source/client/forms';
+import { BidStatus, isAboveCeiling, nextStatuses, PaymentMethod } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;
 const statusOptions = [BidStatus.PLANNED, BidStatus.PLACED].map((status) => ({

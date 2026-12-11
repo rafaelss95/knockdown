@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { FieldProps, InputFormat } from '#source/client/design-system/text-input.tsx';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { groupedDecimal } from '#source/client/design-system/masks.ts';
-import { TextInput } from '#source/client/design-system/text-input.tsx';
+import type { FieldProps, InputFormat } from '#source/client/design-system/text-input';
+import { designText } from '#source/client/design-system/design-text';
+import { groupedDecimal } from '#source/client/design-system/masks';
+import { TextInput } from '#source/client/design-system/text-input';
 
 const moneyFormat: InputFormat = {
   clean: groupedDecimal,

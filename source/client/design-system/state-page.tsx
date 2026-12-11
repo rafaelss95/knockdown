@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { AlertRegion } from '#source/client/design-system/alert-region.tsx';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
+import { AlertRegion } from '#source/client/design-system/alert-region';
+import { Box, BoxLook } from '#source/client/design-system/box';
 
 export function StatePage(props: StatePageProps): ReactNode {
   const box = <Box look={BoxLook.STATE}>{props.children}</Box>;

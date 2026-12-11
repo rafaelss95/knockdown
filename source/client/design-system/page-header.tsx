@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
-import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb.tsx';
-import { Breadcrumb } from '#source/client/design-system/breadcrumb.tsx';
+import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb';
+import { Breadcrumb } from '#source/client/design-system/breadcrumb';
 import {
   Heading,
   HeadingLevel,
   TextSize,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/typography';
 
 const PageHeaderAccessoryContext = createContext<ReactNode>(null);
 export const PageHeaderAccessory = PageHeaderAccessoryContext.Provider;

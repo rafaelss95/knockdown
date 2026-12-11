@@ -1,6 +1,6 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { CheckedSaleTerms, SaleTermsRepository } from '#source/application/ports.ts';
-import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { CheckedSaleTerms, SaleTermsRepository } from '#source/application/ports';
+import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms';
 import {
   enumMember,
   GROUP_OPPORTUNITIES,
@@ -8,8 +8,8 @@ import {
   nullableTextColumn,
   parseObject,
   textColumn,
-} from '#source/adapters/database/rows.ts';
-import { Acceptance, Occupancy } from '#source/domain/sale-terms.ts';
+} from '#source/adapters/database/rows';
+import { Acceptance, Occupancy } from '#source/domain/sale-terms';
 
 const CHECKED_TERMS =
   'SELECT sale_terms.*, (SELECT MAX(created_at) FROM sale_terms_versions WHERE sale_terms_versions.opportunity_id = sale_terms.opportunity_id) AS checked_at FROM sale_terms';

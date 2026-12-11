@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { evaluateScenario, missingInputs, ScenarioInput } from '#source/domain/scenario.ts';
+import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
+import { EvidenceClass } from '#source/domain/evidence';
+import { evaluateScenario, missingInputs, ScenarioInput } from '#source/domain/scenario';
 import {
   aggregateLine,
   costLine,
   REFERENCE_AGGREGATE_COST_IN_CENTS,
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
-} from '#tests/support/reference-example.ts';
+} from '#tests/support/reference-example';
 
 const FIXED_COST_IN_CENTS = 1_000_000;
 const INCOME_TAX_IN_BASIS_POINTS = 1500;

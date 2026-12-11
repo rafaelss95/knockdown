@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { designText } from '#source/client/design-system/design-text';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 const TOAST_TIMEOUT_IN_MILLISECONDS = 4000;
 const TOAST_LIMIT = 3;

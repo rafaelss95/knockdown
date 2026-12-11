@@ -26,10 +26,10 @@ import type {
   SelectionResultView,
   InvitationsView,
   JoinedGroupView,
-} from '#source/contract/api.ts';
-import type { GroupRole } from '#source/domain/group.ts';
-import { callApi, linkOf } from '#source/client/api/transport.ts';
-import { endpoints } from '#source/contract/endpoints.ts';
+} from '#source/contract/api';
+import type { GroupRole } from '#source/domain/group';
+import { callApi, linkOf } from '#source/client/api/transport';
+import { endpoints } from '#source/contract/endpoints';
 
 export async function loadGroups(): Promise<GroupsView> {
   return callApi(endpoints.groups, { body: null, parameters: {} });

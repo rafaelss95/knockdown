@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": true,
     "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
@@ -11,6 +10,10 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,
+    "paths": {
+      "#source/*": ["./source/*"],
+      "#tests/*": ["./tests/*"]
+    },
     "skipLibCheck": true,
     "strict": true,
     "target": "es2024",

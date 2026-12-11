@@ -1,5 +1,5 @@
-import type { Ports } from '#source/application/ports.ts';
-import { handleApiRequest } from '#source/adapters/http/api/api-handler.ts';
+import type { Ports } from '#source/application/ports';
+import { handleApiRequest } from '#source/adapters/http/api/api-handler';
 
 export async function handleRequest(
   request: Request,

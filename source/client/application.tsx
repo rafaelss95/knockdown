@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BrowserRouter } from 'react-router';
-import { CurrentGroupProvider, useCurrentGroupState } from '#source/client/current-group.ts';
-import { provideDesignText } from '#source/client/design-system/design-text.ts';
-import { ToastProvider } from '#source/client/design-system/toast.tsx';
-import { TooltipProvider } from '#source/client/design-system/tooltip.tsx';
-import { applicationDesignText } from '#source/client/features/common/design-text.ts';
-import { Shell } from '#source/client/features/shell/shell.tsx';
-import { useLinkNavigation } from '#source/client/link-navigation.ts';
-import { ApplicationRoutes } from '#source/client/router.tsx';
+import { CurrentGroupProvider, useCurrentGroupState } from '#source/client/current-group';
+import { provideDesignText } from '#source/client/design-system/design-text';
+import { ToastProvider } from '#source/client/design-system/toast';
+import { TooltipProvider } from '#source/client/design-system/tooltip';
+import { applicationDesignText } from '#source/client/features/common/design-text';
+import { Shell } from '#source/client/features/shell/shell';
+import { useLinkNavigation } from '#source/client/link-navigation';
+import { ApplicationRoutes } from '#source/client/router';
 
 provideDesignText(applicationDesignText);
 

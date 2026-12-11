@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { CardFacts } from '#source/domain/pipeline.ts';
-import { BidStatus } from '#source/domain/bid.ts';
-import { DecisionOutcome } from '#source/domain/decision.ts';
+import type { CardFacts } from '#source/domain/pipeline';
+import { BidStatus } from '#source/domain/bid';
+import { DecisionOutcome } from '#source/domain/decision';
 import {
   automaticMove,
   PipelineColumn,
@@ -12,8 +12,8 @@ import {
   manualMoveProblem,
   MoveReason,
   settleColumn,
-} from '#source/domain/pipeline.ts';
-import { Verdict } from '#source/domain/verdict.ts';
+} from '#source/domain/pipeline';
+import { Verdict } from '#source/domain/verdict';
 
 const quiet: CardFacts = {
   bidStatus: null,

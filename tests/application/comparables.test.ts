@@ -3,14 +3,14 @@ import {
   addComparable,
   removeComparable,
   useComparablePrice,
-} from '#source/application/comparables.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { ComparableProblem, ComparableReach } from '#source/domain/comparable.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/comparables';
+import { importLots } from '#source/application/list-import';
+import { ActivityKind } from '#source/application/ports';
+import { showLot } from '#source/application/scenario-editing';
+import { ValidationError } from '#source/application/validation-error';
+import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
+import { EvidenceClass } from '#source/domain/evidence';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;

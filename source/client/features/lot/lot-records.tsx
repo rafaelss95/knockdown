@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import type { Activity } from '#source/contract/shared.ts';
-import { activityDetail } from '#source/client/activity.ts';
-import { activityLabel, copy, entryCountText, lotFieldLabel } from '#source/client/copy.ts';
-import { Collapsible } from '#source/client/design-system/collapsible.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { formatDateTime, formatMoney } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
+import type { LotPageView } from '#source/contract/api';
+import type { Activity } from '#source/contract/shared';
+import { activityDetail } from '#source/client/activity';
+import { activityLabel, copy, entryCountText, lotFieldLabel } from '#source/client/copy';
+import { Collapsible } from '#source/client/design-system/collapsible';
+import { List, ListItem } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { formatDateTime, formatMoney } from '#source/client/format';
+import { contentKey } from '#source/client/keys';
 
 export function HistoryPanel(props: LotRecordsProps): ReactNode {
   return (

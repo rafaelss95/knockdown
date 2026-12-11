@@ -1,9 +1,9 @@
-import type { Endpoint, PathParameters } from '#source/contract/endpoints.ts';
-import { FormError } from '#source/client/forms.ts';
-import { markSignedIn, markSignedOut } from '#source/client/session.ts';
-import { ApiProblem } from '#source/contract/api.ts';
-import { HttpMethod, pathOf } from '#source/contract/endpoints.ts';
-import { carriedProblems } from '#source/contract/request-body.ts';
+import type { Endpoint, PathParameters } from '#source/contract/endpoints';
+import { FormError } from '#source/client/forms';
+import { markSignedIn, markSignedOut } from '#source/client/session';
+import { ApiProblem } from '#source/contract/api';
+import { HttpMethod, pathOf } from '#source/contract/endpoints';
+import { carriedProblems } from '#source/contract/request-body';
 
 const UNAUTHORIZED_STATUS = 401;
 const SIGN_IN_RELOAD_KEY = 'signInReloadAt';

@@ -1,7 +1,7 @@
-import type { Database, Row } from '#source/adapters/database/database.ts';
-import type { ComparableRepository, StoredComparable } from '#source/application/ports.ts';
-import { enumMember, integerColumn, textColumn } from '#source/adapters/database/rows.ts';
-import { ComparableReach } from '#source/domain/comparable.ts';
+import type { Database, Row } from '#source/adapters/database/database';
+import type { ComparableRepository, StoredComparable } from '#source/application/ports';
+import { enumMember, integerColumn, textColumn } from '#source/adapters/database/rows';
+import { ComparableReach } from '#source/domain/comparable';
 
 export function comparableRepository(database: Database): ComparableRepository {
   return {

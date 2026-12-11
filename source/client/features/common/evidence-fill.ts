@@ -1,5 +1,5 @@
-import { FillLevel } from '#source/client/design-system/fill-mark.tsx';
-import { EvidenceClass } from '#source/domain/evidence.ts';
+import { FillLevel } from '#source/client/design-system/fill-mark';
+import { EvidenceClass } from '#source/domain/evidence';
 
 export function evidenceFill(evidenceClass: EvidenceClass): FillLevel {
   switch (evidenceClass) {

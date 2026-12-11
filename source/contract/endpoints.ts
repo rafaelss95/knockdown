@@ -56,8 +56,8 @@ import type {
   RoleRequest,
   InvitationsView,
   JoinedGroupView,
-} from '#source/contract/api.ts';
-import type { EmptyRequest, FileRequest } from '#source/contract/requests.ts';
+} from '#source/contract/api';
+import type { EmptyRequest, FileRequest } from '#source/contract/requests';
 import {
   parseAssumptionsRequest,
   parseBidRequest,
@@ -91,7 +91,7 @@ import {
   parseSearchRequest,
   parseShareModeRequest,
   parseVoteRequest,
-} from '#source/contract/requests.ts';
+} from '#source/contract/requests';
 
 export enum HttpMethod {
   GET = 'GET',

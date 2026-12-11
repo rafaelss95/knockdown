@@ -1,10 +1,7 @@
-import type { Ports } from '#source/application/ports.ts';
-import type { CreatedGroup, InvitationsView } from '#source/contract/api.ts';
-import {
-  developmentAuthentication,
-  refuseEveryone,
-} from '#source/adapters/access/authentication.ts';
-import { handleRequest } from '#source/adapters/http/application-handler.ts';
+import type { Ports } from '#source/application/ports';
+import type { CreatedGroup, InvitationsView } from '#source/contract/api';
+import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
+import { handleRequest } from '#source/adapters/http/application-handler';
 
 const ORIGIN = 'http://localhost';
 const OWNER_EMAIL = 'owner@example.test';

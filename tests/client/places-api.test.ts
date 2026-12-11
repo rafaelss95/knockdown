@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { loadCities, lookUpPostalCode } from '#source/client/api/places.ts';
-import { serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { testPorts } from '#tests/support/ports.ts';
+import { loadCities, lookUpPostalCode } from '#source/client/api/places';
+import { serveLocalWorker } from '#tests/client/local-worker';
+import { testPorts } from '#tests/support/ports';
 
 test('asks the API for the CEP and the cities and gives up quietly when it fails', async () => {
   serveLocalWorker({

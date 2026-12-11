@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { LotPageView, SaleTermsRequest } from '#source/contract/api.ts';
-import type { SaleTermsVersion } from '#source/contract/shared.ts';
-import type { AuctionStage, SaleTerms, SaleTermsPart } from '#source/domain/sale-terms.ts';
-import { saveSaleTerms } from '#source/client/api/lots.ts';
+import type { LotPageView, SaleTermsRequest } from '#source/contract/api';
+import type { SaleTermsVersion } from '#source/contract/shared';
+import type { AuctionStage, SaleTerms, SaleTermsPart } from '#source/domain/sale-terms';
+import { saveSaleTerms } from '#source/client/api/lots';
 import {
   acceptanceLabel,
   copy,
@@ -10,41 +10,41 @@ import {
   occupancyLabel,
   saleTermsPartLabel,
   stageLabel,
-} from '#source/client/copy.ts';
-import { ButtonSize } from '#source/client/design-system/button.tsx';
-import { Collapsible } from '#source/client/design-system/collapsible.tsx';
-import { DateField } from '#source/client/design-system/date-field.tsx';
-import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { FieldRow } from '#source/client/design-system/form-section.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Space } from '#source/client/design-system/layout.tsx';
-import { List, ListItem } from '#source/client/design-system/list.tsx';
-import { MoneyField } from '#source/client/design-system/money-field.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { SelectField } from '#source/client/design-system/select-field.tsx';
-import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
-import { TextField } from '#source/client/design-system/text-field.tsx';
-import { TimeField } from '#source/client/design-system/time-field.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
+} from '#source/client/copy';
+import { ButtonSize } from '#source/client/design-system/button';
+import { Collapsible } from '#source/client/design-system/collapsible';
+import { DateField } from '#source/client/design-system/date-field';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { FormDialog } from '#source/client/design-system/form-dialog';
+import { FieldRow } from '#source/client/design-system/form-section';
+import { IconKind } from '#source/client/design-system/icon';
+import { Space } from '#source/client/design-system/layout';
+import { List, ListItem } from '#source/client/design-system/list';
+import { MoneyField } from '#source/client/design-system/money-field';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { TextField } from '#source/client/design-system/text-field';
+import { TimeField } from '#source/client/design-system/time-field';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
 import {
   centsToField,
   formatCalendarDate,
   formatDateTime,
   formatMoney,
   parseCents,
-} from '#source/client/format.ts';
-import { FormError, formText, formTexts } from '#source/client/forms.ts';
-import { contentKey } from '#source/client/keys.ts';
+} from '#source/client/format';
+import { FormError, formText, formTexts } from '#source/client/forms';
+import { contentKey } from '#source/client/keys';
 import {
   Acceptance,
   emptySaleTerms,
   Occupancy,
   SaleTermsProblem,
   saleTermsChanges,
-} from '#source/domain/sale-terms.ts';
+} from '#source/domain/sale-terms';
 
 const stageNames = ['first', 'second', 'third'] as const;
 const acceptanceOptions = Object.values(Acceptance).map((acceptance) => ({

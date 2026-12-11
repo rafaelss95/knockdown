@@ -1,11 +1,11 @@
-import type { DealMember, Opportunity, Person, Ports } from '#source/application/ports.ts';
-import type { PurchaseStructure, ShareMode } from '#source/domain/group.ts';
-import { requireGroup, requireOpportunity } from '#source/application/access.ts';
-import { memberActivity } from '#source/application/audit.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { MemberRole } from '#source/domain/group.ts';
+import type { DealMember, Opportunity, Person, Ports } from '#source/application/ports';
+import type { PurchaseStructure, ShareMode } from '#source/domain/group';
+import { requireGroup, requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { MemberRole } from '#source/domain/group';
 
 export enum DealChange {
   JOINED = 'joined',

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { Box, BoxLook } from '#source/client/design-system/box.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { designText } from '#source/client/design-system/design-text.ts';
-import { Dialog } from '#source/client/design-system/dialog.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import type { IconKind } from '#source/client/design-system/icon';
+import { Box, BoxLook } from '#source/client/design-system/box';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { designText } from '#source/client/design-system/design-text';
+import { Dialog } from '#source/client/design-system/dialog';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
   return (

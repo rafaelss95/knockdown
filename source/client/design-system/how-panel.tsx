@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { List, ListItem, ListMarker } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { List, ListItem, ListMarker } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function HowPanel(props: HowPanelProps): ReactNode {
   return (

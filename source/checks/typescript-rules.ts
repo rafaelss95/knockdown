@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import ts from 'typescript';
-import { scriptKindForPath } from '#source/checks/file-kinds.ts';
+import { scriptKindForPath } from '#source/checks/file-kinds';
 
 const visibleAttributeNames = new Set(['alt', 'aria-label', 'placeholder', 'title']);
 

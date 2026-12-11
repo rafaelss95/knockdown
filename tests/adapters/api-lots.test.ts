@@ -10,15 +10,15 @@ import type {
   ImportResultView,
   LotPageView,
   SimulationView,
-} from '#source/contract/api.ts';
-import type { ApiClient } from '#tests/support/api-client.ts';
-import { decodeListFile } from '#source/adapters/caixa/caixa-list.ts';
-import { HttpStatus } from '#source/adapters/http/responses.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
-import { HEAD_LINE_COUNT } from '#source/contract/list-import.ts';
-import { repositoryRoot } from '#tests/repository-root.ts';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
-import { testPorts } from '#tests/support/ports.ts';
+} from '#source/contract/api';
+import type { ApiClient } from '#tests/support/api-client';
+import { decodeListFile } from '#source/adapters/caixa/caixa-list';
+import { HttpStatus } from '#source/adapters/http/responses';
+import { runDailyJob } from '#source/application/pipeline-automation';
+import { HEAD_LINE_COUNT } from '#source/contract/list-import';
+import { repositoryRoot } from '#tests/repository-root';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { testPorts } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 9_000_000;
 const OUT_OF_RANGE_FLOOR_NUMBER = 100;

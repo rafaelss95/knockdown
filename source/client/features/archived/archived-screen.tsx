@@ -1,33 +1,33 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import type { ArchivedLotsView } from '#source/contract/api.ts';
-import type { ArchivedLot } from '#source/contract/shared.ts';
-import { loadArchivedLots, restoreLot } from '#source/client/api/groups.ts';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { archivedLineText, copy, lotNumberText } from '#source/client/copy.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+import type { ArchivedLotsView } from '#source/contract/api';
+import type { ArchivedLot } from '#source/contract/shared';
+import { loadArchivedLots, restoreLot } from '#source/client/api/groups';
+import { problemsOf } from '#source/client/api/transport';
+import { archivedLineText, copy, lotNumberText } from '#source/client/copy';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { formatLocalDay } from '#source/client/format.ts';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { lotHeadline } from '#source/client/lot-facts-text.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { lotPath } from '#source/client/paths.ts';
+} from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { ProblemList } from '#source/client/design-system/problem-list';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Loaded } from '#source/client/features/common/loaded';
+import { formatLocalDay } from '#source/client/format';
+import { useLoadedView } from '#source/client/loaded-view';
+import { lotHeadline } from '#source/client/lot-facts-text';
+import { usePageTitle } from '#source/client/page-title';
+import { lotPath } from '#source/client/paths';
 
 const SKELETON_ROW_COUNT = 3;
 const SKELETON_COLUMN_COUNT = 2;

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { accessVerifier, decodeBase64Url } from '#source/adapters/access/access-token.ts';
-import { signingKeys, signToken } from '#tests/support/access-tokens.ts';
+import { accessVerifier, decodeBase64Url } from '#source/adapters/access/access-token';
+import { signingKeys, signToken } from '#tests/support/access-tokens';
 
 const NOW_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;

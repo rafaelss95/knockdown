@@ -1,25 +1,20 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import type { Task } from '#source/domain/tasks.ts';
+import type { LotPageView } from '#source/contract/api';
+import type { Task } from '#source/domain/tasks';
 import {
   copy,
   taskEffectLabel,
   taskEvidenceText,
   taskReasonText,
   taskText,
-} from '#source/client/copy.ts';
-import { Icon, IconKind, IconTone } from '#source/client/design-system/icon.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import {
-  Paragraph,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { contentKey } from '#source/client/keys.ts';
-import { taskEffects } from '#source/domain/tasks.ts';
+} from '#source/client/copy';
+import { Icon, IconKind, IconTone } from '#source/client/design-system/icon';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { contentKey } from '#source/client/keys';
+import { taskEffects } from '#source/domain/tasks';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>

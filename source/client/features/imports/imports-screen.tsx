@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import type { GroupLotsView } from '#source/contract/api.ts';
-import { loadGroupLots } from '#source/client/api/groups.ts';
-import { copy, listDownloadPendingText } from '#source/client/copy.ts';
-import { DataView } from '#source/client/design-system/data-view.tsx';
-import { Dialog } from '#source/client/design-system/dialog.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
+import type { GroupLotsView } from '#source/contract/api';
+import { loadGroupLots } from '#source/client/api/groups';
+import { copy, listDownloadPendingText } from '#source/client/copy';
+import { DataView } from '#source/client/design-system/data-view';
+import { Dialog } from '#source/client/design-system/dialog';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Loaded } from '#source/client/features/common/loaded';
 import {
   countIn,
   FormatList,
@@ -18,13 +18,13 @@ import {
   RunCounters,
   runColumns,
   textIn,
-} from '#source/client/features/imports/import-runs.tsx';
-import { UploadForm } from '#source/client/features/imports/import-upload.tsx';
-import { formatShortMoment } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { ActivityKind } from '#source/contract/shared.ts';
+} from '#source/client/features/imports/import-runs';
+import { UploadForm } from '#source/client/features/imports/import-upload';
+import { formatShortMoment } from '#source/client/format';
+import { contentKey } from '#source/client/keys';
+import { useLoadedView } from '#source/client/loaded-view';
+import { usePageTitle } from '#source/client/page-title';
+import { ActivityKind } from '#source/contract/shared';
 
 export function ImportScreen(): ReactNode {
   const params = useParams();

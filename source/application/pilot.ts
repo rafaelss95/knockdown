@@ -1,10 +1,10 @@
-import type { Activity, Person, Ports } from '#source/application/ports.ts';
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
-import { requireGroup } from '#source/application/access.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { pilotMetrics } from '#source/domain/pilot-metrics.ts';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
+import type { Activity, Person, Ports } from '#source/application/ports';
+import type { Evidence } from '#source/domain/evidence';
+import type { PilotMetrics } from '#source/domain/pilot-metrics';
+import { requireGroup } from '#source/application/access';
+import { ActivityKind } from '#source/application/ports';
+import { pilotMetrics } from '#source/domain/pilot-metrics';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 
 const PILOT_ACTIVITY_LIMIT = 100_000;
 const MANUAL_ORIGIN = 'manual';

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { LiveSearchField } from '#source/client/design-system/live-search-field.tsx';
+import { LiveSearchField } from '#source/client/design-system/live-search-field';
 
 test('reports each search as it is typed with the label hidden', () => {
   const searched = vi.fn<(value: string) => void>();

@@ -1,10 +1,10 @@
-import type { Person, Ports } from '#source/application/ports.ts';
-import type { SaleTerms } from '#source/domain/sale-terms.ts';
-import { requireOpportunity } from '#source/application/access.ts';
-import { memberActivity } from '#source/application/audit.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { emptySaleTerms, saleTermsChanges, saleTermsProblems } from '#source/domain/sale-terms.ts';
+import type { Person, Ports } from '#source/application/ports';
+import type { SaleTerms } from '#source/domain/sale-terms';
+import { requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { emptySaleTerms, saleTermsChanges, saleTermsProblems } from '#source/domain/sale-terms';
 
 export async function saveSaleTerms(
   ports: Ports,

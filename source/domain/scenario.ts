@@ -1,4 +1,4 @@
-import type { CostLine } from '#source/domain/cost-line.ts';
+import type { CostLine } from '#source/domain/cost-line';
 import {
   CostGroup,
   CostLineKind,
@@ -6,9 +6,9 @@ import {
   incomeTaxAmount,
   lineAmountBeforeTax,
   lineParameter,
-} from '#source/domain/cost-line.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { ratioInBasisPoints } from '#source/domain/money.ts';
+} from '#source/domain/cost-line';
+import { EvidenceClass } from '#source/domain/evidence';
+import { ratioInBasisPoints } from '#source/domain/money';
 
 export enum ScenarioInput {
   COST_LINE = 'cost-line',

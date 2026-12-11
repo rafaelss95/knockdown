@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { CreatedLot } from '#source/contract/api.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { signIn } from '#source/application/people.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
-import { copy } from '#source/client/copy.ts';
-import { markupProblems } from '#tests/client/clean-markup.ts';
+import type { CreatedLot } from '#source/contract/api';
+import { importLots } from '#source/application/list-import';
+import { signIn } from '#source/application/people';
+import { runDailyJob } from '#source/application/pipeline-automation';
+import { copy } from '#source/client/copy';
+import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
   dialogClosed,
@@ -13,11 +13,11 @@ import {
   slide,
   toggleOptions,
   chooseSuggestion,
-} from '#tests/client/controls.ts';
-import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { sampleLot, testPorts } from '#tests/support/ports.ts';
+} from '#tests/client/controls';
+import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleLot, testPorts } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const PRICE_IN_CENTS = 9_000_000;

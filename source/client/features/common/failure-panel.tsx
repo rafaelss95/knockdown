@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import { problemsOf } from '#source/client/api/transport.ts';
-import { copy } from '#source/client/copy.ts';
-import { useCurrentGroupId } from '#source/client/current-group.ts';
-import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button.tsx';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { StatePage } from '#source/client/design-system/state-page.tsx';
-import { MissingScreen } from '#source/client/features/common/missing-screen.tsx';
-import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
-import { useSessionExpired } from '#source/client/session.ts';
-import { ApiProblem } from '#source/contract/api.ts';
+import { problemsOf } from '#source/client/api/transport';
+import { copy } from '#source/client/copy';
+import { useCurrentGroupId } from '#source/client/current-group';
+import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button';
+import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { IconKind } from '#source/client/design-system/icon';
+import { StatePage } from '#source/client/design-system/state-page';
+import { MissingScreen } from '#source/client/features/common/missing-screen';
+import { groupLotsPath, groupsPath } from '#source/client/paths';
+import { useSessionExpired } from '#source/client/session';
+import { ApiProblem } from '#source/contract/api';
 
 export function FailurePanel(props: FailurePanelProps): ReactNode {
   const groupId = useCurrentGroupId();

@@ -1,4 +1,4 @@
-import type { LotAnalysis } from '#source/application/analysis.ts';
+import type { LotAnalysis } from '#source/application/analysis';
 import type {
   Activity,
   Bid,
@@ -9,32 +9,32 @@ import type {
   SaleTermsVersion,
   StoredComparable,
   StoredCostLine,
-} from '#source/application/ports.ts';
-import type { DecisionView } from '#source/application/votes.ts';
-import type { AfterAuctionEntry } from '#source/domain/after-auction.ts';
-import type { ComparableSummary } from '#source/domain/comparable.ts';
-import type { CostLine } from '#source/domain/cost-line.ts';
-import type { ApprovedAmount } from '#source/domain/decision.ts';
-import type { Evidence } from '#source/domain/evidence.ts';
-import type { FieldView } from '#source/domain/lot-evidence.ts';
-import type { LotPhoto } from '#source/domain/lot-photo.ts';
-import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms.ts';
-import { requireOpportunity } from '#source/application/access.ts';
-import { analyzeOpportunity, storedScenario } from '#source/application/analysis.ts';
-import { memberActivity } from '#source/application/audit.ts';
-import { settleOpportunity } from '#source/application/pipeline-automation.ts';
-import { ActivityKind } from '#source/application/ports.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { approvedCeiling, decisionViews } from '#source/application/votes.ts';
-import { afterAuctionSteps } from '#source/domain/after-auction.ts';
-import { BidStatus } from '#source/domain/bid.ts';
-import { comparableSummary } from '#source/domain/comparable.ts';
-import { canItemize } from '#source/domain/cost-line.ts';
-import { evidenceProblem } from '#source/domain/evidence.ts';
-import { lotPhotos } from '#source/domain/lot-photo.ts';
-import { isActiveColumn } from '#source/domain/pipeline.ts';
-import { RecordFlag } from '#source/domain/record-reading.ts';
-import { emptySaleTerms } from '#source/domain/sale-terms.ts';
+} from '#source/application/ports';
+import type { DecisionView } from '#source/application/votes';
+import type { AfterAuctionEntry } from '#source/domain/after-auction';
+import type { ComparableSummary } from '#source/domain/comparable';
+import type { CostLine } from '#source/domain/cost-line';
+import type { ApprovedAmount } from '#source/domain/decision';
+import type { Evidence } from '#source/domain/evidence';
+import type { FieldView } from '#source/domain/lot-evidence';
+import type { LotPhoto } from '#source/domain/lot-photo';
+import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms';
+import { requireOpportunity } from '#source/application/access';
+import { analyzeOpportunity, storedScenario } from '#source/application/analysis';
+import { memberActivity } from '#source/application/audit';
+import { settleOpportunity } from '#source/application/pipeline-automation';
+import { ActivityKind } from '#source/application/ports';
+import { ValidationError } from '#source/application/validation-error';
+import { approvedCeiling, decisionViews } from '#source/application/votes';
+import { afterAuctionSteps } from '#source/domain/after-auction';
+import { BidStatus } from '#source/domain/bid';
+import { comparableSummary } from '#source/domain/comparable';
+import { canItemize } from '#source/domain/cost-line';
+import { evidenceProblem } from '#source/domain/evidence';
+import { lotPhotos } from '#source/domain/lot-photo';
+import { isActiveColumn } from '#source/domain/pipeline';
+import { RecordFlag } from '#source/domain/record-reading';
+import { emptySaleTerms } from '#source/domain/sale-terms';
 
 export async function showLot(
   ports: Ports,

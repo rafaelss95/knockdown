@@ -6,18 +6,18 @@ import {
   ButtonTone,
   IconButton,
   IconButtonShape,
-} from '#source/client/design-system/button.tsx';
-import { Dialog } from '#source/client/design-system/dialog.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
+} from '#source/client/design-system/button';
+import { Dialog } from '#source/client/design-system/dialog';
+import { IconKind } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { TextLink } from '#source/client/design-system/text-link.tsx';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+} from '#source/client/design-system/layout';
+import { TextLink } from '#source/client/design-system/text-link';
+import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
 
 const FIRST_INDEX = 0;
 const BROWSABLE_COUNT = 2;

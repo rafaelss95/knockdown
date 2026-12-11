@@ -1,15 +1,9 @@
 import type { ReactNode } from 'react';
-import type { UpcomingStage } from '#source/domain/sale-terms.ts';
-import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  Time,
-} from '#source/client/design-system/typography.tsx';
-import { formatCalendarDate } from '#source/client/format.ts';
+import type { UpcomingStage } from '#source/domain/sale-terms';
+import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Paragraph, Text, TextSize, TextTone, Time } from '#source/client/design-system/typography';
+import { formatCalendarDate } from '#source/client/format';
 
 const SOON_DAY_COUNT = 2;
 

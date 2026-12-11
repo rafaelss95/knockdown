@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { AlertEntry, RecordReading } from '#source/domain/record-reading.ts';
-import { SaleType } from '#source/domain/diligence.ts';
+import type { AlertEntry, RecordReading } from '#source/domain/record-reading';
+import { SaleType } from '#source/domain/diligence';
 import {
   AlertWeight,
   emptyRecordReading,
@@ -13,8 +13,8 @@ import {
   recordRiskLevel,
   RiskLevel,
   SaleObject,
-} from '#source/domain/record-reading.ts';
-import { Verdict, withRisk } from '#source/domain/verdict.ts';
+} from '#source/domain/record-reading';
+import { Verdict, withRisk } from '#source/domain/verdict';
 
 const NOW = '2026-12-09T12:00:00.000Z';
 const APPRAISAL_IN_CENTS = 20_000_000;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function Glossary(props: GlossaryProps): ReactNode {
   return (

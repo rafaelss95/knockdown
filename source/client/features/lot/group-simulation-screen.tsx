@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
-import { loadLot } from '#source/client/api/lots.ts';
-import { copy } from '#source/client/copy.ts';
-import { useCurrentGroup } from '#source/client/current-group.ts';
-import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { PageHeader } from '#source/client/design-system/page-header.tsx';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { Surface } from '#source/client/design-system/surface.tsx';
-import { Loaded } from '#source/client/features/common/loaded.tsx';
-import { SimulationTool } from '#source/client/features/lot/simulation-tool.tsx';
-import { useLoadedView } from '#source/client/loaded-view.ts';
-import { usePageTitle } from '#source/client/page-title.ts';
-import { lotPath } from '#source/client/paths.ts';
+import { loadLot } from '#source/client/api/lots';
+import { copy } from '#source/client/copy';
+import { useCurrentGroup } from '#source/client/current-group';
+import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { PageHeader } from '#source/client/design-system/page-header';
+import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { Surface } from '#source/client/design-system/surface';
+import { Loaded } from '#source/client/features/common/loaded';
+import { SimulationTool } from '#source/client/features/lot/simulation-tool';
+import { useLoadedView } from '#source/client/loaded-view';
+import { usePageTitle } from '#source/client/page-title';
+import { lotPath } from '#source/client/paths';
 
 export function GroupSimulationScreen(): ReactNode {
   const params = useParams();

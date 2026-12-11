@@ -1,4 +1,4 @@
-import { isMarkupFile } from '#source/checks/file-kinds.ts';
+import { isMarkupFile } from '#source/checks/file-kinds';
 
 const fieldPattern = /<(?:input|select|textarea)\b[^>]*>/giu;
 const labelPattern = /<label\b([^>]*)>[\s\S]*?<\/label\s*>/giu;

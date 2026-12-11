@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
 import {
   acceptInvitation,
   cancelInvitation,
@@ -8,12 +8,12 @@ import {
   inviteMember,
   myInvitations,
   resendInvitation,
-} from '#source/application/invitations.ts';
-import { groupsOf, signIn } from '#source/application/people.ts';
-import { ValidationError } from '#source/application/validation-error.ts';
-import { GroupRole, GroupSettingsProblem } from '#source/domain/group.ts';
-import { DeliveryStatus, InvitationProblem } from '#source/domain/invitation.ts';
-import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
+} from '#source/application/invitations';
+import { groupsOf, signIn } from '#source/application/people';
+import { ValidationError } from '#source/application/validation-error';
+import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
+import { DeliveryStatus, InvitationProblem } from '#source/domain/invitation';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const MEMBER_COUNT = 2;
 

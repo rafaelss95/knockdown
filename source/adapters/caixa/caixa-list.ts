@@ -1,4 +1,4 @@
-import type { Lot } from '#source/domain/lot.ts';
+import type { Lot } from '#source/domain/lot';
 import {
   addressPatterns,
   CaixaColumn,
@@ -6,9 +6,9 @@ import {
   descriptionPatterns,
   kindFromDescription,
   saleTypeFromText,
-} from '#source/adapters/caixa/caixa-format.ts';
-import { ListProblem, RowProblem } from '#source/contract/list-import.ts';
-import { LotSource, normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
+} from '#source/adapters/caixa/caixa-format';
+import { ListProblem, RowProblem } from '#source/contract/list-import';
+import { LotSource, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;

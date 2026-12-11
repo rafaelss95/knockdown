@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon';
 
 export function SelectCheck(props: SelectCheckProps): ReactNode {
   return (

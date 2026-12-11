@@ -1,31 +1,31 @@
 import { expect, test } from 'vitest';
-import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
+import type { Opportunity, Person, Ports } from '#source/application/ports';
 import {
   AnalysisDepth,
   analyzeOpportunity,
   analyzeRecords,
   groupRecords,
-} from '#source/application/analysis.ts';
-import { groupBids, recordBid } from '#source/application/bids.ts';
-import { recordDebt } from '#source/application/debts.ts';
-import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { recordLotField } from '#source/application/lot-fields.ts';
-import { listOpportunities } from '#source/application/opportunities.ts';
-import { runDailyJob } from '#source/application/pipeline-automation.ts';
-import { showLot } from '#source/application/scenario-editing.ts';
-import { castVote } from '#source/application/votes.ts';
-import { BidStatus } from '#source/domain/bid.ts';
-import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt.ts';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence.ts';
-import { EvidenceClass } from '#source/domain/evidence.ts';
-import { LotField } from '#source/domain/lot.ts';
-import { Profession } from '#source/domain/review.ts';
-import { countedDatabase, queriesOf } from '#tests/support/counted-database.ts';
-import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
-import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
+} from '#source/application/analysis';
+import { groupBids, recordBid } from '#source/application/bids';
+import { recordDebt } from '#source/application/debts';
+import { answerChecklistItem, recordReview } from '#source/application/diligence';
+import { importLots } from '#source/application/list-import';
+import { recordLotField } from '#source/application/lot-fields';
+import { listOpportunities } from '#source/application/opportunities';
+import { runDailyJob } from '#source/application/pipeline-automation';
+import { showLot } from '#source/application/scenario-editing';
+import { castVote } from '#source/application/votes';
+import { BidStatus } from '#source/domain/bid';
+import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { LotField } from '#source/domain/lot';
+import { Profession } from '#source/domain/review';
+import { countedDatabase, queriesOf } from '#tests/support/counted-database';
+import { referenceDeal } from '#tests/support/deal-setup';
+import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const DEBT_IN_CENTS = 150_000;
 const DEBT_YEAR = 2025;

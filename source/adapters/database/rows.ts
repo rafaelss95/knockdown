@@ -1,4 +1,4 @@
-import type { Row } from '#source/adapters/database/database.ts';
+import type { Row } from '#source/adapters/database/database';
 
 export function textColumn(row: Row, column: string): string {
   const value = row[column];

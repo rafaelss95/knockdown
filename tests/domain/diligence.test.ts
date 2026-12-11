@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { ChecklistAnswer } from '#source/domain/diligence.ts';
+import type { ChecklistAnswer } from '#source/domain/diligence';
 import {
   applicableAnswers,
   checklist,
@@ -7,7 +7,7 @@ import {
   ChecklistStatus,
   SaleType,
   specificItems,
-} from '#source/domain/diligence.ts';
+} from '#source/domain/diligence';
 
 const SHARED_ITEM_COUNT = 11;
 

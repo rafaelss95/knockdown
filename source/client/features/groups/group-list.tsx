@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import type { GroupsView } from '#source/contract/api.ts';
-import { copy } from '#source/client/copy.ts';
-import { useCurrentGroupId } from '#source/client/current-group.ts';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { IconKind } from '#source/client/design-system/icon.tsx';
-import { LinkCard, LinkCardList } from '#source/client/design-system/link-card.tsx';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
-import { groupLotsPath } from '#source/client/paths.ts';
+import type { GroupsView } from '#source/contract/api';
+import { copy } from '#source/client/copy';
+import { useCurrentGroupId } from '#source/client/current-group';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { IconKind } from '#source/client/design-system/icon';
+import { LinkCard, LinkCardList } from '#source/client/design-system/link-card';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { groupLotsPath } from '#source/client/paths';
 
 export function GroupList(props: GroupListProps): ReactNode {
   const currentId = useCurrentGroupId();

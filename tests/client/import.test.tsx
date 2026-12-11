@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { repositoryRoot } from '#tests/repository-root.ts';
-import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
+import { markupProblems } from '#tests/client/clean-markup';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { repositoryRoot } from '#tests/repository-root';
+import { apiClient, newGroupPath } from '#tests/support/api-client';
 
 const { readFileSync } = process.getBuiltinModule('node:fs');
 const { join } = process.getBuiltinModule('node:path');

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   booleanPrefixProblems,
   booleanPrefixViolationMessage,
-} from '#source/checks/boolean-prefix-rules.ts';
+} from '#source/checks/boolean-prefix-rules';
 
 const filePath = 'sample.ts';
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function SearchBox(props: SearchBoxProps): ReactNode {
   const [text, setText] = useState(props.defaultValue);

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { LotPageView } from '#source/contract/api.ts';
-import type { DecisionView } from '#source/contract/shared.ts';
-import { initialsOf } from '#source/client/account.ts';
-import { castVote } from '#source/client/api/lots.ts';
+import type { LotPageView } from '#source/contract/api';
+import type { DecisionView } from '#source/contract/shared';
+import { initialsOf } from '#source/client/account';
+import { castVote } from '#source/client/api/lots';
 import {
   approvedCeilingText,
   ceilingProposalText,
@@ -12,32 +12,32 @@ import {
   decisionRuleText,
   decisionSubjectLabel,
   outcomeLabel,
-} from '#source/client/copy.ts';
-import { ActionGroup } from '#source/client/design-system/action-group.tsx';
-import { AvatarChip, AvatarChipTone, ChipList } from '#source/client/design-system/avatar-chip.tsx';
-import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+} from '#source/client/copy';
+import { ActionGroup } from '#source/client/design-system/action-group';
+import { AvatarChip, AvatarChipTone, ChipList } from '#source/client/design-system/avatar-chip';
+import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import {
   Alignment,
   Direction,
   Justification,
   Space,
   Stack,
-} from '#source/client/design-system/layout.tsx';
-import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
-import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
-import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+} from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { ProblemList } from '#source/client/design-system/problem-list';
 import {
   Paragraph,
   Text,
   TextSize,
   TextTone,
   TextWeight,
-} from '#source/client/design-system/typography.tsx';
-import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { formatLocalDay, formatMoney } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
-import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
+} from '#source/client/design-system/typography';
+import { useViewAction } from '#source/client/features/common/view-action';
+import { formatLocalDay, formatMoney } from '#source/client/format';
+import { contentKey } from '#source/client/keys';
+import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 
 export function DecisionPanel(props: DecisionPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));

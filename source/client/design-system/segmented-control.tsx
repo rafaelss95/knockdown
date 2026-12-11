@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
-import { ToggleButton, ToggleLook } from '#source/client/design-system/button.tsx';
-import { Group, GroupLook } from '#source/client/design-system/form.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
+import { Group, GroupLook } from '#source/client/design-system/form';
 
 export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>): ReactNode {
   return (
