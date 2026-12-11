@@ -22,6 +22,7 @@ import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
 import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Sheet } from '#source/client/parts/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
+import { SearchBox } from '#source/client/parts/fields.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { useInfiniteList } from '#source/client/parts/infinite-list.ts';
 import { Loaded } from '#source/client/parts/loaded.tsx';
@@ -32,7 +33,6 @@ import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { Panel, PanelStyle } from '#source/client/parts/panel.tsx';
 import { ListSkeleton, ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
-import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
 import { groupLotsPath, importPath, lotPath } from '#source/client/paths.ts';
 import {
@@ -334,15 +334,15 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
               </>
             ) : null)(latestImport())}
         </div>
-        <button
-          aria-expanded={isOpen ? 'true' : 'false'}
-          className="changes-open"
+        <Button
+          isExpanded={isOpen}
           onClick={() => setIsOpen(true)}
-          type="button"
+          size={ButtonSize.SMALL}
+          tone={ButtonTone.TEXT}
+          trailingIcon={IconKind.ARROW_RIGHT}
         >
           {copy.activityTitle}
-          <Icon kind={IconKind.ARROW_RIGHT} />
-        </button>
+        </Button>
       </div>
       <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.activityTitle}>
         <ActivityFeed feed={props.feed} onChanged={props.onChanged} />
@@ -353,49 +353,17 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
 
 function SearchField(props: SearchFieldProps): ReactNode {
   const navigate = useNavigate();
-  const [text, setText] = useState(props.filter.district);
-  const search = (district: string): void => {
-    void navigate(props.listPath(listQuery({ ...props.filter, district }, FIRST_PAGE_NUMBER)));
-  };
   return (
-    <search className="search-field">
-      <form
-        className="search-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          search(text.trim());
-        }}
-      >
-        <input
-          aria-label={copy.searchLots}
-          name="district"
-          onChange={(event) => setText(event.currentTarget.value)}
-          placeholder={copy.searchLots}
-          type="search"
-          value={text}
-        />
-        {text.length === 0 ? null : (
-          <Tooltip label={copy.clearSearch}>
-            <button
-              aria-label={copy.clearSearch}
-              className="search-clear"
-              onClick={() => {
-                setText('');
-                search('');
-              }}
-              type="button"
-            >
-              <Icon kind={IconKind.CLOSE} />
-            </button>
-          </Tooltip>
-        )}
-        <Tooltip label={copy.searchSubmit}>
-          <button aria-label={copy.searchSubmit} className="search-submit" type="submit">
-            <Icon kind={IconKind.SEARCH} />
-          </button>
-        </Tooltip>
-      </form>
-    </search>
+    <SearchBox
+      clearLabel={copy.clearSearch}
+      defaultValue={props.filter.district}
+      label={copy.searchLots}
+      name="district"
+      onSearch={(district) => {
+        void navigate(props.listPath(listQuery({ ...props.filter, district }, FIRST_PAGE_NUMBER)));
+      }}
+      submitLabel={copy.searchSubmit}
+    />
   );
 }
 

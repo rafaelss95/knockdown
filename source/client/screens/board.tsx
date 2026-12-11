@@ -26,7 +26,7 @@ import { formText, submittedForm } from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/parts/button.tsx';
 import { useCardDrag } from '#source/client/parts/card-drag.ts';
 import { ModalDialog } from '#source/client/parts/dialog.tsx';
 import { TextField } from '#source/client/parts/fields.tsx';
@@ -38,7 +38,6 @@ import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { StageDeadline } from '#source/client/parts/stage-deadline.tsx';
 import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
-import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { TriageRules } from '#source/client/parts/triage-rules.tsx';
 import { verdictIcon } from '#source/client/parts/verdict-badge.tsx';
 import { lotPath } from '#source/client/paths.ts';
@@ -191,19 +190,14 @@ function BoardCard(props: BoardCardProps): ReactNode {
         showsPrice={false}
         stage={props.item.analysis.upcomingStage}
       />
-      <Tooltip label={copy.move}>
-        <button
-          aria-expanded={isChoosing ? 'true' : 'false'}
-          aria-label={moveCardLabel(title)}
-          className="card-handle"
-          onClick={choose}
-          onPointerDown={(event) => props.moves.drag.press(opportunityId, event)}
-          ref={handle}
-          type="button"
-        >
-          <Icon kind={IconKind.GRIP} />
-        </button>
-      </Tooltip>
+      <HandleButton
+        isExpanded={isChoosing}
+        label={moveCardLabel(title)}
+        onClick={choose}
+        onPointerDown={(event) => props.moves.drag.press(opportunityId, event)}
+        ref={handle}
+        tooltip={copy.move}
+      />
       <Menu.Root
         modal={false}
         onOpenChange={(isOpen, details) => {

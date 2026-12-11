@@ -14,6 +14,7 @@ import {
 import { enumValue } from '#source/client/enums.ts';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format.ts';
 import { formText, optionalCents } from '#source/client/forms.ts';
+import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -60,14 +61,13 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                   {suggestedSaleNote(props.view.comparableSummary.negotiationDiscountInBasisPoints)}
                 </p>
               </div>
-              <button
-                className="button button-quiet"
-                disabled={action.isSaving()}
+              <Button
+                isDisabled={action.isSaving()}
                 onClick={() => action.run(async () => adoptComparablePrice(opportunityId))}
-                type="button"
+                tone={ButtonTone.SECONDARY}
               >
                 {copy.adoptComparablePrice}
-              </button>
+              </Button>
             </div>
           ) : (
             <p className="muted">{copy.comparablesNeedArea}</p>
@@ -93,13 +93,12 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                   {copy.openListing}
                 </a>
               </p>
-              <button
-                className="button button-quiet"
+              <Button
                 onClick={() => action.run(async () => removeComparable(opportunityId, entry.id))}
-                type="button"
+                tone={ButtonTone.SECONDARY}
               >
                 {copy.remove}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

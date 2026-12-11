@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/parts/icon.tsx';
-import { Icon } from '#source/client/parts/icon.tsx';
+import type { PointerEvent, ReactNode, RefObject } from 'react';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 
 export enum ButtonTone {
@@ -30,6 +29,7 @@ export function Button(props: ButtonProps): ReactNode {
     <button
       aria-busy={props.isBusy}
       aria-disabled={props.isExample === true ? 'true' : undefined}
+      aria-expanded={props.isExpanded}
       aria-label={props.label}
       aria-pressed={props.isPressed}
       className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
@@ -43,6 +43,38 @@ export function Button(props: ButtonProps): ReactNode {
         {props.children}
       </ButtonContent>
     </button>
+  );
+}
+
+export function ChipButton(props: ChipButtonProps): ReactNode {
+  return (
+    <button
+      aria-expanded={props.isExpanded}
+      className="filter-button"
+      data-state={props.isActive ? 'active' : undefined}
+      onClick={() => props.onClick()}
+      type="button"
+    >
+      {props.children}
+    </button>
+  );
+}
+
+export function HandleButton(props: HandleButtonProps): ReactNode {
+  return (
+    <Tooltip label={props.tooltip}>
+      <button
+        aria-expanded={props.isExpanded ? 'true' : 'false'}
+        aria-label={props.label}
+        className="card-handle"
+        onClick={() => props.onClick()}
+        onPointerDown={props.onPointerDown}
+        ref={props.ref}
+        type="button"
+      >
+        <Icon kind={IconKind.GRIP} />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -128,6 +160,22 @@ type ButtonLook = {
   size: string | null;
 };
 
+type ChipButtonProps = {
+  children: ReactNode;
+  isActive: boolean;
+  isExpanded: boolean;
+  onClick: () => void;
+};
+
+type HandleButtonProps = {
+  isExpanded: boolean;
+  label: string;
+  onClick: () => void;
+  onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
+  ref: RefObject<HTMLButtonElement | null>;
+  tooltip: string;
+};
+
 type ButtonContentProps = {
   children: ReactNode;
   icon?: IconKind | undefined;
@@ -140,6 +188,7 @@ type ButtonProps = {
   isBusy?: boolean | undefined;
   isDisabled?: boolean | undefined;
   isExample?: boolean | undefined;
+  isExpanded?: boolean | undefined;
   isPressed?: boolean | undefined;
   isSubmit?: boolean | undefined;
   label?: string | undefined;

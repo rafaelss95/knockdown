@@ -26,7 +26,7 @@ import { enumValue } from '#source/client/enums.ts';
 import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
-import { Button, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonTone, ChipButton } from '#source/client/parts/button.tsx';
 import { ModalDialog, Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxField,
@@ -146,15 +146,9 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           summary={() => auctionSoonText(SOON_DAY_COUNT)}
           value={props.filter.auctionDayCount == null ? ANY_VALUE : String(SOON_DAY_COUNT)}
         />
-        <button
-          aria-expanded={isOpen}
-          className="filter-button"
-          data-state={filterCount > 0 ? 'active' : undefined}
-          onClick={() => setIsOpen(true)}
-          type="button"
-        >
+        <ChipButton isActive={filterCount > 0} isExpanded={isOpen} onClick={() => setIsOpen(true)}>
           {filterCountText(filterCount)}
-        </button>
+        </ChipButton>
         <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
       </div>
       <LotSort filter={props.filter} listPath={props.listPath} />

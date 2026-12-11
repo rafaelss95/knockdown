@@ -18,6 +18,7 @@ import { enumValue } from '#source/client/enums.ts';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format.ts';
 import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';
+import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { SelectField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
@@ -187,13 +188,9 @@ function DebtItem(props: DebtItemProps): ReactNode {
         {likelihoodReasonText(likelihood().reason)}.
       </p>
       {onRemove ? (
-        <button
-          className="button button-quiet"
-          onClick={() => onRemove(props.entry.id)}
-          type="button"
-        >
+        <Button onClick={() => onRemove(props.entry.id)} tone={ButtonTone.SECONDARY}>
           {copy.remove}
-        </button>
+        </Button>
       ) : null}
     </li>
   );

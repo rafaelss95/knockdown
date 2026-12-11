@@ -98,6 +98,9 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A minimum count is a select of thresholds, such as two or more. A multiple select shows a checkbox at the left of each option.
 - Choosing the other kind opens a field to say what it is.
 - Visible text never cites internal decisions or requirements, such as D-35 or FR-30.
+- A button that opens a dialog carries the dialog title as its label.
+- A blank table cell shows a hyphen.
+- Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in the field, select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
 
 ## Sorting
 
