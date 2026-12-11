@@ -1337,6 +1337,10 @@ export function classifiedText(column: PipelineColumn, changedCount: number): st
   return `${moved} para ${pipelineColumnLabel(column)}.`;
 }
 
+export function archivedLotText(date: string): string {
+  return `Este lote está arquivado desde ${date}. Ele saiu da lista e do quadro, mas nada foi apagado.`;
+}
+
 export function archivedLineText(date: string, name: string): string {
   return name.length === 0 ? `arquivado em ${date}` : `arquivado em ${date} por ${name}`;
 }

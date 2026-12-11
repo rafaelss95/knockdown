@@ -154,3 +154,27 @@ type GroupSetup = {
   groupId: string;
   ports: Ports;
 };
+
+test('marks an archived lot on its page and restores it from there', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [first = ''] = streets;
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  const lot = opportunities.find((opportunity) => opportunity.lot.address === first);
+  await ports.opportunities.changeArchive({
+    activities: [],
+    archive: { archivedAt: '2026-12-10T15:00:00.000Z', archivedBy: lot?.createdBy ?? '' },
+    opportunityIds: [lot?.id ?? ''],
+    updatedAt: '2026-12-10T15:00:00.000Z',
+  });
+  openApplication(`/opportunities/${lot?.id ?? ''}`);
+  await expect(
+    screen.findByText(
+      'Este lote está arquivado desde 10/12. Ele saiu da lista e do quadro, mas nada foi apagado.',
+    ),
+  ).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Desarquivar' }));
+  await waitFor(() => {
+    expect(screen.queryByText(/Este lote está arquivado/u)).toBeNull();
+  });
+  await expect(ports.opportunities.find(lot?.id ?? '')).resolves.toMatchObject({ archive: null });
+});

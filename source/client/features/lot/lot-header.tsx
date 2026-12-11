@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
-import { costsCsvPath, resumeMoves } from '#source/client/api/lots.ts';
+import { restoreLot } from '#source/client/api/groups.ts';
+import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots.ts';
 import {
+  archivedLotText,
   pipelineColumnLabel,
   confirmedFieldsText,
   copy,
@@ -26,6 +28,7 @@ import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { TextLink } from '#source/client/design-system/text-link.tsx';
 import { TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
+import { formatLocalDay } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import {
   confirmedFieldCount,
@@ -133,6 +136,31 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               <ProblemList problems={action.problems()} />
             </>
           ) : null}
+          {props.view.opportunity.archive == null ? null : (
+            <>
+              <Callout
+                action={
+                  <Button
+                    isDisabled={action.isSaving()}
+                    onClick={() =>
+                      action.run(async () => {
+                        await restoreLot(props.view.opportunity.id);
+                        return loadLot(props.view.opportunity.id);
+                      })
+                    }
+                    size={ButtonSize.SMALL}
+                    tone={ButtonTone.SECONDARY}
+                  >
+                    {copy.restore}
+                  </Button>
+                }
+                tone={CalloutTone.WARNING}
+              >
+                {archivedLotText(formatLocalDay(props.view.opportunity.archive.archivedAt))}
+              </Callout>
+              <ProblemList problems={action.problems()} />
+            </>
+          )}
           {props.view.clashingLots.length > 0 ? (
             <Callout tone={CalloutTone.WARNING}>
               {copy.clashingLots}{' '}
