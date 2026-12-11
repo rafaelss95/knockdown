@@ -5,7 +5,7 @@ import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function TextInput(props: TextInputProps): ReactNode {
   const { field, format } = props;
-  const clean = (text: string): string => format.clean(text).slice(0, props.maximumLength);
+  const clean = (text: string): string => format.clean(text).slice(0, field.maximumLength);
   const disabledReason = field.disabledReason ?? null;
   const input = (
     <Input
@@ -69,6 +69,7 @@ export type FieldProps = {
   isLabelHidden?: boolean | undefined;
   isRequired?: boolean | undefined;
   label: string;
+  maximumLength?: number | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;
@@ -87,5 +88,4 @@ type InputMode = Exclude<HTMLAttributes<HTMLInputElement>['inputMode'], undefine
 type TextInputProps = {
   field: FieldProps;
   format: InputFormat;
-  maximumLength?: number | undefined;
 };

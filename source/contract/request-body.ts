@@ -1,4 +1,6 @@
+import type { FormShape, FormValues } from '#source/contract/forms';
 import { ValidationError } from '#source/application/validation-error';
+import { formValues, isFieldText } from '#source/contract/forms';
 
 const BODY_PROBLEM = 'request-body';
 
@@ -108,3 +110,21 @@ export function carriedProblems(error: unknown): readonly string[] | null {
 }
 
 export type JsonBody = ReadonlyMap<string, unknown>;
+
+export function bodyFields<Shape extends FormShape>(
+  body: JsonBody,
+  form: Shape,
+): FormValues<Shape> {
+  const problems: string[] = [];
+  const values = formValues(form, (name, field) => {
+    const text = bodyText(body, name);
+    if (!isFieldText(field, text)) {
+      problems.push(field.problem);
+    }
+    return text;
+  });
+  if (problems.length > 0) {
+    throw new ValidationError(problems);
+  }
+  return values;
+}

@@ -10,13 +10,14 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
-import { TextField } from '#source/client/design-system/text-field';
+import { FormFields } from '#source/client/features/common/form-fields';
 import { Loaded } from '#source/client/features/common/loaded';
 import { GroupList } from '#source/client/features/groups/group-list';
 import { JoinDialog } from '#source/client/features/groups/join-dialog';
-import { formText } from '#source/client/forms';
+import { formRequest } from '#source/client/forms';
 import { usePageTitle } from '#source/client/page-title';
 import { membersPath } from '#source/client/paths';
+import { groupNameForm } from '#source/contract/forms';
 
 export function GroupsScreen(): ReactNode {
   usePageTitle(copy.myGroups);
@@ -51,7 +52,7 @@ function NewGroupDialog(): ReactNode {
   const submit = async (form: FormData): Promise<boolean> => {
     setIsSaving(true);
     try {
-      const created = await createGroup({ name: formText(form, 'name') });
+      const created = await createGroup(formRequest(form, groupNameForm));
       account.reload();
       void navigate(membersPath(created.group.id));
       return true;
@@ -77,11 +78,9 @@ function NewGroupDialog(): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
-      <TextField
-        isRequired
-        label={copy.groupName}
-        name="name"
-        placeholder={copy.groupNamePlaceholder}
+      <FormFields
+        form={groupNameForm}
+        texts={{ name: { label: copy.groupName, placeholder: copy.groupNamePlaceholder } }}
       />
     </FormDialog>
   );

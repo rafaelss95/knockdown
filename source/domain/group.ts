@@ -5,8 +5,8 @@ import { isPaidBeforeSale } from '#source/domain/cost-line';
 import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
 
+export const maximumGroupNameLength = 60;
 const MINIMUM_MEMBER_COUNT = 2;
-const MAXIMUM_GROUP_NAME_LENGTH = 60;
 const ZERO_WEIGHT = 0n;
 
 export enum BindingLimit {
@@ -62,7 +62,7 @@ export function isBidder(role: MemberRole): boolean {
 
 export function isGroupName(name: string): boolean {
   const trimmed = name.trim();
-  return trimmed.length > 0 && trimmed.length <= MAXIMUM_GROUP_NAME_LENGTH;
+  return trimmed.length > 0 && trimmed.length <= maximumGroupNameLength;
 }
 
 export function groupProblems(members: readonly Member[], mode: ShareMode): GroupProblem[] {

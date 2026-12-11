@@ -27,7 +27,6 @@ import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { DataView } from '#source/client/design-system/data-view';
-import { EmailField } from '#source/client/design-system/email-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import {
   AlertIcon,
@@ -46,7 +45,6 @@ import {
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
-import { TextField } from '#source/client/design-system/text-field';
 import { useNotify } from '#source/client/design-system/toast';
 import { Tone } from '#source/client/design-system/tone';
 import {
@@ -56,11 +54,13 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import { FormFields } from '#source/client/features/common/form-fields';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatLocalDay } from '#source/client/format';
-import { formText } from '#source/client/forms';
+import { formRequest } from '#source/client/forms';
 import { ApiProblem } from '#source/contract/api';
+import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';
 import { DeliveryStatus } from '#source/domain/invitation';
 
@@ -100,7 +100,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => renameGroup(props.groupId, formText(form, 'name')));
+    action.run(async () => renameGroup(props.groupId, formRequest(form, groupNameForm)));
   return (
     <FormDialog
       description={copy.editGroupNote}
@@ -118,12 +118,10 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
-      <TextField
-        defaultValue={props.view.details.group.name}
-        hint={copy.groupNameHint}
-        isRequired
-        label={copy.groupNameLabel}
-        name="name"
+      <FormFields
+        defaultValues={{ name: props.view.details.group.name }}
+        form={groupNameForm}
+        texts={{ name: { hint: copy.groupNameHint, label: copy.groupNameLabel } }}
       />
     </FormDialog>
   );
@@ -133,7 +131,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => inviteMember(props.groupId, { email: formText(form, 'email') }));
+    action.run(async () => inviteMember(props.groupId, formRequest(form, memberForm)));
   return (
     <FormDialog
       description={inviteDescription(props.view.details.group.name)}
@@ -151,12 +149,15 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
-      <EmailField
-        hint={copy.invitationHint}
-        isRequired
-        label={copy.email}
-        name="email"
-        placeholder={copy.emailPlaceholder}
+      <FormFields
+        form={memberForm}
+        texts={{
+          email: {
+            hint: copy.invitationHint,
+            label: copy.email,
+            placeholder: copy.emailPlaceholder,
+          },
+        }}
       />
     </FormDialog>
   );

@@ -574,9 +574,15 @@ Why: the owner wants every dialog reachable by a link without changing the page 
 
 ### D-97 Notifications in the header, live through a Durable Object
 
-A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed. The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. The hub sends only the word `changed`, and the data still comes from the API. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification.
+A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed. The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. The hub sends only the word `changed`, and the data still comes from the API. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification. A person never sees their own changes, and only the admins of a group see its invitations and role changes.
 
 Why: the owner wants to know what the others did without reloading a page. One hub per person lets a person in several groups keep a single socket, and sending only a signal keeps the rules and the permissions in the API (D-95).
+
+### D-98 Forms come from definitions in the contract
+
+A form whose fields map one to one to a request is defined once in `source/contract/forms.ts`: the name of each field is a key of the request, and the definition gives its kind, whether it is required, its maximum length, and the problem the API answers when the field is wrong. The parser of the API reads the request through that definition, and the app draws the fields from it with `FormFields` and builds the request with `formRequest`. The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
+
+Why: the API knows the fields and their rules, so the form and the validation cannot drift apart. The Worker serves the app, so both ship in the same release, and the definition travels in the bundle instead of in one more request before each dialog opens. It keeps the request types checked by the compiler, and an open tab never receives a kind of field it cannot draw.
 
 ## Inputs needed from the owner
 

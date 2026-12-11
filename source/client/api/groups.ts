@@ -189,8 +189,11 @@ export async function removeMember(groupId: string, personId: string): Promise<S
   return callApi(endpoints.removeMember, { body: {}, parameters: { groupId, personId } });
 }
 
-export async function renameGroup(groupId: string, name: string): Promise<SettingsView> {
-  return callApi(endpoints.renameGroup, { body: { name }, parameters: { groupId } });
+export async function renameGroup(
+  groupId: string,
+  request: NewGroupRequest,
+): Promise<SettingsView> {
+  return callApi(endpoints.renameGroup, { body: request, parameters: { groupId } });
 }
 
 export async function archiveLots(

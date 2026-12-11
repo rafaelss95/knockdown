@@ -35,11 +35,13 @@ import type { Evidence } from '#source/domain/evidence';
 import type { LotFieldValue } from '#source/domain/lot';
 import type { AuctionStage } from '#source/domain/sale-terms';
 import { ValidationError } from '#source/application/validation-error';
+import { groupNameForm, memberForm } from '#source/contract/forms';
 import { listFilterFrom, listQuery } from '#source/contract/list-query';
 import {
   bodyBoolean,
   bodyEnum,
   bodyEnums,
+  bodyFields,
   bodyInteger,
   bodyIntegers,
   bodyObject,
@@ -58,7 +60,6 @@ import { EvidenceClass } from '#source/domain/evidence';
 import {
   GroupRole,
   GroupSettingsProblem,
-  isGroupName,
   MemberRole,
   PurchaseStructure,
   ShareMode,
@@ -467,11 +468,7 @@ export function parseListSearchRequest(value: unknown): ListSearchRequest {
 }
 
 export function parseNewGroupRequest(value: unknown): NewGroupRequest {
-  const name = bodyText(bodyOf(value), 'name');
-  if (!isGroupName(name)) {
-    throw new ValidationError([GroupSettingsProblem.NAME]);
-  }
-  return { name };
+  return bodyFields(bodyOf(value), groupNameForm);
 }
 
 export function parseRoleRequest(value: unknown): RoleRequest {
@@ -483,8 +480,7 @@ export function parseRoleRequest(value: unknown): RoleRequest {
 }
 
 export function parseMemberRequest(value: unknown): MemberRequest {
-  const body = bodyOf(value);
-  return { email: bodyText(body, 'email') };
+  return bodyFields(bodyOf(value), memberForm);
 }
 
 export function parseSearchRequest(value: unknown): SearchRequest {

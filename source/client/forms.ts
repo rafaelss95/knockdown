@@ -1,5 +1,7 @@
 import type { FormEvent } from 'react';
+import type { FormShape, FormValues } from '#source/contract/forms';
 import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/format';
+import { formValues } from '#source/contract/forms';
 
 export class FormError extends Error {
   readonly problems: readonly string[];
@@ -68,3 +70,10 @@ type SubmitLike = {
   currentTarget: EventTarget | null;
   preventDefault: () => void;
 };
+
+export function formRequest<Shape extends FormShape>(
+  form: FormData,
+  shape: Shape,
+): FormValues<Shape> {
+  return formValues(shape, (name) => formText(form, name));
+}

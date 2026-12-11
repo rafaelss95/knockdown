@@ -10,12 +10,6 @@ const numberFormat: InputFormat = {
   type: 'text',
 };
 
-export function NumberField(props: NumberFieldProps): ReactNode {
-  return <TextInput field={props} format={numberFormat} maximumLength={props.maximumLength} />;
+export function NumberField(props: FieldProps): ReactNode {
+  return <TextInput field={props} format={numberFormat} />;
 }
-
-type NumberFieldProps = DigitLimit & FieldProps;
-
-type DigitLimit = {
-  maximumLength?: number | undefined;
-};
