@@ -47,8 +47,10 @@ import { archivedLots, archiveLots } from '#source/application/lot-archive.ts';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
 import {
   addGroupMember,
+  changeMemberRole,
   createGroup,
   groupsOf,
+  removeMember,
   renameGroup,
   saveAssumptions,
   saveDecisionRule,
@@ -71,10 +73,12 @@ import {
   parseMemberRequest,
   parseNewGroupRequest,
   parseNewLotRequest,
+  parseRoleRequest,
   parseRuleRequest,
   parseSearchRequest,
 } from '#source/contract/requests.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
+import { GroupRole } from '#source/domain/group.ts';
 import { LotSource, PropertyKind } from '#source/domain/lot.ts';
 
 const ACTIVITY_FEED_LENGTH = 20;
@@ -95,6 +99,8 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.readListing, listingReading),
   route(endpoints.saveListSearch, newListSearch),
   route(endpoints.removeListSearch, listSearchRemoval),
+  route(endpoints.changeRole, role),
+  route(endpoints.removeMember, removal),
   route(endpoints.renameGroup, rename),
   route(endpoints.saveRule, rule),
   route(endpoints.saveAssumptions, assumptions),
@@ -176,6 +182,25 @@ async function newMember(context: ApiContext): Promise<Response> {
 async function search(context: ApiContext): Promise<Response> {
   const request = parseSearchRequest(await jsonValue(context.request));
   await saveSearch(context.ports, context.actor, parameter(context, 'groupId'), request);
+  return jsonResponse(await settingsView(context));
+}
+
+async function role(context: ApiContext): Promise<Response> {
+  const request = parseRoleRequest(await jsonValue(context.request));
+  await changeMemberRole(context.ports, context.actor, parameter(context, 'groupId'), {
+    personId: parameter(context, 'personId'),
+    role: request.role,
+  });
+  return jsonResponse(await settingsView(context));
+}
+
+async function removal(context: ApiContext): Promise<Response> {
+  await removeMember(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    parameter(context, 'personId'),
+  );
   return jsonResponse(await settingsView(context));
 }
 
@@ -273,7 +298,9 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
   const details = await showGroup(context.ports, context.actor, groupId);
   return {
     details,
-    isAdmin: details.group.adminId === context.actor.id,
+    isAdmin: details.members.some(
+      (member) => member.id === context.actor.id && member.role === GroupRole.ADMIN,
+    ),
     metrics: await groupPilotMetrics(context.ports, context.actor, groupId),
   };
 }

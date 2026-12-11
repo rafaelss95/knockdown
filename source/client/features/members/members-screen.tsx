@@ -17,6 +17,7 @@ import { PilotPanel } from '#source/client/features/members/pilot-panel.tsx';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { groupsPath } from '#source/client/paths.ts';
+import { GroupRole } from '#source/domain/group.ts';
 
 export function MembersScreen(): ReactNode {
   const params = useParams();
@@ -37,7 +38,9 @@ export function MembersScreen(): ReactNode {
                 {view.isAdmin ? (
                   <EditGroupForm groupId={groupId} onView={handleView} view={view} />
                 ) : null}
-                <InviteForm groupId={groupId} onView={handleView} view={view} />
+                {view.isAdmin ? (
+                  <InviteForm groupId={groupId} onView={handleView} view={view} />
+                ) : null}
               </>
             }
             breadcrumb={{
@@ -50,7 +53,7 @@ export function MembersScreen(): ReactNode {
           <SplitLayout
             main={
               <>
-                <MembersPanel adminId={view.details.group.adminId} members={view.details.members} />
+                <MembersPanel groupId={groupId} onView={handleView} view={view} />
                 <PilotPanel view={view} />
               </>
             }
@@ -64,6 +67,6 @@ export function MembersScreen(): ReactNode {
 }
 
 function adminNameOf(view: SettingsView): string {
-  const admin = view.details.members.find((member) => member.id === view.details.group.adminId);
-  return admin?.displayName ?? '';
+  const admins = view.details.members.filter((member) => member.role === GroupRole.ADMIN);
+  return admins.map((admin) => admin.displayName).join(', ');
 }

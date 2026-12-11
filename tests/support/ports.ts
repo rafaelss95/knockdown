@@ -4,6 +4,7 @@ import type { Lot } from '#source/domain/lot.ts';
 import { databasePorts } from '#source/adapters/database/ports.ts';
 import { createGroup, signIn } from '#source/application/people.ts';
 import { SaleType } from '#source/domain/diligence.ts';
+import { GroupRole } from '#source/domain/group.ts';
 import { LotSource, PropertyKind } from '#source/domain/lot.ts';
 import { sqliteDatabase } from '#tests/support/sqlite-database.ts';
 
@@ -72,7 +73,7 @@ export async function groupWithPeople(
   }
   const group = await createGroup(ports, owner, 'Partners');
   for (const person of people.slice(1)) {
-    await ports.groups.addMember(group.id, person.id, ports.clock());
+    await ports.groups.addMember(group.id, person.id, ports.clock(), GroupRole.PARTNER);
   }
   return { group, people };
 }

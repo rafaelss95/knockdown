@@ -2,11 +2,13 @@ import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { SettingsView } from '#source/contract/api.ts';
 import { initialsOf } from '#source/client/account.ts';
-import { addMember, renameGroup } from '#source/client/api/groups.ts';
-import { copy } from '#source/client/copy.ts';
+import { addMember, changeRole, removeMember, renameGroup } from '#source/client/api/groups.ts';
+import { copy, removeMemberText } from '#source/client/copy.ts';
+import { RowActions } from '#source/client/design-system/action-group.tsx';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { EmailField } from '#source/client/design-system/fields/email-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
@@ -14,18 +16,35 @@ import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { useNotify } from '#source/client/design-system/toast.tsx';
 import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formText } from '#source/client/forms.ts';
+import { GroupRole } from '#source/domain/group.ts';
 
-export function MembersPanel(props: MembersPanelProps): ReactNode {
+export function MembersPanel(props: SettingsPartProps): ReactNode {
+  const notify = useNotify();
+  const action = useViewAction<SettingsView>((view) => {
+    if (props.view.isAdmin && !view.isAdmin) {
+      notify(copy.roleNowPartner);
+    }
+    props.onView(view);
+  });
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.partners}>
+      <ProblemList problems={action.problems()} />
       <DataView
-        columns={memberColumns(props.adminId)}
+        columns={memberColumns(props.view.isAdmin, {
+          isBusy: action.isSaving(),
+          remove: async (member) => action.run(async () => removeMember(props.groupId, member.id)),
+          setRole: (member, role) => {
+            void action.run(async () => changeRole(props.groupId, member.id, role));
+          },
+        })}
         name="members"
         rowKey={(member) => member.email}
-        rows={props.members}
+        rows={props.view.details.members}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
         {copy.adminRule} · {copy.exampleShort}
@@ -84,21 +103,57 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   );
 }
 
-function memberColumns(adminId: string): readonly DataColumn<GroupMember>[] {
-  return [
+function memberColumns(
+  isAdmin: boolean,
+  handlers: MemberHandlers,
+): readonly DataColumn<GroupMember>[] {
+  const columns: DataColumn<GroupMember>[] = [
     { label: copy.partners, value: (member) => <MemberName name={member.displayName} /> },
     { label: copy.email, value: (member) => member.email },
     {
       isCardBadge: true,
       label: copy.role,
       value: (member) =>
-        member.id === adminId ? (
+        member.role === GroupRole.ADMIN ? (
           <Badge tone={BadgeTone.ACCENT}>{copy.adminRole}</Badge>
         ) : (
           <Badge tone={BadgeTone.OUTLINE}>{copy.partnerRole}</Badge>
         ),
     },
   ];
+  if (isAdmin) {
+    columns.push({
+      isAction: true,
+      label: copy.memberActions,
+      value: (member) => <MemberActions handlers={handlers} member={member} />,
+    });
+  }
+  return columns;
+}
+
+function MemberActions(props: MemberActionsProps): ReactNode {
+  const { handlers, member } = props;
+  const isAdmin = member.role === GroupRole.ADMIN;
+  return (
+    <RowActions>
+      <Button
+        isDisabled={handlers.isBusy}
+        onClick={() => handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN)}
+        size={ButtonSize.COMPACT}
+        tone={ButtonTone.TEXT}
+      >
+        {isAdmin ? copy.makePartner : copy.makeAdmin}
+      </Button>
+      <ConfirmDialog
+        isBusy={handlers.isBusy}
+        onConfirm={async () => handlers.remove(member)}
+        text={removeMemberText(member.displayName)}
+        title={copy.removeMember}
+        triggerIcon={IconKind.TRASH}
+        triggerLabel={copy.remove}
+      />
+    </RowActions>
+  );
 }
 
 function MemberName(props: MemberNameProps): ReactNode {
@@ -122,7 +177,13 @@ type SettingsPartProps = {
   view: SettingsView;
 };
 
-type MembersPanelProps = {
-  adminId: string;
-  members: readonly GroupMember[];
+type MemberActionsProps = {
+  handlers: MemberHandlers;
+  member: GroupMember;
+};
+
+type MemberHandlers = {
+  isBusy: boolean;
+  remove: (member: GroupMember) => Promise<boolean>;
+  setRole: (member: GroupMember, role: GroupRole) => void;
 };

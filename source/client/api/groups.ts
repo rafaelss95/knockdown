@@ -25,6 +25,7 @@ import type {
   ClassifyRequest,
   SelectionResultView,
 } from '#source/contract/api.ts';
+import type { GroupRole } from '#source/domain/group.ts';
 import { callApi, linkOf } from '#source/client/api/transport.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 
@@ -140,6 +141,18 @@ export async function settlePipeline(groupId: string): Promise<boolean> {
 
 export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {
   return callApi(endpoints.createLot, { body: request, parameters: { groupId } });
+}
+
+export async function changeRole(
+  groupId: string,
+  personId: string,
+  role: GroupRole,
+): Promise<SettingsView> {
+  return callApi(endpoints.changeRole, { body: { role }, parameters: { groupId, personId } });
+}
+
+export async function removeMember(groupId: string, personId: string): Promise<SettingsView> {
+  return callApi(endpoints.removeMember, { body: {}, parameters: { groupId, personId } });
 }
 
 export async function renameGroup(groupId: string, name: string): Promise<SettingsView> {

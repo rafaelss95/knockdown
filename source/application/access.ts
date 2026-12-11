@@ -1,5 +1,7 @@
 import type { Opportunity, Ports, PurchaseGroup } from '#source/application/ports.ts';
 import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { GroupRole, GroupSettingsProblem } from '#source/domain/group.ts';
 
 export async function requireGroup(
   ports: Ports,
@@ -25,4 +27,20 @@ export async function requireOpportunity(
   }
   await requireGroup(ports, personId, opportunity.groupId);
   return opportunity;
+}
+
+export async function requireAdmin(
+  ports: Ports,
+  personId: string,
+  groupId: string,
+): Promise<PurchaseGroup> {
+  const group = await requireGroup(ports, personId, groupId);
+  const members = await ports.groups.members(group.id);
+  const isAdmin = members.some(
+    (member) => member.id === personId && member.role === GroupRole.ADMIN,
+  );
+  if (!isAdmin) {
+    throw new ValidationError([GroupSettingsProblem.ADMIN_ONLY]);
+  }
+  return group;
 }

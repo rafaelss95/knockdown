@@ -4,15 +4,16 @@ import { assumptionsFromJson, savedSearchFromJson } from '#source/adapters/datab
 import { personFrom } from '#source/adapters/database/people-repository.ts';
 import { enumMember, textColumn } from '#source/adapters/database/rows.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
+import { GroupRole } from '#source/domain/group.ts';
 
 export function groupRepository(database: Database): GroupRepository {
   return {
-    addMember: async (groupId, personId, createdAt) => {
+    addMember: async (groupId, personId, createdAt, role) => {
       await database
         .prepare(
-          'INSERT INTO memberships (group_id, person_id, join_order, created_at) SELECT ?, ?, COUNT(*) + 1, ? FROM memberships WHERE group_id = ?',
+          'INSERT INTO memberships (group_id, person_id, join_order, created_at, role) SELECT ?, ?, COALESCE(MAX(join_order), 0) + 1, ?, ? FROM memberships WHERE group_id = ?',
         )
-        .bind(groupId, personId, createdAt, groupId)
+        .bind(groupId, personId, createdAt, role, groupId)
         .run();
     },
     all: async () => {
@@ -55,11 +56,25 @@ export function groupRepository(database: Database): GroupRepository {
     members: async (groupId) => {
       const { results } = await database
         .prepare(
-          'SELECT people.* FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? ORDER BY memberships.join_order',
+          'SELECT people.*, memberships.role FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? ORDER BY memberships.join_order',
         )
         .bind(groupId)
         .all();
-      return results.map((row) => personFrom(row));
+      return results.map((row) => {
+        const person = personFrom(row);
+        return {
+          displayName: person.displayName,
+          email: person.email,
+          id: person.id,
+          role: enumMember(Object.values(GroupRole), textColumn(row, 'role')),
+        };
+      });
+    },
+    removeMember: async (groupId, personId) => {
+      await database
+        .prepare('DELETE FROM memberships WHERE group_id = ? AND person_id = ?')
+        .bind(groupId, personId)
+        .run();
     },
     rename: async (groupId, name) => {
       await database
@@ -97,12 +112,17 @@ export function groupRepository(database: Database): GroupRepository {
         .bind(JSON.stringify(search), groupId)
         .run();
     },
+    setRole: async (groupId, personId, role) => {
+      await database
+        .prepare('UPDATE memberships SET role = ? WHERE group_id = ? AND person_id = ?')
+        .bind(role, groupId, personId)
+        .run();
+    },
   };
 }
 
 function groupFrom(row: Row): PurchaseGroup {
   return {
-    adminId: textColumn(row, 'created_by'),
     assumptions: assumptionsFromJson(textColumn(row, 'assumptions')),
     id: textColumn(row, 'id'),
     name: textColumn(row, 'name'),

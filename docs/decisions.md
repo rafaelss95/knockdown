@@ -478,11 +478,11 @@ Why: the old screens ask to clear a long list without losing what the group lear
 
 Why: the next import compares the lot with the list again, so a hand edit of a value the list owns would be overwritten or would hide a change of the list. Recording a field keeps who said it and why, and the import respects a confirmed field.
 
-### D-84 The creator of a group is its admin
+### D-84 Members are admins or partners
 
-A group already records who created it, and that person is the admin. `POST /api/groups/:groupId/name` renames the group for the admin only and answers `admin-only` to anyone else, and the settings answer says whether the viewer is the admin. Invitations and the removal of members by the admin alone come with the roles.
+Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/name`, `POST /api/groups/:groupId/members`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/members/:personId/remove` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`. The settings answer says whether the viewer is an admin.
 
-Why: the old screens show one admin who edits the group, and the creator is the only person the data already marks.
+Why: the old screens show admins who edit the group, invite, and remove members, and partners who only see. Keeping at least one admin means somebody can always manage the group.
 
 ## Process
 

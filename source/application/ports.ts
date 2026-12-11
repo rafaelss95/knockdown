@@ -5,7 +5,7 @@ import type { Debt } from '#source/domain/debt.ts';
 import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import type { ChecklistAnswer } from '#source/domain/diligence.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
-import type { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { FieldVersion } from '#source/domain/lot-evidence.ts';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
@@ -207,18 +207,27 @@ export type GroupAssumptions = {
   targetReturnInBasisPoints: number | null;
 };
 
+export type GroupMember = Person & RoleHolder;
+
 export type GroupRepository = {
-  addMember: (groupId: string, personId: string, createdAt: string) => Promise<void>;
+  addMember: (
+    groupId: string,
+    personId: string,
+    createdAt: string,
+    role: GroupRole,
+  ) => Promise<void>;
   all: () => Promise<readonly PurchaseGroup[]>;
   create: (group: PurchaseGroup, createdBy: string, createdAt: string) => Promise<void>;
   find: (groupId: string) => Promise<PurchaseGroup | null>;
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
-  members: (groupId: string) => Promise<readonly Person[]>;
+  members: (groupId: string) => Promise<readonly GroupMember[]>;
+  removeMember: (groupId: string, personId: string) => Promise<void>;
   rename: (groupId: string, name: string) => Promise<void>;
   rules: (groupId: string) => Promise<readonly GroupRule[]>;
   saveAssumptions: (groupId: string, assumptions: GroupAssumptions) => Promise<void>;
   saveRule: (groupId: string, rule: GroupRule) => Promise<void>;
   saveSearch: (groupId: string, search: SavedSearch) => Promise<void>;
+  setRole: (groupId: string, personId: string, role: GroupRole) => Promise<void>;
 };
 
 export type GroupRule = {
@@ -402,7 +411,6 @@ export type Ports = {
 };
 
 export type PurchaseGroup = {
-  adminId: string;
   assumptions: GroupAssumptions;
   id: string;
   name: string;
@@ -413,6 +421,10 @@ export type ReviewRepository = {
   add: (opportunityId: string, review: StoredReview) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredReview[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
+};
+
+type RoleHolder = {
+  role: GroupRole;
 };
 
 export type SaleTermsRepository = {

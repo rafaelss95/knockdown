@@ -53,6 +53,7 @@ import type {
   ShareModeRequest,
   SimulationView,
   VoteRequest,
+  RoleRequest,
 } from '#source/contract/api.ts';
 import type { EmptyRequest, FileRequest } from '#source/contract/requests.ts';
 import {
@@ -81,6 +82,7 @@ import {
   parseNewLotRequest,
   parseRecordReadingRequest,
   parseReviewRequest,
+  parseRoleRequest,
   parseRuleRequest,
   parseSaleTermsRequest,
   parseScenarioRequest,
@@ -124,6 +126,10 @@ export const endpoints = {
   changeBidStatus: post<BidStatusRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids/:bidId/status',
     parseBidStatusRequest,
+  ),
+  changeRole: post<RoleRequest, SettingsView>()(
+    '/api/groups/:groupId/members/:personId/role',
+    parseRoleRequest,
   ),
   chooseShareMode: post<ShareModeRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/deal/share-mode',
@@ -215,6 +221,10 @@ export const endpoints = {
   ),
   removeListSearch: post<EmptyRequest, ListSearchesView>()(
     '/api/groups/:groupId/searches/:searchId/remove',
+    parseEmptyRequest,
+  ),
+  removeMember: post<EmptyRequest, SettingsView>()(
+    '/api/groups/:groupId/members/:personId/remove',
     parseEmptyRequest,
   ),
   renameGroup: post<NewGroupRequest, SettingsView>()(

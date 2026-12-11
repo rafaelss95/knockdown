@@ -1,4 +1,5 @@
 import type {
+  GroupMember,
   GroupAssumptions,
   GroupRule,
   Person,
@@ -7,18 +8,21 @@ import type {
 } from '#source/application/ports.ts';
 import type { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
 import type { SavedSearch } from '#source/domain/lot.ts';
-import { requireGroup } from '#source/application/access.ts';
+import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { requireAdmin, requireGroup } from '#source/application/access.ts';
 import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions.ts';
 import { groupActivity } from '#source/application/audit.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { decisionSubjects, defaultRule } from '#source/domain/decision.ts';
-import { GroupSettingsProblem, isGroupName } from '#source/domain/group.ts';
+import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group.ts';
 
 export enum SettingsPart {
   ASSUMPTIONS = 'assumptions',
   MEMBER = 'member',
   NAME = 'name',
+  REMOVAL = 'removal',
+  ROLE = 'role',
   RULE = 'rule',
   SEARCH = 'search',
 }
@@ -76,7 +80,6 @@ export async function createGroup(
     throw new ValidationError([GroupSettingsProblem.NAME]);
   }
   const group = {
-    adminId: actor.id,
     assumptions: emptyAssumptions(),
     id: ports.identifiers(),
     name: trimmed,
@@ -84,7 +87,7 @@ export async function createGroup(
   };
   const now = ports.clock();
   await ports.groups.create(group, actor.id, now);
-  await ports.groups.addMember(group.id, actor.id, now);
+  await ports.groups.addMember(group.id, actor.id, now, GroupRole.ADMIN);
   return group;
 }
 
@@ -94,10 +97,7 @@ export async function renameGroup(
   groupId: string,
   name: string,
 ): Promise<void> {
-  const group = await requireGroup(ports, actor.id, groupId);
-  if (group.adminId !== actor.id) {
-    throw new ValidationError([GroupSettingsProblem.ADMIN_ONLY]);
-  }
+  const group = await requireAdmin(ports, actor.id, groupId);
   const trimmed = name.trim();
   if (!isGroupName(trimmed)) {
     throw new ValidationError([GroupSettingsProblem.NAME]);
@@ -119,14 +119,14 @@ export async function addGroupMember(
   groupId: string,
   email: string,
 ): Promise<Person> {
-  await requireGroup(ports, actor.id, groupId);
+  await requireAdmin(ports, actor.id, groupId);
   const person = await signIn(ports, email);
   const members = await ports.groups.members(groupId);
   if (members.some((member) => member.id === person.id)) {
     return person;
   }
   const now = ports.clock();
-  await ports.groups.addMember(groupId, person.id, now);
+  await ports.groups.addMember(groupId, person.id, now, GroupRole.PARTNER);
   await ports.activities.add(
     groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, now, {
       part: SettingsPart.MEMBER,
@@ -134,6 +134,63 @@ export async function addGroupMember(
     }),
   );
   return person;
+}
+
+export async function changeMemberRole(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  change: RoleChange,
+): Promise<void> {
+  const group = await requireAdmin(ports, actor.id, groupId);
+  const members = await ports.groups.members(group.id);
+  const member = members.find((each) => each.id === change.personId) ?? null;
+  if (member == null) {
+    throw new AbsentResourceError(`member ${change.personId}`);
+  }
+  if (member.role === change.role) {
+    return;
+  }
+  if (isLastAdmin(members, member)) {
+    throw new ValidationError([GroupSettingsProblem.LAST_ADMIN]);
+  }
+  await ports.groups.setRole(group.id, member.id, change.role);
+  await ports.activities.add(
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+      part: SettingsPart.ROLE,
+      person: member.displayName,
+      role: change.role,
+    }),
+  );
+}
+
+export async function removeMember(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  personId: string,
+): Promise<void> {
+  const group = await requireAdmin(ports, actor.id, groupId);
+  const members = await ports.groups.members(group.id);
+  const member = members.find((each) => each.id === personId) ?? null;
+  if (member == null) {
+    throw new AbsentResourceError(`member ${personId}`);
+  }
+  if (isLastAdmin(members, member)) {
+    throw new ValidationError([GroupSettingsProblem.LAST_ADMIN]);
+  }
+  await ports.groups.removeMember(group.id, member.id);
+  await ports.activities.add(
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+      part: SettingsPart.REMOVAL,
+      person: member.displayName,
+    }),
+  );
+}
+
+function isLastAdmin(members: readonly GroupMember[], member: GroupMember): boolean {
+  const adminCount = members.filter((each) => each.role === GroupRole.ADMIN).length;
+  return member.role === GroupRole.ADMIN && adminCount === 1;
 }
 
 export async function showGroup(
@@ -211,6 +268,11 @@ export async function saveSearch(
 
 export type GroupDetails = {
   group: PurchaseGroup;
-  members: readonly Person[];
+  members: readonly GroupMember[];
   rules: readonly GroupRule[];
+};
+
+export type RoleChange = {
+  personId: string;
+  role: GroupRole;
 };

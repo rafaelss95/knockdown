@@ -444,6 +444,8 @@ export const copy = {
   lotsSkipped: 'Fora da busca salva',
   lotsUnchanged: 'Sem mudança',
   lotsWorthwhile: 'Lotes que valem a pena',
+  makeAdmin: 'Tornar admin',
+  makePartner: 'Tornar sócio',
   manualEntry: 'Registrar manualmente',
   manualImport: 'Importar manualmente',
   manualImportNote:
@@ -454,6 +456,7 @@ export const copy = {
   maximumPrice: 'Preço máximo',
   medianDecision: 'Tempo mediano da importação à decisão da triagem',
   member: 'Membro',
+  memberActions: 'Ações do membro',
   memberAdded: 'Pessoa adicionada ao grupo.',
   members: 'Membros',
   menu: 'Menu',
@@ -619,6 +622,7 @@ export const copy = {
   removeBidText:
     'Tem certeza que deseja remover este lance? A remoção fica registrada em O que mudou, com autor e data.',
   removeFilter: 'Remover o filtro',
+  removeMember: 'Remover do grupo',
   removeSearch: 'Remover busca',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
   resetFilters: 'Limpar filtros',
@@ -633,6 +637,7 @@ export const copy = {
   reviewedByLawyer: 'Revisado por advogado',
   reviewedOn: 'Data da revisão',
   role: 'Papel',
+  roleNowPartner: 'Seu papel agora é sócio. As ações de admin saíram da tela.',
   ruler: 'Régua do negócio',
   rulerHelp: 'Arraste o martelo ou use as setas do teclado para testar um lance.',
   rulesAndAutomation: 'Regras e automação',
@@ -821,8 +826,10 @@ export const problemTexts: Readonly<Record<string, string>> = {
   file: 'Escolha o arquivo da lista da CAIXA para importar.',
   floor: 'Digite um andar de 0 a 99.',
   'group-name': 'Digite um nome de 1 a 60 caracteres.',
+  'group-role': 'Escolha admin ou sócio.',
   'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
   label: 'Digite um nome para a linha de custo.',
+  'last-admin': 'O grupo precisa de pelo menos um admin.',
   link: 'Cole um link público que comece com http:// ou https://.',
   'list-part':
     'O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
@@ -1366,6 +1373,10 @@ export function groupSummaryText(memberCount: number, adminName: string): string
   return adminName.length === 0 ? members : `${members} · admin: ${adminName}`;
 }
 
+export function removeMemberText(name: string): string {
+  return `${name} perde o acesso aos lotes e às decisões do grupo. O que já registrou continua no histórico.`;
+}
+
 export function moveReasonQuestion(column: PipelineColumn): string {
   return `Por que mover para ${pipelineColumnLabel(column)}?`;
 }
@@ -1899,6 +1910,10 @@ export function settingsPartLabel(part: SettingsPart): string {
       return 'Adicionou um membro';
     case SettingsPart.NAME:
       return 'Renomeou o grupo';
+    case SettingsPart.REMOVAL:
+      return 'Removeu um membro';
+    case SettingsPart.ROLE:
+      return 'Mudou o papel de um membro';
     case SettingsPart.RULE:
       return 'Alterou uma regra de decisão';
     case SettingsPart.SEARCH:

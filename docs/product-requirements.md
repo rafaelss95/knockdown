@@ -172,7 +172,7 @@ An opportunity can have a purchase group with two or more invited members (D-30)
 - Typed percentages that add up to 99.99% are rejected with the missing amount.
 - Exactly one member is the bidder.
 
-The person who creates a group is its admin (D-84). The group page names the admin next to the count of members, and only the admin sees Editar grupo and can rename the group. A group name has from 1 to 60 characters, both when the group is created and when it is renamed. Creating a group opens its page and says it was created.
+Each member of a group is an admin or a partner, and the person who creates a group starts as its admin (D-84). Only an admin renames the group, adds a member, makes a member admin or partner, and removes a member. A group always keeps at least one admin, so the last admin can neither step down nor be removed. A removed member loses access, and what that member recorded stays in the history. The group page names the admins next to the count of members and shows the admin actions only to admins. An admin who steps down is told that the admin actions left the screen. A group name has from 1 to 60 characters, both when the group is created and when it is renamed. Creating a group opens its page and says it was created.
 
 ### FR-17 Splits
 

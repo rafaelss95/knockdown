@@ -25,7 +25,7 @@ import type { Debt } from '#source/domain/debt.ts';
 import type { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import type { ChecklistAnswer, SaleType } from '#source/domain/diligence.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
-import type { ShareMode } from '#source/domain/group.ts';
+import type { GroupRole, ShareMode } from '#source/domain/group.ts';
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot.ts';
 import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
@@ -257,6 +257,10 @@ type RejectedLine = {
 };
 
 export type ReviewRequest = ProfessionalReview;
+
+export type RoleRequest = {
+  role: GroupRole;
+};
 
 export type RuleRequest = GroupRule;
 

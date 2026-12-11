@@ -28,6 +28,7 @@ import type {
   SearchRequest,
   ShareModeRequest,
   VoteRequest,
+  RoleRequest,
 } from '#source/contract/api.ts';
 import type { JsonBody } from '#source/contract/request-body.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
@@ -55,6 +56,7 @@ import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decisi
 import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import {
+  GroupRole,
   GroupSettingsProblem,
   isGroupName,
   MemberRole,
@@ -453,6 +455,14 @@ export function parseNewGroupRequest(value: unknown): NewGroupRequest {
     throw new ValidationError([GroupSettingsProblem.NAME]);
   }
   return { name };
+}
+
+export function parseRoleRequest(value: unknown): RoleRequest {
+  const role = bodyEnum(bodyOf(value), 'role', Object.values(GroupRole));
+  if (role == null) {
+    throw new ValidationError([GroupSettingsProblem.ROLE]);
+  }
+  return { role };
 }
 
 export function parseMemberRequest(value: unknown): MemberRequest {

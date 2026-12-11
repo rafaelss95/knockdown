@@ -22,9 +22,16 @@ export enum GroupProblem {
   TYPED_SHARES_TOTAL = 'typed-shares-total',
 }
 
+export enum GroupRole {
+  ADMIN = 'admin',
+  PARTNER = 'partner',
+}
+
 export enum GroupSettingsProblem {
   ADMIN_ONLY = 'admin-only',
+  LAST_ADMIN = 'last-admin',
   NAME = 'group-name',
+  ROLE = 'group-role',
 }
 
 export enum MemberRole {

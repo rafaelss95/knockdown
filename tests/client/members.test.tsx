@@ -89,3 +89,31 @@ test('shows a partner the group without the way to edit it', async () => {
   });
   await expect(refused.json()).resolves.toEqual({ problems: ['admin-only'] });
 });
+
+test('lets the admin pass the role on, step down, and remove a member', async () => {
+  const worker = serveLocalWorker();
+  const owner = apiClient(worker.ports);
+  const groupPath = await newGroupPath(owner);
+  await owner.post(`${groupPath}/members`, { email: PARTNER_EMAIL });
+  await owner.post(`${groupPath}/members`, { email: 'third@example.test' });
+  openApplication(`${groupPath.replace('/api', '')}/settings`);
+  await expect(screen.findByText('3 membros · admin: owner')).resolves.toBeVisible();
+  const members = section('Sócios');
+  const partnerRow = within(members).getByText(PARTNER_EMAIL).closest('tr') ?? members;
+  fireEvent.click(within(partnerRow).getByRole('button', { name: 'Tornar admin' }));
+  await expect(screen.findByText('3 membros · admin: owner, partner')).resolves.toBeVisible();
+  const thirdRow = within(section('Sócios')).getByText('third@example.test').closest('tr');
+  const confirm = await openDialog(thirdRow ?? document.body, 'Remover', 'Remover do grupo');
+  expect(within(confirm).getByText(/third perde o acesso aos lotes/u)).toBeVisible();
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
+  await expect(screen.findByText('2 membros · admin: owner, partner')).resolves.toBeVisible();
+  const ownerRow = within(section('Sócios')).getByText('owner@example.test').closest('tr');
+  fireEvent.click(within(ownerRow ?? document.body).getByRole('button', { name: 'Tornar sócio' }));
+  await expect(
+    screen.findByText('Seu papel agora é sócio. As ações de admin saíram da tela.'),
+  ).resolves.toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Editar grupo' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Convidar por e-mail' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Tornar sócio' })).toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
