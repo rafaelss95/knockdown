@@ -15,7 +15,11 @@ import {
   declineInvitation,
   myInvitations,
 } from '#source/application/invitations';
-import { notifications, readNotifications } from '#source/application/notifications';
+import {
+  markNotification,
+  notifications,
+  readNotifications,
+} from '#source/application/notifications';
 import { renamePerson } from '#source/application/people';
 import { endpoints } from '#source/contract/endpoints';
 import { parseDisplayNameRequest } from '#source/contract/requests';
@@ -25,8 +29,10 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.declineInvitation, decline),
   route(endpoints.myInvitations, invitations),
   route(endpoints.notifications, notificationList),
+  route(endpoints.readNotification, readOne),
   route(endpoints.readNotifications, read),
   route(endpoints.renameMe, rename),
+  route(endpoints.unreadNotification, unreadOne),
 ];
 
 export function personRoutes(): readonly Route<ApiHandler>[] {
@@ -48,6 +54,25 @@ async function notificationList(context: ApiContext): Promise<Response> {
 
 async function read(context: ApiContext): Promise<Response> {
   const view: NotificationsView = await readNotifications(context.ports, context.actor);
+  return jsonResponse(view);
+}
+
+async function readOne(context: ApiContext): Promise<Response> {
+  return markOne(context, true);
+}
+
+async function unreadOne(context: ApiContext): Promise<Response> {
+  return markOne(context, false);
+}
+
+async function markOne(context: ApiContext, isRead: boolean): Promise<Response> {
+  const activityNumber = Number(parameter(context, 'activityNumber'));
+  const view: NotificationsView = await markNotification(
+    context.ports,
+    context.actor,
+    Number.isSafeInteger(activityNumber) ? activityNumber : -1,
+    isRead,
+  );
   return jsonResponse(view);
 }
 

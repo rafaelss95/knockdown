@@ -65,6 +65,15 @@ export function ChevronRightIcon(props: IconProps): ReactNode {
   return <IconPath path="M9 18l6-6-6-6" tone={props.tone} />;
 }
 
+export function CircleDotIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"
+      tone={props.tone}
+    />
+  );
+}
+
 export function CloseIcon(props: IconProps): ReactNode {
   return <IconPath path="M18 6 6 18M6 6l12 12" tone={props.tone} />;
 }

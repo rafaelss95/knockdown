@@ -10,6 +10,20 @@ export async function loadNotifications(): Promise<NotificationsView> {
   return callApi(endpoints.notifications, { body: null, parameters: {} });
 }
 
+export async function readNotification(activityNumber: number): Promise<NotificationsView> {
+  return callApi(endpoints.readNotification, {
+    body: {},
+    parameters: { activityNumber: String(activityNumber) },
+  });
+}
+
+export async function unreadNotification(activityNumber: number): Promise<NotificationsView> {
+  return callApi(endpoints.unreadNotification, {
+    body: {},
+    parameters: { activityNumber: String(activityNumber) },
+  });
+}
+
 export async function readNotifications(): Promise<NotificationsView> {
   return callApi(endpoints.readNotifications, { body: {}, parameters: {} });
 }

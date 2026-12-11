@@ -4,6 +4,7 @@ import {
   booleanColumn,
   enumMember,
   nullableTextColumn,
+  integerColumn,
   parseObject,
   textColumn,
 } from '#source/adapters/database/rows';
@@ -37,7 +38,9 @@ export function activityRepository(database: Database): ActivityRepository {
         )
         .bind(JSON.stringify(groupIds), JSON.stringify(kinds), personId, limit)
         .all();
-      return results.map((row) => activityFrom(row));
+      return results.map((row) =>
+        Object.assign(activityFrom(row), { activityNumber: integerColumn(row, 'id') }),
+      );
     },
     feed: async (groupId, kinds, limit) => {
       const { results } = await database

@@ -4,7 +4,12 @@ import type { NotificationsView } from '#source/contract/api';
 import type { NotificationEntry } from '#source/contract/shared';
 import { activityDetail } from '#source/client/activity';
 import { undoMove } from '#source/client/api/lots';
-import { loadNotifications, readNotifications } from '#source/client/api/people';
+import {
+  loadNotifications,
+  readNotification,
+  readNotifications,
+  unreadNotification,
+} from '#source/client/api/people';
 import { problemsOf } from '#source/client/api/transport';
 import {
   activityLabel,
@@ -22,7 +27,7 @@ import {
   IconButtonShape,
 } from '#source/client/design-system/button';
 import { Sheet } from '#source/client/design-system/dialog';
-import { BellIcon } from '#source/client/design-system/icon';
+import { BellIcon, CheckIcon, CircleDotIcon } from '#source/client/design-system/icon';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Timeline, TimelineItem } from '#source/client/design-system/timeline';
@@ -76,14 +81,6 @@ export function NotificationBell(): ReactNode {
       socket?.close();
     };
   }, []);
-  const changeOpen = (isNowOpen: boolean): void => {
-    setIsOpen(isNowOpen);
-    if (!isNowOpen || view == null || view.unreadCount === 0) {
-      return;
-    }
-    setView({ ...view, unreadCount: 0 });
-    void readNotifications();
-  };
   const unreadCount = view?.unreadCount ?? 0;
   return (
     <>
@@ -91,17 +88,28 @@ export function NotificationBell(): ReactNode {
         badge={unreadBadgeText(unreadCount)}
         icon={BellIcon}
         label={notificationsLabel(unreadCount)}
-        onClick={() => changeOpen(true)}
+        onClick={() => setIsOpen(true)}
         shape={IconButtonShape.SQUARE}
         tooltip={copy.notifications}
       />
       <Sheet
+        headAction={
+          unreadCount === 0 ? null : (
+            <Button
+              onClick={async () => setView(await readNotifications())}
+              size={ButtonSize.SMALL}
+              tone={ButtonTone.TEXT}
+            >
+              {copy.markAllRead}
+            </Button>
+          )
+        }
         isOpen={isOpen}
-        onOpenChange={changeOpen}
+        onOpenChange={setIsOpen}
         route={NOTIFICATIONS_ROUTE}
         title={copy.notifications}
       >
-        <NotificationList entries={view?.entries ?? []} onUndone={setView} />
+        <NotificationList entries={view?.entries ?? []} onView={setView} />
       </Sheet>
     </>
   );
@@ -120,7 +128,7 @@ function NotificationList(props: NotificationListProps): ReactNode {
       await undoMove(opportunityId);
       setProblems([]);
       reloadEveryView();
-      props.onUndone(await loadNotifications());
+      props.onView(await loadNotifications());
     } catch (error) {
       setProblems(problemsOf(error));
     }
@@ -137,7 +145,12 @@ function NotificationList(props: NotificationListProps): ReactNode {
       <ProblemList problems={problems} />
       <Timeline>
         {props.entries.map((entry) => (
-          <NotificationItem entry={entry} key={contentKey(entry)} onUndo={undo} />
+          <NotificationItem
+            entry={entry}
+            key={contentKey(entry)}
+            onUndo={undo}
+            onView={props.onView}
+          />
         ))}
       </Timeline>
     </>
@@ -146,22 +159,38 @@ function NotificationList(props: NotificationListProps): ReactNode {
 
 function NotificationItem(props: NotificationItemProps): ReactNode {
   const { activity, lotAddress } = props.entry;
+  const title = notificationTitle(props.entry.actorName, activityLabel(activity.kind));
   const detail = [groupNamedText(props.entry.groupName), activityDetail(activity)]
     .filter((part) => part.length > 0)
     .join(' · ');
   const undoneId = props.entry.canUndo ? activity.opportunityId : null;
+  const { activityNumber, isUnread } = props.entry;
+  const markRead = async (): Promise<void> => {
+    props.onView(await readNotification(activityNumber));
+  };
   return (
     <TimelineItem
       actions={
-        undoneId == null ? null : (
-          <Button
-            onClick={async () => props.onUndo(undoneId)}
-            size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
-          >
-            {copy.undo}
-          </Button>
-        )
+        <>
+          {undoneId == null ? null : (
+            <Button
+              onClick={async () => props.onUndo(undoneId)}
+              size={ButtonSize.SMALL}
+              tone={ButtonTone.SECONDARY}
+            >
+              {copy.undo}
+            </Button>
+          )}
+          <IconButton
+            icon={isUnread ? CheckIcon : CircleDotIcon}
+            label={`${isUnread ? copy.markRead : copy.markUnread}: ${title}`}
+            onClick={async () =>
+              isUnread ? markRead() : props.onView(await unreadNotification(activityNumber))
+            }
+            shape={IconButtonShape.SQUARE}
+            tooltip={isUnread ? copy.markRead : copy.markUnread}
+          />
+        </>
       }
       dateTime={activity.createdAt}
       detail={detail}
@@ -170,9 +199,16 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
       momentText={formatShortMoment(activity.createdAt)}
       title={
         <>
-          {notificationTitle(props.entry.actorName, activityLabel(activity.kind))}
+          {title}
           {lotAddress == null || activity.opportunityId == null ? null : (
-            <TextLink href={lotPath(activity.opportunityId)}>{lotAddress}</TextLink>
+            <TextLink
+              href={lotPath(activity.opportunityId)}
+              onFollow={() => {
+                void markRead();
+              }}
+            >
+              {lotAddress}
+            </TextLink>
           )}
         </>
       }
@@ -183,9 +219,10 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
 type NotificationItemProps = {
   entry: NotificationEntry;
   onUndo: (opportunityId: string) => Promise<void>;
+  onView: (view: NotificationsView) => void;
 };
 
 type NotificationListProps = {
   entries: readonly NotificationEntry[];
-  onUndone: (view: NotificationsView) => void;
+  onView: (view: NotificationsView) => void;
 };

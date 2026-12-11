@@ -8,6 +8,7 @@ export function TextLink(props: TextLinkProps): ReactNode {
     <a
       className="inline-link"
       href={props.href}
+      onClick={() => props.onFollow?.()}
       rel={props.isExternal === true ? 'noreferrer' : undefined}
       target={props.isExternal === true ? '_blank' : undefined}
     >
@@ -23,6 +24,7 @@ type TextLinkProps = {
   href: string;
   icon?: IconComponent | undefined;
   isExternal?: boolean | undefined;
+  onFollow?: (() => void) | undefined;
   size?: TextSize | undefined;
   tone?: TextTone | undefined;
 };

@@ -449,7 +449,10 @@ export const copy = {
   manualImport: 'Importar manualmente',
   manualImportNote:
     'A importação automática continua sendo o padrão. O envio manual é exceção: corrige uma falha do dia ou traz um estado que não veio.',
+  markAllRead: 'Marcar todas como lidas',
   markFromText: 'Marcar pelo texto',
+  markRead: 'Marcar como lida',
+  markUnread: 'Marcar como não lida',
   maximumContribution: 'Aporte máximo',
   maximumPrice: 'Preço máximo',
   medianDecision: 'Tempo mediano da importação à decisão da triagem',

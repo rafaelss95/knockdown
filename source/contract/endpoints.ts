@@ -210,6 +210,10 @@ export const endpoints = {
     '/api/groups/:groupId/listing-readings',
     parseListingReadingRequest,
   ),
+  readNotification: post<EmptyRequest, NotificationsView>()(
+    '/api/notifications/:activityNumber/read',
+    parseEmptyRequest,
+  ),
   readNotifications: post<EmptyRequest, NotificationsView>()(
     '/api/notifications/read',
     parseEmptyRequest,
@@ -320,6 +324,10 @@ export const endpoints = {
   ),
   undoMove: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/move/undo',
+    parseEmptyRequest,
+  ),
+  unreadNotification: post<EmptyRequest, NotificationsView>()(
+    '/api/notifications/:activityNumber/unread',
     parseEmptyRequest,
   ),
   updateDealMember: post<DealMemberRequest, LotPageView>()(

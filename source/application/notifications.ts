@@ -1,4 +1,5 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { automaticMoveOrigin } from '#source/application/pipeline-moves';
 import { ActivityKind } from '#source/application/ports';
 
@@ -22,6 +23,7 @@ const notificationKinds = [
 export async function notifications(ports: Ports, actor: Person): Promise<NotificationList> {
   const groups = await ports.groups.forPerson(actor.id);
   const readAt = await ports.people.notificationsReadAt(actor.id);
+  const states = await ports.people.notificationStates(actor.id);
   const activities = await ports.activities.byOthers(
     groups.map((group) => group.id),
     notificationKinds,
@@ -46,12 +48,14 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
     if (isLatestMove) {
       movedIds.add(opportunity.id);
     }
+    const state = states.get(activity.activityNumber);
     entries.push({
       activity,
+      activityNumber: activity.activityNumber,
       actorName: activity.createdBy == null ? null : (names.get(activity.createdBy) ?? null),
       canUndo: isLatestMove && automaticMoveOrigin(activity, opportunity) != null,
       groupName: groupNames.get(activity.groupId) ?? '',
-      isUnread: readAt == null || activity.createdAt > readAt,
+      isUnread: state == null ? readAt == null || activity.createdAt > readAt : !state,
       lotAddress: opportunity?.lot.address ?? null,
     });
   }
@@ -60,6 +64,20 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
 
 export async function readNotifications(ports: Ports, actor: Person): Promise<NotificationList> {
   await ports.people.markNotificationsRead(actor.id, ports.clock());
+  return notifications(ports, actor);
+}
+
+export async function markNotification(
+  ports: Ports,
+  actor: Person,
+  activityNumber: number,
+  isRead: boolean,
+): Promise<NotificationList> {
+  const list = await notifications(ports, actor);
+  if (!list.entries.some((entry) => entry.activityNumber === activityNumber)) {
+    throw new AbsentResourceError();
+  }
+  await ports.people.markNotification(actor.id, activityNumber, isRead);
   return notifications(ports, actor);
 }
 
@@ -105,6 +123,7 @@ async function opportunitiesOf(
 
 export type NotificationEntry = {
   activity: Activity;
+  activityNumber: number;
   actorName: string | null;
   canUndo: boolean;
   groupName: string;
