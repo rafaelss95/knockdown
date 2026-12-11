@@ -24,6 +24,7 @@ import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { SessionExpiredPage } from '#source/client/features/common/failure-panel';
 import { AccountMenu } from '#source/client/features/shell/account-menu';
+import { NotificationBell } from '#source/client/features/shell/notifications';
 import {
   bidsPath,
   pipelinePath,
@@ -86,6 +87,7 @@ function ShellBar(): ReactNode {
           {isSmallScreen ? null : (
             <IconLink href={vocabularyPath()} icon={BookIcon} label={copy.vocabulary} />
           )}
+          <NotificationBell />
           <AccountMenu />
         </>
       }

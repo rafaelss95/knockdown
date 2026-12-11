@@ -539,6 +539,7 @@ textarea,
   height: 1.75rem;
   justify-content: center;
   padding: 0;
+  position: relative;
   transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
   width: 1.75rem;
 }
@@ -5302,4 +5303,23 @@ textarea.field-control {
   border-start-start-radius: 0;
   flex: none;
   padding-inline: 0.5rem;
+}
+
+.icon-badge {
+  align-items: center;
+  background: var(--color-danger);
+  border-radius: 999rem;
+  box-sizing: border-box;
+  color: var(--color-on-danger);
+  display: inline-flex;
+  font-size: var(--font-size-tiny);
+  font-weight: 700;
+  height: 1rem;
+  justify-content: center;
+  min-width: 1rem;
+  padding: 0 0.25rem;
+  pointer-events: none;
+  position: absolute;
+  right: -0.25rem;
+  top: -0.25rem;
 }

@@ -177,6 +177,11 @@ export function IconButton(props: IconButtonProps): ReactNode {
         type="button"
       >
         {isBusy ? <span aria-hidden="true" className="button-spinner" /> : <props.icon />}
+        {props.badge == null ? null : (
+          <span aria-hidden="true" className="icon-badge">
+            {props.badge}
+          </span>
+        )}
       </button>
     </Tooltip>
   );
@@ -326,6 +331,7 @@ type IconLinkProps = {
 };
 
 type IconButtonProps = {
+  badge?: string | null | undefined;
   icon: IconComponent;
   isBusy?: boolean | undefined;
   isDanger?: boolean | undefined;

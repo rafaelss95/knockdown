@@ -1,7 +1,15 @@
-import type { DisplayNameRequest, PersonView } from '#source/contract/api';
+import type { DisplayNameRequest, NotificationsView, PersonView } from '#source/contract/api';
 import { callApi } from '#source/client/api/transport';
 import { endpoints } from '#source/contract/endpoints';
 
 export async function renameMe(request: DisplayNameRequest): Promise<PersonView> {
   return callApi(endpoints.renameMe, { body: request, parameters: {} });
+}
+
+export async function loadNotifications(): Promise<NotificationsView> {
+  return callApi(endpoints.notifications, { body: null, parameters: {} });
+}
+
+export async function readNotifications(): Promise<NotificationsView> {
+  return callApi(endpoints.readNotifications, { body: {}, parameters: {} });
 }

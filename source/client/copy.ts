@@ -47,6 +47,7 @@ import { Verdict } from '#source/domain/verdict';
 
 const CHOICE_SUMMARY_LENGTH = 26;
 const BASIS_POINTS_PER_PERCENT = 100;
+const MAXIMUM_SHOWN_UNREAD_COUNT = 9;
 const stateNames: Readonly<Record<string, string>> = {
   AC: 'Acre',
   AL: 'Alagoas',
@@ -326,6 +327,7 @@ export const copy = {
   emptyGroups: 'Crie um grupo para acompanhar lotes com seus sócios.',
   emptyInvitations:
     'Nenhum convite encontrado nesta conta. Confira o e-mail do convite ou peça ao admin que convide de novo.',
+  emptyNotifications: 'Nada novo nos seus grupos.',
   emptyOpportunities:
     'Ainda não há lotes. Importe a lista da CAIXA de um estado ou adicione um lote à mão.',
   emptyReviews: 'Nenhuma revisão registrada ainda.',
@@ -532,6 +534,7 @@ export const copy = {
   nothingPending: 'Nada pendente para conferir.',
   noticeKind: 'Tipo de edital',
   noticeLink: 'Link do edital',
+  notifications: 'Notificações',
   occupancy: 'Ocupação declarada',
   offlineText: 'Sem conexão. Mostrando os últimos dados salvos.',
   onboardingAccess:
@@ -1402,6 +1405,31 @@ export function assumedLotText(count: number): string {
 
 export function archivedDoneText(count: number): string {
   return count === 1 ? '1 lote arquivado.' : `${String(count)} lotes arquivados.`;
+}
+
+export function notificationsLabel(unreadCount: number): string {
+  if (unreadCount === 0) {
+    return copy.notifications;
+  }
+  return unreadCount === 1
+    ? `${copy.notifications}, 1 nova`
+    : `${copy.notifications}, ${String(unreadCount)} novas`;
+}
+
+export function unreadBadgeText(unreadCount: number): string | null {
+  if (unreadCount === 0) {
+    return null;
+  }
+  return unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT
+    ? `${String(MAXIMUM_SHOWN_UNREAD_COUNT)}+`
+    : String(unreadCount);
+}
+
+export function notificationTitle(actorName: string | null, label: string): string {
+  if (actorName == null) {
+    return label;
+  }
+  return `${actorName} ${label.charAt(0).toLocaleLowerCase('pt-BR')}${label.slice(1)}`;
 }
 
 export function moveToColumnText(column: string): string {

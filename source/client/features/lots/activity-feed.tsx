@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { IconComponent } from '#source/client/design-system/icon';
 import type { FeedEntry } from '#source/contract/shared';
 import { activityDetail } from '#source/client/activity';
 import { undoMove } from '#source/client/api/lots';
@@ -8,33 +7,15 @@ import { problemsOf } from '#source/client/api/transport';
 import { activityLabel, copy } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  CheckIcon,
-  DiscountIcon,
-  DownloadIcon,
-  FileIcon,
-  FileUpIcon,
-  HammerIcon,
-  HistoryIcon,
-  ListChecksIcon,
-  MapIcon,
-  NumberIcon,
-  PenIcon,
-  PlusIcon,
-  ResetIcon,
-  UsersIcon,
-} from '#source/client/design-system/icon';
 import { Stack } from '#source/client/design-system/layout';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Timeline, TimelineItem } from '#source/client/design-system/timeline';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { activityIcon } from '#source/client/features/common/activity-icon';
 import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { lotPath } from '#source/client/paths';
-import { ActivityKind } from '#source/contract/shared';
 
 export function ActivityFeed(props: ActivityFeedProps): ReactNode {
   const [problems, setProblems] = useState<readonly string[]>([]);
@@ -100,54 +81,6 @@ function FeedItem(props: FeedItemProps): ReactNode {
       }
     />
   );
-}
-
-function activityIcon(kind: ActivityKind): IconComponent {
-  switch (kind) {
-    case ActivityKind.BID_EDITED:
-    case ActivityKind.BID_RECORDED:
-    case ActivityKind.BID_UNDONE:
-      return HammerIcon;
-    case ActivityKind.CARD_MOVED:
-      return ArrowRightIcon;
-    case ActivityKind.CHECKLIST_ANSWERED:
-      return ListChecksIcon;
-    case ActivityKind.COMPARABLE_ADDED:
-    case ActivityKind.COMPARABLE_REMOVED:
-      return MapIcon;
-    case ActivityKind.COST_LINE_REMOVED:
-    case ActivityKind.COST_LINE_SAVED:
-      return NumberIcon;
-    case ActivityKind.DAILY_RUN:
-    case ActivityKind.LIST_CHECKED:
-    case ActivityKind.LIST_IMPORTED:
-      return FileUpIcon;
-    case ActivityKind.DEAL_CHANGED:
-    case ActivityKind.SETTINGS_CHANGED:
-      return UsersIcon;
-    case ActivityKind.DEBT_RECORDED:
-    case ActivityKind.DEBT_REMOVED:
-      return AlertIcon;
-    case ActivityKind.DOCUMENTS_CHANGED:
-    case ActivityKind.RECORD_READ:
-      return FileIcon;
-    case ActivityKind.LOT_ARCHIVED:
-      return DownloadIcon;
-    case ActivityKind.LOT_CHANGED:
-      return PenIcon;
-    case ActivityKind.LOT_CREATED:
-      return PlusIcon;
-    case ActivityKind.LOT_RESTORED:
-      return ResetIcon;
-    case ActivityKind.REVIEW_RECORDED:
-    case ActivityKind.VOTE_CAST:
-      return CheckIcon;
-    case ActivityKind.SALE_TERMS_CHANGED:
-    case ActivityKind.SALE_TERMS_CHECKED:
-      return HistoryIcon;
-    case ActivityKind.SCENARIO_CHANGED:
-      return DiscountIcon;
-  }
 }
 
 type ActivityFeedProps = {

@@ -119,7 +119,10 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   await waitFor(() => {
     expect(
       worker.requests.filter(
-        (request) => request !== 'GET /api/groups' && !request.endsWith('/searches'),
+        (request) =>
+          request !== 'GET /api/groups' &&
+          request !== 'GET /api/notifications' &&
+          !request.endsWith('/searches'),
       ),
     ).toEqual([
       `GET /api/groups/${groupId}`,
