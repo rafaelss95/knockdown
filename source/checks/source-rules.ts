@@ -51,6 +51,7 @@ import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
 } from '#source/checks/script-conventions-pass.ts';
+import { typeScaleProblems } from '#source/checks/type-scale-rules.ts';
 import { typescriptProblems } from '#source/checks/typescript-rules.ts';
 import { valueProblems } from '#source/checks/value-rules.ts';
 import { workflowProblems } from '#source/checks/workflow-rules.ts';
@@ -117,6 +118,7 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...breakpointProblems(filePath, text));
       problems.push(...customPropertyOrderProblems(filePath, text));
       problems.push(...propertyOrderProblems(filePath, text));
+      problems.push(...typeScaleProblems(filePath, text));
       css += text;
     }
   }
