@@ -8,6 +8,7 @@ import { chooseOption, loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleAddress } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
 const MEMBER_ROW_COUNT = 5;
@@ -27,7 +28,7 @@ function section(name: string): HTMLElement {
 test('prints the dossier of a lot with every number and its evidence', async () => {
   const groupId = await openReference('dossier');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'Dossiê · Apartamento · Rua Exemplo, 100, Apto 201',
+    `Dossiê · Apartamento · ${sampleAddress}`,
   );
   expect(document.body).toHaveTextContent('Gerado por first');
   expect(document.body).toHaveTextContent('R$ 101.425,89');

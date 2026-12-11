@@ -6,8 +6,11 @@ import { createGroup, signIn } from '#source/application/people';
 import { SaleType } from '#source/domain/diligence';
 import { GroupRole } from '#source/domain/group';
 import { LotSource, PropertyKind } from '#source/domain/lot';
+import { fakeAddress, fakeDescription } from '#tests/support/fake';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
+export const sampleAddress = fakeAddress();
+const sampleDescription = fakeDescription();
 const START_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;
 const SAMPLE_PRICE_IN_CENTS = 7_855_678;
@@ -33,12 +36,12 @@ export function testPorts(database: Database = sqliteDatabase()): Ports {
 
 export function sampleLot(overrides: Partial<Lot> = {}): Lot {
   return {
-    address: 'Rua Exemplo, 100, Apto 201',
+    address: sampleAddress,
     appraisalValueInCents: SAMPLE_APPRAISAL_IN_CENTS,
     bathroomCount: null,
     bedroomCount: 2,
     city: 'Cidade Exemplo',
-    description: 'Apartment with two bedrooms',
+    description: sampleDescription,
     discountInBasisPoints: SAMPLE_DISCOUNT_IN_BASIS_POINTS,
     floorNumber: 2,
     hasElevator: null,

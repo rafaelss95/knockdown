@@ -2,11 +2,15 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
+import { initialsOf } from '#source/client/account';
 import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
+import { fakePersonName } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
+
+const NEW_NAME = fakePersonName();
 
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');
@@ -101,19 +105,19 @@ test('renames the account from the account menu', async () => {
     'Digite um nome de 1 a 40 caracteres.',
   );
   fireEvent.input(within(naming).getByLabelText(copy.displayName), {
-    target: { value: 'Ana Paula' },
+    target: { value: NEW_NAME },
   });
   fireEvent.click(within(naming).getByRole('button', { name: copy.save }));
   await expect(screen.findByText(copy.displayNameSaved)).resolves.toBeVisible();
   await waitFor(() => {
-    expect(within(appBar()).getByText('AP')).toBeVisible();
+    expect(within(appBar()).getByText(initialsOf(NEW_NAME))).toBeVisible();
   });
-  expect(within(appBar()).getByText('AP').closest('button')).toHaveAttribute(
+  expect(within(appBar()).getByText(initialsOf(NEW_NAME)).closest('button')).toHaveAttribute(
     'aria-expanded',
     'false',
   );
   const saved = await worker.ports.people.findByEmail('owner@example.test');
-  expect(saved?.displayName).toBe('Ana Paula');
+  expect(saved?.displayName).toBe(NEW_NAME);
 });
 
 test('shows the terms and privacy page', async () => {

@@ -10,6 +10,7 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { sectionNamed } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleAddress } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
 const PRICE_IN_CENTS = 9_000_000;
@@ -46,7 +47,7 @@ function section(name: string): HTMLElement {
 test('shows the summary, the ruler, the results, and the break-even points of a lot', async () => {
   const lot = await openReferenceLot();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Apartamento/u);
-  expect(document.title).toBe('Apartamento · Rua Exemplo, 100, Apto 201 · knockdown');
+  expect(document.title).toBe(`Apartamento · ${sampleAddress} · knockdown`);
   expect(screen.getByRole('link', { name: copy.dossier })).toHaveAttribute(
     'href',
     `/opportunities/${lot.opportunityId}/dossier`,

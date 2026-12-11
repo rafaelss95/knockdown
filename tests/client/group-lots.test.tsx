@@ -28,7 +28,7 @@ import {
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
-import { sampleLot, testPorts } from '#tests/support/ports';
+import { sampleAddress, sampleLot, testPorts } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const PRICE_IN_CENTS = 9_000_000;
@@ -534,9 +534,11 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.viewTable }));
   fireEvent.click(screen.getByRole('link', { name: /^Apartamento/u }));
-  const map = await screen.findByRole('link', { name: /^Rua Exemplo/u });
-  expect(map.getAttribute('href')).toMatch(
-    /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Rua%20Exemplo/u,
+  const map = await screen.findByRole('link', {
+    name: (name: string) => name.startsWith(sampleAddress),
+  });
+  expect(map.getAttribute('href')).toContain(
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sampleAddress)}`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

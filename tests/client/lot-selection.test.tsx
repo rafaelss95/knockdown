@@ -21,13 +21,15 @@ import { loadedDialog, toggleOptions } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { fakeAddresses } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const ARCHIVED_COUNT = 2;
 const CHOSEN_COUNT = 2;
 const ROWS_LEFT_COUNT = 2;
-const streets = ['Rua Um, 1', 'Rua Dois, 2', 'Rua Três, 3'] as const;
+const LOT_COUNT = 3;
+const streets = fakeAddresses(LOT_COUNT);
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
   const worker = serveLocalWorker();

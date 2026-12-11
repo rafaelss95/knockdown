@@ -18,6 +18,8 @@ import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/cli
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { containing } from '#tests/support/fake';
+import { sampleAddress } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
 const FAR_IN_PIXELS = 120;
@@ -27,7 +29,9 @@ test('drags a card forward to the column under the pointer', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  const handle = await screen.findByRole('button', {
+    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
+  });
   expect(handle.closest('li')).toHaveTextContent(
     /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
   );
@@ -51,10 +55,12 @@ test('drags a card forward to the column under the pointer', async () => {
   fireEvent.click(handle);
   expect(screen.queryByRole('menu')).toBeNull();
   await waitFor(() => {
-    expect(within(columnNamed('A triar')).queryByRole('link', { name: /Rua Exemplo/u })).toBeNull();
+    expect(
+      within(columnNamed('A triar')).queryByRole('link', { name: containing(sampleAddress) }),
+    ).toBeNull();
   });
   await expect(
-    screen.findByText('Apartamento · Rua Exemplo, 100, Apto 201 foi para Em análise.'),
+    screen.findByText(`Apartamento · ${sampleAddress} foi para Em análise.`),
   ).resolves.toBeDefined();
   await waitFor(() => {
     expect(screen.queryByText(copy.dropHere)).toBeNull();
@@ -66,7 +72,9 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  const handle = await screen.findByRole('button', {
+    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
+  });
   const card = handle.closest('li') ?? document.body;
   pointAt('discovered');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
@@ -84,7 +92,9 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   await waitFor(() => {
     expect(card.style.transform).not.toContain('translateX');
   });
-  expect(within(columnNamed('A triar')).getByRole('link', { name: /Rua Exemplo/u })).toBeVisible();
+  expect(
+    within(columnNamed('A triar')).getByRole('link', { name: containing(sampleAddress) }),
+  ).toBeVisible();
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
   fireEvent.pointerCancel(window);
@@ -97,7 +107,9 @@ test('asks why before a card is discarded and lists it under Descartados', async
   const { opportunity, people, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  const handle = await screen.findByRole('button', {
+    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
+  });
   expect(
     screen.queryByRole('heading', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
   ).toBeNull();
@@ -129,13 +141,13 @@ test('asks why before a card is discarded and lists it under Descartados', async
   fireEvent.click(discarded);
   const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.discardedLots }));
   const discardedCard = within(sheet)
-    .getByRole('link', { name: /Rua Exemplo/u })
+    .getByRole('link', { name: containing(sampleAddress) })
     .closest('li');
   expect(discardedCard?.querySelector('.thumbnail')).not.toBeNull();
   await waitFor(() => {
     expect(
       within(sheet)
-        .getByRole('link', { name: /Rua Exemplo/u })
+        .getByRole('link', { name: containing(sampleAddress) })
         .closest('li'),
     ).toHaveTextContent(discardedByText(people[0]?.displayName ?? '', 'Ocupado por terceiros'));
   });
@@ -146,7 +158,9 @@ test('groups analysis and diligence in one lane and names the stage of each card
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  const handle = await screen.findByRole('button', {
+    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
+  });
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
   ).toEqual(['A triar', 'Em análise', 'Pronto para lance', 'Lance']);
@@ -169,7 +183,9 @@ test('moves a card without dragging and puts it back when the move fails', async
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  const handle = await screen.findByRole('button', {
+    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
+  });
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
   const menu = await screen.findByRole('menu', { name: copy.moveTo });
@@ -202,7 +218,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed('A triar')).getByRole('link', { name: /Rua Exemplo/u }),
+      within(columnNamed('A triar')).getByRole('link', { name: containing(sampleAddress) }),
     ).toBeVisible();
   });
   await expect(screen.findByRole('alert')).resolves.toBeVisible();

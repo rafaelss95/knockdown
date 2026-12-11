@@ -43,7 +43,7 @@ const allowedAbbreviations = new Set([
 ]);
 
 const htmlTags = new Set(['img', 'nav']);
-const packageNamePattern = /\bsolid-js\b/gu;
+const packageNamePattern = /\b(?:faker-js|solid-js)\b/gu;
 
 export function abbreviationProblems(filePath: string, text: string): readonly string[] {
   if (
