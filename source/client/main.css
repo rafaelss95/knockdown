@@ -37,6 +37,7 @@
   --color-pill: #2a2f31;
   --color-secondary: #5f6762;
   --color-selected: var(--color-button);
+  --color-selected-background: #e3efe8;
   --color-shadow: #14171a1f;
   --color-skeleton: #e1e5df;
   --color-success: #2e6b4c;
@@ -99,6 +100,7 @@
     --color-pill: #2a2f31;
     --color-secondary: #9aa29e;
     --color-selected: var(--color-button);
+    --color-selected-background: #1b2e25;
     --color-shadow: #0000004d;
     --color-skeleton: #2a3032;
     --color-success: #6fbf95;
@@ -145,6 +147,7 @@
     --color-pill: #2a2f31;
     --color-secondary: #9aa29e;
     --color-selected: var(--color-button);
+    --color-selected-background: #1b2e25;
     --color-shadow: #0000004d;
     --color-skeleton: #2a3032;
     --color-success: #6fbf95;
@@ -662,8 +665,9 @@ textarea,
   text-decoration: none;
 }
 
-.group-choice[aria-current="true"] {
-  background: var(--color-line);
+.group-choice[aria-current="true"],
+.group-choice[aria-current="true"][data-highlighted] {
+  background: var(--color-selected-background);
   font-weight: 600;
 }
 
@@ -680,7 +684,7 @@ textarea,
 .group-choice[data-tone="quiet"] {
   color: var(--color-text-soft);
   font-size: 0.8125rem;
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 
 .menu-note {
