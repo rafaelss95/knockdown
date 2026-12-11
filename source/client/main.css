@@ -4901,7 +4901,7 @@ textarea.field-control {
 }
 
 .segmented {
-  background: var(--color-background);
+  border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-chip);
   display: flex;
   gap: 0.25rem;
@@ -4925,7 +4925,7 @@ textarea.field-control {
 }
 
 .toggle[data-look="segment"][aria-pressed="true"] {
-  background: var(--color-line);
+  background: var(--color-neutral-100);
   color: var(--color-text);
   font-weight: 600;
 }
