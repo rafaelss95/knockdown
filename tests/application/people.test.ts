@@ -12,11 +12,10 @@ import {
   renamePerson,
   saveAssumptions,
   saveSearch,
-  SettingsPart,
   signIn,
 } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 

@@ -6,7 +6,6 @@ import {
   emptyListFilter,
   filterOpportunities,
   isFiltering,
-  LotOrder,
   pageOf,
   sortedLots,
 } from '#source/application/list-filter';
@@ -16,6 +15,7 @@ import { moveCard } from '#source/application/pipeline-moves';
 import { castVote } from '#source/application/votes';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
+import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';

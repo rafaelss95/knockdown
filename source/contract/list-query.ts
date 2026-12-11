@@ -1,6 +1,6 @@
 import type { ListFilter } from '#source/application/list-filter';
-import { LotOrder } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
+import { LotOrder } from '#source/domain/list-order';
 import { isFloorNumber, PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
@@ -9,9 +9,9 @@ export {
   emptyListFilter,
   floorKindList,
   isFiltering,
-  LotOrder,
   lotOrderList,
 } from '#source/application/list-filter';
+export { LotOrder } from '#source/domain/list-order';
 
 export enum ListQueryName {
   AUCTION_DAYS = 'auctionDays',

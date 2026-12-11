@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
-import { LotOrder } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
@@ -15,6 +14,7 @@ import {
 } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
 import { ActivityKind } from '#source/contract/shared';
+import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import {

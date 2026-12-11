@@ -5,9 +5,9 @@ import type { ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
+import { ActivityKind } from '#source/domain/activity';
 import {
   BidStatus,
   bidTermsProblems,

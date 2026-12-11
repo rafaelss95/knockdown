@@ -3,9 +3,9 @@ import type { DeliveryStatus } from '#source/domain/invitation';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin } from '#source/application/access';
 import { groupActivity } from '#source/application/audit';
-import { checkedEmail, SettingsPart } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
+import { checkedEmail } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
 import { InvitationProblem, InvitationStatus, isPending } from '#source/domain/invitation';
 

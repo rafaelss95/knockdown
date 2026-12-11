@@ -4,8 +4,8 @@ import type { PipelineColumn } from '#source/domain/pipeline';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { selectedOpportunities } from '#source/application/lot-archive';
 import { settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { SelectionProblem } from '#source/domain/lot-selection';
 import {
   isHoldingMove,

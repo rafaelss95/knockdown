@@ -23,7 +23,7 @@ import {
 } from '#source/application/analysis';
 import { buildDigest, hasNews } from '#source/application/digest';
 import { ruleFor } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { calendarDateOf } from '#source/domain/calendar';
 import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision';
 import {

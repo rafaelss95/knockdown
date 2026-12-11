@@ -1,3 +1,4 @@
+import type { ActivityKind } from '#source/domain/activity';
 import type { BidStatus, PaymentMethod } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
@@ -16,36 +17,6 @@ import type { RecordReading } from '#source/domain/record-reading';
 import type { ProfessionalReview } from '#source/domain/review';
 import type { SaleTerms } from '#source/domain/sale-terms';
 import type { Verdict } from '#source/domain/verdict';
-
-export enum ActivityKind {
-  BID_EDITED = 'bid-edited',
-  BID_RECORDED = 'bid-recorded',
-  BID_UNDONE = 'bid-undone',
-  CARD_MOVED = 'card-moved',
-  CHECKLIST_ANSWERED = 'checklist-answered',
-  COMPARABLE_ADDED = 'comparable-added',
-  COMPARABLE_REMOVED = 'comparable-removed',
-  COST_LINE_REMOVED = 'cost-line-removed',
-  COST_LINE_SAVED = 'cost-line-saved',
-  DAILY_RUN = 'daily-run',
-  DEAL_CHANGED = 'deal-changed',
-  DEBT_RECORDED = 'debt-recorded',
-  DEBT_REMOVED = 'debt-removed',
-  DOCUMENTS_CHANGED = 'documents-changed',
-  LIST_CHECKED = 'list-checked',
-  LIST_IMPORTED = 'list-imported',
-  LOT_ARCHIVED = 'lot-archived',
-  LOT_CHANGED = 'lot-changed',
-  LOT_CREATED = 'lot-created',
-  LOT_RESTORED = 'lot-restored',
-  RECORD_READ = 'record-read',
-  REVIEW_RECORDED = 'review-recorded',
-  SALE_TERMS_CHANGED = 'sale-terms-changed',
-  SALE_TERMS_CHECKED = 'sale-terms-checked',
-  SCENARIO_CHANGED = 'scenario-changed',
-  SETTINGS_CHANGED = 'settings-changed',
-  VOTE_CAST = 'vote-cast',
-}
 
 export type Activity = {
   createdAt: string;

@@ -9,8 +9,8 @@ import {
 } from '#source/application/import-files';
 import { finishListImport } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const GZIP_FIRST_BYTE = 31;

@@ -4,9 +4,9 @@ import { requireOpportunity } from '#source/application/access';
 import { storedScenario } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { comparablesSource } from '#source/application/cost-template';
-import { ActivityKind } from '#source/application/ports';
 import { saveScenarioInputs } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import {
   comparableProblems,
   comparableSummary,

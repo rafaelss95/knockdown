@@ -14,7 +14,7 @@ import { requireGroup } from '#source/application/access';
 import { keptImportFileIds } from '#source/application/import-files';
 import { newOpportunity } from '#source/application/opportunities';
 import { automaticActivity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from '#source/domain/lot';
 import { confirmedFields } from '#source/domain/lot-evidence';
 

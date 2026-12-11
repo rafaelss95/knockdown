@@ -2,7 +2,7 @@ import type { Activity, Person, Ports } from '#source/application/ports';
 import type { Evidence } from '#source/domain/evidence';
 import type { PilotMetrics } from '#source/domain/pilot-metrics';
 import { requireGroup } from '#source/application/access';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { pilotMetrics } from '#source/domain/pilot-metrics';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 

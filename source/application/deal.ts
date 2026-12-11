@@ -3,18 +3,10 @@ import type { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind, DealChange } from '#source/domain/activity';
 import { isBidder, MemberRole } from '#source/domain/group';
 import { isShareInBasisPoints } from '#source/domain/money';
-
-export enum DealChange {
-  JOINED = 'joined',
-  LEFT = 'left',
-  MEMBER_UPDATED = 'member-updated',
-  SHARE_MODE = 'share-mode',
-  TERMS = 'terms',
-}
 
 export async function joinDeal(ports: Ports, actor: Person, opportunityId: string): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);

@@ -11,8 +11,8 @@ import {
   resumeAutomaticMoves,
   undoAutomaticMove,
 } from '#source/application/pipeline-moves';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 

@@ -3,8 +3,8 @@ import type { Evidence } from '#source/domain/evidence';
 import type { LotField, LotFieldValue } from '#source/domain/lot';
 import { requireOpportunity } from '#source/application/access';
 import { settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { withFieldValue } from '#source/domain/lot';
 import { fieldProblems } from '#source/domain/lot-evidence';
 

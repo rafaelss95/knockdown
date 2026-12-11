@@ -8,7 +8,7 @@ import {
   parseObject,
   textColumn,
 } from '#source/adapters/database/rows';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 
 export function activityStatement(database: Database, activity: Activity): PreparedStatement {
   return database

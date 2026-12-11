@@ -6,8 +6,8 @@ import { createOpportunity, listOpportunities } from '#source/application/opport
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { activityFeed, classifyLots, moveCard } from '#source/application/pipeline-moves';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { SelectionProblem } from '#source/domain/lot-selection';
 import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';

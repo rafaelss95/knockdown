@@ -5,7 +5,7 @@ import { recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
 import { addGroupMember, saveDecisionRule } from '#source/application/people';
 import { activityFeed } from '#source/application/pipeline-moves';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';

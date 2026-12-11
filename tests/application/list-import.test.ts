@@ -6,7 +6,7 @@ import type { Lot } from '#source/domain/lot';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { finishListImport, importListPart, importLots } from '#source/application/list-import';
 import { openSearch, saveSearch, signIn } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { LotField, LotSource } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';

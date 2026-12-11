@@ -12,22 +12,11 @@ import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin, requireGroup } from '#source/application/access';
 import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions';
 import { groupActivity } from '#source/application/audit';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
 import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
 import { isShareInBasisPoints } from '#source/domain/money';
-
-export enum SettingsPart {
-  ASSUMPTIONS = 'assumptions',
-  INVITATION = 'invitation',
-  MEMBER = 'member',
-  NAME = 'name',
-  REMOVAL = 'removal',
-  ROLE = 'role',
-  RULE = 'rule',
-  SEARCH = 'search',
-}
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = 40;

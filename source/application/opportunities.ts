@@ -8,8 +8,8 @@ import { AnalysisDepth, analyzeRecords, groupRecords } from '#source/application
 import { memberActivity } from '#source/application/audit';
 import { ruleFor } from '#source/application/people';
 import { automaticActivity, settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind, LinkKind } from '#source/domain/activity';
 import { DecisionSubject, tallyVotes } from '#source/domain/decision';
 import { ShareMode } from '#source/domain/group';
 import {
@@ -22,12 +22,6 @@ import {
 } from '#source/domain/lot-edit';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { emptyRecordReading } from '#source/domain/record-reading';
-
-export enum LinkKind {
-  NOTICE = 'notice',
-  PROPERTY_RECORD = 'property-record',
-  SOURCE = 'source',
-}
 
 const MANUAL_ORIGIN = 'manual';
 const EDIT_ORIGIN = 'edit';

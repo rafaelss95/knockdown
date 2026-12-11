@@ -5,9 +5,9 @@ import {
   useComparablePrice,
 } from '#source/application/comparables';
 import { importLots } from '#source/application/list-import';
-import { ActivityKind } from '#source/application/ports';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';

@@ -2,8 +2,8 @@ import type { Person, Ports } from '#source/application/ports';
 import type { SaleTerms } from '#source/domain/sale-terms';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { emptySaleTerms, saleTermsChanges, saleTermsProblems } from '#source/domain/sale-terms';
 
 export async function saveSaleTerms(

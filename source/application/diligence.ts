@@ -4,8 +4,8 @@ import type { ProfessionalReview } from '#source/domain/review';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { checklist } from '#source/domain/diligence';
 import { reviewProblems, reviewSubjects } from '#source/domain/review';
 

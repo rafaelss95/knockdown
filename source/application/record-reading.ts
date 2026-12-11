@@ -3,8 +3,8 @@ import type { RecordReading } from '#source/domain/record-reading';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { recordProblems } from '#source/domain/record-reading';
 
 export async function saveRecordReading(

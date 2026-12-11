@@ -3,8 +3,8 @@ import type { Lot } from '#source/domain/lot';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
-import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection';
 
 export async function selectedOpportunities(

@@ -3,11 +3,11 @@ import { changeBidStatus, recordBid, undoBid } from '#source/application/bids';
 import { listOpportunities, updateDocuments } from '#source/application/opportunities';
 import { ruleFor, saveDecisionRule } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
-import { ActivityKind } from '#source/application/ports';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { castVote } from '#source/application/votes';
+import { ActivityKind } from '#source/domain/activity';
 import { AfterAuctionStep } from '#source/domain/after-auction';
 import { BidStatus } from '#source/domain/bid';
 import {

@@ -1,7 +1,7 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { automaticMoveOrigin } from '#source/application/pipeline-moves';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 
 const NOTIFICATION_LIMIT = 30;
 const notificationKinds = [

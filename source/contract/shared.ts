@@ -21,9 +21,6 @@ export type {
   StoredDebt,
   StoredReview,
 } from '#source/application/ports';
-export { DealChange } from '#source/application/deal';
-export { LinkKind } from '#source/application/opportunities';
-export { SettingsPart } from '#source/application/people';
-export { ActivityKind } from '#source/application/ports';
 
 export { defaultAssumptions } from '#source/application/assumptions';
+export { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/domain/activity';

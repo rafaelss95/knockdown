@@ -1,6 +1,6 @@
 import type { Person, Ports } from '#source/application/ports';
 import { requireGroup } from '#source/application/access';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { MoveReason, PipelineColumn } from '#source/domain/pipeline';
 
 export async function archivedLotCount(

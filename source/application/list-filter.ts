@@ -4,6 +4,7 @@ import type { Lot } from '#source/domain/lot';
 import type { PipelineColumn } from '#source/domain/pipeline';
 import type { Verdict } from '#source/domain/verdict';
 import { DecisionOutcome } from '#source/domain/decision';
+import { LotOrder } from '#source/domain/list-order';
 import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 import { verdictRank } from '#source/domain/verdict';
 
@@ -15,16 +16,6 @@ const kindsWithFloors = [
 ] as const;
 const ASCENDING = 1;
 const DESCENDING = -1;
-
-export enum LotOrder {
-  AUCTION = 'auction',
-  DISCOUNT = 'discount',
-  NEWEST = 'newest',
-  PRICE = 'price',
-  RETURN = 'return',
-  VERDICT = 'verdict',
-}
-
 const lotOrders = [
   LotOrder.VERDICT,
   LotOrder.AUCTION,

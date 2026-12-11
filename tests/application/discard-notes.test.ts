@@ -4,7 +4,7 @@ import { importLots } from '#source/application/list-import';
 import { archiveLots } from '#source/application/lot-archive';
 import { automaticActivity } from '#source/application/pipeline-automation';
 import { moveCard } from '#source/application/pipeline-moves';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { MoveReason, PipelineColumn } from '#source/domain/pipeline';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 

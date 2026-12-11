@@ -3,10 +3,10 @@ import { emptyAssumptions } from '#source/application/assumptions';
 import { contractLineText } from '#source/application/cost-template';
 import { importLots } from '#source/application/list-import';
 import { saveAssumptions } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
 import { saveRecordReading } from '#source/application/record-reading';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
+import { ActivityKind } from '#source/domain/activity';
 import {
   AlertWeight,
   emptyRecordReading,

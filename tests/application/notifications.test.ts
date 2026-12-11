@@ -6,7 +6,7 @@ import {
   readNotifications,
 } from '#source/application/notifications';
 import { openSearch, saveSearch } from '#source/application/people';
-import { ActivityKind } from '#source/application/ports';
+import { ActivityKind } from '#source/domain/activity';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 test('lists what the others did in the groups of the person and counts it until read', async () => {
