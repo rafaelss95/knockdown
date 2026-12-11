@@ -332,7 +332,7 @@ test('saves a search for the person on this device and removes it', async () => 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('menuitem', { name: 'Remover busca' }));
   const confirm = await screen.findByRole('dialog', { name: 'Remover busca' });
-  fireEvent.click(within(confirm).getByRole('button', { name: 'Remover busca' }));
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
   await expect(screen.findByText('Busca removida.')).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
   await expect(screen.findByText('Nenhuma busca salva ainda.')).resolves.toBeVisible();
@@ -358,17 +358,17 @@ test('tells when a search could not be saved or removed and lets the removal be 
   fireEvent.click(await screen.findByRole('button', { name: 'Minhas buscas' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover busca' }));
   const confirm = await screen.findByRole('dialog', { name: 'Remover busca' });
-  expect(confirm).toHaveTextContent('A busca Casas sai de Minhas buscas');
-  fireEvent.click(within(confirm).getByRole('button', { name: 'Voltar' }));
+  expect(confirm).toHaveTextContent('Tem certeza que deseja remover a busca Casas?');
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Cancelar' }));
   await dialogClosed();
   fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover busca' }));
   const again = await screen.findByRole('dialog', { name: 'Remover busca' });
-  fireEvent.click(within(again).getByRole('button', { name: 'Remover busca' }));
+  fireEvent.click(within(again).getByRole('button', { name: 'Confirmar' }));
   await expect(
     screen.findByText('Não deu para remover a busca. Tente de novo.'),
   ).resolves.toBeVisible();
-  fireEvent.click(within(again).getByRole('button', { name: 'Voltar' }));
+  fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
   await dialogClosed();
   fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Nova busca' }));

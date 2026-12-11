@@ -194,7 +194,8 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   );
   const removal = await screen.findByRole('dialog', { name: 'Remover lance' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(removal).getByRole('button', { name: 'Remover lance' }));
+  expect(removal).toHaveTextContent('Tem certeza que deseja remover este lance?');
+  fireEvent.click(within(removal).getByRole('button', { name: 'Confirmar' }));
   await waitFor(() => {
     expect(within(section('Lances deste lote')).queryByRole('listitem')).toBeNull();
   });

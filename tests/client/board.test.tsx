@@ -113,7 +113,15 @@ test('shows the rules of each column and edits the saved search and the group vo
   await screen.findByRole('button', { name: 'Regras e automação' });
   const rules = await openDialog(document.body, 'Regras e automação');
   await expect(within(rules).findByText('Regras por coluna')).resolves.toBeVisible();
-  const search = await openDialog(rules, /^Descoberto/u, 'Editar busca salva');
+  const diligence = within(rules).getByRole('button', { name: 'Diligência' });
+  expect(diligence).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(diligence);
+  await expect(
+    within(rules).findByText('Os links do edital e da matrícula estão registrados'),
+  ).resolves.toBeVisible();
+  expect(diligence).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(within(rules).getByRole('button', { name: 'Descoberto' }));
+  const search = await openDialog(rules, /^Busca salva/u, 'Editar busca salva');
   fireEvent.input(within(search).getByLabelText('Estados, separados por vírgula'), {
     target: { value: 'se, al' },
   });
@@ -129,7 +137,7 @@ test('shows the rules of each column and edits the saved search and the group vo
     expect(screen.queryByRole('dialog', { name: 'Editar busca salva' })).toBeNull();
   });
   await waitFor(() => {
-    expect(within(rules).getByRole('button', { name: /^Descoberto/u })).toHaveTextContent(
+    expect(within(rules).getByRole('button', { name: /^Busca salva/u })).toHaveTextContent(
       'SE, AL, Aracaju, Maceió',
     );
   });

@@ -1,19 +1,27 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { ButtonSize } from '#source/client/parts/button.tsx';
 import type { IconKind } from '#source/client/parts/icon.tsx';
 import { copy } from '#source/client/copy.ts';
 import { submittedForm } from '#source/client/forms.ts';
 import { Button, ButtonTone } from '#source/client/parts/button.tsx';
-import { Dialog } from '#source/client/parts/dialog.tsx';
+import { ConfirmModal } from '#source/client/parts/confirm-dialog.tsx';
+import { Dialog, DialogForm } from '#source/client/parts/dialog.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { useNotify } from '#source/client/parts/toast.tsx';
 
 export function FormDialog(props: FormDialogProps): ReactNode {
   const notify = useNotify();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEdited, setIsEdited] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   return (
     <Dialog
       description={props.description}
+      isCloseBlocked={isEdited}
       isCloseShown={false}
+      onBlockedClose={() => setIsAsking(true)}
+      onClose={() => setIsEdited(false)}
       title={props.title}
       triggerContent={props.triggerContent}
       triggerIcon={props.triggerIcon}
@@ -22,35 +30,71 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       triggerTone={props.triggerTone}
     >
       {(close) => (
-        <form
-          className="dialog-form"
-          onSubmit={async (event) => {
-            event.stopPropagation();
-            const form = submittedForm(event);
-            if (await props.onSubmit(form)) {
-              close();
-              if (props.doneText != null) {
-                notify(props.doneText);
-              }
+        <>
+          <DialogForm
+            actions={
+              <>
+                {props.secondaryAction}
+                <Button
+                  onClick={() => (isEdited ? setIsAsking(true) : close())}
+                  tone={ButtonTone.SECONDARY}
+                >
+                  {copy.cancel}
+                </Button>
+                <Button isBusy={props.isSaving || isSubmitting} isSubmit>
+                  {props.submitLabel}
+                </Button>
+              </>
             }
-          }}
-        >
-          {props.children}
-          <ProblemList problems={props.problems} />
-          <div className="dialog-actions">
-            {props.secondaryAction}
-            <Button onClick={close} tone={ButtonTone.SECONDARY}>
-              {copy.cancel}
-            </Button>
-            <Button isBusy={props.isSaving} isDisabled={props.isSaving} isSubmit>
-              {props.submitLabel}
-            </Button>
-          </div>
-        </form>
+            onEdit={() => setIsEdited(true)}
+            onSubmit={async (event) => {
+              event.stopPropagation();
+              const form = submittedForm(event);
+              setIsSubmitting(true);
+              const isDone = await props.onSubmit(form).finally(() => setIsSubmitting(false));
+              if (isDone) {
+                close();
+                if (props.doneText != null) {
+                  notify(props.doneText);
+                }
+              }
+            }}
+          >
+            {props.children}
+            <ProblemList problems={props.problems} />
+          </DialogForm>
+          <DiscardDialog
+            isOpen={isAsking}
+            onDiscard={() => {
+              setIsAsking(false);
+              close();
+            }}
+            onKeep={() => setIsAsking(false)}
+          />
+        </>
       )}
     </Dialog>
   );
 }
+
+export function DiscardDialog(props: DiscardDialogProps): ReactNode {
+  return (
+    <ConfirmModal
+      isBusy={false}
+      isOpen={props.isOpen}
+      onCancel={props.onKeep}
+      onConfirm={props.onDiscard}
+      text={copy.discardText}
+      title={copy.discardTitle}
+    />
+  );
+}
+
+type DiscardDialogProps = {
+  isOpen: boolean;
+  onDiscard: () => void;
+  onKeep: () => void;
+};
 
 type FormDialogProps = {
   children: ReactNode;

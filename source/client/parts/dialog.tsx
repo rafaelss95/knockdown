@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { useState } from 'react';
@@ -25,6 +25,13 @@ export function Dialog(props: DialogProps): ReactNode {
   const close = (): void => {
     changeOpen(false);
   };
+  const requestOpen = (isNowOpen: boolean): void => {
+    if (!isNowOpen && props.isCloseBlocked === true) {
+      props.onBlockedClose?.();
+      return;
+    }
+    changeOpen(isNowOpen);
+  };
   const label = props.triggerContent ?? (
     <ButtonContent icon={props.triggerIcon}>{props.triggerLabel}</ButtonContent>
   );
@@ -41,7 +48,7 @@ export function Dialog(props: DialogProps): ReactNode {
   );
   if (isPhone) {
     return (
-      <Drawer.Root onOpenChange={changeOpen} open={isOpen} swipeDirection="down">
+      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
         <Drawer.Trigger className={look.className} data-size={look.size}>
           {label}
         </Drawer.Trigger>
@@ -50,12 +57,33 @@ export function Dialog(props: DialogProps): ReactNode {
     );
   }
   return (
-    <BaseDialog.Root onOpenChange={changeOpen} open={isOpen}>
+    <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
       <BaseDialog.Trigger className={look.className} data-size={look.size}>
         {label}
       </BaseDialog.Trigger>
       {popup}
     </BaseDialog.Root>
+  );
+}
+
+export function DialogForm(props: DialogFormProps): ReactNode {
+  const edit = (event: FormEvent<HTMLFormElement>): void => {
+    const { target } = event;
+    if (target instanceof Node && event.currentTarget.contains(target)) {
+      props.onEdit?.();
+    }
+  };
+  return (
+    <form
+      className="dialog-form"
+      data-layout="fixed"
+      onChange={edit}
+      onInput={edit}
+      onSubmit={props.onSubmit}
+    >
+      <div className="dialog-scroll">{props.children}</div>
+      <div className="dialog-actions">{props.actions}</div>
+    </form>
   );
 }
 
@@ -194,8 +222,10 @@ type DialogProps = {
   children: (close: () => void) => ReactNode;
   description?: string | undefined;
   headAction?: ReactNode;
+  isCloseBlocked?: boolean | undefined;
   isCloseShown?: boolean | undefined;
   isOpen?: boolean | undefined;
+  onBlockedClose?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   title: string;
@@ -204,6 +234,13 @@ type DialogProps = {
   triggerLabel: string;
   triggerSize?: ButtonSize | undefined;
   triggerTone?: ButtonTone | undefined;
+};
+
+type DialogFormProps = {
+  actions: ReactNode;
+  children: ReactNode;
+  onEdit?: (() => void) | undefined;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 type ModalDialogProps = {

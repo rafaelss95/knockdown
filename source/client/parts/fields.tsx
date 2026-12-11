@@ -22,7 +22,7 @@ export enum TextKind {
 }
 
 export function TextField(props: TextFieldProps): ReactNode {
-  const lockReason = props.lockReason ?? null;
+  const disabledReason = props.disabledReason ?? null;
   const input = (
     <Input
       autoComplete={props.autoComplete}
@@ -40,18 +40,18 @@ export function TextField(props: TextFieldProps): ReactNode {
     <Field.Root
       className="field"
       data-example={props.isExample === true ? 'true' : undefined}
-      disabled={props.isExample === true || lockReason != null}
+      disabled={props.isExample === true || disabledReason != null}
       name={props.name}
     >
       <Field.Label className={props.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
         {props.label}
       </Field.Label>
-      {lockReason == null ? (
+      {disabledReason == null ? (
         input
       ) : (
         <>
-          <Tooltip label={lockReason}>
-            <div className="locked-control">{input}</div>
+          <Tooltip label={disabledReason}>
+            <div className="disabled-control">{input}</div>
           </Tooltip>
           <input name={props.name} type="hidden" value={props.value ?? ''} />
         </>
@@ -137,7 +137,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
       <label className="field-label" htmlFor={id}>
         {props.label}
       </label>
-      {props.lockReason == null ? (
+      {props.disabledReason == null ? (
         <Select
           defaultValue={props.defaultValue}
           id={id}
@@ -150,8 +150,8 @@ export function SelectField(props: SelectFieldProps): ReactNode {
         />
       ) : (
         <>
-          <Tooltip label={props.lockReason}>
-            <div className="locked-control">
+          <Tooltip label={props.disabledReason}>
+            <div className="disabled-control">
               <Select
                 id={id}
                 isDisabled
@@ -431,10 +431,10 @@ type SearchBoxProps = {
 
 type SelectFieldProps = {
   defaultValue?: string | undefined;
+  disabledReason?: string | null | undefined;
   hint?: string | undefined;
   isExample?: boolean | undefined;
   label: string;
-  lockReason?: string | null | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   options: readonly SelectOption[];
@@ -477,13 +477,13 @@ type TextAreaFieldProps = {
 type TextFieldProps = {
   autoComplete?: string | undefined;
   defaultValue?: string | null | undefined;
+  disabledReason?: string | null | undefined;
   hint?: string | undefined;
   isExample?: boolean | undefined;
   isLabelHidden?: boolean | undefined;
   isRequired?: boolean | undefined;
   kind?: TextKind | undefined;
   label: string;
-  lockReason?: string | null | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;

@@ -9,7 +9,7 @@ const libraryMarker =
 const libraryAttribute = /\s(?:id|style)="[^"]*"/gu;
 const libraryIdentifier = /\sid="base-ui-[^"]*"/gu;
 const motionStyle =
-  /\sstyle="(?:\s*(?:opacity|transform|transform-origin|will-change):[^;"]*;?)+\s*"/gu;
+  /\sstyle="(?:\s*(?:opacity|transform|transform-origin|will-change|--collapsible-panel-height|--collapsible-panel-width):[^;"]*;?)+\s*"/gu;
 const hiddenLibraryInput =
   /<input\b(?=[^<>]*\saria-hidden="true")(?=[^<>]*\stabindex="-1")[^<>]*>/gu;
 

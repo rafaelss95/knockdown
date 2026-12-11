@@ -188,6 +188,7 @@ export const copy = {
   comparablesWeak:
     'Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.',
   complement: 'Complemento',
+  confirm: 'Confirmar',
   confirmBid: 'Registrar o lance dado',
   confirmedInputs: 'Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance',
   continueStep: 'Continuar',
@@ -227,6 +228,10 @@ export const copy = {
   digestTitle: 'Resumo de hoje',
   digestWorthwhile: 'valem a pena',
   digestsEmailed: 'Resumos enviados por e-mail',
+  discard: 'Descartar',
+  discardText:
+    'Tem certeza que deseja descartar o que preencheu? O formulário fecha e os dados digitados se perdem.',
+  discardTitle: 'Descartar alterações?',
   discount: 'Desconto',
   district: 'Bairro',
   districtAboveWarning:
@@ -522,7 +527,8 @@ export const copy = {
     'O Knockdown nunca adivinha uma linha que não consegue ler. Corrija a linha no arquivo e importe de novo, ou adicione o lote à mão.',
   remove: 'Remover',
   removeBid: 'Remover lance',
-  removeBidText: 'A remoção fica no histórico do lote, com autor e data.',
+  removeBidText:
+    'Tem certeza que deseja remover este lance? A remoção fica no histórico do lote, com autor e data.',
   removeFilter: 'Remover o filtro',
   removeSearch: 'Remover busca',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
@@ -1573,7 +1579,7 @@ export function memberTermsText(contribution: string, share: string): string {
 }
 
 export function removeSearchText(name: string): string {
-  return `A busca ${name} sai de Minhas buscas, em todos os aparelhos.`;
+  return `Tem certeza que deseja remover a busca ${name}? Ela sai de Minhas buscas em todos os aparelhos.`;
 }
 
 export function editMemberText(name: string): string {

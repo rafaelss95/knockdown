@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type { SettingsView } from '#source/contract/api.ts';
 import type { SavedSearch } from '#source/domain/lot.ts';
@@ -23,14 +24,15 @@ import {
 } from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
-import { Dialog } from '#source/client/parts/dialog.tsx';
+import { Dialog, DialogForm } from '#source/client/parts/dialog.tsx';
+import { Disclosure } from '#source/client/parts/disclosure.tsx';
 import {
   CheckboxGroupField,
   SelectField,
   TextField,
   TextKind,
 } from '#source/client/parts/fields.tsx';
-import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { DiscardDialog, FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -56,16 +58,38 @@ const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
 }));
 
 export function TriageRules(props: TriageRulesProps): ReactNode {
+  const [isEdited, setIsEdited] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   return (
     <Dialog
+      isCloseBlocked={isEdited}
       isCloseShown={false}
+      onBlockedClose={() => setIsAsking(true)}
+      onClose={() => setIsEdited(false)}
       title={copy.rulesAndAutomation}
       triggerIcon={IconKind.LIST_CHECKS}
       triggerLabel={copy.rulesAndAutomation}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
-      {(close) => <RulesContent groupId={props.groupId} onClose={close} />}
+      {(close) => (
+        <>
+          <RulesContent
+            groupId={props.groupId}
+            onCancel={() => (isEdited ? setIsAsking(true) : close())}
+            onClose={close}
+            onEdit={() => setIsEdited(true)}
+          />
+          <DiscardDialog
+            isOpen={isAsking}
+            onDiscard={() => {
+              setIsAsking(false);
+              close();
+            }}
+            onKeep={() => setIsAsking(false)}
+          />
+        </>
+      )}
     </Dialog>
   );
 }
@@ -81,7 +105,9 @@ function RulesContent(props: RulesContentProps): ReactNode {
       {(view) => (
         <RulesSections
           groupId={props.groupId}
+          onCancel={props.onCancel}
           onClose={props.onClose}
+          onEdit={props.onEdit}
           onView={handleView}
           view={view}
         />
@@ -94,6 +120,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
   const notify = useNotify();
   const submit = async (event: FormSubmit): Promise<void> => {
+    event.preventDefault();
     const form = submittedForm(event);
     const changed = props.view.details.rules.flatMap((item) => {
       const rule = enumValue(Object.values(DecisionRule), formText(form, item.subject));
@@ -112,26 +139,38 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     }
   };
   return (
-    <form className="dialog-form" onSubmit={submit}>
+    <DialogForm
+      actions={
+        <>
+          <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
+            {copy.cancel}
+          </Button>
+          <Button isBusy={action.isSaving()} isSubmit>
+            {copy.save}
+          </Button>
+        </>
+      }
+      onEdit={props.onEdit}
+      onSubmit={(event) => void submit(event)}
+    >
       <section className="dialog-section">
         <h3 className="section-label">{copy.columnRules}</h3>
         <ul className="rule-list">
-          {boardColumns().map((column) =>
-            column === BoardColumn.DISCOVERED ? (
-              <li key={column}>
-                <SearchDialog
-                  groupId={props.groupId}
-                  onView={props.onView}
-                  search={props.view.details.group.savedSearch}
-                />
-              </li>
-            ) : (
-              <li className="rule-row" key={column}>
-                <span className="rule-name">{boardColumnLabel(column)}</span>
-                <span className="rule-text">{boardRuleLabel(column)}</span>
-              </li>
-            ),
-          )}
+          {boardColumns().map((column) => (
+            <li key={column}>
+              <Disclosure label={boardColumnLabel(column)}>
+                {column === BoardColumn.DISCOVERED ? (
+                  <SearchDialog
+                    groupId={props.groupId}
+                    onView={props.onView}
+                    search={props.view.details.group.savedSearch}
+                  />
+                ) : (
+                  <p className="rule-text">{boardRuleLabel(column)}</p>
+                )}
+              </Disclosure>
+            </li>
+          ))}
         </ul>
       </section>
       <section className="dialog-section">
@@ -147,15 +186,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
         ))}
       </section>
       <ProblemList problems={action.problems()} />
-      <div className="dialog-actions">
-        <Button onClick={props.onClose} tone={ButtonTone.SECONDARY}>
-          {copy.cancel}
-        </Button>
-        <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
-          {copy.save}
-        </Button>
-      </div>
-    </form>
+    </DialogForm>
   );
 }
 
@@ -184,7 +215,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       triggerContent={
         <>
           <span className="row-trigger-title">
-            {boardColumnLabel(BoardColumn.DISCOVERED)}
+            {copy.savedSearch}
             <span className="row-trigger-note">{boardRuleLabel(BoardColumn.DISCOVERED)}</span>
           </span>
           <span className="row-trigger-value">{places.length === 0 ? '-' : places.join(', ')}</span>
@@ -246,12 +277,16 @@ function membersOf<T extends string>(members: readonly T[], texts: readonly stri
 
 type RulesContentProps = {
   groupId: string;
+  onCancel: () => void;
   onClose: () => void;
+  onEdit: () => void;
 };
 
 type RulesSectionsProps = {
   groupId: string;
+  onCancel: () => void;
   onClose: () => void;
+  onEdit: () => void;
   onView: (view: SettingsView) => void;
   view: SettingsView;
 };

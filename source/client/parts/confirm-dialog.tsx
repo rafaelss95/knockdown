@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
-import { Dialog } from '#source/client/parts/dialog.tsx';
+import { Dialog, ModalDialog } from '#source/client/parts/dialog.tsx';
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
   return (
@@ -13,36 +13,79 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
       triggerTone={ButtonTone.TEXT}
     >
       {(close) => (
-        <div className="dialog-form">
-          <p className="dialog-text">{props.text}</p>
-          <div className="dialog-actions">
-            <Button onClick={close} tone={ButtonTone.SECONDARY}>
-              {copy.goBack}
-            </Button>
-            <Button
-              isBusy={props.isBusy}
-              isDisabled={props.isBusy}
-              onClick={async () => {
-                if (await props.onConfirm()) {
-                  close();
-                }
-              }}
-              tone={ButtonTone.DANGER}
-            >
-              {props.confirmLabel}
-            </Button>
-          </div>
-        </div>
+        <ConfirmBody
+          isBusy={props.isBusy}
+          onCancel={close}
+          onConfirm={async () => {
+            if (await props.onConfirm()) {
+              close();
+            }
+          }}
+          text={props.text}
+        />
       )}
     </Dialog>
   );
 }
 
+export function ConfirmModal(props: ConfirmModalProps): ReactNode {
+  return (
+    <ModalDialog
+      isCloseShown={false}
+      isOpen={props.isOpen}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          props.onCancel();
+        }
+      }}
+      title={props.title}
+    >
+      <ConfirmBody
+        isBusy={props.isBusy}
+        onCancel={props.onCancel}
+        onConfirm={props.onConfirm}
+        text={props.text}
+      />
+    </ModalDialog>
+  );
+}
+
+function ConfirmBody(props: ConfirmBodyProps): ReactNode {
+  return (
+    <div className="dialog-form">
+      <p className="dialog-text">{props.text}</p>
+      <div className="dialog-actions">
+        <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
+          {copy.cancel}
+        </Button>
+        <Button isBusy={props.isBusy} onClick={props.onConfirm} tone={ButtonTone.DANGER}>
+          {copy.confirm}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+type ConfirmBodyProps = {
+  isBusy: boolean;
+  onCancel: () => void;
+  onConfirm: () => unknown;
+  text: string;
+};
+
 type ConfirmDialogProps = {
-  confirmLabel: string;
   isBusy: boolean;
   onConfirm: () => Promise<boolean>;
   text: string;
   title: string;
   triggerLabel: string;
+};
+
+type ConfirmModalProps = {
+  isBusy: boolean;
+  isOpen: boolean;
+  onCancel: () => void;
+  onConfirm: () => unknown;
+  text: string;
+  title: string;
 };

@@ -255,7 +255,6 @@ function BidItem(props: BidItemProps): ReactNode {
           </Button>
         ))}
         <ConfirmDialog
-          confirmLabel={copy.removeBid}
           isBusy={props.isBusy}
           onConfirm={props.onUndo}
           text={copy.removeBidText}

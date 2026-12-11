@@ -79,7 +79,7 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
 export function NewLotFields(): ReactNode {
   const [place, setPlace] = useState<Place>(emptyPlace);
   const [isLooking, setIsLooking] = useState(false);
-  const [locked, setLocked] = useState<readonly PlacePart[]>([]);
+  const [filledParts, setFilledParts] = useState<readonly PlacePart[]>([]);
   const [kind, setKind] = useState<string>(PropertyKind.APARTMENT);
   const asked = useRef('');
   const choosePostalCode = (typed: string): void => {
@@ -88,7 +88,7 @@ export function NewLotFields(): ReactNode {
       return;
     }
     asked.current = digits;
-    setLocked([]);
+    setFilledParts([]);
     if (digits.length !== POSTAL_CODE_LENGTH) {
       setIsLooking(false);
       return;
@@ -109,7 +109,7 @@ export function NewLotFields(): ReactNode {
         state: address.state,
       };
       setPlace(next);
-      setLocked(placeParts.filter((part) => next[part].length > 0));
+      setFilledParts(placeParts.filter((part) => next[part].length > 0));
     });
   };
   const change =
@@ -121,8 +121,8 @@ export function NewLotFields(): ReactNode {
           : { ...current, [key]: value },
       );
     };
-  const lockOf = (part: PlacePart): string | null =>
-    locked.includes(part) ? copy.filledByPostalCode : null;
+  const disabledReasonOf = (part: PlacePart): string | null =>
+    filledParts.includes(part) ? copy.filledByPostalCode : null;
   const [cities, setCities] = useState<StateCities>(emptyCities);
   useEffect(() => {
     if (place.state.length === 0) {
@@ -154,7 +154,7 @@ export function NewLotFields(): ReactNode {
         <TextField
           isRequired
           label={copy.street}
-          lockReason={lockOf('address')}
+          disabledReason={disabledReasonOf('address')}
           name="address"
           onChange={change('address')}
           value={place.address}
@@ -172,7 +172,7 @@ export function NewLotFields(): ReactNode {
       <div className="field-row">
         <SelectField
           label={copy.state}
-          lockReason={lockOf('state')}
+          disabledReason={disabledReasonOf('state')}
           name="state"
           onChange={change('state')}
           options={stateOptions}
@@ -182,7 +182,7 @@ export function NewLotFields(): ReactNode {
         {cityNames.length > 0 ? (
           <SelectField
             label={copy.city}
-            lockReason={lockOf('city')}
+            disabledReason={disabledReasonOf('city')}
             name="city"
             onChange={change('city')}
             options={cityOptions(cityNames, place.city)}
@@ -191,7 +191,7 @@ export function NewLotFields(): ReactNode {
         ) : (
           <TextField
             label={copy.city}
-            lockReason={lockOf('city')}
+            disabledReason={disabledReasonOf('city')}
             name="city"
             onChange={change('city')}
             value={place.city}
@@ -199,7 +199,7 @@ export function NewLotFields(): ReactNode {
         )}
         <TextField
           label={copy.district}
-          lockReason={lockOf('district')}
+          disabledReason={disabledReasonOf('district')}
           name="district"
           onChange={change('district')}
           value={place.district}

@@ -27,6 +27,7 @@ import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
 import { Button, ButtonTone, ChipButton } from '#source/client/parts/button.tsx';
+import { ConfirmModal } from '#source/client/parts/confirm-dialog.tsx';
 import { ModalDialog, Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxField,
@@ -236,11 +237,11 @@ function MySearches(props: MySearchesProps): ReactNode {
               <Menu.Separator className="menu-divider" />
               <Menu.Item
                 className="group-choice"
-                data-tone="quiet"
+                data-tone="action"
                 onClick={() => setIsSaving(true)}
               >
-                {copy.saveThisSearch}
                 <Icon kind={IconKind.PLUS} />
+                {copy.saveThisSearch}
               </Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
@@ -269,37 +270,18 @@ function MySearches(props: MySearchesProps): ReactNode {
           </div>
         </form>
       </ModalDialog>
-      <ModalDialog
-        isCloseShown={false}
+      <ConfirmModal
+        isBusy={isBusy}
         isOpen={removing != null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) {
+        onCancel={() => setRemoving(null)}
+        onConfirm={async () => {
+          if (removing != null && (await remove(removing))) {
             setRemoving(null);
           }
         }}
+        text={removeSearchText(removing?.name ?? '')}
         title={copy.removeSearch}
-      >
-        <div className="dialog-form">
-          <p className="dialog-text">{removeSearchText(removing?.name ?? '')}</p>
-          <div className="dialog-actions">
-            <Button onClick={() => setRemoving(null)} tone={ButtonTone.SECONDARY}>
-              {copy.goBack}
-            </Button>
-            <Button
-              isBusy={isBusy}
-              isDisabled={isBusy}
-              onClick={async () => {
-                if (removing != null && (await remove(removing))) {
-                  setRemoving(null);
-                }
-              }}
-              tone={ButtonTone.DANGER}
-            >
-              {copy.removeSearch}
-            </Button>
-          </div>
-        </div>
-      </ModalDialog>
+      />
     </>
   );
 }

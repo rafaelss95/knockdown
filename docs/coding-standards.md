@@ -100,6 +100,11 @@ The owner set these rules for the screens. They hold on every screen, along with
 - Visible text never cites internal decisions or requirements, such as D-35 or FR-30.
 - A button that opens a dialog carries the dialog title as its label.
 - A blank table cell shows a hyphen.
+- Cancelar on a form that has typed data asks before it discards the data.
+- Dialogs keep the title and the actions fixed, and only the body scrolls.
+- A confirmation asks a question that starts with "Tem certeza que deseja", then says what happens, and offers Cancelar and Confirmar.
+- Every save shows a spinner in its button until the answer comes back.
+- Every behavior asked for gets a test that shows it.
 - Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in the field, select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
 
 ## Sorting

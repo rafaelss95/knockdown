@@ -35,11 +35,15 @@ export function Button(props: ButtonProps): ReactNode {
       className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
       data-example={props.isExample === true ? 'true' : undefined}
       data-size={sizeOf(props.size)}
-      disabled={props.isDisabled}
+      disabled={props.isDisabled === true || props.isBusy === true}
       onClick={() => props.onClick?.()}
       type={props.isSubmit === true ? ButtonType.SUBMIT : ButtonType.BUTTON}
     >
-      <ButtonContent icon={props.icon} trailingIcon={props.trailingIcon}>
+      {props.isBusy === true ? <span aria-hidden="true" className="button-spinner" /> : null}
+      <ButtonContent
+        icon={props.isBusy === true ? undefined : props.icon}
+        trailingIcon={props.trailingIcon}
+      >
         {props.children}
       </ButtonContent>
     </button>

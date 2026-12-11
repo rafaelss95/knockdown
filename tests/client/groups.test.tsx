@@ -1,8 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openDialog } from '#tests/client/controls.ts';
+import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 
 const OWNER_EMAIL = 'owner@example.test';
@@ -71,4 +71,64 @@ test('opens the groups from the start page when the person has none', async () =
   openApplication('/');
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(window.location.pathname).toBe('/groups');
+});
+
+test('asks before discarding a typed form and shows the save in progress', async () => {
+  const worker = serveLocalWorker();
+  openApplication('/groups');
+  await screen.findByText(/Crie um grupo/u);
+  const dialog = await openDialog(document.body, 'Criar grupo');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  await dialogClosed();
+  const again = await openDialog(document.body, 'Criar grupo');
+  fireEvent.input(within(again).getByLabelText('Nome do grupo'), { target: { value: 'Sócios' } });
+  fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
+  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(ask).getByRole('button', { name: 'Cancelar' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Descartar alterações?' })).toBeNull();
+  });
+  expect(within(again).getByLabelText('Nome do grupo')).toHaveValue('Sócios');
+  fireEvent.keyDown(within(again).getByLabelText('Nome do grupo'), { key: 'Escape' });
+  const escaped = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  fireEvent.click(within(escaped).getByRole('button', { name: 'Cancelar' }));
+  let release = (): void => undefined;
+  const workerFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (options?.method === 'POST') {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    }
+    return workerFetch(input, options);
+  });
+  const save = within(again).getByRole('button', { name: 'Salvar' });
+  fireEvent.click(save);
+  await waitFor(() => {
+    expect(save).toBeDisabled();
+  });
+  expect(save).toHaveAttribute('aria-busy', 'true');
+  expect(save.querySelector('.button-spinner')).not.toBeNull();
+  release();
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await waitFor(async () => {
+    await expect(groupsOf(worker.ports, owner)).resolves.toHaveLength(1);
+  });
+});
+
+test('discards a typed form after confirming', async () => {
+  serveLocalWorker();
+  openApplication('/groups');
+  await screen.findByText(/Crie um grupo/u);
+  const dialog = await openDialog(document.body, 'Criar grupo');
+  fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), { target: { value: 'Sócios' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  fireEvent.click(within(ask).getByRole('button', { name: 'Confirmar' }));
+  await dialogClosed();
+  const fresh = await openDialog(document.body, 'Criar grupo');
+  expect(within(fresh).getByLabelText('Nome do grupo')).toHaveValue('');
+  fireEvent.click(within(fresh).getByRole('button', { name: 'Cancelar' }));
+  await dialogClosed();
 });

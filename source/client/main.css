@@ -19,6 +19,7 @@
   --color-control-border: var(--color-muted);
   --color-danger: #a8431a;
   --color-danger-background: #f9e6dc;
+  --color-dialog: var(--color-background);
   --color-emphasis: #8f600d;
   --color-focus: #a2700f;
   --color-highlight: #8f600d;
@@ -80,6 +81,7 @@
     --color-control: #8b938e;
     --color-danger: #e08c7c;
     --color-danger-background: #2a1917;
+    --color-dialog: #1b2124;
     --color-emphasis: #d8a44e;
     --color-focus: #d8a44e;
     --color-highlight: #d8b87a;
@@ -126,6 +128,7 @@
     --color-control: #8b938e;
     --color-danger: #e08c7c;
     --color-danger-background: #2a1917;
+    --color-dialog: #1b2124;
     --color-emphasis: #d8a44e;
     --color-focus: #d8a44e;
     --color-highlight: #d8b87a;
@@ -631,6 +634,7 @@ textarea,
   align-items: center;
   border-radius: var(--radius-card);
   color: var(--color-text);
+  cursor: pointer;
   display: flex;
   font-size: 0.875rem;
   gap: 0.5rem;
@@ -654,6 +658,12 @@ textarea,
   color: var(--color-amber);
 }
 
+.group-choice[data-tone="action"] {
+  color: var(--color-text-soft);
+  font-size: 0.8125rem;
+  justify-content: flex-start;
+}
+
 .group-choice[data-tone="quiet"] {
   color: var(--color-text-soft);
   font-size: 0.8125rem;
@@ -664,24 +674,6 @@ textarea,
   color: var(--color-text-soft);
   font-size: 0.75rem;
   padding: 0.5rem;
-}
-
-.saved-search-list {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.saved-search-row {
-  align-items: center;
-  border-bottom: 0.0625rem solid var(--color-line);
-  display: flex;
-  font-size: 0.8125rem;
-  gap: 0.75rem;
-  justify-content: space-between;
-  padding: 0.25rem 0;
 }
 
 .menu-divider {
@@ -3406,7 +3398,7 @@ textarea.field-control {
 
 .dialog,
 .side-sheet {
-  background: var(--color-background);
+  background: var(--color-dialog);
   box-shadow: 0 1rem 2.5rem var(--color-shadow);
   box-sizing: border-box;
   color: var(--color-text);
@@ -5819,6 +5811,7 @@ li:last-child > .row-trigger {
   .brand:hover .brand-strike,
   .empty-state,
   .empty-state > .icon,
+  .button-spinner,
   .list-spinner,
   .skeleton-bar {
     animation: none;
@@ -5835,6 +5828,7 @@ li:last-child > .row-trigger {
   .lot-card-image,
   .lot-thumb,
   .lots-table tbody tr,
+  .search-remove,
   .account-button,
   .changes-open,
   .group-choice,
@@ -5967,14 +5961,14 @@ li:last-child > .row-trigger {
   width: 2.125rem;
 }
 
-.locked-control {
+.disabled-control {
   cursor: not-allowed;
   display: flex;
   flex-direction: column;
 }
 
-.locked-control .field-control,
-.locked-control .select-trigger {
+.disabled-control .field-control,
+.disabled-control .select-trigger {
   background: var(--color-neutral-100);
   color: var(--color-text-soft);
   pointer-events: none;
@@ -5998,4 +5992,73 @@ li:last-child > .row-trigger {
   align-items: center;
   display: flex;
   gap: 0.625rem;
+}
+
+.dialog-form[data-layout="fixed"] {
+  flex: 1;
+  min-height: 0;
+}
+
+.dialog-body:has(> .dialog-form[data-layout="fixed"]) {
+  overflow: hidden;
+}
+
+.dialog-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.125rem;
+}
+
+.dialog-form[data-layout="fixed"] > .dialog-actions {
+  flex: none;
+}
+
+.button-spinner {
+  animation: list-spin 0.8s linear infinite;
+  border: 0.125rem solid currentcolor;
+  border-radius: 50%;
+  border-right-color: transparent;
+  box-sizing: border-box;
+  flex: none;
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.search-choice {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.search-choice > .group-choice {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-remove {
+  align-items: center;
+  border-radius: var(--radius-card);
+  color: var(--color-text-soft);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  height: 2.25rem;
+  justify-content: center;
+  transition: background var(--motion-quick) ease-out, color var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
+  width: 2.25rem;
+}
+
+.search-remove:hover,
+.search-remove[data-highlighted] {
+  background: var(--color-neutral-100);
+  color: var(--color-danger);
+}
+
+.search-remove:active {
+  transform: scale(0.92);
 }

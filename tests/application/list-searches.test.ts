@@ -31,10 +31,10 @@ test('keeps each person searches apart and replaces one saved again with the sam
     ['Terrenos', 'kind=land'],
   ]);
   await expect(listSearchesOf(ports, partner, group.id)).resolves.toEqual([]);
-  const [casas] = replaced;
-  await removeListSearch(ports, partner, group.id, casas?.id ?? '');
+  const [houses] = replaced;
+  await removeListSearch(ports, partner, group.id, houses?.id ?? '');
   await expect(listSearchesOf(ports, owner, group.id)).resolves.toHaveLength(SAVED_COUNT);
-  const left = await removeListSearch(ports, owner, group.id, casas?.id ?? '');
+  const left = await removeListSearch(ports, owner, group.id, houses?.id ?? '');
   expect(left.map((stored) => stored.search.name)).toEqual(['Terrenos']);
 });
 
