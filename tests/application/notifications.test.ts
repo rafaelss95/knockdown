@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { inviteMember } from '#source/application/invitations';
 import {
   markNotification,
   notifications,
   readNotifications,
 } from '#source/application/notifications';
-import { openSearch, saveSearch } from '#source/application/people';
-import { ActivityKind } from '#source/domain/activity';
+import { changeMemberRole, openSearch, saveSearch } from '#source/application/people';
+import { ActivityKind, SettingsPart } from '#source/domain/activity';
+import { GroupRole } from '#source/domain/group';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 test('lists what the others did in the groups of the person and counts it until read', async () => {
@@ -74,4 +76,34 @@ test('reads and unreads one notification at a time and clears every choice when 
   await expect(markNotification(ports, partner, newest.activityNumber, true)).rejects.toThrow(
     AbsentResourceError,
   );
+});
+
+test('keeps invitations and role changes for the admins of the group', async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, [
+    'owner@example.test',
+    'partner@example.test',
+    'third@example.test',
+  ]);
+  const [owner, partner, third] = people;
+  if (owner == null || partner == null || third == null) {
+    return;
+  }
+  await inviteMember(ports, owner, group.id, 'guest@example.test');
+  await saveSearch(ports, owner, group.id, openSearch());
+  const seenByPartner = await notifications(ports, partner);
+  expect(seenByPartner.entries.map((entry) => entry.activity.detail['part'])).toEqual([
+    SettingsPart.SEARCH,
+  ]);
+  await changeMemberRole(ports, owner, group.id, { personId: third.id, role: GroupRole.ADMIN });
+  const seenByAdmin = await notifications(ports, third);
+  expect(seenByAdmin.entries.map((entry) => entry.activity.detail['part'])).toEqual([
+    SettingsPart.ROLE,
+    SettingsPart.SEARCH,
+    SettingsPart.INVITATION,
+  ]);
+  const seenAgainByPartner = await notifications(ports, partner);
+  expect(seenAgainByPartner.entries.map((entry) => entry.activity.detail['part'])).toEqual([
+    SettingsPart.SEARCH,
+  ]);
 });

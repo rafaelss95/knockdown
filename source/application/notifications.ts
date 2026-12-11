@@ -1,9 +1,11 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { automaticMoveOrigin } from '#source/application/pipeline-moves';
-import { ActivityKind } from '#source/domain/activity';
+import { ActivityKind, SettingsPart } from '#source/domain/activity';
+import { GroupRole } from '#source/domain/group';
 
 const NOTIFICATION_LIMIT = 30;
+const adminOnlyParts = [SettingsPart.INVITATION, SettingsPart.ROLE] as const;
 const notificationKinds = [
   ActivityKind.BID_RECORDED,
   ActivityKind.BID_UNDONE,
@@ -31,15 +33,19 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
     NOTIFICATION_LIMIT,
   );
   const groupNames = new Map(groups.map((group) => [group.id, group.name]));
-  const names = await memberNames(
+  const roster = await rosterOf(
     ports,
     groups.map((group) => group.id),
     activities,
+    actor.id,
   );
   const opportunities = await opportunitiesOf(ports, activities);
   const movedIds = new Set<string>();
   const entries: NotificationEntry[] = [];
   for (const activity of activities) {
+    if (isAdminOnly(activity) && !roster.adminGroupIds.has(activity.groupId)) {
+      continue;
+    }
     const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
     const isLatestMove =
       activity.kind === ActivityKind.CARD_MOVED &&
@@ -52,7 +58,7 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
     entries.push({
       activity,
       activityNumber: activity.activityNumber,
-      actorName: activity.createdBy == null ? null : (names.get(activity.createdBy) ?? null),
+      actorName: activity.createdBy == null ? null : (roster.names.get(activity.createdBy) ?? null),
       canUndo: isLatestMove && automaticMoveOrigin(activity, opportunity) != null,
       groupName: groupNames.get(activity.groupId) ?? '',
       isUnread: state == null ? readAt == null || activity.createdAt > readAt : !state,
@@ -81,26 +87,67 @@ export async function markNotification(
   return notifications(ports, actor);
 }
 
-async function memberNames(
+function isAdminOnly(activity: Activity): boolean {
+  switch (activity.kind) {
+    case ActivityKind.BID_EDITED:
+    case ActivityKind.BID_RECORDED:
+    case ActivityKind.BID_UNDONE:
+    case ActivityKind.CARD_MOVED:
+    case ActivityKind.CHECKLIST_ANSWERED:
+    case ActivityKind.COMPARABLE_ADDED:
+    case ActivityKind.COMPARABLE_REMOVED:
+    case ActivityKind.COST_LINE_REMOVED:
+    case ActivityKind.COST_LINE_SAVED:
+    case ActivityKind.DAILY_RUN:
+    case ActivityKind.DEAL_CHANGED:
+    case ActivityKind.DEBT_RECORDED:
+    case ActivityKind.DEBT_REMOVED:
+    case ActivityKind.DOCUMENTS_CHANGED:
+    case ActivityKind.LIST_CHECKED:
+    case ActivityKind.LIST_IMPORTED:
+    case ActivityKind.LOT_ARCHIVED:
+    case ActivityKind.LOT_CHANGED:
+    case ActivityKind.LOT_CREATED:
+    case ActivityKind.LOT_RESTORED:
+    case ActivityKind.RECORD_READ:
+    case ActivityKind.REVIEW_RECORDED:
+    case ActivityKind.SALE_TERMS_CHANGED:
+    case ActivityKind.SALE_TERMS_CHECKED:
+    case ActivityKind.SCENARIO_CHANGED:
+    case ActivityKind.VOTE_CAST:
+      return false;
+    case ActivityKind.SETTINGS_CHANGED: {
+      const part = activity.detail['part'];
+      return adminOnlyParts.some((adminPart) => adminPart === part);
+    }
+  }
+}
+
+async function rosterOf(
   ports: Ports,
   groupIds: readonly string[],
   activities: readonly Activity[],
-): Promise<ReadonlyMap<string, string>> {
+  personId: string,
+): Promise<Roster> {
   const names = new Map<string, string>();
+  const adminGroupIds = new Set<string>();
   for (const groupId of groupIds) {
     for (const member of await ports.groups.members(groupId)) {
       names.set(member.id, member.displayName);
+      if (member.id === personId && member.role === GroupRole.ADMIN) {
+        adminGroupIds.add(groupId);
+      }
     }
   }
   for (const activity of activities) {
-    const personId = activity.createdBy;
-    if (personId == null || names.has(personId)) {
+    const activityPersonId = activity.createdBy;
+    if (activityPersonId == null || names.has(activityPersonId)) {
       continue;
     }
-    const person = await ports.people.find(personId);
-    names.set(personId, person?.displayName ?? '');
+    const person = await ports.people.find(activityPersonId);
+    names.set(activityPersonId, person?.displayName ?? '');
   }
-  return names;
+  return { adminGroupIds, names };
 }
 
 async function opportunitiesOf(
@@ -134,4 +181,9 @@ export type NotificationEntry = {
 export type NotificationList = {
   entries: readonly NotificationEntry[];
   unreadCount: number;
+};
+
+type Roster = {
+  adminGroupIds: ReadonlySet<string>;
+  names: ReadonlyMap<string, string>;
 };
