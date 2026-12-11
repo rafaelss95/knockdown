@@ -35,6 +35,7 @@ async function openNewLot(): Promise<string> {
       state: 'se',
     }),
   );
+  await import('#source/client/features/lot/lot-screen');
   openApplication(`/opportunities/${created.opportunity.id}`);
   await screen.findByRole('heading', { level: 1 });
   return created.opportunity.id;
@@ -93,7 +94,7 @@ test('records a value of the lot with its evidence and keeps its history', async
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('records the bathrooms, the floor, and the elevator of a lot', async () => {
+test('records whether the building of a lot has an elevator', async () => {
   await openNewLot();
   const elevator = await openFact('Elevador');
   await chooseOption(within(elevator).getByLabelText(copy.value), 'Sim');
@@ -110,6 +111,11 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   await waitFor(() => {
     expect(factRow(lotFieldLabel(LotField.ELEVATOR))).toHaveTextContent(copy.answerAgainst);
   });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('records the sale type of a lot', async () => {
+  await openNewLot();
   const saleType = await openFact('Modalidade de venda');
   await chooseOption(within(saleType).getByLabelText(copy.value), 'Venda direta');
   await chooseOption(within(saleType).getByLabelText(copy.evidence), 'Confirmado');
@@ -120,6 +126,11 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
       saleTypeLabel(SaleType.DIRECT_SALE),
     );
   });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('records the floor of a lot', async () => {
+  await openNewLot();
   const floor = await openFact('Andar');
   type(within(floor).getByLabelText(copy.value), '0');
   await chooseOption(within(floor).getByLabelText(copy.evidence), 'Confirmado');
@@ -128,6 +139,11 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   await waitFor(() => {
     expect(factRow(lotFieldLabel(LotField.FLOOR))).toHaveTextContent(copy.groundFloor);
   });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('records the bathrooms of a lot', async () => {
+  await openNewLot();
   const bathrooms = await openFact('Banheiros');
   type(within(bathrooms).getByLabelText(copy.value), '2,5');
   expect(within(bathrooms).getByLabelText(copy.value)).toHaveValue('25');
