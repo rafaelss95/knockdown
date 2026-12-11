@@ -46,7 +46,7 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
       </List>
       <Subheading>{copy.resaleChecklist}</Subheading>
       <List gap={Space.LARGE}>
-        {resaleChecklist().map((document) => (
+        {resaleChecklist.map((document) => (
           <ListItem key={document}>{resaleDocumentLabel(document)}</ListItem>
         ))}
       </List>

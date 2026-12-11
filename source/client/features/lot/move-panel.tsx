@@ -14,7 +14,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
 import { pipelineColumns } from '#source/domain/pipeline';
 
-const columnOptions = pipelineColumns().map((column) => ({
+const columnOptions = pipelineColumns.map((column) => ({
   label: pipelineColumnLabel(column),
   value: column,
 }));
@@ -24,7 +24,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
   const current = props.view.opportunity.pipelineColumn;
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => {
-      const to = enumValue(pipelineColumns(), formText(form, 'to'));
+      const to = enumValue(pipelineColumns, formText(form, 'to'));
       if (to == null) {
         throw new FormError(['column']);
       }

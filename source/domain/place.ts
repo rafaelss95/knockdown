@@ -1,4 +1,4 @@
-const stateCodeList = [
+export const stateCodes = [
   'AC',
   'AL',
   'AM',
@@ -28,12 +28,8 @@ const stateCodeList = [
   'TO',
 ] as const;
 
-export function stateCodes(): readonly string[] {
-  return stateCodeList;
-}
-
 export function isStateCode(text: string): boolean {
-  return stateCodeList.some((code) => code === text);
+  return stateCodes.some((code) => code === text);
 }
 
 export function isPostalCode(text: string): boolean {

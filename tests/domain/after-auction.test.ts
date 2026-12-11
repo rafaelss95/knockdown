@@ -62,6 +62,6 @@ test('counts business days across weekends', () => {
 });
 
 test('lists the documents a resale buyer asks for', () => {
-  expect(resaleChecklist()).toContain(ResaleDocument.PROPERTY_RECORD);
-  expect(resaleChecklist()).toHaveLength(RESALE_DOCUMENT_COUNT);
+  expect(resaleChecklist).toContain(ResaleDocument.PROPERTY_RECORD);
+  expect(resaleChecklist).toHaveLength(RESALE_DOCUMENT_COUNT);
 });

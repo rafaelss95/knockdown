@@ -17,12 +17,7 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   'source/client/features/bids/bid-lot.tsx': ['calendarDateOf', 'isAboveCeiling'],
   'source/client/features/bids/bid-row-actions.tsx': ['nextStatuses'],
   'source/client/features/bids/bids-screen.tsx': ['isAboveCeiling'],
-  'source/client/features/common/new-lot-form.tsx': [
-    'isLinkLocked',
-    'lockedLotFields',
-    'stateCodes',
-  ],
-  'source/client/features/lot/after-auction-panel.tsx': ['resaleChecklist'],
+  'source/client/features/common/new-lot-form.tsx': ['isLinkLocked', 'lockedLotFields'],
   'source/client/features/lot/bids-panel.tsx': ['isAboveCeiling', 'nextStatuses'],
   'source/client/features/lot/checklist-panel.tsx': ['checklist'],
   'source/client/features/lot/comparables-panel.tsx': ['auctionDateOf', 'pricePerSquareMeter'],
@@ -34,9 +29,8 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
     'debtTotalInCents',
   ],
   'source/client/features/lot/lot-facts.tsx': ['calendarDateOf'],
-  'source/client/features/lot/move-panel.tsx': ['pipelineColumns'],
-  'source/client/features/lot/record-reading-panel.tsx': ['recordFlags', 'recordRiskLevel'],
-  'source/client/features/lot/results-panel.tsx': ['annualizedReturn', 'caseSettings'],
+  'source/client/features/lot/record-reading-panel.tsx': ['recordRiskLevel'],
+  'source/client/features/lot/results-panel.tsx': ['annualizedReturn'],
   'source/client/features/lot/reviews-panel.tsx': [
     'allReviewSubjects',
     'professionFor',
@@ -45,12 +39,8 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   'source/client/features/lot/sale-terms-panel.tsx': ['emptySaleTerms', 'saleTermsChanges'],
   'source/client/features/lot/tasks-panel.tsx': ['taskEffects'],
   'source/client/features/lot/verdict-panel.tsx': ['isWellAboveNeighborhood'],
-  'source/client/features/lots/lot-filters.tsx': ['pipelineColumns', 'stateCodes'],
-  'source/client/features/pipeline/card-drag.ts': ['pipelineColumns'],
-  'source/client/features/pipeline/pipeline-lanes.tsx': ['pipelineColumns'],
   'source/client/features/pipeline/pipeline-moves.ts': ['manualMoveProblem'],
-  'source/client/features/pipeline/triage-rules.tsx': ['pipelineColumns'],
-  'source/client/verdict-summary.ts': ['caseSettings', 'losesInPessimisticCase'],
+  'source/client/verdict-summary.ts': ['losesInPessimisticCase'],
 };
 
 export function clientDomainProblems(

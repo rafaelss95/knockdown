@@ -16,15 +16,12 @@ export enum ScenarioCase {
 }
 
 const caseOrder = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC] as const;
-
-export function caseSettings(): CaseSettings {
-  return {
-    optimisticFewerMonths: OPTIMISTIC_FEWER_MONTHS,
-    optimisticSaleRiseInBasisPoints: OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS,
-    pessimisticExtraMonths: PESSIMISTIC_EXTRA_MONTHS,
-    pessimisticSaleDropInBasisPoints: PESSIMISTIC_SALE_DROP_IN_BASIS_POINTS,
-  };
-}
+export const caseSettings: CaseSettings = {
+  optimisticFewerMonths: OPTIMISTIC_FEWER_MONTHS,
+  optimisticSaleRiseInBasisPoints: OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS,
+  pessimisticExtraMonths: PESSIMISTIC_EXTRA_MONTHS,
+  pessimisticSaleDropInBasisPoints: PESSIMISTIC_SALE_DROP_IN_BASIS_POINTS,
+};
 
 export function caseScenario(scenario: Scenario, scenarioCase: ScenarioCase): Scenario {
   switch (scenarioCase) {

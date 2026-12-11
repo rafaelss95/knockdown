@@ -140,7 +140,7 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         options={noticeKindOptions}
       />
       <Fieldset legend={copy.recordFlags}>
-        {recordFlags().map((flag) => (
+        {recordFlags.map((flag) => (
           <CheckboxField
             isChecked={flags.includes(flag)}
             key={flag}

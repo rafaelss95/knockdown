@@ -75,7 +75,7 @@ export enum RecordProblem {
   CONTRACT_BALANCE = 'contract-balance',
 }
 
-const flagOrder = [
+export const recordFlags = [
   RecordFlag.MORTGAGE,
   RecordFlag.FIDUCIARY_LIEN,
   RecordFlag.UNAVAILABILITY,
@@ -87,10 +87,6 @@ const flagOrder = [
   RecordFlag.SEPARATE_PARKING,
   RecordFlag.FOREIRO,
 ] as const;
-
-export function recordFlags(): readonly RecordFlag[] {
-  return flagOrder;
-}
 
 export function emptyRecordReading(): RecordReading {
   return {

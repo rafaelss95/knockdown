@@ -26,17 +26,13 @@ export enum ResaleDocument {
   PROPERTY_RECORD = 'property-record',
 }
 
-const resaleDocuments = [
+export const resaleChecklist = [
   ResaleDocument.PROPERTY_RECORD,
   ResaleDocument.MUNICIPAL_TAX_CERTIFICATE,
   ResaleDocument.CONDOMINIUM_CERTIFICATE,
   ResaleDocument.PERSONAL_DOCUMENTS,
   ResaleDocument.COURT_CERTIFICATES,
 ] as const;
-
-export function resaleChecklist(): readonly ResaleDocument[] {
-  return resaleDocuments;
-}
 
 export function afterAuctionSteps(facts: AfterAuctionFacts): AfterAuctionEntry[] {
   const wonOn = auctionDateOf(facts.wonAt);

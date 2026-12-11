@@ -16,10 +16,7 @@ export function verdictReason(judgment: Judgment, isTargetShown = true): string 
   switch (judgment.verdict) {
     case Verdict.AT_RISK:
       return losesInPessimisticCase(judgment)
-        ? pessimisticLossText(
-            formatMoney(-(judgment.pessimisticProfitInCents ?? 0)),
-            caseSettings(),
-          )
+        ? pessimisticLossText(formatMoney(-(judgment.pessimisticProfitInCents ?? 0)), caseSettings)
         : copy.verdictRiskReason;
     case Verdict.BELOW_TARGET:
     case Verdict.WORTHWHILE: {

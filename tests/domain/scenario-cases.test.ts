@@ -48,7 +48,7 @@ test('shows the optimistic, likely, and pessimistic cases of the reference examp
       totalCostInCents: 11_213_089,
     },
   ]);
-  expect(caseSettings()).toEqual({
+  expect(caseSettings).toEqual({
     optimisticFewerMonths: 3,
     optimisticSaleRiseInBasisPoints: 500,
     pessimisticExtraMonths: 6,

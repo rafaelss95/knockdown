@@ -96,7 +96,7 @@ const verdictOptions = verdicts.map((verdict) => ({
   label: verdictLabel(verdict),
   value: verdict,
 }));
-const columnOptions = pipelineColumns().map((column) => ({
+const columnOptions = pipelineColumns.map((column) => ({
   label: pipelineColumnLabel(column),
   value: column,
 }));
@@ -112,7 +112,7 @@ const COUNT_CHOICE_COUNT = 4;
 const FLOOR_DIGIT_COUNT = 2;
 const stateOptions: readonly SelectOption[] = [
   { label: copy.anyCount, value: ANY_VALUE },
-  ...stateCodes()
+  ...stateCodes
     .map((code) => ({ label: stateNameOf(code), value: code }))
     .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR')),
 ];
@@ -158,7 +158,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           label={copy.triage}
           look={SelectLook.CHIP}
           onChange={(value) => {
-            go({ ...props.filter, columns: chosenOf(pipelineColumns(), value) });
+            go({ ...props.filter, columns: chosenOf(pipelineColumns, value) });
           }}
           options={withAny(columnOptions)}
           summary={(values) => filterChipText(copy.triage, firstLabel(columnOptions, values))}

@@ -99,7 +99,7 @@ test('brings back a card the verdict discarded once it stops losing money', () =
 });
 
 test('lists the columns in pipeline order', () => {
-  expect(pipelineColumns()).toEqual([
+  expect(pipelineColumns).toEqual([
     PipelineColumn.DISCOVERED,
     PipelineColumn.IN_ANALYSIS,
     PipelineColumn.DILIGENCE,

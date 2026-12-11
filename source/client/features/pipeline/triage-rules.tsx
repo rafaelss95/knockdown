@@ -157,7 +157,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     >
       <FormSection title={copy.columnRules}>
         <Accordion
-          entries={pipelineColumns().map((column) => ({
+          entries={pipelineColumns.map((column) => ({
             content: (
               <ColumnRule
                 column={column}

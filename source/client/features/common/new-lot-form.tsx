@@ -69,7 +69,7 @@ const emptyFacts: LotFacts = {
   [ListingField.SALE_TYPE]: SaleType.JUDICIAL,
   [ListingField.TOTAL_AREA]: '',
 };
-const stateOptions: readonly SelectOption[] = stateCodes()
+const stateOptions: readonly SelectOption[] = stateCodes
   .map((code) => ({ label: stateNameOf(code), value: code }))
   .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR'));
 const LINK_MISSING = 'link-missing';

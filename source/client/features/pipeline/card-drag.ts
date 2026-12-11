@@ -105,7 +105,7 @@ function columnAt(x: number, y: number, opportunityId: string): PipelineColumn |
       continue;
     }
     const column = element.closest('[data-column]')?.getAttribute('data-column') ?? '';
-    return enumValue(pipelineColumns(), column);
+    return enumValue(pipelineColumns, column);
   }
   return null;
 }

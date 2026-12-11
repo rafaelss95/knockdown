@@ -30,7 +30,7 @@ export enum MoveReason {
   VERDICT_WORTHWHILE = 'verdict-worthwhile',
 }
 
-const columnOrder = [
+export const pipelineColumns = [
   PipelineColumn.DISCOVERED,
   PipelineColumn.IN_ANALYSIS,
   PipelineColumn.DILIGENCE,
@@ -40,16 +40,12 @@ const columnOrder = [
   PipelineColumn.DISCARDED,
 ] as const;
 
-export function pipelineColumns(): readonly PipelineColumn[] {
-  return columnOrder;
-}
-
 export function isActiveColumn(column: PipelineColumn): boolean {
   return column !== PipelineColumn.DISCARDED && column !== PipelineColumn.WON;
 }
 
 export function pipelineColumnNamed(text: string): PipelineColumn | null {
-  return columnOrder.find((column) => column === text) ?? null;
+  return pipelineColumns.find((column) => column === text) ?? null;
 }
 
 function wonBidMove(status: BidStatus | null): PipelineMove | null {
@@ -138,7 +134,9 @@ export function manualMoveProblem(
 }
 
 export function isHoldingMove(from: PipelineColumn, to: PipelineColumn): boolean {
-  return columnOrder.indexOf(to) < columnOrder.indexOf(from) || to === PipelineColumn.DISCARDED;
+  return (
+    pipelineColumns.indexOf(to) < pipelineColumns.indexOf(from) || to === PipelineColumn.DISCARDED
+  );
 }
 
 function isRecovered(facts: CardFacts): boolean {

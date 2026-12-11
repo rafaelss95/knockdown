@@ -140,7 +140,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
         rows={props.analysis.scenarioCases}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {scenarioCasesNote(caseSettings())}
+        {scenarioCasesNote(caseSettings)}
       </Paragraph>
     </Panel>
   ) : null;
@@ -172,7 +172,7 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
         rows={props.analysis.scenarioCases}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {scenarioCasesNote(caseSettings())}
+        {scenarioCasesNote(caseSettings)}
       </Paragraph>
     </>
   ) : null;

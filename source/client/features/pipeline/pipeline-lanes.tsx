@@ -211,7 +211,7 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
         label={copy.moveTo}
         onClose={() => props.moves.closeChooser()}
       >
-        {pipelineColumns()
+        {pipelineColumns
           .filter((column) => column !== current)
           .map((column) => (
             <MenuAction key={column} onClick={() => props.moves.request(props.item, column)}>
