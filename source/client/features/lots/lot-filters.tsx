@@ -49,7 +49,6 @@ import {
 import {
   Menu,
   MenuAction,
-  MenuAlignment,
   MenuLink,
   MenuNote,
   MenuSeparator,
@@ -233,7 +232,7 @@ function MySearches(props: MySearchesProps): ReactNode {
   };
   return (
     <>
-      <Menu align={MenuAlignment.START} label={copy.mySearches} look={MenuTriggerLook.CHIP}>
+      <Menu label={copy.mySearches} look={MenuTriggerLook.CHIP}>
         {listSearches.searches.length === 0 ? (
           <MenuNote>{copy.mySearchesEmpty}</MenuNote>
         ) : (

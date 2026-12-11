@@ -15,13 +15,7 @@ import {
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
-import {
-  Menu,
-  MenuAction,
-  MenuAlignment,
-  MenuNote,
-  MenuTriggerLook,
-} from '#source/client/design-system/menu.tsx';
+import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { SelectionBar } from '#source/client/design-system/selection-bar.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
@@ -82,7 +76,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   return (
     <>
       <SelectionBar count={selectedLotsText(opportunityIds.length)}>
-        <Menu align={MenuAlignment.START} label={copy.classify} look={MenuTriggerLook.PRIMARY}>
+        <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
           <MenuNote>{applyToSelectedText(opportunityIds.length)}</MenuNote>
           {classifyColumns.map((column) => (
             <MenuAction key={column} onClick={() => void classify(column, '')}>

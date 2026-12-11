@@ -1632,6 +1632,10 @@ textarea,
   color: var(--color-highlight);
 }
 
+.alert-region {
+  min-width: 0;
+}
+
 .box[data-look="callout"] {
   align-items: center;
   background: var(--color-warning-background);

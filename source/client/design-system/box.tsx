@@ -18,12 +18,7 @@ export enum BoxTone {
 
 export function Box(props: BoxProps): ReactNode {
   return (
-    <div
-      className="box"
-      data-look={props.look}
-      data-tone={props.tone}
-      role={props.isAlert === true ? 'alert' : undefined}
-    >
+    <div className="box" data-look={props.look} data-tone={props.tone}>
       {props.children}
     </div>
   );
@@ -31,7 +26,6 @@ export function Box(props: BoxProps): ReactNode {
 
 type BoxProps = {
   children: ReactNode;
-  isAlert?: boolean | undefined;
   look: BoxLook;
   tone?: BoxTone | undefined;
 };

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
+import { AlertRegion } from '#source/client/design-system/alert-region.tsx';
 import { Box, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
 import { Icon } from '#source/client/design-system/icon.tsx';
 import { Space, Stack } from '#source/client/design-system/layout.tsx';
@@ -17,9 +18,8 @@ export function Callout(props: CalloutProps): ReactNode {
         <Text weight={TextWeight.SEMIBOLD}>{props.title}</Text>{' '}
       </>
     );
-  return (
+  const box = (
     <Box
-      isAlert={props.isAlert}
       look={BoxLook.CALLOUT}
       tone={props.tone === CalloutTone.DANGER ? BoxTone.DANGER : BoxTone.WARNING}
     >
@@ -40,6 +40,7 @@ export function Callout(props: CalloutProps): ReactNode {
       {props.action}
     </Box>
   );
+  return props.isAlert === true ? <AlertRegion>{box}</AlertRegion> : box;
 }
 
 type CalloutProps = {

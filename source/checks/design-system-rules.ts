@@ -41,6 +41,7 @@ const textTags = [
   'time',
 ] as const;
 const primitiveFiles = [
+  'alert-region.tsx',
   'avatar.tsx',
   'badge.tsx',
   'box.tsx',

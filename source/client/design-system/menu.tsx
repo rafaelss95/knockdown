@@ -36,7 +36,7 @@ export function Menu(props: MenuProps): ReactNode {
       <MenuTrigger icon={props.icon} label={props.label} look={props.look} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner
-          align={props.align}
+          align={props.align ?? MenuAlignment.START}
           className="menu-positioner"
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
@@ -186,7 +186,7 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
 }
 
 type MenuProps = {
-  align: MenuAlignment;
+  align?: MenuAlignment | undefined;
   children: ReactNode;
   icon?: IconKind | undefined;
   label: string;

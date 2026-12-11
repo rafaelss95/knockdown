@@ -17,7 +17,6 @@ import { IconButton, IconButtonShape, IconLink } from '#source/client/design-sys
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import {
   Menu,
-  MenuAlignment,
   MenuLink,
   MenuSeparator,
   MenuTriggerLook,
@@ -158,7 +157,6 @@ function GroupSelector(): ReactNode {
   }
   return (
     <Menu
-      align={MenuAlignment.START}
       label={current.name}
       look={MenuTriggerLook.SELECTOR}
       onOpenChange={(isOpen) => {

@@ -12,7 +12,7 @@ import {
   riskLevelReason,
   saleObjectLabel,
 } from '#source/client/copy.ts';
-import { AccentBlock, AccentTone } from '#source/client/design-system/accent-block.tsx';
+import { Box, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
 import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
 import { CheckboxField } from '#source/client/design-system/fields/checkbox-field.tsx';
 import { DateField } from '#source/client/design-system/fields/date-field.tsx';
@@ -191,25 +191,25 @@ function answerText(answer: boolean | null): string {
 function RiskSummary(props: RiskSummaryProps): ReactNode {
   const level = (): RiskLevel => recordRiskLevel(props.alerts);
   return (
-    <AccentBlock tone={riskTone(level())}>
+    <Box look={BoxLook.ACCENT} tone={riskTone(level())}>
       <Paragraph size={TextSize.BODY}>
         <Text weight={TextWeight.SEMIBOLD}>
           {copy.recordRisk}: {riskLevelLabel(level())}.
         </Text>{' '}
         {riskLevelReason(level())}
       </Paragraph>
-    </AccentBlock>
+    </Box>
   );
 }
 
-function riskTone(level: RiskLevel): AccentTone {
+function riskTone(level: RiskLevel): BoxTone {
   switch (level) {
     case RiskLevel.HIGH:
-      return AccentTone.DANGER;
+      return BoxTone.DANGER;
     case RiskLevel.LOW:
-      return AccentTone.SUCCESS;
+      return BoxTone.SUCCESS;
     case RiskLevel.MEDIUM:
-      return AccentTone.WARNING;
+      return BoxTone.WARNING;
   }
 }
 
@@ -223,7 +223,7 @@ function AlertList(props: AlertListProps): ReactNode {
     <List gap={Space.MEDIUM}>
       {props.alerts.map((entry) => (
         <ListItem key={contentKey(entry)}>
-          <AccentBlock tone={toneOf(entry.weight)}>
+          <Box look={BoxLook.ACCENT} tone={toneOf(entry.weight)}>
             <Paragraph
               size={TextSize.BODY}
               tone={entry.weight === AlertWeight.NOTE ? TextTone.SOFT : TextTone.DEFAULT}
@@ -233,7 +233,7 @@ function AlertList(props: AlertListProps): ReactNode {
             >
               {recordAlertText(entry.alert)}
             </Paragraph>
-          </AccentBlock>
+          </Box>
         </ListItem>
       ))}
     </List>
@@ -244,14 +244,14 @@ function AlertList(props: AlertListProps): ReactNode {
   );
 }
 
-function toneOf(weight: AlertWeight): AccentTone {
+function toneOf(weight: AlertWeight): BoxTone {
   switch (weight) {
     case AlertWeight.BLOCKING:
-      return AccentTone.DANGER;
+      return BoxTone.DANGER;
     case AlertWeight.NOTE:
-      return AccentTone.NEUTRAL;
+      return BoxTone.NEUTRAL;
     case AlertWeight.WARNING:
-      return AccentTone.WARNING;
+      return BoxTone.WARNING;
   }
 }
 
