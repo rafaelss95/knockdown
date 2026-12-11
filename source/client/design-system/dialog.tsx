@@ -1,12 +1,12 @@
 import type { FormEvent, ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
-import { useState } from 'react';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import type { IconKind } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
+import { useDialogOpen } from '#source/client/design-system/dialog-route';
 import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
 import { Icon, IconKind as Icons } from '#source/client/design-system/icon';
@@ -16,12 +16,16 @@ import { Paragraph } from '#source/client/design-system/typography';
 import { usePhoneScreen } from '#source/client/design-system/view-preference';
 
 export function Dialog(props: DialogProps): ReactNode {
-  const [isOwnOpen, setIsOwnOpen] = useState(false);
-  const isOpen = props.isOpen ?? isOwnOpen;
+  const open = useDialogOpen({
+    isOpen: props.isOpen,
+    onOpenChange: props.onOpenChange,
+    route: props.route,
+  });
+  const { isOpen } = open;
   const isPhone = usePhoneScreen();
   const look = triggerLook(props);
   const changeOpen = (isNowOpen: boolean): void => {
-    setIsOwnOpen(isNowOpen);
+    open.setOpen(isNowOpen);
     props.onOpenChange?.(isNowOpen);
     if (!isNowOpen) {
       props.onClose?.();
@@ -209,10 +213,15 @@ export enum SheetSide {
 export function Sheet(props: SheetProps): ReactNode {
   const isPhone = usePhoneScreen();
   const side = props.side ?? SheetSide.RIGHT;
+  const open = useDialogOpen({
+    isOpen: props.isOpen,
+    onOpenChange: props.onOpenChange,
+    route: props.route,
+  });
   return (
     <Drawer.Root
       onOpenChange={props.onOpenChange}
-      open={props.isOpen}
+      open={open.isOpen}
       swipeDirection={isPhone ? 'down' : side}
     >
       <Drawer.Portal>
@@ -262,6 +271,7 @@ type DialogProps = {
   onBlockedClose?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  route: string | null;
   title: string;
   triggerIcon?: IconKind | undefined;
   triggerLabel?: string | undefined;
@@ -294,6 +304,7 @@ type SheetProps = {
   isCloseShown?: boolean | undefined;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  route: string | null;
   side?: SheetSide | undefined;
   title: string;
 };

@@ -28,6 +28,7 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
         caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),
         source: photo.link,
       }))}
+      route="photos"
     />
   );
 }

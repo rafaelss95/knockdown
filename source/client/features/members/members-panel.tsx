@@ -27,6 +27,7 @@ import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/but
 import { Callout, CalloutTone } from '#source/client/design-system/callout';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { DataView } from '#source/client/design-system/data-view';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { EmailField } from '#source/client/design-system/email-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { IconKind } from '#source/client/design-system/icon';
@@ -50,6 +51,7 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
+import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatLocalDay } from '#source/client/format';
 import { formText } from '#source/client/forms';
 import { ApiProblem } from '#source/contract/api';
@@ -90,7 +92,7 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
 
 export function EditGroupForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const [isOpen, setIsOpen] = useState(props.isAsked === true);
+  const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => renameGroup(props.groupId, formText(form, 'name')));
   return (
@@ -102,6 +104,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={action.problems()}
+      route={AdminAction.EDIT}
       submitLabel={copy.save}
       title={copy.editGroup}
       triggerIcon={IconKind.PEN}
@@ -122,7 +125,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
 
 export function InviteForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const [isOpen, setIsOpen] = useState(props.isAsked === true);
+  const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => inviteMember(props.groupId, { email: formText(form, 'email') }));
   return (
@@ -134,6 +137,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
+      route={AdminAction.INVITE}
       submitLabel={copy.sendInvitation}
       title={copy.inviteByEmail}
       triggerIcon={IconKind.MAIL_PLUS}
@@ -203,6 +207,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                     onConfirm={async () =>
                       action.run(async () => cancelInvitation(props.groupId, invitation.id))
                     }
+                    route={dialogRoute('cancel-invitation', invitation.id)}
                     text={cancelInvitationText(invitation.email)}
                     title={copy.cancelInvitation}
                     triggerIcon={IconKind.CLOSE}
@@ -262,6 +267,7 @@ function MemberActions(props: MemberActionsProps): ReactNode {
       <ConfirmDialog
         isBusy={handlers.isBusy}
         onConfirm={async () => handlers.remove(member)}
+        route={dialogRoute('remove-member', props.member.id)}
         text={removeMemberText(member.displayName)}
         title={copy.removeMember}
         triggerIcon={IconKind.TRASH}
@@ -288,7 +294,6 @@ type MemberNameProps = {
 
 type SettingsPartProps = {
   groupId: string;
-  isAsked?: boolean | undefined;
   onView: (view: SettingsView) => void;
   view: SettingsView;
 };

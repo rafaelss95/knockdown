@@ -105,6 +105,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
             setProblems([]);
           }
         }}
+        route="classify-reason"
         title={askedColumn == null ? copy.move : moveReasonQuestion(askedColumn)}
       >
         <DialogForm

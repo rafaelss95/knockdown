@@ -16,6 +16,7 @@ import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { Dialog } from '#source/client/design-system/dialog';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { IconKind } from '#source/client/design-system/icon';
@@ -119,6 +120,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         </Paragraph>
       ))}
       <Dialog
+        route="simulate-group"
         title={copy.simulateGroup}
         triggerIcon={IconKind.USERS}
         triggerLabel={copy.simulateGroup}
@@ -177,6 +179,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
           isSaving={action.isSaving()}
           onSubmit={submit}
           problems={action.problems()}
+          route={dialogRoute('deal-member', props.member.personId)}
           submitLabel={copy.save}
           title={editMemberText(props.member.displayName)}
           triggerIcon={IconKind.PEN}

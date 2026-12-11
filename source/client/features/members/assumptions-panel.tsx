@@ -16,6 +16,7 @@ import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { TextField } from '#source/client/design-system/text-field';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
+import { AdminAction } from '#source/client/features/members/admin-action';
 import { basisPointsToField, centsToField, parseCents } from '#source/client/format';
 import {
   formTexts,
@@ -78,7 +79,7 @@ const assumptionFields: readonly AssumptionField[] = [
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
   const action = useViewAction<SettingsView>((view) => props.onView(view));
-  const [isOpen, setIsOpen] = useState(props.isAsked === true);
+  const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
     const request: AssumptionsRequest = { ...saved };
     for (const field of assumptionFields) {
@@ -102,6 +103,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
             onOpenChange={setIsOpen}
             onSubmit={submit}
             problems={action.problems()}
+            route={AdminAction.ASSUMPTIONS}
             submitLabel={copy.save}
             title={copy.editAssumptions}
             triggerIcon={IconKind.PEN}
@@ -260,7 +262,6 @@ type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
 
 type SettingsPartProps = {
   groupId: string;
-  isAsked?: boolean | undefined;
   onView: (view: SettingsView) => void;
   view: SettingsView;
 };

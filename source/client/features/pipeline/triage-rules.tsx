@@ -67,6 +67,7 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
       isCloseShown={false}
       onBlockedClose={() => setIsAsking(true)}
       onClose={() => setIsEdited(false)}
+      route="triage-rules"
       title={copy.rulesAndAutomation}
       triggerIcon={IconKind.LIST_CHECKS}
       triggerLabel={copy.rulesAndAutomation}
@@ -211,6 +212,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
+      route="saved-search"
       submitLabel={copy.save}
       title={copy.editSavedSearch}
       triggerLabel={copy.editSavedSearch}

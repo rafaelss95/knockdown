@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
+import { openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 
 test('shows the failure and tries the call again when the person asks', async () => {
@@ -64,5 +66,26 @@ test('tells the person the session expired after a call had worked', async () =>
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent('Sua sessão expirou');
   expect(within(alert).getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+  vi.stubGlobal('fetch', working);
+});
+
+test('closes every open dialog when the session ends while the person works', async () => {
+  serveLocalWorker();
+  const working = fetch;
+  openApplication('/groups');
+  const dialog = await openDialog(
+    await screen.findByRole('main'),
+    copy.createGroup,
+    copy.createGroup,
+  );
+  fireEvent.input(within(dialog).getByLabelText(copy.groupName), {
+    target: { value: 'Grupo da praia' },
+  });
+  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
+  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
+  await expect(screen.findByText(copy.sessionExpiredTitle)).resolves.toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByRole('navigation')).toBeNull();
   vi.stubGlobal('fetch', working);
 });

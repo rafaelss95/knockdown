@@ -80,6 +80,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
           action.run(async () => saveRecordReading(props.view.opportunity.id, readingFrom(form)))
         }
         problems={action.problems()}
+        route="record-reading"
         submitLabel={copy.save}
         title={copy.changeRecordReading}
         triggerLabel={copy.changeRecordReading}

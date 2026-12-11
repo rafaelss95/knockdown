@@ -76,6 +76,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
       <Dialog
         isOpen={isOpen}
         onOpenChange={setIsOpen}
+        route={props.route}
         title={props.labels.title}
         triggerIcon={IconKind.GRID}
         triggerLabel={props.labels.open(photos.length)}
@@ -169,4 +170,5 @@ type PhotoGalleryProps = {
   labels: GalleryLabels;
   originalHref: string;
   photos: readonly GalleryPhoto[];
+  route: string | null;
 };

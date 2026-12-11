@@ -120,6 +120,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       }}
       onSubmit={submit}
       problems={problems}
+      route="new-lot"
       submitLabel={copy.save}
       title={copy.addOpportunity}
       triggerIcon={IconKind.PLUS}

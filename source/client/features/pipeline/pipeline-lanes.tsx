@@ -143,7 +143,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       >
         {discardedCountText(items.length)}
       </Button>
-      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.discardedLots}>
+      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} route="discarded" title={copy.discardedLots}>
         {items.length === 0 ? (
           <EmptyState
             icon={IconKind.STOP}
@@ -301,6 +301,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
           props.moves.closeReason();
         }
       }}
+      route="move-reason"
       title={pending == null ? copy.move : moveReasonQuestion(pending.to)}
     >
       <DialogForm

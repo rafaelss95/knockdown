@@ -69,6 +69,7 @@ function NewGroupDialog(): ReactNode {
       isSaving={isSaving}
       onSubmit={submit}
       problems={problems}
+      route="new-group"
       submitLabel={copy.save}
       title={copy.createGroup}
       triggerIcon={IconKind.PLUS}

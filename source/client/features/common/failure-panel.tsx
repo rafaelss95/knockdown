@@ -19,18 +19,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
     return <MissingScreen />;
   }
   if (problems.includes(ApiProblem.SIGNED_OUT) && isSessionExpired) {
-    return (
-      <StatePage isAlert>
-        <EmptyState
-          icon={IconKind.LOG_OUT}
-          text={copy.sessionExpiredHelp}
-          title={copy.sessionExpiredTitle}
-          tone={EmptyTone.QUIET}
-        >
-          <Button onClick={() => window.location.reload()}>{copy.signInWithGoogle}</Button>
-        </EmptyState>
-      </StatePage>
-    );
+    return <SessionExpiredPage />;
   }
   if (problems.includes(ApiProblem.SIGNED_OUT)) {
     return (
@@ -59,6 +48,21 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
         >
           {copy.goToLots}
         </ButtonLink>
+      </EmptyState>
+    </StatePage>
+  );
+}
+
+export function SessionExpiredPage(): ReactNode {
+  return (
+    <StatePage isAlert>
+      <EmptyState
+        icon={IconKind.LOG_OUT}
+        text={copy.sessionExpiredHelp}
+        title={copy.sessionExpiredTitle}
+        tone={EmptyTone.QUIET}
+      >
+        <Button onClick={() => window.location.reload()}>{copy.signInWithGoogle}</Button>
       </EmptyState>
     </StatePage>
   );

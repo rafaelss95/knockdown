@@ -59,6 +59,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         isOpen={isEditing}
         onOpenChange={setIsEditing}
         problems={action.problems()}
+        route="links"
         submitLabel={copy.save}
         title={copy.editLinks}
         triggerIcon={IconKind.PEN}

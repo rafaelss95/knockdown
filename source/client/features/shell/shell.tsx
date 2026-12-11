@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { useLocation, useMatch } from 'react-router';
 import type { NavigationLink } from '#source/client/design-system/app-shell';
 import { AccountProvider, useAccount, useAccountState } from '#source/client/account';
@@ -19,7 +20,9 @@ import { IconKind } from '#source/client/design-system/icon';
 import { Menu, MenuLink, MenuSeparator, MenuTriggerLook } from '#source/client/design-system/menu';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header';
 import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
+import { SessionExpiredPage } from '#source/client/features/common/failure-panel';
 import { AccountMenu } from '#source/client/features/shell/account-menu';
 import {
   bidsPath,
@@ -31,7 +34,7 @@ import {
   onboardingPath,
   vocabularyPath,
 } from '#source/client/paths';
-import { useSignedOut } from '#source/client/session';
+import { useSessionExpired, useSignedOut } from '#source/client/session';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme';
 
 const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
@@ -40,6 +43,13 @@ export function Shell(props: ShellProps): ReactNode {
   const account = useAccountState();
   const isOnboarding = useMatch(onboardingPath()) != null;
   const isSignedOut = useSignedOut();
+  const isSessionExpired = useSessionExpired();
+  const closeEveryDialog = useCloseEveryDialog();
+  useEffect(() => {
+    if (isSessionExpired) {
+      closeEveryDialog();
+    }
+  }, [closeEveryDialog, isSessionExpired]);
   const showsNavigation = !isSignedOut && !isOnboarding;
   return (
     <AccountProvider value={account}>
@@ -55,7 +65,11 @@ export function Shell(props: ShellProps): ReactNode {
           ) : null
         }
       >
-        <PageHeaderAccessory value={<AccountMenu />}>{props.children}</PageHeaderAccessory>
+        {isSessionExpired ? (
+          <SessionExpiredPage />
+        ) : (
+          <PageHeaderAccessory value={<AccountMenu />}>{props.children}</PageHeaderAccessory>
+        )}
       </AppShell>
     </AccountProvider>
   );

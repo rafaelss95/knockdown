@@ -25,6 +25,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       onBlockedClose={() => setIsAsking(true)}
       onClose={() => setIsEdited(false)}
       onOpenChange={props.onOpenChange}
+      route={props.route}
       title={props.title}
       isTriggerIconOnly={props.isTriggerIconOnly}
       triggerIcon={props.triggerIcon}
@@ -88,6 +89,7 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
       isOpen={props.isOpen}
       onCancel={props.onKeep}
       onConfirm={props.onDiscard}
+      route={null}
       text={designText().discardText}
       title={designText().discardTitle}
     />
@@ -110,6 +112,7 @@ type FormDialogProps = {
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;
   problems: readonly string[];
+  route: string | null;
   secondaryAction?: ReactNode;
   submitLabel: string;
   title: string;

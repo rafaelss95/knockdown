@@ -106,6 +106,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
         isCloseShown={false}
         isOpen={isSending}
         onOpenChange={setIsSending}
+        route="send-list"
         title={copy.sendCsv}
       >
         <UploadForm
@@ -114,7 +115,12 @@ function ImportContent(props: ImportContentProps): ReactNode {
           onDone={props.onChanged}
         />
       </Dialog>
-      <Dialog isOpen={isFormatShown} onOpenChange={setIsFormatShown} title={copy.expectedFormat}>
+      <Dialog
+        isOpen={isFormatShown}
+        onOpenChange={setIsFormatShown}
+        route="list-format"
+        title={copy.expectedFormat}
+      >
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
           {copy.expectedFormatNote}
         </Paragraph>

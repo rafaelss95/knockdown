@@ -9,7 +9,7 @@ import { PageHeader } from '#source/client/design-system/page-header';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Loaded } from '#source/client/features/common/loaded';
-import { AdminAction, askedAdminAction } from '#source/client/features/members/admin-action';
+import { askedAdminAction } from '#source/client/features/members/admin-action';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel';
 import { DecisionsPanel } from '#source/client/features/members/decisions-panel';
 import {
@@ -43,20 +43,10 @@ export function MembersScreen(): ReactNode {
             actions={
               <>
                 {view.isAdmin ? (
-                  <EditGroupForm
-                    groupId={groupId}
-                    isAsked={asked === AdminAction.EDIT}
-                    onView={handleView}
-                    view={view}
-                  />
+                  <EditGroupForm groupId={groupId} onView={handleView} view={view} />
                 ) : null}
                 {view.isAdmin ? (
-                  <InviteForm
-                    groupId={groupId}
-                    isAsked={asked === AdminAction.INVITE}
-                    onView={handleView}
-                    view={view}
-                  />
+                  <InviteForm groupId={groupId} onView={handleView} view={view} />
                 ) : null}
               </>
             }
@@ -81,14 +71,7 @@ export function MembersScreen(): ReactNode {
                 <PilotPanel view={view} />
               </>
             }
-            side={
-              <AssumptionsPanel
-                groupId={groupId}
-                isAsked={asked === AdminAction.ASSUMPTIONS}
-                onView={handleView}
-                view={view}
-              />
-            }
+            side={<AssumptionsPanel groupId={groupId} onView={handleView} view={view} />}
             sideLabel={copy.assumptions}
           />
         </>

@@ -92,6 +92,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           action.run(async () => recordDebt(props.view.opportunity.id, debtFrom(form)))
         }
         problems={action.problems()}
+        route="new-debt"
         submitLabel={copy.save}
         title={copy.addDebt}
         triggerIcon={IconKind.PLUS}

@@ -19,7 +19,14 @@ const photos = ['sala', 'cozinha', 'quarto'].map((room) => ({
 }));
 
 test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {
-  render(<PhotoGallery labels={labels} originalHref="https://example.test/lote" photos={photos} />);
+  render(
+    <PhotoGallery
+      route={null}
+      labels={labels}
+      originalHref="https://example.test/lote"
+      photos={photos}
+    />,
+  );
   expect(screen.getByText('1 / 3')).toBeVisible();
   const trigger = screen.getByRole('button', { name: 'Ver as 3 fotos' });
   fireEvent.click(trigger);
@@ -61,7 +68,12 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
 test('shows one photo without arrows and nothing when every photo fails', async () => {
   const [first] = photos;
   const view = render(
-    <PhotoGallery labels={labels} originalHref="" photos={first == null ? [] : [first]} />,
+    <PhotoGallery
+      route={null}
+      labels={labels}
+      originalHref=""
+      photos={first == null ? [] : [first]}
+    />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Ver a foto' }));
   const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });

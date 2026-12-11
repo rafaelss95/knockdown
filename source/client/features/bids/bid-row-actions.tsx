@@ -8,6 +8,7 @@ import { problemsOf } from '#source/client/api/transport';
 import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { IconKind } from '#source/client/design-system/icon';
@@ -66,6 +67,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
           run(async () => editBid(opportunity.id, bid.id, editRequest(form)))
         }
         problems={problems}
+        route={dialogRoute('edit-bid', bid.id)}
         submitLabel={copy.save}
         title={copy.editBid}
         triggerIcon={IconKind.PEN}
@@ -108,6 +110,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
       <ConfirmDialog
         isBusy={isSaving}
         onConfirm={async () => run(async () => undoBid(opportunity.id, bid.id))}
+        route={dialogRoute('remove-bid', bid.id)}
         text={copy.removeBidText}
         title={copy.removeBid}
         triggerIcon={IconKind.TRASH}

@@ -65,7 +65,7 @@ export function ChangesStrip(props: ChangesStripProps): ReactNode {
           {copy.activityTitle}
         </Button>
       </Strip>
-      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.activityTitle}>
+      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} route="changes" title={copy.activityTitle}>
         <ActivityFeed feed={props.feed} onChanged={props.onChanged} />
       </Sheet>
     </Stack>

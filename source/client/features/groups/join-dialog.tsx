@@ -43,6 +43,7 @@ export function JoinDialog(): ReactNode {
   return (
     <Dialog
       description={copy.joinWithInvitationNote}
+      route="join-group"
       title={copy.joinWithInvitation}
       triggerIcon={IconKind.MAIL_PLUS}
       triggerLabel={copy.joinWithInvitation}

@@ -32,6 +32,7 @@ import {
   usePhoneScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
+import { pageSearch } from '#source/client/dialog-routing';
 import { Loaded } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
 import { TargetForm } from '#source/client/features/common/target-form';
@@ -57,8 +58,8 @@ export function GroupLotsScreen(): ReactNode {
   const location = useLocation();
   const groupId = params['groupId'] ?? '';
   const loaded = useLoadedView(
-    async () => loadGroupLots(groupId, new URLSearchParams(location.search)),
-    `${groupId}${location.search}`,
+    async () => loadGroupLots(groupId, new URLSearchParams(pageSearch(location.search))),
+    `${groupId}${pageSearch(location.search)}`,
   );
   const handleChanged = loaded.reload;
   usePageTitle(copy.lots);

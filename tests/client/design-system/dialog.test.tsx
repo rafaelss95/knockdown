@@ -2,13 +2,17 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Dialog, Sheet } from '#source/client/design-system/dialog';
+import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
 import { phoneScreen } from '#tests/client/phone-screen';
+
+const MOVE_ROUTE = 'move';
+const NEW_DEBT_ROUTE = 'new-debt';
 
 test('opens a dialog as a bottom sheet on a phone and closes it from inside', async () => {
   phoneScreen();
   const closed = vi.fn<() => void>();
   render(
-    <Dialog onClose={closed} title={copy.addDebt} triggerLabel={copy.move}>
+    <Dialog onClose={closed} route={null} title={copy.addDebt} triggerLabel={copy.move}>
       {(close) => (
         <button onClick={close} type="button">
           {copy.save}
@@ -32,10 +36,10 @@ test('shows a controlled dialog and a sheet on a phone', async () => {
   const changed = vi.fn<(isOpen: boolean) => void>();
   render(
     <>
-      <Dialog isOpen onOpenChange={changed} title={copy.reason}>
+      <Dialog isOpen onOpenChange={changed} route={null} title={copy.reason}>
         <p>{copy.reason}</p>
       </Dialog>
-      <Sheet isOpen={false} onOpenChange={changed} title={copy.filters}>
+      <Sheet isOpen={false} onOpenChange={changed} route={null} title={copy.filters}>
         <p>{copy.filters}</p>
       </Sheet>
     </>,
@@ -45,4 +49,73 @@ test('shows a controlled dialog and a sheet on a phone', async () => {
   await waitFor(() => {
     expect(changed).toHaveBeenCalledWith(false);
   });
+});
+
+test('writes an open dialog into the route and closes it from there', async () => {
+  const routes: string[] = [];
+  const router = {
+    close: (route: string) => {
+      routes.splice(routes.indexOf(route), 1);
+    },
+    open: (route: string) => {
+      routes.push(route);
+    },
+    openRoutes: routes,
+  };
+  const { rerender } = render(
+    <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
+      <Dialog route={NEW_DEBT_ROUTE} title={copy.addDebt} triggerLabel={copy.addDebt}>
+        <p>{copy.reason}</p>
+      </Dialog>
+    </DialogRouterProvider>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: copy.addDebt }));
+  expect(routes).toEqual([NEW_DEBT_ROUTE]);
+  await expect(screen.findByRole('dialog', { name: copy.addDebt })).resolves.toBeVisible();
+  rerender(
+    <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
+      <Dialog route={NEW_DEBT_ROUTE} title={copy.addDebt} triggerLabel={copy.addDebt}>
+        <p>{copy.reason}</p>
+      </Dialog>
+    </DialogRouterProvider>,
+  );
+  const dialog = await screen.findByRole('dialog', { name: copy.addDebt });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.close }));
+  expect(routes).toEqual([]);
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+test('asks a controlled dialog to open when the route names it and mirrors it after', async () => {
+  const opened: string[] = [];
+  const changed = vi.fn<(isOpen: boolean) => void>();
+  const router = {
+    close: vi.fn<(route: string) => void>(),
+    open: (route: string) => {
+      opened.push(route);
+    },
+    openRoutes: [MOVE_ROUTE],
+  };
+  const { rerender } = render(
+    <DialogRouterProvider value={router}>
+      <Sheet isOpen={false} onOpenChange={changed} route={MOVE_ROUTE} title={copy.filters}>
+        <p>{copy.filters}</p>
+      </Sheet>
+    </DialogRouterProvider>,
+  );
+  await waitFor(() => {
+    expect(changed).toHaveBeenCalledWith(true);
+  });
+  expect(router.close).not.toHaveBeenCalled();
+  rerender(
+    <DialogRouterProvider value={router}>
+      <Sheet isOpen onOpenChange={changed} route={MOVE_ROUTE} title={copy.filters}>
+        <p>{copy.filters}</p>
+      </Sheet>
+    </DialogRouterProvider>,
+  );
+  await expect(screen.findByRole('dialog', { name: copy.filters })).resolves.toBeVisible();
+  expect(opened).toEqual([MOVE_ROUTE]);
+  expect(dialogRoute('field', 'floor')).toBe('field.floor');
 });

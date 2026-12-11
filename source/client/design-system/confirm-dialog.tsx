@@ -11,6 +11,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
     <Dialog
       isCloseShown={false}
       isTriggerIconOnly={props.triggerIcon != null}
+      route={props.route}
       title={props.title}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
@@ -43,6 +44,7 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
           props.onCancel();
         }
       }}
+      route={props.route}
       title={props.title}
     >
       <ConfirmBody
@@ -83,6 +85,7 @@ type ConfirmBodyProps = {
 type ConfirmDialogProps = {
   isBusy: boolean;
   onConfirm: () => Promise<boolean>;
+  route: string | null;
   text: string;
   title: string;
   triggerIcon?: IconKind | undefined;
@@ -94,6 +97,7 @@ type ConfirmModalProps = {
   isOpen: boolean;
   onCancel: () => void;
   onConfirm: () => unknown;
+  route: string | null;
   text: string;
   title: string;
 };

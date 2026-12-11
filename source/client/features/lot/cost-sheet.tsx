@@ -14,6 +14,7 @@ import {
 import { Button, ButtonTone } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DecimalField } from '#source/client/design-system/decimal-field';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { IconKind } from '#source/client/design-system/icon';
@@ -136,6 +137,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         )
       }
       problems={action.problems()}
+      route={line == null ? 'new-cost-line' : dialogRoute('cost-line', line.id)}
       secondaryAction={
         line == null ? null : (
           <Button

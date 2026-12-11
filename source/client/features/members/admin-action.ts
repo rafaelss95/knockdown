@@ -1,12 +1,12 @@
+import { openDialogRoutes } from '#source/client/dialog-routing';
+
 export enum AdminAction {
   ASSUMPTIONS = 'assumptions',
-  EDIT = 'edit',
-  INVITE = 'invite',
+  EDIT = 'edit-group',
+  INVITE = 'invite-member',
 }
 
-const ACTION_PARAMETER = 'action';
-
 export function askedAdminAction(search: string): AdminAction | null {
-  const asked = new URLSearchParams(search).get(ACTION_PARAMETER) ?? '';
-  return Object.values(AdminAction).find((action) => action === asked) ?? null;
+  const asked = openDialogRoutes(search);
+  return Object.values(AdminAction).find((action) => asked.includes(action)) ?? null;
 }

@@ -10,6 +10,7 @@ import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { IconKind } from '#source/client/design-system/icon';
@@ -85,6 +86,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
           isOpen={props.isRecording}
           onClose={() => setPending(null)}
           onOpenChange={props.onRecordingChange}
+          route="new-bid"
           title={copy.recordBid}
           triggerIcon={IconKind.PLUS}
           triggerLabel={copy.recordBid}
@@ -272,6 +274,7 @@ function BidItem(props: BidItemProps): ReactNode {
           <ConfirmDialog
             isBusy={props.isBusy}
             onConfirm={props.onUndo}
+            route={dialogRoute('remove-bid', props.bid.id)}
             text={copy.removeBidText}
             title={copy.removeBid}
             triggerIcon={IconKind.TRASH}

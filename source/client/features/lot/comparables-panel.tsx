@@ -130,6 +130,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           formAction.run(async () => recordComparable(opportunityId, comparableFrom(form)))
         }
         problems={formAction.problems()}
+        route="new-comparable"
         submitLabel={copy.save}
         title={copy.comparablesNew}
         triggerLabel={copy.comparablesNew}

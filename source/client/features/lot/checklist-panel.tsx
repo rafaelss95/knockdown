@@ -3,6 +3,7 @@ import type { ChecklistRequest, LotPageView } from '#source/contract/api';
 import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
 import { answerChecklist } from '#source/client/api/lots';
 import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
@@ -58,6 +59,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
           action.run(async () => answerChecklist(props.opportunityId, answer(form)))
         }
         problems={action.problems()}
+        route={dialogRoute('checklist', props.entry.item)}
         submitLabel={copy.save}
         title={checklistLabel(props.entry.item)}
         triggerLabel={checklistLabel(props.entry.item)}

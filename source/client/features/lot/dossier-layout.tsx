@@ -42,6 +42,7 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
             isSaving={false}
             onSubmit={props.onExport}
             problems={[]}
+            route="export-dossier"
             submitLabel={copy.generatePdf}
             title={copy.exportDossier}
             triggerIcon={IconKind.FILE}

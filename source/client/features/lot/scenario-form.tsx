@@ -41,6 +41,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
           action.run(async () => saveScenario(props.opportunityId, scenarioFrom(form)))
         }
         problems={action.problems()}
+        route="scenario"
         submitLabel={copy.save}
         title={copy.editScenario}
         triggerIcon={IconKind.PEN}

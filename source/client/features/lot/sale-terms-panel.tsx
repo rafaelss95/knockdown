@@ -69,6 +69,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
           action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
         }
         problems={action.problems()}
+        route="sale-terms"
         submitLabel={copy.save}
         title={copy.changeSaleTerms}
         triggerIcon={IconKind.PEN}

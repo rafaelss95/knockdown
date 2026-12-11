@@ -1,7 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
+import { copy } from '#source/client/copy';
+import { dialogSearch } from '#source/client/dialog-routing';
 import { contentKey } from '#source/client/keys';
+import { groupsPath } from '#source/client/paths';
 import { Store } from '#source/client/store';
 import { markupProblems } from '#tests/client/clean-markup';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -113,4 +116,23 @@ test('keys a value by its content and tells listeners only about a real change',
   store.change(THIRD_VALUE);
   expect(calls).toBe(1);
   expect(store.current()).toBe(THIRD_VALUE);
+});
+
+test('writes an open dialog into the address and opens the dialog an address names', async () => {
+  const worker = serveLocalWorker();
+  openApplication(`${groupsPath()}${dialogSearch('new-group')}`);
+  const dialog = await screen.findByRole('dialog', { name: copy.createGroup });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
+  await waitFor(() => {
+    expect(window.location.search).toBe('');
+  });
+  expect(screen.queryByRole('dialog', { name: copy.createGroup })).toBeNull();
+  const requestCount = worker.requests.length;
+  fireEvent.click(screen.getByRole('button', { name: copy.createGroup }));
+  await expect(screen.findByRole('dialog', { name: copy.createGroup })).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(window.location.search).toBe(dialogSearch('new-group'));
+  });
+  expect(window.location.pathname).toBe(groupsPath());
+  expect(worker.requests).toHaveLength(requestCount);
 });

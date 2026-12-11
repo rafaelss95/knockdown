@@ -5,6 +5,7 @@ import type { FieldView } from '#source/domain/lot-evidence';
 import { recordField } from '#source/client/api/lots';
 import { copy, evidenceLabel, floorText, lotFieldLabel, saleTypeLabel } from '#source/client/copy';
 import { DecimalField } from '#source/client/design-system/decimal-field';
+import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
@@ -85,6 +86,7 @@ function FactItem(props: FactItemProps): ReactNode {
           )
         }
         problems={action.problems()}
+        route={dialogRoute('field', props.entry.field)}
         submitLabel={copy.save}
         title={label}
         triggerLabel={label}

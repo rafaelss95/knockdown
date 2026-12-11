@@ -188,6 +188,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         isCloseShown={false}
         isOpen={isOpen}
         onOpenChange={setIsOpen}
+        route="filters"
         side={SheetSide.LEFT}
         title={copy.filters}
       >
@@ -265,6 +266,7 @@ function MySearches(props: MySearchesProps): ReactNode {
         isCloseShown={false}
         isOpen={isSaving}
         onOpenChange={setIsSaving}
+        route="save-search"
         title={copy.saveThisSearch}
       >
         <DialogForm
@@ -297,6 +299,7 @@ function MySearches(props: MySearchesProps): ReactNode {
             setRemoving(null);
           }
         }}
+        route="remove-search"
         text={removeSearchText(removing?.name ?? '')}
         title={copy.removeSearch}
       />

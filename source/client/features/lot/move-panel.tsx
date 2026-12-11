@@ -40,6 +40,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
+        route="move"
         submitLabel={copy.move}
         title={copy.move}
         triggerIcon={IconKind.ARROW_RIGHT}

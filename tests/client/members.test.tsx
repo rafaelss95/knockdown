@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { castVote } from '#source/application/votes';
+import { dialogSearch } from '#source/client/dialog-routing';
+import { AdminAction } from '#source/client/features/members/admin-action';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { DeliveryStatus } from '#source/domain/invitation';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -181,7 +183,7 @@ test('opens the admin action of a link and tells a partner the link is for admin
   const groupPath = await newGroupPath(apiClient(worker.ports));
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   const settingsPath = `${groupPath.replace('/api', '')}/settings`;
-  openApplication(`${settingsPath}?action=assumptions`);
+  openApplication(`${settingsPath}${dialogSearch(AdminAction.ASSUMPTIONS)}`);
   await expect(screen.findByText('Este link é de uma ação de admin')).resolves.toBeVisible();
   expect(screen.getByText(/Seu acesso aqui é de sócio: peça a owner/u)).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Editar premissas' })).toBeNull();
@@ -191,7 +193,7 @@ test('opens the admin action of a link and tells a partner the link is for admin
 test('opens the invitation form for an admin who follows an invite link', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  openApplication(`${groupPath.replace('/api', '')}/settings?action=invite`);
+  openApplication(`${groupPath.replace('/api', '')}/settings${dialogSearch(AdminAction.INVITE)}`);
   await expect(screen.findByRole('dialog', { name: 'Convidar por e-mail' })).resolves.toBeVisible();
   expect(screen.queryByText('Este link é de uma ação de admin')).toBeNull();
 });
