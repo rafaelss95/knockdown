@@ -3,8 +3,13 @@ import { Toast } from '@base-ui/react/toast';
 import { designText } from '#source/client/design-system/design-text';
 import { Icon, IconKind } from '#source/client/design-system/icon';
 
-const TOAST_TIMEOUT_IN_MILLISECONDS = 4000;
+export const TOAST_TIMEOUT_IN_MILLISECONDS = 5000;
 const TOAST_LIMIT = 3;
+
+export enum ToastTone {
+  DANGER = 'danger',
+  SUCCESS = 'success',
+}
 
 export function ToastProvider(props: ToastProviderProps): ReactNode {
   return (
@@ -19,10 +24,10 @@ export function ToastProvider(props: ToastProviderProps): ReactNode {
   );
 }
 
-export function useNotify(): (text: string) => void {
+export function useNotify(): (text: string, tone?: ToastTone) => void {
   const manager = Toast.useToastManager();
-  return (text) => {
-    manager.add({ description: text });
+  return (text, tone = ToastTone.SUCCESS) => {
+    manager.add({ description: text, type: tone });
   };
 }
 
@@ -30,11 +35,16 @@ function ToastList(): ReactNode {
   const manager = Toast.useToastManager();
   return manager.toasts.map((toast) => (
     <Toast.Root className="toast" key={toast.id} toast={toast}>
-      <Icon kind={IconKind.CHECK} />
-      <Toast.Description className="toast-text" />
-      <Toast.Close aria-label={designText().close} className="toast-close">
-        <Icon kind={IconKind.CLOSE} />
-      </Toast.Close>
+      <Toast.Content className="toast-content">
+        {toast.type === ToastTone.DANGER ? <Icon kind={IconKind.ALERT} /> : null}
+        <Toast.Description className="toast-text" />
+        <Toast.Close aria-label={designText().close} className="toast-close">
+          <svg aria-hidden="true" className="toast-timer" viewBox="0 0 28 28">
+            <circle cx="14" cy="14" pathLength="1" r="13" />
+          </svg>
+          <Icon kind={IconKind.CLOSE} />
+        </Toast.Close>
+      </Toast.Content>
     </Toast.Root>
   ));
 }

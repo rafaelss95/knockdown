@@ -55,7 +55,7 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { SliderField } from '#source/client/design-system/slider-field';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { useNotify } from '#source/client/design-system/toast';
+import { ToastTone, useNotify } from '#source/client/design-system/toast';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
@@ -220,15 +220,21 @@ function MySearches(props: MySearchesProps): ReactNode {
     setIsBusy(false);
     if (isSaved) {
       setIsSaving(false);
+      notify(copy.searchSavedHere);
+      return;
     }
-    notify(isSaved ? copy.searchSavedHere : copy.searchSaveFailed);
+    notify(copy.searchSaveFailed, ToastTone.DANGER);
   };
   const remove = async (search: ListSearchView): Promise<boolean> => {
     setIsBusy(true);
     const isRemoved = await listSearches.remove(search.id);
     setIsBusy(false);
-    notify(isRemoved ? copy.searchRemoved : copy.searchRemoveFailed);
-    return isRemoved;
+    if (isRemoved) {
+      notify(copy.searchRemoved);
+      return true;
+    }
+    notify(copy.searchRemoveFailed, ToastTone.DANGER);
+    return false;
   };
   return (
     <>
