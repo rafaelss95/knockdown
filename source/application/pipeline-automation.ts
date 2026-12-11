@@ -12,8 +12,8 @@ import type {
   SettledCard,
   StoredVote,
 } from '#source/application/ports.ts';
-import type { CardFacts } from '#source/domain/board.ts';
 import type { DecisionRule, Voter } from '#source/domain/decision.ts';
+import type { CardFacts } from '#source/domain/pipeline.ts';
 import { requireGroup } from '#source/application/access.ts';
 import {
   AnalysisDepth,
@@ -24,28 +24,28 @@ import {
 import { buildDigest, hasNews } from '#source/application/digest.ts';
 import { ruleFor } from '#source/application/people.ts';
 import { ActivityKind } from '#source/application/ports.ts';
+import { calendarDateOf } from '#source/domain/calendar.ts';
+import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
 import {
-  BoardColumn,
+  PipelineColumn,
   isActiveColumn,
   isSettlingColumn,
   MoveReason,
   settleColumn,
-} from '#source/domain/board.ts';
-import { calendarDateOf } from '#source/domain/calendar.ts';
-import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
+} from '#source/domain/pipeline.ts';
 import { criticalTaskCount } from '#source/domain/tasks.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
-const triageColumns: ReadonlySet<BoardColumn> = new Set([
-  BoardColumn.DISCARDED,
-  BoardColumn.DISCOVERED,
+const triageColumns: ReadonlySet<PipelineColumn> = new Set([
+  PipelineColumn.DISCARDED,
+  PipelineColumn.DISCOVERED,
 ]);
 
 export async function settleOpportunity(
   ports: Ports,
   opportunity: Opportunity,
 ): Promise<Opportunity> {
-  if (opportunity.isHeld || !isSettlingColumn(opportunity.boardColumn)) {
+  if (opportunity.isHeld || !isSettlingColumn(opportunity.pipelineColumn)) {
     return opportunity;
   }
   const discardReason = discardReasonOf(
@@ -56,18 +56,23 @@ export async function settleOpportunity(
     return opportunity;
   }
   const analysis = await analyzeOpportunity(ports, opportunity, null, null);
-  const facts = factsFrom(opportunity, analysis, await boardContext(ports, opportunity.groupId), {
-    auctionVotes: await ports.votes.latest(opportunity.id, DecisionSubject.ENTER_AUCTION),
-    bids: await ports.bids.forOpportunity(opportunity.id),
-    discardReason,
-    triageVotes: await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE),
-  });
+  const facts = factsFrom(
+    opportunity,
+    analysis,
+    await pipelineContext(ports, opportunity.groupId),
+    {
+      auctionVotes: await ports.votes.latest(opportunity.id, DecisionSubject.ENTER_AUCTION),
+      bids: await ports.bids.forOpportunity(opportunity.id),
+      discardReason,
+      triageVotes: await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE),
+    },
+  );
   const card = settledCard(opportunity, facts, ports.clock());
   if (card == null) {
     return opportunity;
   }
   await ports.opportunities.settleCards([card]);
-  return { ...opportunity, boardColumn: card.boardColumn, updatedAt: card.updatedAt };
+  return { ...opportunity, pipelineColumn: card.pipelineColumn, updatedAt: card.updatedAt };
 }
 
 export async function runDailyJob(ports: Ports): Promise<number> {
@@ -130,11 +135,11 @@ export async function settleTriage(ports: Ports, actor: Person, groupId: string)
 async function settleGroup(
   ports: Ports,
   groupId: string,
-  columns: ReadonlySet<BoardColumn> | null,
+  columns: ReadonlySet<PipelineColumn> | null,
 ): Promise<GroupRun> {
   const opportunities = await ports.opportunities.forGroup(groupId);
   const records = await groupRecords(ports, groupId);
-  const context = await boardContext(ports, groupId);
+  const context = await pipelineContext(ports, groupId);
   const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
   const bids = await ports.bids.forGroup(groupId);
@@ -144,10 +149,10 @@ async function settleGroup(
   const entries: DigestEntry[] = [];
   const run = { checkedCount: 0, criticalTaskCount: 0, entries, movedCount: 0 };
   for (const opportunity of opportunities) {
-    if (columns != null && !columns.has(opportunity.boardColumn)) {
+    if (columns != null && !columns.has(opportunity.pipelineColumn)) {
       continue;
     }
-    if (!isSettlingColumn(opportunity.boardColumn)) {
+    if (!isSettlingColumn(opportunity.pipelineColumn)) {
       continue;
     }
     const discardReason = discardReasonOf(opportunity, latestMoves.get(opportunity.id) ?? null);
@@ -168,19 +173,19 @@ async function settleGroup(
       triageVotes: triageVotes.get(opportunity.id) ?? [],
     });
     const card = opportunity.isHeld ? null : settledCard(opportunity, facts, now);
-    const column = card?.boardColumn ?? opportunity.boardColumn;
+    const column = card?.pipelineColumn ?? opportunity.pipelineColumn;
     if (card != null) {
       cards.push(card);
       run.movedCount += 1;
     }
-    entries.push({ analysis, opportunity: { ...opportunity, boardColumn: column } });
+    entries.push({ analysis, opportunity: { ...opportunity, pipelineColumn: column } });
     run.criticalTaskCount += isActiveColumn(column) ? criticalTaskCount(analysis.tasks) : 0;
   }
   await ports.opportunities.settleCards(cards);
   return run;
 }
 
-async function boardContext(ports: Ports, groupId: string): Promise<BoardContext> {
+async function pipelineContext(ports: Ports, groupId: string): Promise<PipelineContext> {
   const people = await ports.groups.members(groupId);
   return {
     auctionRule: await ruleFor(ports, groupId, DecisionSubject.ENTER_AUCTION),
@@ -191,7 +196,7 @@ async function boardContext(ports: Ports, groupId: string): Promise<BoardContext
 
 function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null): MoveReason | null {
   if (
-    opportunity.boardColumn !== BoardColumn.DISCARDED ||
+    opportunity.pipelineColumn !== PipelineColumn.DISCARDED ||
     latestMove == null ||
     !latestMove.isAutomatic
   ) {
@@ -203,14 +208,15 @@ function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null):
 
 function isSkipped(opportunity: Opportunity, discardReason: MoveReason | null): boolean {
   return (
-    opportunity.boardColumn === BoardColumn.DISCARDED && discardReason !== MoveReason.VERDICT_LOSS
+    opportunity.pipelineColumn === PipelineColumn.DISCARDED &&
+    discardReason !== MoveReason.VERDICT_LOSS
   );
 }
 
 function factsFrom(
   opportunity: Opportunity,
   analysis: LotAnalysis,
-  context: BoardContext,
+  context: PipelineContext,
   card: CardRecords,
 ): CardFacts {
   const auction = tallyVotes(context.auctionRule, context.voters, card.auctionVotes);
@@ -228,12 +234,12 @@ function factsFrom(
 }
 
 function settledCard(opportunity: Opportunity, facts: CardFacts, now: string): SettledCard | null {
-  const settlement = settleColumn(opportunity.boardColumn, facts);
+  const settlement = settleColumn(opportunity.pipelineColumn, facts);
   if (settlement.moves.length === 0) {
     return null;
   }
   const activities: Activity[] = [];
-  let from = opportunity.boardColumn;
+  let from = opportunity.pipelineColumn;
   for (const move of settlement.moves) {
     activities.push(
       automaticActivity(opportunity, ActivityKind.CARD_MOVED, now, {
@@ -244,7 +250,7 @@ function settledCard(opportunity: Opportunity, facts: CardFacts, now: string): S
     );
     from = move.to;
   }
-  return { activities, boardColumn: settlement.column, id: opportunity.id, updatedAt: now };
+  return { activities, id: opportunity.id, pipelineColumn: settlement.column, updatedAt: now };
 }
 
 export function automaticActivity(
@@ -264,7 +270,7 @@ export function automaticActivity(
   };
 }
 
-type BoardContext = {
+type PipelineContext = {
   auctionRule: DecisionRule;
   triageRule: DecisionRule;
   voters: readonly Voter[];

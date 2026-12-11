@@ -14,7 +14,7 @@ const NEAR_IN_PIXELS = 2;
 test('drags a card forward to the column under the pointer', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   expect(handle.closest('li')).toHaveTextContent(
     /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
@@ -53,7 +53,7 @@ test('drags a card forward to the column under the pointer', async () => {
 test('lifts the dragged card under the pointer and springs it back when it stays', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   const card = handle.closest('li') ?? document.body;
   pointAt('discovered');
@@ -62,7 +62,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   await waitFor(() => {
     expect(card).toHaveAttribute('data-dragging', 'true');
   });
-  expect(card.closest('.board')).toHaveAttribute('data-dragging', 'true');
+  expect(card.closest('[data-dragging]:not([data-card])')).toHaveAttribute('data-dragging', 'true');
   await waitFor(() => {
     expect(card.style.transform).toContain(`translateX(${String(FAR_IN_PIXELS)}px)`);
   });
@@ -84,7 +84,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
 test('asks why before a card is discarded and lists it under Descartados', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   expect(screen.queryByRole('heading', { name: 'Descartado' })).toBeNull();
   pointAt('in-analysis');
@@ -115,7 +115,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
 test('groups analysis and diligence in one lane and names the stage of each card', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
@@ -140,7 +140,7 @@ test('groups analysis and diligence in one lane and names the stage of each card
 test('moves a card without dragging and puts it back when the move fails', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
@@ -175,7 +175,7 @@ test('moves a card without dragging and puts it back when the move fails', async
 test('shows the rules of each column and edits the saved search and the group vote', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   await screen.findByRole('button', { name: 'Regras e automação' });
   const rules = await openDialog(document.body, 'Regras e automação');
   await expect(within(rules).findByText('Regras por coluna')).resolves.toBeVisible();
@@ -269,7 +269,7 @@ test('shows on the card and in the list how long until the next auction', async 
     stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: '2026-12-11' }],
   });
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const deadline = await screen.findByText('faltam 2 dias');
   expect(deadline).toHaveAttribute('data-tone', 'warning');
   expect(deadline.closest('p')).toHaveTextContent(

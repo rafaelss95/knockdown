@@ -58,7 +58,7 @@ test('follows a link inside the app without reloading the page', async () => {
   const groupId = await openLots();
   fireEvent.click(within(appBar()).getByRole('link', { name: 'Triagem' }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/groups/${groupId}/board`);
+    expect(window.location.pathname).toBe(`/groups/${groupId}/pipeline`);
   });
 });
 
@@ -90,7 +90,7 @@ test('leaves the server links, the other sites, and the anchors of the page to t
     link.setAttribute('href', href);
     fireEvent.click(link);
   }
-  link.setAttribute('href', `/groups/${groupId}/board`);
+  link.setAttribute('href', `/groups/${groupId}/pipeline`);
   link.addEventListener('click', (event) => {
     event.preventDefault();
   });

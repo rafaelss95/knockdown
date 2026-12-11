@@ -5,8 +5,8 @@ import type { SettingsView } from '#source/contract/api.ts';
 import type { SavedSearch } from '#source/domain/lot.ts';
 import { loadSettings, saveRule, saveSearch } from '#source/client/api/groups.ts';
 import {
-  boardColumnLabel,
-  boardRuleLabel,
+  pipelineColumnLabel,
+  pipelineRuleLabel,
   copy,
   decisionRuleLabel,
   decisionSubjectLabel,
@@ -40,10 +40,10 @@ import {
   submittedForm,
 } from '#source/client/forms.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
-import { BoardColumn, boardColumns } from '#source/domain/board.ts';
 import { DecisionRule } from '#source/domain/decision.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline.ts';
 
 const ruleOptions = Object.values(DecisionRule).map((rule) => ({
   label: decisionRuleLabel(rule),
@@ -156,9 +156,9 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     >
       <FormSection title={copy.columnRules}>
         <Accordion
-          entries={boardColumns().map((column) => ({
+          entries={pipelineColumns().map((column) => ({
             content:
-              column === BoardColumn.DISCOVERED ? (
+              column === PipelineColumn.DISCOVERED ? (
                 <SearchDialog
                   groupId={props.groupId}
                   onView={props.onView}
@@ -166,10 +166,10 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
                 />
               ) : (
                 <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
-                  {boardRuleLabel(column)}
+                  {pipelineRuleLabel(column)}
                 </Paragraph>
               ),
-            label: boardColumnLabel(column),
+            label: pipelineColumnLabel(column),
             value: column,
           }))}
         />
@@ -214,7 +214,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       title={copy.editSavedSearch}
       triggerLabel={copy.editSavedSearch}
       triggerRow={{
-        note: boardRuleLabel(BoardColumn.DISCOVERED),
+        note: pipelineRuleLabel(PipelineColumn.DISCOVERED),
         title: copy.savedSearch,
         value: places.length === 0 ? '-' : places.join(', '),
       }}

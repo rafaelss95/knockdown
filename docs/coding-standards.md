@@ -18,15 +18,15 @@ Brazilian terms get an English name in code. The mapping lives in `docs/glossary
 
 The application follows Clean Architecture. Each layer is a folder under `source`.
 
-| Layer            | May import                                                | Holds                                                         |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| `domain`         | `domain`                                                  | Money, costs, scenarios, bid ceilings, groups, votes, board   |
-| `application`    | `domain` and `application`                                | Use cases and the ports they need                             |
-| `adapters`       | `domain`, `application`, `contract`, and `adapters`       | D1 repositories, Access identity, HTTP routes, views, and API |
-| `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure` | The Worker entry, the composition root, and platform bindings |
-| `client`         | `client`, `contract`, `domain`, and the React packages    | Browser code and the React app                                |
-| `contract`       | `domain`, `application`, and `contract`                   | The JSON shapes that the API and the app share                |
-| `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps         |
+| Layer            | May import                                                | Holds                                                          |
+| ---------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| `domain`         | `domain`                                                  | Money, costs, scenarios, bid ceilings, groups, votes, pipeline |
+| `application`    | `domain` and `application`                                | Use cases and the ports they need                              |
+| `adapters`       | `domain`, `application`, `contract`, and `adapters`       | D1 repositories, Access identity, HTTP routes, views, and API  |
+| `infrastructure` | `domain`, `application`, `adapters`, and `infrastructure` | The Worker entry, the composition root, and platform bindings  |
+| `client`         | `client`, `contract`, `domain`, and the React packages    | Browser code and the React app                                 |
+| `contract`       | `domain`, `application`, and `contract`                   | The JSON shapes that the API and the app share                 |
+| `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps          |
 
 Only the checks layer imports Node built-ins. The checks layer may import any package, and the client may import `react`, `react-dom/client`, `react-router`, `motion/react`, and the Base UI components it uses. The Worker has no runtime dependency.
 
@@ -84,7 +84,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A lot card shows the photo of the lot.
 - On a desktop the vocabulary is a book icon beside the initials. On a phone it is an item of the person's menu.
 - The menu of the person follows the canvas and offers to restart the onboarding.
-- The triage is a board of card columns side by side.
+- The triage is a pipeline of card columns side by side.
 - A phone shows no table, only cards. On a desktop, every list of records can be seen as cards or as a table.
 - The hammer of the brand strikes once when the page opens, in 150 ms, as the canvas frame of the brand shows. The mark and the name sit `1rem` apart.
 - A phone keeps the brand and the initials at the top of every screen. The page scrolls below the header, never behind it.

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 import { BidsScreen } from '#source/client/features/bids/bids-screen.tsx';
-import { BoardScreen } from '#source/client/features/board/board-screen.tsx';
 import { MissingScreen } from '#source/client/features/common/missing-screen.tsx';
 import { GroupsScreen } from '#source/client/features/groups/groups-screen.tsx';
 import { HomeScreen } from '#source/client/features/home/home-screen.tsx';
@@ -13,6 +12,8 @@ import { GroupLotsScreen } from '#source/client/features/lots/lots-screen.tsx';
 import { NewLotScreen } from '#source/client/features/lots/new-lot-screen.tsx';
 import { MembersScreen } from '#source/client/features/members/members-screen.tsx';
 import { OnboardingScreen } from '#source/client/features/onboarding/onboarding-screen.tsx';
+import { PipelineRedirect } from '#source/client/features/pipeline/pipeline-redirect.tsx';
+import { PipelineScreen } from '#source/client/features/pipeline/pipeline-screen.tsx';
 import { TermsScreen } from '#source/client/features/terms/terms-screen.tsx';
 import { VocabularyScreen } from '#source/client/features/vocabulary/vocabulary-screen.tsx';
 
@@ -23,7 +24,8 @@ export function ApplicationRoutes(): ReactNode {
       <Route element={<OnboardingScreen />} path="/onboarding" />
       <Route element={<GroupsScreen />} path="/groups" />
       <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
-      <Route element={<BoardScreen />} path="/groups/:groupId/board" />
+      <Route element={<PipelineScreen />} path="/groups/:groupId/pipeline" />
+      <Route element={<PipelineRedirect />} path="/groups/:groupId/board" />
       <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
       <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
       <Route element={<ImportScreen />} path="/groups/:groupId/import" />

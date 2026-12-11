@@ -1,7 +1,7 @@
 import type { ListFilter } from '#source/contract/shared.ts';
 import {
   auctionWithinText,
-  boardColumnLabel,
+  pipelineColumnLabel,
   copy,
   countAtLeastText,
   floorText,
@@ -23,7 +23,7 @@ export function filterChips(filter: ListFilter): FilterChip[] {
   }
   for (const column of filter.columns) {
     chips.push({
-      label: boardColumnLabel(column),
+      label: pipelineColumnLabel(column),
       remaining: { ...filter, columns: filter.columns.filter((one) => one !== column) },
     });
   }

@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import { copy } from '#source/client/copy.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import {

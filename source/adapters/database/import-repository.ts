@@ -23,7 +23,6 @@ const ACTIVITY_COLUMNS = {
 } as const;
 
 const OPPORTUNITY_COLUMNS = {
-  boardColumn: 'board_column',
   createdAt: 'created_at',
   createdBy: 'created_by',
   exitRule: 'exit_rule',
@@ -33,6 +32,7 @@ const OPPORTUNITY_COLUMNS = {
   isInLatestList: 'is_in_latest_list',
   lot: 'lot',
   noticeLink: 'notice_link',
+  pipelineColumn: 'pipeline_column',
   propertyRecordLink: 'property_record_link',
   purchaseStructure: 'purchase_structure',
   shareMode: 'share_mode',
@@ -101,7 +101,6 @@ function chunkStatements(
 
 function opportunityRow(opportunity: Opportunity): OpportunityRow {
   return {
-    boardColumn: opportunity.boardColumn,
     createdAt: opportunity.createdAt,
     createdBy: opportunity.createdBy,
     exitRule: opportunity.exitRule,
@@ -111,6 +110,7 @@ function opportunityRow(opportunity: Opportunity): OpportunityRow {
     isInLatestList: opportunity.isInLatestList ? 1 : 0,
     lot: JSON.stringify(opportunity.lot),
     noticeLink: opportunity.noticeLink,
+    pipelineColumn: opportunity.pipelineColumn,
     propertyRecordLink: opportunity.propertyRecordLink,
     purchaseStructure: opportunity.purchaseStructure,
     shareMode: opportunity.shareMode,

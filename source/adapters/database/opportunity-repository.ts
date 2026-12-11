@@ -11,9 +11,9 @@ import {
   parseTextArray,
   textColumn,
 } from '#source/adapters/database/rows.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { PurchaseStructure, ShareMode } from '#source/domain/group.ts';
 import { LotField } from '#source/domain/lot.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 
 export function opportunityRepository(database: Database): OpportunityRepository {
   return {
@@ -35,7 +35,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     create: async (opportunity, createdBy) => {
       await database
         .prepare(
-          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, board_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, pipeline_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunity.id,
@@ -43,7 +43,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.lot.source,
           opportunity.lot.sourceIdentifier,
           JSON.stringify(opportunity.lot),
-          opportunity.boardColumn,
+          opportunity.pipelineColumn,
           opportunity.shareMode,
           opportunity.noticeLink,
           opportunity.propertyRecordLink,
@@ -109,8 +109,8 @@ export function opportunityRepository(database: Database): OpportunityRepository
       for (const card of cards) {
         statements.push(
           database
-            .prepare('UPDATE opportunities SET board_column = ?, updated_at = ? WHERE id = ?')
-            .bind(card.boardColumn, card.updatedAt, card.id),
+            .prepare('UPDATE opportunities SET pipeline_column = ?, updated_at = ? WHERE id = ?')
+            .bind(card.pipelineColumn, card.updatedAt, card.id),
         );
         for (const activity of card.activities) {
           statements.push(activityStatement(database, activity));
@@ -124,11 +124,11 @@ export function opportunityRepository(database: Database): OpportunityRepository
     update: async (opportunity) => {
       await database
         .prepare(
-          'UPDATE opportunities SET lot = ?, board_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
+          'UPDATE opportunities SET lot = ?, pipeline_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
         )
         .bind(
           JSON.stringify(opportunity.lot),
-          opportunity.boardColumn,
+          opportunity.pipelineColumn,
           opportunity.shareMode,
           opportunity.noticeLink,
           opportunity.propertyRecordLink,
@@ -164,7 +164,6 @@ export function opportunityRepository(database: Database): OpportunityRepository
 
 function opportunityFrom(row: Row): Opportunity {
   return {
-    boardColumn: enumMember(Object.values(BoardColumn), textColumn(row, 'board_column')),
     createdAt: textColumn(row, 'created_at'),
     createdBy: textColumn(row, 'created_by'),
     exitRule: textColumn(row, 'exit_rule'),
@@ -174,6 +173,7 @@ function opportunityFrom(row: Row): Opportunity {
     isInLatestList: booleanColumn(row, 'is_in_latest_list'),
     lot: lotFromJson(textColumn(row, 'lot')),
     noticeLink: textColumn(row, 'notice_link'),
+    pipelineColumn: enumMember(Object.values(PipelineColumn), textColumn(row, 'pipeline_column')),
     propertyRecordLink: textColumn(row, 'property_record_link'),
     purchaseStructure: nullableEnumColumn(
       Object.values(PurchaseStructure),

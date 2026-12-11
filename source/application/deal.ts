@@ -2,7 +2,7 @@ import type { DealMember, Opportunity, Person, Ports } from '#source/application
 import type { PurchaseStructure, ShareMode } from '#source/domain/group.ts';
 import { requireGroup, requireOpportunity } from '#source/application/access.ts';
 import { memberActivity } from '#source/application/audit.ts';
-import { settleOpportunity } from '#source/application/board-automation.ts';
+import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { MemberRole } from '#source/domain/group.ts';

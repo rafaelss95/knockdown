@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import { costsCsvPath, resumeMoves } from '#source/client/api/lots.ts';
 import {
-  boardColumnLabel,
+  pipelineColumnLabel,
   confirmedFieldsText,
   copy,
   lotNumberText,
@@ -69,7 +69,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               <Pill tone={PillTone.DEFAULT}>{copy.auctionDatesPending}</Pill>
             )}
             <Pill tone={PillTone.DEFAULT}>
-              {boardColumnLabel(props.view.opportunity.boardColumn)}
+              {pipelineColumnLabel(props.view.opportunity.pipelineColumn)}
             </Pill>
             <Pill tone={PillTone.QUIET}>
               {sourceText(lotSourceLabel(lot().source))}

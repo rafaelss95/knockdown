@@ -2,7 +2,7 @@ import { BidStatus } from '#source/domain/bid.ts';
 import { DecisionOutcome } from '#source/domain/decision.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
-export enum BoardColumn {
+export enum PipelineColumn {
   BID_PLACED = 'bid-placed',
   DILIGENCE = 'diligence',
   DISCARDED = 'discarded',
@@ -31,62 +31,62 @@ export enum MoveReason {
 }
 
 const columnOrder = [
-  BoardColumn.DISCOVERED,
-  BoardColumn.IN_ANALYSIS,
-  BoardColumn.DILIGENCE,
-  BoardColumn.READY_TO_BID,
-  BoardColumn.BID_PLACED,
-  BoardColumn.WON,
-  BoardColumn.DISCARDED,
+  PipelineColumn.DISCOVERED,
+  PipelineColumn.IN_ANALYSIS,
+  PipelineColumn.DILIGENCE,
+  PipelineColumn.READY_TO_BID,
+  PipelineColumn.BID_PLACED,
+  PipelineColumn.WON,
+  PipelineColumn.DISCARDED,
 ] as const;
 
-export function boardColumns(): readonly BoardColumn[] {
+export function pipelineColumns(): readonly PipelineColumn[] {
   return columnOrder;
 }
 
-export function isActiveColumn(column: BoardColumn): boolean {
-  return column !== BoardColumn.DISCARDED && column !== BoardColumn.WON;
+export function isActiveColumn(column: PipelineColumn): boolean {
+  return column !== PipelineColumn.DISCARDED && column !== PipelineColumn.WON;
 }
 
-export function boardColumnNamed(text: string): BoardColumn | null {
+export function pipelineColumnNamed(text: string): PipelineColumn | null {
   return columnOrder.find((column) => column === text) ?? null;
 }
 
-export function automaticMove(column: BoardColumn, facts: CardFacts): BoardMove | null {
+export function automaticMove(column: PipelineColumn, facts: CardFacts): PipelineMove | null {
   switch (column) {
-    case BoardColumn.BID_PLACED:
+    case PipelineColumn.BID_PLACED:
       return facts.bidStatus === BidStatus.WON
-        ? { reason: MoveReason.BID_WON, to: BoardColumn.WON }
+        ? { reason: MoveReason.BID_WON, to: PipelineColumn.WON }
         : null;
-    case BoardColumn.DILIGENCE:
+    case PipelineColumn.DILIGENCE:
       return isReadyForBid(facts)
-        ? { reason: MoveReason.READY_FOR_BID, to: BoardColumn.READY_TO_BID }
+        ? { reason: MoveReason.READY_FOR_BID, to: PipelineColumn.READY_TO_BID }
         : null;
-    case BoardColumn.DISCARDED:
+    case PipelineColumn.DISCARDED:
       return isRecovered(facts)
-        ? { reason: MoveReason.VERDICT_RECOVERED, to: BoardColumn.DISCOVERED }
+        ? { reason: MoveReason.VERDICT_RECOVERED, to: PipelineColumn.DISCOVERED }
         : null;
-    case BoardColumn.DISCOVERED:
+    case PipelineColumn.DISCOVERED:
       return triageMove(facts.triageOutcome, facts.verdict);
-    case BoardColumn.IN_ANALYSIS:
+    case PipelineColumn.IN_ANALYSIS:
       return facts.hasNoticeLink && facts.hasPropertyRecordLink
-        ? { reason: MoveReason.DOCUMENTS_RECORDED, to: BoardColumn.DILIGENCE }
+        ? { reason: MoveReason.DOCUMENTS_RECORDED, to: PipelineColumn.DILIGENCE }
         : null;
-    case BoardColumn.READY_TO_BID:
+    case PipelineColumn.READY_TO_BID:
       return facts.bidStatus === BidStatus.PLACED
-        ? { reason: MoveReason.BID_PLACED, to: BoardColumn.BID_PLACED }
+        ? { reason: MoveReason.BID_PLACED, to: PipelineColumn.BID_PLACED }
         : null;
-    case BoardColumn.WON:
+    case PipelineColumn.WON:
       return null;
   }
 }
 
-export function isSettlingColumn(column: BoardColumn): boolean {
-  return column !== BoardColumn.WON;
+export function isSettlingColumn(column: PipelineColumn): boolean {
+  return column !== PipelineColumn.WON;
 }
 
-export function settleColumn(column: BoardColumn, facts: CardFacts): Settlement {
-  const moves: BoardMove[] = [];
+export function settleColumn(column: PipelineColumn, facts: CardFacts): Settlement {
+  const moves: PipelineMove[] = [];
   const visited = new Set([column]);
   let current = column;
   let move = automaticMove(current, facts);
@@ -100,8 +100,8 @@ export function settleColumn(column: BoardColumn, facts: CardFacts): Settlement 
 }
 
 export function manualMoveProblem(
-  from: BoardColumn,
-  to: BoardColumn,
+  from: PipelineColumn,
+  to: PipelineColumn,
   reason: string,
 ): ManualMoveProblem | null {
   if (from === to) {
@@ -113,8 +113,8 @@ export function manualMoveProblem(
   return null;
 }
 
-export function isHoldingMove(from: BoardColumn, to: BoardColumn): boolean {
-  return columnOrder.indexOf(to) < columnOrder.indexOf(from) || to === BoardColumn.DISCARDED;
+export function isHoldingMove(from: PipelineColumn, to: PipelineColumn): boolean {
+  return columnOrder.indexOf(to) < columnOrder.indexOf(from) || to === PipelineColumn.DISCARDED;
 }
 
 function isRecovered(facts: CardFacts): boolean {
@@ -130,33 +130,33 @@ function isReadyForBid(facts: CardFacts): boolean {
   return facts.criticalTaskCount === 0 && facts.hasCeiling && facts.hasBidDecision;
 }
 
-function triageMove(outcome: DecisionOutcome, verdict: Verdict): BoardMove | null {
+function triageMove(outcome: DecisionOutcome, verdict: Verdict): PipelineMove | null {
   switch (outcome) {
     case DecisionOutcome.APPROVED:
-      return { reason: MoveReason.TRIAGE_APPROVED, to: BoardColumn.IN_ANALYSIS };
+      return { reason: MoveReason.TRIAGE_APPROVED, to: PipelineColumn.IN_ANALYSIS };
     case DecisionOutcome.OPEN:
       return verdictMove(verdict);
     case DecisionOutcome.REJECTED:
-      return { reason: MoveReason.TRIAGE_REJECTED, to: BoardColumn.DISCARDED };
+      return { reason: MoveReason.TRIAGE_REJECTED, to: PipelineColumn.DISCARDED };
   }
 }
 
-function verdictMove(verdict: Verdict): BoardMove | null {
+function verdictMove(verdict: Verdict): PipelineMove | null {
   switch (verdict) {
     case Verdict.AT_RISK:
     case Verdict.BELOW_TARGET:
     case Verdict.INCOMPLETE:
       return null;
     case Verdict.LOSS:
-      return { reason: MoveReason.VERDICT_LOSS, to: BoardColumn.DISCARDED };
+      return { reason: MoveReason.VERDICT_LOSS, to: PipelineColumn.DISCARDED };
     case Verdict.WORTHWHILE:
-      return { reason: MoveReason.VERDICT_WORTHWHILE, to: BoardColumn.IN_ANALYSIS };
+      return { reason: MoveReason.VERDICT_WORTHWHILE, to: PipelineColumn.IN_ANALYSIS };
   }
 }
 
-export type BoardMove = {
+export type PipelineMove = {
   reason: MoveReason;
-  to: BoardColumn;
+  to: PipelineColumn;
 };
 
 export type CardFacts = {
@@ -172,6 +172,6 @@ export type CardFacts = {
 };
 
 export type Settlement = {
-  column: BoardColumn;
-  moves: readonly BoardMove[];
+  column: PipelineColumn;
+  moves: readonly PipelineMove[];
 };

@@ -10,9 +10,9 @@ import {
 } from '#source/client/copy.ts';
 import { filterChips } from '#source/client/filter-chips.ts';
 import { emptyListFilter } from '#source/contract/list-query.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { LotSource, PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 const AUCTION_DAY_COUNT = 7;
@@ -28,7 +28,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     ...emptyListFilter(),
     auctionDayCount: AUCTION_DAY_COUNT,
     city: 'Aracaju',
-    columns: [BoardColumn.DISCOVERED],
+    columns: [PipelineColumn.DISCOVERED],
     floorNumber: 0,
     hasElevator: true,
     isAwaitingMyVote: true,

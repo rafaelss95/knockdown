@@ -3,8 +3,8 @@ import {
   activityLabel,
   bidStatusLabel,
   bindingLabel,
-  boardColumnLabel,
-  boardRuleLabel,
+  pipelineColumnLabel,
+  pipelineRuleLabel,
   checklistLabel,
   costGroupLabel,
   costKindLabel,
@@ -38,13 +38,13 @@ import {
 import { RowProblem } from '#source/contract/list-import.ts';
 import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared.ts';
 import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { BoardColumn, MoveReason } from '#source/domain/board.ts';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
 import { DecisionOutcome, DecisionSubject } from '#source/domain/decision.ts';
 import { ChecklistItem, SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { BindingLimit, GroupProblem, MemberRole, ShareMode } from '#source/domain/group.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
 import { TaskKind } from '#source/domain/tasks.ts';
 
 const AREA_IN_SQUARE_DECIMETERS = 4425;
@@ -61,8 +61,8 @@ test('names every member of every enum shown in the interface', () => {
     ...labelsOf(Object.values(ActivityKind), activityLabel),
     ...labelsOf(Object.values(BidStatus), bidStatusLabel),
     ...labelsOf(Object.values(BindingLimit), bindingLabel),
-    ...labelsOf(Object.values(BoardColumn), boardColumnLabel),
-    ...labelsOf(Object.values(BoardColumn), boardRuleLabel),
+    ...labelsOf(Object.values(PipelineColumn), pipelineColumnLabel),
+    ...labelsOf(Object.values(PipelineColumn), pipelineRuleLabel),
     ...labelsOf(Object.values(ChecklistItem), checklistLabel),
     ...labelsOf(Object.values(CostGroup), costGroupLabel),
     ...labelsOf(Object.values(CostLineKind), costKindLabel),

@@ -1,61 +1,63 @@
 import { useState } from 'react';
-import type { CardDrag } from '#source/client/features/board/card-drag.ts';
+import type { CardDrag } from '#source/client/features/pipeline/card-drag.ts';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import { moveCard } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
-import { boardRuleLabel, copy, movedText } from '#source/client/copy.ts';
-import { useCardDrag } from '#source/client/features/board/card-drag.ts';
+import { pipelineRuleLabel, copy, movedText } from '#source/client/copy.ts';
+import { useCardDrag } from '#source/client/features/pipeline/card-drag.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
-import { BoardColumn, manualMoveProblem } from '#source/domain/board.ts';
+import { PipelineColumn, manualMoveProblem } from '#source/domain/pipeline.ts';
 
-export const boardLanes: readonly BoardLane[] = [
+export const pipelineLanes: readonly PipelineLane[] = [
   {
-    columns: [BoardColumn.DISCOVERED],
+    columns: [PipelineColumn.DISCOVERED],
     label: copy.laneTriage,
-    note: boardRuleLabel(BoardColumn.DISCOVERED),
-    target: BoardColumn.DISCOVERED,
+    note: pipelineRuleLabel(PipelineColumn.DISCOVERED),
+    target: PipelineColumn.DISCOVERED,
   },
   {
-    columns: [BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE],
+    columns: [PipelineColumn.IN_ANALYSIS, PipelineColumn.DILIGENCE],
     label: copy.laneAnalysis,
     note: copy.laneAnalysisNote,
-    target: BoardColumn.IN_ANALYSIS,
+    target: PipelineColumn.IN_ANALYSIS,
   },
   {
-    columns: [BoardColumn.READY_TO_BID],
+    columns: [PipelineColumn.READY_TO_BID],
     label: copy.laneReady,
-    note: boardRuleLabel(BoardColumn.READY_TO_BID),
-    target: BoardColumn.READY_TO_BID,
+    note: pipelineRuleLabel(PipelineColumn.READY_TO_BID),
+    target: PipelineColumn.READY_TO_BID,
   },
   {
-    columns: [BoardColumn.BID_PLACED, BoardColumn.WON],
+    columns: [PipelineColumn.BID_PLACED, PipelineColumn.WON],
     label: copy.laneBid,
     note: copy.laneBidNote,
-    target: BoardColumn.BID_PLACED,
+    target: PipelineColumn.BID_PLACED,
   },
 ];
-const discardedLane: BoardLane = {
-  columns: [BoardColumn.DISCARDED],
+const discardedLane: PipelineLane = {
+  columns: [PipelineColumn.DISCARDED],
   label: copy.discardedLots,
-  note: boardRuleLabel(BoardColumn.DISCARDED),
-  target: BoardColumn.DISCARDED,
+  note: pipelineRuleLabel(PipelineColumn.DISCARDED),
+  target: PipelineColumn.DISCARDED,
 };
 
-function laneOf(column: BoardColumn): BoardLane {
-  return boardLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
+function laneOf(column: PipelineColumn): PipelineLane {
+  return pipelineLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
 }
 
-export function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves {
-  const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, BoardColumn>>(new Map());
+export function usePipelineMoves(items: readonly OpportunityListItem[]): PipelineMoves {
+  const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, PipelineColumn>>(
+    new Map(),
+  );
   const [pending, setPending] = useState<PendingMove | null>(null);
   const [chooserId, setChooserId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [arrivedId, setArrivedId] = useState<string | null>(null);
   const [problems, setProblems] = useState<CardProblems | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const columnOf = (item: OpportunityListItem): BoardColumn =>
-    placedColumns.get(item.opportunity.id) ?? item.opportunity.boardColumn;
-  const place = (opportunityId: string, column: BoardColumn | null): void => {
+  const columnOf = (item: OpportunityListItem): PipelineColumn =>
+    placedColumns.get(item.opportunity.id) ?? item.opportunity.pipelineColumn;
+  const place = (opportunityId: string, column: PipelineColumn | null): void => {
     setPlacedColumns((columns) => {
       const next = new Map(columns);
       if (column == null) {
@@ -68,7 +70,7 @@ export function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves
   };
   const move = async (
     item: OpportunityListItem,
-    to: BoardColumn,
+    to: PipelineColumn,
     reason: string,
   ): Promise<void> => {
     const opportunityId = item.opportunity.id;
@@ -86,7 +88,7 @@ export function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves
     setArrivedId(opportunityId);
     try {
       const view = await moveCard(opportunityId, { reason, to });
-      const column = view.opportunity.boardColumn;
+      const column = view.opportunity.pipelineColumn;
       place(opportunityId, column);
       setAnnouncement(movedText(lotTitle(item.opportunity.lot), column));
     } catch (error) {
@@ -97,7 +99,7 @@ export function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves
       setBusyId(null);
     }
   };
-  const request = (item: OpportunityListItem, to: BoardColumn): void => {
+  const request = (item: OpportunityListItem, to: PipelineColumn): void => {
     const problem = manualMoveProblem(columnOf(item), to, '');
     if (problem == null) {
       void move(item, to, '');
@@ -149,28 +151,28 @@ export function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves
   };
 }
 
-export type BoardLane = {
-  columns: readonly BoardColumn[];
+export type PipelineLane = {
+  columns: readonly PipelineColumn[];
   label: string;
   note: string;
-  target: BoardColumn;
+  target: PipelineColumn;
 };
 
-export type BoardMoves = {
+export type PipelineMoves = {
   announcement: () => string;
   arrivedId: () => string | null;
   busyId: () => string | null;
   chooserId: () => string | null;
   closeChooser: () => void;
   closeReason: () => void;
-  columnOf: (item: OpportunityListItem) => BoardColumn;
+  columnOf: (item: OpportunityListItem) => PipelineColumn;
   drag: CardDrag;
-  isDropTarget: (column: BoardColumn, laneColumns: readonly BoardColumn[]) => boolean;
-  itemsIn: (column: BoardColumn) => readonly OpportunityListItem[];
-  move: (item: OpportunityListItem, to: BoardColumn, reason: string) => Promise<void>;
+  isDropTarget: (column: PipelineColumn, laneColumns: readonly PipelineColumn[]) => boolean;
+  itemsIn: (column: PipelineColumn) => readonly OpportunityListItem[];
+  move: (item: OpportunityListItem, to: PipelineColumn, reason: string) => Promise<void>;
   pending: () => PendingMove | null;
   problemsOf: (opportunityId: string) => readonly string[];
-  request: (item: OpportunityListItem, to: BoardColumn) => void;
+  request: (item: OpportunityListItem, to: PipelineColumn) => void;
   toggleChooser: (opportunityId: string) => void;
 };
 
@@ -181,5 +183,5 @@ type CardProblems = {
 
 type PendingMove = {
   opportunityId: string;
-  to: BoardColumn;
+  to: PipelineColumn;
 };

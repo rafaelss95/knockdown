@@ -27,7 +27,7 @@ import { usePhoneScreen } from '#source/client/design-system/view-preference.ts'
 import { AccountMenu } from '#source/client/features/shell/account-menu.tsx';
 import {
   bidsPath,
-  boardPath,
+  pipelinePath,
   groupLotsPath,
   groupsPath,
   homePath,
@@ -112,7 +112,7 @@ function Navigation(props: NavigationProps): ReactNode {
   const isOnList = useMatch('/groups/:groupId') != null;
   const isOnLot = useMatch('/opportunities/*') != null;
   const isOnNewLot = useMatch('/groups/:groupId/opportunities/new') != null;
-  const isOnBoard = useMatch('/groups/:groupId/board') != null;
+  const isOnBoard = useMatch('/groups/:groupId/pipeline') != null;
   const isOnBids = useMatch('/groups/:groupId/bids') != null;
   const isOnImport = useMatch('/groups/:groupId/import') != null;
   const isOnMembers = useMatch('/groups/:groupId/settings') != null;
@@ -126,7 +126,7 @@ function Navigation(props: NavigationProps): ReactNode {
       isCurrent: isOnList || isOnLot || isOnNewLot,
       label: copy.lots,
     },
-    { href: pathFor(boardPath), isCurrent: isOnBoard, label: copy.triage },
+    { href: pathFor(pipelinePath), isCurrent: isOnBoard, label: copy.triage },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bids },
   ];
   const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups };

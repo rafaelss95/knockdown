@@ -40,10 +40,10 @@ test('keeps features off the UI libraries and out of each other', () => {
   const imports = [
     "import { A } from '#source/client/features/lots/lot-filters.tsx';",
     "import { B } from '#source/client/features/common/verdict-badge.tsx';",
-    "import { C } from '#source/client/features/board/board-lanes.tsx';",
+    "import { C } from '#source/client/features/pipeline/pipeline-lanes.tsx';",
   ].join('\n');
   expect(designSystemProblems(feature, imports)).toEqual([
-    `${feature} imports the board feature; share it through features/common`,
+    `${feature} imports the pipeline feature; share it through features/common`,
   ]);
 });
 

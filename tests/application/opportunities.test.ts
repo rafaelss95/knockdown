@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
 import type { Person, Ports, PurchaseGroup } from '#source/application/ports.ts';
 import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { moveCard } from '#source/application/board-moves.ts';
 import { importLots } from '#source/application/list-import.ts';
 import {
   createOpportunity,
   listOpportunities,
   updateDocuments,
 } from '#source/application/opportunities.ts';
+import { moveCard } from '#source/application/pipeline-moves.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { LotSource } from '#source/domain/lot.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
 
 const NOTICE_LINK = 'https://example.test/notice.pdf';
@@ -35,8 +35,8 @@ test('creates a manual opportunity once and keeps its first version', async () =
   const links = { noticeLink: ` ${NOTICE_LINK} `, propertyRecordLink: '' };
   const opportunity = await createOpportunity(ports, owner, group.id, lot, links);
   expect(opportunity).toMatchObject({
-    boardColumn: BoardColumn.DISCOVERED,
     noticeLink: NOTICE_LINK,
+    pipelineColumn: PipelineColumn.DISCOVERED,
   });
   await expect(ports.opportunities.versions(opportunity.id)).resolves.toMatchObject([
     { changedFields: [], origin: 'manual' },
@@ -61,12 +61,18 @@ test('moves a card by hand only with a reason when it goes back or out', async (
   await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   const id = opportunity?.id ?? '';
-  await expect(moveCard(ports, owner, id, BoardColumn.DISCARDED, ' ')).rejects.toThrow(
+  await expect(moveCard(ports, owner, id, PipelineColumn.DISCARDED, ' ')).rejects.toThrow(
     ValidationError,
   );
-  const moved = await moveCard(ports, owner, id, BoardColumn.DISCARDED, 'Too far from the center');
-  expect(moved.boardColumn).toBe(BoardColumn.DISCARDED);
-  await expect(moveCard(ports, owner, 'missing', BoardColumn.WON, '')).rejects.toThrow(
+  const moved = await moveCard(
+    ports,
+    owner,
+    id,
+    PipelineColumn.DISCARDED,
+    'Too far from the center',
+  );
+  expect(moved.pipelineColumn).toBe(PipelineColumn.DISCARDED);
+  await expect(moveCard(ports, owner, 'missing', PipelineColumn.WON, '')).rejects.toThrow(
     AbsentResourceError,
   );
 });
@@ -76,13 +82,13 @@ test('records the document links and moves an analyzed card to diligence', async
   await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   const id = opportunity?.id ?? '';
-  await moveCard(ports, owner, id, BoardColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, id, PipelineColumn.IN_ANALYSIS, '');
   const updated = await updateDocuments(ports, owner, id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
     sourceLink: ' https://example.test/lot ',
   });
-  expect(updated.boardColumn).toBe(BoardColumn.DILIGENCE);
+  expect(updated.pipelineColumn).toBe(PipelineColumn.DILIGENCE);
   expect(updated.lot.link).toBe('https://example.test/lot');
 });
 

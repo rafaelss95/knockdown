@@ -1,6 +1,5 @@
 import type { LotAnalysis } from '#source/application/analysis.ts';
 import type { GroupBid } from '#source/application/bids.ts';
-import type { FeedEntry } from '#source/application/board-moves.ts';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal.ts';
 import type { SimulatedGroup } from '#source/application/group-simulation.ts';
 import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter.ts';
@@ -8,6 +7,7 @@ import type { ImportSummary } from '#source/application/list-import.ts';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings.ts';
 import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities.ts';
 import type { GroupDetails } from '#source/application/people.ts';
+import type { FeedEntry } from '#source/application/pipeline-moves.ts';
 import type {
   Digest,
   GroupAssumptions,
@@ -18,7 +18,6 @@ import type {
 } from '#source/application/ports.ts';
 import type { LotView, ScenarioInputs } from '#source/application/scenario-editing.ts';
 import type { BidStatus, BidTerms } from '#source/domain/bid.ts';
-import type { BoardColumn } from '#source/domain/board.ts';
 import type { Comparable } from '#source/domain/comparable.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
 import type { Debt } from '#source/domain/debt.ts';
@@ -29,6 +28,7 @@ import type { ShareMode } from '#source/domain/group.ts';
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot.ts';
 import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
+import type { PipelineColumn } from '#source/domain/pipeline.ts';
 import type { PostalAddress } from '#source/domain/place.ts';
 import type { RecordReading } from '#source/domain/record-reading.ts';
 import type { ProfessionalReview } from '#source/domain/review.ts';
@@ -62,7 +62,7 @@ export type BidsView = {
   bids: readonly GroupBid[];
 };
 
-export type BoardView = {
+export type PipelineView = {
   group: PurchaseGroup;
   items: readonly OpportunityListItem[];
 };
@@ -209,7 +209,7 @@ export type PersonView = {
 
 export type MoveRequest = {
   reason: string;
-  to: BoardColumn;
+  to: PipelineColumn;
 };
 
 export type NewGroupRequest = {

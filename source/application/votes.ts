@@ -1,8 +1,8 @@
 import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports.ts';
 import type { DecisionOutcome, DecisionRule, Tally } from '#source/domain/decision.ts';
 import { requireOpportunity } from '#source/application/access.ts';
-import { settleOpportunity } from '#source/application/board-automation.ts';
 import { ruleFor } from '#source/application/people.ts';
+import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { DecisionSubject, defaultRule, tallyVotes, VoteChoice } from '#source/domain/decision.ts';
 

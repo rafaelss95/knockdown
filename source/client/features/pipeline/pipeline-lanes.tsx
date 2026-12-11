@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import type { BoardLane, BoardMoves } from '#source/client/features/board/board-moves.ts';
+import type {
+  PipelineLane,
+  PipelineMoves,
+} from '#source/client/features/pipeline/pipeline-moves.ts';
 import type { FormSubmit } from '#source/client/forms.ts';
-import type { BoardView } from '#source/contract/api.ts';
+import type { PipelineView } from '#source/contract/api.ts';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import {
-  boardColumnLabel,
+  pipelineColumnLabel,
   copy,
   discardedCountText,
   lotNumberText,
@@ -50,24 +53,24 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography.tsx';
-import { boardLanes } from '#source/client/features/board/board-moves.ts';
-import { StageDeadline } from '#source/client/features/board/stage-deadline.tsx';
 import { TargetForm } from '#source/client/features/common/target-form.tsx';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge.tsx';
+import { pipelineLanes } from '#source/client/features/pipeline/pipeline-moves.ts';
+import { StageDeadline } from '#source/client/features/pipeline/stage-deadline.tsx';
 import { moneyOrDash } from '#source/client/format.ts';
 import { formText, submittedForm } from '#source/client/forms.ts';
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { lotPath } from '#source/client/paths.ts';
-import { BoardColumn, boardColumns } from '#source/domain/board.ts';
+import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
-export function BoardLanes(props: BoardLanesProps): ReactNode {
+export function PipelineLanes(props: PipelineLanesProps): ReactNode {
   return (
     <>
       <LiveRegion>{props.moves.announcement()}</LiveRegion>
       <Kanban isDragging={props.moves.drag.draggedId() != null}>
-        {boardLanes.map((lane) => (
-          <BoardLaneSection key={lane.target} lane={lane} moves={props.moves} />
+        {pipelineLanes.map((lane) => (
+          <PipelineLaneSection key={lane.target} lane={lane} moves={props.moves} />
         ))}
       </Kanban>
       <ReasonDialog items={props.items} moves={props.moves} />
@@ -75,7 +78,7 @@ export function BoardLanes(props: BoardLanesProps): ReactNode {
   );
 }
 
-export function BoardPause(props: BoardPauseProps): ReactNode {
+export function PipelinePause(props: PipelinePauseProps): ReactNode {
   return (
     <Callout
       action={
@@ -89,12 +92,12 @@ export function BoardPause(props: BoardPauseProps): ReactNode {
       icon={IconKind.PAUSE}
       tone={CalloutTone.WARNING}
     >
-      {copy.boardPaused}
+      {copy.pipelinePaused}
     </Callout>
   );
 }
 
-function BoardLaneSection(props: BoardLaneProps): ReactNode {
+function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
   const { lane } = props;
   const items = lane.columns.flatMap((column) => props.moves.itemsIn(column));
   const isTarget = props.moves.isDropTarget(lane.target, lane.columns);
@@ -103,13 +106,13 @@ function BoardLaneSection(props: BoardLaneProps): ReactNode {
       columnId={lane.target}
       count={items.length}
       isDropTarget={isTarget}
-      isHighlighted={lane.target === BoardColumn.READY_TO_BID}
+      isHighlighted={lane.target === PipelineColumn.READY_TO_BID}
       label={lane.label}
       note={lane.note}
     >
       <KanbanCards>
         {items.map((item) => (
-          <BoardCard
+          <PipelineCard
             key={item.opportunity.id}
             item={item}
             moves={props.moves}
@@ -124,7 +127,7 @@ function BoardLaneSection(props: BoardLaneProps): ReactNode {
 
 export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
-  const items = props.moves.itemsIn(BoardColumn.DISCARDED);
+  const items = props.moves.itemsIn(PipelineColumn.DISCARDED);
   return (
     <>
       <Button
@@ -147,7 +150,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
         ) : (
           <KanbanCards>
             {items.map((item) => (
-              <BoardCard
+              <PipelineCard
                 key={item.opportunity.id}
                 item={item}
                 moves={props.moves}
@@ -161,7 +164,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
   );
 }
 
-function BoardCard(props: BoardCardProps): ReactNode {
+function PipelineCard(props: PipelineCardProps): ReactNode {
   const handle = useRef<HTMLButtonElement | null>(null);
   const opportunityId = props.item.opportunity.id;
   const { lot } = props.item.opportunity;
@@ -209,7 +212,7 @@ function BoardCard(props: BoardCardProps): ReactNode {
         {moneyOrDash(lot.priceInCents)}
       </Paragraph>
       {props.showsColumn ? (
-        <Badge tone={BadgeTone.NEUTRAL}>{boardColumnLabel(current)}</Badge>
+        <Badge tone={BadgeTone.NEUTRAL}>{pipelineColumnLabel(current)}</Badge>
       ) : null}
       <StageDeadline stage={props.item.analysis.upcomingStage} />
       <HandleButton
@@ -226,11 +229,11 @@ function BoardCard(props: BoardCardProps): ReactNode {
         label={copy.moveTo}
         onClose={() => props.moves.closeChooser()}
       >
-        {boardColumns()
+        {pipelineColumns()
           .filter((column) => column !== current)
           .map((column) => (
             <MenuAction key={column} onClick={() => props.moves.request(props.item, column)}>
-              {boardColumnLabel(column)}
+              {pipelineColumnLabel(column)}
             </MenuAction>
           ))}
       </AnchoredMenu>
@@ -281,33 +284,33 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
   );
 }
 
-type BoardLaneProps = {
-  lane: BoardLane;
-  moves: BoardMoves;
+type PipelineLaneProps = {
+  lane: PipelineLane;
+  moves: PipelineMoves;
 };
 
 type DiscardedLotsProps = {
-  moves: BoardMoves;
+  moves: PipelineMoves;
 };
 
-type BoardCardProps = {
+type PipelineCardProps = {
   item: OpportunityListItem;
-  moves: BoardMoves;
+  moves: PipelineMoves;
   showsColumn: boolean;
 };
 
 type ReasonDialogProps = {
   items: readonly OpportunityListItem[];
-  moves: BoardMoves;
+  moves: PipelineMoves;
 };
 
-type BoardLanesProps = {
+type PipelineLanesProps = {
   items: readonly OpportunityListItem[];
-  moves: BoardMoves;
+  moves: PipelineMoves;
 };
 
-type BoardPauseProps = {
-  assumptions: BoardView['group']['assumptions'];
+type PipelinePauseProps = {
+  assumptions: PipelineView['group']['assumptions'];
   groupId: string;
   onChanged: () => void;
 };

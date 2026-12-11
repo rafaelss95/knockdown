@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type {
   ApiError,
   BidsView,
-  BoardView,
+  PipelineView,
   CreatedGroup,
   GroupLotsView,
   GroupsView,
@@ -95,8 +95,8 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     PropertyKind.HOUSE,
   ]);
   expect(view.feed).toHaveLength(FEED_ENTRY_COUNT);
-  const board = await jsonOf<BoardView>(client.get(`${groupPath}/board`));
-  expect(board.items).toHaveLength(LOT_COUNT);
+  const pipeline = await jsonOf<PipelineView>(client.get(`${groupPath}/pipeline`));
+  expect(pipeline.items).toHaveLength(LOT_COUNT);
   const bids = await jsonOf<BidsView>(client.get(`${groupPath}/bids`));
   expect(bids.bids).toEqual([]);
 });

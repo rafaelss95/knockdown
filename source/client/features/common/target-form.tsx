@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ButtonTone } from '#source/client/design-system/button.tsx';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
-import { saveAssumptions, settleBoard } from '#source/client/api/groups.ts';
+import { saveAssumptions, settlePipeline } from '#source/client/api/groups.ts';
 import { copy, defaultPlaceholder } from '#source/client/copy.ts';
 import { ButtonSize } from '#source/client/design-system/button.tsx';
 import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
@@ -23,7 +23,7 @@ export function TargetForm(props: TargetFormProps): ReactNode {
     };
     const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
     if (isSaved) {
-      await settleBoard(props.groupId);
+      await settlePipeline(props.groupId);
     }
     return isSaved;
   };

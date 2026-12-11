@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { activityFeed } from '#source/application/board-moves.ts';
 import { costTemplate } from '#source/application/cost-template.ts';
 import { leaveDeal, setDealTerms, setShareMode } from '#source/application/deal.ts';
 import { recordDebt, removeDebt } from '#source/application/debts.ts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
 import { addGroupMember, saveDecisionRule } from '#source/application/people.ts';
+import { activityFeed } from '#source/application/pipeline-moves.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';

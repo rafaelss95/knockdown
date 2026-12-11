@@ -60,7 +60,7 @@ Each screen has one `GET` that returns its view model, and each action has one c
 | ----------------------------------------------------- | ------------------------------------------------------------------------ |
 | `GET /groups`, `POST /groups`                         | `GET /api/groups`, `POST /api/groups`                                    |
 | `GET /groups/:groupId`                                | `GET /api/groups/:groupId?filters` with the lots, the page, and the feed |
-| `GET /groups/:groupId/board`                          | `GET /api/groups/:groupId/board`                                         |
+| `GET /groups/:groupId/pipeline`                       | `GET /api/groups/:groupId/pipeline`                                      |
 | `GET /groups/:groupId/bids`                           | `GET /api/groups/:groupId/bids`                                          |
 | `GET /groups/:groupId/settings` and its three posts   | `GET /api/groups/:groupId/settings`, then members, search, and rules     |
 | Import page, upload, parts, and finish                | `POST /api/groups/:groupId/import/parts` and `/import/finish` as JSON    |
@@ -89,8 +89,8 @@ Each step is a vertical slice: the API calls with router tests that read JSON, t
 3. Lots of a group: filters, pages, the mini ruler, triage votes, and "O que mudou".
 4. Lot, first part: the summary, the scenario, the cost sheet, the ruler, and the results.
 5. Lot, second part: the checklist, debts, reviews, sale terms, documents, and the evidence of each value.
-6. Lot, third part: the deal and shares, bids, decision votes, board moves, and the history.
-7. Board and My bids.
+6. Lot, third part: the deal and shares, bids, decision votes, pipeline moves, and the history.
+7. Pipeline and My bids.
 8. Members: members, decision rules, the saved search, and the pilot metrics.
 9. Import: the parts protocol of D-49 moves into the screen, and the end of an import becomes a JSON call.
 10. New lot.
@@ -101,19 +101,19 @@ Each step is a vertical slice: the API calls with router tests that read JSON, t
 
 The session that started this plan could not install packages, so it built the API of each step first. The next session installed them and builds the screens one step at a time.
 
-| Step              | API                                                                                         | Screen |
-| ----------------- | ------------------------------------------------------------------------------------------- | ------ |
-| Tooling           | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done   |
-| Groups            | `GET` and `POST /api/groups`                                                                | Done   |
-| Lots of a group   | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done   |
-| Board and My bids | `GET /api/groups/:groupId/board` and `/bids`                                                | Done   |
-| Members           | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Done   |
-| Lot, three parts  | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done   |
-| Simulations       | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Done   |
-| Import            | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done   |
-| New lot           | `POST /api/groups/:groupId/opportunities`                                                   | Done   |
-| Dossier           | `GET .../dossier` and `GET .../costs.csv`                                                   | Done   |
-| Cutover           | The Worker answers only under `/api`, and the app answers at `/`                            | Done   |
+| Step                 | API                                                                                         | Screen |
+| -------------------- | ------------------------------------------------------------------------------------------- | ------ |
+| Tooling              | The `/api` router, JSON errors, JSON body readers, and the contract layer                   | Done   |
+| Groups               | `GET` and `POST /api/groups`                                                                | Done   |
+| Lots of a group      | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done   |
+| Pipeline and My bids | `GET /api/groups/:groupId/pipeline` and `/bids`                                             | Done   |
+| Members              | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Done   |
+| Lot, three parts     | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done   |
+| Simulations          | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Done   |
+| Import               | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done   |
+| New lot              | `POST /api/groups/:groupId/opportunities`                                                   | Done   |
+| Dossier              | `GET .../dossier` and `GET .../costs.csv`                                                   | Done   |
+| Cutover              | The Worker answers only under `/api`, and the app answers at `/`                            | Done   |
 
 ### What the tooling step put in place
 
@@ -162,9 +162,9 @@ The session that started this plan could not install packages, so it built the A
 - A placed bid first asks `GET /api/opportunities/:opportunityId?bid=` for the lot at that value and shows the bid, the profit, the pocket bid limit, and the ceiling. Only the confirmation sends `isConfirmed: true`. "Voltar sem registrar" goes back to the form.
 - The lot screen now has every section, so `lotPath` opens it in the app, from the lot list and from the feed. The dossier and the group simulation still open their HTML pages.
 
-### What the board step added
+### What the pipeline step added
 
-- `/app/groups/:groupId/board` shows every column with its rule and the cards in it, each with its mini ruler, and `/app/groups/:groupId/bids` lists the bids of the group with the bidder, my share, the ceiling, and the profit. The navigation links to both in the app.
+- `/app/groups/:groupId/pipeline` shows every column with its rule and the cards in it, each with its mini ruler, and `/app/groups/:groupId/bids` lists the bids of the group with the bidder, my share, the ceiling, and the profit. The navigation links to both in the app.
 
 ### What the members step added
 

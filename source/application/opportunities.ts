@@ -4,13 +4,13 @@ import type { Tally, VoteChoice } from '#source/domain/decision.ts';
 import type { Lot } from '#source/domain/lot.ts';
 import { requireGroup, requireOpportunity } from '#source/application/access.ts';
 import { AnalysisDepth, analyzeRecords, groupRecords } from '#source/application/analysis.ts';
-import { automaticActivity, settleOpportunity } from '#source/application/board-automation.ts';
 import { ruleFor } from '#source/application/people.ts';
+import { automaticActivity, settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
 import { ShareMode } from '#source/domain/group.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { emptyRecordReading } from '#source/domain/record-reading.ts';
 
 export enum LinkKind {
@@ -127,7 +127,6 @@ export function newOpportunity(
 ): Opportunity {
   const now = ports.clock();
   return {
-    boardColumn: BoardColumn.DISCOVERED,
     createdAt: now,
     createdBy: actor.id,
     exitRule: '',
@@ -137,6 +136,7 @@ export function newOpportunity(
     isInLatestList: true,
     lot,
     noticeLink: '',
+    pipelineColumn: PipelineColumn.DISCOVERED,
     propertyRecordLink: '',
     purchaseStructure: null,
     recordReading: emptyRecordReading(),

@@ -3,7 +3,7 @@ import {
   finishListImport,
   keepImportFile,
   sendListPart,
-  settleBoard,
+  settlePipeline,
 } from '#source/client/api/groups.ts';
 import { HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import.ts';
 
@@ -55,7 +55,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
     origin: job.origin,
     states: [...new Set(totals.states)],
   });
-  await settleBoard(job.groupId);
+  await settlePipeline(job.groupId);
   return { end: ImportEnd.FINISHED, problem: null, result };
 }
 

@@ -29,8 +29,8 @@ export function lotPath(opportunityId: string): string {
   return `${APPLICATION_BASE}/opportunities/${opportunityId}`;
 }
 
-export function boardPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/board`;
+export function pipelinePath(groupId: string): string {
+  return `${APPLICATION_BASE}/groups/${groupId}/pipeline`;
 }
 
 export function bidsPath(groupId: string): string {

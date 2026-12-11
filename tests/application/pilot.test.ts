@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { recordBid } from '#source/application/bids.ts';
-import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/board-moves.ts';
 import { updateDocuments } from '#source/application/opportunities.ts';
 import { groupPilotMetrics } from '#source/application/pilot.ts';
+import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/pipeline-moves.ts';
 import { saveSaleTerms } from '#source/application/sale-terms.ts';
 import { saveScenarioInputs } from '#source/application/scenario-editing.ts';
 import { castVote } from '#source/application/votes.ts';

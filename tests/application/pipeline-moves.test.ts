@@ -1,19 +1,19 @@
 import { expect, test } from 'vitest';
 import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
 import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
+import { importLots } from '#source/application/list-import.ts';
+import { updateDocuments } from '#source/application/opportunities.ts';
+import { signIn } from '#source/application/people.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import {
   activityFeed,
   moveCard,
   resumeAutomaticMoves,
   undoAutomaticMove,
-} from '#source/application/board-moves.ts';
-import { importLots } from '#source/application/list-import.ts';
-import { updateDocuments } from '#source/application/opportunities.ts';
-import { signIn } from '#source/application/people.ts';
+} from '#source/application/pipeline-moves.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { BoardColumn, MoveReason } from '#source/domain/board.ts';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
 
 const FEED_LENGTH = 20;
@@ -30,7 +30,7 @@ async function cardInDiligence(): Promise<CardSetup> {
   if (imported == null) {
     throw new RangeError('missing opportunity');
   }
-  await moveCard(ports, owner, imported.id, BoardColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, imported.id, PipelineColumn.IN_ANALYSIS, '');
   const opportunity = await updateDocuments(ports, owner, imported.id, {
     noticeLink: 'https://example.test/notice.pdf',
     propertyRecordLink: 'https://example.test/record.pdf',
@@ -41,23 +41,23 @@ async function cardInDiligence(): Promise<CardSetup> {
 
 test('keeps a card a member moved back until a member resumes the automatic moves', async () => {
   const { opportunity, owner, ports } = await cardInDiligence();
-  expect(opportunity).toMatchObject({ boardColumn: BoardColumn.DILIGENCE, isHeld: false });
+  expect(opportunity).toMatchObject({ isHeld: false, pipelineColumn: PipelineColumn.DILIGENCE });
   await expect(
-    moveCard(ports, owner, opportunity.id, BoardColumn.IN_ANALYSIS, 'Waiting for a new record'),
-  ).resolves.toMatchObject({ boardColumn: BoardColumn.IN_ANALYSIS, isHeld: true });
+    moveCard(ports, owner, opportunity.id, PipelineColumn.IN_ANALYSIS, 'Waiting for a new record'),
+  ).resolves.toMatchObject({ isHeld: true, pipelineColumn: PipelineColumn.IN_ANALYSIS });
   await runDailyJob(ports);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    boardColumn: BoardColumn.IN_ANALYSIS,
     isHeld: true,
+    pipelineColumn: PipelineColumn.IN_ANALYSIS,
   });
   await expect(resumeAutomaticMoves(ports, owner, opportunity.id)).resolves.toMatchObject({
-    boardColumn: BoardColumn.DILIGENCE,
     isHeld: false,
+    pipelineColumn: PipelineColumn.DILIGENCE,
   });
   await expect(
     ports.activities.latest(opportunity.id, ActivityKind.CARD_MOVED),
   ).resolves.toMatchObject({
-    detail: { from: BoardColumn.IN_ANALYSIS, to: BoardColumn.DILIGENCE },
+    detail: { from: PipelineColumn.IN_ANALYSIS, to: PipelineColumn.DILIGENCE },
     isAutomatic: true,
   });
 });
@@ -67,20 +67,20 @@ test('undoes only the latest automatic move of a card from the feed', async () =
   const feed = await activityFeed(ports, owner, groupId, FEED_LENGTH);
   expect(feed.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail)).toEqual([
     {
-      from: BoardColumn.IN_ANALYSIS,
+      from: PipelineColumn.IN_ANALYSIS,
       reason: MoveReason.DOCUMENTS_RECORDED,
-      to: BoardColumn.DILIGENCE,
+      to: PipelineColumn.DILIGENCE,
     },
   ]);
   const undone = await undoAutomaticMove(ports, owner, opportunity.id);
-  expect(undone).toMatchObject({ boardColumn: BoardColumn.IN_ANALYSIS, isHeld: true });
+  expect(undone).toMatchObject({ isHeld: true, pipelineColumn: PipelineColumn.IN_ANALYSIS });
   await expect(
     ports.activities.latest(opportunity.id, ActivityKind.CARD_MOVED),
   ).resolves.toMatchObject({
     detail: {
-      from: BoardColumn.DILIGENCE,
+      from: PipelineColumn.DILIGENCE,
       reason: MoveReason.UNDONE,
-      to: BoardColumn.IN_ANALYSIS,
+      to: PipelineColumn.IN_ANALYSIS,
     },
     isAutomatic: false,
   });

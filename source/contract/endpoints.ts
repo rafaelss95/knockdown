@@ -3,7 +3,7 @@ import type {
   BidRequest,
   BidStatusRequest,
   BidsView,
-  BoardView,
+  PipelineView,
   ChecklistRequest,
   CitiesView,
   ComparableRequest,
@@ -65,7 +65,6 @@ export const endpoints = {
     '/api/opportunities/:opportunityId/checklist',
   ),
   bids: get<BidsView>()('/api/groups/:groupId/bids'),
-  board: get<BoardView>()('/api/groups/:groupId/board'),
   castVote: post<VoteRequest, LotPageView>()('/api/opportunities/:opportunityId/votes'),
   changeBidStatus: post<BidStatusRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids/:bidId/status',
@@ -91,6 +90,7 @@ export const endpoints = {
   listSearches: get<ListSearchesView>()('/api/groups/:groupId/searches'),
   lot: get<LotPageView>()('/api/opportunities/:opportunityId'),
   moveCard: post<MoveRequest, LotPageView>()('/api/opportunities/:opportunityId/move'),
+  pipeline: get<PipelineView>()('/api/groups/:groupId/pipeline'),
   placeBid: post<BidRequest, LotPageView>()('/api/opportunities/:opportunityId/bids'),
   postalCode: get<PostalAddressView>()('/api/postal-codes/:postalCode'),
   readListing: post<ListingReadingRequest, ListingReadingView>()(
@@ -135,7 +135,7 @@ export const endpoints = {
   saveSearch: post<SearchRequest, SettingsView>()('/api/groups/:groupId/search'),
   sendListPart: post<ImportPartRequest, ImportPartView>()('/api/groups/:groupId/import/parts'),
   settings: get<SettingsView>()('/api/groups/:groupId/settings'),
-  settleBoard: post<EmptyRequest, SettleView>()('/api/groups/:groupId/settle'),
+  settlePipeline: post<EmptyRequest, SettleView>()('/api/groups/:groupId/settle'),
   simulateBid: get<SimulationView>()('/api/opportunities/:opportunityId/simulation'),
   simulateGroup: post<GroupSimulationRequest, GroupSimulationView>()(
     '/api/opportunities/:opportunityId/group-simulation',

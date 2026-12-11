@@ -1,8 +1,8 @@
 import type { ListFilter } from '#source/application/list-filter.ts';
 import { LotOrder } from '#source/application/list-filter.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { isFloorNumber, PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 export {
@@ -96,7 +96,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
   return {
     auctionDayCount: wholeNumber(query, ListQueryName.AUCTION_DAYS, 1),
     city: query.get(ListQueryName.CITY) ?? '',
-    columns: membersNamed(Object.values(BoardColumn), query.getAll(ListQueryName.COLUMN)),
+    columns: membersNamed(Object.values(PipelineColumn), query.getAll(ListQueryName.COLUMN)),
     floorNumber: floorFrom(query),
     hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
     isAwaitingMyVote: query.get(ListQueryName.AWAITING_MY_VOTE) === CHECKED_VALUE,

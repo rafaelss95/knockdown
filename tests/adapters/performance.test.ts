@@ -37,7 +37,7 @@ test('answers the screens of a group with 500 lots within the performance requir
   await importLots(ports, owner, group.id, lots, 'list.csv');
   for (const path of [
     `/api/groups/${group.id}`,
-    `/api/groups/${group.id}/board`,
+    `/api/groups/${group.id}/pipeline`,
     `/api/groups/${group.id}/bids`,
   ]) {
     const milliseconds = await fastestRender(ports, path);

@@ -20,16 +20,16 @@ import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms.ts';
 import { requireOpportunity } from '#source/application/access.ts';
 import { analyzeOpportunity, storedScenario } from '#source/application/analysis.ts';
 import { memberActivity } from '#source/application/audit.ts';
-import { settleOpportunity } from '#source/application/board-automation.ts';
+import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { decisionViews } from '#source/application/votes.ts';
 import { afterAuctionSteps } from '#source/domain/after-auction.ts';
 import { BidStatus } from '#source/domain/bid.ts';
-import { isActiveColumn } from '#source/domain/board.ts';
 import { comparableSummary } from '#source/domain/comparable.ts';
 import { canItemize } from '#source/domain/cost-line.ts';
 import { evidenceProblem } from '#source/domain/evidence.ts';
+import { isActiveColumn } from '#source/domain/pipeline.ts';
 import { RecordFlag } from '#source/domain/record-reading.ts';
 import { emptySaleTerms } from '#source/domain/sale-terms.ts';
 
@@ -91,7 +91,7 @@ async function clashingLots(
     const isSameTime = stages.some(
       (stage) => stage.startsOn === upcoming.startsOn && stage.startsAt === upcoming.startsAt,
     );
-    if (other.id === opportunity.id || !isActiveColumn(other.boardColumn) || !isSameTime) {
+    if (other.id === opportunity.id || !isActiveColumn(other.pipelineColumn) || !isSameTime) {
       continue;
     }
     clashing.push({ address: other.lot.address, opportunityId: other.id });

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import { moveCard } from '#source/client/api/lots.ts';
-import { boardColumnLabel, copy } from '#source/client/copy.ts';
+import { pipelineColumnLabel, copy } from '#source/client/copy.ts';
 import { ButtonSize } from '#source/client/design-system/button.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
@@ -12,19 +12,19 @@ import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typo
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { FormError, formText } from '#source/client/forms.ts';
-import { boardColumns } from '#source/domain/board.ts';
+import { pipelineColumns } from '#source/domain/pipeline.ts';
 
-const columnOptions = boardColumns().map((column) => ({
-  label: boardColumnLabel(column),
+const columnOptions = pipelineColumns().map((column) => ({
+  label: pipelineColumnLabel(column),
   value: column,
 }));
 
 export function MovePanel(props: MovePanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const current = props.view.opportunity.boardColumn;
+  const current = props.view.opportunity.pipelineColumn;
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => {
-      const to = enumValue(boardColumns(), formText(form, 'to'));
+      const to = enumValue(pipelineColumns(), formText(form, 'to'));
       if (to == null) {
         throw new FormError(['column']);
       }
@@ -33,7 +33,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.move}>
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {boardColumnLabel(current)}
+        {pipelineColumnLabel(current)}
       </Paragraph>
       <FormDialog
         isSaving={action.isSaving()}
@@ -45,7 +45,12 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         triggerLabel={copy.move}
         triggerSize={ButtonSize.SMALL}
       >
-        <SelectField defaultValue={current} label={copy.board} name="to" options={columnOptions} />
+        <SelectField
+          defaultValue={current}
+          label={copy.pipeline}
+          name="to"
+          options={columnOptions}
+        />
         <TextField label={copy.reason} name="reason" />
       </FormDialog>
     </Panel>

@@ -3,7 +3,7 @@ import type { BidTerms } from '#source/domain/bid.ts';
 import type { ShareMode } from '#source/domain/group.ts';
 import { requireGroup, requireOpportunity } from '#source/application/access.ts';
 import { analyzeOpportunity } from '#source/application/analysis.ts';
-import { settleOpportunity } from '#source/application/board-automation.ts';
+import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import {

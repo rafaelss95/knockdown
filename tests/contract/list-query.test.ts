@@ -6,9 +6,9 @@ import {
   listQuery,
   pageNumberFrom,
 } from '#source/contract/list-query.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 const THIRD_PAGE_NUMBER = 3;
@@ -20,7 +20,7 @@ test('writes every filter and the page into the query and reads them back', () =
     ...emptyListFilter(),
     auctionDayCount: 7,
     city: 'Aracaju',
-    columns: [BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE],
+    columns: [PipelineColumn.IN_ANALYSIS, PipelineColumn.DILIGENCE],
     floorNumber: 0,
     hasElevator: true,
     isAwaitingMyVote: true,

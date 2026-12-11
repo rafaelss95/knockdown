@@ -1,15 +1,15 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports.ts';
-import type { BoardColumn } from '#source/domain/board.ts';
+import type { PipelineColumn } from '#source/domain/pipeline.ts';
 import { requireGroup, requireOpportunity } from '#source/application/access.ts';
-import { settleOpportunity } from '#source/application/board-automation.ts';
+import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import {
-  boardColumnNamed,
+  pipelineColumnNamed,
   isHoldingMove,
   manualMoveProblem,
   MoveReason,
-} from '#source/domain/board.ts';
+} from '#source/domain/pipeline.ts';
 
 const feedKinds = [
   ActivityKind.BID_RECORDED,
@@ -31,15 +31,15 @@ export async function moveCard(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  to: BoardColumn,
+  to: PipelineColumn,
   reason: string,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const problem = manualMoveProblem(opportunity.boardColumn, to, reason);
+  const problem = manualMoveProblem(opportunity.pipelineColumn, to, reason);
   if (problem != null) {
     throw new ValidationError([problem]);
   }
-  const isHeld = isHoldingMove(opportunity.boardColumn, to);
+  const isHeld = isHoldingMove(opportunity.pipelineColumn, to);
   const moved = await recordManualMove(ports, actor, opportunity, to, reason.trim(), isHeld);
   return isHeld ? moved : settleOpportunity(ports, moved);
 }
@@ -100,29 +100,29 @@ export async function activityFeed(
   return entries;
 }
 
-function undoTarget(activity: Activity, opportunity: Opportunity): BoardColumn | null {
-  const to = boardColumnNamed(String(activity.detail['to'] ?? ''));
-  if (!activity.isAutomatic || to !== opportunity.boardColumn) {
+function undoTarget(activity: Activity, opportunity: Opportunity): PipelineColumn | null {
+  const to = pipelineColumnNamed(String(activity.detail['to'] ?? ''));
+  if (!activity.isAutomatic || to !== opportunity.pipelineColumn) {
     return null;
   }
-  return boardColumnNamed(String(activity.detail['from'] ?? ''));
+  return pipelineColumnNamed(String(activity.detail['from'] ?? ''));
 }
 
 async function recordManualMove(
   ports: Ports,
   actor: Person,
   opportunity: Opportunity,
-  to: BoardColumn,
+  to: PipelineColumn,
   reason: string,
   isHeld: boolean,
 ): Promise<Opportunity> {
   const now = ports.clock();
-  const moved = { ...opportunity, boardColumn: to, isHeld, updatedAt: now };
+  const moved = { ...opportunity, isHeld, pipelineColumn: to, updatedAt: now };
   await ports.opportunities.update(moved);
   await ports.activities.add({
     createdAt: now,
     createdBy: actor.id,
-    detail: { from: opportunity.boardColumn, reason, to },
+    detail: { from: opportunity.pipelineColumn, reason, to },
     groupId: opportunity.groupId,
     isAutomatic: false,
     kind: ActivityKind.CARD_MOVED,

@@ -14,7 +14,7 @@ const HIGH_BID_IN_CENTS = 12_000_000;
 test('shows every lane of the triage with the lot in its own', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
+  openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const card = await screen.findByRole('link', { name: /Rua Exemplo/u });
   expect(card).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
@@ -23,9 +23,17 @@ test('shows every lane of the triage with the lot in its own', async () => {
   expect(card.closest('li')).toHaveTextContent('R$ 78.556,78');
   expect(within(appBar()).getByRole('link', { name: 'Triagem' })).toHaveAttribute(
     'href',
-    `/groups/${opportunity.groupId}/board`,
+    `/groups/${opportunity.groupId}/pipeline`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('sends an old triage link to the pipeline of the group', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/board`);
+  await screen.findByRole('link', { name: /Rua Exemplo/u });
+  expect(window.location.pathname).toBe(`/groups/${opportunity.groupId}/pipeline`);
 });
 
 test('lists no bid at first and then the bids of the group with my share', async () => {

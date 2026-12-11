@@ -8,7 +8,6 @@ import { LotOrder } from '#source/contract/list-query.ts';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared.ts';
 import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction.ts';
 import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { BoardColumn, MoveReason } from '#source/domain/board.ts';
 import { ComparableReach } from '#source/domain/comparable.ts';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
 import {
@@ -30,6 +29,7 @@ import {
   ShareMode,
 } from '#source/domain/group.ts';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
 import {
   NoticeKind,
   RecordAlert,
@@ -160,10 +160,6 @@ export const copy = {
     'Cada lance guarda o cenário e o teto aprovado do momento em que foi registrado, o histórico não muda depois.',
   bidsHowTitle: 'Como isto funciona',
   blankChoice: 'Não informado',
-  board: 'Quadro',
-  boardColumn: 'Coluna do quadro',
-  boardPaused:
-    'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
   breakEvenNote: 'Cálculos sobre hipóteses. São limites, não recomendações.',
   breakEvenTitle: 'Pontos de equilíbrio',
   buyerDebts: 'Dívidas que o comprador paga',
@@ -543,6 +539,10 @@ export const copy = {
   perYear: 'ao ano',
   photoMissing: 'Foto indisponível',
   pilotMetrics: 'Métricas do piloto',
+  pipeline: 'Quadro',
+  pipelineColumn: 'Coluna do quadro',
+  pipelinePaused:
+    'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
   plannedBid: 'Lance planejado',
   pocketBidLimit: 'Lance máximo pelo bolso',
   pocketCeiling: 'Teto pelo bolso',
@@ -935,40 +935,40 @@ export function bindingLabel(limit: BindingLimit): string {
   }
 }
 
-export function boardColumnLabel(column: BoardColumn): string {
+export function pipelineColumnLabel(column: PipelineColumn): string {
   switch (column) {
-    case BoardColumn.BID_PLACED:
+    case PipelineColumn.BID_PLACED:
       return 'Lance feito';
-    case BoardColumn.DILIGENCE:
+    case PipelineColumn.DILIGENCE:
       return 'Diligência';
-    case BoardColumn.DISCARDED:
+    case PipelineColumn.DISCARDED:
       return 'Descartado';
-    case BoardColumn.DISCOVERED:
+    case PipelineColumn.DISCOVERED:
       return 'Descoberto';
-    case BoardColumn.IN_ANALYSIS:
+    case PipelineColumn.IN_ANALYSIS:
       return 'Em análise';
-    case BoardColumn.READY_TO_BID:
+    case PipelineColumn.READY_TO_BID:
       return 'Pronto para lance';
-    case BoardColumn.WON:
+    case PipelineColumn.WON:
       return 'Arrematado';
   }
 }
 
-export function boardRuleLabel(column: BoardColumn): string {
+export function pipelineRuleLabel(column: PipelineColumn): string {
   switch (column) {
-    case BoardColumn.BID_PLACED:
+    case PipelineColumn.BID_PLACED:
       return 'Um lance foi registrado como feito';
-    case BoardColumn.DILIGENCE:
+    case PipelineColumn.DILIGENCE:
       return 'Os links do edital e da matrícula estão registrados';
-    case BoardColumn.DISCARDED:
+    case PipelineColumn.DISCARDED:
       return 'A triagem rejeitou, ou um membro descartou com um motivo';
-    case BoardColumn.DISCOVERED:
+    case PipelineColumn.DISCOVERED:
       return 'Importado ou digitado, e dentro da busca salva';
-    case BoardColumn.IN_ANALYSIS:
+    case PipelineColumn.IN_ANALYSIS:
       return 'Passou na triagem';
-    case BoardColumn.READY_TO_BID:
+    case PipelineColumn.READY_TO_BID:
       return 'Sem pendência crítica, com teto, e todos votaram pelo lance';
-    case BoardColumn.WON:
+    case PipelineColumn.WON:
       return 'Um lance foi registrado como arrematado';
   }
 }
@@ -1259,12 +1259,12 @@ export function moveCardLabel(title: string): string {
   return `Mover ${title}`;
 }
 
-export function moveReasonQuestion(column: BoardColumn): string {
-  return `Por que mover para ${boardColumnLabel(column)}?`;
+export function moveReasonQuestion(column: PipelineColumn): string {
+  return `Por que mover para ${pipelineColumnLabel(column)}?`;
 }
 
-export function movedText(title: string, column: BoardColumn): string {
-  return `${title} foi para ${boardColumnLabel(column)}.`;
+export function movedText(title: string, column: PipelineColumn): string {
+  return `${title} foi para ${pipelineColumnLabel(column)}.`;
 }
 
 export function missingInputLabel(missing: MissingInput): string {
@@ -1975,7 +1975,7 @@ export function auctionWithinText(dayCount: number): string {
   return `Leilão em até ${String(dayCount)} dias`;
 }
 
-export function boardSummaryText(lotCount: number, columnCount: number): string {
+export function pipelineSummaryText(lotCount: number, columnCount: number): string {
   return `${lotCountText(lotCount)} · ${String(columnCount)} etapas · cada etapa mostra a sua regra de entrada`;
 }
 

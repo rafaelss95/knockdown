@@ -7,12 +7,12 @@ import {
   groupRecords,
 } from '#source/application/analysis.ts';
 import { groupBids, recordBid } from '#source/application/bids.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
 import { recordDebt } from '#source/application/debts.ts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { recordLotField } from '#source/application/lot-fields.ts';
 import { listOpportunities } from '#source/application/opportunities.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import { showLot } from '#source/application/scenario-editing.ts';
 import { castVote } from '#source/application/votes.ts';
 import { BidStatus } from '#source/domain/bid.ts';

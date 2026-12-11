@@ -45,11 +45,6 @@ import { jsonResponse } from '#source/adapters/http/responses.ts';
 import { route } from '#source/adapters/http/router.ts';
 import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids.ts';
 import {
-  moveCard,
-  resumeAutomaticMoves,
-  undoAutomaticMove,
-} from '#source/application/board-moves.ts';
-import {
   addComparable,
   removeComparable,
   useComparablePrice,
@@ -65,6 +60,11 @@ import { answerChecklistItem, recordReview } from '#source/application/diligence
 import { simulateGroup } from '#source/application/group-simulation.ts';
 import { recordLotField } from '#source/application/lot-fields.ts';
 import { updateDocuments } from '#source/application/opportunities.ts';
+import {
+  moveCard,
+  resumeAutomaticMoves,
+  undoAutomaticMove,
+} from '#source/application/pipeline-moves.ts';
 import { saveRecordReading } from '#source/application/record-reading.ts';
 import { saveSaleTerms } from '#source/application/sale-terms.ts';
 import {
@@ -77,7 +77,6 @@ import { ValidationError } from '#source/application/validation-error.ts';
 import { castVote } from '#source/application/votes.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import { ComparableReach } from '#source/domain/comparable.ts';
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line.ts';
 import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt.ts';
@@ -87,6 +86,7 @@ import { EvidenceClass } from '#source/domain/evidence.ts';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { LotField } from '#source/domain/lot.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { NoticeKind, RecordFlag, SaleObject } from '#source/domain/record-reading.ts';
 import { allReviewSubjects, Profession } from '#source/domain/review.ts';
 import { Acceptance, Occupancy } from '#source/domain/sale-terms.ts';
@@ -613,7 +613,7 @@ function voteFrom(body: JsonBody): VoteRequest {
 }
 
 function moveFrom(body: JsonBody): MoveRequest {
-  const to = bodyEnum(body, 'to', Object.values(BoardColumn));
+  const to = bodyEnum(body, 'to', Object.values(PipelineColumn));
   if (to == null) {
     throw new ValidationError(['column']);
   }

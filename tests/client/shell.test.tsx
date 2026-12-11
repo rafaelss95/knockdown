@@ -29,7 +29,7 @@ test('links every screen of the group the page belongs to', async () => {
   expect(links).toEqual(
     expect.arrayContaining([
       '/groups/group-one',
-      '/groups/group-one/board',
+      '/groups/group-one/pipeline',
       '/groups/group-one/bids',
       '/groups/group-one/import',
     ]),
@@ -127,11 +127,11 @@ test('restarts the onboarding from the account menu', async () => {
 });
 
 test('marks the link of the screen the page shows', async () => {
-  open('/groups/group-one/board');
+  open('/groups/group-one/pipeline');
   const navigation = within(appBar()).getByRole('navigation');
-  const board = within(navigation).getByRole('link', { name: 'Triagem' });
+  const pipeline = within(navigation).getByRole('link', { name: 'Triagem' });
   await waitFor(() => {
-    expect(board).toHaveAttribute('aria-current', 'page');
+    expect(pipeline).toHaveAttribute('aria-current', 'page');
   });
   expect(within(navigation).getByRole('link', { name: 'Lotes' })).not.toHaveAttribute(
     'aria-current',
@@ -179,14 +179,14 @@ test('switches the group from the selector beside the brand and keeps the screen
   const owner = await signIn(worker.ports, 'owner@example.test');
   const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
   const second = await createGroup(worker.ports, owner, 'Família');
-  open(`/groups/${first.id}/board`);
+  open(`/groups/${first.id}/pipeline`);
   fireEvent.click(await within(appBar()).findByRole('button', { name: 'Sócios de Aracaju' }));
   const current = await screen.findByRole('menuitem', { name: 'Sócios de Aracaju' });
   expect(current).toHaveAttribute('aria-current', 'true');
-  expect(current).toHaveAttribute('href', `/groups/${first.id}/board`);
+  expect(current).toHaveAttribute('href', `/groups/${first.id}/pipeline`);
   expect(screen.getByRole('menuitem', { name: 'Família' })).toHaveAttribute(
     'href',
-    `/groups/${second.id}/board`,
+    `/groups/${second.id}/pipeline`,
   );
   expect(screen.getByRole('menuitem', { name: 'Família' })).not.toHaveAttribute('aria-current');
   expect(screen.getByRole('menuitem', { name: 'Ver todos' })).toHaveAttribute('href', '/groups');

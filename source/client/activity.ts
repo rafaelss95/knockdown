@@ -1,6 +1,6 @@
 import type { Activity } from '#source/contract/shared.ts';
 import {
-  boardColumnLabel,
+  pipelineColumnLabel,
   comparableReachLabel,
   checklistLabel,
   checklistStatusLabel,
@@ -29,7 +29,6 @@ import {
   formatPercent,
 } from '#source/client/format.ts';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared.ts';
-import { boardColumnNamed, MoveReason } from '#source/domain/board.ts';
 import { ComparableReach } from '#source/domain/comparable.ts';
 import { DebtKind, DebtPayer } from '#source/domain/debt.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
@@ -37,6 +36,7 @@ import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
 import { LotField } from '#source/domain/lot.ts';
+import { pipelineColumnNamed, MoveReason } from '#source/domain/pipeline.ts';
 import { Profession } from '#source/domain/review.ts';
 import { SaleTermsPart } from '#source/domain/sale-terms.ts';
 
@@ -159,9 +159,9 @@ function detailParts(activity: Activity): string[] {
 function changeParts(activity: Activity): string[] {
   const reasonText = textOf(activity, 'reason');
   const reason = enumValue(Object.values(MoveReason), reasonText);
-  const destination = boardColumnNamed(textOf(activity, 'to'));
+  const destination = pipelineColumnNamed(textOf(activity, 'to'));
   return [
-    destination == null ? '' : boardColumnLabel(destination),
+    destination == null ? '' : pipelineColumnLabel(destination),
     reason == null ? reasonText : moveReasonLabel(reason),
     labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
     listedLabels(textOf(activity, 'fields'), Object.values(LotField), lotFieldLabel),

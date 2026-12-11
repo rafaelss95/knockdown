@@ -9,7 +9,7 @@ import { loadCities } from '#source/client/api/places.ts';
 import {
   atLeastText,
   auctionSoonText,
-  boardColumnLabel,
+  pipelineColumnLabel,
   choiceSummary,
   copy,
   filterChipText,
@@ -70,9 +70,9 @@ import {
   ListQueryName,
   lotOrderList,
 } from '#source/contract/list-query.ts';
-import { boardColumns } from '#source/domain/board.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { pipelineColumns } from '#source/domain/pipeline.ts';
 import { stateCodes } from '#source/domain/place.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
@@ -95,8 +95,8 @@ const verdictOptions = verdicts.map((verdict) => ({
   label: verdictLabel(verdict),
   value: verdict,
 }));
-const columnOptions = boardColumns().map((column) => ({
-  label: boardColumnLabel(column),
+const columnOptions = pipelineColumns().map((column) => ({
+  label: pipelineColumnLabel(column),
   value: column,
 }));
 const kindOptions = Object.values(PropertyKind).map((kind) => ({
@@ -156,7 +156,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           label={copy.triage}
           look={SelectLook.CHIP}
           onChange={(value) => {
-            go({ ...props.filter, columns: chosenOf(boardColumns(), value) });
+            go({ ...props.filter, columns: chosenOf(pipelineColumns(), value) });
           }}
           isActive={props.filter.columns.length > 0}
           options={withAny(columnOptions)}

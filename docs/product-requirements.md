@@ -4,7 +4,7 @@ Version 1.0. This document replaces the Portuguese PRD v0.6. Every requirement b
 
 ## 1. Summary
 
-Knockdown helps a small invited group of partners buy real estate at Brazilian auctions. It brings lots in from the CAIXA state list or by hand, keeps the evidence behind every number, turns the group's cost spreadsheet into a cost sheet with visible formulas, finds the bid ceiling and the break-even points, splits every amount between the partners to the cent, and moves each lot across a board on its own when a rule is met. People only step in for what a machine must not do: legal or tax judgment, inspections, group votes, and the bid itself.
+Knockdown helps a small invited group of partners buy real estate at Brazilian auctions. It brings lots in from the CAIXA state list or by hand, keeps the evidence behind every number, turns the group's cost spreadsheet into a cost sheet with visible formulas, finds the bid ceiling and the break-even points, splits every amount between the partners to the cent, and moves each lot across a pipeline on its own when a rule is met. People only step in for what a machine must not do: legal or tax judgment, inspections, group votes, and the bid itself.
 
 Knockdown never places bids, never holds money, and never gives legal, tax, or investment advice.
 
@@ -80,7 +80,7 @@ A member creates an opportunity from any source by typing the fields of FR-04 an
 An opportunity holds the source and its identifier, the address, neighborhood, city, state, property kind, private and total areas, bedrooms, bathrooms, the floor of an apartment, whether it has an elevator, parking spaces, sale type, auctioneer, auction dates and stages, the appraisal value, the minimum price per stage, the discount, the commission rule, payment rules, financing and FGTS acceptance, declared occupancy, declared debts, and the links to the auction notice and the property record.
 
 - Financing and FGTS acceptance stay "not confirmed" unless a source for that specific lot says otherwise.
-- A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded. The lot page, every row of the lot list, and every board card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
+- A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded. The lot page, every row of the lot list, and every pipeline card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
 - The original address text is kept next to any normalized city.
 
 ### FR-05 Evidence on every value
@@ -199,11 +199,11 @@ The group decides with votes. Each decision subject has a rule: everyone, a majo
 Each new lot that matches a saved search enters the triage queue. Members vote "analyze" or "discard" on the lot list. When the triage rule is met, the card moves on its own to "In analysis" or "Discarded" with the votes as the reason.
 
 - With three members, two "analyze" votes move the card to "In analysis" without any other action.
-- A discarded card can come back through the board with a reason.
+- A discarded card can come back through the pipeline with a reason.
 
-### FR-21 Board
+### FR-21 Pipeline
 
-The board has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the board a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. The list and the board show the same data.
+The pipeline has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the pipeline a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. The list and the pipeline show the same data.
 
 | Column       | Entry rule                                                                      |
 | ------------ | ------------------------------------------------------------------------------- |
@@ -245,7 +245,7 @@ Light and dark themes follow the device on the first visit and keep a manual cho
 
 ### FR-26 Responsive layout
 
-Every screen works from 360 pixels wide without horizontal scrolling of the page. On phones, tables become lists and a menu button opens the navigation (D-62). The navigation starts with a Groups menu that lists the groups of the person, marks the current one, and links to the members and assumptions of the current group and to every group, followed by the lots, the board, the bids, and the import of the current group. It marks the link of the screen on show.
+Every screen works from 360 pixels wide without horizontal scrolling of the page. On phones, tables become lists and a menu button opens the navigation (D-62). The navigation starts with a Groups menu that lists the groups of the person, marks the current one, and links to the members and assumptions of the current group and to every group, followed by the lots, the pipeline, the bids, and the import of the current group. It marks the link of the screen on show.
 
 ### FR-27 Audit trail
 
@@ -286,9 +286,9 @@ The group records its assumptions once: the target return on total cost, the sha
 
 ### FR-30 Verdict
 
-Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh (D-73). When only a later stage is worthwhile, the lot names that stage and its date and shows how far the minimum bid of the next stage sits above the largest bid for the target (D-72). Lots with the same verdict are listed with those that pay at the next stage first, then by the nearest open auction stage, and lots without a recorded stage come last. A member can instead sort the list by the nearest auction, the highest return, the largest discount, the lowest price, or the newest lot, and the order stays in the address with the filters. Board cards show the verdict too.
+Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh (D-73). When only a later stage is worthwhile, the lot names that stage and its date and shows how far the minimum bid of the next stage sits above the largest bid for the target (D-72). Lots with the same verdict are listed with those that pay at the next stage first, then by the nearest open auction stage, and lots without a recorded stage come last. A member can instead sort the list by the nearest auction, the highest return, the largest discount, the lowest price, or the newest lot, and the order stays in the address with the filters. Pipeline cards show the verdict too.
 
-The lot list filters by any mix of verdicts, board columns, property kinds, and sale types, chosen in dropdowns that name the choices, by city and neighborhood, by a range of price and of area on two-handle sliders, by a minimum discount on a slider, by a minimum count of bedrooms and of bathrooms, by an auction within a number of days, and, once apartments are chosen, by ground floor and by elevator. The price is the cheapest minimum bid still to come, or the price of the lot. A lot that lacks the filtered information is left out unless the member keeps the lots without it. The filters stay in the address.
+The lot list filters by any mix of verdicts, pipeline columns, property kinds, and sale types, chosen in dropdowns that name the choices, by city and neighborhood, by a range of price and of area on two-handle sliders, by a minimum discount on a slider, by a minimum count of bedrooms and of bathrooms, by an auction within a number of days, and, once apartments are chosen, by ground floor and by elevator. The price is the cheapest minimum bid still to come, or the price of the lot. A lot that lacks the filtered information is left out unless the member keeps the lots without it. The filters stay in the address.
 
 A test screen shows the same list with a new look, for the group to compare before choosing one. Each lot is a card with the photo, status tags for the next auction and the sale type, the facts with icons, and a verdict box with the return, the target, the estimated sale, the minimum bid, and the triage votes. The filters sit in a column, in groups that fold, and become a drawer on small screens. The active filters show as tags that each remove one filter. The cards switch between a list and a grid. Both screens keep the filters when the member moves between them.
 
@@ -301,7 +301,7 @@ A lot from the CAIXA list shows the photo that CAIXA publishes for it, on the li
 - A lot that loses money at its minimum price is a loss even when the group has no target.
 - While the triage is open, a card whose verdict is a loss is discarded, and a card whose verdict is worthwhile moves to "In analysis", each with the reason in the feed. The feed can undo either move, and the undo holds the card (D-09).
 - A card the verdict discarded comes back to triage when a new price or new assumptions make it stop losing money, unless the triage votes rejected it.
-- The board settles the triage columns right after an import and after the assumptions change, and again in the daily job.
+- The pipeline settles the triage columns right after an import and after the assumptions change, and again in the daily job.
 
 ### FR-33 District comparison
 
@@ -458,7 +458,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 | Person           | E-mail from Access, display name, first visit                                    |
 | Group            | Name, share mode, purchase structure, exit rule, decision rules, assumptions     |
 | Membership       | Person, group, weight, maximum contribution, role, join order                    |
-| Opportunity      | Lot fields, source, board column, group                                          |
+| Opportunity      | Lot fields, source, pipeline column, group                                       |
 | Value version    | Field, value, evidence class, source, author, time                               |
 | Saved search     | Filters                                                                          |
 | Import           | File name, state, time, counts of created, changed, unchanged, and rejected rows |
@@ -473,7 +473,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 ## 10. Screens
 
 1. Opportunities: the list with verdicts, mini rulers, triage votes, filters, and the "What changed" feed.
-2. Board: the seven columns with entry rules.
+2. Pipeline: the seven columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
 4. Group: members, assumptions, shares, contributions, pocket ceiling, rules, and votes.
 5. My bids.

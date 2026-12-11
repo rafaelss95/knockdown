@@ -5,7 +5,7 @@ import type { StoredListSearch } from '#source/application/ports.ts';
 import type {
   AssumptionsRequest,
   BidsView,
-  BoardView,
+  PipelineView,
   CreatedGroup,
   CreatedLot,
   GroupLotsView,
@@ -41,8 +41,6 @@ import {
 import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
 import { route } from '#source/adapters/http/router.ts';
 import { groupBids } from '#source/application/bids.ts';
-import { settleTriage } from '#source/application/board-automation.ts';
-import { activityFeed } from '#source/application/board-moves.ts';
 import { buildDigest } from '#source/application/digest.ts';
 import { keptImportFileIds } from '#source/application/import-files.ts';
 import {
@@ -69,6 +67,8 @@ import {
   showGroup,
 } from '#source/application/people.ts';
 import { groupPilotMetrics } from '#source/application/pilot.ts';
+import { settleTriage } from '#source/application/pipeline-automation.ts';
+import { activityFeed } from '#source/application/pipeline-moves.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 import { listFilterFrom, listQuery, pageNumberFrom } from '#source/contract/list-query.ts';
@@ -82,7 +82,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.groups, groups),
   route(endpoints.createGroup, newGroup),
   route(endpoints.groupLots, groupLots),
-  route(endpoints.board, board),
+  route(endpoints.pipeline, pipeline),
   route(endpoints.bids, bids),
   route(endpoints.settings, settings),
   route(endpoints.addMember, newMember),
@@ -94,7 +94,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.saveRule, rule),
   route(endpoints.saveAssumptions, assumptions),
   route(endpoints.createLot, newLot),
-  route(endpoints.settleBoard, settle),
+  route(endpoints.settlePipeline, settle),
   route(endpoints.sendListPart, importPart),
   route(endpoints.finishImport, finishImport),
 ];
@@ -141,10 +141,10 @@ async function groupLots(context: ApiContext): Promise<Response> {
   return jsonResponse(view);
 }
 
-async function board(context: ApiContext): Promise<Response> {
+async function pipeline(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
-  const view: BoardView = {
+  const view: PipelineView = {
     group,
     items: await listOpportunities(context.ports, context.actor, groupId),
   };

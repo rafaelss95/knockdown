@@ -10,8 +10,6 @@ import type {
 } from '#source/application/ports.ts';
 import type { Lot } from '#source/domain/lot.ts';
 import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions.ts';
-import { runDailyJob, settleTriage } from '#source/application/board-automation.ts';
-import { undoAutomaticMove } from '#source/application/board-moves.ts';
 import {
   assumptionSource,
   costTemplate,
@@ -20,15 +18,17 @@ import {
 } from '#source/application/cost-template.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { openSearch, saveAssumptions, saveSearch } from '#source/application/people.ts';
+import { runDailyJob, settleTriage } from '#source/application/pipeline-automation.ts';
+import { undoAutomaticMove } from '#source/application/pipeline-moves.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { saveSaleTerms } from '#source/application/sale-terms.ts';
 import { saveScenarioInputs, showLot } from '#source/application/scenario-editing.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { BoardColumn, MoveReason } from '#source/domain/board.ts';
 import { CostGroup } from '#source/domain/cost-line.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
 import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports.ts';
@@ -193,7 +193,7 @@ test('keeps the cards still while the verdict rests on the default target', asyn
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
   await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
-    boardColumn: BoardColumn.DISCOVERED,
+    pipelineColumn: PipelineColumn.DISCOVERED,
   });
 });
 
@@ -254,14 +254,14 @@ test('the daily job discards a lot that loses money and a member can undo it', a
   );
   await expect(runDailyJob(ports)).resolves.toBe(1);
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
-    boardColumn: BoardColumn.DISCARDED,
+    pipelineColumn: PipelineColumn.DISCARDED,
   });
   await expect(
     ports.activities.latest(opportunityId, ActivityKind.CARD_MOVED),
   ).resolves.toMatchObject({ detail: { reason: MoveReason.VERDICT_LOSS } });
   await expect(undoAutomaticMove(ports, owner, opportunityId)).resolves.toMatchObject({
-    boardColumn: BoardColumn.DISCOVERED,
     isHeld: true,
+    pipelineColumn: PipelineColumn.DISCOVERED,
   });
   await expect(runDailyJob(ports)).resolves.toBe(0);
 });
@@ -279,7 +279,7 @@ test('brings a lot the verdict discarded back and moves a worthwhile lot to anal
   );
   await expect(settleTriage(ports, owner, groupId)).resolves.toBe(1);
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
-    boardColumn: BoardColumn.IN_ANALYSIS,
+    pipelineColumn: PipelineColumn.IN_ANALYSIS,
   });
   const moves = await ports.activities.forOpportunity(opportunityId);
   expect(

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import {
-  boardColumnLabel,
+  pipelineColumnLabel,
   confirmedCountText,
   copy,
   lotNumberText,
@@ -300,7 +300,7 @@ function verdictWord(item: OpportunityListItem): string {
 }
 
 function notesText(item: OpportunityListItem): string {
-  return `${outcomeLabel(item.triage.outcome)} · ${boardColumnLabel(item.opportunity.boardColumn)}`;
+  return `${outcomeLabel(item.triage.outcome)} · ${pipelineColumnLabel(item.opportunity.pipelineColumn)}`;
 }
 
 type LotListProps = {

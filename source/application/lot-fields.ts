@@ -2,7 +2,7 @@ import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { LotField, LotFieldValue } from '#source/domain/lot.ts';
 import { requireOpportunity } from '#source/application/access.ts';
-import { settleOpportunity } from '#source/application/board-automation.ts';
+import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { fieldProblems } from '#source/domain/lot-evidence.ts';

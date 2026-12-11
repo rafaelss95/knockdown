@@ -14,7 +14,7 @@ import type {
 import type { ApiClient } from '#tests/support/api-client.ts';
 import { decodeListFile } from '#source/adapters/caixa/caixa-list.ts';
 import { HttpStatus } from '#source/adapters/http/responses.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import { HEAD_LINE_COUNT } from '#source/contract/list-import.ts';
 import { repositoryRoot } from '#tests/repository-root.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
@@ -297,7 +297,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const voted = await jsonOf<LotPageView>(
     client.post(`${lotPath}/votes`, { choice: 'for', subject: 'triage' }),
   );
-  expect(voted.opportunity.boardColumn).toBe('in-analysis');
+  expect(voted.opportunity.pipelineColumn).toBe('in-analysis');
   await expect(
     problemsOf(client.post(`${lotPath}/votes`, { choice: 'maybe', subject: 'triage' })),
   ).resolves.toEqual(['vote']);
@@ -316,7 +316,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const repeated = await client.post(`${lotPath}/move/undo`, {});
   expect(repeated.status).toBe(HttpStatus.BAD_REQUEST);
   const resumed = await jsonOf<LotPageView>(client.post(`${lotPath}/move/resume`, {}));
-  expect(resumed.opportunity.boardColumn).toBe('diligence');
+  expect(resumed.opportunity.pipelineColumn).toBe('diligence');
   const joined = await jsonOf<LotPageView>(client.post(`${lotPath}/deal/join`, {}));
   const [member] = joined.analysis.members;
   const updated = await jsonOf<LotPageView>(
@@ -415,7 +415,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const discarded = await jsonOf<LotPageView>(
     client.post(`${lotPath}/move`, { reason: 'Too expensive', to: 'discarded' }),
   );
-  expect(discarded.opportunity.boardColumn).toBe('discarded');
+  expect(discarded.opportunity.pipelineColumn).toBe('discarded');
 });
 
 test('imports a list through the API and ends it with the result', async () => {

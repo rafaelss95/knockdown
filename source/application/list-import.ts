@@ -11,9 +11,9 @@ import type {
 } from '#source/application/ports.ts';
 import type { Lot, LotField } from '#source/domain/lot.ts';
 import { requireGroup } from '#source/application/access.ts';
-import { automaticActivity } from '#source/application/board-automation.ts';
 import { keptImportFileIds } from '#source/application/import-files.ts';
 import { newOpportunity } from '#source/application/opportunities.ts';
+import { automaticActivity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { confirmedFields } from '#source/domain/lot-evidence.ts';
 import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from '#source/domain/lot.ts';

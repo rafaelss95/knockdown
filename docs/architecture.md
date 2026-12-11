@@ -19,7 +19,7 @@ Cloudflare Access stands in front of the whole host and signs people in. Cloudfl
 
 ```text
 source/
-  domain/          pure rules: money, scenarios, ceilings, groups, votes, board, diligence
+  domain/          pure rules: money, scenarios, ceilings, groups, votes, pipeline, diligence
   application/     use cases and the ports they need
   adapters/        D1 repositories, Access identity, the JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
@@ -56,7 +56,7 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 | `neighborhood.ts` | The appraisal per square meter of a lot and the median of its neighborhood            |
 | `group.ts`        | Share weights, splits, cash before sale, shortfalls, the pocket ceiling and bid limit |
 | `decision.ts`     | Decision rules and vote tallies                                                       |
-| `board.ts`        | Board columns, entry rules, automatic moves, and manual move checks                   |
+| `pipeline.ts`     | Pipeline columns, entry rules, automatic moves, and manual move checks                |
 | `diligence.ts`    | Sale types and the checklist for each one                                             |
 | `review.ts`       | Professions, the assumptions each one reviews, and the reviews a lot still needs      |
 | `debt.ts`         | Debt lines, their totals, the payer hypothesis, and the debts the buyer pays          |
@@ -70,29 +70,29 @@ Every domain module is a set of pure functions over named types. Nothing in the 
 
 A use case is a function that receives its ports and its input and returns a result. Ports are named types of functions. The use cases never import an adapter.
 
-| Use case                                | What it does                                                                      |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| `importLots`                            | Records new lots and versions from a list at once, and logs the activity          |
-| `createOpportunity`                     | Records a lot typed by a member                                                   |
-| `listOpportunities`                     | Builds the list and the board for a person, and `filterOpportunities` narrows it  |
-| `showLot`                               | Evaluates the scenario, the ceiling, the break-even points, and the group plan    |
-| `saveScenarioInputs` and `saveCostLine` | Record the sale price, months, target profit, planned bid, and each cost line     |
-| `createGroup` and `addGroupMember`      | Start a group and add its members                                                 |
-| `saveAssumptions`                       | Records the group assumptions that fill every input nobody typed on a lot         |
-| `settleTriage`                          | Applies the verdict moves of the triage columns right after an import or a change |
-| `buildDigest`                           | Builds the daily summary from the analyses of a group                             |
-| `joinDeal` and `updateDealMember`       | Join a deal and record each member's role, typed share, and maximum contribution  |
-| `castVote`                              | Records a vote, tallies it, and moves the card when the rule passes               |
-| `recordBid`                             | Records a bid with its stage, deposit, payment method, and the ceiling alert      |
-| `groupBids`                             | Lists the bids of a group with the bidder and the person's own share              |
-| `recordReview`                          | Records a professional review and the assumptions it covers                       |
-| `recordDebt`                            | Records a debt line and recalculates the cost of the debts the buyer pays         |
-| `recordLotField`                        | Records a new version of a lot value with its evidence class and source           |
-| `saveSaleTerms`                         | Records the auction stages and the other sale terms of a lot with their source    |
-| `simulateGroup`                         | Computes the group plan for another share mode or set of contributions            |
-| `undoAutomaticMove`                     | Returns a card to its previous column and holds it there                          |
-| `runDailyJob`                           | Re-evaluates board rules and deadlines and logs what changed                      |
-| `groupPilotMetrics`                     | Measures the pilot from the triage moves, the scenarios, and the bids             |
+| Use case                                | What it does                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `importLots`                            | Records new lots and versions from a list at once, and logs the activity            |
+| `createOpportunity`                     | Records a lot typed by a member                                                     |
+| `listOpportunities`                     | Builds the list and the pipeline for a person, and `filterOpportunities` narrows it |
+| `showLot`                               | Evaluates the scenario, the ceiling, the break-even points, and the group plan      |
+| `saveScenarioInputs` and `saveCostLine` | Record the sale price, months, target profit, planned bid, and each cost line       |
+| `createGroup` and `addGroupMember`      | Start a group and add its members                                                   |
+| `saveAssumptions`                       | Records the group assumptions that fill every input nobody typed on a lot           |
+| `settleTriage`                          | Applies the verdict moves of the triage columns right after an import or a change   |
+| `buildDigest`                           | Builds the daily summary from the analyses of a group                               |
+| `joinDeal` and `updateDealMember`       | Join a deal and record each member's role, typed share, and maximum contribution    |
+| `castVote`                              | Records a vote, tallies it, and moves the card when the rule passes                 |
+| `recordBid`                             | Records a bid with its stage, deposit, payment method, and the ceiling alert        |
+| `groupBids`                             | Lists the bids of a group with the bidder and the person's own share                |
+| `recordReview`                          | Records a professional review and the assumptions it covers                         |
+| `recordDebt`                            | Records a debt line and recalculates the cost of the debts the buyer pays           |
+| `recordLotField`                        | Records a new version of a lot value with its evidence class and source             |
+| `saveSaleTerms`                         | Records the auction stages and the other sale terms of a lot with their source      |
+| `simulateGroup`                         | Computes the group plan for another share mode or set of contributions              |
+| `undoAutomaticMove`                     | Returns a card to its previous column and holds it there                            |
+| `runDailyJob`                           | Re-evaluates pipeline rules and deadlines and logs what changed                     |
+| `groupPilotMetrics`                     | Measures the pilot from the triage moves, the scenarios, and the bids               |
 
 | Port               | Implemented by                        |
 | ------------------ | ------------------------------------- |
@@ -147,7 +147,7 @@ A change follows the same path with a JSON body, plus the same-origin check, and
 
 ## Daily job
 
-The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job reads every group with one query per table (D-46), applies the board entry rules, moves the cards whose rule passed, counts the critical tasks, including the fresh check of the sale terms in the week of an auction, and writes one activity per move plus one summary.
+The cron trigger `0 9 * * *` runs at 06:00 Brazil time. The job reads every group with one query per table (D-46), applies the pipeline entry rules, moves the cards whose rule passed, counts the critical tasks, including the fresh check of the sale terms in the week of an auction, and writes one activity per move plus one summary.
 
 ## Data
 
@@ -159,7 +159,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `purchase_groups`      | Standing groups of partners with their saved search                                      |
 | `memberships`          | Who belongs to each group, in join order                                                 |
 | `decision_rules`       | The rule each group chose for a decision subject                                         |
-| `opportunities`        | Lots with their fields, links, deal terms, board column, and hold                        |
+| `opportunities`        | Lots with their fields, links, deal terms, pipeline column, and hold                     |
 | `lot_versions`         | Every version of a lot with the changed fields and the file it came from                 |
 | `lot_field_records`    | Each version of a lot value a member recorded, with its evidence                         |
 | `sale_terms`           | The auction stages and the other sale terms of each lot with their source                |
@@ -193,7 +193,7 @@ Tasks are not stored. They are derived from the data on every read, so they can 
 | Application    | `tests/application` | Use cases with in-memory ports                                        |
 | Database       | `tests/adapters`    | Repositories on `node:sqlite` behind the D1 shaped `Database` type    |
 | HTTP and views | `tests/adapters`    | Requests through the router, and rendered pages through markup checks |
-| Performance    | `tests/adapters`    | The list, the board, and My bids of 500 lots render under 300 ms      |
+| Performance    | `tests/adapters`    | The list, the pipeline, and My bids of 500 lots render under 300 ms   |
 | Guardrails     | `tests/checks`      | Every source check, the layer rule, and the contrast of the themes    |
 
 Vitest fails under 90% coverage of `source`. Query counts are tested too: the reads of a group and a whole import must take the same number of queries for 2 lots and for 7 (D-46, D-47).

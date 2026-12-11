@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { changeBidStatus, recordBid, undoBid } from '#source/application/bids.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
 import { listOpportunities, updateDocuments } from '#source/application/opportunities.ts';
 import { ruleFor, saveDecisionRule } from '#source/application/people.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { saveSaleTerms } from '#source/application/sale-terms.ts';
 import { showLot } from '#source/application/scenario-editing.ts';
@@ -10,7 +10,6 @@ import { ValidationError } from '#source/application/validation-error.ts';
 import { castVote } from '#source/application/votes.ts';
 import { AfterAuctionStep } from '#source/domain/after-auction.ts';
 import { BidStatus } from '#source/domain/bid.ts';
-import { BoardColumn } from '#source/domain/board.ts';
 import {
   DecisionOutcome,
   DecisionRule,
@@ -18,6 +17,7 @@ import {
   defaultRule,
   VoteChoice,
 } from '#source/domain/decision.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { emptySaleTerms } from '#source/domain/sale-terms.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
@@ -46,13 +46,13 @@ test('walks a lot from triage to won with automatic moves', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.FOR,
   );
-  expect(approved.opportunity.boardColumn).toBe(BoardColumn.IN_ANALYSIS);
+  expect(approved.opportunity.pipelineColumn).toBe(PipelineColumn.IN_ANALYSIS);
   const documented = await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
     sourceLink: '',
   });
-  expect(documented.boardColumn).toBe(BoardColumn.DILIGENCE);
+  expect(documented.pipelineColumn).toBe(PipelineColumn.DILIGENCE);
   await saveSaleTerms(ports, first, opportunity.id, {
     ...emptySaleTerms(),
     stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: AUCTION_DATE }],
@@ -61,7 +61,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
     await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
   }
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    boardColumn: BoardColumn.READY_TO_BID,
+    pipelineColumn: PipelineColumn.READY_TO_BID,
   });
   const recorded = await recordBid(
     ports,
@@ -72,14 +72,14 @@ test('walks a lot from triage to won with automatic moves', async () => {
   );
   expect(recorded.isAboveCeiling).toBe(true);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    boardColumn: BoardColumn.BID_PLACED,
+    pipelineColumn: PipelineColumn.BID_PLACED,
   });
   await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
     afterAuction: null,
   });
   await changeBidStatus(ports, first, opportunity.id, recorded.bid.id, BidStatus.WON);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    boardColumn: BoardColumn.WON,
+    pipelineColumn: PipelineColumn.WON,
   });
   const won = await showLot(ports, first, opportunity.id, null);
   expect(won.afterAuction?.map((entry) => entry.step)).toContain(AfterAuctionStep.PAY_BID);
@@ -103,7 +103,7 @@ test('rejects a lot when most people discard it', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.AGAINST,
   );
-  expect(result.opportunity.boardColumn).toBe(BoardColumn.DISCARDED);
+  expect(result.opportunity.pipelineColumn).toBe(PipelineColumn.DISCARDED);
 });
 
 test('records, refuses, and undoes bids', async () => {
@@ -152,7 +152,7 @@ test('settles every card in the daily job and logs the run', async () => {
   }
   await expect(runDailyJob(ports)).resolves.toBe(1);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    boardColumn: BoardColumn.IN_ANALYSIS,
+    pipelineColumn: PipelineColumn.IN_ANALYSIS,
   });
   const [latest] = await ports.activities.recent(opportunity.groupId, 1);
   expect(latest).toMatchObject({

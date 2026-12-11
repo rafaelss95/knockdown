@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';

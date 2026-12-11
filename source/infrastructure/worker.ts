@@ -4,7 +4,7 @@ import type {
   ScheduledController,
 } from '#source/infrastructure/cloudflare.ts';
 import { handleRequest } from '#source/adapters/http/application-handler.ts';
-import { runDailyJob } from '#source/application/board-automation.ts';
+import { runDailyJob } from '#source/application/pipeline-automation.ts';
 import { dependencies } from '#source/infrastructure/composition.ts';
 
 const worker = {

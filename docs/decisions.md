@@ -448,6 +448,12 @@ The browser compresses each CAIXA list it sends with gzip and uploads it before 
 
 Why: the CAIXA site keeps no old lists, so the file lets the group check a rejected line against the original or read an old list again after a fix in the importer. A state list compressed is a few hundred kilobytes, below the 2 MB limit of a D1 row, so it needs no R2 bucket, which would have to be turned on in the account.
 
+### D-79 The triage columns are the pipeline
+
+The code calls the columns a lot moves through the pipeline, so `BoardColumn` is `PipelineColumn`, the feature folder is `features/pipeline`, the screen lives at `/groups/:groupId/pipeline`, and the database column is `pipeline_column` (migration 0019). The old `/groups/:groupId/board` address sends the reader to the new one. The design system keeps the generic Kanban, whose board and columns know nothing of lots.
+
+Why: "board" named the drawing, not the process. Pipeline names the stages a lot goes through from triage to the bid, and it leaves the Kanban free to draw any board.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

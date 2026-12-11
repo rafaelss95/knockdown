@@ -1,7 +1,7 @@
 import type { OpportunityListItem } from '#source/application/opportunities.ts';
-import type { BoardColumn } from '#source/domain/board.ts';
 import type { SaleType } from '#source/domain/diligence.ts';
 import type { Lot } from '#source/domain/lot.ts';
+import type { PipelineColumn } from '#source/domain/pipeline.ts';
 import type { Verdict } from '#source/domain/verdict.ts';
 import { DecisionOutcome } from '#source/domain/decision.ts';
 import { normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
@@ -99,7 +99,7 @@ export function filterOpportunities(
   const matches: OpportunityListItem[] = [];
   for (const item of items) {
     const { lot } = item.opportunity;
-    if (!isListed(item.opportunity.boardColumn, filter.columns)) {
+    if (!isListed(item.opportunity.pipelineColumn, filter.columns)) {
       continue;
     }
     if (!isListed(lot.kind, filter.kinds) || !isListed(lot.saleType, filter.saleTypes)) {
@@ -297,7 +297,7 @@ function isAwaitingVote(item: OpportunityListItem): boolean {
 export type ListFilter = {
   auctionDayCount: number | null;
   city: string;
-  columns: readonly BoardColumn[];
+  columns: readonly PipelineColumn[];
   floorNumber: number | null;
   hasElevator: boolean;
   isAwaitingMyVote: boolean;

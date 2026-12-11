@@ -4,8 +4,8 @@ import {
   activityLabel,
   bidStatusLabel,
   bindingLabel,
-  boardColumnLabel,
-  boardRuleLabel,
+  pipelineColumnLabel,
+  pipelineRuleLabel,
   checklistLabel,
   checklistStatusLabel,
   costGroupLabel,
@@ -41,7 +41,6 @@ import {
 import { RowProblem } from '#source/contract/list-import.ts';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared.ts';
 import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import { BoardColumn, MoveReason } from '#source/domain/board.ts';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line.ts';
 import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from '#source/domain/debt.ts';
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
@@ -55,6 +54,7 @@ import {
   ShareMode,
 } from '#source/domain/group.ts';
 import { LotField, PropertyKind } from '#source/domain/lot.ts';
+import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
 import { Profession } from '#source/domain/review.ts';
 import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms.ts';
 import { TaskEffect, TaskKind } from '#source/domain/tasks.ts';
@@ -88,8 +88,8 @@ test('names every value of every list with its own label in words', () => {
     labelProblems('activity', ActivityKind, activityLabel),
     labelProblems('bid status', BidStatus, bidStatusLabel),
     labelProblems('binding limit', BindingLimit, bindingLabel),
-    labelProblems('board column', BoardColumn, boardColumnLabel),
-    labelProblems('board rule', BoardColumn, boardRuleLabel),
+    labelProblems('pipeline column', PipelineColumn, pipelineColumnLabel),
+    labelProblems('pipeline rule', PipelineColumn, pipelineRuleLabel),
     labelProblems('checklist item', ChecklistItem, checklistLabel),
     labelProblems('checklist status', ChecklistStatus, checklistStatusLabel),
     labelProblems('cost group', CostGroup, costGroupLabel),

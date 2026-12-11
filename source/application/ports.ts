@@ -1,5 +1,4 @@
 import type { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
-import type { BoardColumn } from '#source/domain/board.ts';
 import type { Comparable } from '#source/domain/comparable.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
 import type { Debt } from '#source/domain/debt.ts';
@@ -10,6 +9,7 @@ import type { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/gr
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { FieldVersion } from '#source/domain/lot-evidence.ts';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
+import type { PipelineColumn } from '#source/domain/pipeline.ts';
 import type { PostalAddress } from '#source/domain/place.ts';
 import type { RecordReading } from '#source/domain/record-reading.ts';
 import type { ProfessionalReview } from '#source/domain/review.ts';
@@ -298,7 +298,6 @@ export type Notifier = {
 };
 
 export type Opportunity = {
-  boardColumn: BoardColumn;
   createdAt: string;
   createdBy: string;
   exitRule: string;
@@ -308,6 +307,7 @@ export type Opportunity = {
   isInLatestList: boolean;
   lot: Lot;
   noticeLink: string;
+  pipelineColumn: PipelineColumn;
   propertyRecordLink: string;
   purchaseStructure: PurchaseStructure | null;
   recordReading: RecordReading;
@@ -429,8 +429,8 @@ export type ScenarioRepository = {
 
 export type SettledCard = {
   activities: readonly Activity[];
-  boardColumn: BoardColumn;
   id: string;
+  pipelineColumn: PipelineColumn;
   updatedAt: string;
 };
 

@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BoardColumn } from '#source/domain/board.ts';
+import type { PipelineColumn } from '#source/domain/pipeline.ts';
 import { enumValue } from '#source/client/enums.ts';
-import { boardColumns } from '#source/domain/board.ts';
+import { pipelineColumns } from '#source/domain/pipeline.ts';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
 const restingOffset: DragOffset = { x: 0, y: 0 };
 
 export function useCardDrag(
-  onDrop: (opportunityId: string, column: BoardColumn) => void,
+  onDrop: (opportunityId: string, column: PipelineColumn) => void,
 ): CardDrag {
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [target, setTarget] = useState<BoardColumn | null>(null);
+  const [target, setTarget] = useState<PipelineColumn | null>(null);
   const [offset, setOffset] = useState<DragOffset>(restingOffset);
   const drag = useRef<DragState>({
     column: null,
@@ -99,13 +99,13 @@ export function useCardDrag(
   };
 }
 
-function columnAt(x: number, y: number, opportunityId: string): BoardColumn | null {
+function columnAt(x: number, y: number, opportunityId: string): PipelineColumn | null {
   for (const element of document.elementsFromPoint(x, y)) {
     if (element.closest(`[data-card="${opportunityId}"]`) != null) {
       continue;
     }
     const column = element.closest('[data-column]')?.getAttribute('data-column') ?? '';
-    return enumValue(boardColumns(), column);
+    return enumValue(pipelineColumns(), column);
   }
   return null;
 }
@@ -115,7 +115,7 @@ export type CardDrag = {
   draggedId: () => string | null;
   offset: () => DragOffset;
   press: (opportunityId: string, event: PointerLike) => void;
-  target: () => BoardColumn | null;
+  target: () => PipelineColumn | null;
 };
 
 type DragOffset = {
@@ -137,7 +137,7 @@ type DragListeners = {
 };
 
 type DragState = {
-  column: BoardColumn | null;
+  column: PipelineColumn | null;
   hasJustDragged: boolean;
   isDragging: boolean;
   start: PointerStart | null;
