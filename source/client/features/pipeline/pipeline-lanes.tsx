@@ -116,8 +116,8 @@ function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
       <KanbanCards>
         {items.map((item) => (
           <PipelineCard
-            key={item.opportunity.id}
             item={item}
+            key={item.opportunity.id}
             look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
             moves={props.moves}
             note={null}
@@ -155,8 +155,8 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
           <KanbanCards>
             {items.map((item) => (
               <PipelineCard
-                key={item.opportunity.id}
                 item={item}
+                key={item.opportunity.id}
                 look={CardLook.SHEET}
                 moves={props.moves}
                 note={discardText(

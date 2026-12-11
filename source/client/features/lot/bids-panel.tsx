@@ -141,12 +141,12 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
         <List gap={Space.NONE} look={ListLook.DIVIDED}>
           {props.view.bids.map((bid) => (
             <BidItem
-              key={bid.id}
               bid={bid}
+              isBusy={listAction.isSaving()}
+              key={bid.id}
               onStatus={(status) =>
                 listAction.run(async () => changeBidStatus(opportunityId, bid.id, { status }))
               }
-              isBusy={listAction.isSaving()}
               onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
             />
           ))}

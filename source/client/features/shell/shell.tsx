@@ -92,8 +92,8 @@ function ShellBar(): ReactNode {
       start={
         <>
           <BrandLink
-            mark={<BrandMark />}
             href={groupId == null ? homePath() : groupLotsPath(groupId)}
+            mark={<BrandMark />}
             name={copy.productName}
           />
           <GroupSelector />
@@ -144,7 +144,6 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
   return (
     <Navigation
       label={copy.navigation}
-      look={props.look}
       links={
         groupId == null
           ? [groupsLink]
@@ -154,6 +153,7 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
               { href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports },
             ]
       }
+      look={props.look}
     />
   );
 }

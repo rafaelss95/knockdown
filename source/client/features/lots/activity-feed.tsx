@@ -35,7 +35,7 @@ export function ActivityFeed(props: ActivityFeedProps): ReactNode {
       {props.feed.length > 0 ? (
         <Timeline>
           {props.feed.map((entry) => (
-            <FeedItem key={contentKey(entry)} entry={entry} onUndo={undo} />
+            <FeedItem entry={entry} key={contentKey(entry)} onUndo={undo} />
           ))}
         </Timeline>
       ) : (

@@ -142,28 +142,29 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
         {props.search}
         <Select
+          isActive={props.filter.verdicts.length > 0}
           label={copy.verdict}
           look={SelectLook.CHIP}
           onChange={(value) => {
             go({ ...props.filter, verdicts: chosenOf(verdicts, value) });
           }}
-          isActive={props.filter.verdicts.length > 0}
           options={withAny(verdictOptions)}
           summary={(values) => filterChipText(copy.verdict, firstLabel(verdictOptions, values))}
           value={props.filter.verdicts[0] ?? ANY_VALUE}
         />
         <Select
+          isActive={props.filter.columns.length > 0}
           label={copy.triage}
           look={SelectLook.CHIP}
           onChange={(value) => {
             go({ ...props.filter, columns: chosenOf(pipelineColumns(), value) });
           }}
-          isActive={props.filter.columns.length > 0}
           options={withAny(columnOptions)}
           summary={(values) => filterChipText(copy.triage, firstLabel(columnOptions, values))}
           value={props.filter.columns[0] ?? ANY_VALUE}
         />
         <Select
+          isActive={props.filter.auctionDayCount != null}
           label={copy.filterAuctionDays}
           look={SelectLook.CHIP}
           onChange={(value) => {
@@ -173,7 +174,6 @@ export function FilterBar(props: FilterBarProps): ReactNode {
             { label: copy.anyChoice, value: ANY_VALUE },
             { label: auctionSoonText(SOON_DAY_COUNT), value: String(SOON_DAY_COUNT) },
           ]}
-          isActive={props.filter.auctionDayCount != null}
           summary={() => auctionSoonText(SOON_DAY_COUNT)}
           value={props.filter.auctionDayCount == null ? ANY_VALUE : String(SOON_DAY_COUNT)}
         />

@@ -56,8 +56,8 @@ export function LotFacts(props: LotFactsProps): ReactNode {
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.fields.map((entry) => (
           <FactItem
-            key={contentKey(entry)}
             entry={entry}
+            key={contentKey(entry)}
             onView={props.onView}
             opportunityId={props.view.opportunity.id}
           />

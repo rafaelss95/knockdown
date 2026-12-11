@@ -126,6 +126,26 @@ describe('sorted files', () => {
       ),
     ).toBe(true);
   });
+  test('checks the attributes of each element between spreads', () => {
+    const root = writeTree({
+      '.gitignore': gitignore,
+      'README.md': readme,
+      'source/client/sample.tsx': [
+        'export const view = (',
+        '  <>',
+        '    <Panel title="a" look={look} />',
+        '    <Panel look={look} title="a" />',
+        '    <Panel title="a" {...rest} look={look} />',
+        '  </>',
+        ');',
+        '',
+      ].join('\n'),
+    });
+    const sample = join(root, 'source', 'client', 'sample.tsx');
+    expect(checkSorted(root)).toEqual([
+      `${sample}:3 <Panel> attributes are not sorted: title, look`,
+    ]);
+  });
   test('checks enum members and type fields', () => {
     const root = writeTree({
       '.gitignore': gitignore,

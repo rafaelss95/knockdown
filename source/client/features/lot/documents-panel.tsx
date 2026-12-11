@@ -46,7 +46,9 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
       </List>
       <FormDialog
         doneText={copy.linksSaved}
+        isOpen={isEditing}
         isSaving={action.isSaving()}
+        onOpenChange={setIsEditing}
         onSubmit={async (form) =>
           action.run(async () =>
             saveDocuments(opportunity.id, {
@@ -56,8 +58,6 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
             }),
           )
         }
-        isOpen={isEditing}
-        onOpenChange={setIsEditing}
         problems={action.problems()}
         route="links"
         submitLabel={copy.save}

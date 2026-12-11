@@ -109,8 +109,8 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   };
   return (
     <FormDialog
-      doneText={copy.opportunityAdded}
       description={copy.addOpportunityHelp}
+      doneText={copy.opportunityAdded}
       isSaving={isSaving}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
@@ -296,16 +296,16 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         </Stack>
       ) : (
         <LotDetailFields
-          cityNames={cityNames}
           change={change}
-          neighborhoodNames={neighborhoodNames}
           choosePostalCode={choosePostalCode}
+          cityNames={cityNames}
           disabledReasonOf={disabledReasonOf}
           factOf={factOf}
           facts={facts}
           hintOf={hintOf}
           isLooking={isLooking}
           lockOf={lockOf}
+          neighborhoodNames={neighborhoodNames}
           place={place}
         />
       )}
@@ -325,10 +325,10 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           onChange={(typed) => props.choosePostalCode(typed)}
         />
         <TextField
+          disabledReason={props.disabledReasonOf('address')}
           hint={props.hintOf(ListingField.ADDRESS)}
           isRequired
           label={copy.street}
-          disabledReason={props.disabledReasonOf('address')}
           name="address"
           onChange={props.change('address')}
           value={props.place.address}
@@ -384,18 +384,18 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       </FieldRow>
       <FieldRow>
         <SelectField
+          disabledReason={props.lockOf(ListingField.KIND)}
           hint={props.hintOf(ListingField.KIND)}
           label={copy.kind}
-          disabledReason={props.lockOf(ListingField.KIND)}
           name="kind"
           onChange={props.factOf(ListingField.KIND)}
           options={kindOptions}
           value={props.facts[ListingField.KIND]}
         />
         <SelectField
+          disabledReason={props.lockOf(ListingField.SALE_TYPE)}
           hint={props.hintOf(ListingField.SALE_TYPE)}
           label={copy.saleType}
-          disabledReason={props.lockOf(ListingField.SALE_TYPE)}
           name="saleType"
           onChange={props.factOf(ListingField.SALE_TYPE)}
           options={saleTypeOptions}
@@ -404,17 +404,17 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       </FieldRow>
       <FieldRow>
         <DecimalField
+          disabledReason={props.lockOf(ListingField.PRIVATE_AREA)}
           hint={props.hintOf(ListingField.PRIVATE_AREA, copy.areaHint)}
           label={copy.privateAreaLabel}
-          disabledReason={props.lockOf(ListingField.PRIVATE_AREA)}
           name="privateArea"
           onChange={props.factOf(ListingField.PRIVATE_AREA)}
           value={props.facts[ListingField.PRIVATE_AREA]}
         />
         <DecimalField
+          disabledReason={props.lockOf(ListingField.TOTAL_AREA)}
           hint={props.hintOf(ListingField.TOTAL_AREA, copy.areaHint)}
           label={copy.totalAreaLabel}
-          disabledReason={props.lockOf(ListingField.TOTAL_AREA)}
           name="totalArea"
           onChange={props.factOf(ListingField.TOTAL_AREA)}
           value={props.facts[ListingField.TOTAL_AREA]}
@@ -422,38 +422,38 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       </FieldRow>
       <FieldRow>
         <NumberField
+          disabledReason={props.lockOf(ListingField.BEDROOMS)}
           hint={props.hintOf(ListingField.BEDROOMS, copy.countHint)}
           label={copy.filterBedrooms}
           maximumLength={COUNT_DIGIT_COUNT}
-          disabledReason={props.lockOf(ListingField.BEDROOMS)}
           name="bedrooms"
           onChange={props.factOf(ListingField.BEDROOMS)}
           value={props.facts[ListingField.BEDROOMS]}
         />
         <NumberField
+          disabledReason={props.lockOf(ListingField.BATHROOMS)}
           hint={props.hintOf(ListingField.BATHROOMS, copy.countHint)}
           label={copy.filterBathrooms}
           maximumLength={COUNT_DIGIT_COUNT}
-          disabledReason={props.lockOf(ListingField.BATHROOMS)}
           name="bathrooms"
           onChange={props.factOf(ListingField.BATHROOMS)}
           value={props.facts[ListingField.BATHROOMS]}
         />
         <NumberField
+          disabledReason={props.lockOf(ListingField.PARKING)}
           hint={props.hintOf(ListingField.PARKING, copy.countHint)}
           label={copy.garage}
           maximumLength={COUNT_DIGIT_COUNT}
-          disabledReason={props.lockOf(ListingField.PARKING)}
           name="parking"
           onChange={props.factOf(ListingField.PARKING)}
           value={props.facts[ListingField.PARKING]}
         />
         {props.facts[ListingField.KIND] === PropertyKind.APARTMENT ? (
           <NumberField
+            disabledReason={props.lockOf(ListingField.FLOOR)}
             hint={props.hintOf(ListingField.FLOOR, copy.floorHint)}
             label={copy.floor}
             maximumLength={FLOOR_DIGIT_COUNT}
-            disabledReason={props.lockOf(ListingField.FLOOR)}
             name="floorNumber"
             onChange={props.factOf(ListingField.FLOOR)}
             value={props.facts[ListingField.FLOOR]}
@@ -462,34 +462,34 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       </FieldRow>
       <FieldRow>
         <MoneyField
+          disabledReason={props.lockOf(ListingField.PRICE)}
           hint={props.hintOf(ListingField.PRICE, copy.moneyHint)}
           label={copy.firstStagePrice}
-          disabledReason={props.lockOf(ListingField.PRICE)}
           name="price"
           onChange={props.factOf(ListingField.PRICE)}
           value={props.facts[ListingField.PRICE]}
         />
         <MoneyField
+          disabledReason={props.lockOf(ListingField.APPRAISAL)}
           hint={props.hintOf(ListingField.APPRAISAL, copy.moneyHint)}
           label={copy.appraisal}
-          disabledReason={props.lockOf(ListingField.APPRAISAL)}
           name="appraisal"
           onChange={props.factOf(ListingField.APPRAISAL)}
           value={props.facts[ListingField.APPRAISAL]}
         />
       </FieldRow>
       <TextField
+        disabledReason={props.lockOf(ListingField.RECORD_NUMBER)}
         hint={props.hintOf(ListingField.RECORD_NUMBER)}
         label={copy.recordNumberLabel}
-        disabledReason={props.lockOf(ListingField.RECORD_NUMBER)}
         name="recordNumber"
         onChange={props.factOf(ListingField.RECORD_NUMBER)}
         value={props.facts[ListingField.RECORD_NUMBER]}
       />
       <TextAreaField
+        disabledReason={props.lockOf(ListingField.DESCRIPTION)}
         hint={props.hintOf(ListingField.DESCRIPTION)}
         label={copy.description}
-        disabledReason={props.lockOf(ListingField.DESCRIPTION)}
         name="description"
         onChange={props.factOf(ListingField.DESCRIPTION)}
         value={props.facts[ListingField.DESCRIPTION]}

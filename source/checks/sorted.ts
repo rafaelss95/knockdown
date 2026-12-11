@@ -94,10 +94,36 @@ function structureProblems(filePath: string, text: string): string[] {
     if (ts.isTypeAliasDeclaration(node) && ts.isTypeLiteralNode(node.type)) {
       problems.push(...typeFieldProblems(filePath, node.name.text, node.type));
     }
+    if (ts.isJsxAttributes(node)) {
+      problems.push(...jsxAttributeProblems(filePath, node, sourceFile));
+    }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
   return problems;
+}
+
+function jsxAttributeProblems(
+  filePath: string,
+  node: ts.JsxAttributes,
+  sourceFile: ts.SourceFile,
+): string[] {
+  const groups: string[][] = [[]];
+  for (const property of node.properties) {
+    if (ts.isJsxSpreadAttribute(property)) {
+      groups.push([]);
+      continue;
+    }
+    groups.at(-1)?.push(property.name.getText(sourceFile));
+  }
+  const tag = node.parent.tagName.getText(sourceFile);
+  const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+  return groups
+    .filter((names) => !isSorted(names))
+    .map(
+      (names) =>
+        `${filePath}:${String(line + 1)} <${tag}> attributes are not sorted: ${names.join(', ')}`,
+    );
 }
 
 function isSortedLiteralScope(filePath: string, root: string): boolean {

@@ -21,10 +21,10 @@ const photos = ['sala', 'cozinha', 'quarto'].map((room) => ({
 test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {
   render(
     <PhotoGallery
-      route={null}
       labels={labels}
       originalHref="https://example.test/lote"
       photos={photos}
+      route={null}
     />,
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
@@ -69,10 +69,10 @@ test('shows one photo without arrows and nothing when every photo fails', async 
   const [first] = photos;
   const view = render(
     <PhotoGallery
-      route={null}
       labels={labels}
       originalHref=""
       photos={first == null ? [] : [first]}
+      route={null}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Ver a foto' }));

@@ -6,9 +6,9 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
     <div aria-label={props.label} className="tabs" role="tablist">
       {props.tabs.map((tab) => (
         <button
-          key={contentKey(tab)}
           aria-selected={tab.value === props.value ? 'true' : 'false'}
           className="tab-button"
+          key={contentKey(tab)}
           onClick={() => props.onChoose(tab.value)}
           role="tab"
           type="button"

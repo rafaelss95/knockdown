@@ -22,12 +22,12 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       isCloseBlocked={isEdited}
       isCloseShown={false}
       isOpen={props.isOpen}
+      isTriggerIconOnly={props.isTriggerIconOnly}
       onBlockedClose={() => setIsAsking(true)}
       onClose={() => setIsEdited(false)}
       onOpenChange={props.onOpenChange}
       route={props.route}
       title={props.title}
-      isTriggerIconOnly={props.isTriggerIconOnly}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
       triggerRow={props.triggerRow}

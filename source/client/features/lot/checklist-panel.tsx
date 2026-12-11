@@ -29,9 +29,9 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {checklist(props.view.opportunity.lot.saleType).map((entry) => (
           <ChecklistItemView
-            key={contentKey(entry)}
             answer={answerOf(entry)}
             entry={entry}
+            key={contentKey(entry)}
             onView={props.onView}
             opportunityId={props.view.opportunity.id}
           />

@@ -61,9 +61,9 @@ export function CostSheet(props: CostSheetProps): ReactNode {
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
-            key={contentKey(line)}
             amountInCents={amountAt(index)}
             itemizedInCents={props.analysis.evaluation.result?.itemizedInCents ?? null}
+            key={contentKey(line)}
             line={line}
             onView={props.onView}
             opportunityId={props.opportunityId}

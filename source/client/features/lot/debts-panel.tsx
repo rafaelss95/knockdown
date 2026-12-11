@@ -157,8 +157,8 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
           <List gap={Space.LARGE}>
             {group.debts.map((entry) => (
               <DebtItem
-                key={contentKey(entry)}
                 entry={entry}
+                key={contentKey(entry)}
                 onRemove={props.onRemove}
                 saleType={props.view.opportunity.lot.saleType}
               />

@@ -87,8 +87,8 @@ export function DealPanel(props: DealPanelProps): ReactNode {
       <List gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.analysis.members.map((member, index) => (
           <MemberItem
-            key={member.personId}
             index={index}
+            key={member.personId}
             member={member}
             onView={props.onView}
             opportunityId={opportunityId}
