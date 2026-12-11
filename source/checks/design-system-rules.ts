@@ -16,7 +16,10 @@ const FEATURE_IMPORT_PREFIX = '#source/client/features/';
 const DESIGN_SYSTEM_IMPORT_PREFIX = '#source/client/design-system/';
 const CLIENT_IMPORT_PREFIX = '#source/client/';
 const designSystemClientImports = ['#source/client/forms', '#source/client/keys'] as const;
-const internalParts = ['#source/client/design-system/surface'] as const;
+const internalParts = [
+  '#source/client/design-system/dialog-frame',
+  '#source/client/design-system/surface',
+] as const;
 const libraryPrefixes = ['@base-ui/', 'motion/'] as const;
 const styleAttributes = ['className', 'style'] as const;
 const textTags = [
@@ -60,6 +63,7 @@ const primitiveFiles = [
   'collapsible.tsx',
   'cover-link.tsx',
   'data-view.tsx',
+  'dialog-frame.tsx',
   'dialog.tsx',
   'dot.tsx',
   'empty-state.tsx',

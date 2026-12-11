@@ -110,7 +110,6 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
       <ConfirmDialog
         isBusy={isSaving}
         onConfirm={async () => run(async () => undoBid(opportunity.id, bid.id))}
-        route={dialogRoute('remove-bid', bid.id)}
         text={copy.removeBidText}
         title={copy.removeBid}
         triggerIcon={IconKind.TRASH}

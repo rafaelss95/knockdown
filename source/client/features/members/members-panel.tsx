@@ -27,7 +27,6 @@ import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/but
 import { Callout } from '#source/client/design-system/callout';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { DataView } from '#source/client/design-system/data-view';
-import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { EmailField } from '#source/client/design-system/email-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { IconKind } from '#source/client/design-system/icon';
@@ -235,7 +234,6 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                     onConfirm={async () =>
                       action.run(async () => cancelInvitation(props.groupId, invitation.id))
                     }
-                    route={dialogRoute('cancel-invitation', invitation.id)}
                     text={cancelInvitationText(invitation.email)}
                     title={copy.cancelInvitation}
                     triggerIcon={IconKind.CLOSE}
@@ -290,7 +288,6 @@ function MemberActions(props: MemberActionsProps): ReactNode {
       <ConfirmDialog
         isBusy={handlers.isBusy}
         onConfirm={async () => handlers.remove(member)}
-        route={dialogRoute('remove-member', props.member.id)}
         text={removeMemberText(member.displayName)}
         title={copy.removeMember}
         triggerIcon={IconKind.TRASH}

@@ -1,0 +1,207 @@
+import type { ReactNode } from 'react';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Drawer } from '@base-ui/react/drawer';
+import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import type { TriggerRow } from '#source/client/design-system/trigger-row';
+import { ButtonContent, buttonLook } from '#source/client/design-system/button';
+import { designText } from '#source/client/design-system/design-text';
+import { useDialogOpen } from '#source/client/design-system/dialog-route';
+import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Tooltip } from '#source/client/design-system/tooltip';
+import { TriggerRowContent } from '#source/client/design-system/trigger-row';
+import { Paragraph } from '#source/client/design-system/typography';
+import { usePhoneScreen } from '#source/client/design-system/view-preference';
+
+export function DialogFrame(props: DialogFrameProps): ReactNode {
+  const open = useDialogOpen({
+    isOpen: props.isOpen,
+    onOpenChange: props.onOpenChange,
+    route: props.route,
+  });
+  const { isOpen } = open;
+  const isPhone = usePhoneScreen();
+  const look = triggerLook(props);
+  const changeOpen = (isNowOpen: boolean): void => {
+    open.setOpen(isNowOpen);
+    props.onOpenChange?.(isNowOpen);
+    if (!isNowOpen) {
+      props.onClose?.();
+    }
+  };
+  const close = (): void => {
+    changeOpen(false);
+  };
+  const requestOpen = (isNowOpen: boolean): void => {
+    if (!isNowOpen && props.isCloseBlocked === true) {
+      props.onBlockedClose?.();
+      return;
+    }
+    changeOpen(isNowOpen);
+  };
+  const label =
+    props.triggerRow == null ? (
+      <ButtonContent icon={props.triggerIcon}>{props.triggerLabel ?? ''}</ButtonContent>
+    ) : (
+      <TriggerRowContent row={props.triggerRow} />
+    );
+  const popup = (
+    <DialogPopup
+      description={props.description}
+      headAction={props.headAction}
+      isCloseShown={props.isCloseShown !== false}
+      isPhone={isPhone}
+      title={props.title}
+    >
+      {typeof props.children === 'function' ? props.children(close) : props.children}
+    </DialogPopup>
+  );
+  const iconKind = props.isTriggerIconOnly === true ? (props.triggerIcon ?? null) : null;
+  const { triggerLabel } = props;
+  if (triggerLabel == null) {
+    return isPhone ? (
+      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
+        {popup}
+      </Drawer.Root>
+    ) : (
+      <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
+        {popup}
+      </BaseDialog.Root>
+    );
+  }
+  if (isPhone) {
+    const trigger =
+      iconKind == null ? (
+        <Drawer.Trigger className={look.className} data-size={look.size}>
+          {label}
+        </Drawer.Trigger>
+      ) : (
+        <Tooltip label={triggerLabel}>
+          <Drawer.Trigger aria-label={triggerLabel} className="icon-action">
+            <Icon kind={iconKind} />
+          </Drawer.Trigger>
+        </Tooltip>
+      );
+    return (
+      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
+        {trigger}
+        {popup}
+      </Drawer.Root>
+    );
+  }
+  const trigger =
+    iconKind == null ? (
+      <BaseDialog.Trigger className={look.className} data-size={look.size}>
+        {label}
+      </BaseDialog.Trigger>
+    ) : (
+      <Tooltip label={triggerLabel}>
+        <BaseDialog.Trigger aria-label={triggerLabel} className="icon-action">
+          <Icon kind={iconKind} />
+        </BaseDialog.Trigger>
+      </Tooltip>
+    );
+  return (
+    <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
+      {trigger}
+      {popup}
+    </BaseDialog.Root>
+  );
+}
+
+function DialogPopup(props: DialogPopupProps): ReactNode {
+  const body = (
+    <>
+      {props.description == null ? null : (
+        <div className="dialog-description">
+          <Paragraph>{props.description}</Paragraph>
+        </div>
+      )}
+      <div className="dialog-body">{props.children}</div>
+    </>
+  );
+  if (props.isPhone) {
+    return (
+      <Drawer.Portal>
+        <Drawer.Backdrop className="dialog-backdrop" />
+        <Drawer.Viewport className="dialog-viewport">
+          <Drawer.Popup className="dialog">
+            <header className="dialog-head">
+              <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
+              {props.headAction}
+              {props.isCloseShown ? (
+                <Tooltip label={designText().close}>
+                  <Drawer.Close aria-label={designText().close} className="dialog-close">
+                    <Icon kind={IconKind.CLOSE} />
+                  </Drawer.Close>
+                </Tooltip>
+              ) : null}
+            </header>
+            <Drawer.Content className="dialog-content">{body}</Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    );
+  }
+  return (
+    <BaseDialog.Portal>
+      <BaseDialog.Backdrop className="dialog-backdrop" />
+      <BaseDialog.Viewport className="dialog-viewport">
+        <BaseDialog.Popup className="dialog">
+          <header className="dialog-head">
+            <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
+            {props.headAction}
+            {props.isCloseShown ? (
+              <Tooltip label={designText().close}>
+                <BaseDialog.Close aria-label={designText().close} className="dialog-close">
+                  <Icon kind={IconKind.CLOSE} />
+                </BaseDialog.Close>
+              </Tooltip>
+            ) : null}
+          </header>
+          {body}
+        </BaseDialog.Popup>
+      </BaseDialog.Viewport>
+    </BaseDialog.Portal>
+  );
+}
+
+function triggerLook(props: DialogFrameProps): TriggerLook {
+  if (props.triggerRow != null) {
+    return { className: 'row-trigger', size: null };
+  }
+  return buttonLook(props.triggerTone, props.triggerSize);
+}
+
+export type DialogFrameProps = {
+  children: ReactNode | ((close: () => void) => ReactNode);
+  description?: string | undefined;
+  headAction?: ReactNode;
+  isCloseBlocked?: boolean | undefined;
+  isCloseShown?: boolean | undefined;
+  isOpen?: boolean | undefined;
+  isTriggerIconOnly?: boolean | undefined;
+  onBlockedClose?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  route: string | null;
+  title: string;
+  triggerIcon?: IconKind | undefined;
+  triggerLabel?: string | undefined;
+  triggerRow?: TriggerRow | undefined;
+  triggerSize?: ButtonSize | undefined;
+  triggerTone?: ButtonTone | undefined;
+};
+
+type DialogPopupProps = {
+  children: ReactNode;
+  description?: string | undefined;
+  headAction?: ReactNode;
+  isCloseShown: boolean;
+  isPhone: boolean;
+  title: string;
+};
+
+type TriggerLook = {
+  className: string;
+  size: string | null;
+};

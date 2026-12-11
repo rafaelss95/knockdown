@@ -299,7 +299,6 @@ function MySearches(props: MySearchesProps): ReactNode {
             setRemoving(null);
           }
         }}
-        route="remove-search"
         text={removeSearchText(removing?.name ?? '')}
         title={copy.removeSearch}
       />

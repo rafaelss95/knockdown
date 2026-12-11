@@ -2,16 +2,17 @@ import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { Dialog, DialogActions } from '#source/client/design-system/dialog';
+import { DialogActions } from '#source/client/design-system/dialog';
+import { DialogFrame } from '#source/client/design-system/dialog-frame';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
   return (
-    <Dialog
+    <DialogFrame
       isCloseShown={false}
       isTriggerIconOnly={props.triggerIcon != null}
-      route={props.route}
+      route={null}
       title={props.title}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
@@ -30,13 +31,13 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
           text={props.text}
         />
       )}
-    </Dialog>
+    </DialogFrame>
   );
 }
 
 export function ConfirmModal(props: ConfirmModalProps): ReactNode {
   return (
-    <Dialog
+    <DialogFrame
       isCloseShown={false}
       isOpen={props.isOpen}
       onOpenChange={(isOpen) => {
@@ -44,7 +45,7 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
           props.onCancel();
         }
       }}
-      route={props.route}
+      route={null}
       title={props.title}
     >
       <ConfirmBody
@@ -53,7 +54,7 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
         onConfirm={props.onConfirm}
         text={props.text}
       />
-    </Dialog>
+    </DialogFrame>
   );
 }
 
@@ -85,7 +86,6 @@ type ConfirmBodyProps = {
 type ConfirmDialogProps = {
   isBusy: boolean;
   onConfirm: () => Promise<boolean>;
-  route: string;
   text: string;
   title: string;
   triggerIcon?: IconKind | undefined;
@@ -97,7 +97,6 @@ type ConfirmModalProps = {
   isOpen: boolean;
   onCancel: () => void;
   onConfirm: () => unknown;
-  route: string;
   text: string;
   title: string;
 };
