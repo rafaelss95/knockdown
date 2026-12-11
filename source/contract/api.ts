@@ -74,6 +74,7 @@ export type BidsView = {
 
 export type PipelineView = {
   group: PurchaseGroup;
+  isAdmin: boolean;
   items: readonly OpportunityListItem[];
 };
 
@@ -118,6 +119,7 @@ export type GroupLotsView = {
   feed: readonly FeedEntry[];
   group: PurchaseGroup;
   importFileIds: readonly string[];
+  isAdmin: boolean;
   list: LotListView;
 };
 

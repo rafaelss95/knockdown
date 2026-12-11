@@ -35,12 +35,17 @@ export async function requireAdmin(
   groupId: string,
 ): Promise<PurchaseGroup> {
   const group = await requireGroup(ports, personId, groupId);
-  const members = await ports.groups.members(group.id);
-  const isAdmin = members.some(
-    (member) => member.id === personId && member.role === GroupRole.ADMIN,
-  );
-  if (!isAdmin) {
+  if (!(await isGroupAdmin(ports, personId, group.id))) {
     throw new ValidationError([GroupSettingsProblem.ADMIN_ONLY]);
   }
   return group;
+}
+
+export async function isGroupAdmin(
+  ports: Ports,
+  personId: string,
+  groupId: string,
+): Promise<boolean> {
+  const members = await ports.groups.members(groupId);
+  return members.some((member) => member.id === personId && member.role === GroupRole.ADMIN);
 }

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { emptyAssumptions } from '#source/application/assumptions.ts';
 import {
   addGroupMember,
   changeMemberRole,
@@ -9,6 +10,7 @@ import {
   removeMember,
   renameGroup,
   renamePerson,
+  saveAssumptions,
   saveSearch,
   SettingsPart,
   signIn,
@@ -145,6 +147,9 @@ test('lets an admin change roles and remove members but never leave the group wi
     adminOnly,
   );
   await expect(removeMember(ports, partner, group.id, third.id)).rejects.toEqual(adminOnly);
+  await expect(saveAssumptions(ports, partner, group.id, emptyAssumptions())).rejects.toEqual(
+    adminOnly,
+  );
   await expect(
     changeMemberRole(ports, partner, group.id, { personId: partner.id, role: GroupRole.ADMIN }),
   ).rejects.toEqual(adminOnly);

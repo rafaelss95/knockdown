@@ -14,7 +14,7 @@ import {
   toggleOptions,
 } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 import { sampleLot, testPorts } from '#tests/support/ports.ts';
 
@@ -526,3 +526,17 @@ function lotRows(): readonly HTMLElement[] {
   const [, body] = screen.getAllByRole('rowgroup');
   return body == null ? [] : within(body).getAllByRole('row');
 }
+
+test('hides the group target from a partner, who cannot change the assumptions', async () => {
+  const worker = serveLocalWorker(undefined, 'partner@example.test');
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  await joinGroup(worker.ports, groupPath, 'partner@example.test');
+  const groupId = groupPath.replace('/api/groups/', '');
+  await newLot(worker, groupId);
+  openApplication(`/groups/${groupId}`);
+  await expect(screen.findByRole('heading', { level: 1, name: 'Lotes' })).resolves.toBeVisible();
+  expect(screen.queryByRole('button', { name: copy.groupTarget })).toBeNull();
+  openApplication(`/groups/${groupId}/pipeline`);
+  await expect(screen.findByText(copy.pipelinePaused)).resolves.toBeVisible();
+  expect(screen.queryByRole('button', { name: copy.groupTarget })).toBeNull();
+});

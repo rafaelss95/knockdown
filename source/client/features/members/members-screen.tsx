@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import type { SettingsView } from '#source/contract/api.ts';
 import { loadSettings } from '#source/client/api/groups.ts';
-import { copy, groupSummaryText } from '#source/client/copy.ts';
+import { adminLinkText, copy, groupSummaryText } from '#source/client/copy.ts';
+import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { SplitLayout } from '#source/client/design-system/split-layout.tsx';
 import { Loaded } from '#source/client/features/common/loaded.tsx';
+import { AdminAction, askedAdminAction } from '#source/client/features/members/admin-action.ts';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel.tsx';
 import {
   EditGroupForm,
@@ -23,6 +26,8 @@ import { GroupRole } from '#source/domain/group.ts';
 export function MembersScreen(): ReactNode {
   const params = useParams();
   const groupId = params['groupId'] ?? '';
+  const location = useLocation();
+  const asked = askedAdminAction(location.search);
   const loaded = useLoadedView(async () => loadSettings(groupId), groupId);
   const handleView = loaded.show;
   usePageTitle(copy.members);
@@ -37,10 +42,20 @@ export function MembersScreen(): ReactNode {
             actions={
               <>
                 {view.isAdmin ? (
-                  <EditGroupForm groupId={groupId} onView={handleView} view={view} />
+                  <EditGroupForm
+                    groupId={groupId}
+                    isAsked={asked === AdminAction.EDIT}
+                    onView={handleView}
+                    view={view}
+                  />
                 ) : null}
                 {view.isAdmin ? (
-                  <InviteForm groupId={groupId} onView={handleView} view={view} />
+                  <InviteForm
+                    groupId={groupId}
+                    isAsked={asked === AdminAction.INVITE}
+                    onView={handleView}
+                    view={view}
+                  />
                 ) : null}
               </>
             }
@@ -51,6 +66,11 @@ export function MembersScreen(): ReactNode {
             subtitle={groupSummaryText(view.details.members.length, adminNameOf(view))}
             title={view.details.group.name}
           />
+          {asked != null && !view.isAdmin ? (
+            <Callout icon={IconKind.ALERT} title={copy.adminLinkTitle} tone={CalloutTone.WARNING}>
+              {adminLinkText(adminNameOf(view))}
+            </Callout>
+          ) : null}
           <SplitLayout
             main={
               <>
@@ -59,7 +79,14 @@ export function MembersScreen(): ReactNode {
                 <PilotPanel view={view} />
               </>
             }
-            side={<AssumptionsPanel groupId={groupId} onView={handleView} view={view} />}
+            side={
+              <AssumptionsPanel
+                groupId={groupId}
+                isAsked={asked === AdminAction.ASSUMPTIONS}
+                onView={handleView}
+                view={view}
+              />
+            }
             sideLabel={copy.assumptions}
           />
         </>

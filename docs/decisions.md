@@ -480,7 +480,7 @@ Why: the next import compares the lot with the list again, so a hand edit of a v
 
 ### D-84 Members are admins or partners
 
-Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/name`, `POST /api/groups/:groupId/members`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/members/:personId/remove` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`. The settings answer says whether the viewer is an admin.
+Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/name`, `POST /api/groups/:groupId/invitations`, `POST /api/groups/:groupId/assumptions`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/members/:personId/remove` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`. The settings, lot list, and pipeline answers say whether the viewer is an admin, so the screens hide the admin actions from partners.
 
 Why: the old screens show admins who edit the group, invite, and remove members, and partners who only see. Keeping at least one admin means somebody can always manage the group.
 

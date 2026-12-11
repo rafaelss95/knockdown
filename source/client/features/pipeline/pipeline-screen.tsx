@@ -62,6 +62,7 @@ function PipelineContent(props: PipelineContentProps): ReactNode {
         <PipelinePause
           assumptions={view.group.assumptions}
           groupId={props.groupId}
+          isAdmin={view.isAdmin}
           onChanged={props.onChanged}
         />
       ) : null}

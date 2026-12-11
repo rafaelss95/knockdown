@@ -27,6 +27,7 @@ import {
 } from '#source/adapters/http/list-parts.ts';
 import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
 import { route } from '#source/adapters/http/router.ts';
+import { isGroupAdmin } from '#source/application/access.ts';
 import { groupBids } from '#source/application/bids.ts';
 import { buildDigest } from '#source/application/digest.ts';
 import { keptImportFileIds } from '#source/application/import-files.ts';
@@ -82,7 +83,6 @@ import {
   parseSearchRequest,
 } from '#source/contract/requests.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
-import { GroupRole } from '#source/domain/group.ts';
 import { LotSource, PropertyKind } from '#source/domain/lot.ts';
 
 const ACTIVITY_FEED_LENGTH = 20;
@@ -146,6 +146,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
     group,
     importFileIds: await keptImportFileIds(context.ports, groupId),
+    isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     list: {
       filter,
       matchCount: matches.length,
@@ -162,6 +163,7 @@ async function pipeline(context: ApiContext): Promise<Response> {
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const view: PipelineView = {
     group,
+    isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     items: await listOpportunities(context.ports, context.actor, groupId),
   };
   return jsonResponse(view);
@@ -314,9 +316,7 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
   return {
     details,
     invitations: await groupInvitations(context.ports, groupId),
-    isAdmin: details.members.some(
-      (member) => member.id === context.actor.id && member.role === GroupRole.ADMIN,
-    ),
+    isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     metrics: await groupPilotMetrics(context.ports, context.actor, groupId),
   };
 }

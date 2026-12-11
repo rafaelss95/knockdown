@@ -180,24 +180,22 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 triggerTone={ButtonTone.SECONDARY}
               />
             )}
-            {isPaused ? (
+            {props.view.isAdmin ? (
               <TargetForm
                 assumptions={props.view.group.assumptions}
                 groupId={props.groupId}
                 onView={() => props.onChanged()}
+                triggerIcon={isPaused ? undefined : IconKind.PEN}
+                triggerLabel={
+                  isPaused
+                    ? undefined
+                    : groupTargetChipText(
+                        formatPercent(props.view.group.assumptions.targetReturnInBasisPoints),
+                      )
+                }
+                triggerTone={isPaused ? undefined : ButtonTone.SECONDARY}
               />
-            ) : (
-              <TargetForm
-                assumptions={props.view.group.assumptions}
-                groupId={props.groupId}
-                onView={() => props.onChanged()}
-                triggerIcon={IconKind.PEN}
-                triggerLabel={groupTargetChipText(
-                  formatPercent(props.view.group.assumptions.targetReturnInBasisPoints),
-                )}
-                triggerTone={ButtonTone.SECONDARY}
-              />
-            )}
+            ) : null}
           </>
         }
         subtitle={lotsSummaryText(

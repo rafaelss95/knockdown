@@ -82,12 +82,14 @@ export function PipelinePause(props: PipelinePauseProps): ReactNode {
   return (
     <Callout
       action={
-        <TargetForm
-          assumptions={props.assumptions}
-          groupId={props.groupId}
-          onView={() => props.onChanged()}
-          triggerTone={ButtonTone.TEXT}
-        />
+        props.isAdmin ? (
+          <TargetForm
+            assumptions={props.assumptions}
+            groupId={props.groupId}
+            onView={() => props.onChanged()}
+            triggerTone={ButtonTone.TEXT}
+          />
+        ) : null
       }
       icon={IconKind.PAUSE}
       tone={CalloutTone.WARNING}
@@ -312,5 +314,6 @@ type PipelineLanesProps = {
 type PipelinePauseProps = {
   assumptions: PipelineView['group']['assumptions'];
   groupId: string;
+  isAdmin: boolean;
   onChanged: () => void;
 };

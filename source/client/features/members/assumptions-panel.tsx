@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import type { CityPrice } from '#source/contract/shared.ts';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups.ts';
@@ -77,6 +78,7 @@ const assumptionFields: readonly AssumptionField[] = [
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
   const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const [isOpen, setIsOpen] = useState(props.isAsked === true);
   const submit = async (form: FormData): Promise<boolean> => {
     const request: AssumptionsRequest = { ...saved };
     for (const field of assumptionFields) {
@@ -92,52 +94,56 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   return (
     <Panel
       action={
-        <FormDialog
-          doneText={copy.assumptionsSaved}
-          isSaving={action.isSaving()}
-          onSubmit={submit}
-          problems={action.problems()}
-          submitLabel={copy.save}
-          title={copy.editAssumptions}
-          triggerIcon={IconKind.PEN}
-          triggerLabel={copy.editAssumptions}
-          triggerSize={ButtonSize.SMALL}
-        >
-          <FieldRow>
-            {assumptionFields.map((field) => (
-              <AssumptionInput
-                defaultValue={assumptionText(saved[field.name], field.unit)}
-                key={field.name}
-                label={field.label}
-                name={field.name}
-                placeholder={defaultText(field) ?? undefined}
-                unit={field.unit}
-              />
-            ))}
-          </FieldRow>
-          <Fieldset legend={copy.assumptionsCityPrices}>
-            {[...saved.cityPrices, null].map((price) => (
-              <FieldRow key={contentKey(price)}>
-                <TextField defaultValue={price?.city ?? ''} label={copy.city} name="pricedCity" />
-                <TextField
-                  defaultValue={price?.state ?? ''}
-                  label={copy.state}
-                  name="pricedState"
+        props.view.isAdmin ? (
+          <FormDialog
+            doneText={copy.assumptionsSaved}
+            isOpen={isOpen}
+            isSaving={action.isSaving()}
+            onOpenChange={setIsOpen}
+            onSubmit={submit}
+            problems={action.problems()}
+            submitLabel={copy.save}
+            title={copy.editAssumptions}
+            triggerIcon={IconKind.PEN}
+            triggerLabel={copy.editAssumptions}
+            triggerSize={ButtonSize.SMALL}
+          >
+            <FieldRow>
+              {assumptionFields.map((field) => (
+                <AssumptionInput
+                  defaultValue={assumptionText(saved[field.name], field.unit)}
+                  key={field.name}
+                  label={field.label}
+                  name={field.name}
+                  placeholder={defaultText(field) ?? undefined}
+                  unit={field.unit}
                 />
-                <TextField
-                  defaultValue={price?.neighborhood ?? ''}
-                  label={copy.neighborhood}
-                  name="pricedNeighborhood"
-                />
-                <MoneyField
-                  defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                  label={copy.pricePerSquareMeter}
-                  name="cityPricePerSquareMeter"
-                />
-              </FieldRow>
-            ))}
-          </Fieldset>
-        </FormDialog>
+              ))}
+            </FieldRow>
+            <Fieldset legend={copy.assumptionsCityPrices}>
+              {[...saved.cityPrices, null].map((price) => (
+                <FieldRow key={contentKey(price)}>
+                  <TextField defaultValue={price?.city ?? ''} label={copy.city} name="pricedCity" />
+                  <TextField
+                    defaultValue={price?.state ?? ''}
+                    label={copy.state}
+                    name="pricedState"
+                  />
+                  <TextField
+                    defaultValue={price?.neighborhood ?? ''}
+                    label={copy.neighborhood}
+                    name="pricedNeighborhood"
+                  />
+                  <MoneyField
+                    defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
+                    label={copy.pricePerSquareMeter}
+                    name="cityPricePerSquareMeter"
+                  />
+                </FieldRow>
+              ))}
+            </Fieldset>
+          </FormDialog>
+        ) : null
       }
       look={PanelStyle.PLAIN}
       title={copy.assumptions}
@@ -253,6 +259,7 @@ type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
 
 type SettingsPartProps = {
   groupId: string;
+  isAsked?: boolean | undefined;
   onView: (view: SettingsView) => void;
   view: SettingsView;
 };

@@ -231,7 +231,7 @@ export async function saveAssumptions(
   groupId: string,
   assumptions: GroupAssumptions,
 ): Promise<void> {
-  await requireGroup(ports, actor.id, groupId);
+  await requireAdmin(ports, actor.id, groupId);
   await ports.groups.saveAssumptions(groupId, checkedAssumptions(assumptions));
   await ports.activities.add(
     groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {

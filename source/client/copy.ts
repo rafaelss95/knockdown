@@ -88,6 +88,7 @@ export const copy = {
   address: 'Endereço',
   addressNumber: 'Número',
   addressNumberHint: 'Apenas números. Se não houver número, deixe em branco.',
+  adminLinkTitle: 'Este link é de uma ação de admin',
   adminRole: 'Admin',
   adminRule: 'só o admin edita o grupo, convida e remove membros',
   adoptComparablePrice: 'Usar como hipótese',
@@ -1446,6 +1447,14 @@ export function invitationSentText(date: string): string {
 
 export function cancelInvitationText(email: string): string {
   return `O convite para ${email} deixa de valer. Você pode convidar de novo depois.`;
+}
+
+export function adminLinkText(adminNames: string): string {
+  const who =
+    adminNames.length === 0
+      ? 'à pessoa marcada como Admin no grupo'
+      : `a ${adminNames} ou à pessoa marcada como Admin no grupo`;
+  return `Convidar, editar grupo, remover membros e mudar premissas são ações de admin. Seu acesso aqui é de sócio: peça ${who}.`;
 }
 
 export function removeMemberText(name: string): string {

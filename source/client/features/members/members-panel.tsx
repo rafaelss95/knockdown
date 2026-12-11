@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { SettingsView } from '#source/contract/api.ts';
 import { initialsOf } from '#source/client/account.ts';
@@ -81,13 +82,16 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
 
 export function EditGroupForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const [isOpen, setIsOpen] = useState(props.isAsked === true);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => renameGroup(props.groupId, formText(form, 'name')));
   return (
     <FormDialog
       description={copy.editGroupNote}
       doneText={copy.groupRenamed}
+      isOpen={isOpen}
       isSaving={action.isSaving()}
+      onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={action.problems()}
       submitLabel={copy.save}
@@ -109,12 +113,15 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
 
 export function InviteForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const [isOpen, setIsOpen] = useState(props.isAsked === true);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => inviteMember(props.groupId, { email: formText(form, 'email') }));
   return (
     <FormDialog
       doneText={copy.invitationSent}
+      isOpen={isOpen}
       isSaving={action.isSaving()}
+      onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={action.problems()}
       submitLabel={copy.save}
@@ -243,6 +250,7 @@ type MemberNameProps = {
 
 type SettingsPartProps = {
   groupId: string;
+  isAsked?: boolean | undefined;
   onView: (view: SettingsView) => void;
   view: SettingsView;
 };

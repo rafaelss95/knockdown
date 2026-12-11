@@ -136,3 +136,23 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   expect(screen.queryByRole('button', { name: 'Tornar sócio' })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+test('opens the admin action of a link and tells a partner the link is for admins', async () => {
+  const worker = serveLocalWorker(undefined, PARTNER_EMAIL);
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
+  const settingsPath = `${groupPath.replace('/api', '')}/settings`;
+  openApplication(`${settingsPath}?action=assumptions`);
+  await expect(screen.findByText('Este link é de uma ação de admin')).resolves.toBeVisible();
+  expect(screen.getByText(/Seu acesso aqui é de sócio: peça a owner/u)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Editar premissas' })).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('opens the invitation form for an admin who follows an invite link', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`${groupPath.replace('/api', '')}/settings?action=invite`);
+  await expect(screen.findByRole('dialog', { name: 'Convidar por e-mail' })).resolves.toBeVisible();
+  expect(screen.queryByText('Este link é de uma ação de admin')).toBeNull();
+});
