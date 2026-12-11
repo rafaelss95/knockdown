@@ -17,19 +17,19 @@ import {
   suggestionSourceText,
 } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
-import { LinkField } from '#source/client/design-system/fields/link-field.tsx';
-import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
-import { NumberField } from '#source/client/design-system/fields/number-field.tsx';
-import { PostalCodeField } from '#source/client/design-system/fields/postal-code-field.tsx';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
-import { SuggestionField } from '#source/client/design-system/fields/suggestion-field.tsx';
-import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
+import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { Alignment, Stack } from '#source/client/design-system/layout.tsx';
+import { LinkField } from '#source/client/design-system/link-field.tsx';
+import { MoneyField } from '#source/client/design-system/money-field.tsx';
+import { NumberField } from '#source/client/design-system/number-field.tsx';
+import { PostalCodeField } from '#source/client/design-system/postal-code-field.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
+import { SuggestionField } from '#source/client/design-system/suggestion-field.tsx';
+import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { ListingReadingPanel } from '#source/client/features/common/listing-reading-panel.tsx';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names.ts';

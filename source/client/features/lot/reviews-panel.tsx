@@ -4,11 +4,8 @@ import type { ReviewSubject } from '#source/domain/review.ts';
 import { recordReview } from '#source/client/api/lots.ts';
 import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy.ts';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { CheckboxGroupField } from '#source/client/design-system/fields/checkbox-group-field.tsx';
-import { DateField } from '#source/client/design-system/fields/date-field.tsx';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
-import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
+import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field.tsx';
+import { DateField } from '#source/client/design-system/date-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { Space, Stack } from '#source/client/design-system/layout.tsx';
@@ -20,6 +17,9 @@ import {
   ListItem,
 } from '#source/client/design-system/list.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
+import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import {
   Paragraph,
   Subheading,

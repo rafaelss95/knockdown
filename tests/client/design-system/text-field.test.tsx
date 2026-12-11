@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 
 test('takes plain text', () => {

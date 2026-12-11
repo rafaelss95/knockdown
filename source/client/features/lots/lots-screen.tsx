@@ -14,11 +14,11 @@ import {
 } from '#source/client/copy.ts';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { SearchBox } from '#source/client/design-system/fields/search-box.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { useInfiniteList } from '#source/client/design-system/infinite-list.ts';
 import { ListSentinel } from '#source/client/design-system/list-sentinel.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
+import { SearchBox } from '#source/client/design-system/search-box.tsx';
 import {
   ListSkeleton,
   ScreenSkeleton,

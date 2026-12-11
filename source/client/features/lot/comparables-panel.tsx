@@ -12,17 +12,17 @@ import {
   suggestedSaleNote,
 } from '#source/client/copy.ts';
 import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DateField } from '#source/client/design-system/fields/date-field.tsx';
-import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
-import { LinkField } from '#source/client/design-system/fields/link-field.tsx';
-import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
+import { DateField } from '#source/client/design-system/date-field.tsx';
+import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { LinkField } from '#source/client/design-system/link-field.tsx';
 import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { MoneyField } from '#source/client/design-system/money-field.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
 import { TextLink } from '#source/client/design-system/text-link.tsx';
 import {
   Paragraph,

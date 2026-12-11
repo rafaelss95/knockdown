@@ -2,11 +2,22 @@ import { extname, sep } from 'node:path';
 
 const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const COMPONENT_EXTENSION = '.tsx';
-const FIELD_FOLDER = `${sep}client${sep}design-system${sep}fields${sep}`;
-const fieldFiles = ['select.tsx'] as const;
+const fieldFiles = [
+  'checkbox-field.tsx',
+  'checkbox-group-field.tsx',
+  'file-field.tsx',
+  'multiple-select-field.tsx',
+  'range-slider-field.tsx',
+  'search-box.tsx',
+  'select-field.tsx',
+  'select.tsx',
+  'slider-field.tsx',
+  'text-area-field.tsx',
+  'text-input.tsx',
+] as const;
 const buttonFiles = [
   'button.tsx',
-  `fields${sep}search-box.tsx`,
+  'search-box.tsx',
   'segmented-control.tsx',
   'tabs.tsx',
   'view-toggle.tsx',
@@ -19,7 +30,7 @@ export function nativeControlProblems(filePath: string, text: string): readonly 
     return [];
   }
   const problems: string[] = [];
-  const isFieldFile = filePath.includes(FIELD_FOLDER) || isComponentFile(filePath, fieldFiles);
+  const isFieldFile = isComponentFile(filePath, fieldFiles);
   if (!isFieldFile && fieldPattern.test(text)) {
     problems.push(
       `${filePath} uses a native input, select, or textarea instead of the field components`,

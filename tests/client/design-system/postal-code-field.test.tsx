@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { PostalCodeField } from '#source/client/design-system/fields/postal-code-field.tsx';
+import { PostalCodeField } from '#source/client/design-system/postal-code-field.tsx';
 
 test('shapes the CEP as it is typed and stops at eight digits', () => {
   render(<PostalCodeField defaultValue="49000123" label="CEP" name="postalCode" />);

@@ -4,7 +4,6 @@ import ts from 'typescript';
 const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const DESIGN_SYSTEM_FOLDER = `${CLIENT_FOLDER}design-system${sep}`;
 const FEATURES_FOLDER = `${CLIENT_FOLDER}features${sep}`;
-const FIELDS_FOLDER = `${DESIGN_SYSTEM_FOLDER}fields${sep}`;
 const COMMON_FEATURE = 'common';
 const INDEX_PAGE = `${CLIENT_FOLDER}index.html`;
 const STYLESHEET_EXTENSION = '.css';
@@ -39,6 +38,18 @@ const textTags = [
   'small',
   'strong',
   'time',
+] as const;
+const fieldPrimitiveFiles = [
+  'checkbox-field.tsx',
+  'checkbox-group-field.tsx',
+  'file-field.tsx',
+  'multiple-select-field.tsx',
+  'range-slider-field.tsx',
+  'search-box.tsx',
+  'select-field.tsx',
+  'slider-field.tsx',
+  'text-area-field.tsx',
+  'text-input.tsx',
 ] as const;
 const primitiveFiles = [
   'alert-region.tsx',
@@ -168,12 +179,13 @@ function partProblems(filePath: string, text: string): readonly string[] {
     }
     problems.add(`${filePath} imports ${specifier}; the design system knows nothing of the app`);
   }
+  const isField = fieldPrimitiveFiles.some((name) =>
+    filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`),
+  );
   const isTextPrimitive =
-    filePath.includes(FIELDS_FOLDER) ||
-    textPrimitiveFiles.some((name) => filePath.endsWith(`${sep}${name}`));
+    isField || textPrimitiveFiles.some((name) => filePath.endsWith(`${sep}${name}`));
   const isPrimitive =
-    filePath.includes(FIELDS_FOLDER) ||
-    primitiveFiles.some((name) => filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`));
+    isField || primitiveFiles.some((name) => filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`));
   const isMigrating = compositeMigrationFiles.some((name) =>
     filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`),
   );

@@ -4,7 +4,7 @@ import {
   groupedDecimal,
   keptText,
   postalCodeText,
-} from '#source/client/design-system/fields/masks.ts';
+} from '#source/client/design-system/masks.ts';
 
 test('groups an amount, keeps two decimals and starts a bare comma at zero', () => {
   expect(groupedDecimal('1234567,891')).toBe('1.234.567,89');

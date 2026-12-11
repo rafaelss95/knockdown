@@ -12,16 +12,16 @@ import {
   timingLabel,
 } from '#source/client/copy.ts';
 import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
-import { CheckboxField } from '#source/client/design-system/fields/checkbox-field.tsx';
-import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
+import { CheckboxField } from '#source/client/design-system/checkbox-field.tsx';
+import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { Space } from '#source/client/design-system/layout.tsx';
 import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import {
   Paragraph,
   Text,

@@ -68,7 +68,7 @@ test('keeps the design system free of the app and its text in the typography pri
   ]);
   const primitive = join(client, 'design-system', 'typography.tsx');
   expect(designSystemProblems(primitive, 'export const v = <p>x</p>;')).toEqual([]);
-  const field = join(client, 'design-system', 'fields', 'text-input.tsx');
+  const field = join(client, 'design-system', 'text-input.tsx');
   expect(designSystemProblems(field, 'export const v = <label>x</label>;')).toEqual([]);
   expect(designSystemProblems(join('/repo', 'source', 'domain', 'lot.ts'), '<p />')).toEqual([]);
   expect(designSystemProblems(join(client, 'main.css'), '<p />')).toEqual([]);

@@ -11,10 +11,10 @@ import {
   PopoverDivider,
   PopoverLink,
 } from '#source/client/design-system/avatar-menu.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { SegmentedControl } from '#source/client/design-system/segmented-control.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 import { formText } from '#source/client/forms.ts';
 import { restartOnboarding } from '#source/client/onboarding.ts';

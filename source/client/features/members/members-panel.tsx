@@ -27,8 +27,7 @@ import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/but
 import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
 import { DataView } from '#source/client/design-system/data-view.tsx';
-import { EmailField } from '#source/client/design-system/fields/email-field.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
+import { EmailField } from '#source/client/design-system/email-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import {
@@ -41,6 +40,7 @@ import {
 import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
 import {
   Paragraph,

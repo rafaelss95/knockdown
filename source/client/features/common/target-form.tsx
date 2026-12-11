@@ -5,7 +5,7 @@ import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups.ts';
 import { copy, defaultPlaceholder } from '#source/client/copy.ts';
 import { ButtonSize } from '#source/client/design-system/button.tsx';
-import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
+import { DecimalField } from '#source/client/design-system/decimal-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { basisPointsToField } from '#source/client/format.ts';

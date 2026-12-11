@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { copy, vocabularyTerms } from '#source/client/copy.ts';
 import { CenteredColumn } from '#source/client/design-system/centered-column.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { LiveSearchField } from '#source/client/design-system/fields/live-search-field.tsx';
 import { Glossary } from '#source/client/design-system/glossary.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { LiveSearchField } from '#source/client/design-system/live-search-field.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { usePageTitle } from '#source/client/page-title.ts';
 

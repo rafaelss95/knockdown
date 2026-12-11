@@ -27,7 +27,6 @@ import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
 import { CoverLink } from '#source/client/design-system/cover-link.tsx';
 import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import {
   Kanban,
@@ -46,6 +45,7 @@ import {
 import { LiveRegion } from '#source/client/design-system/live-region.tsx';
 import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import {
   Paragraph,
   Text,

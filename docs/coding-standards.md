@@ -115,9 +115,9 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A feature imports only its own folder and `features/common`.
 - Every class in `source/client/main.css` belongs to design-system markup or to `index.html`. A class nothing uses is removed.
 - A table is a DataView. A column describes itself with width, isNumeric, and emphasis, never with a class.
-- Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in `source/client/design-system/fields`, the select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
+- Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in the field primitives listed in `source/checks/native-control-rules.ts`, the select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
 - A save button is never disabled to wait for a valid form. People press it, and the form shows the problems next to the fields or in its problem list. While a save runs, the button takes `isBusy`, which shows the spinner and blocks a second press. `npm run check:source` reports a submit button with `isDisabled` and any `isSubmitDisabled` prop.
-- Each kind of value has its own field component, one per file in `source/client/design-system/fields`, such as `MoneyField`, `NumberField`, or `PostalCodeField`. A field does not take a kind prop.
+- Each kind of value has its own field component, one per file at the root of `source/client/design-system`, such as `MoneyField`, `NumberField`, or `PostalCodeField`. A field does not take a kind prop.
 - A form error shows in the danger color with an alert icon. A warning about the analysis keeps the highlight color.
 - An amount typed from the comma starts at zero.
 - A lot card or row is one link that covers it. The title is plain text.
@@ -140,7 +140,7 @@ GitHub Actions skips a draft pull request. A workflow that listens to `pull_requ
 
 Oxlint sets `correctness`, `suspicious`, `perf`, `pedantic`, and `style` to error. The plugins are `eslint`, `typescript`, `unicorn`, `import`, `oxc`, `vitest`, and `jest`. A rule set to `off` has a comment that says why. `no-magic-numbers` ignores only `0`, `1`, and `-1`, array indexes, enum values, and the initializer of a named `const`. Every other number is a named constant. The check fails when a recommended category or plugin is off, or when a rule is off without that comment.
 
-Use `test`, not `it`, for a test case. A component has its own test file, in a folder that mirrors the source, such as `tests/client/design-system/fields/money-field.test.tsx` for `source/client/design-system/fields/money-field.tsx`.
+Use `test`, not `it`, for a test case. A component has its own test file, in a folder that mirrors the source, such as `tests/client/design-system/money-field.test.tsx` for `source/client/design-system/money-field.tsx`.
 
 Vitest fails when coverage of `source` is under 90%. Every calculation in `docs/product-requirements.md` has a regression test that reproduces its numbers to the cent.
 

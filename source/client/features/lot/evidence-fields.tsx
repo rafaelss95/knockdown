@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { copy, evidenceLabel } from '#source/client/copy.ts';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FieldRow } from '#source/client/design-system/form-section.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
 const evidenceOptions = Object.values(EvidenceClass).map((evidenceClass) => ({

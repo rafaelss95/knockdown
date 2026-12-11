@@ -22,6 +22,7 @@ import {
   verdictLabel,
 } from '#source/client/copy.ts';
 import { Button, ButtonTone, ChipButton } from '#source/client/design-system/button.tsx';
+import { CheckboxField } from '#source/client/design-system/checkbox-field.tsx';
 import { ConfirmModal } from '#source/client/design-system/confirm-dialog.tsx';
 import {
   Dialog,
@@ -30,14 +31,6 @@ import {
   SheetForm,
   SheetSide,
 } from '#source/client/design-system/dialog.tsx';
-import { CheckboxField } from '#source/client/design-system/fields/checkbox-field.tsx';
-import { MultipleSelectField } from '#source/client/design-system/fields/multiple-select-field.tsx';
-import { NumberField } from '#source/client/design-system/fields/number-field.tsx';
-import { RangeSliderField } from '#source/client/design-system/fields/range-slider-field.tsx';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
-import { SliderField } from '#source/client/design-system/fields/slider-field.tsx';
-import { SuggestionField } from '#source/client/design-system/fields/suggestion-field.tsx';
-import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import {
   Alignment,
@@ -54,7 +47,14 @@ import {
   MenuSeparator,
   MenuTriggerLook,
 } from '#source/client/design-system/menu.tsx';
+import { MultipleSelectField } from '#source/client/design-system/multiple-select-field.tsx';
+import { NumberField } from '#source/client/design-system/number-field.tsx';
+import { RangeSliderField } from '#source/client/design-system/range-slider-field.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
 import { labelsOf, Select, SelectLook } from '#source/client/design-system/select.tsx';
+import { SliderField } from '#source/client/design-system/slider-field.tsx';
+import { SuggestionField } from '#source/client/design-system/suggestion-field.tsx';
+import { TextField } from '#source/client/design-system/text-field.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';

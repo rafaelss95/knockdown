@@ -10,15 +10,15 @@ import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
 import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog.tsx';
-import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
-import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
 import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { MoneyField } from '#source/client/design-system/money-field.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { SelectField } from '#source/client/design-system/select-field.tsx';
 import {
   Paragraph,
   Text,

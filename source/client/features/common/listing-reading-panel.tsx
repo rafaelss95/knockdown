@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import type { ListingReading } from '#source/client/listing-reading.ts';
 import { copy, filledFromReadingText } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
 import { FormSection } from '#source/client/design-system/form-section.tsx';
 import { Alignment, Stack } from '#source/client/design-system/layout.tsx';
 import { LiveRegion } from '#source/client/design-system/live-region.tsx';
+import { TextAreaField } from '#source/client/design-system/text-area-field.tsx';
 import { ReadingState } from '#source/client/listing-reading.ts';
 import { ListingReadingStatus } from '#source/domain/listing-reading.ts';
 
