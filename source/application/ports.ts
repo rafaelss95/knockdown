@@ -33,8 +33,10 @@ export enum ActivityKind {
   DOCUMENTS_CHANGED = 'documents-changed',
   LIST_CHECKED = 'list-checked',
   LIST_IMPORTED = 'list-imported',
+  LOT_ARCHIVED = 'lot-archived',
   LOT_CHANGED = 'lot-changed',
   LOT_CREATED = 'lot-created',
+  LOT_RESTORED = 'lot-restored',
   RECORD_READ = 'record-read',
   REVIEW_RECORDED = 'review-recorded',
   SALE_TERMS_CHANGED = 'sale-terms-changed',
@@ -67,6 +69,13 @@ export type ActivityRepository = {
   latest: (opportunityId: string, kind: ActivityKind) => Promise<Activity | null>;
   latestForGroup: (groupId: string, kind: ActivityKind) => Promise<ReadonlyMap<string, Activity>>;
   recent: (groupId: string, limit: number) => Promise<readonly Activity[]>;
+};
+
+type ArchiveChange = {
+  activities: readonly Activity[];
+  archive: LotArchive | null;
+  opportunityIds: readonly string[];
+  updatedAt: string;
 };
 
 export type Bid = {
@@ -275,6 +284,11 @@ export type ListSearchRepository = {
   save: (search: StoredListSearch) => Promise<void>;
 };
 
+type LotArchive = {
+  archivedAt: string;
+  archivedBy: string;
+};
+
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
@@ -298,6 +312,7 @@ export type Notifier = {
 };
 
 export type Opportunity = {
+  archive: LotArchive | null;
   createdAt: string;
   createdBy: string;
   exitRule: string;
@@ -317,6 +332,7 @@ export type Opportunity = {
 
 export type OpportunityRepository = {
   addVersion: (opportunityId: string, version: LotVersion) => Promise<void>;
+  changeArchive: (change: ArchiveChange) => Promise<void>;
   create: (opportunity: Opportunity, createdBy: string) => Promise<void>;
   find: (opportunityId: string) => Promise<Opportunity | null>;
   findBySource: (

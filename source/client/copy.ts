@@ -758,8 +758,10 @@ export const copy = {
 
 export const problemTexts: Readonly<Record<string, string>> = {
   'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
+  active: 'Este lote não está arquivado.',
   amount: 'Um valor está negativo ou não é um número válido.',
   'appraisal-date': 'Digite uma data válida para o laudo.',
+  archived: 'Este lote está arquivado. Desarquive antes de mudar a etapa.',
   'attachment-count': 'Digite a quantidade de penhoras como um número inteiro.',
   bid: 'Digite o valor do lance e escolha a situação.',
   'bid-confirmation':
@@ -825,6 +827,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'same-column': 'O card já está nessa coluna.',
   scope: 'Descreva o que o profissional revisou.',
   'search-name': 'Dê um nome para a busca.',
+  selection: 'Escolha de 1 a 200 lotes deste grupo, sem repetir.',
   'share-mode': 'Escolha como dividir as cotas.',
   'signed-out': 'A sua sessão terminou. Entre de novo para continuar.',
   source: 'Um custo confirmado precisa da fonte.',
@@ -888,10 +891,14 @@ export function activityLabel(kind: ActivityKind): string {
       return 'Testou o download automático da lista da CAIXA';
     case ActivityKind.LIST_IMPORTED:
       return 'Importou uma lista';
+    case ActivityKind.LOT_ARCHIVED:
+      return 'Arquivou um lote';
     case ActivityKind.LOT_CHANGED:
       return 'Registrou uma mudança num lote';
     case ActivityKind.LOT_CREATED:
       return 'Adicionou um lote';
+    case ActivityKind.LOT_RESTORED:
+      return 'Desarquivou um lote';
     case ActivityKind.RECORD_READ:
       return 'Registrou a leitura da matrícula e do edital';
     case ActivityKind.REVIEW_RECORDED:

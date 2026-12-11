@@ -2,8 +2,8 @@ import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-conte
 import type { Route } from '#source/adapters/http/router.ts';
 import type { StoredListSearch } from '#source/application/ports.ts';
 import type {
+  ArchivedLotsView,
   BidsView,
-  PipelineView,
   CreatedGroup,
   CreatedLot,
   GroupLotsView,
@@ -12,6 +12,8 @@ import type {
   ListingReadingView,
   ListSearchesView,
   NeighborhoodsView,
+  PipelineView,
+  SelectionResultView,
   SettingsView,
   SettleView,
 } from '#source/contract/api.ts';
@@ -41,6 +43,7 @@ import {
   saveListSearch,
 } from '#source/application/list-searches.ts';
 import { readListing } from '#source/application/listing-readings.ts';
+import { archivedLots, archiveLots } from '#source/application/lot-archive.ts';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
 import {
   addGroupMember,
@@ -53,15 +56,17 @@ import {
 } from '#source/application/people.ts';
 import { groupPilotMetrics } from '#source/application/pilot.ts';
 import { settleTriage } from '#source/application/pipeline-automation.ts';
-import { activityFeed } from '#source/application/pipeline-moves.ts';
+import { activityFeed, classifyLots } from '#source/application/pipeline-moves.ts';
 import { groupNeighborhoods } from '#source/application/places.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query.ts';
 import { bodyOf } from '#source/contract/request-body.ts';
 import {
   parseAssumptionsRequest,
-  parseListSearchRequest,
+  parseClassifyRequest,
   parseListingReadingRequest,
+  parseListSearchRequest,
+  parseLotSelectionRequest,
   parseMemberRequest,
   parseNewGroupRequest,
   parseNewLotRequest,
@@ -81,6 +86,9 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.settings, settings),
   route(endpoints.addMember, newMember),
   route(endpoints.saveSearch, search),
+  route(endpoints.archiveLots, archive),
+  route(endpoints.archivedLots, archived),
+  route(endpoints.classifyLots, classify),
   route(endpoints.listSearches, listSearches),
   route(endpoints.neighborhoods, neighborhoods),
   route(endpoints.readListing, listingReading),
@@ -266,6 +274,35 @@ async function listingReading(context: ApiContext): Promise<Response> {
     context.actor,
     parameter(context, 'groupId'),
     parseListingReadingRequest(await jsonValue(context.request)),
+  );
+  return jsonResponse(view);
+}
+
+async function archive(context: ApiContext): Promise<Response> {
+  const request = parseLotSelectionRequest(await jsonValue(context.request));
+  const view: SelectionResultView = await archiveLots(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    request.opportunityIds,
+  );
+  return jsonResponse(view);
+}
+
+async function archived(context: ApiContext): Promise<Response> {
+  const view: ArchivedLotsView = {
+    lots: await archivedLots(context.ports, context.actor, parameter(context, 'groupId')),
+  };
+  return jsonResponse(view);
+}
+
+async function classify(context: ApiContext): Promise<Response> {
+  const request = parseClassifyRequest(await jsonValue(context.request));
+  const view: SelectionResultView = await classifyLots(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    request,
   );
   return jsonResponse(view);
 }

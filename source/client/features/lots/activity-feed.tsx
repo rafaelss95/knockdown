@@ -113,10 +113,14 @@ function activityIcon(kind: ActivityKind): IconKind {
     case ActivityKind.DOCUMENTS_CHANGED:
     case ActivityKind.RECORD_READ:
       return IconKind.FILE;
+    case ActivityKind.LOT_ARCHIVED:
+      return IconKind.DOWNLOAD;
     case ActivityKind.LOT_CHANGED:
       return IconKind.PEN;
     case ActivityKind.LOT_CREATED:
       return IconKind.PLUS;
+    case ActivityKind.LOT_RESTORED:
+      return IconKind.RESET;
     case ActivityKind.REVIEW_RECORDED:
     case ActivityKind.VOTE_CAST:
       return IconKind.CHECK;

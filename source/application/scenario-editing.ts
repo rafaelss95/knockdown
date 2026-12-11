@@ -91,7 +91,8 @@ async function clashingLots(
     const isSameTime = stages.some(
       (stage) => stage.startsOn === upcoming.startsOn && stage.startsAt === upcoming.startsAt,
     );
-    if (other.id === opportunity.id || !isActiveColumn(other.pipelineColumn) || !isSameTime) {
+    const isElsewhere = other.id === opportunity.id || other.archive != null;
+    if (isElsewhere || !isActiveColumn(other.pipelineColumn) || !isSameTime) {
       continue;
     }
     clashing.push({ address: other.lot.address, opportunityId: other.id });

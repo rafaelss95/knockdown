@@ -1,6 +1,7 @@
 import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
 import type { Route } from '#source/adapters/http/router.ts';
 import type {
+  ArchivedLotsView,
   DossierView,
   GroupSimulationView,
   LotPageView,
@@ -26,6 +27,7 @@ import {
 import { recordDebt, removeDebt } from '#source/application/debts.ts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence.ts';
 import { simulateGroup } from '#source/application/group-simulation.ts';
+import { restoreLot } from '#source/application/lot-archive.ts';
 import { recordLotField } from '#source/application/lot-fields.ts';
 import { updateDocuments } from '#source/application/opportunities.ts';
 import {
@@ -88,6 +90,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.recordReview, review),
   route(endpoints.castVote, vote),
   route(endpoints.moveCard, move),
+  route(endpoints.restoreLot, restore),
   route(endpoints.undoMove, undoMove),
   route(endpoints.resumeMoves, resumeMoves),
   route(endpoints.joinDeal, join),
@@ -270,6 +273,13 @@ async function move(context: ApiContext): Promise<Response> {
     request.reason,
   );
   return jsonResponse(await lotView(context, null));
+}
+
+async function restore(context: ApiContext): Promise<Response> {
+  const view: ArchivedLotsView = {
+    lots: await restoreLot(context.ports, context.actor, opportunityIdOf(context)),
+  };
+  return jsonResponse(view);
 }
 
 async function undoMove(context: ApiContext): Promise<Response> {

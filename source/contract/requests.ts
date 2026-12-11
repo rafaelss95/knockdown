@@ -3,6 +3,7 @@ import type {
   BidRequest,
   BidStatusRequest,
   ChecklistRequest,
+  ClassifyRequest,
   ComparableRequest,
   CostLineRequest,
   DealMemberRequest,
@@ -14,6 +15,7 @@ import type {
   GroupSimulationRequest,
   ListingReadingRequest,
   ListSearchRequest,
+  LotSelectionRequest,
   MemberRequest,
   MoveRequest,
   NewGroupRequest,
@@ -54,6 +56,7 @@ import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligen
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
+import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection.ts';
 import { isFloorNumber, LotField, PropertyKind } from '#source/domain/lot.ts';
 import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { NoticeKind, RecordFlag, SaleObject } from '#source/domain/record-reading.ts';
@@ -299,6 +302,20 @@ export function parseVoteRequest(value: unknown): VoteRequest {
     throw new ValidationError(['vote']);
   }
   return { choice, subject };
+}
+
+export function parseLotSelectionRequest(value: unknown): LotSelectionRequest {
+  const opportunityIds = bodyTexts(bodyOf(value), 'opportunityIds');
+  if (!isValidSelection(opportunityIds)) {
+    throw new ValidationError([SelectionProblem.SELECTION]);
+  }
+  return { opportunityIds };
+}
+
+export function parseClassifyRequest(value: unknown): ClassifyRequest {
+  const { opportunityIds } = parseLotSelectionRequest(value);
+  const { reason, to } = parseMoveRequest(value);
+  return { opportunityIds, reason, to };
 }
 
 export function parseMoveRequest(value: unknown): MoveRequest {

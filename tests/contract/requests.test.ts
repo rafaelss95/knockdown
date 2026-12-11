@@ -3,17 +3,20 @@ import { ValidationError } from '#source/application/validation-error.ts';
 import { allEndpoints, endpoints, HttpMethod } from '#source/contract/endpoints.ts';
 import { carriedProblems } from '#source/contract/request-body.ts';
 import {
+  parseClassifyRequest,
   parseDebtRequest,
   parseDisplayNameRequest,
   parseEmptyRequest,
   parseFileRequest,
   parseListingReadingRequest,
+  parseLotSelectionRequest,
   parseMoveRequest,
   parseNewGroupRequest,
   parseVoteRequest,
 } from '#source/contract/requests.ts';
 import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt.ts';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
+import { SelectionProblem } from '#source/domain/lot-selection.ts';
 import { PipelineColumn } from '#source/domain/pipeline.ts';
 
 const BODY_PROBLEM = 'request-body';
@@ -75,4 +78,22 @@ test('refuses bodies of the wrong shape with the problems the API answers', () =
   expect(carriedProblems(new ValidationError([DebtProblem.AMOUNTS]))).toEqual([
     DebtProblem.AMOUNTS,
   ]);
+});
+
+test('reads a selection of lots and a column for them before anything is sent', () => {
+  expect(parseLotSelectionRequest({ opportunityIds: [' lot-1 ', 'lot-2'] })).toEqual({
+    opportunityIds: ['lot-1', 'lot-2'],
+  });
+  expect(
+    parseClassifyRequest({ opportunityIds: ['lot-1'], reason: ' Edital novo ', to: 'diligence' }),
+  ).toEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: PipelineColumn.DILIGENCE });
+  expect(() => parseLotSelectionRequest({ opportunityIds: [] })).toThrow(
+    new ValidationError([SelectionProblem.SELECTION]),
+  );
+  expect(() => parseLotSelectionRequest({ opportunityIds: ['lot-1', ' lot-1'] })).toThrow(
+    new ValidationError([SelectionProblem.SELECTION]),
+  );
+  expect(() => parseClassifyRequest({ opportunityIds: ['lot-1'], to: 'nowhere' })).toThrow(
+    new ValidationError(['column']),
+  );
 });

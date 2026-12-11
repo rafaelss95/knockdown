@@ -1,14 +1,18 @@
+import type { SelectionResult } from '#source/application/lot-archive.ts';
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports.ts';
 import type { PipelineColumn } from '#source/domain/pipeline.ts';
 import { requireGroup, requireOpportunity } from '#source/application/access.ts';
+import { selectedOpportunities } from '#source/application/lot-archive.ts';
 import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
+import { SelectionProblem } from '#source/domain/lot-selection.ts';
 import {
-  pipelineColumnNamed,
   isHoldingMove,
+  ManualMoveProblem,
   manualMoveProblem,
   MoveReason,
+  pipelineColumnNamed,
 } from '#source/domain/pipeline.ts';
 
 const feedKinds = [
@@ -19,8 +23,10 @@ const feedKinds = [
   ActivityKind.DOCUMENTS_CHANGED,
   ActivityKind.LIST_CHECKED,
   ActivityKind.LIST_IMPORTED,
+  ActivityKind.LOT_ARCHIVED,
   ActivityKind.LOT_CHANGED,
   ActivityKind.LOT_CREATED,
+  ActivityKind.LOT_RESTORED,
   ActivityKind.SALE_TERMS_CHANGED,
   ActivityKind.SALE_TERMS_CHECKED,
   ActivityKind.SETTINGS_CHANGED,
@@ -35,13 +41,40 @@ export async function moveCard(
   reason: string,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  if (opportunity.archive != null) {
+    throw new ValidationError([SelectionProblem.ARCHIVED]);
+  }
   const problem = manualMoveProblem(opportunity.pipelineColumn, to, reason);
   if (problem != null) {
     throw new ValidationError([problem]);
   }
-  const isHeld = isHoldingMove(opportunity.pipelineColumn, to);
-  const moved = await recordManualMove(ports, actor, opportunity, to, reason.trim(), isHeld);
-  return isHeld ? moved : settleOpportunity(ports, moved);
+  return moveOpportunity(ports, actor, opportunity, { reason, to });
+}
+
+export async function classifyLots(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  request: ClassifyRequest,
+): Promise<SelectionResult> {
+  const selected = await selectedOpportunities(ports, actor, groupId, request.opportunityIds);
+  const moving: Opportunity[] = [];
+  for (const opportunity of selected) {
+    if (opportunity.archive != null) {
+      throw new ValidationError([SelectionProblem.ARCHIVED]);
+    }
+    const problem = manualMoveProblem(opportunity.pipelineColumn, request.to, request.reason);
+    if (problem === ManualMoveProblem.REASON_REQUIRED) {
+      throw new ValidationError([problem]);
+    }
+    if (problem == null) {
+      moving.push(opportunity);
+    }
+  }
+  for (const opportunity of moving) {
+    await moveOpportunity(ports, actor, opportunity, request);
+  }
+  return { changedCount: moving.length, keptCount: selected.length - moving.length };
 }
 
 export async function undoAutomaticMove(
@@ -108,6 +141,18 @@ function undoTarget(activity: Activity, opportunity: Opportunity): PipelineColum
   return pipelineColumnNamed(String(activity.detail['from'] ?? ''));
 }
 
+async function moveOpportunity(
+  ports: Ports,
+  actor: Person,
+  opportunity: Opportunity,
+  move: RequestedMove,
+): Promise<Opportunity> {
+  const isHeld = isHoldingMove(opportunity.pipelineColumn, move.to);
+  const reason = move.reason.trim();
+  const moved = await recordManualMove(ports, actor, opportunity, move.to, reason, isHeld);
+  return isHeld ? moved : settleOpportunity(ports, moved);
+}
+
 async function recordManualMove(
   ports: Ports,
   actor: Person,
@@ -131,8 +176,19 @@ async function recordManualMove(
   return moved;
 }
 
+type ClassifyRequest = RequestedMove & SelectionRequest;
+
 export type FeedEntry = {
   activity: Activity;
   canUndo: boolean;
   opportunity: Opportunity | null;
+};
+
+type RequestedMove = {
+  reason: string;
+  to: PipelineColumn;
+};
+
+type SelectionRequest = {
+  opportunityIds: readonly string[];
 };

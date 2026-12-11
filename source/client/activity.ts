@@ -53,8 +53,10 @@ function detailParts(activity: Activity): string[] {
     case ActivityKind.BID_UNDONE:
     case ActivityKind.CARD_MOVED:
     case ActivityKind.DOCUMENTS_CHANGED:
+    case ActivityKind.LOT_ARCHIVED:
     case ActivityKind.LOT_CHANGED:
     case ActivityKind.LOT_CREATED:
+    case ActivityKind.LOT_RESTORED:
     case ActivityKind.RECORD_READ:
     case ActivityKind.SALE_TERMS_CHANGED:
     case ActivityKind.SALE_TERMS_CHECKED:

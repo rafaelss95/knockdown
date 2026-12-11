@@ -466,6 +466,12 @@ Why: the old screens list these kinds, and a farm or a parking space priced by t
 
 Why: no public service lists the neighborhoods of every Brazilian city, and the names the group already used are the ones its filters and prices must match. One spelling per neighborhood keeps the filter from splitting a name written in capitals without accents, as the CAIXA list writes it, from the same name typed by a member.
 
+### D-82 Archiving hides a lot without touching it
+
+An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the list, the pipeline, and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive` and `POST /api/groups/:groupId/classify` take from 1 to 200 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. `POST /api/opportunities/:opportunityId/restore` brings one back.
+
+Why: the old screens ask to clear a long list without losing what the group learned. Keeping the column means restoring a lot puts it back where the group left it, and refusing the whole request keeps a bulk action from moving only part of the selection.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

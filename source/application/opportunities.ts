@@ -101,6 +101,9 @@ export async function listOpportunities(
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const items: OpportunityListItem[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+    if (opportunity.archive != null) {
+      continue;
+    }
     const votes = triageVotes.get(opportunity.id) ?? [];
     const triage = tallyVotes(triageRule, voters, votes);
     items.push({
@@ -127,6 +130,7 @@ export function newOpportunity(
 ): Opportunity {
   const now = ports.clock();
   return {
+    archive: null,
     createdAt: now,
     createdBy: actor.id,
     exitRule: '',

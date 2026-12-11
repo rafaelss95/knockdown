@@ -5,6 +5,7 @@ import type { SimulatedGroup } from '#source/application/group-simulation.ts';
 import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter.ts';
 import type { ImportSummary } from '#source/application/list-import.ts';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings.ts';
+import type { ArchivedLot, SelectionResult } from '#source/application/lot-archive.ts';
 import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities.ts';
 import type { GroupDetails } from '#source/application/people.ts';
 import type { FeedEntry } from '#source/application/pipeline-moves.ts';
@@ -45,6 +46,10 @@ export type ApiError = {
   problems: readonly string[];
 };
 
+export type ArchivedLotsView = {
+  lots: readonly ArchivedLot[];
+};
+
 export type AssumptionsRequest = GroupAssumptions;
 
 export type BidRequest = {
@@ -68,6 +73,8 @@ export type PipelineView = {
 };
 
 export type ChecklistRequest = ChecklistAnswer;
+
+export type ClassifyRequest = LotSelectionRequest & MoveRequest;
 
 export type CostLineRequest = CostLine;
 
@@ -211,6 +218,10 @@ export type PersonView = {
   person: Person;
 };
 
+export type LotSelectionRequest = {
+  opportunityIds: readonly string[];
+};
+
 export type MoveRequest = {
   reason: string;
   to: PipelineColumn;
@@ -260,6 +271,8 @@ export type SearchRequest = SavedSearch;
 export type SettleView = {
   moved: number;
 };
+
+export type SelectionResultView = SelectionResult;
 
 export type SettingsView = {
   details: GroupDetails;

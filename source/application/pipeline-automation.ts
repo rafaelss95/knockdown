@@ -207,6 +207,9 @@ function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null):
 }
 
 function isSkipped(opportunity: Opportunity, discardReason: MoveReason | null): boolean {
+  if (opportunity.archive != null) {
+    return true;
+  }
   return (
     opportunity.pipelineColumn === PipelineColumn.DISCARDED &&
     discardReason !== MoveReason.VERDICT_LOSS

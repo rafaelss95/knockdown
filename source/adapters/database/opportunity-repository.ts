@@ -8,6 +8,7 @@ import {
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   nullableEnumColumn,
+  nullableTextColumn,
   parseTextArray,
   textColumn,
 } from '#source/adapters/database/rows.ts';
@@ -31,6 +32,30 @@ export function opportunityRepository(database: Database): OpportunityRepository
           version.createdBy,
         )
         .run();
+    },
+    changeArchive: async (change) => {
+      const statements: PreparedStatement[] = [];
+      for (const opportunityId of change.opportunityIds) {
+        statements.push(
+          database
+            .prepare(
+              'UPDATE opportunities SET archived_at = ?, archived_by = ?, updated_at = ? WHERE id = ?',
+            )
+            .bind(
+              change.archive?.archivedAt ?? null,
+              change.archive?.archivedBy ?? null,
+              change.updatedAt,
+              opportunityId,
+            ),
+        );
+      }
+      for (const activity of change.activities) {
+        statements.push(activityStatement(database, activity));
+      }
+      if (statements.length === 0) {
+        return;
+      }
+      await database.batch(statements);
     },
     create: async (opportunity, createdBy) => {
       await database
@@ -163,7 +188,10 @@ export function opportunityRepository(database: Database): OpportunityRepository
 }
 
 function opportunityFrom(row: Row): Opportunity {
+  const archivedAt = nullableTextColumn(row, 'archived_at');
+  const archivedBy = nullableTextColumn(row, 'archived_by');
   return {
+    archive: archivedAt == null || archivedBy == null ? null : { archivedAt, archivedBy },
     createdAt: textColumn(row, 'created_at'),
     createdBy: textColumn(row, 'created_by'),
     exitRule: textColumn(row, 'exit_rule'),
