@@ -40,6 +40,37 @@ test('drags a card forward to the column under the pointer', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
+test('lifts the dragged card under the pointer and springs it back when it stays', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/board`);
+  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  const card = handle.closest('li') ?? document.body;
+  pointAt('discovered');
+  fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: NEAR_IN_PIXELS });
+  await waitFor(() => {
+    expect(card).toHaveAttribute('data-dragging', 'true');
+  });
+  expect(card.closest('.board')).toHaveAttribute('data-dragging', 'true');
+  await waitFor(() => {
+    expect(card.style.transform).toContain(`translateX(${String(FAR_IN_PIXELS)}px)`);
+  });
+  expect(screen.queryByText('Soltar aqui')).toBeNull();
+  fireEvent.pointerUp(window);
+  expect(card).not.toHaveAttribute('data-dragging');
+  await waitFor(() => {
+    expect(card.style.transform).not.toContain('translateX');
+  });
+  expect(within(columnNamed('A triar')).getByRole('link', { name: /Rua Exemplo/u })).toBeVisible();
+  fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
+  fireEvent.pointerCancel(window);
+  await waitFor(() => {
+    expect(card.style.transform).not.toContain('translateX');
+  });
+});
+
 test('asks why before a card is discarded and lists it under Descartados', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);

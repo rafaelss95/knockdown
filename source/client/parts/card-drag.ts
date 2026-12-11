@@ -4,12 +4,14 @@ import { enumValue } from '#source/client/enums.ts';
 import { boardColumns } from '#source/domain/board.ts';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
+const restingOffset: DragOffset = { x: 0, y: 0 };
 
 export function useCardDrag(
   onDrop: (opportunityId: string, column: BoardColumn) => void,
 ): CardDrag {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [target, setTarget] = useState<BoardColumn | null>(null);
+  const [offset, setOffset] = useState<DragOffset>(restingOffset);
   const drag = useRef<DragState>({
     column: null,
     hasJustDragged: false,
@@ -32,6 +34,7 @@ export function useCardDrag(
           return;
         }
         state.isDragging = true;
+        setOffset({ x: event.clientX - state.start.x, y: event.clientY - state.start.y });
         state.column = columnAt(event.clientX, event.clientY, state.start.opportunityId);
         setDraggedId(state.start.opportunityId);
         setTarget(state.column);
@@ -77,6 +80,7 @@ export function useCardDrag(
     }
     state.start = { opportunityId, x: event.clientX, y: event.clientY };
     state.hasJustDragged = false;
+    setOffset(restingOffset);
     window.addEventListener('pointermove', active.follow);
     window.addEventListener('pointerup', active.release);
     window.addEventListener('pointercancel', active.stop);
@@ -86,7 +90,13 @@ export function useCardDrag(
     drag.current.hasJustDragged = false;
     return wasDragged;
   };
-  return { consumeDrag, draggedId: () => draggedId, press, target: () => target };
+  return {
+    consumeDrag,
+    draggedId: () => draggedId,
+    offset: () => offset,
+    press,
+    target: () => target,
+  };
 }
 
 function columnAt(x: number, y: number, opportunityId: string): BoardColumn | null {
@@ -103,8 +113,14 @@ function columnAt(x: number, y: number, opportunityId: string): BoardColumn | nu
 export type CardDrag = {
   consumeDrag: () => boolean;
   draggedId: () => string | null;
+  offset: () => DragOffset;
   press: (opportunityId: string, event: PointerLike) => void;
   target: () => BoardColumn | null;
+};
+
+type DragOffset = {
+  x: number;
+  y: number;
 };
 
 type PointerStart = {

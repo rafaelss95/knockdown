@@ -3643,9 +3643,10 @@ textarea.field-control {
 }
 
 .board {
-  align-items: start;
+  align-items: stretch;
   display: flex;
   gap: 0.75rem;
+  min-height: 24rem;
 }
 
 .board-column {
@@ -3662,7 +3663,7 @@ textarea.field-control {
 }
 
 .board-column[data-drop-target="true"] {
-  background: var(--color-warning-background);
+  background: var(--color-neutral-100);
   border-color: var(--color-button);
 }
 
@@ -3734,8 +3735,17 @@ textarea.field-control {
 }
 
 .card[data-dragging="true"] {
-  box-shadow: 0 0.375rem 1rem var(--color-shadow);
-  opacity: 0.6;
+  border-color: var(--color-button);
+  box-shadow: 0 1rem 2rem var(--color-shadow);
+  cursor: grabbing;
+  pointer-events: none;
+  position: relative;
+  z-index: 20;
+}
+
+.board[data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .card[aria-busy="true"] {
@@ -3851,9 +3861,9 @@ textarea.field-control {
 
 .card-slot {
   align-items: center;
-  border: 0.0625rem dashed var(--color-amber);
+  border: 0.0625rem dashed var(--color-button);
   border-radius: 0.3125rem;
-  color: var(--color-emphasis);
+  color: var(--color-text-soft);
   display: flex;
   font-size: 0.5625rem;
   justify-content: center;

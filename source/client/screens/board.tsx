@@ -47,6 +47,11 @@ import { BoardColumn, boardColumns, manualMoveProblem } from '#source/domain/boa
 
 const MENU_OFFSET_IN_PIXELS = 6;
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
+const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;
+const restingCard = { opacity: 1, rotate: 0, scale: 1, x: 0, y: 0 } as const;
+const followTransition = { ...cardTransition, x: { duration: 0 }, y: { duration: 0 } } as const;
+const settleSpring = { damping: 28, stiffness: 420, type: 'spring' } as const;
+const settleTransition = { ...cardTransition, x: settleSpring, y: settleSpring } as const;
 const boardLanes: readonly BoardLane[] = [
   {
     columns: [BoardColumn.DISCOVERED],
@@ -132,7 +137,7 @@ function BoardContent(props: BoardContentProps): ReactNode {
       <p aria-live="polite" className="visually-hidden">
         {moves.announcement()}
       </p>
-      <div className="board">
+      <div className="board" data-dragging={moves.drag.draggedId() == null ? undefined : 'true'}>
         {boardLanes.map((lane) => (
           <BoardLaneSection key={lane.target} lane={lane} moves={moves} />
         ))}
@@ -241,17 +246,18 @@ function BoardCard(props: BoardCardProps): ReactNode {
     }
     props.moves.toggleChooser(opportunityId);
   };
+  const isDragged = props.moves.drag.draggedId() === opportunityId;
   return (
     <motion.li
-      animate={{ opacity: 1, scale: 1 }}
+      animate={isDragged ? { ...liftedCard, ...props.moves.drag.offset() } : restingCard}
       aria-busy={props.moves.busyId() === opportunityId ? 'true' : 'false'}
       className="card"
       data-card={opportunityId}
-      data-dragging={props.moves.drag.draggedId() === opportunityId ? 'true' : undefined}
+      data-dragging={isDragged ? 'true' : undefined}
       exit={{ opacity: 0, scale: 0.96 }}
       initial={{ opacity: 0, scale: 0.96 }}
       layout="position"
-      transition={cardTransition}
+      transition={isDragged ? followTransition : settleTransition}
     >
       <a className="card-link" href={lotPath(opportunityId)}>
         <span className="card-top">
