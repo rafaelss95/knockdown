@@ -61,6 +61,12 @@ export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type ActivityRepository = {
   add: (activity: Activity) => Promise<void>;
+  byOthers: (
+    groupIds: readonly string[],
+    kinds: readonly ActivityKind[],
+    personId: string,
+    limit: number,
+  ) => Promise<readonly Activity[]>;
   feed: (
     groupId: string,
     kinds: readonly ActivityKind[],
@@ -397,6 +403,8 @@ export type OpportunityRepository = {
 export type PeopleRepository = {
   find: (personId: string) => Promise<Person | null>;
   findByEmail: (email: string) => Promise<Person | null>;
+  markNotificationsRead: (personId: string, readAt: string) => Promise<void>;
+  notificationsReadAt: (personId: string) => Promise<string | null>;
   save: (person: Person, createdAt: string) => Promise<void>;
 };
 

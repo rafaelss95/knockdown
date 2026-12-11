@@ -12,6 +12,7 @@ import type { ListFilter, ListPage, ListRanges } from '#source/application/list-
 import type { ImportSummary } from '#source/application/list-import';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings';
 import type { ArchivedLot, SelectionResult } from '#source/application/lot-archive';
+import type { NotificationList } from '#source/application/notifications';
 import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities';
 import type { GroupDetails } from '#source/application/people';
 import type { FeedEntry } from '#source/application/pipeline-moves';
@@ -225,6 +226,8 @@ export type MemberRequest = {
 export type DisplayNameRequest = {
   displayName: string;
 };
+
+export type NotificationsView = NotificationList;
 
 export type PersonView = {
   person: Person;

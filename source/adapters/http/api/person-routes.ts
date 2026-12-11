@@ -1,6 +1,11 @@
 import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
 import type { Route } from '#source/adapters/http/router';
-import type { InvitationsView, JoinedGroupView, PersonView } from '#source/contract/api';
+import type {
+  InvitationsView,
+  JoinedGroupView,
+  NotificationsView,
+  PersonView,
+} from '#source/contract/api';
 import { parameter } from '#source/adapters/http/api/api-context';
 import { jsonValue } from '#source/adapters/http/api/json-body';
 import { jsonResponse } from '#source/adapters/http/responses';
@@ -10,6 +15,7 @@ import {
   declineInvitation,
   myInvitations,
 } from '#source/application/invitations';
+import { notifications, readNotifications } from '#source/application/notifications';
 import { renamePerson } from '#source/application/people';
 import { endpoints } from '#source/contract/endpoints';
 import { parseDisplayNameRequest } from '#source/contract/requests';
@@ -18,6 +24,8 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.acceptInvitation, accept),
   route(endpoints.declineInvitation, decline),
   route(endpoints.myInvitations, invitations),
+  route(endpoints.notifications, notificationList),
+  route(endpoints.readNotifications, read),
   route(endpoints.renameMe, rename),
 ];
 
@@ -30,6 +38,16 @@ async function rename(context: ApiContext): Promise<Response> {
   const view: PersonView = {
     person: await renamePerson(context.ports, context.actor, request.displayName),
   };
+  return jsonResponse(view);
+}
+
+async function notificationList(context: ApiContext): Promise<Response> {
+  const view: NotificationsView = await notifications(context.ports, context.actor);
+  return jsonResponse(view);
+}
+
+async function read(context: ApiContext): Promise<Response> {
+  const view: NotificationsView = await readNotifications(context.ports, context.actor);
   return jsonResponse(view);
 }
 

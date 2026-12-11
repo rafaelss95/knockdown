@@ -1,6 +1,6 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { PeopleRepository, Person } from '#source/application/ports';
-import { textColumn } from '#source/adapters/database/rows';
+import { nullableTextColumn, textColumn } from '#source/adapters/database/rows';
 
 export function peopleRepository(database: Database): PeopleRepository {
   return {
@@ -17,6 +17,19 @@ export function peopleRepository(database: Database): PeopleRepository {
         .bind(email)
         .first();
       return row == null ? null : personFrom(row);
+    },
+    markNotificationsRead: async (personId, readAt) => {
+      await database
+        .prepare('UPDATE people SET notifications_read_at = ? WHERE id = ?')
+        .bind(readAt, personId)
+        .run();
+    },
+    notificationsReadAt: async (personId) => {
+      const row = await database
+        .prepare('SELECT notifications_read_at FROM people WHERE id = ?')
+        .bind(personId)
+        .first();
+      return row == null ? null : nullableTextColumn(row, 'notifications_read_at');
     },
     save: async (person, createdAt) => {
       await database

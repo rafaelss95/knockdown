@@ -38,6 +38,7 @@ import type {
   NeighborhoodsView,
   NewGroupRequest,
   NewLotRequest,
+  NotificationsView,
   PersonView,
   PipelineView,
   PostalAddressView,
@@ -197,6 +198,7 @@ export const endpoints = {
   ),
   myInvitations: get<InvitationsView>()('/api/invitations'),
   neighborhoods: get<NeighborhoodsView>()('/api/groups/:groupId/neighborhoods/:state/:city'),
+  notifications: get<NotificationsView>()('/api/notifications'),
   pipeline: get<PipelineView>()('/api/groups/:groupId/pipeline'),
   placeBid: post<BidRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids',
@@ -206,6 +208,10 @@ export const endpoints = {
   readListing: post<ListingReadingRequest, ListingReadingView>()(
     '/api/groups/:groupId/listing-readings',
     parseListingReadingRequest,
+  ),
+  readNotifications: post<EmptyRequest, NotificationsView>()(
+    '/api/notifications/read',
+    parseEmptyRequest,
   ),
   recordComparable: post<ComparableRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/comparables',

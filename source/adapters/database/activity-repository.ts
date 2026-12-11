@@ -30,6 +30,15 @@ export function activityRepository(database: Database): ActivityRepository {
     add: async (activity) => {
       await activityStatement(database, activity).run();
     },
+    byOthers: async (groupIds, kinds, personId, limit) => {
+      const { results } = await database
+        .prepare(
+          'SELECT * FROM activities WHERE group_id IN (SELECT value FROM json_each(?)) AND kind IN (SELECT value FROM json_each(?)) AND (created_by IS NULL OR created_by != ?) ORDER BY -id LIMIT ?',
+        )
+        .bind(JSON.stringify(groupIds), JSON.stringify(kinds), personId, limit)
+        .all();
+      return results.map((row) => activityFrom(row));
+    },
     feed: async (groupId, kinds, limit) => {
       const { results } = await database
         .prepare(

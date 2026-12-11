@@ -2,6 +2,7 @@ export type { LotAnalysis } from '#source/application/analysis';
 export type { ArchivedLot } from '#source/application/lot-archive';
 export type { ReceivedInvitation } from '#source/application/invitations';
 export type { GroupBid } from '#source/application/bids';
+export type { NotificationEntry } from '#source/application/notifications';
 export type { FeedEntry } from '#source/application/pipeline-moves';
 export type { ListFilter, ListRanges } from '#source/application/list-filter';
 export type { OpportunityListItem } from '#source/application/opportunities';
