@@ -4564,6 +4564,17 @@ textarea.field-control {
     flex-direction: column;
   }
 
+  .stack[data-phone="fill"] {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .stack[data-phone="fill"] > * {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+  }
+
   .card-grid {
     gap: 0.75rem;
     grid-template-columns: minmax(0, 1fr);

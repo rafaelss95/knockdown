@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy, selectedLotsText } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
+import { PhoneLayout } from '#source/client/design-system/layout';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { markupProblems } from '#tests/client/clean-markup';
 
@@ -13,7 +14,9 @@ test('says how many items are chosen and shows the actions for them', () => {
       <Button>{copy.archive}</Button>
     </SelectionBar>,
   );
-  expect(screen.getByText('2 lotes selecionados')).toHaveAttribute('aria-live', 'polite');
-  expect(screen.getByRole('button', { name: 'Arquivar' })).toBeVisible();
+  expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toHaveAttribute('aria-live', 'polite');
+  const archive = screen.getByRole('button', { name: copy.archive });
+  expect(archive).toBeVisible();
+  expect(archive.parentElement).toHaveAttribute('data-phone', PhoneLayout.FILL);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

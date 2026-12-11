@@ -7,6 +7,7 @@ import {
   Direction,
   Grid,
   Justification,
+  PhoneLayout,
   Space,
   Stack,
   StackElement,
@@ -22,7 +23,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
         direction={Direction.ROW}
         element={StackElement.ASIDE}
         gap={Space.LARGE}
-        isColumnOnPhone
+        phoneLayout={PhoneLayout.COLUMN}
         isGrowing
         isWrapped
         justify={Justification.BETWEEN}

@@ -36,6 +36,7 @@ import {
   Alignment,
   Direction,
   Justification,
+  PhoneLayout,
   Space,
   Stack,
 } from '#source/client/design-system/layout';
@@ -135,7 +136,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       align={Alignment.CENTER}
       direction={Direction.ROW}
       gap={Space.MEDIUM}
-      isColumnOnPhone
+      phoneLayout={PhoneLayout.COLUMN}
       isWrapped
       justify={Justification.BETWEEN}
     >

@@ -51,6 +51,11 @@ export enum StackWidth {
   READING = 'reading',
 }
 
+export enum PhoneLayout {
+  COLUMN = 'column',
+  FILL = 'fill',
+}
+
 export function Stack(props: StackProps): ReactNode {
   return createElement(
     props.element ?? StackElement.DIV,
@@ -63,7 +68,7 @@ export function Stack(props: StackProps): ReactNode {
       'data-gap': props.gap ?? Space.MEDIUM,
       'data-grow': props.isGrowing === true ? 'true' : undefined,
       'data-justify': props.justify,
-      'data-phone': props.isColumnOnPhone === true ? 'column' : undefined,
+      'data-phone': props.phoneLayout,
       'data-raised': props.isRaised === true ? 'true' : undefined,
       'data-width': props.width,
       'data-wrap': props.isWrapped === true ? 'true' : undefined,
@@ -96,7 +101,6 @@ type StackProps = {
   direction?: Direction | undefined;
   element?: StackElement | undefined;
   gap?: Space | undefined;
-  isColumnOnPhone?: boolean | undefined;
   isGroup?: boolean | undefined;
   isGrowing?: boolean | undefined;
   isRaised?: boolean | undefined;
@@ -104,6 +108,7 @@ type StackProps = {
   justify?: Justification | undefined;
   label?: string | undefined;
   labelledBy?: string | undefined;
+  phoneLayout?: PhoneLayout | undefined;
   width?: StackWidth | undefined;
 };
 

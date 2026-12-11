@@ -13,6 +13,7 @@ import {
   Alignment,
   Direction,
   Justification,
+  PhoneLayout,
   Space,
   Stack,
 } from '#source/client/design-system/layout';
@@ -108,7 +109,7 @@ function ArchivedRow(props: ArchivedRowProps): ReactNode {
       align={Alignment.CENTER}
       direction={Direction.ROW}
       gap={Space.MEDIUM}
-      isColumnOnPhone
+      phoneLayout={PhoneLayout.COLUMN}
       justify={Justification.BETWEEN}
     >
       <Stack gap={Space.XXSMALL}>
