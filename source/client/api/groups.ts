@@ -21,7 +21,6 @@ import type {
   RuleRequest,
   SearchRequest,
   SettingsView,
-  ArchivedLotsView,
   ClassifyRequest,
   SelectionResultView,
   InvitationsView,
@@ -210,10 +209,9 @@ export async function classifyLots(
   return callApi(endpoints.classifyLots, { body: request, parameters: { groupId } });
 }
 
-export async function loadArchivedLots(groupId: string): Promise<ArchivedLotsView> {
-  return callApi(endpoints.archivedLots, { body: null, parameters: { groupId } });
-}
-
-export async function restoreLot(opportunityId: string): Promise<ArchivedLotsView> {
-  return callApi(endpoints.restoreLot, { body: {}, parameters: { opportunityId } });
+export async function restoreLots(
+  groupId: string,
+  opportunityIds: readonly string[],
+): Promise<SelectionResultView> {
+  return callApi(endpoints.restoreLots, { body: { opportunityIds }, parameters: { groupId } });
 }

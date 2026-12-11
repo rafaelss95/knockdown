@@ -30,6 +30,7 @@ import {
 } from '#source/domain/group';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
+import { LotStanding } from '#source/domain/lot-standing';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import {
   NoticeKind,
@@ -110,10 +111,7 @@ export const copy = {
   appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
   appraisalShare: 'Preço de venda estimado (% da avaliação)',
   archive: 'Arquivar',
-  archivedLots: 'Lotes arquivados',
-  archivedLotsNote:
-    'Saíram da lista e do quadro, mas nada foi apagado. Desarquivar devolve ao lugar de antes.',
-  archivedShort: 'Arquivados',
+  archivedBadge: 'Arquivado',
   areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 12,34',
   assumedBrokerage: 'Corretagem (% da venda)',
   assumedCommission: 'Comissão do leiloeiro (% do lance)',
@@ -298,7 +296,6 @@ export const copy = {
   email: 'E-mail',
   emailPlaceholder: 'nome@exemplo.com',
   emptyActivity: 'Nada aconteceu sozinho ainda.',
-  emptyArchivedLots: 'Nenhum lote arquivado.',
   emptyBids: 'Nenhum lance registrado ainda.',
   emptyCell: '-',
   emptyDebts: 'Nenhuma dívida registrada ainda.',
@@ -703,6 +700,7 @@ export const copy = {
   stagePrice: 'Lance mínimo',
   stageTime: 'Horário da praça',
   stagesPending: 'Nenhuma praça registrada',
+  standing: 'Situação',
   state: 'Estado',
   states: 'Estados, separados por vírgula',
   street: 'Logradouro',
@@ -778,7 +776,6 @@ export const copy = {
 
 export const problemTexts: Readonly<Record<string, string>> = {
   'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
-  active: 'Este lote não está arquivado.',
   'admin-only': 'Só o admin do grupo pode fazer isso.',
   'already-invited': 'Essa pessoa já tem um convite pendente para este grupo.',
   'already-member': 'Essa pessoa já é membro do grupo.',
@@ -1348,6 +1345,23 @@ export function assumedLotText(count: number): string {
 
 export function archivedDoneText(count: number): string {
   return count === 1 ? '1 lote arquivado.' : `${String(count)} lotes arquivados.`;
+}
+
+export function restoredDoneText(count: number): string {
+  return count === 1 ? '1 lote desarquivado.' : `${String(count)} lotes desarquivados.`;
+}
+
+export function lotStandingsText(standings: readonly LotStanding[]): string {
+  return standings.map((standing) => lotStandingLabel(standing).toLowerCase()).join(' e ');
+}
+
+export function lotStandingLabel(standing: LotStanding): string {
+  switch (standing) {
+    case LotStanding.ACTIVE:
+      return 'Ativos';
+    case LotStanding.ARCHIVED:
+      return 'Arquivados';
+  }
 }
 
 export function notificationsLabel(unreadCount: number): string {
@@ -1998,10 +2012,6 @@ export function filledFromReadingText(count: number, origin: string): string {
 
 export function discardedCountText(count: number): string {
   return `${copy.discardedLots} (${String(count)})`;
-}
-
-export function archivedCountText(count: number): string {
-  return `${copy.archivedShort} (${String(count)})`;
 }
 
 export function discardedByText(name: string, reason: string): string {

@@ -20,9 +20,11 @@ import {
   LotEditProblem,
   recordedFieldsOf,
 } from '#source/domain/lot-edit';
+import { LotStanding } from '#source/domain/lot-standing';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { emptyRecordReading } from '#source/domain/record-reading';
 
+const activeStandings = [LotStanding.ACTIVE] as const;
 const MANUAL_ORIGIN = 'manual';
 const EDIT_ORIGIN = 'edit';
 
@@ -136,6 +138,7 @@ export async function listOpportunities(
   ports: Ports,
   actor: Person,
   groupId: string,
+  standings: readonly LotStanding[] = activeStandings,
 ): Promise<OpportunityListItem[]> {
   await requireGroup(ports, actor.id, groupId);
   const people = await ports.groups.members(groupId);
@@ -146,7 +149,7 @@ export async function listOpportunities(
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const items: OpportunityListItem[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
-    if (opportunity.archive != null) {
+    if (!standings.includes(standingOf(opportunity))) {
       continue;
     }
     const votes = triageVotes.get(opportunity.id) ?? [];
@@ -158,6 +161,13 @@ export async function listOpportunities(
         null,
         AnalysisDepth.SUMMARY,
       ),
+      archive:
+        opportunity.archive == null
+          ? null
+          : {
+              archivedAt: opportunity.archive.archivedAt,
+              archivedByName: names.get(opportunity.archive.archivedBy) ?? '',
+            },
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
       triage,
@@ -219,8 +229,18 @@ export type LinkUpdate = {
   sourceLink: string;
 };
 
+export function standingOf(opportunity: Opportunity): LotStanding {
+  return opportunity.archive == null ? LotStanding.ACTIVE : LotStanding.ARCHIVED;
+}
+
+export type ArchiveNote = {
+  archivedAt: string;
+  archivedByName: string;
+};
+
 export type OpportunityListItem = {
   analysis: LotAnalysis;
+  archive: ArchiveNote | null;
   myTriageChoice: VoteChoice | null;
   opportunity: Opportunity;
   triage: Tally;

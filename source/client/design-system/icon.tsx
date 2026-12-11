@@ -14,15 +14,6 @@ export function AlertIcon(props: IconProps): ReactNode {
   );
 }
 
-export function ArchiveIcon(props: IconProps): ReactNode {
-  return (
-    <IconPath
-      path="M3 3h18v5H3zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"
-      tone={props.tone}
-    />
-  );
-}
-
 export function ArrowLeftIcon(props: IconProps): ReactNode {
   return <IconPath path="M12 19l-7-7 7-7M19 12H5" tone={props.tone} />;
 }

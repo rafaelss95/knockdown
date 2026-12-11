@@ -33,10 +33,6 @@ export function pipelinePath(groupId: string): string {
   return `${APPLICATION_BASE}/groups/${groupId}/pipeline`;
 }
 
-export function archivedPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/archived`;
-}
-
 export function bidsPath(groupId: string): string {
   return `${APPLICATION_BASE}/groups/${groupId}/bids`;
 }

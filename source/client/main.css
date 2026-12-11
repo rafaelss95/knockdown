@@ -5339,10 +5339,10 @@ textarea.field-control {
 
 .icon-badge {
   align-items: center;
-  background: var(--color-danger);
+  background: var(--color-button);
   border-radius: 999rem;
   box-sizing: border-box;
-  color: var(--color-on-danger);
+  color: var(--color-on-button);
   display: inline-flex;
   font-size: var(--font-size-tiny);
   font-weight: 700;

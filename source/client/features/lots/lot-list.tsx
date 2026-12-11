@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
-import type { OpportunityListItem } from '#source/contract/shared';
+import type { ArchiveNote, OpportunityListItem } from '#source/contract/shared';
 import {
-  pipelineColumnLabel,
+  archivedLineText,
   confirmedCountText,
   copy,
   lotNumberText,
   outcomeLabel,
+  pipelineColumnLabel,
   selectLotText,
   stageLabel,
   verdictLabel,
@@ -48,7 +49,7 @@ import {
   verdictTextTone,
 } from '#source/client/features/common/verdict-badge';
 import { useTriageVote } from '#source/client/features/lots/triage-vote';
-import { moneyOrDash } from '#source/client/format';
+import { formatLocalDay, moneyOrDash } from '#source/client/format';
 import {
   confirmedFieldCount,
   lotHeadline,
@@ -135,7 +136,12 @@ function lotColumns(
   columns.push({
     isAction: true,
     label: copy.triage,
-    value: (item) => <TriageButtons item={item} onChanged={onChanged} />,
+    value: (item) =>
+      item.archive == null ? (
+        <TriageButtons item={item} onChanged={onChanged} />
+      ) : (
+        <ArchivedLine archive={item.archive} />
+      ),
     width: ColumnWidth.SMALL,
   });
   return columns;
@@ -158,6 +164,9 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
             <Text size={TextSize.SMALL} tone={TextTone.DEFAULT} weight={TextWeight.SEMIBOLD}>
               {lotHeadline(lot)}
             </Text>
+            {props.item.archive == null ? null : (
+              <Badge tone={BadgeTone.NEUTRAL}>{copy.archivedBadge}</Badge>
+            )}
           </Stack>
           <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
             {lotPlace(lot)}
@@ -285,9 +294,35 @@ function LotCard(props: LotCardProps): ReactNode {
         <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
           {copy.notesPrefix} {notesText(props.item)}
         </Paragraph>
-        {selection == null ? <TriageButtons item={props.item} onChanged={props.onChanged} /> : null}
+        <CardAction item={props.item} onChanged={props.onChanged} selection={selection} />
       </MediaCardFooter>
     </MediaCard>
+  );
+}
+
+function CardAction(props: LotCardProps): ReactNode {
+  if (props.item.archive != null) {
+    return <ArchivedMark archive={props.item.archive} />;
+  }
+  return props.selection == null ? (
+    <TriageButtons item={props.item} onChanged={props.onChanged} />
+  ) : null;
+}
+
+function ArchivedMark(props: ArchivedMarkProps): ReactNode {
+  return (
+    <Stack align={Alignment.END} gap={Space.XXSMALL}>
+      <Badge tone={BadgeTone.NEUTRAL}>{copy.archivedBadge}</Badge>
+      <ArchivedLine archive={props.archive} />
+    </Stack>
+  );
+}
+
+function ArchivedLine(props: ArchivedMarkProps): ReactNode {
+  return (
+    <Text size={TextSize.TINY} tone={TextTone.FAINT}>
+      {archivedLineText(formatLocalDay(props.archive.archivedAt), props.archive.archivedByName)}
+    </Text>
   );
 }
 
@@ -341,6 +376,9 @@ function notesText(item: OpportunityListItem): string {
   return `${outcomeLabel(item.triage.outcome)} · ${pipelineColumnLabel(item.opportunity.pipelineColumn)}`;
 }
 
+type ArchivedMarkProps = {
+  archive: ArchiveNote;
+};
 type LotCardProps = LotItemProps & SelectionHolder;
 
 type LotIdentityProps = {

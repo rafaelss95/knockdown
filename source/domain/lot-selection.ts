@@ -1,7 +1,6 @@
 const MAXIMUM_SELECTED_COUNT = 200;
 
 export enum SelectionProblem {
-  ACTIVE = 'active',
   ARCHIVED = 'archived',
   SELECTION = 'selection',
 }

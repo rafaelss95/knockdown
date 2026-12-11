@@ -7,9 +7,9 @@ import { MissingScreen } from '#source/client/features/common/missing-screen';
 
 const SKELETON_COLUMN_COUNT = 4;
 const SKELETON_ROW_COUNT = 6;
-const ArchivedScreen = lazy(async () =>
-  import('#source/client/features/archived/archived-screen').then((module) => ({
-    default: module.ArchivedScreen,
+const ArchivedRedirect = lazy(async () =>
+  import('#source/client/features/lots/archived-redirect').then((module) => ({
+    default: module.ArchivedRedirect,
   })),
 );
 const BidsScreen = lazy(async () =>
@@ -114,7 +114,7 @@ export function ApplicationRoutes(): ReactNode {
         <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
         <Route element={<PipelineScreen />} path="/groups/:groupId/pipeline" />
         <Route element={<PipelineRedirect />} path="/groups/:groupId/board" />
-        <Route element={<ArchivedScreen />} path="/groups/:groupId/archived" />
+        <Route element={<ArchivedRedirect />} path="/groups/:groupId/archived" />
         <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
         <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
         <Route element={<ImportScreen />} path="/groups/:groupId/import" />

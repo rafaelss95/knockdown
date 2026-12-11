@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { FormSubmit } from '#source/client/forms';
-import { archiveLots, classifyLots } from '#source/client/api/groups';
+import { archiveLots, classifyLots, restoreLots } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
 import {
   applyToSelectedText,
@@ -11,6 +11,7 @@ import {
   moveReasonQuestion,
   moveToColumnText,
   pipelineColumnLabel,
+  restoredDoneText,
   selectedLotsText,
 } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
@@ -67,6 +68,19 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
       setIsBusy(false);
     }
   };
+  const hasArchived = opportunityIds.some((opportunityId) => props.archivedIds.has(opportunityId));
+  const hasActive = opportunityIds.some((opportunityId) => !props.archivedIds.has(opportunityId));
+  const restore = async (): Promise<void> => {
+    setIsBusy(true);
+    try {
+      const result = await restoreLots(props.groupId, opportunityIds);
+      finish(restoredDoneText(result.changedCount));
+    } catch (error) {
+      setProblems(problemsOf(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
   const archive = async (): Promise<void> => {
     setIsBusy(true);
     try {
@@ -97,28 +111,35 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   return (
     <>
       <SelectionBar count={selectedLotsText(opportunityIds.length)} isShown={props.isShown}>
-        {lastColumn == null ? (
-          <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
-            {columnActions}
-          </Menu>
-        ) : (
-          <SplitMenu
+        {hasArchived ? null : (
+          <ClassifyAction
             isBusy={isBusy}
-            label={moveToColumnText(pipelineColumnLabel(lastColumn))}
-            menuLabel={copy.classify}
-            onClick={async () => classify(lastColumn, '')}
+            lastColumn={lastColumn}
+            onClassify={(column) => void classify(column, '')}
           >
             {columnActions}
-          </SplitMenu>
+          </ClassifyAction>
         )}
-        <Button
-          isBusy={isBusy}
-          onClick={() => void archive()}
-          size={ButtonSize.SMALL}
-          tone={ButtonTone.SECONDARY}
-        >
-          {copy.archive}
-        </Button>
+        {hasActive ? (
+          <Button
+            isBusy={isBusy}
+            onClick={() => void archive()}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.archive}
+          </Button>
+        ) : null}
+        {hasArchived ? (
+          <Button
+            isBusy={isBusy}
+            onClick={() => void restore()}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.restore}
+          </Button>
+        ) : null}
         <Button onClick={() => props.onClear()} size={ButtonSize.SMALL} tone={ButtonTone.SECONDARY}>
           {copy.clearSelection}
         </Button>
@@ -156,7 +177,35 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   );
 }
 
+function ClassifyAction(props: ClassifyActionProps): ReactNode {
+  const { lastColumn } = props;
+  return lastColumn == null ? (
+    <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
+      {props.children}
+    </Menu>
+  ) : (
+    <SplitMenu
+      isBusy={props.isBusy}
+      label={moveToColumnText(pipelineColumnLabel(lastColumn))}
+      menuLabel={copy.classify}
+      onClick={async () => {
+        props.onClassify(lastColumn);
+      }}
+    >
+      {props.children}
+    </SplitMenu>
+  );
+}
+
+type ClassifyActionProps = {
+  children: ReactNode;
+  isBusy: boolean;
+  lastColumn: PipelineColumn | null;
+  onClassify: (column: PipelineColumn) => void;
+};
+
 type SelectionActionsProps = {
+  archivedIds: ReadonlySet<string>;
   chosenIds: ReadonlySet<string>;
   groupId: string;
   isShown: boolean;

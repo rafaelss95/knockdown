@@ -12,7 +12,7 @@ import type {
 import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter';
 import type { ImportSummary } from '#source/application/list-import';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings';
-import type { ArchivedLot, SelectionResult } from '#source/application/lot-archive';
+import type { SelectionResult } from '#source/application/lot-archive';
 import type { NotificationList } from '#source/application/notifications';
 import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities';
 import type { GroupDetails } from '#source/application/people';
@@ -54,10 +54,6 @@ export enum ApiProblem {
 
 export type ApiError = {
   problems: readonly string[];
-};
-
-export type ArchivedLotsView = {
-  lots: readonly ArchivedLot[];
 };
 
 export type AssumptionsRequest = GroupAssumptions;

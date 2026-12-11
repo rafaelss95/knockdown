@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { archivedLots, archiveLots, restoreLot } from '#source/application/lot-archive';
+import { archiveLots, restoreLots } from '#source/application/lot-archive';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
@@ -9,6 +9,7 @@ import { activityFeed, classifyLots, moveCard } from '#source/application/pipeli
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { SelectionProblem } from '#source/domain/lot-selection';
+import { LotStanding, lotStandings } from '#source/domain/lot-standing';
 import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
@@ -55,16 +56,23 @@ test('archives the chosen lots, hides them from the list, and restores one where
     changedCount: 1,
     keptCount: 1,
   });
-  const archived = await archivedLots(ports, owner, groupId);
-  expect(archived.map((lot) => [lot.id, lot.archivedByName])).toEqual([
-    [third, 'owner'],
+  const archived = await listOpportunities(ports, owner, groupId, [LotStanding.ARCHIVED]);
+  expect(archived.map((item) => [item.opportunity.id, item.archive?.archivedByName])).toEqual([
     [first, 'partner'],
     [second, 'partner'],
+    [third, 'owner'],
   ]);
-  expect(archived[0]?.lot.sourceIdentifier).toBe('lot-2');
-  const left = await restoreLot(ports, owner, second);
-  expect(left.map((lot) => lot.id)).toEqual([third, first]);
-  await expect(listedIds(setup)).resolves.toEqual([second]);
+  await expect(restoreLots(ports, owner, groupId, [second, third])).resolves.toEqual({
+    changedCount: 2,
+    keptCount: 0,
+  });
+  await expect(restoreLots(ports, owner, groupId, [second, first])).resolves.toEqual({
+    changedCount: 1,
+    keptCount: 1,
+  });
+  await expect(listedIds(setup)).resolves.toEqual([first, second, third]);
+  const everything = await listOpportunities(ports, owner, groupId, lotStandings);
+  expect(everything.map((item) => item.archive)).toEqual([null, null, null]);
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
     archive: null,
     pipelineColumn: PipelineColumn.DILIGENCE,
@@ -75,6 +83,8 @@ test('archives the chosen lots, hides them from the list, and restores one where
       .map((entry) => entry.activity.kind)
       .filter((kind) => kind === ActivityKind.LOT_ARCHIVED || kind === ActivityKind.LOT_RESTORED),
   ).toEqual([
+    ActivityKind.LOT_RESTORED,
+    ActivityKind.LOT_RESTORED,
     ActivityKind.LOT_RESTORED,
     ActivityKind.LOT_ARCHIVED,
     ActivityKind.LOT_ARCHIVED,
@@ -101,10 +111,11 @@ test('keeps an archived lot still and out of moves until it is restored', async 
       to: PipelineColumn.DILIGENCE,
     }),
   ).rejects.toEqual(new ValidationError([SelectionProblem.ARCHIVED]));
-  await restoreLot(ports, owner, lotId);
-  await expect(restoreLot(ports, owner, lotId)).rejects.toEqual(
-    new ValidationError([SelectionProblem.ACTIVE]),
-  );
+  await restoreLots(ports, owner, groupId, [lotId]);
+  await expect(restoreLots(ports, owner, groupId, [lotId])).resolves.toEqual({
+    changedCount: 0,
+    keptCount: 1,
+  });
 });
 
 test('moves the chosen lots to one column and keeps those already there', async () => {
@@ -168,8 +179,8 @@ test('refuses an empty, repeated, or oversized selection and lots outside the gr
   );
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(archiveLots(ports, stranger, groupId, [lotId])).rejects.toThrow(AbsentResourceError);
-  await expect(archivedLots(ports, stranger, groupId)).rejects.toThrow(AbsentResourceError);
-  await expect(restoreLot(ports, stranger, lotId)).rejects.toThrow(AbsentResourceError);
+  await expect(restoreLots(ports, stranger, groupId, [lotId])).rejects.toThrow(AbsentResourceError);
+  await expect(restoreLots(ports, owner, groupId, [])).rejects.toEqual(selectionError);
   await expect(listedIds(setup)).resolves.toEqual([lotId]);
 });
 

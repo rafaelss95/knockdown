@@ -1,7 +1,6 @@
 import type { Opportunity, Person, Ports } from '#source/application/ports';
-import type { Lot } from '#source/domain/lot';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { requireGroup, requireOpportunity } from '#source/application/access';
+import { requireGroup } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
@@ -50,54 +49,25 @@ export async function archiveLots(
   return { changedCount: archiving.length, keptCount: selected.length - archiving.length };
 }
 
-export async function restoreLot(
-  ports: Ports,
-  actor: Person,
-  opportunityId: string,
-): Promise<readonly ArchivedLot[]> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  if (opportunity.archive == null) {
-    throw new ValidationError([SelectionProblem.ACTIVE]);
-  }
-  const now = ports.clock();
-  await ports.opportunities.changeArchive({
-    activities: [memberActivity(actor, opportunity, ActivityKind.LOT_RESTORED, now, {})],
-    archive: null,
-    opportunityIds: [opportunity.id],
-    updatedAt: now,
-  });
-  return archivedLots(ports, actor, opportunity.groupId);
-}
-
-export async function archivedLots(
+export async function restoreLots(
   ports: Ports,
   actor: Person,
   groupId: string,
-): Promise<readonly ArchivedLot[]> {
-  const group = await requireGroup(ports, actor.id, groupId);
-  const members = await ports.groups.members(group.id);
-  const names = new Map(members.map((person) => [person.id, person.displayName]));
-  const archived: ArchivedLot[] = [];
-  for (const opportunity of await ports.opportunities.forGroup(group.id)) {
-    if (opportunity.archive == null) {
-      continue;
-    }
-    archived.push({
-      archivedAt: opportunity.archive.archivedAt,
-      archivedByName: names.get(opportunity.archive.archivedBy) ?? '',
-      id: opportunity.id,
-      lot: opportunity.lot,
-    });
-  }
-  return archived.toSorted((one, other) => other.archivedAt.localeCompare(one.archivedAt));
+  opportunityIds: readonly string[],
+): Promise<SelectionResult> {
+  const selected = await selectedOpportunities(ports, actor, groupId, opportunityIds);
+  const restoring = selected.filter((opportunity) => opportunity.archive != null);
+  const now = ports.clock();
+  await ports.opportunities.changeArchive({
+    activities: restoring.map((opportunity) =>
+      memberActivity(actor, opportunity, ActivityKind.LOT_RESTORED, now, {}),
+    ),
+    archive: null,
+    opportunityIds: restoring.map((opportunity) => opportunity.id),
+    updatedAt: now,
+  });
+  return { changedCount: restoring.length, keptCount: selected.length - restoring.length };
 }
-
-export type ArchivedLot = {
-  archivedAt: string;
-  archivedByName: string;
-  id: string;
-  lot: Lot;
-};
 
 export type SelectionResult = {
   changedCount: number;

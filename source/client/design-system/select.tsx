@@ -53,8 +53,9 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
           props.onChange?.(textsOf(values));
         }
       }}
+      value={props.values}
     >
-      <SelectTrigger id={props.id} label={props.label} look={props.look}>
+      <SelectTrigger id={props.id} isActive={props.isActive} label={props.label} look={props.look}>
         <BaseSelect.Value className="select-value">
           {(values: unknown) => props.summary(Array.isArray(values) ? textsOf(values) : [])}
         </BaseSelect.Value>
@@ -149,14 +150,16 @@ export type SelectOption = {
 };
 
 type MultipleSelectProps = {
-  defaultValues: readonly string[];
+  defaultValues?: readonly string[] | undefined;
   id?: string | undefined;
+  isActive?: boolean | undefined;
   label?: string | undefined;
   look?: SelectLook | undefined;
   name: string;
   onChange?: ((values: readonly string[]) => void) | undefined;
   options: readonly SelectOption[];
   summary: (values: readonly string[]) => string;
+  values?: readonly string[] | undefined;
 };
 
 type SelectListProps = {

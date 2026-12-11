@@ -1,5 +1,4 @@
 import type {
-  ArchivedLotsView,
   AssumptionsRequest,
   BidRequest,
   BidStatusRequest,
@@ -121,7 +120,6 @@ export const endpoints = {
     '/api/groups/:groupId/archive',
     parseLotSelectionRequest,
   ),
-  archivedLots: get<ArchivedLotsView>()('/api/groups/:groupId/archived'),
   bids: get<BidsView>()('/api/groups/:groupId/bids'),
   cancelInvitation: post<EmptyRequest, SettingsView>()(
     '/api/groups/:groupId/invitations/:invitationId/cancel',
@@ -262,9 +260,9 @@ export const endpoints = {
     '/api/groups/:groupId/invitations/:invitationId/resend',
     parseEmptyRequest,
   ),
-  restoreLot: post<EmptyRequest, ArchivedLotsView>()(
-    '/api/opportunities/:opportunityId/restore',
-    parseEmptyRequest,
+  restoreLots: post<LotSelectionRequest, SelectionResultView>()(
+    '/api/groups/:groupId/restore',
+    parseLotSelectionRequest,
   ),
   resumeMoves: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/move/resume',

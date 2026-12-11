@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import { restoreLot } from '#source/client/api/groups';
+import { restoreLots } from '#source/client/api/groups';
 import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots';
 import {
   archivedLotText,
@@ -136,7 +136,9 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                     isDisabled={action.isSaving()}
                     onClick={() =>
                       action.run(async () => {
-                        await restoreLot(props.view.opportunity.id);
+                        await restoreLots(props.view.opportunity.groupId, [
+                          props.view.opportunity.id,
+                        ]);
                         return loadLot(props.view.opportunity.id);
                       })
                     }

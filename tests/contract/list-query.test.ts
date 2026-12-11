@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import {
   emptyListFilter,
+  isFiltering,
   LotOrder,
+  LotStanding,
   listFilterFrom,
   listQuery,
   pageNumberFrom,
@@ -39,15 +41,29 @@ test('writes every filter and the page into the query and reads them back', () =
     order: LotOrder.AUCTION,
     saleTypes: [SaleType.JUDICIAL],
     searchText: '0231',
+    standings: [LotStanding.ACTIVE, LotStanding.ARCHIVED],
     state: 'TO',
     verdicts: [Verdict.WORTHWHILE],
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=TO&city=Cidade+Exemplo&neighborhood=Jasmim&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
+    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&standing=active&standing=archived&state=TO&city=Cidade+Exemplo&neighborhood=Jasmim&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
+});
+
+test('lists the active lots unless the query asks for the archived ones', () => {
+  expect(listFilterFrom(new URLSearchParams('')).standings).toEqual([LotStanding.ACTIVE]);
+  expect(listFilterFrom(new URLSearchParams('standing=gone')).standings).toEqual([
+    LotStanding.ACTIVE,
+  ]);
+  const archived = listFilterFrom(new URLSearchParams('standing=archived&standing=archived'));
+  expect(archived.standings).toEqual([LotStanding.ARCHIVED]);
+  expect(isFiltering(archived)).toBe(true);
+  expect(listQuery(archived, 1).toString()).toBe('standing=archived');
+  expect(isFiltering(emptyListFilter())).toBe(false);
+  expect(listQuery(emptyListFilter(), 1).toString()).toBe('');
 });
 
 test('trims the search text and leaves a blank one out of the query', () => {

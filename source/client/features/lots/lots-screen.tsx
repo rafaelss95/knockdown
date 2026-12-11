@@ -6,16 +6,10 @@ import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
 import { loadGroupLots } from '#source/client/api/groups';
-import {
-  archivedCountText,
-  copy,
-  emptySearchTitle,
-  groupTargetChipText,
-  lotsSummaryText,
-} from '#source/client/copy';
+import { copy, emptySearchTitle, groupTargetChipText, lotsSummaryText } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
-import { ArchiveIcon, FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
+import { FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { PageHeader } from '#source/client/design-system/page-header';
@@ -44,7 +38,7 @@ import { TodaySummary } from '#source/client/features/lots/today-summary';
 import { formatPercent } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
-import { archivedPath, groupLotsPath, importPath } from '#source/client/paths';
+import { groupLotsPath, importPath } from '#source/client/paths';
 import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
 import { ListQueryName, listQuery } from '#source/contract/list-query';
 
@@ -215,6 +209,9 @@ function LotsContent(props: LotsContentProps): ReactNode {
     pageCount: props.view.list.page.pageCount,
   });
   const shownIds = new Set(list.items.map((item) => item.opportunity.id));
+  const archivedIds: ReadonlySet<string> = new Set(
+    list.items.filter((item) => item.archive != null).map((item) => item.opportunity.id),
+  );
   const shownChoice: ReadonlySet<string> = new Set(
     [...chosenIds].filter((opportunityId) => shownIds.has(opportunityId)),
   );
@@ -233,14 +230,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
               </Button>
             )}
             {isSmallScreen ? null : <ViewToggle onChoose={chooseView} view={listView} />}
-            <ButtonLink
-              href={archivedPath(props.groupId)}
-              icon={ArchiveIcon}
-              size={ButtonSize.SMALL}
-              tone={ButtonTone.SECONDARY}
-            >
-              {archivedCountText(props.view.archivedCount)}
-            </ButtonLink>
             {props.view.list.totalCount === 0 ? null : (
               <NewLotForm
                 groupId={props.groupId}
@@ -292,6 +281,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             }
           />
           <SelectionActions
+            archivedIds={archivedIds}
             chosenIds={shownChoice}
             groupId={props.groupId}
             isShown={shownChoice.size > 0}

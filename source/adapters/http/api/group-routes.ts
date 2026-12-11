@@ -2,7 +2,6 @@ import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-conte
 import type { Route } from '#source/adapters/http/router';
 import type { StoredListSearch } from '#source/application/ports';
 import type {
-  ArchivedLotsView,
   BidsView,
   CreatedGroup,
   CreatedLot,
@@ -49,7 +48,7 @@ import {
   saveListSearch,
 } from '#source/application/list-searches';
 import { readListing } from '#source/application/listing-readings';
-import { archivedLots, archiveLots } from '#source/application/lot-archive';
+import { archiveLots, restoreLots } from '#source/application/lot-archive';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import {
   changeMemberRole,
@@ -85,6 +84,7 @@ import {
 } from '#source/contract/requests';
 import { calendarDateOf } from '#source/domain/calendar';
 import { LotSource, PropertyKind } from '#source/domain/lot';
+import { LotStanding, lotStandings } from '#source/domain/lot-standing';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
@@ -99,7 +99,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.resendInvitation, resendInvite),
   route(endpoints.saveSearch, search),
   route(endpoints.archiveLots, archive),
-  route(endpoints.archivedLots, archived),
+  route(endpoints.restoreLots, restore),
   route(endpoints.classifyLots, classify),
   route(endpoints.listSearches, listSearches),
   route(endpoints.neighborhoods, neighborhoods),
@@ -142,12 +142,20 @@ async function newGroup(context: ApiContext): Promise<Response> {
 async function groupLots(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
-  const items = await listOpportunities(context.ports, context.actor, groupId);
   const filter = listFilterFrom(context.url.searchParams);
+  const items = await listOpportunities(
+    context.ports,
+    context.actor,
+    groupId,
+    lotStandings.filter(
+      (standing) => standing === LotStanding.ACTIVE || filter.standings.includes(standing),
+    ),
+  );
+  const activeItems = items.filter((item) => item.archive == null);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);
   const view: GroupLotsView = {
     archivedCount: await archivedLotCount(context.ports, context.actor, groupId),
-    digest: buildDigest(items, calendarDateOf(context.ports.clock())),
+    digest: buildDigest(activeItems, calendarDateOf(context.ports.clock())),
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
     group,
     importFileIds: await keptImportFileIds(context.ports, groupId),
@@ -156,8 +164,8 @@ async function groupLots(context: ApiContext): Promise<Response> {
       filter,
       matchCount: matches.length,
       page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
-      ranges: listRanges(items),
-      totalCount: items.length,
+      ranges: listRanges(activeItems),
+      totalCount: activeItems.length,
     },
   };
   return jsonResponse(view);
@@ -360,10 +368,14 @@ async function archive(context: ApiContext): Promise<Response> {
   return jsonResponse(view);
 }
 
-async function archived(context: ApiContext): Promise<Response> {
-  const view: ArchivedLotsView = {
-    lots: await archivedLots(context.ports, context.actor, parameter(context, 'groupId')),
-  };
+async function restore(context: ApiContext): Promise<Response> {
+  const request = parseLotSelectionRequest(await jsonValue(context.request));
+  const view: SelectionResultView = await restoreLots(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    request.opportunityIds,
+  );
   return jsonResponse(view);
 }
 

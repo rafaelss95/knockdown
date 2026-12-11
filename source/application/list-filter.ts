@@ -3,9 +3,11 @@ import type { SaleType } from '#source/domain/diligence';
 import type { Lot } from '#source/domain/lot';
 import type { PipelineColumn } from '#source/domain/pipeline';
 import type { Verdict } from '#source/domain/verdict';
+import { standingOf } from '#source/application/opportunities';
 import { DecisionOutcome } from '#source/domain/decision';
 import { LotOrder } from '#source/domain/list-order';
 import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
+import { LotStanding } from '#source/domain/lot-standing';
 import { verdictRank } from '#source/domain/verdict';
 
 const LOTS_PER_PAGE = 50;
@@ -55,6 +57,7 @@ export function emptyListFilter(): ListFilter {
     order: LotOrder.VERDICT,
     saleTypes: [],
     searchText: '',
+    standings: [LotStanding.ACTIVE],
     state: '',
     verdicts: [],
   };
@@ -80,8 +83,13 @@ export function isFiltering(filter: ListFilter): boolean {
     texts.some((text) => text.trim().length > 0) ||
     numbers.some((value) => value != null) ||
     filter.hasElevator ||
-    filter.isAwaitingMyVote
+    filter.isAwaitingMyVote ||
+    !isActiveOnly(filter.standings)
   );
+}
+
+export function isActiveOnly(standings: readonly LotStanding[]): boolean {
+  return standings.length === 1 && standings.includes(LotStanding.ACTIVE);
 }
 
 export function filterOpportunities(
@@ -91,6 +99,9 @@ export function filterOpportunities(
   const matches: OpportunityListItem[] = [];
   for (const item of items) {
     const { lot } = item.opportunity;
+    if (!filter.standings.includes(standingOf(item.opportunity))) {
+      continue;
+    }
     if (!isListed(item.opportunity.pipelineColumn, filter.columns)) {
       continue;
     }
@@ -315,6 +326,7 @@ export type ListFilter = {
   order: LotOrder;
   saleTypes: readonly SaleType[];
   searchText: string;
+  standings: readonly LotStanding[];
   state: string;
   verdicts: readonly Verdict[];
 };
