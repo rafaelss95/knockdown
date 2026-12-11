@@ -3,7 +3,15 @@ import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { archivedCountText, copy, selectLotText, selectedLotsText } from '#source/client/copy';
+import {
+  archivedCountText,
+  classifiedText,
+  copy,
+  moveToColumnText,
+  pipelineColumnLabel,
+  selectLotText,
+  selectedLotsText,
+} from '#source/client/copy';
 import { archivedPath } from '#source/client/paths';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -74,6 +82,17 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   });
   await expect(columnOf(ports, groupId, second)).resolves.toBe(PipelineColumn.DILIGENCE);
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
+  await startSelecting();
+  fireEvent.click(lotCheck(third));
+  fireEvent.click(
+    within(selectionBar()).getByRole('button', {
+      name: moveToColumnText(pipelineColumnLabel(PipelineColumn.DILIGENCE)),
+    }),
+  );
+  await expect(
+    screen.findByText(classifiedText(PipelineColumn.DILIGENCE, 1)),
+  ).resolves.toBeVisible();
+  await expect(columnOf(ports, groupId, third)).resolves.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),

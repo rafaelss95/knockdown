@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { IconComponent } from '#source/client/design-system/icon';
 import {
+  Button,
   ButtonContent,
   buttonLook,
   ButtonSize,
@@ -45,6 +46,37 @@ export function Menu(props: MenuProps): ReactNode {
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
     </BaseMenu.Root>
+  );
+}
+
+export function SplitMenu(props: SplitMenuProps): ReactNode {
+  const look = buttonLook(ButtonTone.PRIMARY, ButtonSize.SMALL);
+  return (
+    <span className="split-button">
+      <Button isBusy={props.isBusy} onClick={props.onClick} size={ButtonSize.SMALL}>
+        {props.label}
+      </Button>
+      <BaseMenu.Root modal={false}>
+        <Tooltip label={props.menuLabel}>
+          <BaseMenu.Trigger
+            aria-label={props.menuLabel}
+            className={look.className}
+            data-size={look.size}
+          >
+            <ChevronDownIcon />
+          </BaseMenu.Trigger>
+        </Tooltip>
+        <BaseMenu.Portal>
+          <BaseMenu.Positioner
+            align={MenuAlignment.END}
+            className="menu-positioner"
+            sideOffset={MENU_OFFSET_IN_PIXELS}
+          >
+            <BaseMenu.Popup className="menu-panel menu-list">{props.children}</BaseMenu.Popup>
+          </BaseMenu.Positioner>
+        </BaseMenu.Portal>
+      </BaseMenu.Root>
+    </span>
   );
 }
 
@@ -210,6 +242,14 @@ type AnchoredMenuProps = {
   isOpen: boolean;
   label: string;
   onClose: () => void;
+};
+
+type SplitMenuProps = {
+  children: ReactNode;
+  isBusy: boolean;
+  label: string;
+  menuLabel: string;
+  onClick: () => unknown;
 };
 
 type MenuTriggerProps = {

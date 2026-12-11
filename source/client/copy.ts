@@ -1404,6 +1404,10 @@ export function archivedDoneText(count: number): string {
   return count === 1 ? '1 lote arquivado.' : `${String(count)} lotes arquivados.`;
 }
 
+export function moveToColumnText(column: string): string {
+  return `Mover para ${column}`;
+}
+
 export function classifiedText(column: PipelineColumn, changedCount: number): string {
   const moved = changedCount === 1 ? '1 lote movido' : `${String(changedCount)} lotes movidos`;
   return `${moved} para ${pipelineColumnLabel(column)}.`;
