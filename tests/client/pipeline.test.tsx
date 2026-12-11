@@ -228,7 +228,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   const reopened = await openDialog(document.body, copy.rulesAndAutomation);
   const [savedVote] = await within(reopened).findAllByRole('combobox');
   expect(savedVote).toHaveTextContent('Maioria das cotas');
-  await chooseOption(savedVote ?? reopened, 'Todos');
+  await chooseOption(savedVote ?? reopened, copy.anyChoice);
   fireEvent.click(within(reopened).getByRole('button', { name: copy.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
   fireEvent.click(within(ask).getByRole('button', { name: copy.cancel }));

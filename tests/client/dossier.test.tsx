@@ -29,24 +29,24 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   );
   expect(document.body).toHaveTextContent('Gerado por first');
   expect(document.body).toHaveTextContent('R$ 101.425,89');
-  expect(section('Planilha de custos')).toHaveTextContent('Agregado a detalhar');
-  expect(section('Dados do lote e suas evidências')).toHaveTextContent(copy.filterPrice);
-  expect(section('Dívidas')).toHaveTextContent(copy.emptyDebts);
-  expect(section('Histórico')).toHaveTextContent('list.csv');
+  expect(section(copy.costSheet)).toHaveTextContent('Agregado a detalhar');
+  expect(section(copy.lotFacts)).toHaveTextContent(copy.filterPrice);
+  expect(section(copy.debtList)).toHaveTextContent(copy.emptyDebts);
+  expect(section(copy.history)).toHaveTextContent('list.csv');
   await waitFor(() => {
     expect(within(appBar()).getByRole('link', { name: copy.lots })).toHaveAttribute(
       'href',
       `/groups/${groupId}`,
     );
   });
-  const checklist = section('Checklist de diligência');
+  const checklist = section(copy.checklist);
   const [first] = within(checklist).getAllByRole('listitem');
   fireEvent.click(within(first ?? checklist).getByRole('button'));
   const item = await screen.findByRole('dialog');
   fireEvent.input(within(item).getByLabelText(copy.note), { target: { value: 'Tudo certo' } });
   fireEvent.click(within(item).getByRole('button', { name: copy.save }));
   await waitFor(() => {
-    expect(section('Checklist de diligência')).toHaveTextContent('Tudo certo');
+    expect(section(copy.checklist)).toHaveTextContent('Tudo certo');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -62,8 +62,8 @@ test('exports the dossier with the sections the person chose', async () => {
   await waitFor(() => {
     expect(print).toHaveBeenCalledWith();
   });
-  expect(section('Histórico').closest('[data-print]')).toHaveAttribute('data-print', 'hidden');
-  expect(section('Planilha de custos').closest('.print-part')).not.toHaveAttribute('data-print');
+  expect(section(copy.history).closest('[data-print]')).toHaveAttribute('data-print', 'hidden');
+  expect(section(copy.costSheet).closest('.print-part')).not.toHaveAttribute('data-print');
 });
 
 test('simulates another group without changing the deal', async () => {

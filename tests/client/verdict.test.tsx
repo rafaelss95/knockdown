@@ -88,7 +88,7 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
   const { opportunityId } = await judgedLot(WHOLE_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 2, name: copy.verdict });
-  const verdict = section('Veredito');
+  const verdict = section(copy.verdict);
   expect(verdict).toHaveTextContent('abaixo do alvo');
   expect(verdict).toHaveTextContent('retorno 15,92% no lance de R$ 90.000,00');
   expect(verdict).toHaveTextContent('alvo 20,00%');
@@ -120,7 +120,7 @@ test('lists the verdict of each upcoming auction stage', async () => {
   });
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 3, name: copy.verdictStages });
-  const verdict = section('Veredito');
+  const verdict = section(copy.verdict);
   expect(verdict).toHaveTextContent('Vale a pena');
   expect(verdict).toHaveTextContent('no lance de R$ 60.000,00');
   expect(verdict).toHaveTextContent(
@@ -159,7 +159,7 @@ test('sums up the lots worth buying at the top of the list', async () => {
   });
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 2, name: copy.todaySummary });
-  const digest = section('Resumo de hoje');
+  const digest = section(copy.todaySummary);
   expect(digest).toHaveTextContent(copy.todayAuctionsPrefix);
   expect(within(digest).getByText(copy.todayWorthwhileNow).closest('div')).toHaveTextContent(
     'Valem a pena agora1',
@@ -181,7 +181,7 @@ test('tells how many active lots the group assumptions reach', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}/settings`);
   await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  expect(section('Premissas do grupo')).toHaveTextContent('Afeta 1 lote ativo.');
+  expect(section(copy.assumptions)).toHaveTextContent('Afeta 1 lote ativo.');
 });
 
 test('marks a lot that loses money in the list', async () => {
@@ -198,10 +198,10 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  expect(section('Premissas do grupo')).toHaveTextContent(
+  expect(section(copy.assumptions)).toHaveTextContent(
     'Nenhum lote ativo usa estas premissas agora.',
   );
-  const panel = await openDialog(section('Premissas do grupo'), 'Editar premissas');
+  const panel = await openDialog(section(copy.assumptions), 'Editar premissas');
   const target = within(panel).getByLabelText(copy.targetReturn);
   expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');
   expect(within(panel).getByLabelText(copy.monthsToSale)).toHaveAttribute(
@@ -220,9 +220,9 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   fireEvent.click(within(panel).getByRole('button', { name: copy.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(section('Premissas do grupo')).toHaveTextContent('20,00');
+    expect(section(copy.assumptions)).toHaveTextContent('20,00');
   });
-  const saved = await openDialog(section('Premissas do grupo'), 'Editar premissas');
+  const saved = await openDialog(section(copy.assumptions), 'Editar premissas');
   expect(within(saved).getByLabelText(copy.targetReturn)).toHaveValue('20,00');
   expect(within(saved).getByLabelText(copy.assumedRenovation)).toHaveValue('15.000,00');
   expect(within(saved).getByLabelText(copy.monthsToSale)).toHaveValue('12');
@@ -235,7 +235,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(ask).getByRole('button', { name: copy.confirm }));
   await dialogClosed();
-  expect(section('Premissas do grupo')).toHaveTextContent('20,00');
+  expect(section(copy.assumptions)).toHaveTextContent('20,00');
 });
 
 type JudgedLot = {
@@ -248,7 +248,7 @@ test('saves a sale price per square meter for a city', async () => {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  const panel = await openDialog(section('Premissas do grupo'), 'Editar premissas');
+  const panel = await openDialog(section(copy.assumptions), 'Editar premissas');
   fireEvent.input(within(panel).getByLabelText(copy.city), { target: { value: 'Aracaju' } });
   fireEvent.input(within(panel).getByLabelText(copy.state), { target: { value: 'se' } });
   fireEvent.input(within(panel).getByLabelText(copy.neighborhood), {
@@ -262,7 +262,7 @@ test('saves a sale price per square meter for a city', async () => {
   });
   fireEvent.click(within(panel).getByRole('button', { name: copy.save }));
   await dialogClosed();
-  const saved = await openDialog(section('Premissas do grupo'), 'Editar premissas');
+  const saved = await openDialog(section(copy.assumptions), 'Editar premissas');
   expect(within(saved).getAllByLabelText(copy.state)).toHaveLength(CITY_ROW_COUNT);
   const [state] = within(saved).getAllByLabelText(copy.state);
   expect(state).toHaveValue('SE');
@@ -292,7 +292,7 @@ test('compares the appraisal of a lot with its neighborhood', async () => {
   const expensive = lots.find((item) => item.lot.sourceIdentifier === 'three');
   openApplication(`/opportunities/${expensive?.id ?? ''}`);
   await screen.findByRole('heading', { level: 2, name: copy.verdict });
-  const verdict = section('Veredito');
+  const verdict = section(copy.verdict);
   expect(verdict).toHaveTextContent(copy.neighborhoodAppraisal);
   expect(verdict).toHaveTextContent('mediana do bairro (3 lotes)');
   expect(verdict).toHaveTextContent('(+100,00%)');

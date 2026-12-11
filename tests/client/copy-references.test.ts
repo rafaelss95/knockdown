@@ -6,7 +6,7 @@ import { repositoryRoot } from '#tests/repository-root';
 
 const internalReference = /\b(?:FR|NFR|D)-\d+\b|§\d/u;
 const visibleTextPattern =
-  /(?:name:\s*|By(?:LabelText|PlaceholderText|Text|Title)\(\s*|toHave(?:AccessibleDescription|AccessibleName|TextContent)\(\s*|open(?:Alert)?Dialog\([^,()]+,\s*(?:[^,()]+,\s*)?)'(?<literal>(?:[^'\\\n]|\\.)*)'/gu;
+  /(?:name:\s*|(?:factRow|panelSection|section)\(\s*|(?:chooseOption|chooseSuggestion|figureValue)\([^,()]+(?:\([^()]*\))?,\s*|By(?:LabelText|PlaceholderText|Text|Title)\(\s*|toHave(?:AccessibleDescription|AccessibleName|TextContent)\(\s*|open(?:Alert)?Dialog\([^,()]+,\s*(?:[^,()]+,\s*)?)'(?<literal>(?:[^'\\\n]|\\.)*)'/gu;
 
 function clientText(): string {
   const folder = join(repositoryRoot(), 'source', 'client');

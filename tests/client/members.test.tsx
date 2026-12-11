@@ -31,7 +31,7 @@ function section(name: string): HTMLElement {
 
 test('invites a person, shows the invitation as pending, and cancels it', async () => {
   const groupId = await openMembers();
-  const members = section('Sócios');
+  const members = section(copy.partners);
   expect(members).toHaveTextContent('owner@example.test');
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
@@ -58,9 +58,11 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   const pending = section('Convites pendentes · 1');
   expect(pending).toHaveTextContent('partner@example.test');
   expect(pending).toHaveTextContent(/convite enviado em \d{2}\/\d{2} · ainda não aceitou/u);
-  expect(section('Sócios')).not.toHaveTextContent('partner@example.test');
-  expect(within(section('Sócios')).getByText(copy.adminRole)).not.toHaveAttribute('data-example');
-  expect(section('Métricas do piloto')).toHaveTextContent(copy.calculationPending);
+  expect(section(copy.partners)).not.toHaveTextContent('partner@example.test');
+  expect(within(section(copy.partners)).getByText(copy.adminRole)).not.toHaveAttribute(
+    'data-example',
+  );
+  expect(section(copy.pilotMetrics)).toHaveTextContent(copy.calculationPending);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const again = await openDialog(document.body, copy.inviteByEmail);
   fireEvent.input(within(again).getByLabelText(copy.email), {
@@ -149,16 +151,16 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   await joinGroup(worker.ports, groupPath, 'third@example.test');
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(screen.findByText('3 membros · admin: owner')).resolves.toBeVisible();
-  const members = section('Sócios');
+  const members = section(copy.partners);
   const partnerRow = within(members).getByText(PARTNER_EMAIL).closest('tr') ?? members;
   fireEvent.click(within(partnerRow).getByRole('button', { name: copy.makeAdmin }));
   await expect(screen.findByText('3 membros · admin: owner, partner')).resolves.toBeVisible();
-  const thirdRow = within(section('Sócios')).getByText('third@example.test').closest('tr');
+  const thirdRow = within(section(copy.partners)).getByText('third@example.test').closest('tr');
   const confirm = await openAlertDialog(thirdRow ?? document.body, copy.remove, copy.removeMember);
   expect(within(confirm).getByText(/third perde o acesso aos lotes/u)).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.confirm }));
   await expect(screen.findByText('2 membros · admin: owner, partner')).resolves.toBeVisible();
-  const ownerRow = within(section('Sócios')).getByText('owner@example.test').closest('tr');
+  const ownerRow = within(section(copy.partners)).getByText('owner@example.test').closest('tr');
   fireEvent.click(
     within(ownerRow ?? document.body).getByRole('button', { name: copy.makePartner }),
   );

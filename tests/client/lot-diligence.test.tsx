@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
-import { copy } from '#source/client/copy';
+import { copy, lotFieldLabel } from '#source/client/copy';
+import { LotField } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog, shownDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -40,7 +41,7 @@ function type(field: HTMLElement, value: string): void {
 }
 
 async function openFact(label: string): Promise<HTMLElement> {
-  const facts = section('Dados do lote e suas evidências');
+  const facts = section(copy.lotFacts);
   fireEvent.click(within(facts).getByRole('button', { name: new RegExp(`^${label}`, 'u') }));
   return screen.findByRole('dialog', { name: label });
 }
@@ -51,7 +52,7 @@ async function saveFact(form: HTMLElement): Promise<void> {
 }
 
 function factRow(label: string): HTMLElement {
-  return within(section('Dados do lote e suas evidências')).getByRole('button', {
+  return within(section(copy.lotFacts)).getByRole('button', {
     name: new RegExp(`^${label}`, 'u'),
   });
 }
@@ -75,9 +76,9 @@ test('records a value of the lot with its evidence and keeps its history', async
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await saveFact(price);
   await waitFor(() => {
-    expect(factRow('Preço')).toHaveTextContent('R$ 95.000,00');
+    expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent('R$ 95.000,00');
   });
-  expect(factRow('Preço')).toHaveTextContent('Confirmado · Edital');
+  expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent('Confirmado · Edital');
   const history = await openFact('Preço');
   expect(history).toHaveTextContent(copy.fieldHistory);
   expect(history).toHaveTextContent('R$ 90.000,00 · Informado');
@@ -107,7 +108,7 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   type(within(saleType).getByLabelText(copy.source), 'Edital');
   await saveFact(saleType);
   await waitFor(() => {
-    expect(factRow('Modalidade de venda')).toHaveTextContent('Venda direta');
+    expect(factRow(lotFieldLabel(LotField.SALE_TYPE))).toHaveTextContent('Venda direta');
   });
   const floor = await openFact('Andar');
   type(within(floor).getByLabelText(copy.value), '0');
@@ -115,7 +116,7 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   type(within(floor).getByLabelText(copy.source), 'Matrícula');
   await saveFact(floor);
   await waitFor(() => {
-    expect(factRow('Andar')).toHaveTextContent(copy.groundFloor);
+    expect(factRow(lotFieldLabel(LotField.FLOOR))).toHaveTextContent(copy.groundFloor);
   });
   const bathrooms = await openFact('Banheiros');
   type(within(bathrooms).getByLabelText(copy.value), '2,5');
@@ -125,7 +126,7 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   type(within(bathrooms).getByLabelText(copy.source), 'Fotos');
   await saveFact(bathrooms);
   await waitFor(() => {
-    expect(factRow('Banheiros')).toHaveTextContent('2');
+    expect(factRow(lotFieldLabel(LotField.BATHROOMS))).toHaveTextContent('2');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -133,7 +134,7 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
 test('saves the sale terms and lists their versions', async () => {
   await openNewLot();
   expect(screen.getByText(copy.auctionDatesPending)).toBeVisible();
-  const terms = await openDialog(section('Condições de venda'), 'Alterar condições de venda');
+  const terms = await openDialog(section(copy.saleTerms), 'Alterar condições de venda');
   type(within(terms).getByLabelText(copy.auctioneer), 'Leilões Sergipe');
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText(copy.stageTime).at(0) ?? terms, '10:00');
@@ -144,30 +145,32 @@ test('saves the sale terms and lists their versions', async () => {
   fireEvent.click(within(terms).getByRole('button', { name: copy.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(section('Condições de venda')).toHaveTextContent(copy.saleTermsHistory);
+    expect(section(copy.saleTerms)).toHaveTextContent(copy.saleTermsHistory);
   });
-  expect(section('Condições de venda')).toHaveTextContent('Leilões Sergipe');
+  expect(section(copy.saleTerms)).toHaveTextContent('Leilões Sergipe');
   expect(screen.getByText('1ª praça · 10/01 · faltam 32 dias')).toHaveAttribute(
     'data-tone',
     'warning',
   );
-  expect(section('Condições de venda')).toHaveTextContent('R$ 80.000,00');
-  expect(section('Condições de venda')).toHaveTextContent('10 de jan. de 2027 às 10:00');
+  expect(section(copy.saleTerms)).toHaveTextContent('R$ 80.000,00');
+  expect(section(copy.saleTerms)).toHaveTextContent('10 de jan. de 2027 às 10:00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('saves the links of the documents and answers the checklist', async () => {
   await openNewLot();
-  fireEvent.click(within(section('Documentos')).getByRole('button', { name: /^Link do edital/u }));
+  fireEvent.click(
+    within(section(copy.documents)).getByRole('button', { name: /^Link do edital/u }),
+  );
   const documents = await screen.findByRole('dialog', { name: copy.editLinks });
   type(within(documents).getByLabelText(copy.noticeLink), 'https://example.test/edital.pdf');
   fireEvent.click(within(documents).getByRole('button', { name: copy.save }));
   await waitFor(() => {
     expect(
-      within(section('Documentos')).getByRole('link', { name: copy.noticeLink }),
+      within(section(copy.documents)).getByRole('link', { name: copy.noticeLink }),
     ).toHaveAttribute('href', 'https://example.test/edital.pdf');
   });
-  const checklist = section('Checklist de diligência');
+  const checklist = section(copy.checklist);
   const [first] = within(checklist).getAllByRole('listitem');
   const trigger = within(first ?? checklist).getByRole('button');
   fireEvent.click(trigger);
@@ -176,14 +179,14 @@ test('saves the links of the documents and answers the checklist', async () => {
   type(within(item).getByLabelText(copy.note), 'Ver com o advogado');
   fireEvent.click(within(item).getByRole('button', { name: copy.save }));
   await waitFor(() => {
-    expect(section('Checklist de diligência')).toHaveTextContent('Ver com o advogado');
+    expect(section(copy.checklist)).toHaveTextContent('Ver com o advogado');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('records a debt the buyer pays and removes it', async () => {
   await openNewLot();
-  fireEvent.click(within(section('Dívidas')).getByRole('button', { name: copy.addDebt }));
+  fireEvent.click(within(section(copy.debtList)).getByRole('button', { name: copy.addDebt }));
   const dialog = await screen.findByRole('dialog', { name: copy.addDebt });
   expect(within(dialog).queryByLabelText(copy.otherDebtWhat)).toBeNull();
   await chooseOption(within(dialog).getByLabelText(copy.debtKind), 'Outra');
@@ -203,24 +206,24 @@ test('records a debt the buyer pays and removes it', async () => {
   type(within(dialog).getByLabelText(copy.debtYear), '2025');
   fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   await waitFor(() => {
-    expect(section('Dívidas')).toHaveTextContent('Dívidas que o comprador paga: R$ 1.000,00');
+    expect(section(copy.debtList)).toHaveTextContent('Dívidas que o comprador paga: R$ 1.000,00');
   });
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: copy.addDebt })).toBeNull();
   });
-  expect(section('Dívidas')).toHaveTextContent(
+  expect(section(copy.debtList)).toHaveTextContent(
     'Chance de ficar com o comprador: alta, o edital põe a dívida no comprador.',
   );
-  fireEvent.click(within(section('Dívidas')).getByRole('button', { name: copy.remove }));
+  fireEvent.click(within(section(copy.debtList)).getByRole('button', { name: copy.remove }));
   await waitFor(() => {
-    expect(section('Dívidas')).toHaveTextContent(copy.emptyDebts);
+    expect(section(copy.debtList)).toHaveTextContent(copy.emptyDebts);
   });
 });
 
 test('records a professional review of the assumptions it covers', async () => {
   await openNewLot();
   const reviews = await openDialog(
-    section('Revisões profissionais'),
+    section(copy.professionalReviews),
     'Registrar uma revisão profissional',
   );
   type(within(reviews).getByLabelText(copy.professionalName), 'Dra. Lima');
@@ -232,14 +235,14 @@ test('records a professional review of the assumptions it covers', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(reviews).getByRole('button', { name: copy.save }));
   await waitFor(() => {
-    expect(section('Revisões profissionais')).toHaveTextContent('Dra. Lima (OAB 123)');
+    expect(section(copy.professionalReviews)).toHaveTextContent('Dra. Lima (OAB 123)');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('reads the record text, saves the reading, and lists its alerts', async () => {
   await openNewLot();
-  const panel = section('Matrícula e edital');
+  const panel = section(copy.recordReading);
   expect(panel).toHaveTextContent('Nenhum alerta com o que foi registrado');
   expect(panel).toHaveTextContent('Risco geral: Baixo.');
   const reading = await openDialog(panel, READING_TITLE);
@@ -266,9 +269,9 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(reading).getByRole('button', { name: copy.save }));
   await waitFor(() => {
-    expect(section('Matrícula e edital')).toHaveTextContent('Parte ideal:');
+    expect(section(copy.recordReading)).toHaveTextContent('Parte ideal:');
   });
-  const saved = section('Matrícula e edital');
+  const saved = section(copy.recordReading);
   expect(saved).toHaveTextContent('Hipoteca sem a intimação do credor confirmada');
   expect(saved).toHaveTextContent('Usufruto: quem tem o direito');
   expect(saved.querySelector('[data-tone="danger"]')).not.toBeNull();
@@ -289,7 +292,7 @@ test('sums up the property and sends each pending item to Conferir', async () =>
   const scroll = vi.fn<() => void>();
   Element.prototype.scrollIntoView = scroll;
   await openNewLot();
-  const summary = section('Resumo do imóvel');
+  const summary = section(copy.propertySummary);
   expect(
     within(summary).getByText(copy.minimumBid).closest('dt')?.nextElementSibling,
   ).toHaveTextContent('R$ 90.000,00');
@@ -299,7 +302,7 @@ test('sums up the property and sends each pending item to Conferir', async () =>
   expect(within(summary).getByText('Elevador').closest('dt')?.nextElementSibling).toHaveTextContent(
     copy.emptyCell,
   );
-  const pending = section('Pendências');
+  const pending = section(copy.pendingTitle);
   expect(pending).toHaveTextContent('links faltando');
   expect(screen.queryByRole('heading', { level: 2, name: copy.documents })).toBeNull();
   fireEvent.click(within(pending).getByRole('button', { name: /links faltando/u }));
@@ -308,7 +311,9 @@ test('sums up the property and sends each pending item to Conferir', async () =>
   ).resolves.toBeVisible();
   expect(screen.getByRole('tab', { name: copy.tabCheck })).toHaveAttribute('aria-selected', 'true');
   fireEvent.click(screen.getByRole('tab', { name: copy.tabDecide }));
-  fireEvent.click(within(section('Pendências')).getByRole('button', { name: /dados faltando/u }));
+  fireEvent.click(
+    within(section(copy.pendingTitle)).getByRole('button', { name: /dados faltando/u }),
+  );
   await expect(
     screen.findByRole('heading', { level: 2, name: copy.lotFacts }),
   ).resolves.toBeVisible();

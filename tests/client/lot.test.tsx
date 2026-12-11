@@ -60,12 +60,12 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
       `/groups/${lot.groupId}`,
     );
   });
-  const ruler = section('Régua do negócio');
+  const ruler = section(copy.ruler);
   expect(ruler.querySelectorAll('rect.segment-bar-mark:not([data-weight="strong"])')).toHaveLength(
     TICK_COUNT,
   );
   expect(within(ruler).getByRole('slider', { name: copy.bidAmount })).toHaveValue('78556.78');
-  const sideCases = section('Cenários');
+  const sideCases = section(copy.scenarioCases);
   expect(within(sideCases).queryByRole('table')).toBeNull();
   expect(within(sideCases).queryByRole('button', { name: copy.viewTable })).toBeNull();
   for (const name of ['Otimista', 'Provável', 'Pessimista']) {
@@ -93,18 +93,18 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
 
 test('tests another bid on the ruler and uses it in the scenario', async () => {
   const lot = await openReferenceLot();
-  const ruler = section('Régua do negócio');
+  const ruler = section(copy.ruler);
   const hammer = within(ruler).getByRole('slider', { name: copy.bidAmount });
   fireEvent.change(hammer, { target: { value: '100000' } });
   await waitFor(() => {
-    expect(figureValue(ruler, 'Lance')).toHaveTextContent('R$ 100.000,00');
+    expect(figureValue(ruler, copy.bidAmount)).toHaveTextContent('R$ 100.000,00');
   });
   expect(lot.requests).toContain(
     `GET /api/opportunities/${lot.opportunityId}/simulation?bid=10000000`,
   );
   fireEvent.keyDown(hammer, { key: 'PageDown' });
   await waitFor(() => {
-    expect(figureValue(ruler, 'Lance')).toHaveTextContent('R$ 99.000,00');
+    expect(figureValue(ruler, copy.bidAmount)).toHaveTextContent('R$ 99.000,00');
   });
   fireEvent.keyDown(hammer, { key: 'ArrowLeft' });
   await waitFor(() => {
@@ -114,12 +114,12 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
   });
   fireEvent.click(within(ruler).getByRole('button', { name: copy.applyBidToScenario }));
   await expect(screen.findByText(copy.bidUsedInScenario)).resolves.toBeVisible();
-  expect(section('Cenário')).toHaveTextContent('R$ 98.900,00');
+  expect(section(copy.scenario)).toHaveTextContent('R$ 98.900,00');
 });
 
 test('saves the scenario and shows what is missing to calculate', async () => {
   await openReferenceLot();
-  const scenario = await openDialog(section('Cenário'), 'Ajustar cenário');
+  const scenario = await openDialog(section(copy.scenario), copy.editScenario);
   fireEvent.input(within(scenario).getByLabelText('Preço de venda (R$)'), {
     target: { value: '' },
   });
@@ -134,7 +134,7 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
-  const form = await openDialog(section('Planilha de custos'), 'Adicionar linha');
+  const form = await openDialog(section(copy.costSheet), 'Adicionar linha');
   fireEvent.input(within(form).getByLabelText(copy.label), {
     target: { value: 'Reforma da cozinha' },
   });
@@ -146,7 +146,7 @@ test('adds, edits, and removes a cost line', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.save }));
   await dialogClosed();
-  const added = await within(section('Planilha de custos')).findByText('Reforma da cozinha');
+  const added = await within(section(copy.costSheet)).findByText('Reforma da cozinha');
   const item = added.closest('li') ?? document.body;
   expect(item).toHaveTextContent('R$ 10.000,00');
   expect(item).toHaveTextContent(copy.onboardingClassConfirmed);
@@ -155,16 +155,16 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.input(within(edit).getByLabelText(copy.label), { target: { value: 'Pintura' } });
   fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await dialogClosed();
-  const painted = await within(section('Planilha de custos')).findByText('Pintura');
+  const painted = await within(section(copy.costSheet)).findByText('Pintura');
   fireEvent.click(within(painted.closest('li') ?? document.body).getByRole('button'));
   const removal = await screen.findByRole('dialog', { name: 'Pintura' });
   fireEvent.click(within(removal).getByRole('button', { name: copy.remove }));
   fireEvent.keyDown(removal, { key: 'Escape' });
   await dialogClosed();
   await waitFor(() => {
-    expect(within(section('Planilha de custos')).queryByText('Pintura')).toBeNull();
+    expect(within(section(copy.costSheet)).queryByText('Pintura')).toBeNull();
   });
-  const blank = await openDialog(section('Planilha de custos'), 'Adicionar linha');
+  const blank = await openDialog(section(copy.costSheet), 'Adicionar linha');
   fireEvent.submit(within(blank).getByRole('button', { name: copy.save }).closest('form') ?? blank);
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome para a linha de custo.',
