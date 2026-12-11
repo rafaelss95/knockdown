@@ -159,6 +159,8 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   await openReferenceLot();
   const bids = await openDialog(section('Lances deste lote'), 'Registrar lance');
   type(within(bids).getByLabelText('Caução'), 'muito');
+  expect(within(bids).getByLabelText('Caução')).toHaveValue('');
+  type(within(bids).getByLabelText('Caução'), '1,2,3');
   fireEvent.click(within(bids).getByRole('button', { name: 'Salvar' }));
   await expect(within(bids).findByRole('alert')).resolves.toHaveTextContent(
     'A caução precisa ser um valor de zero ou mais.',

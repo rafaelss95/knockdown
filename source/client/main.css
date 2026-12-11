@@ -2254,6 +2254,7 @@ textarea,
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: clip;
 }
 
 .filter-note {
@@ -3468,7 +3469,7 @@ textarea.field-control {
 .side-sheet[data-layout="footer"] .sheet-content {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
   padding: 0;
 }
 
@@ -3481,6 +3482,7 @@ textarea.field-control {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 1.5rem 1rem;
+  position: relative;
 }
 
 .filter-form > .sheet-actions {
@@ -6000,7 +6002,7 @@ li:last-child > .row-trigger {
 }
 
 .dialog-body:has(> .dialog-form[data-layout="fixed"]) {
-  overflow: hidden;
+  overflow: clip;
 }
 
 .dialog-scroll {
@@ -6012,6 +6014,7 @@ li:last-child > .row-trigger {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.125rem;
+  position: relative;
 }
 
 .dialog-form[data-layout="fixed"] > .dialog-actions {

@@ -8,6 +8,7 @@ import {
   propertyKindLabel,
   rangeText,
   saleTypeLabel,
+  stateNameOf,
   verdictLabel,
 } from '#source/client/copy.ts';
 import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format.ts';
@@ -45,7 +46,10 @@ export function filterChips(filter: ListFilter): FilterChip[] {
 function textChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filter.state.length > 0) {
-    chips.push({ label: `${copy.state}: ${filter.state}`, remaining: { ...filter, state: '' } });
+    chips.push({
+      label: `${copy.state}: ${stateNameOf(filter.state)}`,
+      remaining: { ...filter, state: '' },
+    });
   }
   if (filter.city.length > 0) {
     chips.push({ label: `${copy.city}: ${filter.city}`, remaining: { ...filter, city: '' } });

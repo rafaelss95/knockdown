@@ -52,7 +52,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     expect.any(String),
     'Apartamento',
     expect.any(String),
-    'Estado: SE',
+    'Estado: Sergipe',
     'Cidade: Aracaju',
     'Bairro: Atalaia',
     'Leilão em até 7 dias',

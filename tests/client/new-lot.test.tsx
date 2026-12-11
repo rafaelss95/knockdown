@@ -29,7 +29,7 @@ test('adds a lot by hand and opens it', async () => {
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite o estado com duas letras, como SE.',
   );
-  await chooseOption(screen.getByLabelText('Estado'), 'SE');
+  await chooseOption(screen.getByLabelText('Estado'), 'Sergipe');
   type('Cidade', 'Aracaju');
   type('Preço', '120.000,00');
   await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Terreno');
@@ -75,7 +75,7 @@ test('fills the address from the CEP and locks what it brought', async () => {
   expect(screen.getByLabelText('Logradouro')).toBeDisabled();
   expect(screen.getByLabelText('Bairro')).toHaveValue('');
   expect(screen.getByLabelText('Bairro')).toBeEnabled();
-  expect(screen.getByLabelText('Estado')).toHaveTextContent('SE');
+  expect(screen.getByLabelText('Estado')).toHaveTextContent('Sergipe');
   await waitFor(() => {
     expect(screen.getByLabelText('Cidade')).toHaveTextContent('Aracaju');
   });
@@ -122,9 +122,24 @@ test('clears the city and the district when the state changes and unlocks on a n
     expect(screen.getByLabelText('Bairro')).toBeEnabled();
   });
   expect(screen.getByLabelText('Bairro')).toHaveValue('Centro');
-  await chooseOption(screen.getByLabelText('Estado'), 'AL');
+  await chooseOption(screen.getByLabelText('Estado'), 'Alagoas');
   expect(screen.getByLabelText('Bairro')).toHaveValue('');
   expect(screen.getByLabelText('Cidade')).toHaveValue('');
   await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Casa');
   expect(screen.queryByLabelText('Andar')).toBeNull();
+});
+
+test('keeps only digits in number fields and shapes the CEP as it is typed', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
+  await screen.findByRole('heading', { name: 'Registrar lote' });
+  type('Andar', '1a2º');
+  expect(screen.getByLabelText('Andar')).toHaveValue('12');
+  type('Número', 'S/N');
+  expect(screen.getByLabelText('Número')).toHaveValue('');
+  type('Preço', 'R$ 1.200,50x');
+  expect(screen.getByLabelText('Preço')).toHaveValue('1.200,50');
+  type('CEP', '490001234');
+  expect(screen.getByLabelText('CEP')).toHaveValue('49000-123');
 });

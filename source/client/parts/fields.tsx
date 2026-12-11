@@ -10,11 +10,15 @@ import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { MultipleSelect, Select } from '#source/client/parts/select.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 
+const POSTAL_CODE_LENGTH = 8;
+const POSTAL_CODE_PREFIX_LENGTH = 5;
+
 export enum TextKind {
   DATE = 'date',
   DECIMAL = 'decimal',
   EMAIL = 'email',
   NUMERIC = 'numeric',
+  POSTAL_CODE = 'postal-code',
   SEARCH = 'search',
   TEXT = 'text',
   TIME = 'time',
@@ -29,7 +33,14 @@ export function TextField(props: TextFieldProps): ReactNode {
       className="field-control"
       defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
       inputMode={inputModeOf(props.kind)}
-      onValueChange={(next) => props.onChange?.(next)}
+      onInput={(event) => {
+        const field = event.currentTarget;
+        const cleaned = cleanedText(props.kind, field.value);
+        if (cleaned !== field.value) {
+          field.value = cleaned;
+        }
+      }}
+      onValueChange={(next) => props.onChange?.(cleanedText(props.kind, next))}
       placeholder={props.placeholder}
       required={props.isRequired}
       type={inputTypeOf(props.kind)}
@@ -341,6 +352,31 @@ export function FileField(props: FileFieldProps): ReactNode {
   );
 }
 
+function cleanedText(kind: TextKind | undefined, text: string): string {
+  switch (kind) {
+    case TextKind.DECIMAL:
+      return text.replaceAll(/[^\d.,]/gu, '');
+    case TextKind.NUMERIC:
+      return text.replaceAll(/\D/gu, '');
+    case TextKind.POSTAL_CODE:
+      return postalCodeText(text.replaceAll(/\D/gu, '').slice(0, POSTAL_CODE_LENGTH));
+    case TextKind.DATE:
+    case TextKind.EMAIL:
+    case TextKind.SEARCH:
+    case TextKind.TEXT:
+    case TextKind.TIME:
+    case TextKind.URL:
+    case undefined:
+      return text;
+  }
+}
+
+function postalCodeText(digits: string): string {
+  return digits.length > POSTAL_CODE_PREFIX_LENGTH
+    ? `${digits.slice(0, POSTAL_CODE_PREFIX_LENGTH)}-${digits.slice(POSTAL_CODE_PREFIX_LENGTH)}`
+    : digits;
+}
+
 function inputTypeOf(kind: TextKind | undefined): string {
   switch (kind) {
     case TextKind.DATE:
@@ -355,6 +391,7 @@ function inputTypeOf(kind: TextKind | undefined): string {
       return 'url';
     case TextKind.DECIMAL:
     case TextKind.NUMERIC:
+    case TextKind.POSTAL_CODE:
     case TextKind.TEXT:
     case undefined:
       return 'text';
@@ -366,6 +403,7 @@ function inputModeOf(kind: TextKind | undefined): InputMode {
     case TextKind.DECIMAL:
       return 'decimal';
     case TextKind.NUMERIC:
+    case TextKind.POSTAL_CODE:
       return 'numeric';
     case TextKind.DATE:
     case TextKind.EMAIL:

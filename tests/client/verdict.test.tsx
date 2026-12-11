@@ -179,7 +179,7 @@ test('marks a lot that loses money in the list', async () => {
   expect(row).toHaveTextContent('dá prejuízo já no lance mínimo');
 });
 
-test('saves the group assumptions on the members page and refuses a negative one', async () => {
+test('saves the group assumptions on the members page and keeps the minus sign out', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
@@ -222,11 +222,15 @@ test('saves the group assumptions on the members page and refuses a negative one
     within(saved).getByLabelText('Reforma por lote, quando o lote não tem área (R$)'),
     { target: { value: '-5' } },
   );
-  fireEvent.click(within(saved).getByRole('button', { name: 'Salvar' }));
-  await expect(within(saved).findByRole('alert')).resolves.toHaveTextContent(
-    'Um valor está negativo',
-  );
+  expect(
+    within(saved).getByLabelText('Reforma por lote, quando o lote não tem área (R$)'),
+  ).toHaveValue('5');
+  fireEvent.click(within(saved).getByRole('button', { name: 'Cancelar' }));
+  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(ask).getByRole('button', { name: 'Confirmar' }));
+  await dialogClosed();
+  expect(section('Premissas do grupo')).toHaveTextContent('20,00');
 });
 
 type JudgedLot = {

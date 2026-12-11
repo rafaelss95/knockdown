@@ -58,6 +58,8 @@ test('records a value of the lot with its evidence and keeps its history', async
   await openNewLot();
   const price = await openFact('Preço');
   type(within(price).getByLabelText('Valor'), 'abc');
+  expect(within(price).getByLabelText('Valor')).toHaveValue('');
+  type(within(price).getByLabelText('Valor'), '1,2,3');
   fireEvent.click(within(price).getByRole('button', { name: 'Salvar' }));
   await expect(within(price).findByRole('alert')).resolves.toHaveTextContent(
     'Esse tipo de valor não serve para este dado.',
@@ -112,10 +114,7 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   });
   const bathrooms = await openFact('Banheiros');
   type(within(bathrooms).getByLabelText('Valor'), '2,5');
-  fireEvent.click(within(bathrooms).getByRole('button', { name: 'Salvar' }));
-  await expect(within(bathrooms).findByRole('alert')).resolves.toHaveTextContent(
-    'Esse tipo de valor não serve para este dado.',
-  );
+  expect(within(bathrooms).getByLabelText('Valor')).toHaveValue('25');
   type(within(bathrooms).getByLabelText('Valor'), '2');
   await chooseOption(within(bathrooms).getByLabelText('Evidência'), 'Confirmado');
   type(within(bathrooms).getByLabelText('Fonte'), 'Fotos');
@@ -133,7 +132,7 @@ test('saves the sale terms and lists their versions', async () => {
   type(within(terms).getByLabelText('Leiloeiro'), 'Leilões Sergipe');
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText('Horário da praça').at(0) ?? terms, '10:00');
-  type(within(terms).getAllByLabelText('Lance mínimo').at(0) ?? terms, 'x');
+  type(within(terms).getAllByLabelText('Lance mínimo').at(0) ?? terms, '1,2,3');
   fireEvent.click(within(terms).getByRole('button', { name: 'Salvar' }));
   await expect(within(terms).findByRole('alert')).resolves.toHaveTextContent(
     'O lance mínimo de uma praça',
@@ -189,6 +188,8 @@ test('records a debt the buyer pays and removes it', async () => {
   await chooseOption(within(dialog).getByLabelText('Tipo de dívida'), 'Outra');
   type(within(dialog).getByLabelText('Qual é a dívida'), 'Taxa de lixo');
   type(within(dialog).getByLabelText('Ano do exercício'), 'dois mil');
+  expect(within(dialog).getByLabelText('Ano do exercício')).toHaveValue('');
+  type(within(dialog).getByLabelText('Ano do exercício'), '20250');
   type(within(dialog).getByLabelText('Principal'), '1.000,00');
   type(within(dialog).getByLabelText('Data da consulta'), '2026-12-01');
   type(within(dialog).getByLabelText('Link'), 'https://prefeitura.example.test/iptu');
@@ -280,6 +281,8 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
     within(again).getByLabelText('Extrajudicial: o devedor foi intimado para purgar a mora?'),
   ).toHaveTextContent('Sim');
   type(within(again).getByLabelText('Penhoras na matrícula'), 'duas');
+  expect(within(again).getByLabelText('Penhoras na matrícula')).toHaveValue('');
+  type(within(again).getByLabelText('Penhoras na matrícula'), '99999999999999999999');
   fireEvent.click(within(again).getByRole('button', { name: 'Salvar' }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Confira o que vai a leilão',

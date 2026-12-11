@@ -68,7 +68,7 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   fireEvent.input(within(manual).getByLabelText('CEP'), { target: { value: '49000000' } });
   fireEvent.input(within(manual).getByLabelText('Logradouro'), { target: { value: 'Rua Nova' } });
   fireEvent.input(within(manual).getByLabelText('Número'), { target: { value: '9' } });
-  await chooseOption(within(manual).getByLabelText('Estado'), 'SE');
+  await chooseOption(within(manual).getByLabelText('Estado'), 'Sergipe');
   fireEvent.click(within(manual).getByRole('button', { name: 'Salvar' }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u }),
@@ -233,7 +233,7 @@ test('filters by state, city, district, garage, and floor and clears the search'
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros · 1' }));
   const sheet = await screen.findByRole('dialog', { name: 'Filtros' });
   fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'Centro' } });
-  await chooseOption(within(sheet).getByLabelText('Estado'), 'SE');
+  await chooseOption(within(sheet).getByLabelText('Estado'), 'Sergipe');
   expect(within(sheet).getByLabelText('Bairro')).toHaveValue('');
   await chooseOption(await within(sheet).findByRole('combobox', { name: 'Cidade' }), 'Aracaju');
   fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'Jabotiana' } });

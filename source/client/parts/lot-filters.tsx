@@ -20,6 +20,7 @@ import {
   removeSearchText,
   saleTypeLabel,
   sortText,
+  stateNameOf,
   verdictLabel,
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
@@ -90,7 +91,9 @@ const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
 const COUNT_CHOICE_COUNT = 4;
 const stateOptions: readonly SelectOption[] = [
   { label: copy.anyCount, value: ANY_VALUE },
-  ...stateCodes.map((code) => ({ label: code, value: code })),
+  ...stateCodes
+    .map((code) => ({ label: stateNameOf(code), value: code }))
+    .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR')),
 ];
 const countOptions: readonly SelectOption[] = [
   { label: copy.anyCount, value: ANY_VALUE },

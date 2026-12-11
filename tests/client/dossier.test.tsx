@@ -71,6 +71,10 @@ test('simulates another group without changing the deal', async () => {
   fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo'), {
     target: { value: 'muito' },
   });
+  expect(screen.getByLabelText('Membro 4 · Aporte máximo')).toHaveValue('');
+  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo'), {
+    target: { value: '1,2,3' },
+  });
   fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite pelo menos um aporte',

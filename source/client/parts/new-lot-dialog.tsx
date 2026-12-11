@@ -13,6 +13,7 @@ import {
   copy,
   propertyKindLabel,
   saleTypeLabel,
+  stateNameOf,
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
@@ -27,10 +28,9 @@ const STATE_CODE_LENGTH = 2;
 const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
 const emptyCities: StateCities = { names: [], state: '' };
 const placeParts = ['address', 'city', 'district', 'state'] as const;
-const stateOptions: readonly SelectOption[] = stateCodes.map((code) => ({
-  label: code,
-  value: code,
-}));
+const stateOptions: readonly SelectOption[] = stateCodes
+  .map((code) => ({ label: stateNameOf(code), value: code }))
+  .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR'));
 const POSTAL_CODE_LENGTH = 8;
 const POSTAL_CODE_PREFIX_LENGTH = 5;
 const kindOptions = Object.values(PropertyKind).map((kind) => ({
@@ -146,7 +146,7 @@ export function NewLotFields(): ReactNode {
         <TextField
           autoComplete="postal-code"
           hint={isLooking ? copy.postalCodeLooking : copy.postalCodeHint}
-          kind={TextKind.NUMERIC}
+          kind={TextKind.POSTAL_CODE}
           label={copy.postalCode}
           name="postalCode"
           onChange={choosePostalCode}
