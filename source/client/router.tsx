@@ -1,20 +1,20 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
-import { BidsScreen } from '#source/client/screens/bids.tsx';
-import { BoardScreen } from '#source/client/screens/board.tsx';
-import { DossierScreen } from '#source/client/screens/dossier.tsx';
-import { GroupLotsScreen } from '#source/client/screens/group-lots.tsx';
-import { GroupSimulationScreen } from '#source/client/screens/group-simulation.tsx';
-import { GroupsScreen } from '#source/client/screens/groups.tsx';
-import { HomeScreen } from '#source/client/screens/home.tsx';
-import { ImportScreen } from '#source/client/screens/import.tsx';
-import { LotScreen } from '#source/client/screens/lot.tsx';
-import { MembersScreen } from '#source/client/screens/members.tsx';
-import { MissingScreen } from '#source/client/screens/missing.tsx';
-import { NewLotScreen } from '#source/client/screens/new-lot.tsx';
-import { OnboardingScreen } from '#source/client/screens/onboarding.tsx';
-import { TermsScreen } from '#source/client/screens/terms.tsx';
-import { VocabularyScreen } from '#source/client/screens/vocabulary.tsx';
+import { BidsScreen } from '#source/client/features/bids/bids-screen.tsx';
+import { BoardScreen } from '#source/client/features/board/board-screen.tsx';
+import { GroupsScreen } from '#source/client/features/groups/groups-screen.tsx';
+import { HomeScreen } from '#source/client/features/home/home-screen.tsx';
+import { ImportScreen } from '#source/client/features/imports/imports-screen.tsx';
+import { DossierScreen } from '#source/client/features/lot/dossier-screen.tsx';
+import { GroupSimulationScreen } from '#source/client/features/lot/group-simulation-screen.tsx';
+import { LotScreen } from '#source/client/features/lot/lot-screen.tsx';
+import { GroupLotsScreen } from '#source/client/features/lots/lots-screen.tsx';
+import { NewLotScreen } from '#source/client/features/lots/new-lot-screen.tsx';
+import { MembersScreen } from '#source/client/features/members/members-screen.tsx';
+import { MissingScreen } from '#source/client/features/missing/missing-screen.tsx';
+import { OnboardingScreen } from '#source/client/features/onboarding/onboarding-screen.tsx';
+import { TermsScreen } from '#source/client/features/terms/terms-screen.tsx';
+import { VocabularyScreen } from '#source/client/features/vocabulary/vocabulary-screen.tsx';
 
 export function ApplicationRoutes(): ReactNode {
   return (

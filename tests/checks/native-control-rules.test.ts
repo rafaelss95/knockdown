@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { nativeControlProblems } from '#source/checks/native-control-rules.ts';
 
-const parts = join('/repo', 'source', 'client', 'parts');
-const screens = join('/repo', 'source', 'client', 'screens');
+const parts = join('/repo', 'source', 'client', 'design-system');
+const screens = join('/repo', 'source', 'client', 'features', 'lots');
 
 test('keeps native fields and buttons inside the component files', () => {
   expect(nativeControlProblems(join(parts, 'fields', 'text-input.tsx'), '<input />')).toEqual([]);

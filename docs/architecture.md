@@ -23,7 +23,7 @@ source/
   application/     use cases and the ports they need
   adapters/        D1 repositories, Access identity, the JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
-  client/          the React app: routes, screens, parts, copy, formats, and API calls
+  client/          the React app: routes, features, the design system, copy, formats, and API calls
   contract/        the JSON shapes and enums that the API and the app share
   checks/          repository guardrails, never shipped
 ```
@@ -120,7 +120,7 @@ Every use case that changes data a member typed also adds an activity through `m
 
 ## Client
 
-`source/client` is the React 19 app that Vite builds into `dist` (D-77). `router.tsx` names the routes, `shell.tsx` holds the layout, the navigation, and the theme, and each route renders a screen from `screens`, built from the parts in `parts`. The controls in `parts` build on Base UI, which brings the behavior without styles, and Motion animates what CSS cannot, such as a list that reorders. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts`, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
+`source/client` is the React 19 app that Vite builds into `dist` (D-77). `router.tsx` names the routes. Each feature lives in `features/<name>`, with its screen and the components only it uses, and `features/shell` holds the layout, the navigation, and the theme. Components that more than one feature needs but that still speak of lots live in `features/common`. Agnostic components live in `design-system` and know nothing of auctions. The controls in `design-system` build on Base UI, which brings the behavior without styles, and Motion animates what CSS cannot, such as a list that reorders. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts`, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
 
 A call that answers 401, or an Access redirect, reloads the page so Access can sign the person in again, at most once every 30 seconds, and the screen shows the sign-in panel. Any other failure shows a panel with a button that tries again.
 

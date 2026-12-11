@@ -2,7 +2,7 @@ import { extname, sep } from 'node:path';
 
 const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const COMPONENT_EXTENSION = '.tsx';
-const FIELD_FOLDER = `${sep}client${sep}parts${sep}fields${sep}`;
+const FIELD_FOLDER = `${sep}client${sep}design-system${sep}fields${sep}`;
 const fieldFiles = ['select.tsx'] as const;
 const buttonFiles = [
   'button.tsx',
@@ -32,5 +32,5 @@ export function nativeControlProblems(filePath: string, text: string): readonly 
 }
 
 function isComponentFile(filePath: string, names: readonly string[]): boolean {
-  return names.some((name) => filePath.endsWith(`${sep}client${sep}parts${sep}${name}`));
+  return names.some((name) => filePath.endsWith(`${sep}client${sep}design-system${sep}${name}`));
 }

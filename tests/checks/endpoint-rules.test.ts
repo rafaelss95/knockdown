@@ -7,7 +7,7 @@ const source = join('/repo', 'source');
 test('keeps API paths in the endpoint table', () => {
   const endpoints = join(source, 'contract', 'endpoints.ts');
   expect(endpointProblems(endpoints, "groups: get()('/api/groups'),")).toEqual([]);
-  const screen = join(source, 'client', 'screens', 'lots.tsx');
+  const screen = join(source, 'client', 'features', 'lots', 'lots-screen.tsx');
   expect(endpointProblems(screen, 'const path = `/api/groups/` + groupId;')).toEqual([
     `${screen} writes an API path, which belongs in source/contract/endpoints.ts`,
   ]);
@@ -19,7 +19,7 @@ test('keeps API paths in the endpoint table', () => {
 test('sends client calls through the transport', () => {
   const transport = join(source, 'client', 'api', 'transport.ts');
   expect(endpointProblems(transport, 'await fetch(path, options);')).toEqual([]);
-  const panel = join(source, 'client', 'parts', 'panel.tsx');
+  const panel = join(source, 'client', 'design-system', 'panel.tsx');
   expect(endpointProblems(panel, 'await fetch(path);')).toEqual([
     `${panel} calls fetch instead of callApi`,
   ]);
