@@ -427,6 +427,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
   });
   const mails: DigestMail[] = [];
   const notifier: Notifier = {
+    ...ports.notifier,
     sendDigest: async (mail) => {
       mails.push(mail);
       return mail.recipients.length;
@@ -455,6 +456,7 @@ test('the daily job sends nothing when no lot is worth buying', async () => {
   await runDailyJob({
     ...ports,
     notifier: {
+      ...ports.notifier,
       sendDigest: async (mail) => {
         mails.push(mail);
         return 1;

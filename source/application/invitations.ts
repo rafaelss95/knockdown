@@ -1,4 +1,5 @@
 import type { Invitation, Person, Ports } from '#source/application/ports.ts';
+import type { DeliveryStatus } from '#source/domain/invitation.ts';
 import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
 import { requireAdmin } from '#source/application/access.ts';
 import { groupActivity } from '#source/application/audit.ts';
@@ -24,8 +25,14 @@ export async function inviteMember(
   if (pending.some((invitation) => invitation.email === invited)) {
     throw new ValidationError([InvitationProblem.ALREADY_INVITED]);
   }
+  const delivery = await ports.notifier.sendInvitation({
+    groupName: group.name,
+    inviterName: actor.displayName,
+    recipient: invited,
+  });
   const invitation = {
     createdAt: ports.clock(),
+    delivery,
     email: invited,
     groupId: group.id,
     id: ports.identifiers(),
@@ -59,6 +66,28 @@ export async function cancelInvitation(
   await ports.invitations.answer(invitation.id, InvitationStatus.CANCELED, ports.clock());
 }
 
+export async function resendInvitation(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  invitationId: string,
+): Promise<void> {
+  const group = await requireAdmin(ports, actor.id, groupId);
+  const invitation = await ports.invitations.find(invitationId);
+  if (invitation?.groupId !== group.id) {
+    throw new AbsentResourceError(`invitation ${invitationId}`);
+  }
+  if (invitation.status !== InvitationStatus.PENDING) {
+    throw new ValidationError([InvitationProblem.ANSWERED]);
+  }
+  const delivery = await ports.notifier.sendInvitation({
+    groupName: group.name,
+    inviterName: actor.displayName,
+    recipient: invitation.email,
+  });
+  await ports.invitations.markDelivery(invitation.id, delivery);
+}
+
 export async function groupInvitations(
   ports: Ports,
   groupId: string,
@@ -66,6 +95,7 @@ export async function groupInvitations(
   const pending = await ports.invitations.pendingForGroup(groupId);
   return pending.map((invitation) => ({
     createdAt: invitation.createdAt,
+    delivery: invitation.delivery,
     email: invitation.email,
     id: invitation.id,
   }));
@@ -150,6 +180,7 @@ export type AcceptedInvitation = {
 
 export type PendingInvitation = {
   createdAt: string;
+  delivery: DeliveryStatus;
   email: string;
   id: string;
 };

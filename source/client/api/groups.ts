@@ -97,6 +97,16 @@ export async function cancelInvitation(
   });
 }
 
+export async function resendInvitation(
+  groupId: string,
+  invitationId: string,
+): Promise<SettingsView> {
+  return callApi(endpoints.resendInvitation, {
+    body: {},
+    parameters: { groupId, invitationId },
+  });
+}
+
 export async function loadInvitations(): Promise<InvitationsView> {
   return callApi(endpoints.myInvitations, { body: null, parameters: {} });
 }

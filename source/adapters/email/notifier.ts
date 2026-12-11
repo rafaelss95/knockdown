@@ -1,8 +1,13 @@
 import type { Notifier } from '#source/application/ports.ts';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email.ts';
+import { invitationSubject, invitationText } from '#source/adapters/email/invitation-email.ts';
+import { DeliveryStatus } from '#source/domain/invitation.ts';
 
 export function silentNotifier(): Notifier {
-  return { sendDigest: async () => 0 };
+  return {
+    sendDigest: async () => 0,
+    sendInvitation: async () => DeliveryStatus.UNSENT,
+  };
 }
 
 export function emailNotifier(binding: EmailBinding, settings: EmailSettings): Notifier {
@@ -20,6 +25,19 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
         }
       }
       return sentCount;
+    },
+    sendInvitation: async (mail) => {
+      try {
+        await binding.send({
+          from: settings.sender,
+          subject: invitationSubject(mail.groupName),
+          text: invitationText(mail, settings.applicationUrl),
+          to: mail.recipient,
+        });
+        return DeliveryStatus.DELIVERED;
+      } catch {
+        return DeliveryStatus.FAILED;
+      }
     },
   };
 }

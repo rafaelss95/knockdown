@@ -1,3 +1,9 @@
+export enum DeliveryStatus {
+  DELIVERED = 'delivered',
+  FAILED = 'failed',
+  UNSENT = 'unsent',
+}
+
 export enum InvitationProblem {
   ALREADY_INVITED = 'already-invited',
   ALREADY_MEMBER = 'already-member',

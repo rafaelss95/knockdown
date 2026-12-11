@@ -9,8 +9,10 @@ import {
   inviteMember,
   removeMember,
   renameGroup,
+  resendInvitation,
 } from '#source/client/api/groups.ts';
 import {
+  bouncedInvitationText,
   cancelInvitationText,
   copy,
   invitationSentText,
@@ -21,6 +23,7 @@ import { RowActions } from '#source/client/design-system/action-group.tsx';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { EmailField } from '#source/client/design-system/fields/email-field.tsx';
@@ -49,6 +52,7 @@ import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatLocalDay } from '#source/client/format.ts';
 import { formText } from '#source/client/forms.ts';
 import { GroupRole } from '#source/domain/group.ts';
+import { DeliveryStatus } from '#source/domain/invitation.ts';
 
 export function MembersPanel(props: SettingsPartProps): ReactNode {
   const notify = useNotify();
@@ -148,6 +152,11 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
       <List look={ListLook.DIVIDED}>
         {invitations.map((invitation) => (
           <ListItem key={invitation.id}>
+            {invitation.delivery === DeliveryStatus.FAILED ? (
+              <Callout icon={IconKind.ALERT} tone={CalloutTone.WARNING}>
+                {bouncedInvitationText(invitation.email)}
+              </Callout>
+            ) : null}
             <Stack
               align={Alignment.CENTER}
               direction={Direction.ROW}
@@ -161,16 +170,29 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                 </Text>
               </Stack>
               {props.view.isAdmin ? (
-                <ConfirmDialog
-                  isBusy={action.isSaving()}
-                  onConfirm={async () =>
-                    action.run(async () => cancelInvitation(props.groupId, invitation.id))
-                  }
-                  text={cancelInvitationText(invitation.email)}
-                  title={copy.cancelInvitation}
-                  triggerIcon={IconKind.CLOSE}
-                  triggerLabel={copy.cancelInvitation}
-                />
+                <RowActions>
+                  <Button
+                    icon={IconKind.MAIL_PLUS}
+                    isDisabled={action.isSaving()}
+                    onClick={() => {
+                      void action.run(async () => resendInvitation(props.groupId, invitation.id));
+                    }}
+                    size={ButtonSize.SMALL}
+                    tone={ButtonTone.SECONDARY}
+                  >
+                    {copy.resendInvitation}
+                  </Button>
+                  <ConfirmDialog
+                    isBusy={action.isSaving()}
+                    onConfirm={async () =>
+                      action.run(async () => cancelInvitation(props.groupId, invitation.id))
+                    }
+                    text={cancelInvitationText(invitation.email)}
+                    title={copy.cancelInvitation}
+                    triggerIcon={IconKind.CLOSE}
+                    triggerLabel={copy.cancelInvitation}
+                  />
+                </RowActions>
               ) : null}
             </Stack>
           </ListItem>

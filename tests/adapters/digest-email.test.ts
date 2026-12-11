@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import type { Digest, DigestAuction } from '#source/application/ports.ts';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email.ts';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier.ts';
+import { DeliveryStatus } from '#source/domain/invitation.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 const BID_IN_CENTS = 7_855_678;
@@ -105,3 +106,44 @@ test('counts the e-mails the binding accepted and skips the refused ones', async
     silentNotifier().sendDigest({ digest: digest(), groupName: 'Partners', recipients: [] }),
   ).resolves.toBe(0);
 });
+
+test('sends an invitation by e-mail and says whether it was delivered', async () => {
+  const sent: EmailCopy[] = [];
+  const notifier = emailNotifier(
+    {
+      send: async (message) => {
+        if (message.to === 'refused@example.test') {
+          throw new Error('E_RECIPIENT_NOT_ALLOWED');
+        }
+        sent.push({ subject: message.subject, text: message.text, to: message.to });
+        return null;
+      },
+    },
+    { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
+  );
+  const mail = { groupName: 'Aracaju', inviterName: 'Rafael', recipient: 'ana@example.test' };
+  await expect(notifier.sendInvitation(mail)).resolves.toBe(DeliveryStatus.DELIVERED);
+  await expect(
+    notifier.sendInvitation({ ...mail, recipient: 'refused@example.test' }),
+  ).resolves.toBe(DeliveryStatus.FAILED);
+  await expect(silentNotifier().sendInvitation(mail)).resolves.toBe(DeliveryStatus.UNSENT);
+  expect(sent).toEqual([
+    {
+      subject: 'Knockdown · Convite para o grupo Aracaju',
+      text: [
+        'Rafael convidou você para o grupo Aracaju no Knockdown.',
+        '',
+        `Entre com este e-mail em ${APPLICATION_URL}/groups e abra Entrar com convite para aceitar ou recusar.`,
+        '',
+        'Se você não esperava este convite, ignore este e-mail.',
+      ].join('\n'),
+      to: 'ana@example.test',
+    },
+  ]);
+});
+
+type EmailCopy = {
+  subject: string;
+  text: string;
+  to: string;
+};

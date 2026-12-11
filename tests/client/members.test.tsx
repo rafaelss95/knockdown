@@ -1,10 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { DeliveryStatus } from '#source/domain/invitation.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client.ts';
+import { testPorts } from '#tests/support/ports.ts';
 
 const PARTNER_EMAIL = 'partner@example.test';
 
@@ -155,4 +157,28 @@ test('opens the invitation form for an admin who follows an invite link', async 
   openApplication(`${groupPath.replace('/api', '')}/settings?action=invite`);
   await expect(screen.findByRole('dialog', { name: 'Convidar por e-mail' })).resolves.toBeVisible();
   expect(screen.queryByText('Este link é de uma ação de admin')).toBeNull();
+});
+
+test('warns when the invitation e-mail came back and sends it again', async () => {
+  const ports = testPorts();
+  let delivery = DeliveryStatus.FAILED;
+  const worker = serveLocalWorker({
+    ...ports,
+    notifier: { ...ports.notifier, sendInvitation: async () => delivery },
+  });
+  const owner = apiClient(worker.ports);
+  const groupPath = await newGroupPath(owner);
+  await owner.post(`${groupPath}/invitations`, { email: 'claudio@example.test' });
+  openApplication(`${groupPath.replace('/api', '')}/settings`);
+  await expect(
+    screen.findByText(
+      'O e-mail para claudio@example.test voltou. Confira o endereço ou convide de novo.',
+    ),
+  ).resolves.toBeVisible();
+  delivery = DeliveryStatus.DELIVERED;
+  fireEvent.click(screen.getByRole('button', { name: 'Reenviar convite' }));
+  await waitFor(() => {
+    expect(screen.queryByText(/voltou\. Confira o endereço/u)).toBeNull();
+  });
+  expect(section('Convites pendentes · 1')).toHaveTextContent('claudio@example.test');
 });

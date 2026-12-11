@@ -35,6 +35,7 @@ import {
   cancelInvitation,
   groupInvitations,
   inviteMember,
+  resendInvitation,
 } from '#source/application/invitations.ts';
 import {
   filterOpportunities,
@@ -95,6 +96,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.settings, settings),
   route(endpoints.inviteMember, invite),
   route(endpoints.cancelInvitation, cancelInvite),
+  route(endpoints.resendInvitation, resendInvite),
   route(endpoints.saveSearch, search),
   route(endpoints.archiveLots, archive),
   route(endpoints.archivedLots, archived),
@@ -183,6 +185,16 @@ async function settings(context: ApiContext): Promise<Response> {
 async function invite(context: ApiContext): Promise<Response> {
   const request = parseMemberRequest(await jsonValue(context.request));
   await inviteMember(context.ports, context.actor, parameter(context, 'groupId'), request.email);
+  return jsonResponse(await settingsView(context));
+}
+
+async function resendInvite(context: ApiContext): Promise<Response> {
+  await resendInvitation(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    parameter(context, 'invitationId'),
+  );
   return jsonResponse(await settingsView(context));
 }
 

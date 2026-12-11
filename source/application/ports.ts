@@ -6,7 +6,7 @@ import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/d
 import type { ChecklistAnswer } from '#source/domain/diligence.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
-import type { InvitationStatus } from '#source/domain/invitation.ts';
+import type { DeliveryStatus, InvitationStatus } from '#source/domain/invitation.ts';
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { FieldVersion } from '#source/domain/lot-evidence.ts';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
@@ -271,6 +271,7 @@ export type ImportRepository = {
 
 export type Invitation = {
   createdAt: string;
+  delivery: DeliveryStatus;
   email: string;
   groupId: string;
   id: string;
@@ -278,10 +279,17 @@ export type Invitation = {
   status: InvitationStatus;
 };
 
+export type InvitationMail = {
+  groupName: string;
+  inviterName: string;
+  recipient: string;
+};
+
 export type InvitationRepository = {
   add: (invitation: Invitation) => Promise<void>;
   answer: (invitationId: string, status: InvitationStatus, answeredAt: string) => Promise<void>;
   find: (invitationId: string) => Promise<Invitation | null>;
+  markDelivery: (invitationId: string, delivery: DeliveryStatus) => Promise<void>;
   pendingForEmail: (email: string) => Promise<readonly Invitation[]>;
   pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
 };
@@ -337,6 +345,7 @@ export type LotVersion = {
 
 export type Notifier = {
   sendDigest: (mail: DigestMail) => Promise<number>;
+  sendInvitation: (mail: InvitationMail) => Promise<DeliveryStatus>;
 };
 
 export type Opportunity = {

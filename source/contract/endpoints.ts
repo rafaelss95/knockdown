@@ -247,6 +247,10 @@ export const endpoints = {
     parseNewGroupRequest,
   ),
   renameMe: post<DisplayNameRequest, PersonView>()('/api/me/name', parseDisplayNameRequest),
+  resendInvitation: post<EmptyRequest, SettingsView>()(
+    '/api/groups/:groupId/invitations/:invitationId/resend',
+    parseEmptyRequest,
+  ),
   restoreLot: post<EmptyRequest, ArchivedLotsView>()(
     '/api/opportunities/:opportunityId/restore',
     parseEmptyRequest,

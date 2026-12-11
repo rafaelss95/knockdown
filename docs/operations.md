@@ -93,7 +93,7 @@ The daily summary is always on the lot list. To also receive it by e-mail, on th
 3. Add a `send_email` binding named `DIGEST_EMAIL` to `wrangler.json`, with `allowed_destination_addresses` listing those addresses.
 4. Add the variables `DIGEST_SENDER`, an address on that domain such as `knockdown@example.com`, and `APPLICATION_URL`, the address of the Worker, to `vars` in `wrangler.json`.
 
-Sending to verified addresses costs nothing on any plan. A member whose address is not verified is skipped, and the daily job entry counts the e-mails sent.
+Sending to verified addresses costs nothing on any plan. A member whose address is not verified is skipped, and the daily job entry counts the e-mails sent. The same binding sends group invitations. An invitation to an address that is not verified shows on the group page as an e-mail that came back, so add the address to the verified list before inviting.
 
 ## Plan limits
 

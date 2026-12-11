@@ -1,14 +1,14 @@
 import type { Database, Row } from '#source/adapters/database/database.ts';
 import type { Invitation, InvitationRepository } from '#source/application/ports.ts';
 import { enumMember, textColumn } from '#source/adapters/database/rows.ts';
-import { InvitationStatus } from '#source/domain/invitation.ts';
+import { DeliveryStatus, InvitationStatus } from '#source/domain/invitation.ts';
 
 export function invitationRepository(database: Database): InvitationRepository {
   return {
     add: async (invitation) => {
       await database
         .prepare(
-          'INSERT INTO invitations (id, group_id, email, invited_by, status, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO invitations (id, group_id, email, invited_by, status, created_at, delivery) VALUES (?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           invitation.id,
@@ -17,6 +17,7 @@ export function invitationRepository(database: Database): InvitationRepository {
           invitation.invitedBy,
           invitation.status,
           invitation.createdAt,
+          invitation.delivery,
         )
         .run();
     },
@@ -32,6 +33,12 @@ export function invitationRepository(database: Database): InvitationRepository {
         .bind(invitationId)
         .first();
       return row == null ? null : invitationFrom(row);
+    },
+    markDelivery: async (invitationId, delivery) => {
+      await database
+        .prepare('UPDATE invitations SET delivery = ? WHERE id = ?')
+        .bind(delivery, invitationId)
+        .run();
     },
     pendingForEmail: async (email) => {
       const { results } = await database
@@ -55,6 +62,7 @@ export function invitationRepository(database: Database): InvitationRepository {
 function invitationFrom(row: Row): Invitation {
   return {
     createdAt: textColumn(row, 'created_at'),
+    delivery: enumMember(Object.values(DeliveryStatus), textColumn(row, 'delivery')),
     email: textColumn(row, 'email'),
     groupId: textColumn(row, 'group_id'),
     id: textColumn(row, 'id'),

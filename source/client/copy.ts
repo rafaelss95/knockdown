@@ -638,6 +638,7 @@ export const copy = {
   removeMember: 'Remover do grupo',
   removeSearch: 'Remover busca',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
+  resendInvitation: 'Reenviar convite',
   resetFilters: 'Limpar filtros',
   restartOnboarding: 'Reiniciar onboarding',
   restore: 'Desarquivar',
@@ -1443,6 +1444,10 @@ export function pendingInvitationsTitle(count: number): string {
 
 export function invitationSentText(date: string): string {
   return `convite enviado em ${date} · ainda não aceitou`;
+}
+
+export function bouncedInvitationText(email: string): string {
+  return `O e-mail para ${email} voltou. Confira o endereço ou convide de novo.`;
 }
 
 export function cancelInvitationText(email: string): string {

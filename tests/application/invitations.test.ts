@@ -7,11 +7,12 @@ import {
   groupInvitations,
   inviteMember,
   myInvitations,
+  resendInvitation,
 } from '#source/application/invitations.ts';
 import { groupsOf, signIn } from '#source/application/people.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group.ts';
-import { InvitationProblem } from '#source/domain/invitation.ts';
+import { DeliveryStatus, InvitationProblem } from '#source/domain/invitation.ts';
 import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
 
 const MEMBER_COUNT = 2;
@@ -31,7 +32,12 @@ test('invites by e-mail, lists the invitation for the person, and lets the perso
   const invitation = await inviteMember(ports, owner, group.id, ' Claudio@Example.test ');
   expect(invitation.email).toBe('claudio@example.test');
   await expect(groupInvitations(ports, group.id)).resolves.toEqual([
-    { createdAt: invitation.createdAt, email: 'claudio@example.test', id: invitation.id },
+    {
+      createdAt: invitation.createdAt,
+      delivery: DeliveryStatus.UNSENT,
+      email: 'claudio@example.test',
+      id: invitation.id,
+    },
   ]);
   const claudio = await signIn(ports, 'claudio@example.test');
   await expect(myInvitations(ports, claudio)).resolves.toEqual([
@@ -107,6 +113,45 @@ test('lets the person decline and the admin cancel, and hides invitations of oth
   );
 });
 
+async function bounce(): Promise<DeliveryStatus> {
+  return DeliveryStatus.FAILED;
+}
+
+async function deliver(): Promise<DeliveryStatus> {
+  return DeliveryStatus.DELIVERED;
+}
+
 type Ported = {
   ports: ReturnType<typeof testPorts>;
 };
+
+test('keeps whether the invitation e-mail went out and lets an admin send it again', async () => {
+  const { group, people, ports } = await setup();
+  const [owner, partner] = people;
+  if (owner == null || partner == null) {
+    throw new RangeError('the group needs two people');
+  }
+  const refused = { ...ports, notifier: { ...ports.notifier, sendInvitation: bounce } };
+  const invitation = await inviteMember(refused, owner, group.id, 'ana@example.test');
+  expect(invitation.delivery).toBe(DeliveryStatus.FAILED);
+  await expect(groupInvitations(ports, group.id)).resolves.toMatchObject([
+    { delivery: DeliveryStatus.FAILED, email: 'ana@example.test' },
+  ]);
+  const delivered = { ...ports, notifier: { ...ports.notifier, sendInvitation: deliver } };
+  await expect(resendInvitation(delivered, partner, group.id, invitation.id)).rejects.toEqual(
+    new ValidationError([GroupSettingsProblem.ADMIN_ONLY]),
+  );
+  await resendInvitation(delivered, owner, group.id, invitation.id);
+  await expect(groupInvitations(ports, group.id)).resolves.toMatchObject([
+    { delivery: DeliveryStatus.DELIVERED },
+  ]);
+  await cancelInvitation(ports, owner, group.id, invitation.id);
+  await expect(resendInvitation(delivered, owner, group.id, invitation.id)).rejects.toEqual(
+    new ValidationError([InvitationProblem.ANSWERED]),
+  );
+  await expect(resendInvitation(delivered, owner, group.id, 'unknown')).rejects.toThrow(
+    AbsentResourceError,
+  );
+  const silent = await inviteMember(ports, owner, group.id, 'bia@example.test');
+  expect(silent.delivery).toBe(DeliveryStatus.UNSENT);
+});
