@@ -41,7 +41,7 @@ test('adds a lot by hand and opens it', async () => {
   );
   await chooseOption(screen.getByLabelText('Estado'), 'Sergipe');
   type('Cidade', 'Aracaju');
-  type('Preço mínimo da 1ª praça', '120.000,00');
+  type('Preço mínimo da 1ª praça (R$)', '120.000,00');
   await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Terreno');
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await expect(
@@ -138,8 +138,8 @@ test('keeps only digits in number fields and shapes the CEP as it is typed', asy
   expect(screen.getByLabelText('Andar')).toHaveValue('12');
   type('Número', 'S/N');
   expect(screen.getByLabelText('Número')).toHaveValue('');
-  type('Preço mínimo da 1ª praça', 'R$ 1.200,50x');
-  expect(screen.getByLabelText('Preço mínimo da 1ª praça')).toHaveValue('1.200,50');
+  type('Preço mínimo da 1ª praça (R$)', 'R$ 1.200,50x');
+  expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toHaveValue('1.200,50');
   type('CEP', '490001234');
   expect(screen.getByLabelText('CEP')).toHaveValue('49000-123');
 });
@@ -176,7 +176,7 @@ test('reads the link, suggests values with their source, and fills what is accep
     fireEvent.click(within(row ?? suggestions).getByRole('button', { name: 'Aceitar' }));
   }
   expect(screen.getByLabelText('Quartos')).toHaveValue('2');
-  expect(screen.getByLabelText('Avaliação')).toHaveValue('150000,00');
+  expect(screen.getByLabelText('Avaliação (R$)')).toHaveValue('150.000,00');
   expect(screen.getByLabelText('Área privativa (m²)')).toHaveValue('44,25');
   expect(screen.getByLabelText('Estado')).toHaveTextContent('Sergipe');
   expect(screen.getByLabelText('Tipo de imóvel')).toHaveTextContent('Casa');
@@ -221,7 +221,7 @@ test('fills every kind of value the reader can suggest', async () => {
   expect(screen.getByLabelText('Banheiros')).toHaveValue('2');
   expect(screen.getByLabelText('Vagas de garagem')).toHaveValue('1');
   expect(screen.getByLabelText('Área total (m²)')).toHaveValue('60,00');
-  expect(screen.getByLabelText('Preço mínimo da 1ª praça')).toHaveValue('82000,00');
+  expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toHaveValue('82.000,00');
   expect(screen.getByLabelText('Modalidade de venda')).toHaveTextContent('Leilão extrajudicial');
   vi.stubGlobal('fetch', async () => {
     throw new TypeError('offline');

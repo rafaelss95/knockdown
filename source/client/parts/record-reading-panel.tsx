@@ -108,7 +108,7 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
       <div className="field-row">
         <TextField
           defaultValue={centsToField(props.reading.contractBalanceInCents)}
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.contractBalance}
           name="contractBalance"
         />

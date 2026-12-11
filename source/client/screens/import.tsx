@@ -15,7 +15,13 @@ import { contentKey } from '#source/client/keys.ts';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { Button, ButtonContent, ButtonSize, buttonLook } from '#source/client/parts/button.tsx';
+import {
+  Button,
+  ButtonContent,
+  ButtonSize,
+  ButtonTone,
+  buttonLook,
+} from '#source/client/parts/button.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { ModalDialog } from '#source/client/parts/dialog.tsx';
 import { FileField } from '#source/client/parts/fields.tsx';
@@ -116,8 +122,17 @@ function ImportContent(props: ImportContentProps): ReactNode {
           />
         </section>
       ) : null}
-      <ModalDialog isOpen={isSending} onOpenChange={setIsSending} title={copy.sendCsv}>
-        <UploadForm groupId={props.groupId} onDone={props.onChanged} />
+      <ModalDialog
+        isCloseShown={false}
+        isOpen={isSending}
+        onOpenChange={setIsSending}
+        title={copy.sendCsv}
+      >
+        <UploadForm
+          groupId={props.groupId}
+          onCancel={() => setIsSending(false)}
+          onDone={props.onChanged}
+        />
       </ModalDialog>
       <ModalDialog
         isOpen={isFormatShown}
@@ -230,6 +245,9 @@ function UploadForm(props: UploadFormProps): ReactNode {
           </div>
         ) : null}
         <div className="dialog-actions">
+          <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
+            {outcome?.result == null ? copy.cancel : copy.close}
+          </Button>
           <Button isBusy={isRunning} isSubmit>
             {copy.import}
           </Button>
@@ -346,5 +364,6 @@ type RunCounterProps = {
 
 type UploadFormProps = {
   groupId: string;
+  onCancel: () => void;
   onDone: () => void;
 };

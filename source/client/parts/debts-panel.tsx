@@ -114,12 +114,12 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           <TextField
             hint={copy.principalHint}
             isRequired
-            kind={TextKind.DECIMAL}
+            kind={TextKind.MONEY}
             label={copy.principal}
             name="principal"
           />
-          <TextField kind={TextKind.DECIMAL} label={copy.fine} name="fine" />
-          <TextField kind={TextKind.DECIMAL} label={copy.interest} name="interest" />
+          <TextField kind={TextKind.MONEY} label={copy.fine} name="fine" />
+          <TextField kind={TextKind.MONEY} label={copy.interest} name="interest" />
         </div>
         <div className="field-row">
           <SelectField

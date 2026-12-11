@@ -58,14 +58,17 @@ function factRow(label: string): HTMLElement {
 test('records a value of the lot with its evidence and keeps its history', async () => {
   await openNewLot();
   const price = await openFact('Preço');
-  type(within(price).getByLabelText('Valor'), 'abc');
-  expect(within(price).getByLabelText('Valor')).toHaveValue('');
-  type(within(price).getByLabelText('Valor'), '1,2,3');
+  type(within(price).getByLabelText('Valor (R$)'), 'abc');
+  expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('');
+  type(within(price).getByLabelText('Valor (R$)'), '1,2,3');
+  expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('1,23');
+  type(within(price).getByLabelText('Valor (R$)'), ',');
   fireEvent.click(within(price).getByRole('button', { name: 'Salvar' }));
   await expect(within(price).findByRole('alert')).resolves.toHaveTextContent(
     'Esse tipo de valor não serve para este dado.',
   );
-  type(within(price).getByLabelText('Valor'), '95.000,00');
+  type(within(price).getByLabelText('Valor (R$)'), '95000,00');
+  expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('95.000,00');
   await chooseOption(within(price).getByLabelText('Evidência'), 'Confirmado');
   type(within(price).getByLabelText('Fonte'), 'Edital');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -133,12 +136,9 @@ test('saves the sale terms and lists their versions', async () => {
   type(within(terms).getByLabelText('Leiloeiro'), 'Leilões Sergipe');
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText('Horário da praça').at(0) ?? terms, '10:00');
-  type(within(terms).getAllByLabelText('Lance mínimo').at(0) ?? terms, '1,2,3');
-  fireEvent.click(within(terms).getByRole('button', { name: 'Salvar' }));
-  await expect(within(terms).findByRole('alert')).resolves.toHaveTextContent(
-    'O lance mínimo de uma praça',
-  );
-  type(within(terms).getAllByLabelText('Lance mínimo').at(0) ?? terms, '80.000,00');
+  type(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0) ?? terms, '1,2,3');
+  expect(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0)).toHaveValue('1,23');
+  type(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0) ?? terms, '80.000,00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(terms).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();
@@ -192,7 +192,7 @@ test('records a debt the buyer pays and removes it', async () => {
   type(within(dialog).getByLabelText('Ano do exercício'), 'dois mil');
   expect(within(dialog).getByLabelText('Ano do exercício')).toHaveValue('');
   type(within(dialog).getByLabelText('Ano do exercício'), '20250');
-  type(within(dialog).getByLabelText('Valor principal'), '1.000,00');
+  type(within(dialog).getByLabelText('Valor principal (R$)'), '1.000,00');
   type(within(dialog).getByLabelText('Data da consulta'), '2026-12-01');
   type(within(dialog).getByLabelText('Link'), 'https://prefeitura.example.test/iptu');
   await chooseOption(within(dialog).getByLabelText(/^Quem paga/u), 'O comprador');

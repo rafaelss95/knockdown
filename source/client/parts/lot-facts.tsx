@@ -165,7 +165,11 @@ function FieldInput(props: FieldInputProps): ReactNode {
   return (
     <TextField
       defaultValue={typeof props.value === 'number' ? centsToField(props.value) : ''}
-      kind={TextKind.DECIMAL}
+      kind={
+        props.field === LotField.PRICE || props.field === LotField.APPRAISAL_VALUE
+          ? TextKind.MONEY
+          : TextKind.DECIMAL
+      }
       label={copy.value}
       name="value"
     />

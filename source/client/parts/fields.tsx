@@ -11,12 +11,14 @@ import { MultipleSelect, Select } from '#source/client/parts/select.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 
 const POSTAL_CODE_LENGTH = 8;
+const DECIMAL_DIGIT_COUNT = 2;
 const POSTAL_CODE_PREFIX_LENGTH = 5;
 
 export enum TextKind {
   DATE = 'date',
   DECIMAL = 'decimal',
   EMAIL = 'email',
+  MONEY = 'money',
   NUMERIC = 'numeric',
   POSTAL_CODE = 'postal-code',
   SEARCH = 'search',
@@ -31,7 +33,11 @@ export function TextField(props: TextFieldProps): ReactNode {
     <Input
       autoComplete={props.autoComplete}
       className="field-control"
-      defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
+      defaultValue={
+        props.value == null && props.defaultValue != null
+          ? cleanedText(props.kind, props.defaultValue)
+          : undefined
+      }
       inputMode={inputModeOf(props.kind)}
       onInput={(event) => {
         const field = event.currentTarget;
@@ -46,7 +52,7 @@ export function TextField(props: TextFieldProps): ReactNode {
       placeholder={props.placeholder}
       required={props.isRequired}
       type={inputTypeOf(props.kind)}
-      value={props.value ?? undefined}
+      value={props.value == null ? undefined : cleanedText(props.kind, props.value)}
     />
   );
   return (
@@ -57,7 +63,7 @@ export function TextField(props: TextFieldProps): ReactNode {
       name={props.name}
     >
       <Field.Label className={props.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
-        {props.label}
+        {fieldLabel(props.kind, props.label)}
       </Field.Label>
       {disabledReason == null ? (
         input
@@ -357,7 +363,8 @@ export function FileField(props: FileFieldProps): ReactNode {
 function cleanedText(kind: TextKind | undefined, text: string): string {
   switch (kind) {
     case TextKind.DECIMAL:
-      return text.replaceAll(/[^\d.,]/gu, '');
+    case TextKind.MONEY:
+      return groupedDecimal(text);
     case TextKind.NUMERIC:
       return text.replaceAll(/\D/gu, '');
     case TextKind.POSTAL_CODE:
@@ -371,6 +378,20 @@ function cleanedText(kind: TextKind | undefined, text: string): string {
     case undefined:
       return text;
   }
+}
+
+function fieldLabel(kind: TextKind | undefined, label: string): string {
+  return kind === TextKind.MONEY && !label.endsWith(copy.moneySuffix)
+    ? `${label} ${copy.moneySuffix}`
+    : label;
+}
+
+function groupedDecimal(text: string): string {
+  const kept = text.replaceAll(/[^\d,]/gu, '');
+  const [whole = '', ...rest] = kept.split(',');
+  const digits = whole.replace(/^0+(?=\d)/u, '');
+  const grouped = digits.replaceAll(/\B(?=(?:\d{3})+(?!\d))/gu, '.');
+  return kept.includes(',') ? `${grouped},${rest.join('').slice(0, DECIMAL_DIGIT_COUNT)}` : grouped;
 }
 
 function postalCodeText(digits: string): string {
@@ -392,6 +413,7 @@ function inputTypeOf(kind: TextKind | undefined): string {
     case TextKind.URL:
       return 'url';
     case TextKind.DECIMAL:
+    case TextKind.MONEY:
     case TextKind.NUMERIC:
     case TextKind.POSTAL_CODE:
     case TextKind.TEXT:
@@ -403,6 +425,7 @@ function inputTypeOf(kind: TextKind | undefined): string {
 function inputModeOf(kind: TextKind | undefined): InputMode {
   switch (kind) {
     case TextKind.DECIMAL:
+    case TextKind.MONEY:
       return 'decimal';
     case TextKind.NUMERIC:
     case TextKind.POSTAL_CODE:

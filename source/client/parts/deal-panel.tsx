@@ -159,7 +159,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
         <div className="field-row">
           <TextField
             defaultValue={centsToField(props.member.maximumContributionInCents)}
-            kind={TextKind.DECIMAL}
+            kind={TextKind.MONEY}
             label={copy.maximumContribution}
             name="maximumContribution"
           />

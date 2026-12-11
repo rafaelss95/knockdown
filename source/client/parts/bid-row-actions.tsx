@@ -70,7 +70,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         <TextField
           defaultValue={centsToField(bid.amountInCents)}
           isRequired
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.bidAmount}
           name="amount"
         />
@@ -91,7 +91,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         <div className="field-row">
           <TextField
             defaultValue={bid.depositInCents == null ? '' : centsToField(bid.depositInCents)}
-            kind={TextKind.DECIMAL}
+            kind={TextKind.MONEY}
             label={copy.deposit}
             name="deposit"
           />

@@ -67,19 +67,23 @@ test('exports the dossier with the sections the person chose', async () => {
 
 test('simulates another group without changing the deal', async () => {
   await openReference('group-simulation');
-  expect(screen.getByLabelText('Membro 1 · Aporte máximo')).toHaveValue('40000,00');
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo'), {
+  expect(screen.getByLabelText('Membro 1 · Aporte máximo (R$)')).toHaveValue('40.000,00');
+  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
     target: { value: 'muito' },
   });
-  expect(screen.getByLabelText('Membro 4 · Aporte máximo')).toHaveValue('');
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo'), {
+  expect(screen.getByLabelText('Membro 4 · Aporte máximo (R$)')).toHaveValue('');
+  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
     target: { value: '1,2,3' },
+  });
+  expect(screen.getByLabelText('Membro 4 · Aporte máximo (R$)')).toHaveValue('1,23');
+  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
+    target: { value: ',' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Simular' }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite pelo menos um aporte',
   );
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo'), {
+  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
     target: { value: '35.000,00' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Simular' }));

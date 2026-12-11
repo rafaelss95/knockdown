@@ -46,7 +46,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
       >
         <TextField
           defaultValue={centsToField(scenario.salePriceInCents)}
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.salePrice}
           name="salePrice"
         />
@@ -63,14 +63,14 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
           />
           <TextField
             defaultValue={centsToField(scenario.plannedBidInCents)}
-            kind={TextKind.DECIMAL}
+            kind={TextKind.MONEY}
             label={copy.plannedBid}
             name="plannedBid"
           />
         </div>
         <TextField
           defaultValue={centsToField(scenario.targetProfitInCents)}
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.targetProfit}
           name="targetProfit"
         />

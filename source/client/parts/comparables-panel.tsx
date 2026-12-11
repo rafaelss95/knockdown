@@ -122,7 +122,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           name="link"
         />
         <div className="field-row">
-          <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparablePrice} name="price" />
+          <TextField isRequired kind={TextKind.MONEY} label={copy.comparablePrice} name="price" />
           <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparableArea} name="area" />
         </div>
         <div className="field-row">

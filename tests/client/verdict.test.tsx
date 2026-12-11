@@ -216,7 +216,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   );
   expect(
     within(saved).getByLabelText('Reforma por lote, quando o lote não tem área (R$)'),
-  ).toHaveValue('15000,00');
+  ).toHaveValue('15.000,00');
   expect(within(saved).getByLabelText('Meses até a venda')).toHaveValue('12');
   fireEvent.input(
     within(saved).getByLabelText('Reforma por lote, quando o lote não tem área (R$)'),
@@ -260,7 +260,7 @@ test('saves a sale price per square meter for a city', async () => {
   const [state] = within(saved).getAllByLabelText('Estado');
   expect(state).toHaveValue('SE');
   expect(within(saved).getAllByLabelText('Bairro')[0]).toHaveValue('Jabotiana');
-  expect(within(saved).getAllByLabelText('Preço do m² (R$)')[0]).toHaveValue('2500,00');
+  expect(within(saved).getAllByLabelText('Preço do m² (R$)')[0]).toHaveValue('2.500,00');
   expect(within(saved).getByLabelText('Reforma por m² (R$)')).toHaveValue('300,00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

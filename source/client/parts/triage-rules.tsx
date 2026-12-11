@@ -242,7 +242,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       <div className="field-row">
         <TextField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.maximumPrice}
           name="maximumPrice"
         />

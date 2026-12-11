@@ -343,7 +343,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       <div className="field-row">
         <TextField
           hint={copy.moneyHint}
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.firstStagePrice}
           name="price"
           onChange={factOf(ListingField.PRICE)}
@@ -351,7 +351,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         />
         <TextField
           hint={copy.moneyHint}
-          kind={TextKind.DECIMAL}
+          kind={TextKind.MONEY}
           label={copy.appraisal}
           name="appraisal"
           onChange={factOf(ListingField.APPRAISAL)}

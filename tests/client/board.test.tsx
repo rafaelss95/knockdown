@@ -151,7 +151,7 @@ test('shows the rules of each column and edits the saved search and the group vo
     target: { value: 'Aracaju, , Maceió' },
   });
   fireEvent.click(within(search).getByRole('checkbox', { name: 'Apartamento' }));
-  fireEvent.input(within(search).getByLabelText('Preço máximo'), {
+  fireEvent.input(within(search).getByLabelText('Preço máximo (R$)'), {
     target: { value: '150.000,00' },
   });
   fireEvent.click(within(search).getByRole('button', { name: 'Salvar' }));

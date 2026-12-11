@@ -227,7 +227,7 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
               <TextField
                 defaultValue={assumptionText(saved[field.name], field.unit)}
                 key={field.name}
-                kind={field.unit === AssumptionUnit.MONTHS ? TextKind.NUMERIC : TextKind.DECIMAL}
+                kind={assumptionKind(field.unit)}
                 label={field.label}
                 name={field.name}
                 placeholder={defaultText(field) ?? undefined}
@@ -251,7 +251,7 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                 />
                 <TextField
                   defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                  kind={TextKind.DECIMAL}
+                  kind={TextKind.MONEY}
                   label={copy.pricePerSquareMeter}
                   name="cityPricePerSquareMeter"
                 />
@@ -351,6 +351,17 @@ function PilotPanel(props: PilotPanelProps): ReactNode {
       </p>
     </section>
   );
+}
+
+function assumptionKind(unit: AssumptionUnit): TextKind {
+  switch (unit) {
+    case AssumptionUnit.MONEY:
+      return TextKind.MONEY;
+    case AssumptionUnit.MONTHS:
+      return TextKind.NUMERIC;
+    case AssumptionUnit.PERCENT:
+      return TextKind.DECIMAL;
+  }
 }
 
 type GroupMember = SettingsView['details']['members'][number];

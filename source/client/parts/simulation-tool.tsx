@@ -71,7 +71,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
           <div className="field-row" key={row.key}>
             <TextField
               defaultValue={row.contribution}
-              kind={TextKind.DECIMAL}
+              kind={TextKind.MONEY}
               label={`${copy.member} ${String(index + 1)} · ${copy.maximumContribution}`}
               name="contribution"
             />

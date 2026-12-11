@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
@@ -50,6 +50,21 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
   });
   expect(document.querySelector('progress')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(screen.queryByRole('button', { name: 'Fechar' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+  await waitFor(() => {
+    expect(screen.queryByLabelText('Arquivo da lista da CAIXA (.csv)')).toBeNull();
+  });
+});
+
+test('closes the CSV upload with Cancelar and no X', async () => {
+  await openImport();
+  const dialog = screen.getByRole('dialog', { name: 'Enviar a lista da CAIXA (.csv)' });
+  expect(within(dialog).queryByRole('button', { name: 'Fechar' })).toBeNull();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Enviar a lista da CAIXA (.csv)' })).toBeNull();
+  });
 });
 
 test('names the expected headings when the file is not a CAIXA list', async () => {

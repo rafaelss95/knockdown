@@ -157,7 +157,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
       <TextField
         defaultValue={centsToField(props.view.analysis.bidInCents)}
         isRequired
-        kind={TextKind.DECIMAL}
+        kind={TextKind.MONEY}
         label={copy.bidAmount}
         name="amount"
       />
@@ -176,7 +176,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
         />
       </div>
       <div className="field-row">
-        <TextField kind={TextKind.DECIMAL} label={copy.deposit} name="deposit" />
+        <TextField kind={TextKind.MONEY} label={copy.deposit} name="deposit" />
         <SelectField
           defaultValue=""
           label={copy.paymentMethod}

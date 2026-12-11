@@ -4,6 +4,7 @@ import { copy } from '#source/client/copy.ts';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { Dialog, ModalDialog, Sheet } from '#source/client/parts/dialog.tsx';
 import { Disclosure } from '#source/client/parts/disclosure.tsx';
+import { TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { MultipleSelect, Select, SelectLook } from '#source/client/parts/select.tsx';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption, toggleOptions } from '#tests/client/controls.ts';
@@ -137,4 +138,22 @@ test('shows records as a table or as cards and only as cards on a phone', () => 
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByRole('button', { name: copy.viewCards })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('masks money and decimal fields and names money in reais once', () => {
+  render(
+    <>
+      <TextField defaultValue="1200000,5" kind={TextKind.MONEY} label="Lance" name="bid" />
+      <TextField kind={TextKind.MONEY} label="Preço pedido (R$)" name="asked" />
+      <TextField kind={TextKind.DECIMAL} label="Área" name="area" />
+      <TextField kind={TextKind.DECIMAL} label="Fração" name="fraction" value="0012,345" />
+    </>,
+  );
+  expect(screen.getByLabelText('Lance (R$)')).toHaveValue('1.200.000,5');
+  expect(screen.getByLabelText('Preço pedido (R$)')).toBeInTheDocument();
+  expect(screen.getByLabelText('Fração')).toHaveValue('12,34');
+  fireEvent.input(screen.getByLabelText('Área'), { target: { value: 'R$ 1.0.9.0,,5,0m²' } });
+  expect(screen.getByLabelText('Área')).toHaveValue('1.090,50');
+  fireEvent.input(screen.getByLabelText('Área'), { target: { value: '000' } });
+  expect(screen.getByLabelText('Área')).toHaveValue('0');
 });

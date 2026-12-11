@@ -129,7 +129,7 @@ function StageFields(props: StageFieldsProps): ReactNode {
       />
       <TextField
         defaultValue={centsToField(props.stage?.minimumPriceInCents ?? null)}
-        kind={TextKind.DECIMAL}
+        kind={TextKind.MONEY}
         label={copy.stagePrice}
         name="stagePrice"
       />

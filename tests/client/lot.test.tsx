@@ -114,7 +114,9 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
 test('saves the scenario and shows what is missing to calculate', async () => {
   await openReferenceLot();
   const scenario = await openDialog(section('Cenário'), 'Ajustar cenário');
-  fireEvent.input(within(scenario).getByLabelText('Preço de venda'), { target: { value: '' } });
+  fireEvent.input(within(scenario).getByLabelText('Preço de venda (R$)'), {
+    target: { value: '' },
+  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(scenario).getByRole('button', { name: 'Salvar' }));
   await expect(screen.findByText(/Não calculado, falta/u)).resolves.toHaveTextContent(

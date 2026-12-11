@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import type { LotPageView } from '#source/contract/api.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption, openDialog } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
-import { apiClient } from '#tests/support/api-client.ts';
+import { apiClient, jsonOf } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
 const FIRST_EMAIL = 'first@example.test';
@@ -48,7 +49,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const edit = await openDialog(row ?? document.body, 'Editar lance');
-  fireEvent.input(within(edit).getByLabelText('Lance'), {
+  fireEvent.input(within(edit).getByLabelText('Lance (R$)'), {
     target: { value: '110.000,00' },
   });
   await chooseOption(within(edit).getByLabelText('Situação'), 'Arrematado');
@@ -62,6 +63,35 @@ test('lists no bid at first and then the bids of the group with my share', async
     expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
       'Arrematado',
     );
+  });
+  const second = await jsonOf<LotPageView>(
+    apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
+      amountInCents: HIGH_BID_IN_CENTS,
+      isConfirmed: true,
+      status: 'planned',
+      terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
+    }),
+  );
+  const planned = second.bids.find((bid) => bid.status === 'planned');
+  await apiClient(ports, FIRST_EMAIL).post(
+    `/api/opportunities/${opportunity.id}/bids/${planned?.id ?? ''}/status`,
+    { status: 'withdrawn' },
+  );
+  cleanup();
+  openApplication(`/groups/${opportunity.groupId}/bids`);
+  await expect(screen.findByText('Retirado')).resolves.toBeVisible();
+  fireEvent.click(
+    within(screen.getByText('Retirado').closest('tr') ?? document.body).getByRole('button', {
+      name: 'Remover lance',
+    }),
+  );
+  fireEvent.click(
+    within(await screen.findByRole('dialog', { name: 'Remover lance' })).getByRole('button', {
+      name: 'Confirmar',
+    }),
+  );
+  await waitFor(() => {
+    expect(screen.queryByText('Retirado')).toBeNull();
   });
   const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');
   fireEvent.click(within(current ?? document.body).getByRole('button', { name: 'Remover lance' }));

@@ -450,6 +450,7 @@ export const copy = {
     'O endereço pode estar errado ou a página foi movida. Seus lotes, lances e dados do grupo continuam salvos.',
   missingPageTitle: 'Esta página não existe',
   moneyHint: 'Apenas números. Ex.: 82.000,00',
+  moneySuffix: '(R$)',
   monthsColumn: 'Meses',
   monthsToSale: 'Meses até a venda',
   mortgageCreditorNotified: 'O credor da hipoteca foi intimado?',
@@ -592,7 +593,7 @@ export const copy = {
   remove: 'Remover',
   removeBid: 'Remover lance',
   removeBidText:
-    'Tem certeza que deseja remover este lance? A remoção fica no histórico do lote, com autor e data.',
+    'Tem certeza que deseja remover este lance? A remoção fica registrada em O que mudou, com autor e data.',
   removeFilter: 'Remover o filtro',
   removeSearch: 'Remover busca',
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
