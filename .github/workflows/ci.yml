@@ -36,6 +36,7 @@ jobs:
       - run: npm run check:line-endings
       - run: npm run check:source
       - run: npm test
+      - run: npm run check:bundle
 
   pull-request-title:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false

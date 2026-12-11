@@ -43,6 +43,7 @@ import {
 } from '#source/checks/import-rules';
 import { labelProblems } from '#source/checks/label-rules';
 import { languageProblems } from '#source/checks/language-rules';
+import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
 import { nativeControlProblems } from '#source/checks/native-control-rules';
 import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
@@ -90,6 +91,7 @@ export function checkSourceRules(root: string): readonly string[] {
     }
     problems.push(...abbreviationProblems(filePath, text));
     problems.push(...deviceWordProblems(filePath, text));
+    problems.push(...lazyRouteProblems(filePath, text));
     problems.push(...blankLineAfterImportProblems(filePath, text));
     problems.push(...blankLineInsideFunctionProblems(filePath, text));
     if (isConventionScriptFile(filePath)) {
