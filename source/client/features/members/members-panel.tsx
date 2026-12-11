@@ -16,6 +16,7 @@ import {
   cancelInvitationText,
   copy,
   invitationSentText,
+  inviteDescription,
   pendingInvitationsTitle,
   removeMemberText,
 } from '#source/client/copy.ts';
@@ -125,20 +126,27 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
     action.run(async () => inviteMember(props.groupId, { email: formText(form, 'email') }));
   return (
     <FormDialog
+      description={inviteDescription(props.view.details.group.name)}
       doneText={copy.invitationSent}
       isOpen={isOpen}
       isSaving={action.isSaving()}
       onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
-      submitLabel={copy.save}
+      submitLabel={copy.sendInvitation}
       title={copy.inviteByEmail}
       triggerIcon={IconKind.MAIL_PLUS}
       triggerLabel={copy.inviteByEmail}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
-      <EmailField isRequired label={copy.email} name="email" />
+      <EmailField
+        hint={copy.invitationHint}
+        isRequired
+        label={copy.email}
+        name="email"
+        placeholder={copy.emailPlaceholder}
+      />
     </FormDialog>
   );
 }

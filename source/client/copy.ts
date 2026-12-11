@@ -303,6 +303,7 @@ export const copy = {
   editScenario: 'Ajustar cenário',
   elevatorChip: 'Com elevador',
   email: 'E-mail',
+  emailPlaceholder: 'nome@exemplo.com',
   emptyActivity: 'Nada aconteceu sozinho ainda.',
   emptyArchivedLots: 'Nenhum lote arquivado.',
   emptyBids: 'Nenhum lance registrado ainda.',
@@ -411,6 +412,7 @@ export const copy = {
     'O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.',
   interest: 'Juros',
   invitationDeclined: 'Convite recusado.',
+  invitationHint: 'Convites pendentes podem ser reenviados ou cancelados pelo admin.',
   invitationSent: 'Convite enviado. A pessoa aparece como pendente até aceitar.',
   inviteByEmail: 'Convidar por e-mail',
   join: 'Entrar neste negócio',
@@ -697,6 +699,7 @@ export const copy = {
   selectShownLots: 'Selecionar todos os lotes mostrados',
   sendCsv: 'Enviar a lista da CAIXA (.csv)',
   sendCsvNote: 'por estado · o arquivo que você baixou',
+  sendInvitation: 'Enviar convite',
   sensitivity: 'Sensibilidade',
   sessionExpiredHelp: 'Entre de novo para continuar de onde parou.',
   sessionExpiredTitle: 'Sua sessão expirou',
@@ -1341,6 +1344,10 @@ export function clashingAuctionTitle(count: number): string {
 export function clashingAuctionText(count: number): string {
   const choice = count === 1 ? 'qual dos dois' : 'qual destes';
   return `O grupo não consegue acompanhar dois lances ao mesmo tempo. Escolha ${choice} o grupo quer:`;
+}
+
+export function inviteDescription(groupName: string): string {
+  return `Envie um convite para participar do grupo ${groupName}. A pessoa só terá acesso depois de aceitar.`;
 }
 
 export function emptySearchTitle(searchText: string): string {

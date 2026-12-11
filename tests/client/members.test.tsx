@@ -33,7 +33,16 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
   const invite = await openDialog(document.body, 'Convidar por e-mail');
+  expect(
+    within(invite).getByText(
+      'Envie um convite para participar do grupo Partners. A pessoa só terá acesso depois de aceitar.',
+    ),
+  ).toBeVisible();
+  expect(
+    within(invite).getByText('Convites pendentes podem ser reenviados ou cancelados pelo admin.'),
+  ).toBeVisible();
   const email = within(invite).getByLabelText('E-mail');
+  expect(email).toHaveAttribute('placeholder', 'nome@exemplo.com');
   fireEvent.input(email, { target: { value: 'nobody' } });
   fireEvent.submit(email.closest('form') ?? invite);
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
@@ -41,7 +50,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(email, { target: { value: 'partner@example.test' } });
-  fireEvent.click(within(invite).getByRole('button', { name: 'Salvar' }));
+  fireEvent.click(within(invite).getByRole('button', { name: 'Enviar convite' }));
   await dialogClosed();
   const toast = await screen.findByText(
     'Convite enviado. A pessoa aparece como pendente até aceitar.',
@@ -58,7 +67,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   fireEvent.input(within(again).getByLabelText('E-mail'), {
     target: { value: 'partner@example.test' },
   });
-  fireEvent.click(within(again).getByRole('button', { name: 'Salvar' }));
+  fireEvent.click(within(again).getByRole('button', { name: 'Enviar convite' }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Essa pessoa já tem um convite pendente para este grupo.',
   );
@@ -88,12 +97,12 @@ test('says no invitation went out when the request to invite fails', async () =>
   fireEvent.input(within(invite).getByLabelText('E-mail'), {
     target: { value: 'partner@example.test' },
   });
-  fireEvent.click(within(invite).getByRole('button', { name: 'Salvar' }));
+  fireEvent.click(within(invite).getByRole('button', { name: 'Enviar convite' }));
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
     'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
+  expect(screen.queryByRole('heading', { name: /Convites pendentes/u })).toBeNull();
 });
 
 test('lets the admin rename the group and shows the admin in the summary', async () => {
