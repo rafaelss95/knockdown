@@ -1,40 +1,32 @@
 import type { ReactNode } from 'react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/parts/infinite-list.ts';
 import type { GroupLotsView } from '#source/contract/api.ts';
-import type { FeedEntry, ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
-import { activityDetail } from '#source/client/activity.ts';
+import type { ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
-import {
-  changesAlertText,
-  copy,
-  groupTargetChipText,
-  importedAtText,
-  lotsSummaryText,
-  todayWorthwhileText,
-} from '#source/client/copy.ts';
-import { formatPercent, formatShortDate, formatShortMoment } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
+import { copy, groupTargetChipText, lotsSummaryText } from '#source/client/copy.ts';
+import { formatPercent } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { ActivityFeed } from '#source/client/parts/activity-feed.tsx';
-import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
-import { Sheet } from '#source/client/parts/dialog.tsx';
+import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { ChangesStrip } from '#source/client/parts/changes-strip.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { SearchBox } from '#source/client/parts/fields/search-box.tsx';
-import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
 import { useInfiniteList } from '#source/client/parts/infinite-list.ts';
+import { ListSentinel } from '#source/client/parts/list-sentinel.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { FilterBar } from '#source/client/parts/lot-filters.tsx';
 import { LotCards, LotTable } from '#source/client/parts/lot-list.tsx';
 import { NewLotDialog } from '#source/client/parts/new-lot-dialog.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
-import { Panel, PanelStyle } from '#source/client/parts/panel.tsx';
+import { PauseStrip } from '#source/client/parts/pause-strip.tsx';
 import { ListSkeleton, ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TargetDialog } from '#source/client/parts/target-dialog.tsx';
+import { TodaySummary } from '#source/client/parts/today-summary.tsx';
 import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
-import { groupLotsPath, importPath, lotPath } from '#source/client/paths.ts';
+import { groupLotsPath, importPath } from '#source/client/paths.ts';
 import {
   ListView,
   saveListView,
@@ -42,7 +34,6 @@ import {
   usePhoneScreen,
 } from '#source/client/view-preference.ts';
 import { listQuery } from '#source/contract/list-query.ts';
-import { ActivityKind } from '#source/contract/shared.ts';
 
 const LOTS_SCREEN = 'lots';
 const FIRST_PAGE_NUMBER = 1;
@@ -116,25 +107,12 @@ function LotResults(props: LotResultsProps): ReactNode {
     <>
       <LotList items={list.items} onChanged={props.onChanged} view={props.view} />
       {list.hasMore ? (
-        <div aria-busy={list.isLoading} className="list-sentinel" ref={list.sentinel}>
-          {list.hasFailed ? (
-            <>
-              <output>{copy.loadingMoreLotsFailed}</output>
-              <Button
-                onClick={() => list.retry()}
-                size={ButtonSize.SMALL}
-                tone={ButtonTone.SECONDARY}
-              >
-                {copy.tryAgain}
-              </Button>
-            </>
-          ) : (
-            <>
-              <span className="list-spinner" />
-              <output>{copy.loadingMoreLots}</output>
-            </>
-          )}
-        </div>
+        <ListSentinel
+          hasFailed={list.hasFailed}
+          isLoading={list.isLoading}
+          onRetry={() => list.retry()}
+          sentinel={list.sentinel}
+        />
       ) : null}
     </>
   );
@@ -215,17 +193,9 @@ function LotsContent(props: LotsContentProps): ReactNode {
       ) : null}
       {props.view.list.totalCount > 0 ? (
         <>
-          <TodaySummary view={props.view} />
+          <TodaySummary digest={props.view.digest} />
           <ChangesStrip feed={props.view.feed} onChanged={props.onChanged} />
-          {isPaused ? (
-            <p className="pause-strip">
-              <Icon kind={IconKind.PAUSE} />
-              <strong>{copy.pausedTitle}</strong>
-              <span className="pause-text">
-                {copy.pausedText}. {copy.defaultsNotice}
-              </span>
-            </p>
-          ) : null}
+          {isPaused ? <PauseStrip /> : null}
           <FilterBar
             filter={props.view.list.filter}
             groupId={props.groupId}
@@ -263,94 +233,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
   );
 }
 
-function TodaySummary(props: ViewProps): ReactNode {
-  const laterCount = (): number =>
-    props.view.digest.worthwhile.filter((lot) => lot.laterStageNumber != null).length;
-  return (
-    <Panel look={PanelStyle.PLAIN} title={copy.todaySummary}>
-      <p className="today-line">
-        {todayWorthwhileText(
-          props.view.digest.worthwhile.length - laterCount(),
-          laterCount(),
-          props.view.digest.belowTargetCount,
-        )}
-      </p>
-      {props.view.digest.auctions.length > 0 ? (
-        <p className="today-auctions">
-          {copy.todayAuctionsPrefix}{' '}
-          {props.view.digest.auctions.map((auction, index) => (
-            <Fragment key={contentKey(auction)}>
-              {index > 0 ? <> · </> : null}
-              <a href={lotPath(auction.opportunityId)}>{auction.address}</a>{' '}
-              {formatShortDate(auction.startsOn)}
-            </Fragment>
-          ))}
-        </p>
-      ) : null}
-    </Panel>
-  );
-}
-
-function ChangesStrip(props: ChangesStripProps): ReactNode {
-  const [isOpen, setIsOpen] = useState(false);
-  const latestImport = (): FeedEntry | null =>
-    props.feed.find((entry) => entry.activity.kind === ActivityKind.LIST_IMPORTED) ?? null;
-  const count = (key: string): string => String(latestImport()?.activity.detail[key] ?? 0);
-  const alert =
-    props.feed.find(
-      (entry) => entry.activity.kind === ActivityKind.LOT_CHANGED && entry.opportunity != null,
-    ) ?? null;
-  return (
-    <section aria-label={copy.activityTitle} className="changes">
-      <div className="changes-strip">
-        <div className="changes-summary">
-          <span aria-hidden="true" className="changes-dot" />
-          {alert?.opportunity == null ? null : (
-            <span className="changes-alert">
-              {changesAlertText(
-                activityDetail(alert.activity),
-                alert.opportunity.lot.sourceIdentifier,
-              )}
-            </span>
-          )}
-          {((entry) =>
-            entry ? (
-              <>
-                <span className="changes-time">
-                  {importedAtText(formatShortMoment(entry.activity.createdAt))}
-                </span>
-                <span className="changes-count">
-                  <strong>{count('created')}</strong> {copy.changesNew}
-                </span>
-                <span className="changes-count">
-                  <strong>{count('changed')}</strong> {copy.changesChanged}
-                </span>
-                <span className="changes-count">
-                  <strong>{count('delisted')}</strong> {copy.changesDelisted}
-                </span>
-                <span className="changes-count" data-tone="loss">
-                  <strong>{count('rejected')}</strong> {copy.changesRejected}
-                </span>
-              </>
-            ) : null)(latestImport())}
-        </div>
-        <Button
-          isExpanded={isOpen}
-          onClick={() => setIsOpen(true)}
-          size={ButtonSize.SMALL}
-          tone={ButtonTone.TEXT}
-          trailingIcon={IconKind.ARROW_RIGHT}
-        >
-          {copy.activityTitle}
-        </Button>
-      </div>
-      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.activityTitle}>
-        <ActivityFeed feed={props.feed} onChanged={props.onChanged} />
-      </Sheet>
-    </section>
-  );
-}
-
 function SearchField(props: SearchFieldProps): ReactNode {
   const navigate = useNavigate();
   return (
@@ -383,15 +265,6 @@ type LotsContentProps = {
   isRefreshing: boolean;
   onChanged: () => void;
   view: GroupLotsView;
-};
-
-type ViewProps = {
-  view: GroupLotsView;
-};
-
-type ChangesStripProps = {
-  feed: readonly FeedEntry[];
-  onChanged: () => void;
 };
 
 type SearchFieldProps = {
