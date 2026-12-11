@@ -8,6 +8,7 @@ import {
 } from '#source/checks/blank-line-rules';
 import { breakpointProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
+import { clientDomainProblems } from '#source/checks/client-domain-rules';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
 import { customPropertyOrderProblems, propertyOrderProblems } from '#source/checks/css-order-rules';
@@ -65,6 +66,7 @@ export function checkSourceRules(root: string): readonly string[] {
   let markup = '';
   let clientCss = '';
   problems.push(...architectureProblems(root));
+  problems.push(...clientDomainProblems(root));
   problems.push(...importCycleProblems(root));
   problems.push(...nullComparisonProblems(root));
   problems.push(...fileExtensionProblems(root));

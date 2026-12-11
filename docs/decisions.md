@@ -554,6 +554,24 @@ Commit messages may say anything. The title of a pull request must start with a 
 
 Why: the owner wants the type on the change that reaches `main` through a pull request, not on each step of the work. A commit with the type `chore` had turned every run on `main` red, since the old check read the whole history.
 
+### D-94 The app talks only to our Worker
+
+The browser sends every request of the app to the Worker under `/api`, and the Worker is the only part that calls an outside service, such as the CAIXA site, ViaCEP, BrasilAPI, or IBGE. The client calls `fetch` only in its transport and only with a path from `source/contract/endpoints.ts`. A link the person opens in a new tab, such as a map search, is not a call of the app. The lot photos are the one exception today: the browser loads them from the CAIXA site, and the page policy allows that host for images.
+
+Why: one intermediary keeps the keys, the retries, the caching, and the access rules in one place, keeps outside hosts out of the page policy, and lets a provider change without a new release of the app.
+
+### D-95 Business rules run on the server
+
+The Worker decides every business rule: what a lot is worth, which moves, votes, and status changes are allowed, which fields are locked, which tasks and checklists apply, and every derived number. The API answers each view with those results already worked out, and the app only shows them and sends what the person asked for. The client may import enums and types from the domain, never its functions. Files that still call a domain function are listed in `source/checks/client-domain-rules.ts`, and the list may only shrink.
+
+Why: one place decides, so the phone, the laptop, and the daily job always agree, a rule changes without a new release of the app, and nothing in the browser can be bypassed.
+
+### D-96 Every dialog has an address
+
+Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`. The address is replaced, not pushed, so the back button leaves the page as before. When the session expires, every dialog closes and the routes leave the address.
+
+Why: the owner wants every dialog reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).

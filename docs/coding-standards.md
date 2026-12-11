@@ -170,14 +170,15 @@ Represent interactive state with data attributes, such as `data-open` or `data-t
 
 These checks complement the prose rules above. They run in `npm run check:source`, `npm run lint`, or both.
 
-| Convention                                                                            | Tool                                                                               |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Allowed abbreviations in identifiers and markup                                       | `source/checks/abbreviation-rules.ts` and oxlint `id-denylist` in `.oxlintrc.json` |
-| Boolean names start with `is`, `has`, `can`, or `should`                              | `source/checks/boolean-prefix-rules.ts`                                            |
-| Time constants use an `_IN_MILLISECONDS` suffix                                       | `source/checks/timing-naming-rules.ts`                                             |
-| Semantic `--color-*` tokens and control borders through `var(--color-control-border)` | `source/checks/color-token-rules.ts`                                               |
-| Breakpoints use `--small-screen`, `--medium-screen`, and `--large-screen`             | `source/checks/breakpoint-rules.ts`                                                |
-| Each layer imports only the layers it may depend on                                   | `source/checks/architecture-rules.ts`                                              |
+| Convention                                                                                                                            | Tool                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Allowed abbreviations in identifiers and markup                                                                                       | `source/checks/abbreviation-rules.ts` and oxlint `id-denylist` in `.oxlintrc.json` |
+| Boolean names start with `is`, `has`, `can`, or `should`                                                                              | `source/checks/boolean-prefix-rules.ts`                                            |
+| Time constants use an `_IN_MILLISECONDS` suffix                                                                                       | `source/checks/timing-naming-rules.ts`                                             |
+| Semantic `--color-*` tokens and control borders through `var(--color-control-border)`                                                 | `source/checks/color-token-rules.ts`                                               |
+| Breakpoints use `--small-screen`, `--medium-screen`, and `--large-screen`                                                             | `source/checks/breakpoint-rules.ts`                                                |
+| Each layer imports only the layers it may depend on                                                                                   | `source/checks/architecture-rules.ts`                                              |
+| The client takes enums, types, and literal constants from the domain, never its functions, and its migration list only shrinks (D-95) | `source/checks/client-domain-rules.ts`                                             |
 
 ## Guardrails
 
