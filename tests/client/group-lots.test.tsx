@@ -88,6 +88,8 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   expect(row).toHaveTextContent('R$ 90.000,00');
   expect(row).toHaveTextContent('Em aberto · Descoberto');
   const analyze = screen.getByRole('button', { name: 'Analisar Casa · Rua A, 1' });
+  const discard = screen.getByRole('button', { name: 'Descartar Casa · Rua A, 1' });
+  expect(discard.compareDocumentPosition(analyze)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   expect(analyze).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(analyze);
   expect(analyze).toHaveAttribute('aria-pressed', 'true');
@@ -287,6 +289,7 @@ test('undoes an automatic move from the feed', async () => {
   expect(screen.getByRole('dialog', { name: 'O que mudou' })).toHaveTextContent(
     'Edital, Matrícula',
   );
+  expect(within(undo.closest('li') ?? document.body).getByText('Automático')).toBeVisible();
   fireEvent.click(undo);
   await waitFor(() => {
     expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();

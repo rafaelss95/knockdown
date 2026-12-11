@@ -218,15 +218,6 @@ function TriageButtons(props: LotItemProps): ReactNode {
   return (
     <div className="triage-buttons">
       <IconButton
-        icon={IconKind.CHECK}
-        isBusy={triage.sending() === VoteChoice.FOR}
-        isPressed={triage.shownChoice() === VoteChoice.FOR}
-        label={`${copy.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}
-        onClick={() => triage.vote(VoteChoice.FOR)}
-        shape={IconButtonShape.PILL}
-        tooltip={copy.triageAnalyze}
-      />
-      <IconButton
         icon={IconKind.CLOSE}
         isBusy={triage.sending() === VoteChoice.AGAINST}
         isPressed={triage.shownChoice() === VoteChoice.AGAINST}
@@ -234,6 +225,15 @@ function TriageButtons(props: LotItemProps): ReactNode {
         onClick={() => triage.vote(VoteChoice.AGAINST)}
         shape={IconButtonShape.PILL}
         tooltip={copy.triageDiscard}
+      />
+      <IconButton
+        icon={IconKind.CHECK}
+        isBusy={triage.sending() === VoteChoice.FOR}
+        isPressed={triage.shownChoice() === VoteChoice.FOR}
+        label={`${copy.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}
+        onClick={() => triage.vote(VoteChoice.FOR)}
+        shape={IconButtonShape.PILL}
+        tooltip={copy.triageAnalyze}
       />
       <ProblemList problems={triage.problems()} />
     </div>

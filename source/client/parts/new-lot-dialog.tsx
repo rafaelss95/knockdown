@@ -169,11 +169,18 @@ export function NewLotFields(): ReactNode {
           name="number"
         />
         <TextField label={copy.complement} name="complement" />
+        <TextField
+          disabledReason={disabledReasonOf('district')}
+          label={copy.district}
+          name="district"
+          onChange={change('district')}
+          value={place.district}
+        />
       </div>
       <div className="field-row">
         <SelectField
-          label={copy.state}
           disabledReason={disabledReasonOf('state')}
+          label={copy.state}
           name="state"
           onChange={change('state')}
           options={stateOptions}
@@ -182,8 +189,8 @@ export function NewLotFields(): ReactNode {
         />
         {cityNames.length > 0 ? (
           <SelectField
-            label={copy.city}
             disabledReason={disabledReasonOf('city')}
+            label={copy.city}
             name="city"
             onChange={change('city')}
             options={cityOptions(cityNames, place.city)}
@@ -191,20 +198,15 @@ export function NewLotFields(): ReactNode {
           />
         ) : (
           <TextField
+            disabledReason={
+              place.state.length === 0 ? copy.chooseStateFirst : disabledReasonOf('city')
+            }
             label={copy.city}
-            disabledReason={disabledReasonOf('city')}
             name="city"
             onChange={change('city')}
             value={place.city}
           />
         )}
-        <TextField
-          label={copy.district}
-          disabledReason={disabledReasonOf('district')}
-          name="district"
-          onChange={change('district')}
-          value={place.district}
-        />
       </div>
       <div className="field-row">
         <SelectField

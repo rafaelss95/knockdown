@@ -52,6 +52,7 @@ function FeedItem(props: FeedItemProps): ReactNode {
       <div className="feed-text">
         <p className="feed-title">
           {activityLabel(activity.kind)}
+          {activity.isAutomatic ? <span className="feed-badge">{copy.automaticEntry}</span> : null}
           {opportunity == null ? null : (
             <a className="feed-lot" href={lotPath(opportunity.id)}>
               {opportunity.lot.address}

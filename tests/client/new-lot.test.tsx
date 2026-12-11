@@ -65,7 +65,7 @@ test('fills the address from the CEP and locks what it brought', async () => {
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: 'Registrar lote' });
-  type('Cidade', 'Itabaiana');
+  expect(screen.getByLabelText('Cidade')).toBeDisabled();
   type('Bairro', 'Siqueira Campos');
   type('CEP', '4900');
   type('CEP', '49000-000');
@@ -125,6 +125,7 @@ test('clears the city and the district when the state changes and unlocks on a n
   await chooseOption(screen.getByLabelText('Estado'), 'Alagoas');
   expect(screen.getByLabelText('Bairro')).toHaveValue('');
   expect(screen.getByLabelText('Cidade')).toHaveValue('');
+  expect(screen.getByLabelText('Cidade')).toBeEnabled();
   await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Casa');
   expect(screen.queryByLabelText('Andar')).toBeNull();
 });
