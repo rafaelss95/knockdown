@@ -4,7 +4,7 @@ import { updateDealMember } from '#source/application/deal.ts';
 import { createOpportunity } from '#source/application/opportunities.ts';
 import { showLot } from '#source/application/scenario-editing.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { approvedCeiling, castVote } from '#source/application/votes.ts';
+import { approvedCeiling, castVote, groupDecisions } from '#source/application/votes.ts';
 import { BidStatus } from '#source/domain/bid.ts';
 import {
   DecisionOutcome,
@@ -102,4 +102,42 @@ test('refuses a ceiling vote on a lot without a ceiling', async () => {
   await expect(
     castVote(ports, first, bare.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR),
   ).resolves.toBeDefined();
+});
+
+test('lists the latest decisions of the group across its lots', async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second, third] = people;
+  if (first == null || second == null || third == null) {
+    throw new RangeError('the deal needs three people');
+  }
+  await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
+  await castVote(ports, first, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
+  for (const person of people) {
+    await castVote(ports, person, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
+  }
+  const decisions = await groupDecisions(ports, opportunity.groupId, people);
+  expect(decisions).toMatchObject([
+    {
+      amountInCents: GROUP_CEILING_IN_CENTS,
+      forNames: ['first', 'second', 'third'],
+      lotIdentifier: opportunity.lot.sourceIdentifier,
+      opportunityId: opportunity.id,
+      outcome: DecisionOutcome.APPROVED,
+      subject: DecisionSubject.SET_CEILING,
+    },
+    {
+      amountInCents: null,
+      forNames: ['first'],
+      outcome: DecisionOutcome.OPEN,
+      subject: DecisionSubject.ENTER_AUCTION,
+      waitingNames: ['second', 'third'],
+    },
+  ]);
+  await ports.opportunities.changeArchive({
+    activities: [],
+    archive: { archivedAt: ports.clock(), archivedBy: first.id },
+    opportunityIds: [opportunity.id],
+    updatedAt: ports.clock(),
+  });
+  await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
 });

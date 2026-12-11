@@ -23,6 +23,7 @@ import type {
   PurchaseGroup,
 } from '#source/application/ports.ts';
 import type { LotView, ScenarioInputs } from '#source/application/scenario-editing.ts';
+import type { GroupDecision } from '#source/application/votes.ts';
 import type { BidStatus, BidTerms } from '#source/domain/bid.ts';
 import type { Comparable } from '#source/domain/comparable.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
@@ -286,6 +287,7 @@ export type SettleView = {
 export type SelectionResultView = SelectionResult;
 
 export type SettingsView = {
+  decisions: readonly GroupDecision[];
   details: GroupDetails;
   invitations: readonly PendingInvitation[];
   isAdmin: boolean;

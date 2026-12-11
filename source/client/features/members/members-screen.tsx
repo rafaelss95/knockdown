@@ -11,6 +11,7 @@ import { SplitLayout } from '#source/client/design-system/split-layout.tsx';
 import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { AdminAction, askedAdminAction } from '#source/client/features/members/admin-action.ts';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel.tsx';
+import { DecisionsPanel } from '#source/client/features/members/decisions-panel.tsx';
 import {
   EditGroupForm,
   InvitationsPanel,
@@ -76,6 +77,7 @@ export function MembersScreen(): ReactNode {
               <>
                 <MembersPanel groupId={groupId} onView={handleView} view={view} />
                 <InvitationsPanel groupId={groupId} onView={handleView} view={view} />
+                <DecisionsPanel view={view} />
                 <PilotPanel view={view} />
               </>
             }

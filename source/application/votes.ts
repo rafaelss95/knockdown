@@ -21,6 +21,9 @@ import {
   VoteProblem,
 } from '#source/domain/decision.ts';
 
+const MAXIMUM_GROUP_DECISION_COUNT = 10;
+const groupSubjects = [DecisionSubject.ENTER_AUCTION, DecisionSubject.SET_CEILING] as const;
+
 export async function castVote(
   ports: Ports,
   actor: Person,
@@ -64,6 +67,48 @@ export async function approvedCeiling(
   const rule = await ruleFor(ports, opportunity.groupId, DecisionSubject.SET_CEILING);
   const votes = await ports.votes.history(opportunity.id, DecisionSubject.SET_CEILING);
   return approvedAmount(rule, voters, votes);
+}
+
+export async function groupDecisions(
+  ports: Ports,
+  groupId: string,
+  people: readonly Person[],
+): Promise<readonly GroupDecision[]> {
+  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const names = new Map(people.map((person) => [person.id, person.displayName]));
+  const nameOf = (personId: string): string => names.get(personId) ?? '';
+  const decisions: GroupDecision[] = [];
+  for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+    if (opportunity.archive != null) {
+      continue;
+    }
+    for (const subject of groupSubjects) {
+      const votes = await countedVotes(ports, opportunity.id, subject);
+      const latest = votes.at(-1);
+      if (latest == null) {
+        continue;
+      }
+      const tally = tallyVotes(latest.rule, voters, votes);
+      decisions.push({
+        againstNames: votersOf(votes, VoteChoice.AGAINST).map((personId) => nameOf(personId)),
+        amountInCents: latest.amountInCents,
+        decidedAt: votes.reduce(
+          (accumulator, vote) => (vote.createdAt > accumulator ? vote.createdAt : accumulator),
+          '',
+        ),
+        forNames: votersOf(votes, VoteChoice.FOR).map((personId) => nameOf(personId)),
+        lotIdentifier: opportunity.lot.sourceIdentifier,
+        opportunityId: opportunity.id,
+        outcome: tally.outcome,
+        rule: latest.rule,
+        subject,
+        waitingNames: tally.pendingPersonIds.map((personId) => nameOf(personId)),
+      });
+    }
+  }
+  return decisions
+    .toSorted((one, other) => other.decidedAt.localeCompare(one.decidedAt))
+    .slice(0, MAXIMUM_GROUP_DECISION_COUNT);
 }
 
 async function votedAmount(
@@ -133,6 +178,14 @@ function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
   }
   return personIds;
 }
+
+export type GroupDecision = DecisionView & GroupDecisionPlace;
+
+type GroupDecisionPlace = {
+  decidedAt: string;
+  lotIdentifier: string;
+  opportunityId: string;
+};
 
 export type DecisionView = {
   againstNames: readonly string[];

@@ -1,11 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { castVote } from '#source/application/votes.ts';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import { DeliveryStatus } from '#source/domain/invitation.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client.ts';
+import { referenceDeal } from '#tests/support/deal-setup.ts';
 import { testPorts } from '#tests/support/ports.ts';
 
 const PARTNER_EMAIL = 'partner@example.test';
@@ -181,4 +184,26 @@ test('warns when the invitation e-mail came back and sends it again', async () =
     expect(screen.queryByText(/voltou\. Confira o endereço/u)).toBeNull();
   });
   expect(section('Convites pendentes · 1')).toHaveTextContent('claudio@example.test');
+});
+
+test('lists the decisions of the group with their rule, votes, and outcome', async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  for (const person of people) {
+    await castVote(ports, person, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
+  }
+  serveLocalWorker(ports, 'first@example.test');
+  openApplication(`/groups/${opportunity.groupId}/settings`);
+  const decisions = await screen.findByText('cada voto guarda a regra em vigor');
+  const panel = decisions.closest('section') ?? document.body;
+  expect(
+    within(panel).getByRole('link', { name: /^Teto de lance de R\$\s56\.425,89 · lote /u }),
+  ).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
+  expect(panel).toHaveTextContent('regra: todos');
+  expect(panel).toHaveTextContent('first sim · second sim · third sim');
+  expect(panel).toHaveTextContent(/aprovado em \d{2}\/\d{2} · número congelado/u);
+});
+
+test('says when the group has not voted on anything yet', async () => {
+  await openMembers();
+  expect(screen.getByText('Nenhuma decisão votada ainda.')).toBeVisible();
 });

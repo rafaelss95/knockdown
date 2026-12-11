@@ -67,6 +67,7 @@ import { groupPilotMetrics } from '#source/application/pilot.ts';
 import { settleTriage } from '#source/application/pipeline-automation.ts';
 import { activityFeed, classifyLots } from '#source/application/pipeline-moves.ts';
 import { groupNeighborhoods } from '#source/application/places.ts';
+import { groupDecisions } from '#source/application/votes.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query.ts';
 import { bodyOf } from '#source/contract/request-body.ts';
@@ -326,6 +327,7 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
   const groupId = parameter(context, 'groupId');
   const details = await showGroup(context.ports, context.actor, groupId);
   return {
+    decisions: await groupDecisions(context.ports, groupId, details.members),
     details,
     invitations: await groupInvitations(context.ports, groupId),
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),

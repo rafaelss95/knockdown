@@ -197,6 +197,7 @@ The group decides with votes. Each decision subject has a rule: everyone, a majo
 
 - A decision with the rule "everyone" passes only when every member voted yes.
 - A tie leaves the decision open and lists who has not voted.
+- The group page lists the latest ten decisions of the group across its active lots, entering an auction and setting the ceiling, each with its lot, rule, votes, and outcome: approved with its date, rejected with its date, or open with who is missing.
 - A vote on the ceiling carries the group ceiling the API computes at that moment, never a number the member types (D-86). Only votes on the same number count together, so a new number starts a new proposal. Once a proposal passes, that number is the approved ceiling, frozen even when the inputs change, until a later proposal passes. The lot page shows the proposal, who voted, and the approved ceiling with its date. A bid is judged against the approved ceiling when there is one. A lot without a ceiling refuses the vote.
 
 ### FR-20 Group triage

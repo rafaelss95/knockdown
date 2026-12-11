@@ -310,6 +310,7 @@ export const copy = {
   emptyCell: '-',
   emptyDebts: 'Nenhuma dívida registrada ainda.',
   emptyFilteredLots: 'Nenhum lote atende a esses filtros.',
+  emptyGroupDecisions: 'Nenhuma decisão votada ainda.',
   emptyGroups: 'Crie um grupo para acompanhar lotes com seus sócios.',
   emptyInvitations:
     'Nenhum convite encontrado nesta conta. Confira o e-mail do convite ou peça ao admin que convide de novo.',
@@ -380,6 +381,8 @@ export const copy = {
   gridLayout: 'Ver em grade',
   groundFloor: 'Térreo',
   groupCreated: 'Grupo criado com sucesso.',
+  groupDecisions: 'Decisões do grupo',
+  groupDecisionsNote: 'cada voto guarda a regra em vigor',
   groupName: 'Nome do grupo',
   groupNameLabel: 'Nome',
   groupRenamed: 'Grupo renomeado.',
@@ -1867,6 +1870,50 @@ export function addressWithPostalCode(address: string, postalCode: string): stri
 
 export function pocketBindingText(name: string, contribution: string): string {
   return `pelo bolso: ${name}, aporte máximo ${contribution}`;
+}
+
+export function groupDecisionTitle(
+  subject: DecisionSubject,
+  lotIdentifier: string,
+  amount: string,
+): string {
+  const lot = lotNumberText(lotIdentifier).toLocaleLowerCase('pt-BR');
+  if (subject === DecisionSubject.SET_CEILING && amount.length > 0) {
+    return `Teto de lance de ${amount} · ${lot}`;
+  }
+  return `${decisionSubjectLabel(subject)} · ${lot}`;
+}
+
+export function voteNamesText(
+  forNames: readonly string[],
+  againstNames: readonly string[],
+  waitingNames: readonly string[],
+): string {
+  return [
+    forNames.map((name) => `${name} sim`),
+    againstNames.map((name) => `${name} não`),
+    waitingNames.map((name) => `${name} ainda não votou`),
+  ]
+    .flat()
+    .join(' · ');
+}
+
+export function decisionOutcomeText(
+  outcome: DecisionOutcome,
+  subject: DecisionSubject,
+  date: string,
+  waitingNames: readonly string[],
+): string {
+  switch (outcome) {
+    case DecisionOutcome.APPROVED:
+      return subject === DecisionSubject.SET_CEILING
+        ? `aprovado em ${date} · número congelado`
+        : `aprovado em ${date}`;
+    case DecisionOutcome.OPEN:
+      return waitingNames.length === 0 ? 'aberto' : `aberto: falta ${waitingNames.join(', ')}`;
+    case DecisionOutcome.REJECTED:
+      return `rejeitado em ${date}`;
+  }
 }
 
 export function decisionRuleText(rule: string): string {
