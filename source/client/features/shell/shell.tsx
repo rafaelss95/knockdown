@@ -9,7 +9,8 @@ import {
   AppBar,
   AppShell,
   BrandLink,
-  NavigationBar,
+  Navigation,
+  NavigationLook,
   OfflineBanner,
   TabBar,
 } from '#source/client/design-system/app-shell';
@@ -49,7 +50,7 @@ export function Shell(props: ShellProps): ReactNode {
         tabBar={
           showsNavigation ? (
             <TabBar>
-              <Navigation isTabBar />
+              <GroupNavigation look={NavigationLook.TAB_BAR} />
             </TabBar>
           ) : null
         }
@@ -82,7 +83,7 @@ function ShellBar(): ReactNode {
             name={copy.productName}
           />
           <GroupSelector />
-          <Navigation isTabBar={false} />
+          <GroupNavigation look={NavigationLook.HEADER} />
         </>
       }
     />
@@ -103,7 +104,7 @@ function useShellGroupId(): string | null {
   return groupMatch?.params.groupId ?? screenGroupId;
 }
 
-function Navigation(props: NavigationProps): ReactNode {
+function GroupNavigation(props: GroupNavigationProps): ReactNode {
   const groupId = useShellGroupId();
   const isOnList = useMatch('/groups/:groupId') != null;
   const isOnLot = useMatch('/opportunities/*') != null;
@@ -127,9 +128,9 @@ function Navigation(props: NavigationProps): ReactNode {
   ];
   const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups };
   return (
-    <NavigationBar
-      isTabBar={props.isTabBar}
+    <Navigation
       label={copy.navigation}
+      look={props.look}
       links={
         groupId == null
           ? [groupsLink]
@@ -201,8 +202,8 @@ function ThemeToggle(): ReactNode {
   );
 }
 
-type NavigationProps = {
-  isTabBar: boolean;
+type GroupNavigationProps = {
+  look: NavigationLook;
 };
 
 type ShellProps = {

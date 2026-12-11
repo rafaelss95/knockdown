@@ -93,18 +93,18 @@
     --color-background: #0e1113;
     --color-brand: #d8a44e;
     --color-button: #3e7c63;
-    --color-card: #1e2326;
+    --color-card: #272d30;
     --color-chosen: #d8a44e;
     --color-control: #8b938e;
     --color-danger: #e08c7c;
     --color-danger-background: #2a1917;
-    --color-dialog: #1b2124;
+    --color-dialog: #23292c;
     --color-emphasis: #d8a44e;
     --color-focus: #7fb8a0;
     --color-highlight: #d8b87a;
-    --color-line: #2a2f31;
+    --color-line: #343b3e;
     --color-muted: #8b938e;
-    --color-neutral-100: #2a2f31;
+    --color-neutral-100: #2b3134;
     --color-on-action: #171b1d;
     --color-on-brand: #171b1d;
     --color-on-button: #ffffff;
@@ -119,7 +119,7 @@
     --color-skeleton: #2a3032;
     --color-success: #6fbf95;
     --color-success-background: #16241c;
-    --color-surface: #171b1d;
+    --color-surface: #1f2427;
     --color-text: #c8ccc5;
     --color-text-faint: #8b938e;
     --color-text-soft: #9aa29e;
@@ -141,18 +141,18 @@
     --color-background: #0e1113;
     --color-brand: #d8a44e;
     --color-button: #3e7c63;
-    --color-card: #1e2326;
+    --color-card: #272d30;
     --color-chosen: #d8a44e;
     --color-control: #8b938e;
     --color-danger: #e08c7c;
     --color-danger-background: #2a1917;
-    --color-dialog: #1b2124;
+    --color-dialog: #23292c;
     --color-emphasis: #d8a44e;
     --color-focus: #7fb8a0;
     --color-highlight: #d8b87a;
-    --color-line: #2a2f31;
+    --color-line: #343b3e;
     --color-muted: #8b938e;
-    --color-neutral-100: #2a2f31;
+    --color-neutral-100: #2b3134;
     --color-on-action: #171b1d;
     --color-on-brand: #171b1d;
     --color-on-button: #ffffff;
@@ -166,7 +166,7 @@
     --color-skeleton: #2a3032;
     --color-success: #6fbf95;
     --color-success-background: #16241c;
-    --color-surface: #171b1d;
+    --color-surface: #1f2427;
     --color-text: #c8ccc5;
     --color-text-faint: #8b938e;
     --color-text-soft: #9aa29e;
@@ -1490,6 +1490,11 @@ textarea,
 
 .list[data-look="flush"] {
   margin: 0 -0.875rem;
+}
+
+.list[data-look="flush"] > .list-item:not(:has(.row-trigger)),
+.list[data-look="flush"] .row-trigger {
+  padding-inline: 0.875rem;
 }
 
 .list[data-look="boxed"] > .list-item {

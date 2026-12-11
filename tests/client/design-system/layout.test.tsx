@@ -20,7 +20,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
       <Stack
         align={Alignment.CENTER}
         direction={Direction.ROW}
-        element={StackElement.NAVIGATION}
+        element={StackElement.ASIDE}
         gap={Space.LARGE}
         isColumnOnPhone
         isGrowing
@@ -35,7 +35,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
       </Stack>
     </>,
   );
-  const row = screen.getByRole('navigation', { name: copy.filters });
+  const row = screen.getByRole('complementary', { name: copy.filters });
   expect(row).toHaveAttribute('data-direction', 'row');
   expect(row).toHaveAttribute('data-align', Alignment.CENTER);
   expect(row).toHaveAttribute('data-justify', Justification.BETWEEN);

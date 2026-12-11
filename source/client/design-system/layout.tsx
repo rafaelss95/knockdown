@@ -38,7 +38,6 @@ export enum StackElement {
   DIV = 'div',
   FOOTER = 'footer',
   HEADER = 'header',
-  NAVIGATION = 'nav',
   SECTION = 'section',
 }
 

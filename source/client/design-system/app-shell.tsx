@@ -51,13 +51,19 @@ export function TabBar(props: TabBarProps): ReactNode {
   return <div className="tab-bar">{props.children}</div>;
 }
 
-export function NavigationBar(props: NavigationBarProps): ReactNode {
+export enum NavigationLook {
+  HEADER = 'header',
+  TAB_BAR = 'tab-bar',
+}
+
+export function Navigation(props: NavigationProps): ReactNode {
+  const isTabBar = props.look === NavigationLook.TAB_BAR;
   return (
-    <nav aria-label={props.label} className={props.isTabBar ? 'tab-navigation' : 'app-navigation'}>
+    <nav aria-label={props.label} className={isTabBar ? 'tab-navigation' : 'app-navigation'}>
       {props.links.map((link) => (
         <a
           aria-current={link.isCurrent ? 'page' : undefined}
-          className={props.isTabBar ? 'tab' : 'navigation-link'}
+          className={isTabBar ? 'tab' : 'navigation-link'}
           href={link.href}
           key={link.label}
         >
@@ -93,16 +99,16 @@ type BrandLinkProps = {
   name: string;
 };
 
+type NavigationProps = {
+  label: string;
+  links: readonly NavigationLink[];
+  look: NavigationLook;
+};
+
 type OfflineBannerProps = {
   children: ReactNode;
 };
 
 type TabBarProps = {
   children: ReactNode;
-};
-
-type NavigationBarProps = {
-  isTabBar: boolean;
-  label: string;
-  links: readonly NavigationLink[];
 };
