@@ -70,6 +70,10 @@ Use `cursor: not-allowed` on `button:disabled` and `[aria-disabled="true"]`.
 
 Space siblings with `gap` on their flex or grid parent. Reach for a margin only when no parent can hold the gap. Do not break lines with `<br />`: put each line in its own block and let the parent's gap space them.
 
+## API contract
+
+Every route is declared once in `source/contract/endpoints.ts`, with its method, path, body, and answer. The Worker builds its route tables from that file with `route(endpoints.name, handler)`, and the client calls `callApi(endpoints.name, { body, parameters })`. A test checks that the Worker serves exactly the endpoints of the table. Rules that both sides check, such as the floor range or the length of a name, live in the contract or the domain and are imported by both.
+
 ## Interface
 
 The owner set these rules for the screens. They hold on every screen, along with the canvas.
@@ -170,23 +174,25 @@ These checks complement the prose rules above. They run in `npm run check:source
 
 ## Guardrails
 
-| Rule                                                                                                                                                         | Check                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| Custom properties in each style rule are alphabetical                                                                                                        | `source/checks/css-order-rules.ts`    |
-| Properties are alphabetical only where the order does not change the computed style                                                                          | `source/checks/css-order-rules.ts`    |
-| Equality on one value is a switch without default, and exclusive tests use else if                                                                           | `source/checks/control-flow-rules.ts` |
-| A numeric constant names its concept and, for a duration or size, its unit                                                                                   | `source/checks/quantity-rules.ts`     |
-| A function body has no blank line inside it, and the formatter does not put one back                                                                         | `source/checks/blank-line-rules.ts`   |
-| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                                                                | `source/checks/oxlint-rules.ts`       |
-| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant                                                | `.oxlintrc.json`                      |
-| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                           | `source/checks/css-spacing-rules.ts`  |
-| Absent values are `null`, object types are named, and consecutive `const` declarations stay together                                                         | `source/checks/value-rules.ts`        |
-| Internal hrefs are root-relative                                                                                                                             | `source/checks/href-rules.ts`         |
-| Every form field has a label, sits inside one, or names itself with an aria attribute                                                                        | `source/checks/label-rules.ts`        |
-| An id is the target of a label or aria reference, and scripts use querySelector                                                                              | `source/checks/identifier-rules.ts`   |
-| A state is a data attribute instead of an is- or has- class                                                                                                  | `source/checks/class-rules.ts`        |
-| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                | `source/checks/architecture-rules.ts` |
-| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label | `tests/client/clean-markup.ts`        |
+| Rule                                                                                                                                                         | Check                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Custom properties in each style rule are alphabetical                                                                                                        | `source/checks/css-order-rules.ts`      |
+| Properties are alphabetical only where the order does not change the computed style                                                                          | `source/checks/css-order-rules.ts`      |
+| Equality on one value is a switch without default, and exclusive tests use else if                                                                           | `source/checks/control-flow-rules.ts`   |
+| A numeric constant names its concept and, for a duration or size, its unit                                                                                   | `source/checks/quantity-rules.ts`       |
+| A function body has no blank line inside it, and the formatter does not put one back                                                                         | `source/checks/blank-line-rules.ts`     |
+| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                                                                | `source/checks/oxlint-rules.ts`         |
+| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant                                                | `.oxlintrc.json`                        |
+| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                           | `source/checks/css-spacing-rules.ts`    |
+| Absent values are `null`, object types are named, and consecutive `const` declarations stay together                                                         | `source/checks/value-rules.ts`          |
+| Internal hrefs are root-relative                                                                                                                             | `source/checks/href-rules.ts`           |
+| Every form field has a label, sits inside one, or names itself with an aria attribute                                                                        | `source/checks/label-rules.ts`          |
+| An id is the target of a label or aria reference, and scripts use querySelector                                                                              | `source/checks/identifier-rules.ts`     |
+| A state is a data attribute instead of an is- or has- class                                                                                                  | `source/checks/class-rules.ts`          |
+| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                | `source/checks/architecture-rules.ts`   |
+| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints          | `source/checks/endpoint-rules.ts`       |
+| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                 | `source/checks/native-control-rules.ts` |
+| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label | `tests/client/clean-markup.ts`          |
 
 ## Dependencies and commits
 

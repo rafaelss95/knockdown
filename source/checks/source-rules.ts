@@ -18,6 +18,7 @@ import { cssProblems, missingKeyframeNames } from '#source/checks/css-rules.ts';
 import { cssSpacingProblems, formatterCssProblems } from '#source/checks/css-spacing-rules.ts';
 import { cssVariableProblems } from '#source/checks/css-variable-rules.ts';
 import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules.ts';
+import { endpointProblems } from '#source/checks/endpoint-rules.ts';
 import { fileExtensionProblems } from '#source/checks/file-extension-rules.ts';
 import {
   isConventionScriptFile,
@@ -77,6 +78,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...hrefProblems(filePath, text));
     problems.push(...labelProblems(filePath, text));
     problems.push(...nativeControlProblems(filePath, text));
+    problems.push(...endpointProblems(filePath, text));
     problems.push(...valueProblems(filePath, text));
     problems.push(...classProblems(filePath, text));
     problems.push(...languageProblems(filePath, text));
