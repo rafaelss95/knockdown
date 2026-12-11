@@ -5,7 +5,7 @@ import type { ImportOutcome } from '#source/client/list-import-job';
 import type { ImportResultView } from '#source/contract/api';
 import { caixaHeadings, copy, rowProblemLabel } from '#source/client/copy';
 import { Button, ButtonTone } from '#source/client/design-system/button';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FileField } from '#source/client/design-system/file-field';
@@ -13,6 +13,7 @@ import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { ProgressBar } from '#source/client/design-system/progress-bar';
+import { Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { contentKey } from '#source/client/keys';
@@ -54,15 +55,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
   };
   return (
     <Stack gap={Space.LARGE}>
-      {outcome?.end === ImportEnd.REFUSED ? (
-        <ForeignListPanel problem={outcome?.problem ?? ''} />
-      ) : null}
-      {outcome?.result == null ? null : <ImportResult result={outcome.result} />}
-      {outcome?.end === ImportEnd.STOPPED ? (
-        <Callout isAlert title={copy.importStoppedTitle} tone={CalloutTone.WARNING}>
-          {copy.importStoppedHelp}
-        </Callout>
-      ) : null}
+      {outcome == null ? null : <ImportEndNotice outcome={outcome} />}
       <DialogForm
         actions={
           <>
@@ -91,7 +84,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
 
 function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
   return enumValue(Object.values(ListProblem), props.problem) ? (
-    <Callout isAlert title={copy.foreignListTitle} tone={CalloutTone.DANGER}>
+    <Callout isAlert title={copy.foreignListTitle} tone={Tone.DANGER}>
       <Paragraph size={TextSize.BODY}>{copy.foreignListHelp}</Paragraph>
       <Paragraph size={TextSize.BODY}>{caixaHeadings.join(', ')}</Paragraph>
     </Callout>
@@ -140,8 +133,28 @@ function rowProblemText(problem: string): string {
   return known == null ? problem : rowProblemLabel(known);
 }
 
+function ImportEndNotice(props: ImportEndNoticeProps): ReactNode {
+  const { outcome } = props;
+  switch (outcome.end) {
+    case ImportEnd.FINISHED:
+      return outcome.result == null ? null : <ImportResult result={outcome.result} />;
+    case ImportEnd.REFUSED:
+      return <ForeignListPanel problem={outcome.problem ?? ''} />;
+    case ImportEnd.STOPPED:
+      return (
+        <Callout isAlert title={copy.importStoppedTitle} tone={Tone.WARNING}>
+          {copy.importStoppedHelp}
+        </Callout>
+      );
+  }
+}
+
 type ForeignListPanelProps = {
   problem: string;
+};
+
+type ImportEndNoticeProps = {
+  outcome: ImportOutcome;
 };
 
 type ImportProgress = {

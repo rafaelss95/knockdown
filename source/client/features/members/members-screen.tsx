@@ -3,11 +3,12 @@ import { useLocation, useParams } from 'react-router';
 import type { SettingsView } from '#source/contract/api';
 import { loadSettings } from '#source/client/api/groups';
 import { adminLinkText, copy, groupSummaryText } from '#source/client/copy';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { IconKind } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { SplitLayout } from '#source/client/design-system/split-layout';
+import { Tone } from '#source/client/design-system/tone';
 import { Loaded } from '#source/client/features/common/loaded';
 import { askedAdminAction } from '#source/client/features/members/admin-action';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel';
@@ -58,7 +59,7 @@ export function MembersScreen(): ReactNode {
             title={view.details.group.name}
           />
           {asked != null && !view.isAdmin ? (
-            <Callout icon={IconKind.ALERT} title={copy.adminLinkTitle} tone={CalloutTone.WARNING}>
+            <Callout icon={IconKind.ALERT} title={copy.adminLinkTitle} tone={Tone.WARNING}>
               {adminLinkText(adminNameOf(view))}
             </Callout>
           ) : null}

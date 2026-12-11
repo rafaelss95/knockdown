@@ -16,3 +16,14 @@ export enum InvitationStatus {
   DECLINED = 'declined',
   PENDING = 'pending',
 }
+
+export function isPending(status: InvitationStatus): boolean {
+  switch (status) {
+    case InvitationStatus.ACCEPTED:
+    case InvitationStatus.CANCELED:
+    case InvitationStatus.DECLINED:
+      return false;
+    case InvitationStatus.PENDING:
+      return true;
+  }
+}

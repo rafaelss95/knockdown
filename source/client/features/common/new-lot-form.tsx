@@ -133,6 +133,34 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   );
 }
 
+function isLinkShown(entry: LotEntry): boolean {
+  switch (entry) {
+    case LotEntry.LINK:
+    case LotEntry.READ:
+      return true;
+    case LotEntry.MANUAL:
+      return false;
+  }
+}
+
+function areFieldsHidden(entry: LotEntry): boolean {
+  switch (entry) {
+    case LotEntry.LINK:
+      return true;
+    case LotEntry.MANUAL:
+    case LotEntry.READ:
+      return false;
+  }
+}
+
+function isApartmentKind(kind: string): boolean {
+  switch (kind) {
+    case PropertyKind.APARTMENT:
+      return true;
+  }
+  return false;
+}
+
 export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const saved = props.saved ?? null;
   const [place, setPlace] = useState<Place>(saved == null ? emptyPlace : placeOf(saved));
@@ -270,7 +298,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const neighborhoodNames = useNeighborhoodNames(props.groupId, place.state, place.city);
   return (
     <>
-      {entry === LotEntry.MANUAL ? null : (
+      {isLinkShown(entry) ? (
         <>
           <LinkField
             defaultValue={saved?.link}
@@ -282,8 +310,8 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
           />
           <ListingReadingPanel reading={reading} />
         </>
-      )}
-      {entry === LotEntry.LINK ? (
+      ) : null}
+      {areFieldsHidden(entry) ? (
         <Stack align={Alignment.START}>
           <Button
             onClick={() => chooseEntry(LotEntry.MANUAL)}
@@ -448,7 +476,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           onChange={props.factOf(ListingField.PARKING)}
           value={props.facts[ListingField.PARKING]}
         />
-        {props.facts[ListingField.KIND] === PropertyKind.APARTMENT ? (
+        {isApartmentKind(props.facts[ListingField.KIND]) ? (
           <NumberField
             disabledReason={props.lockOf(ListingField.FLOOR)}
             hint={props.hintOf(ListingField.FLOOR, copy.floorHint)}

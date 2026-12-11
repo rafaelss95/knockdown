@@ -5,7 +5,7 @@ import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
-import { MemberRole } from '#source/domain/group';
+import { isBidder, MemberRole } from '#source/domain/group';
 
 export enum DealChange {
   JOINED = 'joined',
@@ -47,8 +47,8 @@ export async function updateDealMember(
   if (member == null || !isAmountOrNull(update.maximumContributionInCents)) {
     throw new ValidationError(['member']);
   }
-  if (update.role === MemberRole.BIDDER) {
-    for (const other of members.filter((item) => item.role === MemberRole.BIDDER)) {
+  if (isBidder(update.role)) {
+    for (const other of members.filter((item) => isBidder(item.role))) {
       await ports.deals.save(opportunity.id, { ...other, role: MemberRole.MEMBER });
     }
   }

@@ -55,7 +55,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
           <ViewToggle onChoose={choose} view={view} />
         </div>
       )}
-      {shown === ListView.TABLE ? (
+      {isTable(shown) ? (
         <SheetFrame look={props.look ?? DataViewLook.SHEET}>
           <thead>
             <tr>
@@ -201,16 +201,28 @@ function isEveryRowChosen<T>(selection: RowSelection<T>, rowKeys: readonly strin
   return rowKeys.length > 0 && rowKeys.every((key) => selection.chosenKeys.has(key));
 }
 
+function isTable(view: ListView): boolean {
+  switch (view) {
+    case ListView.CARDS:
+      return false;
+    case ListView.TABLE:
+      return true;
+  }
+}
+
 function SheetFrame(props: SheetFrameProps): ReactNode {
-  return props.look === DataViewLook.FRAMED ? (
-    <div className="sheet-frame">
-      <table className="sheet" data-look={DataViewLook.FRAMED}>
-        {props.children}
-      </table>
-    </div>
-  ) : (
-    <table className="sheet">{props.children}</table>
-  );
+  switch (props.look) {
+    case DataViewLook.FRAMED:
+      return (
+        <div className="sheet-frame">
+          <table className="sheet" data-look={DataViewLook.FRAMED}>
+            {props.children}
+          </table>
+        </div>
+      );
+    case DataViewLook.SHEET:
+      return <table className="sheet">{props.children}</table>;
+  }
 }
 
 function badgeColumns<T>(columns: readonly DataColumn<T>[]): readonly DataColumn<T>[] {

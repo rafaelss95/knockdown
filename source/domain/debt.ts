@@ -59,11 +59,7 @@ export function debtTotalInCents(debt: Debt): number {
 }
 
 export function buyerDebtInCents(debts: readonly Debt[]): number {
-  return debts.reduce(
-    (accumulator, debt) =>
-      debt.payer === DebtPayer.BUYER ? accumulator + debtTotalInCents(debt) : accumulator,
-    0,
-  );
+  return debts.reduce((accumulator, debt) => accumulator + buyerShareInCents(debt), 0);
 }
 
 export function debtLikelihood(debt: Debt, saleType: SaleType | null): LikelihoodEntry {
@@ -84,13 +80,34 @@ function sellerDebtLikelihood(kind: DebtKind, saleType: SaleType | null): Likeli
     case DebtKind.LAUDEMIUM:
       return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.TRANSFER_NEEDS_IT };
     case DebtKind.MUNICIPAL_PROPERTY_TAX:
-      return saleType === SaleType.JUDICIAL
-        ? { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.TAX_IN_PRICE }
-        : { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };
+      return propertyTaxLikelihood(saleType);
     case DebtKind.CONSTRUCTION_SOCIAL_SECURITY:
     case DebtKind.FIRE_SAFETY_FEE:
     case DebtKind.OTHER:
       return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.SELLER_PAYS };
+  }
+}
+
+function buyerShareInCents(debt: Debt): number {
+  switch (debt.payer) {
+    case DebtPayer.BUYER:
+      return debtTotalInCents(debt);
+    case DebtPayer.SALE_PROCEEDS:
+    case DebtPayer.SELLER:
+      return 0;
+  }
+}
+
+function propertyTaxLikelihood(saleType: SaleType | null): LikelihoodEntry {
+  switch (saleType) {
+    case SaleType.JUDICIAL:
+      return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.TAX_IN_PRICE };
+    case SaleType.DIRECT_SALE:
+    case SaleType.EXTRAJUDICIAL:
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+    case SaleType.OPEN_BIDDING:
+    case null:
+      return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };
   }
 }
 

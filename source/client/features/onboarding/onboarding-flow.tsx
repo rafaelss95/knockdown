@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import type { GroupsView } from '#source/contract/api';
 import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy';
 import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { FillLevel } from '#source/client/design-system/fill-mark';
 import { IconKind } from '#source/client/design-system/icon';
@@ -140,7 +140,7 @@ function StepCard(props: StepCardProps): ReactNode {
         </>
       ) : null}
       {props.stepNumber === STEP_COUNT ? (
-        <Callout title={copy.onboardingWhy} tone={CalloutTone.WARNING}>
+        <Callout title={copy.onboardingWhy} tone={Tone.WARNING}>
           {copy.onboardingWhyText}
         </Callout>
       ) : null}

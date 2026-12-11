@@ -1,5 +1,5 @@
 import { auctionDateOf, shiftedDate } from '#source/domain/calendar';
-import { SaleType } from '#source/domain/diligence';
+import { chargesCommission, SaleType } from '#source/domain/diligence';
 import { Occupancy } from '#source/domain/sale-terms';
 
 const PAYMENT_DAY_COUNT = 1;
@@ -44,7 +44,7 @@ export function afterAuctionSteps(facts: AfterAuctionFacts): AfterAuctionEntry[]
   const isJudicial = facts.saleType === SaleType.JUDICIAL;
   const challengeEnd = isJudicial ? businessDayAfter(wonOn, CHALLENGE_BUSINESS_DAY_COUNT) : null;
   const steps: AfterAuctionEntry[] = [{ dueOn: paymentDue, step: AfterAuctionStep.PAY_BID }];
-  if (facts.saleType !== SaleType.DIRECT_SALE) {
+  if (chargesCommission(facts.saleType)) {
     steps.push({ dueOn: paymentDue, step: AfterAuctionStep.PAY_COMMISSION });
   }
   if (challengeEnd != null) {
@@ -58,10 +58,20 @@ export function afterAuctionSteps(facts: AfterAuctionFacts): AfterAuctionEntry[]
   if (facts.hasLease) {
     steps.push({ dueOn: null, step: AfterAuctionStep.END_LEASE });
   }
-  if (facts.occupancy !== Occupancy.VACANT) {
+  if (needsEviction(facts.occupancy)) {
     steps.push({ dueOn: null, step: AfterAuctionStep.EVICT });
   }
   return steps;
+}
+
+function needsEviction(occupancy: Occupancy): boolean {
+  switch (occupancy) {
+    case Occupancy.OCCUPIED:
+    case Occupancy.UNKNOWN:
+      return true;
+    case Occupancy.VACANT:
+      return false;
+  }
 }
 
 export function businessDayAfter(date: string, businessDayCount: number): string {

@@ -16,19 +16,25 @@ export function buildDigest(entries: readonly DigestEntry[], today: string): Dig
       continue;
     }
     const { judgment } = analysis;
-    if (judgment.verdict === Verdict.BELOW_TARGET) {
-      belowTargetCount += 1;
-    }
-    if (judgment.verdict === Verdict.WORTHWHILE) {
-      worthwhile.push({
-        address: opportunity.lot.address,
-        bidInCents: judgment.bidInCents,
-        city: opportunity.lot.city,
-        laterStageNumber: analysis.stageWait?.worthwhileStageNumber ?? null,
-        maximumBidInCents: judgment.maximumBidInCents,
-        opportunityId: opportunity.id,
-        returnOnTotalCostInBasisPoints: judgment.returnOnTotalCostInBasisPoints,
-      });
+    switch (judgment.verdict) {
+      case Verdict.AT_RISK:
+      case Verdict.INCOMPLETE:
+      case Verdict.LOSS:
+        break;
+      case Verdict.BELOW_TARGET:
+        belowTargetCount += 1;
+        break;
+      case Verdict.WORTHWHILE:
+        worthwhile.push({
+          address: opportunity.lot.address,
+          bidInCents: judgment.bidInCents,
+          city: opportunity.lot.city,
+          laterStageNumber: analysis.stageWait?.worthwhileStageNumber ?? null,
+          maximumBidInCents: judgment.maximumBidInCents,
+          opportunityId: opportunity.id,
+          returnOnTotalCostInBasisPoints: judgment.returnOnTotalCostInBasisPoints,
+        });
+        break;
     }
     for (const stage of analysis.stageJudgments) {
       if (stage.startsOn > lastDay || stage.judgment.verdict === Verdict.LOSS) {

@@ -8,7 +8,7 @@ export enum PillTone {
 
 export function Pill(props: PillProps): ReactNode {
   return (
-    <span className="pill" data-tone={props.tone === PillTone.DEFAULT ? undefined : props.tone}>
+    <span className="pill" data-tone={props.tone}>
       {props.children}
     </span>
   );

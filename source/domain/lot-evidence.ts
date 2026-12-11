@@ -99,7 +99,17 @@ export function fieldHistory(
 
 function latestConfirmation(history: readonly FieldVersion[]): FieldVersion | null {
   const latest = history.findLast((entry) => !entry.isFromList) ?? null;
-  return latest?.evidence.evidenceClass === EvidenceClass.CONFIRMED ? latest : null;
+  if (latest == null) {
+    return null;
+  }
+  switch (latest.evidence.evidenceClass) {
+    case EvidenceClass.CONFIRMED:
+      return latest;
+    case EvidenceClass.HYPOTHESIS:
+    case EvidenceClass.MISSING:
+    case EvidenceClass.REPORTED:
+      return null;
+  }
 }
 
 function reportedValue(field: LotField, version: ReportedVersion): FieldVersion {
@@ -121,13 +131,20 @@ function isOutOfRange(field: LotField, value: number): boolean {
   if (!Number.isSafeInteger(value)) {
     return true;
   }
-  if (field === LotField.ELEVATOR) {
-    return value > 1;
+  switch (field) {
+    case LotField.APPRAISAL_VALUE:
+    case LotField.BATHROOMS:
+    case LotField.DISCOUNT:
+    case LotField.PRICE:
+    case LotField.PRIVATE_AREA:
+    case LotField.SALE_TYPE:
+    case LotField.TOTAL_AREA:
+      return isDiscountAboveWhole(field, value);
+    case LotField.ELEVATOR:
+      return value > 1;
+    case LotField.FLOOR:
+      return !isFloorNumber(value);
   }
-  if (field === LotField.FLOOR) {
-    return !isFloorNumber(value);
-  }
-  return isDiscountAboveWhole(field, value);
 }
 
 function isDiscountAboveWhole(field: LotField, value: number): boolean {

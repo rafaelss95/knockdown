@@ -98,7 +98,7 @@ function LotResults(props: LotResultsProps): ReactNode {
       <ListSkeleton
         columnCount={SKELETON_COLUMN_COUNT}
         rowCount={SKELETON_ROW_COUNT}
-        variant={props.view === ListView.TABLE ? SkeletonVariant.TABLE : SkeletonVariant.FORM}
+        variant={skeletonVariantOf(props.view)}
       />
     );
   }
@@ -140,10 +140,25 @@ function LotResults(props: LotResultsProps): ReactNode {
 }
 
 function LotList(props: LotListProps): ReactNode {
-  if (props.view === ListView.TABLE) {
-    return <LotTable items={props.items} onChanged={props.onChanged} selection={props.selection} />;
+  switch (props.view) {
+    case ListView.CARDS:
+      return (
+        <LotCards items={props.items} onChanged={props.onChanged} selection={props.selection} />
+      );
+    case ListView.TABLE:
+      return (
+        <LotTable items={props.items} onChanged={props.onChanged} selection={props.selection} />
+      );
   }
-  return <LotCards items={props.items} onChanged={props.onChanged} selection={props.selection} />;
+}
+
+function skeletonVariantOf(view: ListView): SkeletonVariant {
+  switch (view) {
+    case ListView.CARDS:
+      return SkeletonVariant.FORM;
+    case ListView.TABLE:
+      return SkeletonVariant.TABLE;
+  }
 }
 
 function LotsContent(props: LotsContentProps): ReactNode {

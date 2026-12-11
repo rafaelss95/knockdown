@@ -46,6 +46,19 @@ const paymentOptions = [
   })),
 ];
 
+function needsConfirmation(status: BidStatus): boolean {
+  switch (status) {
+    case BidStatus.LOST:
+    case BidStatus.OUTBID:
+    case BidStatus.PLANNED:
+    case BidStatus.WITHDRAWN:
+    case BidStatus.WON:
+      return false;
+    case BidStatus.PLACED:
+      return true;
+  }
+}
+
 export function BidsPanel(props: BidsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const listAction = useViewAction<LotPageView>((view) => props.onView(view));
@@ -55,7 +68,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
     let isPlaced = false;
     const isDone = await action.attempt(async () => {
       const bid = bidFrom(form);
-      if (bid.status === BidStatus.PLACED) {
+      if (needsConfirmation(bid.status)) {
         const view = await loadLotAtBid(opportunityId, bid.amountInCents);
         setPending({ ...bid, analysis: view.analysis });
         return;

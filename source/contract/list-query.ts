@@ -85,8 +85,16 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendCheck(query, ListQueryName.ELEVATOR, filter.hasElevator);
   appendCheck(query, ListQueryName.UNKNOWN_KEPT, filter.isUnknownKept);
   appendCheck(query, ListQueryName.AWAITING_MY_VOTE, filter.isAwaitingMyVote);
-  if (filter.order !== LotOrder.VERDICT) {
-    query.set(ListQueryName.ORDER, filter.order);
+  switch (filter.order) {
+    case LotOrder.AUCTION:
+    case LotOrder.DISCOUNT:
+    case LotOrder.NEWEST:
+    case LotOrder.PRICE:
+    case LotOrder.RETURN:
+      query.set(ListQueryName.ORDER, filter.order);
+      break;
+    case LotOrder.VERDICT:
+      break;
   }
   if (pageNumber > FIRST_PAGE_NUMBER) {
     query.set(ListQueryName.PAGE, String(pageNumber));

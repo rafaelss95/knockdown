@@ -20,7 +20,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
   return (
     <FormSection isTitleHidden title={copy.readingTitle}>
       <LiveRegion isVisible>{note}</LiveRegion>
-      {reading.status() === ListingReadingStatus.READ ? null : (
+      {isPasteShown(reading.status()) ? (
         <>
           <TextAreaField
             label={copy.readingPasteLabel}
@@ -31,7 +31,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
           />
           <Stack align={Alignment.END}>
             <Button
-              isBusy={reading.state() === ReadingState.READING}
+              isBusy={isReading(reading.state())}
               onClick={() => reading.readText()}
               size={ButtonSize.SMALL}
               tone={ButtonTone.SECONDARY}
@@ -40,13 +40,33 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
             </Button>
           </Stack>
         </>
-      )}
+      ) : null}
     </FormSection>
   );
 }
 
+function isPasteShown(status: ListingReadingStatus | null): boolean {
+  switch (status) {
+    case ListingReadingStatus.EMPTY:
+    case ListingReadingStatus.FAILED:
+    case null:
+      return true;
+    case ListingReadingStatus.READ:
+      return false;
+  }
+}
+
+function isReading(state: ReadingState): boolean {
+  switch (state) {
+    case ReadingState.IDLE:
+      return false;
+    case ReadingState.READING:
+      return true;
+  }
+}
+
 function readingText(reading: ListingReading): string | null {
-  if (reading.state() === ReadingState.READING) {
+  if (isReading(reading.state())) {
     return copy.readingNow;
   }
   switch (reading.status()) {

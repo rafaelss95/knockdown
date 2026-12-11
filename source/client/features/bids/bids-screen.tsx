@@ -84,19 +84,21 @@ function BidList(props: BidListProps): ReactNode {
   if (props.bids.length === 0) {
     return <EmptyState icon={IconKind.HAMMER} title={copy.emptyBids} tone={EmptyTone.QUIET} />;
   }
-  if (props.view === ListView.CARDS) {
-    return <BidCards bids={props.bids} onChanged={props.onChanged} />;
+  switch (props.view) {
+    case ListView.CARDS:
+      return <BidCards bids={props.bids} onChanged={props.onChanged} />;
+    case ListView.TABLE:
+      return (
+        <DataView
+          columns={bidColumns(props.onChanged)}
+          isTableOnly
+          look={DataViewLook.FRAMED}
+          name="bids"
+          rowKey={(item) => item.bid.id}
+          rows={props.bids}
+        />
+      );
   }
-  return (
-    <DataView
-      columns={bidColumns(props.onChanged)}
-      isTableOnly
-      look={DataViewLook.FRAMED}
-      name="bids"
-      rowKey={(item) => item.bid.id}
-      rows={props.bids}
-    />
-  );
 }
 
 function BidsContent(props: BidsContentProps): ReactNode {

@@ -10,6 +10,7 @@ import {
   approvedAmount,
   DecisionSubject,
   defaultRule,
+  isCeilingSubject,
   proposalVotes,
   tallyVotes,
   VoteChoice,
@@ -115,7 +116,7 @@ async function votedAmount(
   opportunity: Opportunity,
   subject: DecisionSubject,
 ): Promise<number | null> {
-  if (subject !== DecisionSubject.SET_CEILING) {
+  if (!isCeilingSubject(subject)) {
     return null;
   }
   const analysis = await analyzeOpportunity(ports, opportunity, null, null);
@@ -130,7 +131,7 @@ async function countedVotes(
   opportunityId: string,
   subject: DecisionSubject,
 ): Promise<readonly StoredVote[]> {
-  if (subject !== DecisionSubject.SET_CEILING) {
+  if (!isCeilingSubject(subject)) {
     return ports.votes.latest(opportunityId, subject);
   }
   return proposalVotes(await ports.votes.history(opportunityId, subject));

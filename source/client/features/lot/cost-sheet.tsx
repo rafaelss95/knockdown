@@ -99,13 +99,11 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
               : formatMoney(props.amountInCents),
         }}
       />
-      {props.line.kind === CostLineKind.AGGREGATE ? (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-          {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
-          {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{' '}
-          {formatMoney(props.amountInCents)}
-        </Paragraph>
-      ) : null}
+      <AggregateNote
+        amountInCents={props.amountInCents}
+        itemizedInCents={props.itemizedInCents}
+        line={props.line}
+      />
     </ListItem>
   );
 }
@@ -122,6 +120,25 @@ function DebtCostLine(props: DebtCostLineProps): ReactNode {
       </Paragraph>
     </ListItem>
   );
+}
+
+function AggregateNote(props: AggregateNoteProps): ReactNode {
+  switch (props.line.kind) {
+    case CostLineKind.AGGREGATE:
+      return (
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
+          {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{' '}
+          {formatMoney(props.amountInCents)}
+        </Paragraph>
+      );
+    case CostLineKind.FIXED:
+    case CostLineKind.INCOME_TAX:
+    case CostLineKind.MONTHLY:
+    case CostLineKind.PERCENTAGE_OF_BID:
+    case CostLineKind.PERCENTAGE_OF_SALE:
+      return null;
+  }
 }
 
 function CostLineDialog(props: CostLineDialogProps): ReactNode {
@@ -225,6 +242,12 @@ function parameterText(line: StoredCostLine): string {
     ? basisPointsToField(line.rateInBasisPoints)
     : centsToField(line.amountInCents);
 }
+
+type AggregateNoteProps = {
+  amountInCents: number | null;
+  itemizedInCents: number | null;
+  line: StoredCostLine;
+};
 
 type CostLineDialogProps = {
   line: StoredCostLine | null;

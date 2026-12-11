@@ -431,11 +431,16 @@ function judgmentAt(
   inputs: AnalysisInputs,
 ): Judgment {
   const target = inputs.targetReturnInBasisPoints;
-  if (inputs.depth === AnalysisDepth.FULL) {
-    return judgeLot(scenario, bidInCents, target);
+  switch (inputs.depth) {
+    case AnalysisDepth.FULL:
+      return judgeLot(scenario, bidInCents, target);
+    case AnalysisDepth.SUMMARY: {
+      const quick = quickJudgment(scenario, bidInCents, target);
+      return quick.pessimisticProfitInCents == null
+        ? quick
+        : judgeLot(scenario, bidInCents, target);
+    }
   }
-  const quick = quickJudgment(scenario, bidInCents, target);
-  return quick.pessimisticProfitInCents == null ? quick : judgeLot(scenario, bidInCents, target);
 }
 
 function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment[] {

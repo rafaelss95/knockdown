@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 
 const minimumChainLength = 2;
+const builtinNamespaces = new Set(['Math', 'Node', 'Number', 'Symbol']);
 
 export function controlFlowProblems(filePath: string, text: string): readonly string[] {
   if (!isScriptFile(filePath)) {
@@ -18,6 +19,16 @@ export function controlFlowProblems(filePath: string, text: string): readonly st
   const visit = (node: ts.Node): void => {
     if (ts.isIfStatement(node) && isNegatedLogicalCondition(node.expression)) {
       problems.push(`${filePath} negates a logical group instead of negating each condition`);
+    }
+    if (ts.isConditionalExpression(node) && isEnumComparison(node.condition)) {
+      problems.push(
+        `${filePath} chooses by ${node.condition.getText(source)} with a ternary instead of switch`,
+      );
+    }
+    if (ts.isIfStatement(node) && isEnumComparison(node.expression)) {
+      problems.push(
+        `${filePath} branches on ${node.expression.getText(source)} with if instead of switch`,
+      );
     }
     if (ts.isIfStatement(node) && node.elseStatement != null) {
       const compared = equalityChain(node, source);
@@ -37,6 +48,29 @@ export function controlFlowProblems(filePath: string, text: string): readonly st
   };
   visit(source);
   return problems;
+}
+
+function isEnumComparison(expression: ts.Expression): boolean {
+  let condition = expression;
+  while (ts.isParenthesizedExpression(condition)) {
+    condition = condition.expression;
+  }
+  return (
+    ts.isBinaryExpression(condition) &&
+    (condition.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+      condition.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken) &&
+    (isEnumMember(condition.left) || isEnumMember(condition.right))
+  );
+}
+
+function isEnumMember(expression: ts.Expression): boolean {
+  return (
+    ts.isPropertyAccessExpression(expression) &&
+    ts.isIdentifier(expression.expression) &&
+    !builtinNamespaces.has(expression.expression.text) &&
+    /^[A-Z][A-Za-z]*$/u.test(expression.expression.text) &&
+    /^[A-Z][A-Z0-9_]*$/u.test(expression.name.text)
+  );
 }
 
 function isNegatedLogicalCondition(expression: ts.Expression): boolean {

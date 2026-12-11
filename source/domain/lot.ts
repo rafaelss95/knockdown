@@ -30,6 +30,45 @@ export enum PropertyKind {
   UNIDENTIFIED = 'unidentified',
 }
 
+export function isApartment(kind: PropertyKind): boolean {
+  switch (kind) {
+    case PropertyKind.APARTMENT:
+      return true;
+    case PropertyKind.COMMERCIAL:
+    case PropertyKind.HOUSE:
+    case PropertyKind.LAND:
+    case PropertyKind.OTHER:
+    case PropertyKind.PARKING_SPACE:
+    case PropertyKind.RURAL:
+    case PropertyKind.UNIDENTIFIED:
+      return false;
+  }
+}
+
+export function isLand(kind: PropertyKind): boolean {
+  switch (kind) {
+    case PropertyKind.APARTMENT:
+    case PropertyKind.COMMERCIAL:
+    case PropertyKind.HOUSE:
+    case PropertyKind.OTHER:
+    case PropertyKind.PARKING_SPACE:
+    case PropertyKind.RURAL:
+    case PropertyKind.UNIDENTIFIED:
+      return false;
+    case PropertyKind.LAND:
+      return true;
+  }
+}
+
+export function isFromCaixa(source: LotSource): boolean {
+  switch (source) {
+    case LotSource.CAIXA:
+      return true;
+    case LotSource.MANUAL:
+      return false;
+  }
+}
+
 export function usesUrbanAreaPrices(kind: PropertyKind): boolean {
   switch (kind) {
     case PropertyKind.APARTMENT:

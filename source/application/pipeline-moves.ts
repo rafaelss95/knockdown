@@ -64,11 +64,14 @@ export async function classifyLots(
       throw new ValidationError([SelectionProblem.ARCHIVED]);
     }
     const problem = manualMoveProblem(opportunity.pipelineColumn, request.to, request.reason);
-    if (problem === ManualMoveProblem.REASON_REQUIRED) {
-      throw new ValidationError([problem]);
-    }
-    if (problem == null) {
-      moving.push(opportunity);
+    switch (problem) {
+      case ManualMoveProblem.REASON_REQUIRED:
+        throw new ValidationError([problem]);
+      case ManualMoveProblem.SAME_COLUMN:
+        break;
+      case null:
+        moving.push(opportunity);
+        break;
     }
   }
   for (const opportunity of moving) {

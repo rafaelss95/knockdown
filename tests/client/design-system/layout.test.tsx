@@ -44,7 +44,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
   expect(row).toHaveAttribute('data-phone', 'column');
   expect(row).toHaveAttribute('data-wrap', 'true');
   const column = screen.getByRole('region', { name: copy.city });
-  expect(column).not.toHaveAttribute('data-direction');
+  expect(column).toHaveAttribute('data-direction', Direction.COLUMN);
   expect(column).toHaveAttribute('data-gap', Space.MEDIUM);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

@@ -206,17 +206,34 @@ function fieldValueFrom(lotField: LotField, value: unknown): LotFieldValue {
   if (value == null) {
     return null;
   }
-  if (lotField === LotField.SALE_TYPE) {
-    const saleType = Object.values(SaleType).find((member) => member === value) ?? null;
-    if (saleType == null) {
-      throw new ValidationError([FieldProblem.VALUE_KIND]);
-    }
-    return saleType;
+  switch (lotField) {
+    case LotField.APPRAISAL_VALUE:
+    case LotField.BATHROOMS:
+    case LotField.DISCOUNT:
+    case LotField.ELEVATOR:
+    case LotField.FLOOR:
+    case LotField.PRICE:
+    case LotField.PRIVATE_AREA:
+    case LotField.TOTAL_AREA:
+      return countValueFrom(value);
+    case LotField.SALE_TYPE:
+      return saleTypeValueFrom(value);
   }
+}
+
+function countValueFrom(value: unknown): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
     throw new ValidationError([FieldProblem.VALUE_KIND]);
   }
   return value;
+}
+
+function saleTypeValueFrom(value: unknown): SaleType {
+  const saleType = Object.values(SaleType).find((member) => member === value) ?? null;
+  if (saleType == null) {
+    throw new ValidationError([FieldProblem.VALUE_KIND]);
+  }
+  return saleType;
 }
 
 export function parseRecordReadingRequest(value: unknown): RecordReadingRequest {

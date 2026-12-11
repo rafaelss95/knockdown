@@ -1957,6 +1957,18 @@ export function voteNamesText(
     .join(' · ');
 }
 
+function approvedText(subject: DecisionSubject, date: string): string {
+  switch (subject) {
+    case DecisionSubject.ACCEPT_OFFER:
+    case DecisionSubject.ENTER_AUCTION:
+    case DecisionSubject.RENOVATION_OVER_BUDGET:
+    case DecisionSubject.TRIAGE:
+      return `aprovado em ${date}`;
+    case DecisionSubject.SET_CEILING:
+      return `aprovado em ${date} · número congelado`;
+  }
+}
+
 export function decisionOutcomeText(
   outcome: DecisionOutcome,
   subject: DecisionSubject,
@@ -1965,9 +1977,7 @@ export function decisionOutcomeText(
 ): string {
   switch (outcome) {
     case DecisionOutcome.APPROVED:
-      return subject === DecisionSubject.SET_CEILING
-        ? `aprovado em ${date} · número congelado`
-        : `aprovado em ${date}`;
+      return approvedText(subject, date);
     case DecisionOutcome.OPEN:
       return waitingNames.length === 0 ? 'aberto' : `aberto: falta ${waitingNames.join(', ')}`;
     case DecisionOutcome.REJECTED:

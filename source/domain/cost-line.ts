@@ -25,6 +25,41 @@ export enum CostTiming {
   BEFORE_SALE = 'before-sale',
 }
 
+export function isPaidBeforeSale(timing: CostTiming): boolean {
+  switch (timing) {
+    case CostTiming.AT_SALE:
+      return false;
+    case CostTiming.BEFORE_SALE:
+      return true;
+  }
+}
+
+export function isCarryingCost(group: CostGroup): boolean {
+  switch (group) {
+    case CostGroup.ACQUISITION:
+    case CostGroup.EXIT:
+    case CostGroup.REGULARIZATION:
+    case CostGroup.RENOVATION:
+    case CostGroup.TAX:
+      return false;
+    case CostGroup.CARRYING:
+      return true;
+  }
+}
+
+export function isAggregateKind(kind: CostLineKind): boolean {
+  switch (kind) {
+    case CostLineKind.AGGREGATE:
+      return true;
+    case CostLineKind.FIXED:
+    case CostLineKind.INCOME_TAX:
+    case CostLineKind.MONTHLY:
+    case CostLineKind.PERCENTAGE_OF_BID:
+    case CostLineKind.PERCENTAGE_OF_SALE:
+      return false;
+  }
+}
+
 export function isRateKind(kind: CostLineKind): boolean {
   switch (kind) {
     case CostLineKind.AGGREGATE:
@@ -52,10 +87,14 @@ export function canItemize(kind: CostLineKind): boolean {
 }
 
 export function lineParameter(line: CostLine): number | null {
-  if (line.evidence.evidenceClass === EvidenceClass.MISSING) {
-    return null;
+  switch (line.evidence.evidenceClass) {
+    case EvidenceClass.CONFIRMED:
+    case EvidenceClass.HYPOTHESIS:
+    case EvidenceClass.REPORTED:
+      return isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
+    case EvidenceClass.MISSING:
+      return null;
   }
-  return isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
 }
 
 export function lineAmountBeforeTax(line: CostLine, context: LineContext): number {

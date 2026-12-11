@@ -24,7 +24,7 @@ import { RowActions } from '#source/client/design-system/action-group';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { DataView } from '#source/client/design-system/data-view';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
@@ -43,6 +43,7 @@ import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextField } from '#source/client/design-system/text-field';
 import { useNotify } from '#source/client/design-system/toast';
+import { Tone } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Text,
@@ -157,7 +158,34 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
 }
 
 function invitationProblems(problems: readonly string[]): string[] {
-  return problems.map((problem) => (problem === ApiProblem.FAILED ? INVITATION_FAILED : problem));
+  return problems.map((problem) => invitationProblem(problem));
+}
+
+function invitationProblem(problem: string): string {
+  switch (problem) {
+    case ApiProblem.FAILED:
+      return INVITATION_FAILED;
+  }
+  return problem;
+}
+
+function hasBounced(delivery: DeliveryStatus): boolean {
+  switch (delivery) {
+    case DeliveryStatus.DELIVERED:
+    case DeliveryStatus.UNSENT:
+      return false;
+    case DeliveryStatus.FAILED:
+      return true;
+  }
+}
+
+function RoleBadge(props: RoleBadgeProps): ReactNode {
+  switch (props.role) {
+    case GroupRole.ADMIN:
+      return <Badge tone={BadgeTone.ACCENT}>{copy.adminRole}</Badge>;
+    case GroupRole.PARTNER:
+      return <Badge tone={BadgeTone.OUTLINE}>{copy.partnerRole}</Badge>;
+  }
 }
 
 export function InvitationsPanel(props: SettingsPartProps): ReactNode {
@@ -172,8 +200,8 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
       <List look={ListLook.DIVIDED}>
         {invitations.map((invitation) => (
           <ListItem key={invitation.id}>
-            {invitation.delivery === DeliveryStatus.FAILED ? (
-              <Callout icon={IconKind.ALERT} tone={CalloutTone.WARNING}>
+            {hasBounced(invitation.delivery) ? (
+              <Callout icon={IconKind.ALERT} tone={Tone.WARNING}>
                 {bouncedInvitationText(invitation.email)}
               </Callout>
             ) : null}
@@ -233,12 +261,7 @@ function memberColumns(
     {
       isCardBadge: true,
       label: copy.role,
-      value: (member) =>
-        member.role === GroupRole.ADMIN ? (
-          <Badge tone={BadgeTone.ACCENT}>{copy.adminRole}</Badge>
-        ) : (
-          <Badge tone={BadgeTone.OUTLINE}>{copy.partnerRole}</Badge>
-        ),
+      value: (member) => <RoleBadge role={member.role} />,
     },
   ];
   if (isAdmin) {
@@ -290,6 +313,10 @@ type GroupMember = SettingsView['details']['members'][number];
 
 type MemberNameProps = {
   name: string;
+};
+
+type RoleBadgeProps = {
+  role: GroupRole;
 };
 
 type SettingsPartProps = {

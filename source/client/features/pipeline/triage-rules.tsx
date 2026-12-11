@@ -158,18 +158,14 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
       <FormSection title={copy.columnRules}>
         <Accordion
           entries={pipelineColumns().map((column) => ({
-            content:
-              column === PipelineColumn.DISCOVERED ? (
-                <SearchDialog
-                  groupId={props.groupId}
-                  onView={props.onView}
-                  search={props.view.details.group.savedSearch}
-                />
-              ) : (
-                <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
-                  {pipelineRuleLabel(column)}
-                </Paragraph>
-              ),
+            content: (
+              <ColumnRule
+                column={column}
+                groupId={props.groupId}
+                onView={props.onView}
+                search={props.view.details.group.savedSearch}
+              />
+            ),
             label: pipelineColumnLabel(column),
             value: column,
           }))}
@@ -189,6 +185,24 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
       <ProblemList problems={action.problems()} />
     </DialogForm>
   );
+}
+
+function ColumnRule(props: ColumnRuleProps): ReactNode {
+  switch (props.column) {
+    case PipelineColumn.BID_PLACED:
+    case PipelineColumn.DILIGENCE:
+    case PipelineColumn.DISCARDED:
+    case PipelineColumn.IN_ANALYSIS:
+    case PipelineColumn.READY_TO_BID:
+    case PipelineColumn.WON:
+      return (
+        <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
+          {pipelineRuleLabel(props.column)}
+        </Paragraph>
+      );
+    case PipelineColumn.DISCOVERED:
+      return <SearchDialog groupId={props.groupId} onView={props.onView} search={props.search} />;
+  }
 }
 
 function SearchDialog(props: SearchDialogProps): ReactNode {
@@ -286,6 +300,13 @@ type RulesSectionsProps = {
   onEdit: () => void;
   onView: (view: SettingsView) => void;
   view: SettingsView;
+};
+
+type ColumnRuleProps = {
+  column: PipelineColumn;
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  search: SavedSearch;
 };
 
 type SearchDialogProps = {

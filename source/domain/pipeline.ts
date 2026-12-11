@@ -52,12 +52,38 @@ export function pipelineColumnNamed(text: string): PipelineColumn | null {
   return columnOrder.find((column) => column === text) ?? null;
 }
 
+function wonBidMove(status: BidStatus | null): PipelineMove | null {
+  switch (status) {
+    case BidStatus.LOST:
+    case BidStatus.OUTBID:
+    case BidStatus.PLACED:
+    case BidStatus.PLANNED:
+    case BidStatus.WITHDRAWN:
+    case null:
+      return null;
+    case BidStatus.WON:
+      return { reason: MoveReason.BID_WON, to: PipelineColumn.WON };
+  }
+}
+
+function placedBidMove(status: BidStatus | null): PipelineMove | null {
+  switch (status) {
+    case BidStatus.LOST:
+    case BidStatus.OUTBID:
+    case BidStatus.PLANNED:
+    case BidStatus.WITHDRAWN:
+    case BidStatus.WON:
+    case null:
+      return null;
+    case BidStatus.PLACED:
+      return { reason: MoveReason.BID_PLACED, to: PipelineColumn.BID_PLACED };
+  }
+}
+
 export function automaticMove(column: PipelineColumn, facts: CardFacts): PipelineMove | null {
   switch (column) {
     case PipelineColumn.BID_PLACED:
-      return facts.bidStatus === BidStatus.WON
-        ? { reason: MoveReason.BID_WON, to: PipelineColumn.WON }
-        : null;
+      return wonBidMove(facts.bidStatus);
     case PipelineColumn.DILIGENCE:
       return isReadyForBid(facts)
         ? { reason: MoveReason.READY_FOR_BID, to: PipelineColumn.READY_TO_BID }
@@ -73,9 +99,7 @@ export function automaticMove(column: PipelineColumn, facts: CardFacts): Pipelin
         ? { reason: MoveReason.DOCUMENTS_RECORDED, to: PipelineColumn.DILIGENCE }
         : null;
     case PipelineColumn.READY_TO_BID:
-      return facts.bidStatus === BidStatus.PLACED
-        ? { reason: MoveReason.BID_PLACED, to: PipelineColumn.BID_PLACED }
-        : null;
+      return placedBidMove(facts.bidStatus);
     case PipelineColumn.WON:
       return null;
   }

@@ -154,18 +154,31 @@ export function recordAlerts(reading: RecordReading, context: AlertContext): Ale
   if (noticeAlert != null) {
     add(noticeAlert, AlertWeight.WARNING);
   }
-  if (context.saleType === SaleType.EXTRAJUDICIAL) {
-    for (const entry of debtorNoticeAlerts(reading)) {
-      add(entry.alert, entry.weight);
-    }
-  }
-  if (context.saleType === SaleType.JUDICIAL && isStale(reading.appraisalDate, context.now)) {
-    add(RecordAlert.STALE_APPRAISAL, AlertWeight.WARNING);
-  }
-  if (context.saleType === SaleType.JUDICIAL && isLowPrice(context)) {
-    add(RecordAlert.LOW_PRICE, AlertWeight.WARNING);
+  for (const entry of saleTypeAlerts(reading, context)) {
+    add(entry.alert, entry.weight);
   }
   return alerts;
+}
+
+function saleTypeAlerts(reading: RecordReading, context: AlertContext): readonly AlertEntry[] {
+  switch (context.saleType) {
+    case SaleType.DIRECT_SALE:
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+    case SaleType.OPEN_BIDDING:
+    case null:
+      return [];
+    case SaleType.EXTRAJUDICIAL:
+      return debtorNoticeAlerts(reading);
+    case SaleType.JUDICIAL:
+      return [
+        ...(isStale(reading.appraisalDate, context.now)
+          ? [{ alert: RecordAlert.STALE_APPRAISAL, weight: AlertWeight.WARNING }]
+          : []),
+        ...(isLowPrice(context)
+          ? [{ alert: RecordAlert.LOW_PRICE, weight: AlertWeight.WARNING }]
+          : []),
+      ];
+  }
 }
 
 export function recordRiskLevel(alerts: readonly AlertEntry[]): RiskLevel {

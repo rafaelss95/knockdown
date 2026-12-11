@@ -26,14 +26,24 @@ export async function callApi<Body, Answer, Path extends string>(
   const path = pathOf(endpoint, call.parameters);
   const search = call.query?.toString() ?? '';
   const target = search.length === 0 ? path : `${path}?${search}`;
-  if (endpoint.method === HttpMethod.GET) {
-    return getJson<Answer>(target);
+  switch (endpoint.method) {
+    case HttpMethod.GET:
+      return getJson<Answer>(target);
+    case HttpMethod.POST:
+      return postCall(endpoint, target, call.body);
   }
-  if (call.body instanceof Uint8Array) {
-    checkBody(endpoint, call.body);
-    return postBytes<Answer>(target, new Uint8Array(call.body));
+}
+
+async function postCall<Body, Answer, Path extends string>(
+  endpoint: Endpoint<Body, Answer, Path>,
+  target: string,
+  body: Body,
+): Promise<Answer> {
+  if (body instanceof Uint8Array) {
+    checkBody(endpoint, body);
+    return postBytes<Answer>(target, new Uint8Array(body));
   }
-  const text = JSON.stringify(call.body ?? {});
+  const text = JSON.stringify(body ?? {});
   checkBody(endpoint, JSON.parse(text));
   return postJson<Answer>(target, text);
 }

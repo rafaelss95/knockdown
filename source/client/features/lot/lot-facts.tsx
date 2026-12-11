@@ -135,43 +135,47 @@ function factNote(entry: FieldView, evidence: FieldEvidence): string {
 }
 
 function FieldInput(props: FieldInputProps): ReactNode {
-  if (props.field === LotField.ELEVATOR) {
-    return (
-      <SelectField
-        defaultValue={elevatorText(props.value)}
-        label={copy.value}
-        name="value"
-        options={elevatorOptions}
-      />
-    );
-  }
-  if (isCountField(props.field)) {
-    return (
-      <NumberField
-        defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
-        hint={props.field === LotField.FLOOR ? copy.floorHint : undefined}
-        label={copy.value}
-        maximumLength={props.field === LotField.FLOOR ? FLOOR_DIGIT_COUNT : undefined}
-        name="value"
-      />
-    );
-  }
-  if (props.field === LotField.SALE_TYPE) {
-    return (
-      <SelectField
-        defaultValue={typeof props.value === 'string' ? props.value : ''}
-        label={copy.value}
-        name="value"
-        options={saleTypeOptions}
-      />
-    );
-  }
   const amount = typeof props.value === 'number' ? centsToField(props.value) : '';
-  return props.field === LotField.PRICE || props.field === LotField.APPRAISAL_VALUE ? (
-    <MoneyField defaultValue={amount} label={copy.value} name="value" />
-  ) : (
-    <DecimalField defaultValue={amount} label={copy.value} name="value" />
-  );
+  const count = typeof props.value === 'number' ? String(props.value) : '';
+  switch (props.field) {
+    case LotField.APPRAISAL_VALUE:
+    case LotField.PRICE:
+      return <MoneyField defaultValue={amount} label={copy.value} name="value" />;
+    case LotField.BATHROOMS:
+      return <NumberField defaultValue={count} label={copy.value} name="value" />;
+    case LotField.DISCOUNT:
+    case LotField.PRIVATE_AREA:
+    case LotField.TOTAL_AREA:
+      return <DecimalField defaultValue={amount} label={copy.value} name="value" />;
+    case LotField.ELEVATOR:
+      return (
+        <SelectField
+          defaultValue={elevatorText(props.value)}
+          label={copy.value}
+          name="value"
+          options={elevatorOptions}
+        />
+      );
+    case LotField.FLOOR:
+      return (
+        <NumberField
+          defaultValue={count}
+          hint={copy.floorHint}
+          label={copy.value}
+          maximumLength={FLOOR_DIGIT_COUNT}
+          name="value"
+        />
+      );
+    case LotField.SALE_TYPE:
+      return (
+        <SelectField
+          defaultValue={typeof props.value === 'string' ? props.value : ''}
+          label={copy.value}
+          name="value"
+          options={saleTypeOptions}
+        />
+      );
+  }
 }
 
 function elevatorText(value: LotFieldValue): string {
@@ -179,10 +183,6 @@ function elevatorText(value: LotFieldValue): string {
     return '1';
   }
   return value === 0 ? '0' : '';
-}
-
-function isCountField(field: LotField): boolean {
-  return field === LotField.BATHROOMS || field === LotField.FLOOR;
 }
 
 function fieldRequestFrom(field: LotField, form: FormData): FieldRequest {
@@ -209,13 +209,20 @@ function fieldValueFrom(field: LotField, text: string): LotFieldValue {
 }
 
 function parsedFieldValue(field: LotField, text: string): LotFieldValue {
-  if (field === LotField.SALE_TYPE) {
-    return enumValue(Object.values(SaleType), text);
+  switch (field) {
+    case LotField.APPRAISAL_VALUE:
+    case LotField.DISCOUNT:
+    case LotField.PRICE:
+    case LotField.PRIVATE_AREA:
+    case LotField.TOTAL_AREA:
+      return parseCents(text);
+    case LotField.BATHROOMS:
+    case LotField.ELEVATOR:
+    case LotField.FLOOR:
+      return /^\d+$/u.test(text) ? Number(text) : null;
+    case LotField.SALE_TYPE:
+      return enumValue(Object.values(SaleType), text);
   }
-  if (field === LotField.ELEVATOR || isCountField(field)) {
-    return /^\d+$/u.test(text) ? Number(text) : null;
-  }
-  return parseCents(text);
 }
 
 export function fieldValueText(field: LotField, value: LotFieldValue): string {

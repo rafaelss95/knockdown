@@ -12,3 +12,17 @@ test('accepts explicit negation of every required condition', () => {
     controlFlowProblems('sample.ts', 'if (!payload.city || !payload.state) { return; }'),
   ).toEqual([]);
 });
+
+test('asks for a switch when a ternary or an if compares with an enum member', () => {
+  const text = [
+    'const tone = look === CardLook.SHEET ? 1 : 2;',
+    'if (status !== BidStatus.PLACED) { report(); }',
+    'const isPlaced = status === BidStatus.PLACED;',
+    'const big = size === Number.MAX_VALUE ? 1 : 2;',
+    'if (kind === SyntaxKind.Block) { report(); }',
+  ].join('\n');
+  expect(controlFlowProblems('sample.ts', text)).toEqual([
+    'sample.ts chooses by look === CardLook.SHEET with a ternary instead of switch',
+    'sample.ts branches on status !== BidStatus.PLACED with if instead of switch',
+  ]);
+});

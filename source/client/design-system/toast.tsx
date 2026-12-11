@@ -32,12 +32,20 @@ export function useNotify(): (text: string, tone?: ToastTone) => void {
   };
 }
 
+function ToneIcon(props: ToneIconProps): ReactNode {
+  switch (props.type) {
+    case ToastTone.DANGER:
+      return <Icon kind={IconKind.ALERT} />;
+  }
+  return null;
+}
+
 function ToastList(): ReactNode {
   const manager = Toast.useToastManager();
   return manager.toasts.map((toast) => (
     <Toast.Root className="toast" key={toast.id} toast={toast}>
       <Toast.Content className="toast-content">
-        {toast.type === ToastTone.DANGER ? <Icon kind={IconKind.ALERT} /> : null}
+        <ToneIcon type={toast.type} />
         <Toast.Description className="toast-text" />
         <Tooltip label={designText().close}>
           <Toast.Close aria-label={designText().close} className="toast-close">
@@ -54,4 +62,8 @@ function ToastList(): ReactNode {
 
 type ToastProviderProps = {
   children: ReactNode;
+};
+
+type ToneIconProps = {
+  type: string | undefined;
 };

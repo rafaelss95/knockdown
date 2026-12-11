@@ -230,10 +230,8 @@ function AlertList(props: AlertListProps): ReactNode {
           <Note tone={toneOf(entry.weight)}>
             <Paragraph
               size={TextSize.BODY}
-              tone={entry.weight === AlertWeight.NOTE ? TextTone.SOFT : TextTone.DEFAULT}
-              weight={
-                entry.weight === AlertWeight.BLOCKING ? TextWeight.SEMIBOLD : TextWeight.REGULAR
-              }
+              tone={alertTextTone(entry.weight)}
+              weight={alertTextWeight(entry.weight)}
             >
               {recordAlertText(entry.alert)}
             </Paragraph>
@@ -246,6 +244,26 @@ function AlertList(props: AlertListProps): ReactNode {
       {copy.recordClear}
     </Paragraph>
   );
+}
+
+function alertTextTone(weight: AlertWeight): TextTone {
+  switch (weight) {
+    case AlertWeight.BLOCKING:
+    case AlertWeight.WARNING:
+      return TextTone.DEFAULT;
+    case AlertWeight.NOTE:
+      return TextTone.SOFT;
+  }
+}
+
+function alertTextWeight(weight: AlertWeight): TextWeight {
+  switch (weight) {
+    case AlertWeight.BLOCKING:
+      return TextWeight.SEMIBOLD;
+    case AlertWeight.NOTE:
+    case AlertWeight.WARNING:
+      return TextWeight.REGULAR;
+  }
 }
 
 function toneOf(weight: AlertWeight): NoteTone {

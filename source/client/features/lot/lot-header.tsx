@@ -16,13 +16,14 @@ import {
   sourceText,
 } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { IconKind } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { Pill, PillTone } from '#source/client/design-system/pill';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
+import { Tone } from '#source/client/design-system/tone';
 import { TextSize, TextTone } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { EditLotDialog } from '#source/client/features/lot/edit-lot-dialog';
@@ -120,7 +121,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                     {copy.resumeMoves}
                   </Button>
                 }
-                tone={CalloutTone.WARNING}
+                tone={Tone.WARNING}
               >
                 {copy.heldNote}
               </Callout>
@@ -145,7 +146,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                     {copy.restore}
                   </Button>
                 }
-                tone={CalloutTone.WARNING}
+                tone={Tone.WARNING}
               >
                 {archivedLotText(formatLocalDay(props.view.opportunity.archive.archivedAt))}
               </Callout>
@@ -156,7 +157,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             <Callout
               icon={IconKind.ALERT}
               title={clashingAuctionTitle(props.view.clashingLots.length)}
-              tone={CalloutTone.WARNING}
+              tone={Tone.WARNING}
             >
               {clashingAuctionText(props.view.clashingLots.length)}{' '}
               {props.view.clashingLots.map((clash, index) => (

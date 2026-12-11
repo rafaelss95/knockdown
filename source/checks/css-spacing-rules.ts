@@ -54,7 +54,7 @@ function normalizeCssSpacing(text: string): string {
 function normalizeList(text: string, index: number, isNested: boolean): CssSlice {
   let output = '';
   let cursor = index;
-  let previousKind = '';
+  let previousKind: Kind | null = null;
   let hasSeenChild = false;
   while (cursor < text.length) {
     const gapStart = cursor;
@@ -86,32 +86,51 @@ function normalizeBlock(text: string, node: Parsed): string {
 function gapMode(
   isNested: boolean,
   hasSeenChild: boolean,
-  previousKind: string,
+  previousKind: Kind | null,
   kind: Kind,
 ): GapMode {
-  if (kind !== Kind.RULE && kind !== Kind.AT_RULE) {
-    return GapMode.KEEP;
+  switch (kind) {
+    case Kind.AT_RULE:
+    case Kind.RULE:
+      return blockGapMode(isNested, hasSeenChild, previousKind);
+    case Kind.COMMENT:
+    case Kind.DECLARATION:
+      return GapMode.KEEP;
   }
+}
+
+function blockGapMode(
+  isNested: boolean,
+  hasSeenChild: boolean,
+  previousKind: Kind | null,
+): GapMode {
   if (!isNested && !hasSeenChild) {
     return GapMode.KEEP;
   }
-  if (previousKind === Kind.COMMENT) {
-    return GapMode.KEEP;
+  switch (previousKind) {
+    case Kind.AT_RULE:
+    case Kind.DECLARATION:
+    case Kind.RULE:
+    case null:
+      return isNested && !hasSeenChild ? GapMode.NONE : GapMode.ONE;
+    case Kind.COMMENT:
+      return GapMode.KEEP;
   }
-  if (isNested && !hasSeenChild) {
-    return GapMode.NONE;
-  }
-  return GapMode.ONE;
 }
 
 function formatGap(gap: string, mode: GapMode): string {
   const indent = trailingIndent(gap);
-  if (mode === GapMode.ONE) {
-    return `\n\n${indent}`;
+  switch (mode) {
+    case GapMode.KEEP:
+      return keptGap(gap, indent);
+    case GapMode.NONE:
+      return `\n${indent}`;
+    case GapMode.ONE:
+      return `\n\n${indent}`;
   }
-  if (mode === GapMode.NONE) {
-    return `\n${indent}`;
-  }
+}
+
+function keptGap(gap: string, indent: string): string {
   if (emptyLineCount(gap) > 0) {
     return `\n\n${indent}`;
   }

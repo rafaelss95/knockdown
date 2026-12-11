@@ -212,12 +212,17 @@ function MemberItem(props: MemberItemProps): ReactNode {
 
 function groupProblemText(problem: GroupProblem, members: readonly DealMember[]): string {
   const label = groupProblemLabel(problem);
-  if (problem !== GroupProblem.TYPED_SHARES_TOTAL) {
-    return label;
+  switch (problem) {
+    case GroupProblem.BIDDER_COUNT:
+    case GroupProblem.MEMBER_COUNT:
+    case GroupProblem.MISSING_CONTRIBUTION:
+      return label;
+    case GroupProblem.TYPED_SHARES_TOTAL: {
+      const gapInBasisPoints = typedShareGap(members);
+      const gapLabel = gapInBasisPoints > 0 ? copy.sharesMissing : copy.sharesOver;
+      return `${label}. ${gapLabel} ${formatPercent(Math.abs(gapInBasisPoints))}`;
+    }
   }
-  const gapInBasisPoints = typedShareGap(members);
-  const gapLabel = gapInBasisPoints > 0 ? copy.sharesMissing : copy.sharesOver;
-  return `${label}. ${gapLabel} ${formatPercent(Math.abs(gapInBasisPoints))}`;
 }
 
 type DealPanelProps = {

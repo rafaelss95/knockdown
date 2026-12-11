@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LotAnalysis } from '#source/contract/shared';
 import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { FigureList } from '#source/client/design-system/figure-list';
 import {
   Alignment,
@@ -13,6 +13,7 @@ import {
 import { List, ListItem } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { Separator } from '#source/client/design-system/separator';
+import { Tone } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Subheading,
@@ -89,10 +90,10 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         ]}
       />
       {props.analysis.stageWait ? (
-        <Callout tone={CalloutTone.WARNING}>{stageWaitSummary(props.analysis.stageWait)}</Callout>
+        <Callout tone={Tone.WARNING}>{stageWaitSummary(props.analysis.stageWait)}</Callout>
       ) : null}
       {props.analysis.usesDefaultTarget ? (
-        <Callout tone={CalloutTone.WARNING}>{copy.defaultsNotice}</Callout>
+        <Callout tone={Tone.WARNING}>{copy.defaultsNotice}</Callout>
       ) : null}
       {((maximumBidInCents) =>
         maximumBidInCents ? (

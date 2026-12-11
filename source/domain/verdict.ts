@@ -72,8 +72,14 @@ export function quickJudgment(
     returnOnTotalCostInBasisPoints: evaluation.result.returnOnTotalCostInBasisPoints,
     verdict,
   };
-  if (verdict !== Verdict.WORTHWHILE) {
-    return returned;
+  switch (verdict) {
+    case Verdict.AT_RISK:
+    case Verdict.BELOW_TARGET:
+    case Verdict.INCOMPLETE:
+    case Verdict.LOSS:
+      return returned;
+    case Verdict.WORTHWHILE:
+      break;
   }
   const pessimisticProfitInCents = pessimisticProfit(scenario, bidInCents);
   return {

@@ -14,9 +14,9 @@ import {
 } from '#source/application/cost-template';
 import { ValidationError } from '#source/application/validation-error';
 import { isRateKind } from '#source/domain/cost-line';
-import { SaleType } from '#source/domain/diligence';
-import { EvidenceClass } from '#source/domain/evidence';
-import { normalizedPlaceName, PropertyKind, usesUrbanAreaPrices } from '#source/domain/lot';
+import { chargesCommission } from '#source/domain/diligence';
+import { EvidenceClass, isMissing } from '#source/domain/evidence';
+import { isApartment, normalizedPlaceName, usesUrbanAreaPrices } from '#source/domain/lot';
 import { percentageOfAmount, roundedQuotient } from '#source/domain/money';
 import { Occupancy } from '#source/domain/sale-terms';
 
@@ -222,7 +222,7 @@ function assumedLine(
   facts: LineFacts,
   assumptions: GroupAssumptions,
 ): StoredCostLine {
-  if (line.evidence.evidenceClass !== EvidenceClass.MISSING) {
+  if (!isMissing(line.evidence.evidenceClass)) {
     return line;
   }
   const item = templateItemOf(line);
@@ -249,11 +249,9 @@ function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
   const { lot } = facts;
   switch (item) {
     case TemplateItem.AUCTIONEER_COMMISSION:
-      return lot.saleType === SaleType.DIRECT_SALE
-        ? 0
-        : systemDefaults.auctioneerCommissionInBasisPoints;
+      return chargesCommission(lot.saleType) ? systemDefaults.auctioneerCommissionInBasisPoints : 0;
     case TemplateItem.CONDOMINIUM_FEE:
-      return lot.kind === PropertyKind.APARTMENT ? systemDefaults.condominiumFeePerMonthInCents : 0;
+      return isApartment(lot.kind) ? systemDefaults.condominiumFeePerMonthInCents : 0;
     case TemplateItem.RENOVATION: {
       const perSquareMeterInCents = systemDefaults.renovationPerSquareMeterInCents;
       if (!usesUrbanAreaPrices(lot.kind)) {

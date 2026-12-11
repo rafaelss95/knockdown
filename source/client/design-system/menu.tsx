@@ -159,20 +159,23 @@ function eventTarget(event: Event | undefined): Node | null {
   return target instanceof Node ? target : null;
 }
 
+function ButtonTrigger(props: ButtonTriggerProps): ReactNode {
+  const look = buttonLook(props.tone, ButtonSize.SMALL);
+  return (
+    <BaseMenu.Trigger className={look.className} data-size={look.size}>
+      <ButtonContent icon={props.icon} trailingIcon={IconKind.CHEVRON_DOWN}>
+        {props.label}
+      </ButtonContent>
+    </BaseMenu.Trigger>
+  );
+}
+
 function MenuTrigger(props: MenuTriggerProps): ReactNode {
   switch (props.look) {
     case MenuTriggerLook.BUTTON:
-    case MenuTriggerLook.PRIMARY: {
-      const tone = props.look === MenuTriggerLook.PRIMARY ? ButtonTone.PRIMARY : undefined;
-      const look = buttonLook(tone, ButtonSize.SMALL);
-      return (
-        <BaseMenu.Trigger className={look.className} data-size={look.size}>
-          <ButtonContent icon={props.icon} trailingIcon={IconKind.CHEVRON_DOWN}>
-            {props.label}
-          </ButtonContent>
-        </BaseMenu.Trigger>
-      );
-    }
+      return <ButtonTrigger icon={props.icon} label={props.label} tone={undefined} />;
+    case MenuTriggerLook.PRIMARY:
+      return <ButtonTrigger icon={props.icon} label={props.label} tone={ButtonTone.PRIMARY} />;
     case MenuTriggerLook.CHIP:
       return <BaseMenu.Trigger className="filter-button">{props.label}</BaseMenu.Trigger>;
     case MenuTriggerLook.SELECTOR:
@@ -184,6 +187,12 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
       );
   }
 }
+
+type ButtonTriggerProps = {
+  icon: IconKind | undefined;
+  label: string;
+  tone: ButtonTone | undefined;
+};
 
 type MenuProps = {
   align?: MenuAlignment | undefined;

@@ -59,7 +59,7 @@ export function Stack(props: StackProps): ReactNode {
       'aria-labelledby': props.labelledBy,
       className: 'stack',
       'data-align': props.align,
-      'data-direction': props.direction === Direction.ROW ? 'row' : undefined,
+      'data-direction': props.direction ?? Direction.COLUMN,
       'data-gap': props.gap ?? Space.MEDIUM,
       'data-grow': props.isGrowing === true ? 'true' : undefined,
       'data-justify': props.justify,

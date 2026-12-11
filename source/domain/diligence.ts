@@ -72,6 +72,19 @@ const lawyerItems = new Set<ChecklistItem>([
   ChecklistItem.SUCCESSION_RISK,
 ]);
 
+export function chargesCommission(saleType: SaleType | null): boolean {
+  switch (saleType) {
+    case SaleType.DIRECT_SALE:
+      return false;
+    case SaleType.EXTRAJUDICIAL:
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+    case SaleType.JUDICIAL:
+    case SaleType.OPEN_BIDDING:
+    case null:
+      return true;
+  }
+}
+
 export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
   switch (saleType) {
     case SaleType.DIRECT_SALE:
@@ -120,10 +133,14 @@ export function applicableAnswers(
 export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[] {
   const concerns: ChecklistItem[] = [];
   for (const answer of answers) {
-    if (answer.status !== ChecklistStatus.CONCERN) {
-      continue;
+    switch (answer.status) {
+      case ChecklistStatus.CLEAR:
+      case ChecklistStatus.OPEN:
+        break;
+      case ChecklistStatus.CONCERN:
+        concerns.push(answer.item);
+        break;
     }
-    concerns.push(answer.item);
   }
   return concerns;
 }

@@ -88,79 +88,87 @@ function LotContent(props: LotContentProps): ReactNode {
       document.querySelector(`#${anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   };
+  const content = (): ReactNode => {
+    switch (tab) {
+      case LotTab.CHECK:
+        return (
+          <SplitLayout
+            main={
+              <>
+                <LotFacts onView={props.onView} view={props.view} />
+                <DocumentsPanel onView={props.onView} view={props.view} />
+                <RecordReadingPanel onView={props.onView} view={props.view} />
+                <SaleTermsPanel onView={props.onView} view={props.view} />
+                <DebtsPanel onView={props.onView} view={props.view} />
+                <ChecklistPanel onView={props.onView} view={props.view} />
+                <ReviewsPanel onView={props.onView} view={props.view} />
+                <ComparablesPanel onView={props.onView} view={props.view} />
+                <ResultsPanel analysis={props.view.analysis} />
+                <CostSheet
+                  analysis={props.view.analysis}
+                  onView={props.onView}
+                  opportunityId={props.opportunityId}
+                />
+                <DealTermsPanel onView={props.onView} view={props.view} />
+                <MovePanel onView={props.onView} view={props.view} />
+              </>
+            }
+            side={
+              <>
+                <HistoryPanel view={props.view} />
+                <LotActivityPanel view={props.view} />
+              </>
+            }
+            sideLabel={copy.tabCheck}
+          />
+        );
+      case LotTab.DECIDE:
+        return (
+          <SplitLayout
+            main={
+              <>
+                <VerdictPanel analysis={props.view.analysis} />
+                <DealRuler
+                  analysis={props.view.analysis}
+                  onView={props.onView}
+                  opportunityId={props.opportunityId}
+                />
+                <CeilingPanel view={props.view} />
+                <DecisionPanel onView={props.onView} view={props.view} />
+                <DealPanel onView={props.onView} view={props.view} />
+                <TasksPanel view={props.view} />
+                <BidsPanel
+                  isRecording={isRecordingBid}
+                  onRecordingChange={setIsRecordingBid}
+                  onView={props.onView}
+                  view={props.view}
+                />
+              </>
+            }
+            side={
+              <>
+                <LotPhotos view={props.view} />
+                <PropertySummary view={props.view} />
+                <PendingPanel onCheck={check} view={props.view} />
+                <ScenarioCasesPanel analysis={props.view.analysis} />
+                <ScenarioForm
+                  onView={props.onView}
+                  opportunityId={props.opportunityId}
+                  scenario={props.view.analysis.scenario}
+                />
+                <AfterAuctionPanel view={props.view} />
+              </>
+            }
+            sideLabel={copy.tabDecide}
+          />
+        );
+    }
+  };
   return (
     <>
       <LotHeader onRegisterBid={registerBid} onView={props.onView} view={props.view} />
       <Tabs label={copy.lots} onChoose={setTab} tabs={lotTabs} value={tab} />
-      {tab === LotTab.DECIDE ? (
-        <SplitLayout
-          main={
-            <>
-              <VerdictPanel analysis={props.view.analysis} />
-              <DealRuler
-                analysis={props.view.analysis}
-                onView={props.onView}
-                opportunityId={props.opportunityId}
-              />
-              <CeilingPanel view={props.view} />
-              <DecisionPanel onView={props.onView} view={props.view} />
-              <DealPanel onView={props.onView} view={props.view} />
-              <TasksPanel view={props.view} />
-              <BidsPanel
-                isRecording={isRecordingBid}
-                onRecordingChange={setIsRecordingBid}
-                onView={props.onView}
-                view={props.view}
-              />
-            </>
-          }
-          side={
-            <>
-              <LotPhotos view={props.view} />
-              <PropertySummary view={props.view} />
-              <PendingPanel onCheck={check} view={props.view} />
-              <ScenarioCasesPanel analysis={props.view.analysis} />
-              <ScenarioForm
-                onView={props.onView}
-                opportunityId={props.opportunityId}
-                scenario={props.view.analysis.scenario}
-              />
-              <AfterAuctionPanel view={props.view} />
-            </>
-          }
-          sideLabel={copy.tabDecide}
-        />
-      ) : (
-        <SplitLayout
-          main={
-            <>
-              <LotFacts onView={props.onView} view={props.view} />
-              <DocumentsPanel onView={props.onView} view={props.view} />
-              <RecordReadingPanel onView={props.onView} view={props.view} />
-              <SaleTermsPanel onView={props.onView} view={props.view} />
-              <DebtsPanel onView={props.onView} view={props.view} />
-              <ChecklistPanel onView={props.onView} view={props.view} />
-              <ReviewsPanel onView={props.onView} view={props.view} />
-              <ComparablesPanel onView={props.onView} view={props.view} />
-              <ResultsPanel analysis={props.view.analysis} />
-              <CostSheet
-                analysis={props.view.analysis}
-                onView={props.onView}
-                opportunityId={props.opportunityId}
-              />
-              <DealTermsPanel onView={props.onView} view={props.view} />
-              <MovePanel onView={props.onView} view={props.view} />
-            </>
-          }
-          side={
-            <>
-              <HistoryPanel view={props.view} />
-              <LotActivityPanel view={props.view} />
-            </>
-          }
-          sideLabel={copy.tabCheck}
-        />
-      )}
+      {content()}
     </>
   );
 }

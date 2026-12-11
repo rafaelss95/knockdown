@@ -1,7 +1,7 @@
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestSatisfying } from '#source/domain/bisection';
 import { returnCeiling } from '#source/domain/ceiling';
-import { CostTiming } from '#source/domain/cost-line';
+import { isPaidBeforeSale } from '#source/domain/cost-line';
 import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
 
@@ -49,6 +49,15 @@ export enum ShareMode {
   EQUAL = 'equal',
   PROPORTIONAL = 'proportional',
   TYPED = 'typed',
+}
+
+export function isBidder(role: MemberRole): boolean {
+  switch (role) {
+    case MemberRole.BIDDER:
+      return true;
+    case MemberRole.MEMBER:
+      return false;
+  }
 }
 
 export function isGroupName(name: string): boolean {
@@ -188,7 +197,7 @@ function memberPlans(
   const profitShares = splitByWeights(result.profitInCents, weights);
   const cashShares = [...bidShares];
   for (const [lineIndex, line] of scenario.costLines.entries()) {
-    if (line.timing !== CostTiming.BEFORE_SALE) {
+    if (!isPaidBeforeSale(line.timing)) {
       continue;
     }
     const lineShares = splitByWeights(result.lineAmountsInCents[lineIndex] ?? 0, weights);

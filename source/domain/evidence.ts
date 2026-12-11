@@ -9,6 +9,17 @@ export enum EvidenceProblem {
   CONFIRMATION_WITHOUT_SOURCE = 'confirmation-without-source',
 }
 
+export function isMissing(evidenceClass: EvidenceClass): boolean {
+  switch (evidenceClass) {
+    case EvidenceClass.CONFIRMED:
+    case EvidenceClass.HYPOTHESIS:
+    case EvidenceClass.REPORTED:
+      return false;
+    case EvidenceClass.MISSING:
+      return true;
+  }
+}
+
 export function evidenceProblem(evidence: Evidence): EvidenceProblem | null {
   if (evidence.evidenceClass === EvidenceClass.CONFIRMED && evidence.source.trim().length === 0) {
     return EvidenceProblem.CONFIRMATION_WITHOUT_SOURCE;

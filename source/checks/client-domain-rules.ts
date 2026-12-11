@@ -72,7 +72,7 @@ export function clientDomainProblems(
     )) {
       const kinds = exportedKinds.get(moduleName) ?? domainExports(root, moduleName);
       exportedKinds.set(moduleName, kinds);
-      if (kinds.get(name) !== ExportKind.LOGIC) {
+      if (!isLogic(kinds.get(name))) {
         continue;
       }
       used.add(name);
@@ -156,6 +156,16 @@ export function exportKinds(text: string): ReadonlyMap<string, ExportKind> {
     }
   }
   return kinds;
+}
+
+function isLogic(kind: ExportKind | undefined): boolean {
+  switch (kind) {
+    case ExportKind.LOGIC:
+      return true;
+    case ExportKind.VALUE:
+    case undefined:
+      return false;
+  }
 }
 
 function variableKinds(statement: ts.VariableStatement): ReadonlyMap<string, ExportKind> {

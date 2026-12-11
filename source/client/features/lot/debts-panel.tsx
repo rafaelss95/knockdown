@@ -106,9 +106,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           options={debtKindOptions}
           value={kind}
         />
-        {kind === DebtKind.OTHER ? (
-          <TextField isRequired label={copy.otherDebtWhat} name="description" />
-        ) : null}
+        <OtherDebtField kind={kind} />
         <FieldRow>
           <NumberField hint={copy.debtYearHint} label={copy.debtYear} name="year" />
           <DateField
@@ -270,6 +268,14 @@ function debtFrom(form: FormData): DebtRequest {
   };
 }
 
+function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
+  switch (props.kind) {
+    case DebtKind.OTHER:
+      return <TextField isRequired label={copy.otherDebtWhat} name="description" />;
+  }
+  return null;
+}
+
 type DebtGroup = {
   debts: readonly StoredDebt[];
   period: DebtPeriod | null;
@@ -289,4 +295,8 @@ type DebtsPanelProps = {
 type DebtsSummaryProps = {
   onRemove: ((debtId: string) => Promise<boolean>) | null;
   view: LotPageView;
+};
+
+type OtherDebtFieldProps = {
+  kind: string;
 };

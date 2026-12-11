@@ -36,6 +36,18 @@ const subjectOrder = [
   DecisionSubject.ACCEPT_OFFER,
 ] as const;
 
+export function isCeilingSubject(subject: DecisionSubject): boolean {
+  switch (subject) {
+    case DecisionSubject.ACCEPT_OFFER:
+    case DecisionSubject.ENTER_AUCTION:
+    case DecisionSubject.RENOVATION_OVER_BUDGET:
+    case DecisionSubject.TRIAGE:
+      return false;
+    case DecisionSubject.SET_CEILING:
+      return true;
+  }
+}
+
 export function decisionSubjects(): readonly DecisionSubject[] {
   return subjectOrder;
 }
@@ -110,6 +122,16 @@ function majorityOutcome(isApproved: boolean, isRejected: boolean): DecisionOutc
   return isRejected ? DecisionOutcome.REJECTED : DecisionOutcome.OPEN;
 }
 
+function isApprovedOutcome(outcome: DecisionOutcome): boolean {
+  switch (outcome) {
+    case DecisionOutcome.APPROVED:
+      return true;
+    case DecisionOutcome.OPEN:
+    case DecisionOutcome.REJECTED:
+      return false;
+  }
+}
+
 export function proposalVotes<T extends PricedVote>(votes: readonly T[]): readonly T[] {
   const latest = votes.at(-1);
   if (latest?.amountInCents == null) {
@@ -132,7 +154,7 @@ export function approvedAmount(
   }
   for (const amountInCents of amounts) {
     const counted = latestByPerson(votes.filter((vote) => vote.amountInCents === amountInCents));
-    if (tallyVotes(rule, voters, counted).outcome !== DecisionOutcome.APPROVED) {
+    if (!isApprovedOutcome(tallyVotes(rule, voters, counted).outcome)) {
       continue;
     }
     const approvedAt = counted.reduce(

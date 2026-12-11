@@ -17,7 +17,7 @@ import {
 } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/design-system/button';
-import { Callout, CalloutTone } from '#source/client/design-system/callout';
+import { Callout } from '#source/client/design-system/callout';
 import { CoverLink } from '#source/client/design-system/cover-link';
 import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
@@ -41,6 +41,7 @@ import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextField } from '#source/client/design-system/text-field';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
+import { Tone } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Text,
@@ -93,7 +94,7 @@ export function PipelinePause(props: PipelinePauseProps): ReactNode {
         ) : null
       }
       icon={IconKind.PAUSE}
-      tone={CalloutTone.WARNING}
+      tone={Tone.WARNING}
     >
       {copy.pipelinePaused}
     </Callout>
@@ -193,24 +194,7 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
       isHighlighted={verdict === Verdict.WORTHWHILE}
     >
       <CoverLink href={lotPath(opportunityId)} label={title} />
-      {props.look === CardLook.SHEET ? (
-        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-          <Thumbnail alt={`${copy.lotPhoto} ${title}`} source={lot.photoLink} />
-          <Stack gap={Space.XXSMALL} isGrowing>
-            <CardSummary item={props.item} />
-            {props.note == null ? null : (
-              <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-                {props.note}
-              </Paragraph>
-            )}
-          </Stack>
-        </Stack>
-      ) : (
-        <CardSummary item={props.item} />
-      )}
-      {props.look === CardLook.GROUPED_COLUMN ? (
-        <Badge tone={BadgeTone.NEUTRAL}>{pipelineColumnLabel(current)}</Badge>
-      ) : null}
+      <CardBody column={current} item={props.item} look={props.look} note={props.note} />
       <StageDeadline stage={props.item.analysis.upcomingStage} />
       <HandleButton
         isExpanded={props.moves.chooserId() === opportunityId}
@@ -247,6 +231,37 @@ function discardText(note: DiscardNote | null): string | null {
     return `${copy.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
   }
   return note.movedByName == null ? null : discardedByText(note.movedByName, note.reasonText ?? '');
+}
+
+function CardBody(props: CardBodyProps): ReactNode {
+  switch (props.look) {
+    case CardLook.COLUMN:
+      return <CardSummary item={props.item} />;
+    case CardLook.GROUPED_COLUMN:
+      return (
+        <>
+          <CardSummary item={props.item} />
+          <Badge tone={BadgeTone.NEUTRAL}>{pipelineColumnLabel(props.column)}</Badge>
+        </>
+      );
+    case CardLook.SHEET:
+      return (
+        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+          <Thumbnail
+            alt={`${copy.lotPhoto} ${lotTitle(props.item.opportunity.lot)}`}
+            source={props.item.opportunity.lot.photoLink}
+          />
+          <Stack gap={Space.XXSMALL} isGrowing>
+            <CardSummary item={props.item} />
+            {props.note == null ? null : (
+              <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+                {props.note}
+              </Paragraph>
+            )}
+          </Stack>
+        </Stack>
+      );
+  }
 }
 
 function CardSummary(props: CardSummaryProps): ReactNode {
@@ -329,6 +344,13 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
 type PipelineLaneProps = {
   lane: PipelineLane;
   moves: PipelineMoves;
+};
+
+type CardBodyProps = {
+  column: PipelineColumn;
+  item: OpportunityListItem;
+  look: CardLook;
+  note: string | null;
 };
 
 type CardSummaryProps = {

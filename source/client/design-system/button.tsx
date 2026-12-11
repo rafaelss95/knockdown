@@ -162,9 +162,9 @@ export function IconButton(props: IconButtonProps): ReactNode {
         aria-disabled={props.isExample === true ? 'true' : undefined}
         aria-label={props.label}
         aria-pressed={props.isPressed}
-        className={props.shape === IconButtonShape.PILL ? 'icon-pill' : 'icon-action'}
+        className={iconButtonClass(props.shape)}
         data-example={props.isExample === true ? 'true' : undefined}
-        data-shape={props.shape === IconButtonShape.SQUARE ? 'square' : undefined}
+        data-shape={props.shape}
         data-tone={props.isDanger === true ? 'danger' : undefined}
         disabled={isBusy}
         onClick={() => pending.click()}
@@ -178,6 +178,15 @@ export function IconButton(props: IconButtonProps): ReactNode {
       </button>
     </Tooltip>
   );
+}
+
+function iconButtonClass(shape: IconButtonShape): string {
+  switch (shape) {
+    case IconButtonShape.PILL:
+      return 'icon-pill';
+    case IconButtonShape.SQUARE:
+      return 'icon-action';
+  }
 }
 
 export function IconLink(props: IconLinkProps): ReactNode {

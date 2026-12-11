@@ -8,7 +8,7 @@ import {
   saleTypeFromText,
 } from '#source/adapters/caixa/caixa-format';
 import { ListProblem, RowProblem } from '#source/contract/list-import';
-import { LotSource, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
+import { isApartment, isLand, LotSource, normalizedPlaceName } from '#source/domain/lot';
 
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
@@ -121,8 +121,7 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
   const city = read(CaixaColumn.CITY);
   const kind = kindFromDescription(normalizedDescription);
   const totalArea = area(normalizedDescription, descriptionPatterns.totalArea);
-  const landArea =
-    kind === PropertyKind.LAND ? area(normalizedDescription, descriptionPatterns.landArea) : null;
+  const landArea = isLand(kind) ? area(normalizedDescription, descriptionPatterns.landArea) : null;
   return {
     address: read(CaixaColumn.ADDRESS),
     appraisalValueInCents: brazilianAmount(read(CaixaColumn.APPRAISAL)),
@@ -131,7 +130,7 @@ function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): 
     city: city.length === 0 ? null : city,
     description,
     discountInBasisPoints: percentage(read(CaixaColumn.DISCOUNT)),
-    floorNumber: kind === PropertyKind.APARTMENT ? floorOf(read(CaixaColumn.ADDRESS)) : null,
+    floorNumber: isApartment(kind) ? floorOf(read(CaixaColumn.ADDRESS)) : null,
     hasElevator: null,
     kind,
     link: read(CaixaColumn.LINK),

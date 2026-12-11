@@ -15,7 +15,7 @@ import {
   textColumn,
 } from '#source/adapters/database/rows';
 import { SaleType } from '#source/domain/diligence';
-import { LotSource, PropertyKind } from '#source/domain/lot';
+import { isFromCaixa, LotSource, PropertyKind } from '#source/domain/lot';
 import {
   emptyRecordReading,
   NoticeKind,
@@ -119,7 +119,7 @@ export function lotFromJson(text: string): Lot {
 }
 
 function savedPhotoLink(source: LotSource, sourceIdentifier: string): string | null {
-  return source === LotSource.CAIXA ? caixaPhotoUrl(sourceIdentifier) : null;
+  return isFromCaixa(source) ? caixaPhotoUrl(sourceIdentifier) : null;
 }
 
 export function savedSearchFromJson(text: string): SavedSearch {

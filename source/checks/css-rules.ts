@@ -297,7 +297,7 @@ function collectSelectors(text: string): readonly string[] {
       const prelude = buffer.trim();
       buffer = '';
       const parent = currentFrame(frames);
-      const next = frameForPrelude(prelude, parent);
+      const next = frameForPrelude(prelude);
       if (
         next === FrameKind.RULE &&
         parent !== FrameKind.KEYFRAMES &&
@@ -324,7 +324,7 @@ function collectSelectors(text: string): readonly string[] {
   return selectors;
 }
 
-function frameForPrelude(prelude: string, parent: FrameKind | null): FrameKind {
+function frameForPrelude(prelude: string): FrameKind {
   if (prelude.startsWith('@')) {
     const separator = prelude.search(/[\s(]/u);
     const name = (separator === -1 ? prelude : prelude.slice(0, separator)).toLowerCase();
@@ -335,9 +335,6 @@ function frameForPrelude(prelude: string, parent: FrameKind | null): FrameKind {
       return FrameKind.RULE;
     }
     return FrameKind.CONDITIONAL;
-  }
-  if (parent === FrameKind.KEYFRAMES) {
-    return FrameKind.RULE;
   }
   return FrameKind.RULE;
 }

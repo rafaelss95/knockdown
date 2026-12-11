@@ -4,6 +4,9 @@ import {
   CostLineKind,
   CostTiming,
   incomeTaxAmount,
+  isAggregateKind,
+  isCarryingCost,
+  isPaidBeforeSale,
   lineAmountBeforeTax,
   lineParameter,
 } from '#source/domain/cost-line';
@@ -81,7 +84,7 @@ function calculate(
   const profitBeforeTaxInCents = salePriceInCents - bidInCents - costBeforeTaxInCents;
   let carryingInCents = 0;
   for (const [index, line] of scenario.costLines.entries()) {
-    if (line.group !== CostGroup.CARRYING) {
+    if (!isCarryingCost(line.group)) {
       continue;
     }
     carryingInCents += amountsBeforeTax[index] ?? 0;
@@ -95,7 +98,7 @@ function calculate(
   const profitInCents = salePriceInCents - totalCostInCents;
   let cashBeforeSaleInCents = bidInCents;
   for (const [index, line] of scenario.costLines.entries()) {
-    if (line.timing === CostTiming.BEFORE_SALE) {
+    if (isPaidBeforeSale(line.timing)) {
       cashBeforeSaleInCents += lineAmountsInCents[index] ?? 0;
     }
   }
@@ -123,7 +126,8 @@ function withoutItemized(
   let leftToCoverInCents = itemizedInCents;
   const adjusted: number[] = [];
   for (const [index, amount] of amounts.entries()) {
-    if (lines[index]?.kind !== CostLineKind.AGGREGATE) {
+    const line = lines[index];
+    if (line == null || !isAggregateKind(line.kind)) {
       adjusted.push(amount);
       continue;
     }

@@ -11,7 +11,7 @@ export enum ListView {
 export function storedListView(screen: string): ListView {
   try {
     const stored = window.localStorage.getItem(`${VIEW_STORAGE_PREFIX}${screen}`);
-    return stored === ListView.CARDS ? ListView.CARDS : ListView.TABLE;
+    return Object.values(ListView).find((view) => view === stored) ?? ListView.TABLE;
   } catch {
     return ListView.TABLE;
   }

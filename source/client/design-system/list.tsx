@@ -22,12 +22,22 @@ export enum ListMarker {
   NUMBER = 'number',
 }
 
+function isNumbered(marker: ListMarker): boolean {
+  switch (marker) {
+    case ListMarker.BULLET:
+    case ListMarker.NONE:
+      return false;
+    case ListMarker.NUMBER:
+      return true;
+  }
+}
+
 export function List(props: ListProps): ReactNode {
   const marker = props.marker ?? ListMarker.NONE;
   const gap = props.gap ?? Space.SMALL;
   const look = props.look ?? ListLook.PLAIN;
   const role = props.isAlert === true ? 'alert' : undefined;
-  return marker === ListMarker.NUMBER ? (
+  return isNumbered(marker) ? (
     <ol className="list" data-gap={gap} data-look={look} data-marker={marker} role={role}>
       {props.children}
     </ol>

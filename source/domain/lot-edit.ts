@@ -37,10 +37,12 @@ export function changedLotFields(before: Lot, after: Lot): readonly ListingField
 }
 
 export function lockedLotFields(lot: Lot): readonly ListingField[] {
-  if (lot.source === LotSource.MANUAL) {
-    return [];
+  switch (lot.source) {
+    case LotSource.CAIXA:
+      return Object.values(ListingField).filter((field) => isFilled(listingValueOf(lot, field)));
+    case LotSource.MANUAL:
+      return [];
   }
-  return Object.values(ListingField).filter((field) => isFilled(listingValueOf(lot, field)));
 }
 
 export function isLinkLocked(lot: Lot): boolean {
