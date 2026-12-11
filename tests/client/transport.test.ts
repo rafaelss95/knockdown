@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest';
+import type { NewGroupRequest } from '#source/contract/api.ts';
 import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport.ts';
+import { FormError } from '#source/client/forms.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
 
 async function loadGroups(): Promise<unknown> {
@@ -30,6 +32,20 @@ test('reads the JSON of a successful call and sends a JSON body', async () => {
       redirect: 'manual',
     },
   ]);
+});
+
+test('checks a body with the shared parser before sending it', async () => {
+  const sent: string[] = [];
+  vi.stubGlobal('fetch', async (path: string) => {
+    sent.push(path);
+    return Response.json({ isSaved: true });
+  });
+  const refused = callApi(endpoints.createGroup, {
+    body: { name: 7 } as unknown as NewGroupRequest,
+    parameters: {},
+  });
+  await expect(refused).rejects.toEqual(new FormError(['request-body']));
+  expect(sent).toEqual([]);
 });
 
 test('turns refused calls into the problems the Worker named', async () => {

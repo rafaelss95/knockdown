@@ -49,6 +49,38 @@ import type {
   SimulationView,
   VoteRequest,
 } from '#source/contract/api.ts';
+import type { EmptyRequest, FileRequest } from '#source/contract/requests.ts';
+import {
+  parseAssumptionsRequest,
+  parseBidRequest,
+  parseBidStatusRequest,
+  parseChecklistRequest,
+  parseComparableRequest,
+  parseCostLineRequest,
+  parseDealMemberRequest,
+  parseDealTermsRequest,
+  parseDebtRequest,
+  parseDisplayNameRequest,
+  parseDocumentsRequest,
+  parseEmptyRequest,
+  parseFieldRequest,
+  parseFileRequest,
+  parseGroupSimulationRequest,
+  parseListingReadingRequest,
+  parseListSearchRequest,
+  parseMemberRequest,
+  parseMoveRequest,
+  parseNewGroupRequest,
+  parseNewLotRequest,
+  parseRecordReadingRequest,
+  parseReviewRequest,
+  parseRuleRequest,
+  parseSaleTermsRequest,
+  parseScenarioRequest,
+  parseSearchRequest,
+  parseShareModeRequest,
+  parseVoteRequest,
+} from '#source/contract/requests.ts';
 
 export enum HttpMethod {
   GET = 'GET',
@@ -56,94 +88,177 @@ export enum HttpMethod {
 }
 
 export const endpoints = {
-  addCostLine: post<CostLineRequest, LotPageView>()('/api/opportunities/:opportunityId/cost-lines'),
-  addMember: post<MemberRequest, SettingsView>()('/api/groups/:groupId/members'),
+  addCostLine: post<CostLineRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/cost-lines',
+    parseCostLineRequest,
+  ),
+  addMember: post<MemberRequest, SettingsView>()(
+    '/api/groups/:groupId/members',
+    parseMemberRequest,
+  ),
   adoptComparablePrice: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/comparables/sale-price',
+    parseEmptyRequest,
   ),
   answerChecklist: post<ChecklistRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/checklist',
+    parseChecklistRequest,
   ),
   bids: get<BidsView>()('/api/groups/:groupId/bids'),
-  castVote: post<VoteRequest, LotPageView>()('/api/opportunities/:opportunityId/votes'),
+  castVote: post<VoteRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/votes',
+    parseVoteRequest,
+  ),
   changeBidStatus: post<BidStatusRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids/:bidId/status',
+    parseBidStatusRequest,
   ),
   chooseShareMode: post<ShareModeRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/deal/share-mode',
+    parseShareModeRequest,
   ),
   cities: get<CitiesView>()('/api/states/:state/cities'),
   costsCsv: get<FileAnswer>()('/api/opportunities/:opportunityId/costs.csv'),
-  createGroup: post<NewGroupRequest, CreatedGroup>()('/api/groups'),
-  createLot: post<NewLotRequest, CreatedLot>()('/api/groups/:groupId/opportunities'),
+  createGroup: post<NewGroupRequest, CreatedGroup>()('/api/groups', parseNewGroupRequest),
+  createLot: post<NewLotRequest, CreatedLot>()(
+    '/api/groups/:groupId/opportunities',
+    parseNewLotRequest,
+  ),
   dossier: get<DossierView>()('/api/opportunities/:opportunityId/dossier'),
-  editBid: post<BidRequest, LotPageView>()('/api/opportunities/:opportunityId/bids/:bidId'),
+  editBid: post<BidRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/bids/:bidId',
+    parseBidRequest,
+  ),
   editCostLine: post<CostLineRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/cost-lines/:lineId',
+    parseCostLineRequest,
   ),
-  finishImport: post<ImportFinishRequest, ImportResultView>()('/api/groups/:groupId/import/finish'),
+  finishImport: post<ImportFinishRequest, ImportResultView>()(
+    '/api/groups/:groupId/import/finish',
+    null,
+  ),
   groupLots: get<GroupLotsView>()('/api/groups/:groupId'),
   groups: get<GroupsView>()('/api/groups'),
   importFile: get<FileAnswer>()('/api/groups/:groupId/import-files/:fileId'),
-  joinDeal: post<EmptyRequest, LotPageView>()('/api/opportunities/:opportunityId/deal/join'),
-  keepImportFile: post<FileRequest, KeptImportFileView>()('/api/groups/:groupId/import-files'),
+  joinDeal: post<EmptyRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/deal/join',
+    parseEmptyRequest,
+  ),
+  keepImportFile: post<FileRequest, KeptImportFileView>()(
+    '/api/groups/:groupId/import-files',
+    parseFileRequest,
+  ),
   listSearches: get<ListSearchesView>()('/api/groups/:groupId/searches'),
   lot: get<LotPageView>()('/api/opportunities/:opportunityId'),
-  moveCard: post<MoveRequest, LotPageView>()('/api/opportunities/:opportunityId/move'),
+  moveCard: post<MoveRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/move',
+    parseMoveRequest,
+  ),
   pipeline: get<PipelineView>()('/api/groups/:groupId/pipeline'),
-  placeBid: post<BidRequest, LotPageView>()('/api/opportunities/:opportunityId/bids'),
+  placeBid: post<BidRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/bids',
+    parseBidRequest,
+  ),
   postalCode: get<PostalAddressView>()('/api/postal-codes/:postalCode'),
   readListing: post<ListingReadingRequest, ListingReadingView>()(
     '/api/groups/:groupId/listing-readings',
+    parseListingReadingRequest,
   ),
   recordComparable: post<ComparableRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/comparables',
+    parseComparableRequest,
   ),
-  recordDebt: post<DebtRequest, LotPageView>()('/api/opportunities/:opportunityId/debts'),
-  recordField: post<FieldRequest, LotPageView>()('/api/opportunities/:opportunityId/fields'),
-  recordReview: post<ReviewRequest, LotPageView>()('/api/opportunities/:opportunityId/reviews'),
+  recordDebt: post<DebtRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/debts',
+    parseDebtRequest,
+  ),
+  recordField: post<FieldRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/fields',
+    parseFieldRequest,
+  ),
+  recordReview: post<ReviewRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/reviews',
+    parseReviewRequest,
+  ),
   removeComparable: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/comparables/:comparableId/remove',
+    parseEmptyRequest,
   ),
   removeCostLine: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/cost-lines/:lineId/remove',
+    parseEmptyRequest,
   ),
   removeDebt: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/debts/:debtId/remove',
+    parseEmptyRequest,
   ),
   removeListSearch: post<EmptyRequest, ListSearchesView>()(
     '/api/groups/:groupId/searches/:searchId/remove',
+    parseEmptyRequest,
   ),
-  renameMe: post<DisplayNameRequest, PersonView>()('/api/me/name'),
-  resumeMoves: post<EmptyRequest, LotPageView>()('/api/opportunities/:opportunityId/move/resume'),
-  saveAssumptions: post<AssumptionsRequest, SettingsView>()('/api/groups/:groupId/assumptions'),
+  renameMe: post<DisplayNameRequest, PersonView>()('/api/me/name', parseDisplayNameRequest),
+  resumeMoves: post<EmptyRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/move/resume',
+    parseEmptyRequest,
+  ),
+  saveAssumptions: post<AssumptionsRequest, SettingsView>()(
+    '/api/groups/:groupId/assumptions',
+    parseAssumptionsRequest,
+  ),
   saveDealTerms: post<DealTermsRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/deal/terms',
+    parseDealTermsRequest,
   ),
   saveDocuments: post<DocumentsRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/documents',
+    parseDocumentsRequest,
   ),
-  saveListSearch: post<ListSearchRequest, ListSearchesView>()('/api/groups/:groupId/searches'),
+  saveListSearch: post<ListSearchRequest, ListSearchesView>()(
+    '/api/groups/:groupId/searches',
+    parseListSearchRequest,
+  ),
   saveRecordReading: post<RecordReadingRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/record-reading',
+    parseRecordReadingRequest,
   ),
-  saveRule: post<RuleRequest, SettingsView>()('/api/groups/:groupId/rules'),
+  saveRule: post<RuleRequest, SettingsView>()('/api/groups/:groupId/rules', parseRuleRequest),
   saveSaleTerms: post<SaleTermsRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/sale-terms',
+    parseSaleTermsRequest,
   ),
-  saveScenario: post<ScenarioRequest, LotPageView>()('/api/opportunities/:opportunityId/scenario'),
-  saveSearch: post<SearchRequest, SettingsView>()('/api/groups/:groupId/search'),
-  sendListPart: post<ImportPartRequest, ImportPartView>()('/api/groups/:groupId/import/parts'),
+  saveScenario: post<ScenarioRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/scenario',
+    parseScenarioRequest,
+  ),
+  saveSearch: post<SearchRequest, SettingsView>()(
+    '/api/groups/:groupId/search',
+    parseSearchRequest,
+  ),
+  sendListPart: post<ImportPartRequest, ImportPartView>()(
+    '/api/groups/:groupId/import/parts',
+    null,
+  ),
   settings: get<SettingsView>()('/api/groups/:groupId/settings'),
-  settlePipeline: post<EmptyRequest, SettleView>()('/api/groups/:groupId/settle'),
+  settlePipeline: post<EmptyRequest, SettleView>()(
+    '/api/groups/:groupId/settle',
+    parseEmptyRequest,
+  ),
   simulateBid: get<SimulationView>()('/api/opportunities/:opportunityId/simulation'),
   simulateGroup: post<GroupSimulationRequest, GroupSimulationView>()(
     '/api/opportunities/:opportunityId/group-simulation',
+    parseGroupSimulationRequest,
   ),
-  undoBid: post<EmptyRequest, LotPageView>()('/api/opportunities/:opportunityId/bids/:bidId/undo'),
-  undoMove: post<EmptyRequest, LotPageView>()('/api/opportunities/:opportunityId/move/undo'),
+  undoBid: post<EmptyRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/bids/:bidId/undo',
+    parseEmptyRequest,
+  ),
+  undoMove: post<EmptyRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/move/undo',
+    parseEmptyRequest,
+  ),
   updateDealMember: post<DealMemberRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/deal/members/:personId',
+    parseDealMemberRequest,
   ),
 } as const;
 
@@ -162,22 +277,24 @@ export function allEndpoints(): readonly Endpoint<unknown, unknown, string>[] {
 }
 
 function get<Answer>(): <Path extends string>(path: Path) => Endpoint<null, Answer, Path> {
-  return (path) => ({ method: HttpMethod.GET, path });
+  return (path) => ({ method: HttpMethod.GET, parse: null, path });
 }
 
-function post<Body, Answer>(): <Path extends string>(path: Path) => Endpoint<Body, Answer, Path> {
-  return (path) => ({ method: HttpMethod.POST, path });
+function post<Body, Answer>(): <Path extends string>(
+  path: Path,
+  parse: RequestParser<Body> | null,
+) => Endpoint<Body, Answer, Path> {
+  return (path, parse) => ({ method: HttpMethod.POST, parse, path });
 }
 
 export type Endpoint<Body, Answer, Path extends string> = {
   carried?: Carried<Answer, Body>;
   method: HttpMethod;
+  parse: RequestParser<Body> | null;
   path: Path;
 };
 
-export type EmptyRequest = Readonly<Record<string, never>>;
-
-export type FileRequest = Uint8Array<ArrayBuffer>;
+type RequestParser<Body> = (value: unknown) => Body;
 
 export type FileAnswer = Blob;
 

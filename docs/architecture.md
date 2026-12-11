@@ -24,7 +24,7 @@ source/
   adapters/        D1 repositories, Access identity, the JSON API, CAIXA list reader
   infrastructure/  Worker entry, composition root, Cloudflare binding types
   client/          the React app: routes, features, the design system, copy, formats, and API calls
-  contract/        the JSON shapes and enums that the API and the app share
+  contract/        the JSON shapes, endpoints, and request parsers that the API and the app share
   checks/          repository guardrails, never shipped
 ```
 
@@ -110,7 +110,7 @@ Every use case that changes data a member typed also adds an activity through `m
 - `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite. `import-repository.ts` writes a whole import in one batch and passes the rows of each table as one JSON value to `json_each` (D-47).
 - `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
 - `adapters/http`: the router, the reader of the list parts, the costs CSV, and responses with the security headers.
-- `adapters/http/api`: the JSON API under `/api` (D-64). It checks the session and the origin, calls the use cases, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with problem codes. Its shapes live in `source/contract`.
+- `adapters/http/api`: the JSON API under `/api` (D-64). It checks the session and the origin, calls the use cases, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with problem codes. Its shapes live in `source/contract`. Each POST endpoint in `contract/endpoints.ts` names the parser in `contract/requests.ts` that reads its body. The Worker reads every body through that parser, and the client runs the same parser on the body it is about to send, so a malformed request stops in the browser with the problems the API would have answered. Only the CAIXA list parts and their finish carry their own reader in `adapters/http/list-parts.ts`.
 - `adapters/caixa`: reads the CAIXA state list into lots. The column names and the list address of that external format live in `caixa-format.ts`. `caixa-download.ts` checks whether a plain request returns the list.
 - `adapters/email`: writes the daily summary as an e-mail and sends it through the Cloudflare `send_email` binding, or sends nothing when the binding is missing.
 

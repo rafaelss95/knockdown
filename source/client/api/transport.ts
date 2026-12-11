@@ -3,6 +3,7 @@ import { FormError } from '#source/client/forms.ts';
 import { markSignedIn, markSignedOut } from '#source/client/session.ts';
 import { ApiProblem } from '#source/contract/api.ts';
 import { HttpMethod, pathOf } from '#source/contract/endpoints.ts';
+import { carriedProblems } from '#source/contract/request-body.ts';
 
 const UNAUTHORIZED_STATUS = 401;
 const SIGN_IN_RELOAD_KEY = 'signInReloadAt';
@@ -28,9 +29,24 @@ export async function callApi<Body, Answer, Path extends string>(
   if (endpoint.method === HttpMethod.GET) {
     return getJson<Answer>(target);
   }
-  return call.body instanceof Uint8Array
-    ? postBytes<Answer>(target, new Uint8Array(call.body))
-    : postJson<Answer>(target, call.body);
+  if (call.body instanceof Uint8Array) {
+    checkBody(endpoint, call.body);
+    return postBytes<Answer>(target, new Uint8Array(call.body));
+  }
+  const text = JSON.stringify(call.body ?? {});
+  checkBody(endpoint, JSON.parse(text));
+  return postJson<Answer>(target, text);
+}
+
+function checkBody<Body, Answer, Path extends string>(
+  endpoint: Endpoint<Body, Answer, Path>,
+  sent: unknown,
+): void {
+  try {
+    endpoint.parse?.(sent);
+  } catch (error) {
+    throw new FormError(carriedProblems(error) ?? [ApiProblem.FAILED]);
+  }
 }
 
 export function linkOf<Path extends string>(
@@ -44,10 +60,10 @@ async function getJson<T>(path: string): Promise<T> {
   return readResponse<T>(await send(path, { method: 'GET' }));
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(path: string, text: string): Promise<T> {
   return readResponse<T>(
     await send(path, {
-      body: JSON.stringify(body),
+      body: text,
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
     }),

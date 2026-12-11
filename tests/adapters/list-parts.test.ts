@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { JsonBody } from '#source/adapters/http/api/json-body.ts';
-import { jsonBody } from '#source/adapters/http/api/json-body.ts';
+import type { JsonBody } from '#source/contract/request-body.ts';
+import { jsonValue } from '#source/adapters/http/api/json-body.ts';
 import {
   finishedListFromJson,
   listPartFrom,
@@ -8,6 +8,7 @@ import {
 } from '#source/adapters/http/list-parts.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { HEAD_LINE_COUNT, ListProblem, RowProblem } from '#source/contract/list-import.ts';
+import { bodyOf } from '#source/contract/request-body.ts';
 import { sampleLot } from '#tests/support/ports.ts';
 
 const LATER_LINE_NUMBER = 41;
@@ -30,22 +31,24 @@ function partBody(overrides: Readonly<Record<string, unknown>> = {}): string {
 }
 
 async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Promise<JsonBody> {
-  return jsonBody(
-    new Request('http://localhost', {
-      body: JSON.stringify({
-        changed: 1,
-        created: CREATED_COUNT,
-        fileId: 'id-7',
-        listedIdentifiers: ['8444411404840', '8444405066113'],
-        origin: 'list.csv',
-        rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
-        skipped: 0,
-        states: ['SE'],
-        unchanged: UNCHANGED_COUNT,
-        ...overrides,
+  return bodyOf(
+    await jsonValue(
+      new Request('http://localhost', {
+        body: JSON.stringify({
+          changed: 1,
+          created: CREATED_COUNT,
+          fileId: 'id-7',
+          listedIdentifiers: ['8444411404840', '8444405066113'],
+          origin: 'list.csv',
+          rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
+          skipped: 0,
+          states: ['SE'],
+          unchanged: UNCHANGED_COUNT,
+          ...overrides,
+        }),
+        method: 'POST',
       }),
-      method: 'POST',
-    }),
+    ),
   );
 }
 
