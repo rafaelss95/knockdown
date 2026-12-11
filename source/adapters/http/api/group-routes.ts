@@ -33,6 +33,7 @@ import {
   cancelInvitation,
   groupInvitations,
   inviteMember,
+  myInvitations,
   resendInvitation,
 } from '#source/application/invitations';
 import {
@@ -121,8 +122,10 @@ export function groupRoutes(): readonly Route<ApiHandler>[] {
 }
 
 async function groups(context: ApiContext): Promise<Response> {
+  const invitations = await myInvitations(context.ports, context.actor);
   const view: GroupsView = {
     groups: await groupsOf(context.ports, context.actor),
+    pendingInvitationCount: invitations.length,
     person: context.actor,
   };
   return jsonResponse(view);

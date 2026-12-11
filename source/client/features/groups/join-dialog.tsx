@@ -36,6 +36,7 @@ import { Loaded } from '#source/client/features/common/loaded';
 import { formatLocalDay } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { membersPath } from '#source/client/paths';
+import { JOIN_GROUP_ROUTE } from '#source/contract/app-addresses';
 
 const INVITATIONS_KEY = 'invitations';
 
@@ -43,7 +44,7 @@ export function JoinDialog(): ReactNode {
   return (
     <Dialog
       description={copy.joinWithInvitationNote}
-      route="join-group"
+      route={JOIN_GROUP_ROUTE}
       title={copy.joinWithInvitation}
       triggerIcon={IconKind.MAIL_PLUS}
       triggerLabel={copy.joinWithInvitation}

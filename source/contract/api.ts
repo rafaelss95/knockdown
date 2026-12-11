@@ -141,6 +141,7 @@ export type GroupSimulationView = SimulatedGroup;
 
 export type GroupsView = {
   groups: readonly PurchaseGroup[];
+  pendingInvitationCount: number;
   person: Person;
 };
 

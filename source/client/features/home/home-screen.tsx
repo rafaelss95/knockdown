@@ -5,6 +5,7 @@ import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/sk
 import { Loaded } from '#source/client/features/common/loaded';
 import { hasFinishedOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, onboardingPath } from '#source/client/paths';
+import { invitationsAddress } from '#source/contract/app-addresses';
 
 const SKELETON_ROW_COUNT = 5;
 const SKELETON_COLUMN_COUNT = 4;
@@ -22,7 +23,16 @@ export function HomeScreen(): ReactNode {
       }
       loaded={account}
     >
-      {(view) => <Navigate replace to={firstPath(view.groups[0]?.id ?? null)} />}
+      {(view) => (
+        <Navigate
+          replace
+          to={
+            view.pendingInvitationCount > 0
+              ? invitationsAddress()
+              : firstPath(view.groups[0]?.id ?? null)
+          }
+        />
+      )}
     </Loaded>
   );
 }

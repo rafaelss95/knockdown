@@ -4,8 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import type { DialogRouter } from '#source/client/design-system/dialog-route';
 import { DialogRouterProvider } from '#source/client/design-system/dialog-route';
-
-const DIALOG_PARAMETER = 'dialog';
+import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
 
 export function DialogRouting(props: DialogRoutingProps): ReactNode {
   const location = useLocation();

@@ -2,6 +2,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedGroup } from '#source/contract/api';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
+import { copy } from '#source/client/copy';
+import { homePath } from '#source/client/paths';
+import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -182,6 +185,17 @@ test('joins a group with an invitation and declines another', async () => {
   await expect(screen.findByText('Você entrou no Partners.')).resolves.toBeVisible();
   await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
   expect(window.location.pathname).toBe(`${aracaju.replace('/api', '')}/settings`);
+});
+
+test('opens the pending invitations as soon as the invited person enters', async () => {
+  const worker = serveLocalWorker(undefined, INVITEE_EMAIL);
+  const owner = apiClient(worker.ports);
+  await owner.post(`${await newGroupPath(owner)}/invitations`, { email: INVITEE_EMAIL });
+  openApplication(homePath());
+  await expect(
+    screen.findByRole('dialog', { name: copy.joinWithInvitation }),
+  ).resolves.toBeVisible();
+  expect(`${window.location.pathname}${window.location.search}`).toBe(invitationsAddress());
 });
 
 test('says when the account has no invitation', async () => {
