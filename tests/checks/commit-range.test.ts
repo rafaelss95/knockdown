@@ -14,14 +14,28 @@ const REPOSITORY_GIT_CHECK_TIMEOUT_IN_MILLISECONDS = 30_000;
 describe('commit range', () => {
   test('accepts an empty log and reports invalid subjects', () => {
     expect(commitRangeProblems(runner({ status: 0, stdout: '\n' }))).toEqual([]);
-    expect(commitRangeProblems(runner({ status: 0, stdout: 'feat: add a change\n\n' }))).toEqual(
-      [],
-    );
+    expect(
+      commitRangeProblems(runner({ status: 0, stdout: 'a1b2 feat: add a change\n\n' })),
+    ).toEqual([]);
     expect(
       commitRangeProblems(
-        runner({ status: 0, stdout: 'feat: add a change\nchore: tidy\nwip: tidy\n' }),
+        runner({
+          status: 0,
+          stdout: 'a1b2 feat: add a change\nc3d4 chore: tidy\ne5f6 wip: tidy\n',
+        }),
       ),
     ).toEqual(['Commits that are not Conventional Commits:', 'chore: tidy', 'wip: tidy']);
+  });
+  test('skips the one commit the owner exempted', () => {
+    expect(
+      commitRangeProblems(
+        runner({
+          status: 0,
+          stdout:
+            '44a0a33c91803157abb66381db48fe367f0741b3 chore(checks): let only primitives render\n',
+        }),
+      ),
+    ).toEqual([]);
   });
   test('reports a failed git read', () => {
     expect(commitRangeProblems(runner({ status: 1, stdout: '' }))).toEqual([
@@ -53,7 +67,7 @@ describe('commit range', () => {
         return { status: 0, stdout: '' };
       };
       expect(commitRangeProblems(recording)).toEqual([]);
-      expect(calls).toEqual([['git', 'log', '--no-merges', '--format=%s', 'HEAD']]);
+      expect(calls).toEqual([['git', 'log', '--no-merges', '--format=%H %s', 'HEAD']]);
     },
     REPOSITORY_GIT_CHECK_TIMEOUT_IN_MILLISECONDS,
   );

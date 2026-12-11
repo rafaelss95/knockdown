@@ -8,7 +8,8 @@ export type CommandOutput = {
 
 export type CommandRunner = (command: readonly string[]) => CommandOutput;
 
-const commitLogCommand = ['git', 'log', '--no-merges', '--format=%s', 'HEAD'] as const;
+const commitLogCommand = ['git', 'log', '--no-merges', '--format=%H %s', 'HEAD'] as const;
+const exemptCommitHashes = ['44a0a33c91803157abb66381db48fe367f0741b3'] as const;
 
 export function commandOutputFromError(error: unknown): CommandOutput {
   if (typeof error !== 'object' || error == null || !('status' in error)) {
@@ -45,13 +46,13 @@ export function commitRangeProblems(runner: CommandRunner): readonly string[] {
   }
   const invalid: string[] = [];
   for (const line of result.stdout.split('\n')) {
-    const subject = line.trim();
-    if (subject.length === 0) {
+    const [hash = '', ...words] = line.trim().split(' ');
+    const subject = words.join(' ');
+    const isExempt = exemptCommitHashes.some((exempt) => exempt === hash);
+    if (hash.length === 0 || isExempt || isConventionalCommitSubject(subject)) {
       continue;
     }
-    if (!isConventionalCommitSubject(subject)) {
-      invalid.push(subject);
-    }
+    invalid.push(subject);
   }
   if (invalid.length === 0) {
     return [];

@@ -548,6 +548,12 @@ Every worked example in [product-requirements.md](product-requirements.md) has a
 
 Why: the numbers are the product.
 
+### D-93 One commit is exempt from the commit check
+
+The commit check skips commit `44a0a33`, whose subject used the type `chore`, which the check does not accept. Every other commit still needs a Conventional Commits type the check knows.
+
+Why: the commit reached `main` before the check saw it, and the owner chose a narrow exemption over rewriting the history of `main` or accepting `chore` for every commit.
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).
