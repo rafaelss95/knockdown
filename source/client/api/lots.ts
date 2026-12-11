@@ -22,38 +22,37 @@ import type {
   SimulationView,
   VoteRequest,
 } from '#source/contract/api.ts';
-import { getJson, postJson } from '#source/client/api/transport.ts';
-
-function lotApiPath(opportunityId: string): string {
-  return `/api/opportunities/${opportunityId}`;
-}
+import { callApi, linkOf } from '#source/client/api/transport.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 
 export async function castVote(opportunityId: string, request: VoteRequest): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/votes`, request);
+  return callApi(endpoints.castVote, { body: request, parameters: { opportunityId } });
 }
 
 export async function undoMove(opportunityId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/move/undo`, {});
+  return callApi(endpoints.undoMove, { body: {}, parameters: { opportunityId } });
 }
 
 export async function loadLot(opportunityId: string): Promise<LotPageView> {
-  return getJson<LotPageView>(lotApiPath(opportunityId));
+  return callApi(endpoints.lot, { body: null, parameters: { opportunityId } });
 }
 
 export async function simulateBid(
   opportunityId: string,
   bidInCents: number,
 ): Promise<SimulationView> {
-  return getJson<SimulationView>(
-    `${lotApiPath(opportunityId)}/simulation?bid=${String(bidInCents)}`,
-  );
+  return callApi(endpoints.simulateBid, {
+    body: null,
+    parameters: { opportunityId },
+    query: new URLSearchParams({ bid: String(bidInCents) }),
+  });
 }
 
 export async function saveScenario(
   opportunityId: string,
   request: ScenarioRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/scenario`, request);
+  return callApi(endpoints.saveScenario, { body: request, parameters: { opportunityId } });
 }
 
 export async function saveCostLine(
@@ -61,105 +60,110 @@ export async function saveCostLine(
   lineId: string | null,
   request: CostLineRequest,
 ): Promise<LotPageView> {
-  const path = `${lotApiPath(opportunityId)}/cost-lines`;
-  return postJson<LotPageView>(lineId == null ? path : `${path}/${lineId}`, request);
+  return lineId == null
+    ? callApi(endpoints.addCostLine, { body: request, parameters: { opportunityId } })
+    : callApi(endpoints.editCostLine, { body: request, parameters: { lineId, opportunityId } });
 }
 
 export async function removeCostLine(opportunityId: string, lineId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/cost-lines/${lineId}/remove`, {});
+  return callApi(endpoints.removeCostLine, { body: {}, parameters: { lineId, opportunityId } });
 }
 
 export async function resumeMoves(opportunityId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/move/resume`, {});
+  return callApi(endpoints.resumeMoves, { body: {}, parameters: { opportunityId } });
 }
 
 export function costsCsvPath(opportunityId: string): string {
-  return `${lotApiPath(opportunityId)}/costs.csv`;
+  return linkOf(endpoints.costsCsv, { opportunityId });
 }
 
 export async function recordField(
   opportunityId: string,
   request: FieldRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/fields`, request);
+  return callApi(endpoints.recordField, { body: request, parameters: { opportunityId } });
 }
 
 export async function recordComparable(
   opportunityId: string,
   request: ComparableRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/comparables`, request);
+  return callApi(endpoints.recordComparable, { body: request, parameters: { opportunityId } });
 }
 
 export async function removeComparable(
   opportunityId: string,
   comparableId: string,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(
-    `${lotApiPath(opportunityId)}/comparables/${comparableId}/remove`,
-    {},
-  );
+  return callApi(endpoints.removeComparable, {
+    body: {},
+    parameters: { comparableId, opportunityId },
+  });
 }
 
 export async function adoptComparablePrice(opportunityId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/comparables/sale-price`, {});
+  return callApi(endpoints.adoptComparablePrice, { body: {}, parameters: { opportunityId } });
 }
 
 export async function saveRecordReading(
   opportunityId: string,
   request: RecordReadingRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/record-reading`, request);
+  return callApi(endpoints.saveRecordReading, { body: request, parameters: { opportunityId } });
 }
 
 export async function saveSaleTerms(
   opportunityId: string,
   request: SaleTermsRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/sale-terms`, request);
+  return callApi(endpoints.saveSaleTerms, { body: request, parameters: { opportunityId } });
 }
 
 export async function saveDocuments(
   opportunityId: string,
   request: DocumentsRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/documents`, request);
+  return callApi(endpoints.saveDocuments, { body: request, parameters: { opportunityId } });
 }
 
 export async function answerChecklist(
   opportunityId: string,
   request: ChecklistRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/checklist`, request);
+  return callApi(endpoints.answerChecklist, { body: request, parameters: { opportunityId } });
 }
 
 export async function recordDebt(
   opportunityId: string,
   request: DebtRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/debts`, request);
+  return callApi(endpoints.recordDebt, { body: request, parameters: { opportunityId } });
 }
 
 export async function removeDebt(opportunityId: string, debtId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/debts/${debtId}/remove`, {});
+  return callApi(endpoints.removeDebt, { body: {}, parameters: { debtId, opportunityId } });
 }
 
 export async function recordReview(
   opportunityId: string,
   request: ReviewRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/reviews`, request);
+  return callApi(endpoints.recordReview, { body: request, parameters: { opportunityId } });
 }
 
 export async function loadLotAtBid(
   opportunityId: string,
   bidInCents: number,
 ): Promise<LotPageView> {
-  return getJson<LotPageView>(`${lotApiPath(opportunityId)}?bid=${String(bidInCents)}`);
+  return callApi(endpoints.lot, {
+    body: null,
+    parameters: { opportunityId },
+    query: new URLSearchParams({ bid: String(bidInCents) }),
+  });
 }
 
 export async function joinDeal(opportunityId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/join`, {});
+  return callApi(endpoints.joinDeal, { body: {}, parameters: { opportunityId } });
 }
 
 export async function updateDealMember(
@@ -167,25 +171,28 @@ export async function updateDealMember(
   personId: string,
   request: DealMemberRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/members/${personId}`, request);
+  return callApi(endpoints.updateDealMember, {
+    body: request,
+    parameters: { opportunityId, personId },
+  });
 }
 
 export async function chooseShareMode(
   opportunityId: string,
   request: ShareModeRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/share-mode`, request);
+  return callApi(endpoints.chooseShareMode, { body: request, parameters: { opportunityId } });
 }
 
 export async function saveDealTerms(
   opportunityId: string,
   request: DealTermsRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/deal/terms`, request);
+  return callApi(endpoints.saveDealTerms, { body: request, parameters: { opportunityId } });
 }
 
 export async function placeBid(opportunityId: string, request: BidRequest): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids`, request);
+  return callApi(endpoints.placeBid, { body: request, parameters: { opportunityId } });
 }
 
 export async function changeBidStatus(
@@ -193,7 +200,10 @@ export async function changeBidStatus(
   bidId: string,
   request: BidStatusRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}/status`, request);
+  return callApi(endpoints.changeBidStatus, {
+    body: request,
+    parameters: { bidId, opportunityId },
+  });
 }
 
 export async function editBid(
@@ -201,24 +211,24 @@ export async function editBid(
   bidId: string,
   request: BidRequest,
 ): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}`, request);
+  return callApi(endpoints.editBid, { body: request, parameters: { bidId, opportunityId } });
 }
 
 export async function undoBid(opportunityId: string, bidId: string): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}/undo`, {});
+  return callApi(endpoints.undoBid, { body: {}, parameters: { bidId, opportunityId } });
 }
 
 export async function moveCard(opportunityId: string, request: MoveRequest): Promise<LotPageView> {
-  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/move`, request);
+  return callApi(endpoints.moveCard, { body: request, parameters: { opportunityId } });
 }
 
 export async function loadDossier(opportunityId: string): Promise<DossierView> {
-  return getJson<DossierView>(`${lotApiPath(opportunityId)}/dossier`);
+  return callApi(endpoints.dossier, { body: null, parameters: { opportunityId } });
 }
 
 export async function simulateGroup(
   opportunityId: string,
   request: GroupSimulationRequest,
 ): Promise<GroupSimulationView> {
-  return postJson<GroupSimulationView>(`${lotApiPath(opportunityId)}/group-simulation`, request);
+  return callApi(endpoints.simulateGroup, { body: request, parameters: { opportunityId } });
 }

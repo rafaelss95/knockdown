@@ -1,6 +1,7 @@
-export enum HttpMethod {
-  GET = 'GET',
-  POST = 'POST',
+import type { Endpoint, HttpMethod } from '#source/contract/endpoints.ts';
+
+export function route<T>(endpoint: Endpoint<unknown, unknown, string>, handler: T): Route<T> {
+  return { handler, method: endpoint.method, pattern: endpoint.path };
 }
 
 export function matchRoute<T>(
@@ -9,13 +10,13 @@ export function matchRoute<T>(
   pathname: string,
 ): RouteMatch<T> | null {
   const parts = segments(pathname);
-  for (const route of routes) {
-    if (route.method !== method) {
+  for (const candidate of routes) {
+    if (candidate.method !== method) {
       continue;
     }
-    const parameters = matchPattern(segments(route.pattern), parts);
+    const parameters = matchPattern(segments(candidate.pattern), parts);
     if (parameters != null) {
-      return { handler: route.handler, parameters };
+      return { handler: candidate.handler, parameters };
     }
   }
   return null;

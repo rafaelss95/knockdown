@@ -8,11 +8,12 @@ import { lotRoutes } from '#source/adapters/http/api/lot-routes.ts';
 import { personRoutes } from '#source/adapters/http/api/person-routes.ts';
 import { placeRoutes } from '#source/adapters/http/api/place-routes.ts';
 import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
-import { HttpMethod, matchRoute } from '#source/adapters/http/router.ts';
+import { matchRoute } from '#source/adapters/http/router.ts';
 import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
 import { signIn } from '#source/application/people.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { ApiProblem } from '#source/contract/api.ts';
+import { HttpMethod } from '#source/contract/endpoints.ts';
 
 const routes: readonly Route<ApiHandler>[] = [
   groupRoutes(),
@@ -21,6 +22,10 @@ const routes: readonly Route<ApiHandler>[] = [
   personRoutes(),
   placeRoutes(),
 ].flat();
+
+export function apiRoutes(): readonly Route<ApiHandler>[] {
+  return routes;
+}
 
 export async function handleApiRequest(
   request: Request,

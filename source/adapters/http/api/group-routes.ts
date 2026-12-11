@@ -39,7 +39,7 @@ import {
   partResult,
 } from '#source/adapters/http/list-parts.ts';
 import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
-import { HttpMethod } from '#source/adapters/http/router.ts';
+import { route } from '#source/adapters/http/router.ts';
 import { groupBids } from '#source/application/bids.ts';
 import { settleTriage } from '#source/application/board-automation.ts';
 import { activityFeed } from '#source/application/board-moves.ts';
@@ -70,6 +70,7 @@ import {
 } from '#source/application/people.ts';
 import { groupPilotMetrics } from '#source/application/pilot.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 import { listFilterFrom, listQuery, pageNumberFrom } from '#source/contract/list-query.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
@@ -78,36 +79,24 @@ import { isFloorNumber, LotSource, PropertyKind } from '#source/domain/lot.ts';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
-  { handler: groups, method: HttpMethod.GET, pattern: '/api/groups' },
-  { handler: newGroup, method: HttpMethod.POST, pattern: '/api/groups' },
-  { handler: groupLots, method: HttpMethod.GET, pattern: '/api/groups/:groupId' },
-  { handler: board, method: HttpMethod.GET, pattern: '/api/groups/:groupId/board' },
-  { handler: bids, method: HttpMethod.GET, pattern: '/api/groups/:groupId/bids' },
-  { handler: settings, method: HttpMethod.GET, pattern: '/api/groups/:groupId/settings' },
-  { handler: newMember, method: HttpMethod.POST, pattern: '/api/groups/:groupId/members' },
-  { handler: search, method: HttpMethod.POST, pattern: '/api/groups/:groupId/search' },
-  { handler: listSearches, method: HttpMethod.GET, pattern: '/api/groups/:groupId/searches' },
-  {
-    handler: listingReading,
-    method: HttpMethod.POST,
-    pattern: '/api/groups/:groupId/listing-readings',
-  },
-  { handler: newListSearch, method: HttpMethod.POST, pattern: '/api/groups/:groupId/searches' },
-  {
-    handler: listSearchRemoval,
-    method: HttpMethod.POST,
-    pattern: '/api/groups/:groupId/searches/:searchId/remove',
-  },
-  { handler: rule, method: HttpMethod.POST, pattern: '/api/groups/:groupId/rules' },
-  {
-    handler: assumptions,
-    method: HttpMethod.POST,
-    pattern: '/api/groups/:groupId/assumptions',
-  },
-  { handler: newLot, method: HttpMethod.POST, pattern: '/api/groups/:groupId/opportunities' },
-  { handler: settle, method: HttpMethod.POST, pattern: '/api/groups/:groupId/settle' },
-  { handler: importPart, method: HttpMethod.POST, pattern: '/api/groups/:groupId/import/parts' },
-  { handler: finishImport, method: HttpMethod.POST, pattern: '/api/groups/:groupId/import/finish' },
+  route(endpoints.groups, groups),
+  route(endpoints.createGroup, newGroup),
+  route(endpoints.groupLots, groupLots),
+  route(endpoints.board, board),
+  route(endpoints.bids, bids),
+  route(endpoints.settings, settings),
+  route(endpoints.addMember, newMember),
+  route(endpoints.saveSearch, search),
+  route(endpoints.listSearches, listSearches),
+  route(endpoints.readListing, listingReading),
+  route(endpoints.saveListSearch, newListSearch),
+  route(endpoints.removeListSearch, listSearchRemoval),
+  route(endpoints.saveRule, rule),
+  route(endpoints.saveAssumptions, assumptions),
+  route(endpoints.createLot, newLot),
+  route(endpoints.settleBoard, settle),
+  route(endpoints.sendListPart, importPart),
+  route(endpoints.finishImport, finishImport),
 ];
 
 export function groupRoutes(): readonly Route<ApiHandler>[] {

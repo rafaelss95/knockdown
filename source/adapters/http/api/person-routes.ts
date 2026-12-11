@@ -3,12 +3,11 @@ import type { Route } from '#source/adapters/http/router.ts';
 import type { DisplayNameRequest, PersonView } from '#source/contract/api.ts';
 import { bodyText, jsonBody } from '#source/adapters/http/api/json-body.ts';
 import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { HttpMethod } from '#source/adapters/http/router.ts';
+import { route } from '#source/adapters/http/router.ts';
 import { renamePerson } from '#source/application/people.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 
-const routes: readonly Route<ApiHandler>[] = [
-  { handler: rename, method: HttpMethod.POST, pattern: '/api/me/name' },
-];
+const routes: readonly Route<ApiHandler>[] = [route(endpoints.renameMe, rename)];
 
 export function personRoutes(): readonly Route<ApiHandler>[] {
   return routes;

@@ -3,12 +3,13 @@ import type { Route } from '#source/adapters/http/router.ts';
 import type { CitiesView, PostalAddressView } from '#source/contract/api.ts';
 import { parameter } from '#source/adapters/http/api/api-context.ts';
 import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { HttpMethod } from '#source/adapters/http/router.ts';
+import { route } from '#source/adapters/http/router.ts';
 import { postalAddress, stateCities } from '#source/application/places.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 
 const routes: readonly Route<ApiHandler>[] = [
-  { handler: address, method: HttpMethod.GET, pattern: '/api/postal-codes/:postalCode' },
-  { handler: cities, method: HttpMethod.GET, pattern: '/api/states/:state/cities' },
+  route(endpoints.postalCode, address),
+  route(endpoints.cities, cities),
 ];
 
 export function placeRoutes(): readonly Route<ApiHandler>[] {

@@ -1,6 +1,8 @@
+import type { Endpoint, PathParameters } from '#source/contract/endpoints.ts';
 import { FormError } from '#source/client/forms.ts';
 import { markSignedIn, markSignedOut } from '#source/client/session.ts';
 import { ApiProblem } from '#source/contract/api.ts';
+import { HttpMethod, pathOf } from '#source/contract/endpoints.ts';
 
 const UNAUTHORIZED_STATUS = 401;
 const SIGN_IN_RELOAD_KEY = 'signInReloadAt';
@@ -16,11 +18,33 @@ export class ApiCallError extends Error {
   }
 }
 
-export async function getJson<T>(path: string): Promise<T> {
+export async function callApi<Body, Answer, Path extends string>(
+  endpoint: Endpoint<Body, Answer, Path>,
+  call: ApiCall<Body, Path>,
+): Promise<Answer> {
+  const path = pathOf(endpoint, call.parameters);
+  const search = call.query?.toString() ?? '';
+  const target = search.length === 0 ? path : `${path}?${search}`;
+  if (endpoint.method === HttpMethod.GET) {
+    return getJson<Answer>(target);
+  }
+  return call.body instanceof Uint8Array
+    ? postBytes<Answer>(target, new Uint8Array(call.body))
+    : postJson<Answer>(target, call.body);
+}
+
+export function linkOf<Path extends string>(
+  endpoint: Endpoint<null, unknown, Path>,
+  parameters: PathParameters<Path>,
+): string {
+  return pathOf(endpoint, parameters);
+}
+
+async function getJson<T>(path: string): Promise<T> {
   return readResponse<T>(await send(path, { method: 'GET' }));
 }
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(path: string, body: unknown): Promise<T> {
   return readResponse<T>(
     await send(path, {
       body: JSON.stringify(body),
@@ -30,7 +54,7 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   );
 }
 
-export async function postBytes<T>(path: string, body: Uint8Array<ArrayBuffer>): Promise<T> {
+async function postBytes<T>(path: string, body: Uint8Array<ArrayBuffer>): Promise<T> {
   return readResponse<T>(
     await send(path, {
       body,
@@ -102,3 +126,9 @@ function problemsFrom(body: unknown): readonly string[] {
   const texts = problems.filter((problem: unknown) => typeof problem === 'string');
   return texts.length === 0 ? [ApiProblem.FAILED] : texts;
 }
+
+type ApiCall<Body, Path extends string> = {
+  body: Body;
+  parameters: PathParameters<Path>;
+  query?: URLSearchParams | undefined;
+};

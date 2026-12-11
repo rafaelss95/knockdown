@@ -42,7 +42,7 @@ import {
 } from '#source/adapters/http/api/json-body.ts';
 import { costsCsvResponse } from '#source/adapters/http/costs-csv.ts';
 import { jsonResponse } from '#source/adapters/http/responses.ts';
-import { HttpMethod } from '#source/adapters/http/router.ts';
+import { route } from '#source/adapters/http/router.ts';
 import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids.ts';
 import {
   moveCard,
@@ -75,6 +75,7 @@ import {
 } from '#source/application/scenario-editing.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { castVote } from '#source/application/votes.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 import { BidStatus, PaymentMethod } from '#source/domain/bid.ts';
 import { BoardColumn } from '#source/domain/board.ts';
 import { ComparableReach } from '#source/domain/comparable.ts';
@@ -90,56 +91,39 @@ import { NoticeKind, RecordFlag, SaleObject } from '#source/domain/record-readin
 import { allReviewSubjects, Profession } from '#source/domain/review.ts';
 import { Acceptance, Occupancy } from '#source/domain/sale-terms.ts';
 
-const LOT_PATH = '/api/opportunities/:opportunityId';
 const routes: readonly Route<ApiHandler>[] = [
-  { handler: lot, method: HttpMethod.GET, pattern: LOT_PATH },
-  { handler: simulation, method: HttpMethod.GET, pattern: `${LOT_PATH}/simulation` },
-  { handler: dossier, method: HttpMethod.GET, pattern: `${LOT_PATH}/dossier` },
-  { handler: costsCsv, method: HttpMethod.GET, pattern: `${LOT_PATH}/costs.csv` },
-  { handler: groupSimulation, method: HttpMethod.POST, pattern: `${LOT_PATH}/group-simulation` },
-  { handler: scenario, method: HttpMethod.POST, pattern: `${LOT_PATH}/scenario` },
-  { handler: addCostLine, method: HttpMethod.POST, pattern: `${LOT_PATH}/cost-lines` },
-  { handler: editCostLine, method: HttpMethod.POST, pattern: `${LOT_PATH}/cost-lines/:lineId` },
-  {
-    handler: deleteCostLine,
-    method: HttpMethod.POST,
-    pattern: `${LOT_PATH}/cost-lines/:lineId/remove`,
-  },
-  { handler: documents, method: HttpMethod.POST, pattern: `${LOT_PATH}/documents` },
-  { handler: checklist, method: HttpMethod.POST, pattern: `${LOT_PATH}/checklist` },
-  { handler: comparable, method: HttpMethod.POST, pattern: `${LOT_PATH}/comparables` },
-  {
-    handler: comparablePrice,
-    method: HttpMethod.POST,
-    pattern: `${LOT_PATH}/comparables/sale-price`,
-  },
-  {
-    handler: comparableRemoval,
-    method: HttpMethod.POST,
-    pattern: `${LOT_PATH}/comparables/:comparableId/remove`,
-  },
-  { handler: debt, method: HttpMethod.POST, pattern: `${LOT_PATH}/debts` },
-  { handler: debtRemoval, method: HttpMethod.POST, pattern: `${LOT_PATH}/debts/:debtId/remove` },
-  { handler: field, method: HttpMethod.POST, pattern: `${LOT_PATH}/fields` },
-  { handler: saleTerms, method: HttpMethod.POST, pattern: `${LOT_PATH}/sale-terms` },
-  { handler: recordReading, method: HttpMethod.POST, pattern: `${LOT_PATH}/record-reading` },
-  { handler: review, method: HttpMethod.POST, pattern: `${LOT_PATH}/reviews` },
-  { handler: vote, method: HttpMethod.POST, pattern: `${LOT_PATH}/votes` },
-  { handler: move, method: HttpMethod.POST, pattern: `${LOT_PATH}/move` },
-  { handler: undoMove, method: HttpMethod.POST, pattern: `${LOT_PATH}/move/undo` },
-  { handler: resumeMoves, method: HttpMethod.POST, pattern: `${LOT_PATH}/move/resume` },
-  { handler: join, method: HttpMethod.POST, pattern: `${LOT_PATH}/deal/join` },
-  {
-    handler: dealMember,
-    method: HttpMethod.POST,
-    pattern: `${LOT_PATH}/deal/members/:personId`,
-  },
-  { handler: shareMode, method: HttpMethod.POST, pattern: `${LOT_PATH}/deal/share-mode` },
-  { handler: dealTerms, method: HttpMethod.POST, pattern: `${LOT_PATH}/deal/terms` },
-  { handler: bid, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids` },
-  { handler: bidStatus, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids/:bidId/status` },
-  { handler: bidUndo, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids/:bidId/undo` },
-  { handler: bidEdit, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids/:bidId` },
+  route(endpoints.lot, lot),
+  route(endpoints.simulateBid, simulation),
+  route(endpoints.dossier, dossier),
+  route(endpoints.costsCsv, costsCsv),
+  route(endpoints.simulateGroup, groupSimulation),
+  route(endpoints.saveScenario, scenario),
+  route(endpoints.addCostLine, addCostLine),
+  route(endpoints.editCostLine, editCostLine),
+  route(endpoints.removeCostLine, deleteCostLine),
+  route(endpoints.saveDocuments, documents),
+  route(endpoints.answerChecklist, checklist),
+  route(endpoints.recordComparable, comparable),
+  route(endpoints.adoptComparablePrice, comparablePrice),
+  route(endpoints.removeComparable, comparableRemoval),
+  route(endpoints.recordDebt, debt),
+  route(endpoints.removeDebt, debtRemoval),
+  route(endpoints.recordField, field),
+  route(endpoints.saveSaleTerms, saleTerms),
+  route(endpoints.saveRecordReading, recordReading),
+  route(endpoints.recordReview, review),
+  route(endpoints.castVote, vote),
+  route(endpoints.moveCard, move),
+  route(endpoints.undoMove, undoMove),
+  route(endpoints.resumeMoves, resumeMoves),
+  route(endpoints.joinDeal, join),
+  route(endpoints.updateDealMember, dealMember),
+  route(endpoints.chooseShareMode, shareMode),
+  route(endpoints.saveDealTerms, dealTerms),
+  route(endpoints.placeBid, bid),
+  route(endpoints.changeBidStatus, bidStatus),
+  route(endpoints.undoBid, bidUndo),
+  route(endpoints.editBid, bidEdit),
 ];
 
 export function lotRoutes(): readonly Route<ApiHandler>[] {

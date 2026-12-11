@@ -3,16 +3,13 @@ import type { Route } from '#source/adapters/http/router.ts';
 import type { KeptImportFileView } from '#source/contract/api.ts';
 import { parameter } from '#source/adapters/http/api/api-context.ts';
 import { fileResponse, HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
-import { HttpMethod } from '#source/adapters/http/router.ts';
+import { route } from '#source/adapters/http/router.ts';
 import { importFile, keepImportFile } from '#source/application/import-files.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 
 const routes: readonly Route<ApiHandler>[] = [
-  { handler: keep, method: HttpMethod.POST, pattern: '/api/groups/:groupId/import-files' },
-  {
-    handler: download,
-    method: HttpMethod.GET,
-    pattern: '/api/groups/:groupId/import-files/:fileId',
-  },
+  route(endpoints.keepImportFile, keep),
+  route(endpoints.importFile, download),
 ];
 
 export function importFileRoutes(): readonly Route<ApiHandler>[] {

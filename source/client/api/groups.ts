@@ -21,90 +21,86 @@ import type {
   RuleRequest,
   SearchRequest,
   SettingsView,
-  SettleView,
 } from '#source/contract/api.ts';
-import { getJson, postBytes, postJson } from '#source/client/api/transport.ts';
-
-const GROUPS_PATH = '/api/groups';
+import { callApi, linkOf } from '#source/client/api/transport.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
 
 export async function loadGroups(): Promise<GroupsView> {
-  return getJson<GroupsView>(GROUPS_PATH);
+  return callApi(endpoints.groups, { body: null, parameters: {} });
 }
 
 export async function createGroup(request: NewGroupRequest): Promise<CreatedGroup> {
-  return postJson<CreatedGroup>(GROUPS_PATH, request);
+  return callApi(endpoints.createGroup, { body: request, parameters: {} });
 }
 
 export async function loadGroupLots(
   groupId: string,
   query: URLSearchParams,
 ): Promise<GroupLotsView> {
-  const search = query.toString();
-  const path = `${GROUPS_PATH}/${groupId}`;
-  return getJson<GroupLotsView>(search.length === 0 ? path : `${path}?${search}`);
+  return callApi(endpoints.groupLots, { body: null, parameters: { groupId }, query });
 }
 
 export async function loadBoard(groupId: string): Promise<BoardView> {
-  return getJson<BoardView>(`${GROUPS_PATH}/${groupId}/board`);
+  return callApi(endpoints.board, { body: null, parameters: { groupId } });
 }
 
 export async function loadBids(groupId: string): Promise<BidsView> {
-  return getJson<BidsView>(`${GROUPS_PATH}/${groupId}/bids`);
+  return callApi(endpoints.bids, { body: null, parameters: { groupId } });
 }
 
 export async function readListing(
   groupId: string,
   request: ListingReadingRequest,
 ): Promise<ListingReadingView> {
-  return postJson<ListingReadingView>(`${GROUPS_PATH}/${groupId}/listing-readings`, request);
+  return callApi(endpoints.readListing, { body: request, parameters: { groupId } });
 }
 
 export async function loadListSearches(groupId: string): Promise<ListSearchesView> {
-  return getJson<ListSearchesView>(`${GROUPS_PATH}/${groupId}/searches`);
+  return callApi(endpoints.listSearches, { body: null, parameters: { groupId } });
 }
 
 export async function saveListSearch(
   groupId: string,
   request: ListSearchRequest,
 ): Promise<ListSearchesView> {
-  return postJson<ListSearchesView>(`${GROUPS_PATH}/${groupId}/searches`, request);
+  return callApi(endpoints.saveListSearch, { body: request, parameters: { groupId } });
 }
 
 export async function removeListSearch(
   groupId: string,
   searchId: string,
 ): Promise<ListSearchesView> {
-  return postJson<ListSearchesView>(`${GROUPS_PATH}/${groupId}/searches/${searchId}/remove`, {});
+  return callApi(endpoints.removeListSearch, { body: {}, parameters: { groupId, searchId } });
 }
 
 export async function loadSettings(groupId: string): Promise<SettingsView> {
-  return getJson<SettingsView>(`${GROUPS_PATH}/${groupId}/settings`);
+  return callApi(endpoints.settings, { body: null, parameters: { groupId } });
 }
 
 export async function addMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/members`, request);
+  return callApi(endpoints.addMember, { body: request, parameters: { groupId } });
 }
 
 export async function saveAssumptions(
   groupId: string,
   request: AssumptionsRequest,
 ): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/assumptions`, request);
+  return callApi(endpoints.saveAssumptions, { body: request, parameters: { groupId } });
 }
 
 export async function saveRule(groupId: string, request: RuleRequest): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/rules`, request);
+  return callApi(endpoints.saveRule, { body: request, parameters: { groupId } });
 }
 
 export async function saveSearch(groupId: string, request: SearchRequest): Promise<SettingsView> {
-  return postJson<SettingsView>(`${GROUPS_PATH}/${groupId}/search`, request);
+  return callApi(endpoints.saveSearch, { body: request, parameters: { groupId } });
 }
 
 export async function sendListPart(
   groupId: string,
   request: ImportPartRequest,
 ): Promise<ImportPartView> {
-  return postJson<ImportPartView>(`${GROUPS_PATH}/${groupId}/import/parts`, request);
+  return callApi(endpoints.sendListPart, { body: request, parameters: { groupId } });
 }
 
 export async function keepImportFile(
@@ -112,27 +108,27 @@ export async function keepImportFile(
   fileName: string,
   compressed: Uint8Array<ArrayBuffer>,
 ): Promise<KeptImportFileView> {
-  const query = new URLSearchParams({ name: fileName });
-  return postBytes<KeptImportFileView>(
-    `${GROUPS_PATH}/${groupId}/import-files?${query.toString()}`,
-    compressed,
-  );
+  return callApi(endpoints.keepImportFile, {
+    body: compressed,
+    parameters: { groupId },
+    query: new URLSearchParams({ name: fileName }),
+  });
 }
 
 export function importFilePath(groupId: string, fileId: string): string {
-  return `${GROUPS_PATH}/${groupId}/import-files/${fileId}`;
+  return linkOf(endpoints.importFile, { fileId, groupId });
 }
 
 export async function finishListImport(
   groupId: string,
   request: ImportFinishRequest,
 ): Promise<ImportResultView> {
-  return postJson<ImportResultView>(`${GROUPS_PATH}/${groupId}/import/finish`, request);
+  return callApi(endpoints.finishImport, { body: request, parameters: { groupId } });
 }
 
 export async function settleBoard(groupId: string): Promise<boolean> {
   try {
-    await postJson<SettleView>(`${GROUPS_PATH}/${groupId}/settle`, {});
+    await callApi(endpoints.settleBoard, { body: {}, parameters: { groupId } });
     return true;
   } catch {
     return false;
@@ -140,5 +136,5 @@ export async function settleBoard(groupId: string): Promise<boolean> {
 }
 
 export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {
-  return postJson<CreatedLot>(`${GROUPS_PATH}/${groupId}/opportunities`, request);
+  return callApi(endpoints.createLot, { body: request, parameters: { groupId } });
 }

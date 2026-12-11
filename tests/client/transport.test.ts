@@ -1,5 +1,12 @@
 import { expect, test, vi } from 'vitest';
-import { ApiCallError, getJson, postJson, problemsOf } from '#source/client/api/transport.ts';
+import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport.ts';
+import { endpoints } from '#source/contract/endpoints.ts';
+
+async function loadGroups(): Promise<unknown> {
+  return callApi(endpoints.groups, { body: null, parameters: {} });
+}
+
+const GZIP_FIRST_BYTE = 31;
 
 function answer(response: Response): void {
   vi.stubGlobal('fetch', async () => response);
@@ -11,7 +18,9 @@ test('reads the JSON of a successful call and sends a JSON body', async () => {
     sent.push(options);
     return Response.json({ isSaved: true });
   });
-  await expect(postJson('/api/groups', { name: 'Partners' })).resolves.toEqual({ isSaved: true });
+  await expect(
+    callApi(endpoints.createGroup, { body: { name: 'Partners' }, parameters: {} }),
+  ).resolves.toEqual({ isSaved: true });
   expect(sent).toEqual([
     {
       body: '{"name":"Partners"}',
@@ -25,38 +34,38 @@ test('reads the JSON of a successful call and sends a JSON body', async () => {
 
 test('turns refused calls into the problems the Worker named', async () => {
   answer(Response.json({ problems: ['name'] }, { status: 400 }));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['name']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['name']));
   answer(new Response('not json', { status: 500 }));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['failed']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['failed']));
   answer(Response.json({ problems: 'name' }, { status: 400 }));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['failed']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['failed']));
   answer(Response.json({ problems: [1] }, { status: 400 }));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['failed']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['failed']));
   vi.stubGlobal('fetch', async () => {
     throw new TypeError('offline');
   });
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['failed']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['failed']));
 });
 
 test('sends the person through Access again when the session ended', async () => {
   answer(Response.json({ problems: ['signed-out'] }, { status: 401 }));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['signed-out']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
   const redirected = new Response(null, { status: 200 });
   Object.defineProperty(redirected, 'type', { value: 'opaqueredirect' });
   answer(redirected);
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['signed-out']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
 });
 
 test('reloads for Access once and waits before reloading again', async () => {
   const saved = vi.spyOn(Storage.prototype, 'setItem');
   answer(Response.json({ problems: ['signed-out'] }, { status: 401 }));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['signed-out']));
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['signed-out']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
   expect(saved.mock.calls.map(([key]) => key)).toEqual(['signInReloadAt']);
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
     throw new DOMException('blocked', 'SecurityError');
   });
-  await expect(getJson('/api/groups')).rejects.toEqual(new ApiCallError(['signed-out']));
+  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
   expect(saved.mock.calls.map(([key]) => key)).toEqual(['signInReloadAt']);
 });
 
@@ -64,3 +73,35 @@ test('names a failure that did not come from the Worker', () => {
   expect(problemsOf(new ApiCallError(['missing']))).toEqual(['missing']);
   expect(problemsOf(new Error('boom'))).toEqual(['failed']);
 });
+
+test('fills the path, adds the query, and sends bytes as gzip', async () => {
+  const sent: SentCall[] = [];
+  vi.stubGlobal('fetch', async (path: string, options: RequestInit) => {
+    sent.push({ options, path });
+    return Response.json({ fileId: 'id-1' });
+  });
+  const bytes = Uint8Array.from([GZIP_FIRST_BYTE]);
+  await callApi(endpoints.keepImportFile, {
+    body: bytes,
+    parameters: { groupId: 'a b' },
+    query: new URLSearchParams({ name: 'lista.csv' }),
+  });
+  await callApi(endpoints.lot, {
+    body: null,
+    parameters: { opportunityId: 'o-1' },
+    query: new URLSearchParams(),
+  });
+  expect(sent.map((entry) => entry.path)).toEqual([
+    '/api/groups/a%20b/import-files?name=lista.csv',
+    '/api/opportunities/o-1',
+  ]);
+  expect(sent[0]?.options.headers).toEqual({ 'Content-Type': 'application/gzip' });
+  expect(linkOf(endpoints.importFile, { fileId: 'f/1', groupId: 'g' })).toBe(
+    '/api/groups/g/import-files/f%2F1',
+  );
+});
+
+type SentCall = {
+  options: RequestInit;
+  path: string;
+};
