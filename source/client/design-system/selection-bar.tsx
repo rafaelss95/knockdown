@@ -3,7 +3,7 @@ import {
   Alignment,
   Direction,
   Justification,
-  PhoneLayout,
+  SmallScreenLayout,
   Space,
   Stack,
 } from '#source/client/design-system/layout';
@@ -23,7 +23,12 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
         <Text live={LiveMode.POLITE} size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
           {props.count}
         </Text>
-        <Stack direction={Direction.ROW} gap={Space.SMALL} isWrapped phoneLayout={PhoneLayout.FILL}>
+        <Stack
+          direction={Direction.ROW}
+          gap={Space.SMALL}
+          isWrapped
+          smallScreenLayout={SmallScreenLayout.FILL}
+        >
           {props.children}
         </Stack>
       </Stack>

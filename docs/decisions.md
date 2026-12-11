@@ -358,9 +358,9 @@ Every visible text lives in `source/client/copy.ts`, in Brazilian Portuguese. Th
 
 Why: the partners read Portuguese, and the owner asked for the code and the docs in English. One module keeps the two apart.
 
-### D-62 Mobile first
+### D-62 Small screens first
 
-Every screen works from 360 pixels wide, with a menu button that opens the navigation on phones and a top bar on wider screens. Touch targets are at least 2.75rem. Until December 2026 phones had a tab bar, which ran out of room once the groups menu joined it.
+Every screen works from 360 pixels wide, with a menu button that opens the navigation on small screens and a top bar on wider screens. Touch targets are at least 2.75rem. Until December 2026 small screens had a tab bar, which ran out of room once the groups menu joined it.
 
 Why: the group checks lots on their phones.
 

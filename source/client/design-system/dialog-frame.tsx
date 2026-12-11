@@ -11,7 +11,7 @@ import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
 import { Paragraph } from '#source/client/design-system/typography';
-import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { useSmallScreen } from '#source/client/design-system/view-preference';
 
 export function DialogFrame(props: DialogFrameProps): ReactNode {
   const open = useDialogOpen({
@@ -20,7 +20,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     route: props.route,
   });
   const { isOpen } = open;
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const look = triggerLook(props);
   const changeOpen = (isNowOpen: boolean): void => {
     open.setOpen(isNowOpen);
@@ -50,7 +50,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       description={props.description}
       headAction={props.headAction}
       isCloseShown={props.isCloseShown !== false}
-      isPhone={isPhone}
+      isSmallScreen={isSmallScreen}
       title={props.title}
     >
       {typeof props.children === 'function' ? props.children(close) : props.children}
@@ -62,7 +62,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       : null;
   const { triggerLabel } = props;
   if (triggerLabel == null) {
-    return isPhone ? (
+    return isSmallScreen ? (
       <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
         {popup}
       </Drawer.Root>
@@ -72,7 +72,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       </BaseDialog.Root>
     );
   }
-  if (isPhone) {
+  if (isSmallScreen) {
     const trigger =
       triggerIcon == null ? (
         <Drawer.Trigger className={look.className} data-size={look.size}>
@@ -123,7 +123,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
       <div className="dialog-body">{props.children}</div>
     </>
   );
-  if (props.isPhone) {
+  if (props.isSmallScreen) {
     return (
       <Drawer.Portal>
         <Drawer.Backdrop className="dialog-backdrop" />
@@ -201,7 +201,7 @@ type DialogPopupProps = {
   description?: string | undefined;
   headAction?: ReactNode;
   isCloseShown: boolean;
-  isPhone: boolean;
+  isSmallScreen: boolean;
   title: string;
 };
 

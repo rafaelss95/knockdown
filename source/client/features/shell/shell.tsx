@@ -19,7 +19,7 @@ import { IconButton, IconButtonShape, IconLink } from '#source/client/design-sys
 import { ArrowRightIcon, BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
 import { Menu, MenuLink, MenuSeparator, MenuTriggerLook } from '#source/client/design-system/menu';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header';
-import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { SessionExpiredPage } from '#source/client/features/common/failure-panel';
@@ -76,14 +76,14 @@ export function Shell(props: ShellProps): ReactNode {
 }
 
 function ShellBar(): ReactNode {
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const groupId = useShellGroupId();
   return (
     <AppBar
       end={
         <>
           <ThemeToggle />
-          {isPhone ? null : (
+          {isSmallScreen ? null : (
             <IconLink href={vocabularyPath()} icon={BookIcon} label={copy.vocabulary} />
           )}
           <AccountMenu />

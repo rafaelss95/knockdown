@@ -19,7 +19,7 @@ import {
   Alignment,
   Direction,
   Justification,
-  PhoneLayout,
+  SmallScreenLayout,
   Space,
   Stack,
 } from '#source/client/design-system/layout';
@@ -129,7 +129,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
       direction={Direction.ROW}
       gap={Space.MEDIUM}
       justify={Justification.BETWEEN}
-      phoneLayout={PhoneLayout.COLUMN}
+      smallScreenLayout={SmallScreenLayout.COLUMN}
     >
       <Stack gap={Space.XXSMALL}>
         <Text weight={TextWeight.SEMIBOLD}>{invitation.groupName}</Text>

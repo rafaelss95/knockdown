@@ -21,7 +21,7 @@ import {
 } from '#source/client/design-system/icon';
 import { SegmentedControl } from '#source/client/design-system/segmented-control';
 import { TextField } from '#source/client/design-system/text-field';
-import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { formText } from '#source/client/forms';
 import { restartOnboarding } from '#source/client/onboarding';
 import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths';
@@ -38,7 +38,7 @@ export function AccountMenu(): ReactNode {
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(false);
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const close = (): void => setIsOpen(false);
   return (
     <AvatarMenu
@@ -73,7 +73,7 @@ export function AccountMenu(): ReactNode {
         value={theme}
       />
       <PopoverDivider />
-      {isPhone ? (
+      {isSmallScreen ? (
         <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={close}>
           {copy.vocabulary}
         </PopoverLink>

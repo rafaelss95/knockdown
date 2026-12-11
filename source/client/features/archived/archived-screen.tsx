@@ -13,7 +13,7 @@ import {
   Alignment,
   Direction,
   Justification,
-  PhoneLayout,
+  SmallScreenLayout,
   Space,
   Stack,
 } from '#source/client/design-system/layout';
@@ -110,7 +110,7 @@ function ArchivedRow(props: ArchivedRowProps): ReactNode {
       direction={Direction.ROW}
       gap={Space.MEDIUM}
       justify={Justification.BETWEEN}
-      phoneLayout={PhoneLayout.COLUMN}
+      smallScreenLayout={SmallScreenLayout.COLUMN}
     >
       <Stack gap={Space.XXSMALL}>
         <TextLink href={lotPath(archived.id)} size={TextSize.MEDIUM}>

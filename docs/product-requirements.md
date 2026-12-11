@@ -251,7 +251,7 @@ Light and dark themes follow the device on the first visit and keep a manual cho
 
 ### FR-26 Responsive layout
 
-Every screen works from 360 pixels wide without horizontal scrolling of the page. On phones, tables become lists and a menu button opens the navigation (D-62). The navigation starts with a Groups menu that lists the groups of the person, marks the current one, and links to the members and assumptions of the current group and to every group, followed by the lots, the pipeline, the bids, and the import of the current group. It marks the link of the screen on show.
+Every screen works from 360 pixels wide without horizontal scrolling of the page. On small screens, up to 45rem wide, tables become lists and a menu button opens the navigation (D-62). The navigation starts with a Groups menu that lists the groups of the person, marks the current one, and links to the members and assumptions of the current group and to every group, followed by the lots, the pipeline, the bids, and the import of the current group. It marks the link of the screen on show.
 
 ### FR-27 Audit trail
 

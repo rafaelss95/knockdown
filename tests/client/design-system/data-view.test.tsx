@@ -5,13 +5,13 @@ import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { markupProblems } from '#tests/client/clean-markup';
-import { phoneScreen } from '#tests/client/phone-screen';
+import { smallScreen } from '#tests/client/small-screen';
 
 const SHORT_NAME_LENGTH = 4;
 const TABLE_ROW_COUNT = 3;
 const CARD_COUNT = 2;
 
-test('shows records as a table or as cards and only as cards on a phone', () => {
+test('shows records as a table or as cards and only as cards on a small screen', () => {
   const columns = [
     { label: copy.city, value: (row: string) => row },
     { isNumeric: true, label: copy.neighborhood, value: (row: string) => row.length },
@@ -30,9 +30,11 @@ test('shows records as a table or as cards and only as cards on a phone', () => 
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.getAllByRole('listitem')).toHaveLength(CARD_COUNT);
   view.unmount();
-  phoneScreen();
+  smallScreen();
   render(<DataView columns={[]} name="empty" rowKey={(row: string) => row} rows={[]} />);
-  render(<DataView columns={columns} name="phone" rowKey={(row) => row} rows={['Aracaju']} />);
+  render(
+    <DataView columns={columns} name="small-screen" rowKey={(row) => row} rows={['Aracaju']} />,
+  );
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByRole('button', { name: copy.viewCards })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

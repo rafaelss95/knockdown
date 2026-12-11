@@ -4559,18 +4559,18 @@ textarea.field-control {
     width: 100%;
   }
 
-  .stack[data-phone="column"] {
+  .stack[data-small-screen="column"] {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .stack[data-phone="fill"] {
+  .stack[data-small-screen="fill"] {
     flex-wrap: wrap;
     width: 100%;
   }
 
-  .stack[data-phone="fill"] > .button,
-  .stack[data-phone="fill"] > .split-button {
+  .stack[data-small-screen="fill"] > .button,
+  .stack[data-small-screen="fill"] > .split-button {
     flex: 1 1 auto;
     justify-content: center;
   }

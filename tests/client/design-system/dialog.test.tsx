@@ -3,14 +3,14 @@ import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Dialog, Sheet } from '#source/client/design-system/dialog';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
-import { phoneScreen } from '#tests/client/phone-screen';
+import { smallScreen } from '#tests/client/small-screen';
 
 const PLAIN_ROUTE = 'plain';
 const MOVE_ROUTE = 'move';
 const NEW_DEBT_ROUTE = 'new-debt';
 
-test('opens a dialog as a bottom sheet on a phone and closes it from inside', async () => {
-  phoneScreen();
+test('opens a dialog as a bottom sheet on a small screen and closes it from inside', async () => {
+  smallScreen();
   const closed = vi.fn<() => void>();
   render(
     <Dialog onClose={closed} route={PLAIN_ROUTE} title={copy.addDebt} triggerLabel={copy.move}>
@@ -32,8 +32,8 @@ test('opens a dialog as a bottom sheet on a phone and closes it from inside', as
   });
 });
 
-test('shows a controlled dialog and a sheet on a phone', async () => {
-  phoneScreen();
+test('shows a controlled dialog and a sheet on a small screen', async () => {
+  smallScreen();
   const changed = vi.fn<(isOpen: boolean) => void>();
   render(
     <>

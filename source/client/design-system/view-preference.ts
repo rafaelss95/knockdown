@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 const VIEW_STORAGE_PREFIX = 'view:';
-const PHONE_QUERY = '(max-width: 45rem)';
+const SMALL_SCREEN_QUERY = '(max-width: 45rem)';
 
 export enum ListView {
   CARDS = 'cards',
@@ -26,22 +26,22 @@ export function saveListView(screen: string, view: ListView): boolean {
   }
 }
 
-export function usePhoneScreen(): boolean {
-  return useSyncExternalStore(listenToPhoneScreen, isPhoneScreen);
+export function useSmallScreen(): boolean {
+  return useSyncExternalStore(listenToSmallScreen, isSmallScreen);
 }
 
-function isPhoneScreen(): boolean {
+function isSmallScreen(): boolean {
   if (typeof window.matchMedia !== 'function') {
     return false;
   }
-  return window.matchMedia(PHONE_QUERY).matches;
+  return window.matchMedia(SMALL_SCREEN_QUERY).matches;
 }
 
-function listenToPhoneScreen(listener: () => void): () => void {
+function listenToSmallScreen(listener: () => void): () => void {
   if (typeof window.matchMedia !== 'function') {
     return stopNothing;
   }
-  const query = window.matchMedia(PHONE_QUERY);
+  const query = window.matchMedia(SMALL_SCREEN_QUERY);
   query.addEventListener('change', listener);
   return () => {
     query.removeEventListener('change', listener);

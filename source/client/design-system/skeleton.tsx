@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { designText } from '#source/client/design-system/design-text';
-import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { useSmallScreen } from '#source/client/design-system/view-preference';
 
 export enum SkeletonVariant {
   FORM = 'form',
@@ -8,9 +8,9 @@ export enum SkeletonVariant {
 }
 
 export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const variant =
-    isPhone && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
+    isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
   const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
   const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (
@@ -25,9 +25,9 @@ export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
 }
 
 export function ListSkeleton(props: ScreenSkeletonProps): ReactNode {
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const variant =
-    isPhone && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
+    isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
   const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
   const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (

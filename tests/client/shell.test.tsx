@@ -152,7 +152,7 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
   );
 });
 
-test('repeats the main screens in the tab bar for the phone', async () => {
+test('repeats the main screens in the tab bar for a small screen', async () => {
   open('/groups/group-one/bids');
   const tabBar = document.querySelector('.tab-bar') ?? document.body;
   const tabs = within(tabBar as HTMLElement).getAllByRole('link');
@@ -212,7 +212,7 @@ test('switches to the lots of another group from a lot page', async () => {
   );
 });
 
-test('puts the vocabulary in the account menu on a phone', async () => {
+test('puts the vocabulary in the account menu on a small screen', async () => {
   vi.stubGlobal('matchMedia', () => ({
     addEventListener: () => null,
     matches: true,

@@ -7,7 +7,7 @@ import {
   Direction,
   Grid,
   Justification,
-  PhoneLayout,
+  SmallScreenLayout,
   Space,
   Stack,
   StackElement,
@@ -27,7 +27,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
         isWrapped
         justify={Justification.BETWEEN}
         label={copy.filters}
-        phoneLayout={PhoneLayout.COLUMN}
+        smallScreenLayout={SmallScreenLayout.COLUMN}
       >
         <Paragraph>{copy.reason}</Paragraph>
       </Stack>
@@ -42,7 +42,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
   expect(row).toHaveAttribute('data-justify', Justification.BETWEEN);
   expect(row).toHaveAttribute('data-gap', Space.LARGE);
   expect(row).toHaveAttribute('data-grow', 'true');
-  expect(row).toHaveAttribute('data-phone', 'column');
+  expect(row).toHaveAttribute('data-small-screen', 'column');
   expect(row).toHaveAttribute('data-wrap', 'true');
   const column = screen.getByRole('region', { name: copy.city });
   expect(column).toHaveAttribute('data-direction', Direction.COLUMN);

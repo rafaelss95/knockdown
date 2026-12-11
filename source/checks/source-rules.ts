@@ -6,7 +6,7 @@ import {
   blankLineInsideFunctionProblems,
   formatterBlankLineProblems,
 } from '#source/checks/blank-line-rules';
-import { breakpointProblems } from '#source/checks/breakpoint-rules';
+import { breakpointProblems, deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
@@ -89,6 +89,7 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...importExtensionProblems(filePath, text));
     }
     problems.push(...abbreviationProblems(filePath, text));
+    problems.push(...deviceWordProblems(filePath, text));
     problems.push(...blankLineAfterImportProblems(filePath, text));
     problems.push(...blankLineInsideFunctionProblems(filePath, text));
     if (isConventionScriptFile(filePath)) {

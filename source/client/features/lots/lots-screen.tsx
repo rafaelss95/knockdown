@@ -29,7 +29,7 @@ import {
   ListView,
   saveListView,
   storedListView,
-  usePhoneScreen,
+  useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
 import { pageSearch } from '#source/client/dialog-routing';
@@ -170,8 +170,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
     setChosenIds(new Set());
   };
   const isPaused: boolean = props.view.group.assumptions.targetReturnInBasisPoints == null;
-  const isPhone = usePhoneScreen();
-  const shownView: ListView = isPhone ? ListView.CARDS : listView;
+  const isSmallScreen = useSmallScreen();
+  const shownView: ListView = isSmallScreen ? ListView.CARDS : listView;
   const list = useInfiniteList({
     firstItems: props.view.list.page.items,
     firstPageNumber: props.view.list.page.pageNumber,
@@ -202,7 +202,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 {isSelecting ? copy.cancel : copy.select}
               </Button>
             )}
-            {isPhone ? null : <ViewToggle onChoose={chooseView} view={listView} />}
+            {isSmallScreen ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             <ButtonLink
               href={archivedPath(props.groupId)}
               icon={ArchiveIcon}

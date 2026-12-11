@@ -17,7 +17,7 @@ import {
   ListView,
   saveListView,
   storedListView,
-  usePhoneScreen,
+  useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
 import { BidCards } from '#source/client/features/bids/bid-cards';
@@ -108,8 +108,8 @@ function BidsContent(props: BidsContentProps): ReactNode {
     setListView(chosen);
     saveListView(BIDS_SCREEN, chosen);
   };
-  const isPhone = usePhoneScreen();
-  const shownView: ListView = isPhone ? ListView.CARDS : listView;
+  const isSmallScreen = useSmallScreen();
+  const shownView: ListView = isSmallScreen ? ListView.CARDS : listView;
   const aboveCount = bids.filter((item) =>
     isAboveCeiling(item.bid.amountInCents, item.bid.ceilingInCents),
   ).length;
@@ -117,7 +117,9 @@ function BidsContent(props: BidsContentProps): ReactNode {
     <>
       <PageHeader
         actions={
-          isPhone || bids.length === 0 ? null : <ViewToggle onChoose={chooseView} view={listView} />
+          isSmallScreen || bids.length === 0 ? null : (
+            <ViewToggle onChoose={chooseView} view={listView} />
+          )
         }
         subtitle={bidsSummaryText(bids.length, aboveCount)}
         title={copy.bids}

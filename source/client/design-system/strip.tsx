@@ -3,7 +3,7 @@ import {
   Alignment,
   Direction,
   Justification,
-  PhoneLayout,
+  SmallScreenLayout,
   Space,
   Stack,
 } from '#source/client/design-system/layout';
@@ -17,7 +17,7 @@ export function Strip(props: StripProps): ReactNode {
         direction={Direction.ROW}
         gap={Space.XLARGE}
         justify={Justification.BETWEEN}
-        phoneLayout={PhoneLayout.COLUMN}
+        smallScreenLayout={SmallScreenLayout.COLUMN}
       >
         {props.children}
       </Stack>

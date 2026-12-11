@@ -8,7 +8,7 @@ import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
-import { usePhoneScreen } from '#source/client/design-system/view-preference';
+import { useSmallScreen } from '#source/client/design-system/view-preference';
 
 export function Dialog(props: DialogProps): ReactNode {
   return (
@@ -71,7 +71,7 @@ export enum SheetSide {
 }
 
 export function Sheet(props: SheetProps): ReactNode {
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const side = props.side ?? SheetSide.RIGHT;
   const open = useDialogOpen({
     isOpen: props.isOpen,
@@ -82,7 +82,7 @@ export function Sheet(props: SheetProps): ReactNode {
     <Drawer.Root
       onOpenChange={props.onOpenChange}
       open={open.isOpen}
-      swipeDirection={isPhone ? 'down' : side}
+      swipeDirection={isSmallScreen ? 'down' : side}
     >
       <Drawer.Portal>
         <Drawer.Backdrop className="sheet-backdrop" />

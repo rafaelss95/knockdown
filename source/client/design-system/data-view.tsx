@@ -9,7 +9,7 @@ import {
   ListView,
   saveListView,
   storedListView,
-  usePhoneScreen,
+  useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
 
@@ -31,10 +31,10 @@ export enum DataViewLook {
 }
 
 export function DataView<T>(props: DataViewProps<T>): ReactNode {
-  const isPhone = usePhoneScreen();
+  const isSmallScreen = useSmallScreen();
   const [view, setView] = useState(() => storedListView(props.name));
   const isTableOnly = props.isTableOnly === true;
-  const isCardsOnly = !isTableOnly && (isPhone || props.isCardsOnly === true);
+  const isCardsOnly = !isTableOnly && (isSmallScreen || props.isCardsOnly === true);
   const shown = shownView(isTableOnly, isCardsOnly, view);
   const choose = (chosen: ListView): void => {
     setView(chosen);

@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-export function phoneScreen(): void {
+export function smallScreen(): void {
   vi.stubGlobal('matchMedia', () => ({
     addEventListener: () => null,
     matches: true,

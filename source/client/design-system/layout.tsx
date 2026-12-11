@@ -51,7 +51,7 @@ export enum StackWidth {
   READING = 'reading',
 }
 
-export enum PhoneLayout {
+export enum SmallScreenLayout {
   COLUMN = 'column',
   FILL = 'fill',
 }
@@ -68,8 +68,8 @@ export function Stack(props: StackProps): ReactNode {
       'data-gap': props.gap ?? Space.MEDIUM,
       'data-grow': props.isGrowing === true ? 'true' : undefined,
       'data-justify': props.justify,
-      'data-phone': props.phoneLayout,
       'data-raised': props.isRaised === true ? 'true' : undefined,
+      'data-small-screen': props.smallScreenLayout,
       'data-width': props.width,
       'data-wrap': props.isWrapped === true ? 'true' : undefined,
       role: props.isGroup === true ? 'group' : undefined,
@@ -108,7 +108,7 @@ type StackProps = {
   justify?: Justification | undefined;
   label?: string | undefined;
   labelledBy?: string | undefined;
-  phoneLayout?: PhoneLayout | undefined;
+  smallScreenLayout?: SmallScreenLayout | undefined;
   width?: StackWidth | undefined;
 };
 

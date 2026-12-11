@@ -16,7 +16,7 @@ import { archivedPath } from '#source/client/paths';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { phoneScreen } from '#tests/client/phone-screen';
+import { smallScreen } from '#tests/client/small-screen';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 import { sampleLot } from '#tests/support/ports';
 
@@ -154,8 +154,8 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
   await expect(screen.findByText('Nenhum lote arquivado.')).resolves.toBeVisible();
 });
 
-test('chooses lots on the cards of a phone', async () => {
-  phoneScreen();
+test('chooses lots on the cards of a small screen', async () => {
+  smallScreen();
   const { groupId } = await groupWithThreeLots();
   const [first = ''] = streets;
   openApplication(`/groups/${groupId}`);
