@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
+import { Space } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
 import { Text, TextSize } from '#source/client/design-system/typography.tsx';
 
 export function TagList(props: TagListProps): ReactNode {
   return (
-    <ul className="tag-list">
+    <List gap={Space.SMALL} look={ListLook.TAGS}>
       {props.tags.map((tag) => (
-        <li className="tag" key={tag}>
+        <ListItem key={tag}>
           <Text size={TextSize.BODY}>{tag}</Text>
-        </li>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   );
 }
 

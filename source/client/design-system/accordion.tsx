@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
+import { Box, BoxLook } from '#source/client/design-system/box.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 
 export function Accordion(props: AccordionProps): ReactNode {
@@ -14,7 +15,7 @@ export function Accordion(props: AccordionProps): ReactNode {
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>
           <BaseAccordion.Panel className="accordion-panel">
-            <div className="accordion-body">{entry.content}</div>
+            <Box look={BoxLook.ACCORDION_BODY}>{entry.content}</Box>
           </BaseAccordion.Panel>
         </BaseAccordion.Item>
       ))}

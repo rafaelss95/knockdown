@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { FillLevel } from '#source/client/design-system/fill-mark.tsx';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
 import { FillMark } from '#source/client/design-system/fill-mark.tsx';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 
@@ -9,7 +10,7 @@ export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
   return (
     <>
       {row.fill == null ? null : <FillMark level={row.fill} />}
-      <span className="row-trigger-title">
+      <Box element={BoxElement.SPAN} look={BoxLook.TRIGGER_TITLE}>
         <Text size={TextSize.SMALL}>{row.title}</Text>
         {row.badge == null ? null : <Badge tone={BadgeTone.NEUTRAL}>{row.badge}</Badge>}
         {row.note == null ? null : (
@@ -17,13 +18,13 @@ export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
             {row.note}
           </Text>
         )}
-      </span>
+      </Box>
       {row.value == null ? null : (
-        <span className="row-trigger-value">
+        <Box element={BoxElement.SPAN} look={BoxLook.TRIGGER_VALUE}>
           <Text isNumeric size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
             {row.value}
           </Text>
-        </span>
+        </Box>
       )}
     </>
   );

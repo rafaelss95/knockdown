@@ -339,7 +339,7 @@ textarea,
 .app-bar,
 .avatar,
 .content,
-.empty-state,
+.box[data-look="empty"],
 .menu-panel,
 .wizard-aside,
 .wizard-card,
@@ -807,7 +807,7 @@ textarea,
   row-gap: 0.25rem;
 }
 
-.breadcrumb {
+.box[data-look="breadcrumb"] {
   align-items: center;
   color: var(--color-text-soft);
   display: flex;
@@ -817,7 +817,7 @@ textarea,
   margin-bottom: 0.5rem;
 }
 
-.breadcrumb a {
+.box[data-look="breadcrumb"] a {
   color: var(--color-text-soft);
 }
 
@@ -1039,7 +1039,7 @@ textarea,
   min-height: 60vh;
 }
 
-.empty-state {
+.box[data-look="empty"] {
   align-items: center;
   align-self: center;
   animation: empty-rise var(--motion-quick) ease-out both;
@@ -1054,7 +1054,7 @@ textarea,
   text-align: center;
 }
 
-.empty-state > .icon {
+.box[data-look="empty"] > .icon {
   animation: empty-pop var(--motion-quick) ease-out 80ms both;
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-line);
@@ -1067,11 +1067,11 @@ textarea,
   width: 1.75rem;
 }
 
-.empty-state[data-tone="error"] > .icon {
+.box[data-look="empty"][data-tone="danger"] > .icon {
   color: var(--color-danger);
 }
 
-.empty-actions {
+.box[data-look="empty-actions"] {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
@@ -1079,7 +1079,7 @@ textarea,
   justify-content: center;
 }
 
-.empty-state[data-tone="error"] .empty-actions {
+.box[data-look="empty"][data-tone="danger"] .box[data-look="empty-actions"] {
   gap: 1rem;
   padding: 0.5rem 0;
 }
@@ -2656,21 +2656,21 @@ textarea,
   font-weight: 600;
 }
 
-.lot-columns {
+.box[data-look="columns"] {
   align-items: start;
   display: grid;
   gap: 1.25rem;
   grid-template-columns: minmax(0, 1fr) 25rem;
 }
 
-.lot-main {
+.box[data-look="columns-main"] {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
   min-width: 0;
 }
 
-.lot-side {
+.box[data-look="columns-side"] {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
@@ -3940,16 +3940,12 @@ textarea.field-control {
   width: 100%;
 }
 
-.tag-list {
-  display: flex;
+.list[data-look="tags"] {
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 0.375rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
-.tag {
+.list[data-look="tags"] > .list-item {
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-line);
   border-radius: 0.375rem;
@@ -4027,11 +4023,11 @@ textarea.field-control {
   border-bottom: 0;
 }
 
-.row-trigger-title > .badge {
+.box[data-look="trigger-title"] > .badge {
   align-self: flex-start;
 }
 
-.row-trigger-title {
+.box[data-look="trigger-title"] {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -4040,7 +4036,7 @@ textarea.field-control {
   min-width: 0;
 }
 
-.row-trigger-value {
+.box[data-look="trigger-value"] {
   font-size: var(--font-size-small);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -4131,7 +4127,7 @@ textarea.field-control {
   height: 0;
 }
 
-.accordion-body {
+.box[data-look="accordion-body"] {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -4177,7 +4173,7 @@ textarea.field-control {
   height: 0;
 }
 
-.collapsible-body {
+.box[data-look="collapsible-body"] {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -4189,7 +4185,7 @@ textarea.field-control {
     gap: 0.875rem;
   }
 
-  .lot-columns {
+  .box[data-look="columns"] {
     grid-template-columns: minmax(0, 1fr) 21rem;
   }
 
@@ -4384,11 +4380,11 @@ textarea.field-control {
     font-weight: 600;
   }
 
-  .empty-state {
+  .box[data-look="empty"] {
     padding: 2.5rem 0;
   }
 
-  .empty-actions {
+  .box[data-look="empty-actions"] {
     align-items: stretch;
     flex-direction: column;
     width: 100%;
@@ -4450,7 +4446,7 @@ textarea.field-control {
     padding: 0.75rem 1.25rem 1.25rem;
   }
 
-  .lot-columns {
+  .box[data-look="columns"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -4705,8 +4701,8 @@ textarea.field-control {
 
   .vector [data-motion="strike"],
   .brand:hover .vector [data-motion="swing"],
-  .empty-state,
-  .empty-state > .icon,
+  .box[data-look="empty"],
+  .box[data-look="empty"] > .icon,
   .button-spinner,
   .spinner,
   .skeleton-bar {

@@ -13,6 +13,7 @@ export enum ListLook {
   DIVIDED = 'divided',
   FLUSH = 'flush',
   PLAIN = 'plain',
+  TAGS = 'tags',
 }
 
 export enum ListMarker {

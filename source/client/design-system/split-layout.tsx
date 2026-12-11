@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
 
 export function SplitLayout(props: SplitLayoutProps): ReactNode {
   return (
-    <div className="lot-columns">
-      <div className="lot-main">{props.main}</div>
-      <aside aria-label={props.sideLabel} className="lot-side">
+    <Box look={BoxLook.COLUMNS}>
+      <Box look={BoxLook.COLUMNS_MAIN}>{props.main}</Box>
+      <Box element={BoxElement.ASIDE} label={props.sideLabel} look={BoxLook.COLUMNS_SIDE}>
         {props.side}
-      </aside>
-    </div>
+      </Box>
+    </Box>
   );
 }
 

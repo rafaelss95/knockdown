@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
+import { Box, BoxElement, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
 import { Icon } from '#source/client/design-system/icon.tsx';
 import {
   Heading,
@@ -10,9 +11,14 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography.tsx';
 
+export enum EmptyTone {
+  ERROR = 'error',
+  QUIET = 'quiet',
+}
+
 export function EmptyState(props: EmptyStateProps): ReactNode {
   return (
-    <section className="empty-state" data-tone={props.tone}>
+    <Box element={BoxElement.SECTION} look={BoxLook.EMPTY} tone={boxToneOf(props.tone)}>
       <Icon kind={props.icon} />
       <Heading level={HeadingLevel.TWO} size={TextSize.TITLE} weight={TextWeight.BOLD}>
         {props.title}
@@ -22,14 +28,20 @@ export function EmptyState(props: EmptyStateProps): ReactNode {
           {props.text}
         </Paragraph>
       ) : null}
-      {props.children ? <div className="empty-actions">{props.children}</div> : null}
-    </section>
+      {props.children ? <Box look={BoxLook.EMPTY_ACTIONS}>{props.children}</Box> : null}
+    </Box>
   );
 }
 
-export enum EmptyTone {
-  ERROR = 'error',
-  QUIET = 'quiet',
+function boxToneOf(tone: EmptyTone | undefined): BoxTone | null {
+  switch (tone) {
+    case EmptyTone.ERROR:
+      return BoxTone.DANGER;
+    case EmptyTone.QUIET:
+      return BoxTone.NEUTRAL;
+    case undefined:
+      return null;
+  }
 }
 
 type EmptyStateProps = {
