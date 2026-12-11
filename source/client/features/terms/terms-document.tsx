@@ -1,23 +1,41 @@
 import type { ReactNode } from 'react';
+import { ReadingSheet } from '#source/client/design-system/document-sheet.tsx';
+import { Space, Stack, StackElement } from '#source/client/design-system/layout.tsx';
+import {
+  Heading,
+  HeadingLevel,
+  Paragraph,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 
 export function TermsDocument(props: TermsDocumentProps): ReactNode {
   return (
-    <article className="terms">
-      <header className="terms-head">
-        <h1 className="page-title">{props.title}</h1>
-        <p className="panel-note" data-example="true">
+    <ReadingSheet>
+      <Stack element={StackElement.HEADER} gap={Space.SMALL}>
+        <Heading level={HeadingLevel.ONE} size={TextSize.DISPLAY} weight={TextWeight.BOLD}>
+          {props.title}
+        </Heading>
+        <Paragraph isExample size={TextSize.TINY} tone={TextTone.SOFT}>
           {props.updated}
-        </p>
-      </header>
+        </Paragraph>
+      </Stack>
       {props.sections.map((section) => (
-        <section className="terms-section" key={section.title}>
-          <h2 className="terms-title">{section.title}</h2>
-          <p className="terms-text" data-example={section.isExample === true ? 'true' : undefined}>
+        <Stack element={StackElement.SECTION} gap={Space.SMALL} key={section.title}>
+          <Heading level={HeadingLevel.TWO} size={TextSize.LARGE}>
+            {section.title}
+          </Heading>
+          <Paragraph
+            isExample={section.isExample === true}
+            size={TextSize.MEDIUM}
+            tone={TextTone.SOFT}
+          >
             {section.text}
-          </p>
-        </section>
+          </Paragraph>
+        </Stack>
       ))}
-    </article>
+    </ReadingSheet>
   );
 }
 

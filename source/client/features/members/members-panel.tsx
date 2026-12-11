@@ -1,33 +1,35 @@
 import type { ReactNode } from 'react';
-import { useId } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { SettingsView } from '#source/contract/api.ts';
 import { initialsOf } from '#source/client/account.ts';
 import { addMember } from '#source/client/api/groups.ts';
 import { copy } from '#source/client/copy.ts';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
+import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { EmailField } from '#source/client/design-system/fields/email-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formText } from '#source/client/forms.ts';
 
 export function MembersPanel(props: MembersPanelProps): ReactNode {
-  const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="panel">
-      <h2 id={titleId}>{copy.partners}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.partners}>
       <DataView
         columns={memberColumns(props.members[0]?.email ?? null)}
         name="members"
         rowKey={(member) => member.email}
         rows={props.members}
       />
-      <p className="panel-note">
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
         {copy.adminRule} · {copy.exampleShort}
-      </p>
-    </section>
+      </Paragraph>
+    </Panel>
   );
 }
 
@@ -62,13 +64,13 @@ function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMemb
       label: copy.role,
       value: (member) =>
         member.email === adminEmail ? (
-          <span className="badge" data-example="true" data-tone="admin">
+          <Badge isExample tone={BadgeTone.ACCENT}>
             {copy.adminRole}
-          </span>
+          </Badge>
         ) : (
-          <span className="badge" data-example="true" data-tone="role">
+          <Badge isExample tone={BadgeTone.OUTLINE}>
             {copy.partnerRole}
-          </span>
+          </Badge>
         ),
     },
   ];
@@ -76,10 +78,10 @@ function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMemb
 
 function MemberName(props: MemberNameProps): ReactNode {
   return (
-    <span className="member-cell">
-      <span className="person-mark">{initialsOf(props.name)}</span>
-      {props.name}
-    </span>
+    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+      <Avatar size={AvatarSize.SMALL} text={initialsOf(props.name)} />
+      <Text>{props.name}</Text>
+    </Stack>
   );
 }
 

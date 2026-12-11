@@ -6,10 +6,12 @@ import { useAccount } from '#source/client/account.ts';
 import { editBid, undoBid } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy.ts';
+import { RowActions } from '#source/client/design-system/action-group.tsx';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { bidFrom } from '#source/client/features/lot/bids-panel.tsx';
 import { centsToField } from '#source/client/format.ts';
@@ -55,7 +57,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
   };
   const statuses = [bid.status, ...nextStatuses(bid.status)];
   return (
-    <span className="row-actions">
+    <RowActions>
       <FormDialog
         isSaving={isSaving}
         isTriggerIconOnly
@@ -74,7 +76,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
           label={copy.bidAmount}
           name="amount"
         />
-        <div className="field-row">
+        <FieldRow>
           <SelectField
             defaultValue={bid.status}
             label={copy.bidStatus}
@@ -87,8 +89,8 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
             name="stage"
             options={stageOptions}
           />
-        </div>
-        <div className="field-row">
+        </FieldRow>
+        <FieldRow>
           <MoneyField
             defaultValue={bid.depositInCents == null ? '' : centsToField(bid.depositInCents)}
             label={copy.deposit}
@@ -100,7 +102,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
             name="paymentMethod"
             options={paymentOptions}
           />
-        </div>
+        </FieldRow>
       </FormDialog>
       <ConfirmDialog
         isBusy={isSaving}
@@ -110,7 +112,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         triggerIcon={IconKind.TRASH}
         triggerLabel={copy.remove}
       />
-    </span>
+    </RowActions>
   );
 }
 

@@ -1,13 +1,25 @@
 import type { ReactNode } from 'react';
+import {
+  LiveMode,
+  Paragraph,
+  TextSize,
+  TextTone,
+} from '#source/client/design-system/typography.tsx';
 
 export function LiveRegion(props: LiveRegionProps): ReactNode {
   return (
-    <p aria-live="polite" className="visually-hidden">
+    <Paragraph
+      isReaderOnly={props.isVisible !== true}
+      live={LiveMode.POLITE}
+      size={TextSize.TINY}
+      tone={TextTone.SOFT}
+    >
       {props.children}
-    </p>
+    </Paragraph>
   );
 }
 
 type LiveRegionProps = {
   children: ReactNode;
+  isVisible?: boolean | undefined;
 };

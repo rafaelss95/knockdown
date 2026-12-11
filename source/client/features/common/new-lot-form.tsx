@@ -25,7 +25,9 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Alignment, Stack } from '#source/client/design-system/layout.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { ListingReadingPanel } from '#source/client/features/common/listing-reading-panel.tsx';
 import { centsToField } from '#source/client/format.ts';
@@ -270,7 +272,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         </>
       )}
       {entry === LotEntry.LINK ? (
-        <div className="entry-choice">
+        <Stack align={Alignment.START}>
           <Button
             onClick={() => chooseEntry(LotEntry.MANUAL)}
             size={ButtonSize.SMALL}
@@ -279,7 +281,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
           >
             {copy.manualEntry}
           </Button>
-        </div>
+        </Stack>
       ) : (
         <LotDetailFields
           cityNames={cityNames}
@@ -300,7 +302,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
 function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
   return (
     <>
-      <div className="field-row">
+      <FieldRow>
         <PostalCodeField
           autoComplete="postal-code"
           hint={props.isLooking ? copy.postalCodeLooking : copy.postalCodeHint}
@@ -317,8 +319,8 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           onChange={props.change('address')}
           value={props.place.address}
         />
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <NumberField hint={copy.addressNumberHint} label={copy.addressNumber} name="number" />
         <TextField label={copy.complement} name="complement" />
         <TextField
@@ -329,8 +331,8 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           onChange={props.change('neighborhood')}
           value={props.place.neighborhood}
         />
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <SelectField
           disabledReason={props.disabledReasonOf('state')}
           hint={props.hintOf(ListingField.STATE)}
@@ -363,8 +365,8 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
             value={props.place.city}
           />
         )}
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <SelectField
           hint={props.hintOf(ListingField.KIND)}
           label={copy.kind}
@@ -381,8 +383,8 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           options={saleTypeOptions}
           value={props.facts[ListingField.SALE_TYPE]}
         />
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <DecimalField
           hint={props.hintOf(ListingField.PRIVATE_AREA, copy.areaHint)}
           label={copy.privateAreaLabel}
@@ -397,8 +399,8 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           onChange={props.factOf(ListingField.TOTAL_AREA)}
           value={props.facts[ListingField.TOTAL_AREA]}
         />
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <NumberField
           hint={props.hintOf(ListingField.BEDROOMS, copy.countHint)}
           label={copy.filterBedrooms}
@@ -433,8 +435,8 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
             value={props.facts[ListingField.FLOOR]}
           />
         ) : null}
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <MoneyField
           hint={props.hintOf(ListingField.PRICE, copy.moneyHint)}
           label={copy.firstStagePrice}
@@ -449,7 +451,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           onChange={props.factOf(ListingField.APPRAISAL)}
           value={props.facts[ListingField.APPRAISAL]}
         />
-      </div>
+      </FieldRow>
       <TextField
         hint={props.hintOf(ListingField.RECORD_NUMBER)}
         label={copy.recordNumberLabel}

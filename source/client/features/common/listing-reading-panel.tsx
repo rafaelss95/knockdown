@@ -3,6 +3,9 @@ import type { ListingReading } from '#source/client/listing-reading.ts';
 import { copy, filledFromReadingText } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
+import { FormSection } from '#source/client/design-system/form-section.tsx';
+import { Alignment, Stack } from '#source/client/design-system/layout.tsx';
+import { LiveRegion } from '#source/client/design-system/live-region.tsx';
 import { ReadingState } from '#source/client/listing-reading.ts';
 import { ListingReadingStatus } from '#source/domain/listing-reading.ts';
 
@@ -15,10 +18,8 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
     return null;
   }
   return (
-    <section aria-label={copy.readingTitle} className="dialog-section">
-      <p aria-live="polite" className="panel-note">
-        {note}
-      </p>
+    <FormSection isTitleHidden title={copy.readingTitle}>
+      <LiveRegion isVisible>{note}</LiveRegion>
       {reading.status() === ListingReadingStatus.READ ? null : (
         <>
           <TextAreaField
@@ -28,7 +29,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
             rowCount={PASTE_ROW_COUNT}
             value={reading.text()}
           />
-          <div className="reading-actions">
+          <Stack align={Alignment.END}>
             <Button
               isBusy={reading.state() === ReadingState.READING}
               onClick={() => reading.readText()}
@@ -37,10 +38,10 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
             >
               {copy.readText}
             </Button>
-          </div>
+          </Stack>
         </>
       )}
-    </section>
+    </FormSection>
   );
 }
 

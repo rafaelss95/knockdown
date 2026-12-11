@@ -8,6 +8,14 @@ export function ActionGroup(props: ActionGroupProps): ReactNode {
   );
 }
 
+export function RowActions(props: RowActionsProps): ReactNode {
+  return <span className="row-actions">{props.children}</span>;
+}
+
+type RowActionsProps = {
+  children: ReactNode;
+};
+
 type ActionGroupProps = {
   children: ReactNode;
   label: string;

@@ -10,7 +10,10 @@ import { NumberField } from '#source/client/design-system/fields/number-field.ts
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { basisPointsToField, centsToField, parseCents } from '#source/client/format.ts';
 import {
@@ -87,9 +90,8 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
     return isSaved;
   };
   return (
-    <section aria-labelledby="assumptions-title" className="panel">
-      <div className="panel-head">
-        <h2 id="assumptions-title">{copy.assumptions}</h2>
+    <Panel
+      action={
         <FormDialog
           doneText={copy.assumptionsSaved}
           isSaving={action.isSaving()}
@@ -101,7 +103,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
           triggerLabel={copy.editAssumptions}
           triggerSize={ButtonSize.SMALL}
         >
-          <div className="field-row">
+          <FieldRow>
             {assumptionFields.map((field) => (
               <AssumptionInput
                 defaultValue={assumptionText(saved[field.name], field.unit)}
@@ -112,11 +114,10 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                 unit={field.unit}
               />
             ))}
-          </div>
-          <fieldset className="field-group">
-            <legend className="field-label">{copy.assumptionsCityPrices}</legend>
+          </FieldRow>
+          <Fieldset legend={copy.assumptionsCityPrices}>
             {[...saved.cityPrices, null].map((price) => (
-              <div className="field-row" key={contentKey(price)}>
+              <FieldRow key={contentKey(price)}>
                 <TextField defaultValue={price?.city ?? ''} label={copy.city} name="pricedCity" />
                 <TextField
                   defaultValue={price?.state ?? ''}
@@ -133,12 +134,17 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                   label={copy.pricePerSquareMeter}
                   name="cityPricePerSquareMeter"
                 />
-              </div>
+              </FieldRow>
             ))}
-          </fieldset>
+          </Fieldset>
         </FormDialog>
-      </div>
-      <p className="panel-note">{copy.assumptionsHelp}</p>
+      }
+      look={PanelStyle.PLAIN}
+      title={copy.assumptions}
+    >
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        {copy.assumptionsHelp}
+      </Paragraph>
       <FigureList
         figures={assumptionFields
           .filter((field) => saved[field.name] != null)
@@ -147,7 +153,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
             value: assumptionText(saved[field.name], field.unit),
           }))}
       />
-    </section>
+    </Panel>
   );
 }
 

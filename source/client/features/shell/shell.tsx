@@ -1,11 +1,20 @@
 import type { ReactNode } from 'react';
 import { useLocation, useMatch } from 'react-router';
+import type { NavigationLink } from '#source/client/design-system/app-shell.tsx';
 import { AccountProvider, useAccount, useAccountState } from '#source/client/account.ts';
 import { useOnline } from '#source/client/connection.ts';
 import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
+import {
+  AppBar,
+  AppShell,
+  BrandLink,
+  NavigationBar,
+  OfflineBanner,
+  TabBar,
+} from '#source/client/design-system/app-shell.tsx';
 import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
 import {
   Menu,
   MenuAlignment,
@@ -16,7 +25,6 @@ import {
 import { PageHeaderAccessory } from '#source/client/design-system/page-header.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 import { AccountMenu } from '#source/client/features/shell/account-menu.tsx';
-import { BrandMark } from '#source/client/features/shell/brand-mark.tsx';
 import {
   bidsPath,
   boardPath,
@@ -39,48 +47,49 @@ export function Shell(props: ShellProps): ReactNode {
   const showsNavigation = !isSignedOut && !isOnboarding;
   return (
     <AccountProvider value={account}>
-      <div className="shell">
-        <a className="skip-link" href="#content">
-          {copy.skipLink}
-        </a>
-        {showsNavigation ? <AppBar /> : null}
-        <OfflineStrip />
-        <div className="shell-scroll">
-          <main className="content" id="content">
-            <PageHeaderAccessory value={<AccountMenu />}>{props.children}</PageHeaderAccessory>
-          </main>
-        </div>
-        {showsNavigation ? <TabBar /> : null}
-      </div>
+      <AppShell
+        appBar={showsNavigation ? <ShellBar /> : null}
+        banner={<OfflineStrip />}
+        skipText={copy.skipLink}
+        tabBar={
+          showsNavigation ? (
+            <TabBar>
+              <Navigation isTabBar />
+            </TabBar>
+          ) : null
+        }
+      >
+        <PageHeaderAccessory value={<AccountMenu />}>{props.children}</PageHeaderAccessory>
+      </AppShell>
     </AccountProvider>
   );
 }
 
-function AppBar(): ReactNode {
+function ShellBar(): ReactNode {
   const isPhone = usePhoneScreen();
   const groupId = useShellGroupId();
   return (
-    <header className="app-bar">
-      <div className="app-bar-start">
-        <a
-          aria-label={copy.productName}
-          className="brand"
-          href={groupId == null ? homePath() : groupLotsPath(groupId)}
-        >
-          <BrandMark />
-          <span className="brand-name">{copy.productName}</span>
-        </a>
-        <GroupSelector />
-        <Navigation isTabBar={false} />
-      </div>
-      <div className="app-bar-end">
-        <ThemeToggle />
-        {isPhone ? null : (
-          <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
-        )}
-        <AccountMenu />
-      </div>
-    </header>
+    <AppBar
+      end={
+        <>
+          <ThemeToggle />
+          {isPhone ? null : (
+            <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
+          )}
+          <AccountMenu />
+        </>
+      }
+      start={
+        <>
+          <BrandLink
+            href={groupId == null ? homePath() : groupLotsPath(groupId)}
+            name={copy.productName}
+          />
+          <GroupSelector />
+          <Navigation isTabBar={false} />
+        </>
+      }
+    />
   );
 }
 
@@ -89,20 +98,7 @@ function OfflineStrip(): ReactNode {
   if (isOnline) {
     return null;
   }
-  return (
-    <output className="offline-strip">
-      <Icon kind={IconKind.WIFI_OFF} />
-      {copy.offlineText}
-    </output>
-  );
-}
-
-function TabBar(): ReactNode {
-  return (
-    <div className="tab-bar">
-      <Navigation isTabBar />
-    </div>
-  );
+  return <OfflineBanner>{copy.offlineText}</OfflineBanner>;
 }
 
 function useShellGroupId(): string | null {
@@ -133,48 +129,21 @@ function Navigation(props: NavigationProps): ReactNode {
     { href: pathFor(boardPath), isCurrent: isOnBoard, label: copy.triage },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bids },
   ];
-  if (groupId == null) {
-    return (
-      <nav
-        aria-label={copy.navigation}
-        className={props.isTabBar ? 'tab-navigation' : 'app-navigation'}
-      >
-        <NavigationItem
-          isTabBar={props.isTabBar}
-          link={{ href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups }}
-        />
-      </nav>
-    );
-  }
+  const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups };
   return (
-    <nav
-      aria-label={copy.navigation}
-      className={props.isTabBar ? 'tab-navigation' : 'app-navigation'}
-    >
-      {links.map((link) => (
-        <NavigationItem isTabBar={props.isTabBar} key={link.label} link={link} />
-      ))}
-      <NavigationItem
-        isTabBar={props.isTabBar}
-        link={{ href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups }}
-      />
-      <NavigationItem
-        isTabBar={props.isTabBar}
-        link={{ href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports }}
-      />
-    </nav>
-  );
-}
-
-function NavigationItem(props: NavigationItemProps): ReactNode {
-  return (
-    <a
-      aria-current={props.link.isCurrent ? 'page' : undefined}
-      className={props.isTabBar ? 'tab' : 'navigation-link'}
-      href={props.link.href}
-    >
-      {props.link.label}
-    </a>
+    <NavigationBar
+      isTabBar={props.isTabBar}
+      label={copy.navigation}
+      links={
+        groupId == null
+          ? [groupsLink]
+          : [
+              ...links,
+              groupsLink,
+              { href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports },
+            ]
+      }
+    />
   );
 }
 
@@ -237,19 +206,8 @@ function ThemeToggle(): ReactNode {
   );
 }
 
-type NavigationLink = {
-  href: string;
-  isCurrent: boolean;
-  label: string;
-};
-
 type NavigationProps = {
   isTabBar: boolean;
-};
-
-type NavigationItemProps = {
-  isTabBar: boolean;
-  link: NavigationLink;
 };
 
 type ShellProps = {

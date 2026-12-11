@@ -16,6 +16,7 @@ export function FormSection(props: FormSectionProps): ReactNode {
       <Heading
         id={titleId}
         isLabel
+        isReaderOnly={props.isTitleHidden === true}
         level={HeadingLevel.THREE}
         size={TextSize.TINY}
         tone={TextTone.SOFT}
@@ -47,6 +48,7 @@ export function FieldRow(props: FieldRowProps): ReactNode {
 
 type FormSectionProps = {
   children: ReactNode;
+  isTitleHidden?: boolean | undefined;
   title: string;
 };
 

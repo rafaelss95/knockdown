@@ -14,6 +14,10 @@ export function DocumentSheet(props: DocumentSheetProps): ReactNode {
   return <article className="document-sheet">{props.children}</article>;
 }
 
+export function ReadingSheet(props: DocumentSheetProps): ReactNode {
+  return <article className="terms">{props.children}</article>;
+}
+
 export function DocumentHeader(props: DocumentHeaderProps): ReactNode {
   return (
     <header className="document-header">

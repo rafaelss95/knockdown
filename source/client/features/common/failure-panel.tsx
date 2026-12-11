@@ -5,6 +5,7 @@ import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { StatePage } from '#source/client/design-system/state-page.tsx';
 import { MissingScreen } from '#source/client/features/common/missing-screen.tsx';
 import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
 import { useSessionExpired } from '#source/client/session.ts';
@@ -19,7 +20,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
   }
   if (problems.includes(ApiProblem.SIGNED_OUT) && isSessionExpired) {
     return (
-      <div className="state-page" role="alert">
+      <StatePage isAlert>
         <EmptyState
           icon={IconKind.LOG_OUT}
           text={copy.sessionExpiredHelp}
@@ -28,23 +29,23 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
         >
           <Button onClick={() => window.location.reload()}>{copy.signInWithGoogle}</Button>
         </EmptyState>
-      </div>
+      </StatePage>
     );
   }
   if (problems.includes(ApiProblem.SIGNED_OUT)) {
     return (
-      <div className="state-page" role="alert">
+      <StatePage isAlert>
         <EmptyState
           icon={IconKind.LOG_OUT}
           text={copy.signInHelp}
           title={copy.signInTitle}
           tone={EmptyTone.QUIET}
         />
-      </div>
+      </StatePage>
     );
   }
   return (
-    <div className="state-page" role="alert">
+    <StatePage isAlert>
       <EmptyState
         icon={IconKind.STOP}
         text={copy.failedHelp}
@@ -59,7 +60,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
           {copy.goToLots}
         </ButtonLink>
       </EmptyState>
-    </div>
+    </StatePage>
   );
 }
 

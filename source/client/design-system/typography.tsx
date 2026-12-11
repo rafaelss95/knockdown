@@ -31,6 +31,10 @@ export enum TextWeight {
   SEMIBOLD = 'semibold',
 }
 
+export enum LiveMode {
+  POLITE = 'polite',
+}
+
 export enum HeadingLevel {
   FOUR = 4,
   ONE = 1,
@@ -78,6 +82,7 @@ function TextElement(props: TextElementProps): ReactNode {
   return createElement(
     props.element,
     {
+      'aria-live': look.live,
       className: 'text',
       'data-example': look.isExample === true ? 'true' : undefined,
       'data-icon': look.icon == null ? undefined : 'true',
@@ -125,6 +130,7 @@ type TextProps = {
   isNumeric?: boolean | undefined;
   isReaderOnly?: boolean | undefined;
   isSingleLine?: boolean | undefined;
+  live?: LiveMode | undefined;
   size?: TextSize | undefined;
   tone?: TextTone | undefined;
   weight?: TextWeight | undefined;

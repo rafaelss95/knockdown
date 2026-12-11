@@ -3,8 +3,28 @@ import { useNavigate } from 'react-router';
 import type { GroupsView } from '#source/contract/api.ts';
 import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy.ts';
 import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button.tsx';
+import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { FillLevel } from '#source/client/design-system/fill-mark.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
+import { StatePage } from '#source/client/design-system/state-page.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import { Text } from '#source/client/design-system/typography.tsx';
+import {
+  LegendList,
+  NoteGrid,
+  NumberedSteps,
+  Stepper,
+  StepState,
+  Wizard,
+  WizardAside,
+  WizardBar,
+  WizardCard,
+  WizardColumns,
+  WizardFootnote,
+  WizardSource,
+  WizardWhy,
+} from '#source/client/design-system/wizard.tsx';
 import { finishOnboarding } from '#source/client/onboarding.ts';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths.ts';
 
@@ -22,9 +42,9 @@ const limits = [
   [copy.onboardingLimitAdvice, copy.onboardingLimitAdviceText],
 ] as const;
 const evidenceClasses = [
-  ['confirmed', copy.onboardingClassConfirmed, copy.onboardingClassConfirmedNote],
-  ['unconfirmed', copy.onboardingClassUnconfirmed, copy.onboardingClassUnconfirmedNote],
-  ['absent', copy.onboardingClassAbsent, copy.onboardingClassAbsentNote],
+  [FillLevel.FULL, copy.onboardingClassConfirmed, copy.onboardingClassConfirmedNote],
+  [FillLevel.HALF, copy.onboardingClassUnconfirmed, copy.onboardingClassUnconfirmedNote],
+  [FillLevel.EMPTY, copy.onboardingClassAbsent, copy.onboardingClassAbsentNote],
 ] as const;
 const nextSteps = [
   [copy.onboardingNextGroups, copy.onboardingNextGroupsNote],
@@ -39,34 +59,29 @@ export function onboardingStepName(stepNumber: number): string {
 export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
   const current = props.group;
   return current ? (
-    <div className="onboarding">
-      <header className="onboarding-bar">
-        <span className="onboarding-brand">
-          <span aria-hidden="true" className="brand-mark" data-variant="onboarding">
-            <Icon kind={IconKind.HAMMER} />
-          </span>
-          <span className="brand-name">{copy.productName}</span>
-        </span>
-        <span className="onboarding-bar-end">
-          <span>{current.name}</span>
-          <a href={signOutPath()}>{copy.signOut}</a>
-        </span>
-      </header>
-      <ol className="onboarding-steps">
-        {stepNames.map((name, index) => (
-          <li key={name} data-state={stepState(index + 1, props.stepNumber)}>
-            <span className="step-number">{String(index + 1)}</span>
-            <span className="step-name">{name}</span>
-            <span className="step-name-numbered">{numberedText(index + 1, name)}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="onboarding-columns">
+    <Wizard>
+      <WizardBar
+        brandName={copy.productName}
+        end={
+          <>
+            <Text>{current.name}</Text>
+            <TextLink href={signOutPath()}>{copy.signOut}</TextLink>
+          </>
+        }
+      />
+      <Stepper
+        steps={stepNames.map((name, index) => ({
+          name,
+          numberedName: numberedText(index + 1, name),
+          state: stepState(index + 1, props.stepNumber),
+        }))}
+      />
+      <WizardColumns>
         <EvidenceClasses />
         <StepCard group={current} onStep={props.onStep} stepNumber={props.stepNumber} />
         <NextSteps />
-      </div>
-    </div>
+      </WizardColumns>
+    </Wizard>
   ) : (
     <FirstGroup />
   );
@@ -85,109 +100,75 @@ function StepCard(props: StepCardProps): ReactNode {
     }
     props.onStep(props.stepNumber + 1);
   };
+  const next = nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER];
+  const isFirst = props.stepNumber === 1;
   return (
-    <section aria-labelledby="onboarding-title" className="onboarding-card">
-      <p className="onboarding-eyebrow">
-        {onboardingStepLabel(
-          props.stepNumber,
-          STEP_COUNT,
-          props.stepNumber === 1
-            ? copy.onboardingIdentity
-            : (stepNames[props.stepNumber - 1] ?? ''),
-        )}
-      </p>
-      {props.stepNumber === 1 ? (
+    <WizardCard
+      actions={
         <>
-          <h1 className="onboarding-title" id="onboarding-title">
-            {joinedGroupText(props.group.name)}
-          </h1>
-          <p className="onboarding-text">
-            <span data-example="true">{copy.onboardingInvitation}</span> {copy.onboardingAccess}
-          </p>
-          <ul className="onboarding-limits">
-            {limits.map(([tag, text]) => (
-              <li key={tag}>
-                <span className="limit-tag">{tag}</span>
-                <span className="limit-text">{text}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="onboarding-source">{copy.exampleShort}</p>
+          <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
+            {copy.onboardingSkip}
+          </Button>
+          <Button onClick={advance} trailingIcon={IconKind.ARROW_RIGHT}>
+            {props.stepNumber === STEP_COUNT ? copy.openAssumptions : copy.continueStep}
+          </Button>
         </>
-      ) : (
-        <>
-          <h1 className="onboarding-title" id="onboarding-title">
-            {nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER]?.[0]}
-          </h1>
-          <p className="onboarding-text">
-            {nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER]?.[1]}
-          </p>
-          {props.stepNumber === STEP_COUNT ? (
-            <p className="notice">
-              <strong>{copy.onboardingWhy}</strong> {copy.onboardingWhyText}
-            </p>
-          ) : null}
-        </>
+      }
+      eyebrow={onboardingStepLabel(
+        props.stepNumber,
+        STEP_COUNT,
+        isFirst ? copy.onboardingIdentity : (stepNames[props.stepNumber - 1] ?? ''),
       )}
-      <div className="onboarding-actions">
-        <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
-          {copy.onboardingSkip}
-        </Button>
-        <Button onClick={advance} trailingIcon={IconKind.ARROW_RIGHT}>
-          {props.stepNumber === STEP_COUNT ? copy.openAssumptions : copy.continueStep}
-        </Button>
-      </div>
-    </section>
+      text={
+        isFirst ? (
+          <>
+            <Text isExample>{copy.onboardingInvitation}</Text> {copy.onboardingAccess}
+          </>
+        ) : (
+          (next?.[1] ?? '')
+        )
+      }
+      title={isFirst ? joinedGroupText(props.group.name) : (next?.[0] ?? '')}
+    >
+      {isFirst ? (
+        <>
+          <NoteGrid notes={limits.map(([tag, text]) => ({ tag, text }))} />
+          <WizardSource>{copy.exampleShort}</WizardSource>
+        </>
+      ) : null}
+      {props.stepNumber === STEP_COUNT ? (
+        <Callout title={copy.onboardingWhy} tone={CalloutTone.WARNING}>
+          {copy.onboardingWhyText}
+        </Callout>
+      ) : null}
+    </WizardCard>
   );
 }
 
 function EvidenceClasses(): ReactNode {
   return (
-    <aside aria-labelledby="classes-title" className="onboarding-aside" data-part="classes">
-      <p className="onboarding-eyebrow">{copy.onboardingClassLabel}</p>
-      <h2 className="onboarding-aside-title" id="classes-title">
-        {copy.onboardingClassTitle}
-      </h2>
-      <ul className="evidence-classes">
-        {evidenceClasses.map(([kind, name, note]) => (
-          <li key={kind}>
-            <span className="evidence-token" data-evidence={kind} />
-            <span className="evidence-name">{name}</span>
-            <span className="evidence-note">{note}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="onboarding-footnote">{copy.onboardingClassFooter}</p>
-    </aside>
+    <WizardAside eyebrow={copy.onboardingClassLabel} title={copy.onboardingClassTitle}>
+      <LegendList entries={evidenceClasses.map(([fill, name, note]) => ({ fill, name, note }))} />
+      <WizardFootnote>{copy.onboardingClassFooter}</WizardFootnote>
+    </WizardAside>
   );
 }
 
 function NextSteps(): ReactNode {
   return (
-    <aside aria-labelledby="next-title" className="onboarding-aside" data-part="next">
-      <h2 className="onboarding-eyebrow" id="next-title">
-        {copy.onboardingNextLabel}
-      </h2>
-      <ol className="next-steps">
-        {nextSteps.map(([name, note], index) => (
-          <li key={name}>
-            <span className="next-number">{String(index + FIRST_NEXT_STEP_NUMBER)}</span>
-            <span className="next-name">{name}</span>
-            <span className="next-note">{note}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="onboarding-why">
-        <strong>{copy.onboardingWhy}</strong>
-        <span>{copy.onboardingWhyText}</span>
-      </p>
-    </aside>
+    <WizardAside title={copy.onboardingNextLabel}>
+      <NumberedSteps
+        firstNumber={FIRST_NEXT_STEP_NUMBER}
+        steps={nextSteps.map(([name, note]) => ({ name, note }))}
+      />
+      <WizardWhy title={copy.onboardingWhy}>{copy.onboardingWhyText}</WizardWhy>
+    </WizardAside>
   );
 }
 
 function FirstGroup(): ReactNode {
   return (
-    <div className="state-page">
+    <StatePage>
       <EmptyState
         icon={IconKind.USERS}
         text={copy.firstGroupText}
@@ -199,15 +180,15 @@ function FirstGroup(): ReactNode {
           {copy.joinWithInvite}
         </Button>
       </EmptyState>
-    </div>
+    </StatePage>
   );
 }
 
-function stepState(stepNumber: number, currentNumber: number): string {
+function stepState(stepNumber: number, currentNumber: number): StepState {
   if (stepNumber === currentNumber) {
-    return 'current';
+    return StepState.CURRENT;
   }
-  return stepNumber < currentNumber ? 'done' : 'next';
+  return stepNumber < currentNumber ? StepState.DONE : StepState.NEXT;
 }
 
 type GroupItem = GroupsView['groups'][number];

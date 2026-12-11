@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import type { SettingsView } from '#source/contract/api.ts';
 import { copy, hoursText } from '#source/client/copy.ts';
+import { FigureList } from '#source/client/design-system/figure-list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { formatCalendarDate, formatPercent } from '#source/client/format.ts';
-import { contentKey } from '#source/client/keys.ts';
 
 export function PilotPanel(props: PilotPanelProps): ReactNode {
   const figures = (): readonly PilotFigure[] => {
@@ -18,23 +20,20 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
     ];
   };
   return (
-    <section aria-labelledby="pilot-title" className="panel">
-      <h2 id="pilot-title">{copy.pilotMetrics}</h2>
-      <dl className="figures">
-        {figures().map((figure) => (
-          <div key={contentKey(figure)} className="figure-item">
-            <dt>{figure.label}</dt>
-            <dd>{figure.value.length === 0 ? copy.calculationPending : figure.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="muted">
+    <Panel look={PanelStyle.PLAIN} title={copy.pilotMetrics}>
+      <FigureList
+        figures={figures().map((figure) => ({
+          label: figure.label,
+          value: figure.value.length === 0 ? copy.calculationPending : figure.value,
+        }))}
+      />
+      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
         {copy.weeklyTriage}:{' '}
         {props.view.metrics.weeklyTriageCounts
           .map((week) => `${formatCalendarDate(week.weekStart)}: ${String(week.count)}`)
           .join(' · ')}
-      </p>
-    </section>
+      </Paragraph>
+    </Panel>
   );
 }
 
