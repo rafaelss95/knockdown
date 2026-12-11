@@ -29,6 +29,7 @@ const shortMomentFormat = new Intl.DateTimeFormat('pt-BR', {
   minute: '2-digit',
   month: '2-digit',
   timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
 });
 const dateFormat = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'medium',
