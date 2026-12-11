@@ -15,7 +15,7 @@ import { importLots } from '#source/application/list-import.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { sampleLot, testPorts } from '#tests/support/ports.ts';
 
 const OWNER_EMAIL = 'owner@example.test';
@@ -140,10 +140,16 @@ test('changes the members, the saved search, and a decision rule', async () => {
   const before = await jsonOf<SettingsView>(client.get(`${groupPath}/settings`));
   expect(before.details.members.map((person) => person.email)).toEqual([OWNER_EMAIL]);
   expect(before.metrics).toBeDefined();
-  const joined = await jsonOf<SettingsView>(
-    client.post(`${groupPath}/members`, { email: 'second@example.test' }),
+  const invited = await jsonOf<SettingsView>(
+    client.post(`${groupPath}/invitations`, { email: 'second@example.test' }),
   );
+  expect(invited.invitations.map((invitation) => invitation.email)).toEqual([
+    'second@example.test',
+  ]);
+  await joinGroup(ports, groupPath, 'second@example.test');
+  const joined = await jsonOf<SettingsView>(client.get(`${groupPath}/settings`));
   expect(joined.details.members.map((person) => person.email)).toContain('second@example.test');
+  expect(joined.invitations).toEqual([]);
   const searched = await jsonOf<SettingsView>(
     client.post(`${groupPath}/search`, {
       cities: ['Aracaju', ' '],

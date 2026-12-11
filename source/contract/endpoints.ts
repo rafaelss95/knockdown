@@ -54,6 +54,8 @@ import type {
   SimulationView,
   VoteRequest,
   RoleRequest,
+  InvitationsView,
+  JoinedGroupView,
 } from '#source/contract/api.ts';
 import type { EmptyRequest, FileRequest } from '#source/contract/requests.ts';
 import {
@@ -97,13 +99,13 @@ export enum HttpMethod {
 }
 
 export const endpoints = {
+  acceptInvitation: post<EmptyRequest, JoinedGroupView>()(
+    '/api/invitations/:invitationId/accept',
+    parseEmptyRequest,
+  ),
   addCostLine: post<CostLineRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/cost-lines',
     parseCostLineRequest,
-  ),
-  addMember: post<MemberRequest, SettingsView>()(
-    '/api/groups/:groupId/members',
-    parseMemberRequest,
   ),
   adoptComparablePrice: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/comparables/sale-price',
@@ -119,6 +121,10 @@ export const endpoints = {
   ),
   archivedLots: get<ArchivedLotsView>()('/api/groups/:groupId/archived'),
   bids: get<BidsView>()('/api/groups/:groupId/bids'),
+  cancelInvitation: post<EmptyRequest, SettingsView>()(
+    '/api/groups/:groupId/invitations/:invitationId/cancel',
+    parseEmptyRequest,
+  ),
   castVote: post<VoteRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/votes',
     parseVoteRequest,
@@ -146,6 +152,10 @@ export const endpoints = {
     '/api/groups/:groupId/opportunities',
     parseNewLotRequest,
   ),
+  declineInvitation: post<EmptyRequest, InvitationsView>()(
+    '/api/invitations/:invitationId/decline',
+    parseEmptyRequest,
+  ),
   dossier: get<DossierView>()('/api/opportunities/:opportunityId/dossier'),
   editBid: post<BidRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids/:bidId',
@@ -166,6 +176,10 @@ export const endpoints = {
   groupLots: get<GroupLotsView>()('/api/groups/:groupId'),
   groups: get<GroupsView>()('/api/groups'),
   importFile: get<FileAnswer>()('/api/groups/:groupId/import-files/:fileId'),
+  inviteMember: post<MemberRequest, SettingsView>()(
+    '/api/groups/:groupId/invitations',
+    parseMemberRequest,
+  ),
   joinDeal: post<EmptyRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/deal/join',
     parseEmptyRequest,
@@ -180,6 +194,7 @@ export const endpoints = {
     '/api/opportunities/:opportunityId/move',
     parseMoveRequest,
   ),
+  myInvitations: get<InvitationsView>()('/api/invitations'),
   neighborhoods: get<NeighborhoodsView>()('/api/groups/:groupId/neighborhoods/:state/:city'),
   pipeline: get<PipelineView>()('/api/groups/:groupId/pipeline'),
   placeBid: post<BidRequest, LotPageView>()(

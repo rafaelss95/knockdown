@@ -31,6 +31,11 @@ import { groupBids } from '#source/application/bids.ts';
 import { buildDigest } from '#source/application/digest.ts';
 import { keptImportFileIds } from '#source/application/import-files.ts';
 import {
+  cancelInvitation,
+  groupInvitations,
+  inviteMember,
+} from '#source/application/invitations.ts';
+import {
   filterOpportunities,
   listRanges,
   pageOf,
@@ -46,7 +51,6 @@ import { readListing } from '#source/application/listing-readings.ts';
 import { archivedLots, archiveLots } from '#source/application/lot-archive.ts';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
 import {
-  addGroupMember,
   changeMemberRole,
   createGroup,
   groupsOf,
@@ -89,7 +93,8 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.pipeline, pipeline),
   route(endpoints.bids, bids),
   route(endpoints.settings, settings),
-  route(endpoints.addMember, newMember),
+  route(endpoints.inviteMember, invite),
+  route(endpoints.cancelInvitation, cancelInvite),
   route(endpoints.saveSearch, search),
   route(endpoints.archiveLots, archive),
   route(endpoints.archivedLots, archived),
@@ -173,9 +178,19 @@ async function settings(context: ApiContext): Promise<Response> {
   return jsonResponse(await settingsView(context));
 }
 
-async function newMember(context: ApiContext): Promise<Response> {
+async function invite(context: ApiContext): Promise<Response> {
   const request = parseMemberRequest(await jsonValue(context.request));
-  await addGroupMember(context.ports, context.actor, parameter(context, 'groupId'), request.email);
+  await inviteMember(context.ports, context.actor, parameter(context, 'groupId'), request.email);
+  return jsonResponse(await settingsView(context));
+}
+
+async function cancelInvite(context: ApiContext): Promise<Response> {
+  await cancelInvitation(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    parameter(context, 'invitationId'),
+  );
   return jsonResponse(await settingsView(context));
 }
 
@@ -298,6 +313,7 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
   const details = await showGroup(context.ports, context.actor, groupId);
   return {
     details,
+    invitations: await groupInvitations(context.ports, groupId),
     isAdmin: details.members.some(
       (member) => member.id === context.actor.id && member.role === GroupRole.ADMIN,
     ),

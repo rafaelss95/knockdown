@@ -1,0 +1,163 @@
+import type { Invitation, Person, Ports } from '#source/application/ports.ts';
+import { AbsentResourceError } from '#source/application/absent-resource-error.ts';
+import { requireAdmin } from '#source/application/access.ts';
+import { groupActivity } from '#source/application/audit.ts';
+import { checkedEmail, SettingsPart } from '#source/application/people.ts';
+import { ActivityKind } from '#source/application/ports.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { GroupRole } from '#source/domain/group.ts';
+import { InvitationProblem, InvitationStatus } from '#source/domain/invitation.ts';
+
+export async function inviteMember(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  email: string,
+): Promise<Invitation> {
+  const group = await requireAdmin(ports, actor.id, groupId);
+  const invited = checkedEmail(email);
+  const members = await ports.groups.members(group.id);
+  if (members.some((member) => member.email === invited)) {
+    throw new ValidationError([InvitationProblem.ALREADY_MEMBER]);
+  }
+  const pending = await ports.invitations.pendingForGroup(group.id);
+  if (pending.some((invitation) => invitation.email === invited)) {
+    throw new ValidationError([InvitationProblem.ALREADY_INVITED]);
+  }
+  const invitation = {
+    createdAt: ports.clock(),
+    email: invited,
+    groupId: group.id,
+    id: ports.identifiers(),
+    invitedBy: actor.id,
+    status: InvitationStatus.PENDING,
+  };
+  await ports.invitations.add(invitation);
+  await ports.activities.add(
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, invitation.createdAt, {
+      part: SettingsPart.INVITATION,
+      person: invited,
+    }),
+  );
+  return invitation;
+}
+
+export async function cancelInvitation(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  invitationId: string,
+): Promise<void> {
+  const group = await requireAdmin(ports, actor.id, groupId);
+  const invitation = await ports.invitations.find(invitationId);
+  if (invitation?.groupId !== group.id) {
+    throw new AbsentResourceError(`invitation ${invitationId}`);
+  }
+  if (invitation.status !== InvitationStatus.PENDING) {
+    throw new ValidationError([InvitationProblem.ANSWERED]);
+  }
+  await ports.invitations.answer(invitation.id, InvitationStatus.CANCELED, ports.clock());
+}
+
+export async function groupInvitations(
+  ports: Ports,
+  groupId: string,
+): Promise<readonly PendingInvitation[]> {
+  const pending = await ports.invitations.pendingForGroup(groupId);
+  return pending.map((invitation) => ({
+    createdAt: invitation.createdAt,
+    email: invitation.email,
+    id: invitation.id,
+  }));
+}
+
+export async function myInvitations(
+  ports: Ports,
+  actor: Person,
+): Promise<readonly ReceivedInvitation[]> {
+  const received: ReceivedInvitation[] = [];
+  for (const invitation of await ports.invitations.pendingForEmail(actor.email)) {
+    const group = await ports.groups.find(invitation.groupId);
+    if (group == null) {
+      continue;
+    }
+    const members = await ports.groups.members(group.id);
+    const inviter = await ports.people.find(invitation.invitedBy);
+    received.push({
+      createdAt: invitation.createdAt,
+      groupName: group.name,
+      id: invitation.id,
+      inviterName: inviter?.displayName ?? '',
+      memberCount: members.length,
+    });
+  }
+  return received;
+}
+
+export async function acceptInvitation(
+  ports: Ports,
+  actor: Person,
+  invitationId: string,
+): Promise<AcceptedInvitation> {
+  const invitation = await ownInvitation(ports, actor, invitationId);
+  const group = await ports.groups.find(invitation.groupId);
+  if (group == null) {
+    throw new AbsentResourceError(`group ${invitation.groupId}`);
+  }
+  const now = ports.clock();
+  const members = await ports.groups.members(group.id);
+  if (!members.some((member) => member.id === actor.id)) {
+    await ports.groups.addMember(group.id, actor.id, now, GroupRole.PARTNER);
+  }
+  await ports.invitations.answer(invitation.id, InvitationStatus.ACCEPTED, now);
+  await ports.activities.add(
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, now, {
+      part: SettingsPart.MEMBER,
+      person: actor.displayName,
+    }),
+  );
+  return { groupId: group.id, groupName: group.name };
+}
+
+export async function declineInvitation(
+  ports: Ports,
+  actor: Person,
+  invitationId: string,
+): Promise<void> {
+  const invitation = await ownInvitation(ports, actor, invitationId);
+  await ports.invitations.answer(invitation.id, InvitationStatus.DECLINED, ports.clock());
+}
+
+async function ownInvitation(
+  ports: Ports,
+  actor: Person,
+  invitationId: string,
+): Promise<Invitation> {
+  const invitation = await ports.invitations.find(invitationId);
+  if (invitation?.email !== actor.email) {
+    throw new AbsentResourceError(`invitation ${invitationId}`);
+  }
+  if (invitation.status !== InvitationStatus.PENDING) {
+    throw new ValidationError([InvitationProblem.ANSWERED]);
+  }
+  return invitation;
+}
+
+export type AcceptedInvitation = {
+  groupId: string;
+  groupName: string;
+};
+
+export type PendingInvitation = {
+  createdAt: string;
+  email: string;
+  id: string;
+};
+
+export type ReceivedInvitation = {
+  createdAt: string;
+  groupName: string;
+  id: string;
+  inviterName: string;
+  memberCount: number;
+};

@@ -1,0 +1,177 @@
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { InvitationsView } from '#source/contract/api.ts';
+import type { ReceivedInvitation } from '#source/contract/shared.ts';
+import { useAccount } from '#source/client/account.ts';
+import { acceptInvitation, declineInvitation, loadInvitations } from '#source/client/api/groups.ts';
+import { problemsOf } from '#source/client/api/transport.ts';
+import {
+  copy,
+  joinedToastText,
+  pendingInvitationsText,
+  receivedInvitationText,
+} from '#source/client/copy.ts';
+import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { Dialog } from '#source/client/design-system/dialog.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { useNotify } from '#source/client/design-system/toast.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
+import { formatLocalDay } from '#source/client/format.ts';
+import { useLoadedView } from '#source/client/loaded-view.ts';
+import { membersPath } from '#source/client/paths.ts';
+
+const INVITATIONS_KEY = 'invitations';
+
+export function JoinDialog(): ReactNode {
+  return (
+    <Dialog
+      description={copy.joinWithInvitationNote}
+      title={copy.joinWithInvitation}
+      triggerIcon={IconKind.MAIL_PLUS}
+      triggerLabel={copy.joinWithInvitation}
+      triggerSize={ButtonSize.SMALL}
+      triggerTone={ButtonTone.SECONDARY}
+    >
+      {(close) => <ReceivedInvitations onJoined={close} />}
+    </Dialog>
+  );
+}
+
+function ReceivedInvitations(props: ReceivedInvitationsProps): ReactNode {
+  const loaded = useLoadedView(loadInvitations, INVITATIONS_KEY);
+  return (
+    <Loaded fallback={null} loaded={loaded}>
+      {(view) => <InvitationList onJoined={props.onJoined} view={view} />}
+    </Loaded>
+  );
+}
+
+function InvitationList(props: InvitationListProps): ReactNode {
+  const navigate = useNavigate();
+  const notify = useNotify();
+  const account = useAccount();
+  const [invitations, setInvitations] = useState(props.view.invitations);
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const answer = async (invitationId: string, isAccepted: boolean): Promise<void> => {
+    setBusyId(invitationId);
+    try {
+      if (isAccepted) {
+        const joined = await acceptInvitation(invitationId);
+        notify(joinedToastText(joined.groupName));
+        account.reload();
+        props.onJoined();
+        void navigate(membersPath(joined.groupId));
+        return;
+      }
+      const view = await declineInvitation(invitationId);
+      setInvitations(view.invitations);
+      notify(copy.invitationDeclined);
+      setProblems([]);
+    } catch (error) {
+      setProblems(problemsOf(error));
+    } finally {
+      setBusyId(null);
+    }
+  };
+  if (invitations.length === 0) {
+    return (
+      <>
+        <ProblemList problems={problems} />
+        <Paragraph tone={TextTone.SOFT}>{copy.emptyInvitations}</Paragraph>
+      </>
+    );
+  }
+  return (
+    <Stack gap={Space.MEDIUM}>
+      <Paragraph tone={TextTone.SOFT}>{pendingInvitationsText(invitations.length)}</Paragraph>
+      <ProblemList problems={problems} />
+      <List look={ListLook.BOXED}>
+        {invitations.map((invitation) => (
+          <ListItem key={invitation.id}>
+            <InvitationRow
+              invitation={invitation}
+              isBusy={busyId === invitation.id}
+              onAnswer={(isAccepted) => void answer(invitation.id, isAccepted)}
+            />
+          </ListItem>
+        ))}
+      </List>
+    </Stack>
+  );
+}
+
+function InvitationRow(props: InvitationRowProps): ReactNode {
+  const { invitation } = props;
+  return (
+    <Stack
+      align={Alignment.CENTER}
+      direction={Direction.ROW}
+      gap={Space.MEDIUM}
+      isColumnOnPhone
+      justify={Justification.BETWEEN}
+    >
+      <Stack gap={Space.XXSMALL}>
+        <Text weight={TextWeight.SEMIBOLD}>{invitation.groupName}</Text>
+        <Text size={TextSize.SMALL} tone={TextTone.FAINT}>
+          {receivedInvitationText(
+            invitation.inviterName,
+            invitation.memberCount,
+            formatLocalDay(invitation.createdAt),
+          )}
+        </Text>
+      </Stack>
+      <Stack direction={Direction.ROW} gap={Space.SMALL}>
+        <Button
+          icon={IconKind.CLOSE}
+          isDisabled={props.isBusy}
+          onClick={() => props.onAnswer(false)}
+          size={ButtonSize.SMALL}
+          tone={ButtonTone.SECONDARY}
+        >
+          {copy.declineInvitation}
+        </Button>
+        <Button
+          icon={IconKind.CHECK}
+          isBusy={props.isBusy}
+          onClick={() => props.onAnswer(true)}
+          size={ButtonSize.SMALL}
+        >
+          {copy.acceptInvitation}
+        </Button>
+      </Stack>
+    </Stack>
+  );
+}
+
+type InvitationListProps = {
+  onJoined: () => void;
+  view: InvitationsView;
+};
+
+type InvitationRowProps = {
+  invitation: ReceivedInvitation;
+  isBusy: boolean;
+  onAnswer: (isAccepted: boolean) => void;
+};
+
+type ReceivedInvitationsProps = {
+  onJoined: () => void;
+};

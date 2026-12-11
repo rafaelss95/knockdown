@@ -1,5 +1,5 @@
 import type { Ports } from '#source/application/ports.ts';
-import type { CreatedGroup } from '#source/contract/api.ts';
+import type { CreatedGroup, InvitationsView } from '#source/contract/api.ts';
 import {
   developmentAuthentication,
   refuseEveryone,
@@ -37,6 +37,16 @@ export async function jsonOf<T>(pending: Promise<Response>): Promise<T> {
 export async function newGroupPath(client: ApiClient): Promise<string> {
   const created = await jsonOf<CreatedGroup>(client.post('/api/groups', { name: 'Partners' }));
   return `/api/groups/${created.group.id}`;
+}
+
+export async function joinGroup(ports: Ports, groupPath: string, email: string): Promise<void> {
+  const owner = apiClient(ports);
+  await owner.post(`${groupPath}/invitations`, { email });
+  const invitee = apiClient(ports, email);
+  const received = await jsonOf<InvitationsView>(invitee.get('/api/invitations'));
+  for (const invitation of received.invitations) {
+    await invitee.post(`/api/invitations/${invitation.id}/accept`, {});
+  }
 }
 
 export type ApiClient = {

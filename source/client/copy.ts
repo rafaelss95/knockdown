@@ -77,6 +77,7 @@ const stateNames: Readonly<Record<string, string>> = {
   TO: 'Tocantins',
 };
 export const copy = {
+  acceptInvitation: 'Aceitar',
   accessIdentity: 'identidade do Cloudflare Access',
   activeFilters: 'Filtros ativos',
   activityTitle: 'O que mudou',
@@ -171,6 +172,7 @@ export const copy = {
   calculationPending: 'Não calculado',
   cancel: 'Cancelar',
   cancelBid: 'Voltar sem registrar',
+  cancelInvitation: 'Cancelar convite',
   cardsMoved: 'Cards movidos',
   caseReturn: 'Retorno',
   caseSale: 'Venda',
@@ -256,6 +258,7 @@ export const copy = {
   debtorToldOfDates: 'Extrajudicial: o devedor foi avisado das datas do leilão?',
   decisionRules: 'Regras de decisão',
   declaredDebts: 'Dívidas que o edital declara',
+  declineInvitation: 'Recusar',
   defaultsNotice:
     'Os vereditos usam os valores padrão do sistema, e os cards ainda não andam sozinhos por eles. Ajuste as premissas e salve a meta de retorno do grupo.',
   deposit: 'Caução',
@@ -307,6 +310,8 @@ export const copy = {
   emptyDebts: 'Nenhuma dívida registrada ainda.',
   emptyFilteredLots: 'Nenhum lote atende a esses filtros.',
   emptyGroups: 'Crie um grupo para acompanhar lotes com seus sócios.',
+  emptyInvitations:
+    'Nenhum convite encontrado nesta conta. Confira o e-mail do convite ou peça ao admin que convide de novo.',
   emptyOpportunities:
     'Ainda não há lotes. Importe a lista da CAIXA de um estado ou adicione um lote à mão.',
   emptyReviews: 'Nenhuma revisão registrada ainda.',
@@ -400,8 +405,13 @@ export const copy = {
   incomeTaxNote:
     'O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.',
   interest: 'Juros',
+  invitationDeclined: 'Convite recusado.',
+  invitationSent: 'Convite enviado. A pessoa aparece como pendente até aceitar.',
   inviteByEmail: 'Convidar por e-mail',
   join: 'Entrar neste negócio',
+  joinWithInvitation: 'Entrar com convite',
+  joinWithInvitationNote:
+    'O admin de um grupo convida pelo seu e-mail. Os convites para o e-mail desta conta aparecem aqui. Não existe código público para entrar.',
   joinWithInvite: 'Entrar com convite',
   kind: 'Tipo de imóvel',
   kinds: 'Tipos de imóvel',
@@ -457,7 +467,6 @@ export const copy = {
   medianDecision: 'Tempo mediano da importação à decisão da triagem',
   member: 'Membro',
   memberActions: 'Ações do membro',
-  memberAdded: 'Pessoa adicionada ao grupo.',
   members: 'Membros',
   menu: 'Menu',
   metric: 'Item',
@@ -785,7 +794,10 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
   active: 'Este lote não está arquivado.',
   'admin-only': 'Só o admin do grupo pode fazer isso.',
+  'already-invited': 'Essa pessoa já tem um convite pendente para este grupo.',
+  'already-member': 'Essa pessoa já é membro do grupo.',
   amount: 'Um valor está negativo ou não é um número válido.',
+  answered: 'Este convite já foi respondido ou cancelado.',
   'appraisal-date': 'Digite uma data válida para o laudo.',
   archived: 'Este lote está arquivado. Desarquive antes de mudar a etapa.',
   'attachment-count': 'Digite a quantidade de penhoras como um número inteiro.',
@@ -1373,6 +1385,36 @@ export function groupSummaryText(memberCount: number, adminName: string): string
   return adminName.length === 0 ? members : `${members} · admin: ${adminName}`;
 }
 
+export function joinedToastText(groupName: string): string {
+  return `Você entrou no ${groupName}.`;
+}
+
+export function pendingInvitationsText(count: number): string {
+  const invitations = count === 1 ? '1 convite pendente' : `${String(count)} convites pendentes`;
+  return `Você tem ${invitations}. Ao aceitar, terá acesso aos lotes e decisões do grupo.`;
+}
+
+export function receivedInvitationText(
+  inviterName: string,
+  memberCount: number,
+  date: string,
+): string {
+  const partners = memberCount === 1 ? '1 sócio' : `${String(memberCount)} sócios`;
+  return `Convite de ${inviterName} · ${partners} · enviado em ${date}`;
+}
+
+export function pendingInvitationsTitle(count: number): string {
+  return `Convites pendentes · ${String(count)}`;
+}
+
+export function invitationSentText(date: string): string {
+  return `convite enviado em ${date} · ainda não aceitou`;
+}
+
+export function cancelInvitationText(email: string): string {
+  return `O convite para ${email} deixa de valer. Você pode convidar de novo depois.`;
+}
+
 export function removeMemberText(name: string): string {
   return `${name} perde o acesso aos lotes e às decisões do grupo. O que já registrou continua no histórico.`;
 }
@@ -1906,6 +1948,8 @@ export function settingsPartLabel(part: SettingsPart): string {
   switch (part) {
     case SettingsPart.ASSUMPTIONS:
       return 'Alterou as premissas do grupo';
+    case SettingsPart.INVITATION:
+      return 'Convidou uma pessoa';
     case SettingsPart.MEMBER:
       return 'Adicionou um membro';
     case SettingsPart.NAME:

@@ -24,6 +24,8 @@ import type {
   ArchivedLotsView,
   ClassifyRequest,
   SelectionResultView,
+  InvitationsView,
+  JoinedGroupView,
 } from '#source/contract/api.ts';
 import type { GroupRole } from '#source/domain/group.ts';
 import { callApi, linkOf } from '#source/client/api/transport.ts';
@@ -81,8 +83,30 @@ export async function loadSettings(groupId: string): Promise<SettingsView> {
   return callApi(endpoints.settings, { body: null, parameters: { groupId } });
 }
 
-export async function addMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
-  return callApi(endpoints.addMember, { body: request, parameters: { groupId } });
+export async function inviteMember(groupId: string, request: MemberRequest): Promise<SettingsView> {
+  return callApi(endpoints.inviteMember, { body: request, parameters: { groupId } });
+}
+
+export async function cancelInvitation(
+  groupId: string,
+  invitationId: string,
+): Promise<SettingsView> {
+  return callApi(endpoints.cancelInvitation, {
+    body: {},
+    parameters: { groupId, invitationId },
+  });
+}
+
+export async function loadInvitations(): Promise<InvitationsView> {
+  return callApi(endpoints.myInvitations, { body: null, parameters: {} });
+}
+
+export async function acceptInvitation(invitationId: string): Promise<JoinedGroupView> {
+  return callApi(endpoints.acceptInvitation, { body: {}, parameters: { invitationId } });
+}
+
+export async function declineInvitation(invitationId: string): Promise<InvitationsView> {
+  return callApi(endpoints.declineInvitation, { body: {}, parameters: { invitationId } });
 }
 
 export async function saveAssumptions(

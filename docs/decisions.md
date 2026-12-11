@@ -484,6 +484,12 @@ Each membership carries a role, admin or partner (migration 0021), and the creat
 
 Why: the old screens show admins who edit the group, invite, and remove members, and partners who only see. Keeping at least one admin means somebody can always manage the group.
 
+### D-85 A person joins a group by accepting an invitation
+
+`POST /api/groups/:groupId/invitations` records a pending invitation for an e-mail (migration 0022) in place of adding the person at once, and `POST /api/groups/:groupId/invitations/:invitationId/cancel` cancels it. `GET /api/invitations` lists the pending invitations for the e-mail of the person signed in, and `POST /api/invitations/:invitationId/accept` or `/decline` answers one. Only the person with that e-mail sees or answers an invitation, and an answered or canceled invitation cannot be answered again. Knockdown does not send the invitation by e-mail yet, so the admin tells the person to sign in.
+
+Why: the old screens show a pending invitation that the person accepts or declines, and nobody should enter a group with money at stake without agreeing to it.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

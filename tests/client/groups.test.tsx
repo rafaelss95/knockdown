@@ -1,10 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import type { CreatedGroup } from '#source/contract/api.ts';
 import { createGroup, groupsOf, signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 
+const INVITEE_EMAIL = 'invitee@example.test';
+const INVITATION_COUNT = 2;
 const OWNER_EMAIL = 'owner@example.test';
 const FIRST_REQUEST_COUNT = 2;
 
@@ -136,4 +140,43 @@ test('discards a typed form after confirming', async () => {
   expect(within(fresh).getByLabelText('Nome do grupo')).toHaveValue('');
   fireEvent.click(within(fresh).getByRole('button', { name: 'Cancelar' }));
   await dialogClosed();
+});
+
+test('joins a group with an invitation and declines another', async () => {
+  const worker = serveLocalWorker(undefined, INVITEE_EMAIL);
+  const owner = apiClient(worker.ports);
+  const aracaju = await newGroupPath(owner);
+  await owner.post(`${aracaju}/invitations`, { email: INVITEE_EMAIL });
+  const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: 'Lagarto' }));
+  await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
+  openApplication('/groups');
+  const join = await openDialog(document.body, 'Entrar com convite');
+  await expect(
+    within(join).findByText(
+      'Você tem 2 convites pendentes. Ao aceitar, terá acesso aos lotes e decisões do grupo.',
+    ),
+  ).resolves.toBeVisible();
+  expect(
+    within(join).getAllByText(/^Convite de owner · 1 sócio · enviado em \d{2}\/\d{2}$/u),
+  ).toHaveLength(INVITATION_COUNT);
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const lagarto = within(join).getByText('Lagarto').closest('li') ?? join;
+  fireEvent.click(within(lagarto).getByRole('button', { name: 'Recusar' }));
+  await expect(screen.findByText('Convite recusado.')).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(within(join).queryByText('Lagarto')).toBeNull();
+  });
+  fireEvent.click(within(join).getByRole('button', { name: 'Aceitar' }));
+  await expect(screen.findByText('Você entrou no Partners.')).resolves.toBeVisible();
+  await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
+  expect(window.location.pathname).toBe(`${aracaju.replace('/api', '')}/settings`);
+});
+
+test('says when the account has no invitation', async () => {
+  serveLocalWorker();
+  openApplication('/groups');
+  const join = await openDialog(document.body, 'Entrar com convite');
+  await expect(
+    within(join).findByText(/^Nenhum convite encontrado nesta conta/u),
+  ).resolves.toBeVisible();
 });

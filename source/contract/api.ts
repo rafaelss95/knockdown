@@ -2,6 +2,11 @@ import type { LotAnalysis } from '#source/application/analysis.ts';
 import type { GroupBid } from '#source/application/bids.ts';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal.ts';
 import type { SimulatedGroup } from '#source/application/group-simulation.ts';
+import type {
+  AcceptedInvitation,
+  PendingInvitation,
+  ReceivedInvitation,
+} from '#source/application/invitations.ts';
 import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter.ts';
 import type { ImportSummary } from '#source/application/list-import.ts';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings.ts';
@@ -280,9 +285,16 @@ export type SelectionResultView = SelectionResult;
 
 export type SettingsView = {
   details: GroupDetails;
+  invitations: readonly PendingInvitation[];
   isAdmin: boolean;
   metrics: PilotMetrics;
 };
+
+export type InvitationsView = {
+  invitations: readonly ReceivedInvitation[];
+};
+
+export type JoinedGroupView = AcceptedInvitation;
 
 export type ShareModeRequest = {
   shareMode: ShareMode;

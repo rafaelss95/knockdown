@@ -19,6 +19,7 @@ import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/gro
 
 export enum SettingsPart {
   ASSUMPTIONS = 'assumptions',
+  INVITATION = 'invitation',
   MEMBER = 'member',
   NAME = 'name',
   REMOVAL = 'removal',
@@ -30,11 +31,16 @@ export enum SettingsPart {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = 40;
 
-export async function signIn(ports: Ports, email: string): Promise<Person> {
+export function checkedEmail(email: string): string {
   const normalized = email.trim().toLowerCase();
   if (!emailPattern.test(normalized)) {
     throw new ValidationError(['email']);
   }
+  return normalized;
+}
+
+export async function signIn(ports: Ports, email: string): Promise<Person> {
+  const normalized = checkedEmail(email);
   const existing = await ports.people.findByEmail(normalized);
   if (existing != null) {
     return existing;

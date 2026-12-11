@@ -6,6 +6,7 @@ import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/d
 import type { ChecklistAnswer } from '#source/domain/diligence.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import type { InvitationStatus } from '#source/domain/invitation.ts';
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { FieldVersion } from '#source/domain/lot-evidence.ts';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
@@ -268,6 +269,23 @@ export type ImportRepository = {
   save: (changes: ImportChanges) => Promise<void>;
 };
 
+export type Invitation = {
+  createdAt: string;
+  email: string;
+  groupId: string;
+  id: string;
+  invitedBy: string;
+  status: InvitationStatus;
+};
+
+export type InvitationRepository = {
+  add: (invitation: Invitation) => Promise<void>;
+  answer: (invitationId: string, status: InvitationStatus, answeredAt: string) => Promise<void>;
+  find: (invitationId: string) => Promise<Invitation | null>;
+  pendingForEmail: (email: string) => Promise<readonly Invitation[]>;
+  pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
+};
+
 export type ListCheck = {
   isAvailable: boolean;
   status: number;
@@ -396,6 +414,7 @@ export type Ports = {
   identifiers: IdentifierSource;
   importFiles: ImportFileRepository;
   imports: ImportRepository;
+  invitations: InvitationRepository;
   listProbe: ListProbe;
   listSearches: ListSearchRepository;
   listingPages: ListingPages;

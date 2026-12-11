@@ -6,6 +6,7 @@ import { ComparableProblem } from '#source/domain/comparable.ts';
 import { DebtProblem } from '#source/domain/debt.ts';
 import { EvidenceProblem } from '#source/domain/evidence.ts';
 import { GroupSettingsProblem } from '#source/domain/group.ts';
+import { InvitationProblem } from '#source/domain/invitation.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { SelectionProblem } from '#source/domain/lot-selection.ts';
 import { ManualMoveProblem } from '#source/domain/pipeline.ts';
@@ -47,6 +48,7 @@ test('explains every problem the domain and the API can report', () => {
     EvidenceProblem,
     FieldProblem,
     GroupSettingsProblem,
+    InvitationProblem,
     ManualMoveProblem,
     ReviewProblem,
     SaleTermsProblem,

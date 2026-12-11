@@ -4,7 +4,7 @@ import { markupProblems } from '#tests/client/clean-markup.ts';
 import { dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { panelSection } from '#tests/client/sections.ts';
-import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
+import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client.ts';
 
 const PARTNER_EMAIL = 'partner@example.test';
 
@@ -21,11 +21,12 @@ function section(name: string): HTMLElement {
   return panelSection(name);
 }
 
-test('adds a member and refuses an invalid e-mail', async () => {
+test('invites a person, shows the invitation as pending, and cancels it', async () => {
   const groupId = await openMembers();
   const members = section('Sócios');
   expect(members).toHaveTextContent('owner@example.test');
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
+  expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
   const invite = await openDialog(document.body, 'Convidar por e-mail');
   const email = within(invite).getByLabelText('E-mail');
   fireEvent.input(email, { target: { value: 'nobody' } });
@@ -37,19 +38,37 @@ test('adds a member and refuses an invalid e-mail', async () => {
   fireEvent.input(email, { target: { value: 'partner@example.test' } });
   fireEvent.click(within(invite).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();
-  await waitFor(() => {
-    expect(section('Sócios')).toHaveTextContent('partner@example.test');
-  });
-  const toast = await screen.findByText('Pessoa adicionada ao grupo.');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const toast = await screen.findByText(
+    'Convite enviado. A pessoa aparece como pendente até aceitar.',
+  );
   fireEvent.click(toast.closest('.toast')?.querySelector('.toast-close') ?? toast);
-  await waitFor(() => {
-    expect(screen.queryByText('Pessoa adicionada ao grupo.')).toBeNull();
-  });
+  const pending = section('Convites pendentes · 1');
+  expect(pending).toHaveTextContent('partner@example.test');
+  expect(pending).toHaveTextContent(/convite enviado em \d{2}\/\d{2} · ainda não aceitou/u);
+  expect(section('Sócios')).not.toHaveTextContent('partner@example.test');
   expect(within(section('Sócios')).getByText('Admin')).not.toHaveAttribute('data-example');
-  expect(within(section('Sócios')).getByText('sócio')).not.toHaveAttribute('data-example');
   expect(section('Métricas do piloto')).toHaveTextContent('Não calculado');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const again = await openDialog(document.body, 'Convidar por e-mail');
+  fireEvent.input(within(again).getByLabelText('E-mail'), {
+    target: { value: 'partner@example.test' },
+  });
+  fireEvent.click(within(again).getByRole('button', { name: 'Salvar' }));
+  await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
+    'Essa pessoa já tem um convite pendente para este grupo.',
+  );
+  fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
+  const discard = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  fireEvent.click(within(discard).getByRole('button', { name: 'Confirmar' }));
+  await dialogClosed();
+  const confirm = await openDialog(pending, 'Cancelar convite');
+  expect(
+    within(confirm).getByText(/O convite para partner@example.test deixa de valer/u),
+  ).toBeVisible();
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
+  await waitFor(() => {
+    expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
+  });
 });
 
 test('lets the admin rename the group and shows the admin in the summary', async () => {
@@ -79,7 +98,7 @@ test('shows a partner the group without the way to edit it', async () => {
   const worker = serveLocalWorker(undefined, PARTNER_EMAIL);
   const owner = apiClient(worker.ports);
   const groupPath = await newGroupPath(owner);
-  await owner.post(`${groupPath}/members`, { email: PARTNER_EMAIL });
+  await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
   expect(screen.getByText('2 membros · admin: owner')).toBeVisible();
@@ -94,8 +113,8 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   const worker = serveLocalWorker();
   const owner = apiClient(worker.ports);
   const groupPath = await newGroupPath(owner);
-  await owner.post(`${groupPath}/members`, { email: PARTNER_EMAIL });
-  await owner.post(`${groupPath}/members`, { email: 'third@example.test' });
+  await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
+  await joinGroup(worker.ports, groupPath, 'third@example.test');
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(screen.findByText('3 membros · admin: owner')).resolves.toBeVisible();
   const members = section('Sócios');

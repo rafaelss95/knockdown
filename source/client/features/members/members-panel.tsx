@@ -2,8 +2,20 @@ import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { SettingsView } from '#source/contract/api.ts';
 import { initialsOf } from '#source/client/account.ts';
-import { addMember, changeRole, removeMember, renameGroup } from '#source/client/api/groups.ts';
-import { copy, removeMemberText } from '#source/client/copy.ts';
+import {
+  cancelInvitation,
+  changeRole,
+  inviteMember,
+  removeMember,
+  renameGroup,
+} from '#source/client/api/groups.ts';
+import {
+  cancelInvitationText,
+  copy,
+  invitationSentText,
+  pendingInvitationsTitle,
+  removeMemberText,
+} from '#source/client/copy.ts';
 import { RowActions } from '#source/client/design-system/action-group.tsx';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
@@ -14,12 +26,26 @@ import { EmailField } from '#source/client/design-system/fields/email-field.tsx'
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
+import { formatLocalDay } from '#source/client/format.ts';
 import { formText } from '#source/client/forms.ts';
 import { GroupRole } from '#source/domain/group.ts';
 
@@ -84,10 +110,10 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
 export function InviteForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
   const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => addMember(props.groupId, { email: formText(form, 'email') }));
+    action.run(async () => inviteMember(props.groupId, { email: formText(form, 'email') }));
   return (
     <FormDialog
-      doneText={copy.memberAdded}
+      doneText={copy.invitationSent}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
@@ -100,6 +126,50 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
     >
       <EmailField isRequired label={copy.email} name="email" />
     </FormDialog>
+  );
+}
+
+export function InvitationsPanel(props: SettingsPartProps): ReactNode {
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const { invitations } = props.view;
+  if (invitations.length === 0) {
+    return null;
+  }
+  return (
+    <Panel look={PanelStyle.PLAIN} title={pendingInvitationsTitle(invitations.length)}>
+      <ProblemList problems={action.problems()} />
+      <List look={ListLook.DIVIDED}>
+        {invitations.map((invitation) => (
+          <ListItem key={invitation.id}>
+            <Stack
+              align={Alignment.CENTER}
+              direction={Direction.ROW}
+              gap={Space.MEDIUM}
+              justify={Justification.BETWEEN}
+            >
+              <Stack gap={Space.XXSMALL}>
+                <Text weight={TextWeight.SEMIBOLD}>{invitation.email}</Text>
+                <Text size={TextSize.SMALL} tone={TextTone.FAINT}>
+                  {invitationSentText(formatLocalDay(invitation.createdAt))}
+                </Text>
+              </Stack>
+              {props.view.isAdmin ? (
+                <ConfirmDialog
+                  isBusy={action.isSaving()}
+                  onConfirm={async () =>
+                    action.run(async () => cancelInvitation(props.groupId, invitation.id))
+                  }
+                  text={cancelInvitationText(invitation.email)}
+                  title={copy.cancelInvitation}
+                  triggerIcon={IconKind.CLOSE}
+                  triggerLabel={copy.cancelInvitation}
+                />
+              ) : null}
+            </Stack>
+          </ListItem>
+        ))}
+      </List>
+    </Panel>
   );
 }
 

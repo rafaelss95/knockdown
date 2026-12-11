@@ -13,6 +13,7 @@ import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { GroupList } from '#source/client/features/groups/group-list.tsx';
+import { JoinDialog } from '#source/client/features/groups/join-dialog.tsx';
 import { formText } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { membersPath } from '#source/client/paths.ts';
@@ -23,7 +24,12 @@ export function GroupsScreen(): ReactNode {
   return (
     <>
       <PageHeader
-        actions={<NewGroupDialog />}
+        actions={
+          <>
+            <JoinDialog />
+            <NewGroupDialog />
+          </>
+        }
         subtitle={account.view == null ? null : groupsSubtitleText(account.view.groups.length)}
         title={copy.myGroups}
       />

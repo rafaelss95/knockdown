@@ -10,6 +10,7 @@ import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel.tsx';
 import {
   EditGroupForm,
+  InvitationsPanel,
   InviteForm,
   MembersPanel,
 } from '#source/client/features/members/members-panel.tsx';
@@ -54,6 +55,7 @@ export function MembersScreen(): ReactNode {
             main={
               <>
                 <MembersPanel groupId={groupId} onView={handleView} view={view} />
+                <InvitationsPanel groupId={groupId} onView={handleView} view={view} />
                 <PilotPanel view={view} />
               </>
             }
