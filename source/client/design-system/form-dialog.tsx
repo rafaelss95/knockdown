@@ -3,9 +3,9 @@ import { useState } from 'react';
 import type { ButtonSize } from '#source/client/design-system/button.tsx';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
 import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
-import { copy } from '#source/client/copy.ts';
 import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
 import { ConfirmModal } from '#source/client/design-system/confirm-dialog.tsx';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
@@ -43,7 +43,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
                   onClick={() => (isEdited ? setIsAsking(true) : close())}
                   tone={ButtonTone.SECONDARY}
                 >
-                  {copy.cancel}
+                  {designText().cancel}
                 </Button>
                 <Button isBusy={props.isSaving || isSubmitting} isSubmit>
                   {props.submitLabel}
@@ -88,8 +88,8 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
       isOpen={props.isOpen}
       onCancel={props.onKeep}
       onConfirm={props.onDiscard}
-      text={copy.discardText}
-      title={copy.discardTitle}
+      text={designText().discardText}
+      title={designText().discardTitle}
     />
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
-import { copy } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 
 const TOAST_TIMEOUT_IN_MILLISECONDS = 4000;
@@ -32,7 +32,7 @@ function ToastList(): ReactNode {
     <Toast.Root className="toast" key={toast.id} toast={toast}>
       <Icon kind={IconKind.CHECK} />
       <Toast.Description className="toast-text" />
-      <Toast.Close aria-label={copy.close} className="toast-close">
+      <Toast.Close aria-label={designText().close} className="toast-close">
         <Icon kind={IconKind.CLOSE} />
       </Toast.Close>
     </Toast.Root>

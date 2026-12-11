@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FieldProps, InputFormat } from '#source/client/design-system/text-input.tsx';
-import { copy } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { groupedDecimal } from '#source/client/design-system/masks.ts';
 import { TextInput } from '#source/client/design-system/text-input.tsx';
 
@@ -16,5 +16,5 @@ export function MoneyField(props: FieldProps): ReactNode {
 }
 
 function moneyLabel(label: string): string {
-  return label.endsWith(copy.moneySuffix) ? label : `${label} ${copy.moneySuffix}`;
+  return label.endsWith(designText().moneySuffix) ? label : `${label} ${designText().moneySuffix}`;
 }

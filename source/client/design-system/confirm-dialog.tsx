@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
-import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Dialog } from '#source/client/design-system/dialog.tsx';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 
@@ -62,10 +62,10 @@ function ConfirmBody(props: ConfirmBodyProps): ReactNode {
       </Paragraph>
       <div className="dialog-actions">
         <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
-          {copy.cancel}
+          {designText().cancel}
         </Button>
         <Button isBusy={props.isBusy} onClick={props.onConfirm} tone={ButtonTone.DANGER}>
-          {copy.confirm}
+          {designText().confirm}
         </Button>
       </div>
     </div>

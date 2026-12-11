@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { copy } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { ListView } from '#source/client/design-system/view-preference.ts';
 
 export function ViewToggle(props: ViewToggleProps): ReactNode {
   return (
-    <fieldset aria-label={copy.viewLabel} className="view-toggle">
+    <fieldset aria-label={designText().viewLabel} className="view-toggle">
       <button
         aria-pressed={props.view === ListView.TABLE ? 'true' : 'false'}
         className="view-option"
@@ -13,7 +13,7 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
         type="button"
       >
         <Icon kind={IconKind.LIST} />
-        {copy.viewTable}
+        {designText().viewTable}
       </button>
       <button
         aria-pressed={props.view === ListView.CARDS ? 'true' : 'false'}
@@ -22,7 +22,7 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
         type="button"
       >
         <Icon kind={IconKind.GRID} />
-        {copy.viewCards}
+        {designText().viewCards}
       </button>
     </fieldset>
   );

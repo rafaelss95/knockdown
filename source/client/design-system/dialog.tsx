@@ -5,8 +5,8 @@ import { useState } from 'react';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
 import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
-import { copy } from '#source/client/copy.ts';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button.tsx';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { FormEdit } from '#source/client/design-system/form-edit.ts';
 import { Icon, IconKind as Icons } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
@@ -163,8 +163,8 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
               {props.isCloseShown ? (
-                <Tooltip label={copy.close}>
-                  <Drawer.Close aria-label={copy.close} className="dialog-close">
+                <Tooltip label={designText().close}>
+                  <Drawer.Close aria-label={designText().close} className="dialog-close">
                     <Icon kind={Icons.CLOSE} />
                   </Drawer.Close>
                 </Tooltip>
@@ -185,8 +185,8 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
             <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
             {props.headAction}
             {props.isCloseShown ? (
-              <Tooltip label={copy.close}>
-                <BaseDialog.Close aria-label={copy.close} className="dialog-close">
+              <Tooltip label={designText().close}>
+                <BaseDialog.Close aria-label={designText().close} className="dialog-close">
                   <Icon kind={Icons.CLOSE} />
                 </BaseDialog.Close>
               </Tooltip>
@@ -232,8 +232,8 @@ export function Sheet(props: SheetProps): ReactNode {
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
               {props.isCloseShown === false ? null : (
-                <Tooltip label={copy.close}>
-                  <Drawer.Close aria-label={copy.close} className="dialog-close">
+                <Tooltip label={designText().close}>
+                  <Drawer.Close aria-label={designText().close} className="dialog-close">
                     <Icon kind={Icons.CLOSE} />
                   </Drawer.Close>
                 </Tooltip>

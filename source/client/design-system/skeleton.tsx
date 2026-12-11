@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { copy } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 
 export enum SkeletonVariant {
@@ -14,7 +14,7 @@ export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
   const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
   const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (
-    <output aria-busy="true" aria-label={copy.loading} className="skeleton">
+    <output aria-busy="true" aria-label={designText().loading} className="skeleton">
       <div className="skeleton-header">
         <span className="skeleton-bar" data-size="title" />
         <span className="skeleton-bar" data-size="line" />
@@ -31,7 +31,7 @@ export function ListSkeleton(props: ScreenSkeletonProps): ReactNode {
   const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
   const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (
-    <output aria-busy="true" aria-label={copy.loading} className="skeleton">
+    <output aria-busy="true" aria-label={designText().loading} className="skeleton">
       <SkeletonRows columns={columns} rows={rows} variant={variant} />
     </output>
   );

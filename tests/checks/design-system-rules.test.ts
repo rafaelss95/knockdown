@@ -57,6 +57,7 @@ test('keeps the design system free of the app and its text in the typography pri
   ].join('\n');
   const composite = join(client, 'design-system', 'figure-list.tsx');
   expect(designSystemProblems(composite, imports)).toEqual([
+    `${composite} imports #source/client/copy.ts; the design system knows nothing of the app`,
     `${composite} imports #source/client/paths.ts; the design system knows nothing of the app`,
     `${composite} imports #source/client/features/shell/shell.tsx; the design system knows nothing of the app`,
   ]);

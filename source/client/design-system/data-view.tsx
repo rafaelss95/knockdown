@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { copy } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
 import { SelectCheck } from '#source/client/design-system/select-check.tsx';
 import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
@@ -231,7 +231,7 @@ function alignmentOf<T>(column: DataColumn<T>): string | undefined {
 
 function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
   const value = column.value(row);
-  return value == null || value === '' ? copy.emptyCell : value;
+  return value == null || value === '' ? designText().emptyCell : value;
 }
 
 export type DataColumn<T> = {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { useId, useState } from 'react';
-import { rangeText } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 
 export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
   const [values, setValues] = useState<readonly number[]>([props.low, props.high]);
@@ -12,7 +12,9 @@ export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
       <p className="field-label" id={labelId}>
         {props.label}
       </p>
-      <output className="field-value">{rangeText(props.format(low), props.format(high))}</output>
+      <output className="field-value">
+        {designText().rangeText(props.format(low), props.format(high))}
+      </output>
       <Slider.Root
         aria-labelledby={labelId}
         className="slider"

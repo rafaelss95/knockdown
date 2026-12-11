@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { problemText } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
 import { List, ListItem } from '#source/client/design-system/list.tsx';
@@ -15,7 +15,7 @@ export function ProblemList(props: ProblemListProps): ReactNode {
               <Icon kind={IconKind.ALERT} />
             </Text>
             <Text size={TextSize.BODY} tone={TextTone.DANGER}>
-              {problemText(problem)}
+              {designText().problemText(problem)}
             </Text>
           </Stack>
         </ListItem>

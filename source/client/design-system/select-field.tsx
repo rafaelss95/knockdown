@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
 import type { SelectOption } from '#source/client/design-system/select.tsx';
-import { copy } from '#source/client/copy.ts';
+import { designText } from '#source/client/design-system/design-text.ts';
 import { Select } from '#source/client/design-system/select.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
 
@@ -20,7 +20,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
           name={props.name}
           onChange={props.onChange}
           options={props.options}
-          placeholder={props.placeholder ?? copy.chooseOption}
+          placeholder={props.placeholder ?? designText().chooseOption}
           value={props.value}
         />
       ) : (
@@ -31,7 +31,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
                 id={id}
                 isDisabled
                 options={props.options}
-                placeholder={props.placeholder ?? copy.chooseOption}
+                placeholder={props.placeholder ?? designText().chooseOption}
                 value={props.value}
               />
             </div>
