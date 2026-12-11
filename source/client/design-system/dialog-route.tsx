@@ -1,10 +1,29 @@
 import type { ReactNode } from 'react';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, Suspense, useContext, useEffect, useRef, useState } from 'react';
+import { ListSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 
+const LOADING_COLUMN_COUNT = 2;
+const LOADING_ROW_COUNT = 3;
 const DialogRouterContext = createContext<DialogRouter | null>(null);
 
 export function DialogRouterProvider(props: DialogRouterProviderProps): ReactNode {
   return <DialogRouterContext value={props.value}>{props.children}</DialogRouterContext>;
+}
+
+export function DialogBody(props: DialogBodyProps): ReactNode {
+  return <Suspense fallback={<DialogLoading />}>{props.children}</Suspense>;
+}
+
+function DialogLoading(): ReactNode {
+  const hold = useContext(DialogRouterContext)?.hold;
+  useEffect(() => hold?.(), [hold]);
+  return (
+    <ListSkeleton
+      columnCount={LOADING_COLUMN_COUNT}
+      rowCount={LOADING_ROW_COUNT}
+      variant={SkeletonVariant.FORM}
+    />
+  );
 }
 
 export function dialogRoute(name: string, id: string): string {
@@ -81,8 +100,13 @@ type DialogOpenOptions = {
   route: string | null;
 };
 
+type DialogBodyProps = {
+  children: ReactNode;
+};
+
 export type DialogRouter = {
   close: (route: string) => void;
+  hold: () => () => void;
   open: (route: string) => void;
   openRoutes: readonly string[];
   register: (route: string) => () => void;

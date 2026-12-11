@@ -59,6 +59,7 @@ test('writes an open dialog into the route and closes it from there', async () =
     close: (route: string) => {
       routes.splice(routes.indexOf(route), 1);
     },
+    hold: vi.fn<() => () => void>(() => vi.fn<() => void>()),
     open: (route: string) => {
       routes.push(route);
     },
@@ -101,6 +102,7 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   const changed = vi.fn<(isOpen: boolean) => void>();
   const router = {
     close: vi.fn<(route: string) => void>(),
+    hold: vi.fn<() => () => void>(() => vi.fn<() => void>()),
     open: (route: string) => {
       opened.push(route);
     },

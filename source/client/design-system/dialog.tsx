@@ -3,7 +3,7 @@ import { Drawer } from '@base-ui/react/drawer';
 import type { DialogFrameProps } from '#source/client/design-system/dialog-frame';
 import { designText } from '#source/client/design-system/design-text';
 import { DialogFrame } from '#source/client/design-system/dialog-frame';
-import { useDialogOpen } from '#source/client/design-system/dialog-route';
+import { DialogBody, useDialogOpen } from '#source/client/design-system/dialog-route';
 import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
 import { CloseIcon } from '#source/client/design-system/icon';
@@ -103,7 +103,9 @@ export function Sheet(props: SheetProps): ReactNode {
                 </Tooltip>
               )}
             </header>
-            <Drawer.Content className="sheet-content">{props.children}</Drawer.Content>
+            <Drawer.Content className="sheet-content">
+              <DialogBody>{props.children}</DialogBody>
+            </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

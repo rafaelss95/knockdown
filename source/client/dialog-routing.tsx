@@ -23,6 +23,7 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
       close: (route) => {
         changeDialogs(navigate, (routes) => routes.filter((each) => each !== route));
       },
+      hold: holdAddress,
       open: (route) => {
         changeDialogs(navigate, (routes) => (routes.includes(route) ? routes : [...routes, route]));
       },
@@ -72,6 +73,15 @@ export function usePendingWork(isPending: boolean): void {
       announce();
     };
   }, [isPending]);
+}
+
+function holdAddress(): () => void {
+  address.pendingCount += 1;
+  announce();
+  return () => {
+    address.pendingCount -= 1;
+    announce();
+  };
 }
 
 function registerRoute(route: string): () => void {

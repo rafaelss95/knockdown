@@ -10,11 +10,8 @@ import { PageForm } from '#source/client/design-system/page-form';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
-import {
-  linkEntryProblems,
-  NewLotFields,
-  newLotFrom,
-} from '#source/client/features/common/new-lot-form';
+import { NewLotFields } from '#source/client/features/common/new-lot-fields';
+import { linkEntryProblems, newLotFrom } from '#source/client/features/common/new-lot-request';
 import { submittedForm } from '#source/client/forms';
 import { usePageTitle } from '#source/client/page-title';
 import { lotPath } from '#source/client/paths';

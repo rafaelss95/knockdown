@@ -7,6 +7,7 @@ import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Button, ButtonTone } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { DialogBody } from '#source/client/design-system/dialog-route';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { submittedForm } from '#source/client/forms';
@@ -65,7 +66,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
               }
             }}
           >
-            {props.children}
+            <DialogBody>{props.children}</DialogBody>
             <ProblemList problems={props.problems} />
           </DialogForm>
           <DiscardDialog

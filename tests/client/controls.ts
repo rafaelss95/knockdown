@@ -56,7 +56,14 @@ export async function openDialog(
   title = String(name),
 ): Promise<HTMLElement> {
   fireEvent.click(within(container).getByRole('button', { name }));
-  return screen.findByRole('dialog', { name: title });
+  return loadedDialog(await screen.findByRole('dialog', { name: title }));
+}
+
+export async function loadedDialog(dialog: HTMLElement): Promise<HTMLElement> {
+  await waitFor(() => {
+    expect(dialog.querySelector('.skeleton[aria-busy="true"]')).toBeNull();
+  });
+  return dialog;
 }
 
 export async function shownDialog(): Promise<HTMLElement> {

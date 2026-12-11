@@ -6,7 +6,7 @@ import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { useDialogOpen } from '#source/client/design-system/dialog-route';
+import { DialogBody, useDialogOpen } from '#source/client/design-system/dialog-route';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
@@ -53,7 +53,9 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       isSmallScreen={isSmallScreen}
       title={props.title}
     >
-      {typeof props.children === 'function' ? props.children(close) : props.children}
+      <DialogBody>
+        {typeof props.children === 'function' ? props.children(close) : props.children}
+      </DialogBody>
     </DialogPopup>
   );
   const triggerIcon =
