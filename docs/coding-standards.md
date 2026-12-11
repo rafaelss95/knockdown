@@ -122,6 +122,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A form error shows in the danger color with an alert icon. A warning about the analysis keeps the highlight color.
 - An amount typed from the comma starts at zero.
 - A lot card or row is one link that covers it. The title is plain text.
+- A component takes `children` for the content it lays out and does not read: the body of a panel, a dialog, or a stack. Content the component places in a fixed spot, formats, or repeats is a named prop, such as `title`, `description`, `hint`, `label`, or `badge`. Data the component reads to decide what to draw is a typed prop too, such as `items` of a list or `columns` of a table. A component with more than one slot for content takes one named prop per slot and keeps `children` for the main one, if it has one.
 
 ## Sorting
 
