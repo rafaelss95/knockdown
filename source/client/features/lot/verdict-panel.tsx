@@ -35,7 +35,6 @@ import {
 } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
-import { isWellAboveNeighborhood } from '#source/domain/neighborhood';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
@@ -113,7 +112,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
             {copy.perSquareMeter} (
             {signedPercent(props.analysis.neighborhoodComparison.differenceInBasisPoints)})
           </Paragraph>
-          {isWellAboveNeighborhood(props.analysis.neighborhoodComparison) ? (
+          {props.analysis.isWellAboveNeighborhood ? (
             <Paragraph size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
               {copy.neighborhoodAboveWarning}
             </Paragraph>

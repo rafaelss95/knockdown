@@ -19,8 +19,6 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   'source/client/features/lot/cost-sheet.tsx': ['isRateKind'],
   'source/client/features/lot/deal-panel.tsx': ['typedShareGap'],
   'source/client/features/lot/lot-facts.tsx': ['calendarDateOf'],
-  'source/client/features/lot/record-reading-panel.tsx': ['recordRiskLevel'],
-  'source/client/features/lot/results-panel.tsx': ['annualizedReturn'],
   'source/client/features/lot/reviews-panel.tsx': [
     'allReviewSubjects',
     'professionFor',
@@ -28,7 +26,6 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   ],
   'source/client/features/lot/sale-terms-panel.tsx': ['emptySaleTerms', 'saleTermsChanges'],
   'source/client/features/lot/tasks-panel.tsx': ['taskEffects'],
-  'source/client/features/lot/verdict-panel.tsx': ['isWellAboveNeighborhood'],
   'source/client/features/pipeline/pipeline-moves.ts': ['manualMoveProblem'],
 };
 

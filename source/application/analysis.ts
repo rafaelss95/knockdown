@@ -15,7 +15,7 @@ import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { GroupPlan, GroupProblem, Member } from '#source/domain/group';
 import type { FieldVersion, FieldView } from '#source/domain/lot-evidence';
 import type { NeighborhoodBenchmarks, NeighborhoodComparison } from '#source/domain/neighborhood';
-import type { AlertEntry, RecordReading } from '#source/domain/record-reading';
+import type { AlertEntry, RecordReading, RiskLevel } from '#source/domain/record-reading';
 import type { ReviewSubject } from '#source/domain/review';
 import type { UpcomingStage } from '#source/domain/sale-terms';
 import type { Scenario, ScenarioEvaluation } from '#source/domain/scenario';
@@ -44,12 +44,21 @@ import {
 import { EvidenceClass } from '#source/domain/evidence';
 import { groupPlan, groupProblems, MemberRole } from '#source/domain/group';
 import { conflictingFields, fieldViews } from '#source/domain/lot-evidence';
-import { compareWithNeighborhood, neighborhoodBenchmarks } from '#source/domain/neighborhood';
-import { hasBlockingAlert, recordAlerts, SaleObject } from '#source/domain/record-reading';
+import {
+  compareWithNeighborhood,
+  isWellAboveNeighborhood,
+  neighborhoodBenchmarks,
+} from '#source/domain/neighborhood';
+import {
+  hasBlockingAlert,
+  recordAlerts,
+  recordRiskLevel,
+  SaleObject,
+} from '#source/domain/record-reading';
 import { neededReviews, professionsToAsk, uncoveredSubjects } from '#source/domain/review';
 import { needsFreshCheck, Occupancy, upcomingStages } from '#source/domain/sale-terms';
 import { evaluateScenario, missingInputs } from '#source/domain/scenario';
-import { scenarioCases } from '#source/domain/scenario-cases';
+import { annualizedReturn, scenarioCases } from '#source/domain/scenario-cases';
 import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity';
 import { derivedTasks } from '#source/domain/tasks';
 import { judgeLot, quickJudgment, Verdict, withRisk } from '#source/domain/verdict';
@@ -362,7 +371,12 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     stageJudgments.push(Object.assign(stage, { judgment: withRisk(stage.judgment, isRisky) }));
   }
   const isFull = inputs.depth === AnalysisDepth.FULL;
+  const evaluation = evaluateScenario(scenario, bidInCents);
   return {
+    annualizedReturnInBasisPoints: annualizedReturn(
+      evaluation.result?.returnOnTotalCostInBasisPoints ?? null,
+      scenario.monthsToSale,
+    ),
     bidInCents,
     breakEven: isFull
       ? breakEvenPoints(scenario, bidInCents)
@@ -371,16 +385,20 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     checklistAnswers: answers,
     debtLine,
     debts,
-    evaluation: evaluateScenario(scenario, bidInCents),
+    evaluation,
     fields,
     groupPlan: plan,
     groupProblems: problems,
+    isWellAboveNeighborhood:
+      inputs.neighborhoodComparison != null &&
+      isWellAboveNeighborhood(inputs.neighborhoodComparison),
     judgment: withRisk(plainJudgment, isRisky),
     members,
     monthsRows: isFull ? monthsSensitivity(scenario, bidInCents) : [],
     neededReviews: needed,
     neighborhoodComparison: inputs.neighborhoodComparison,
     recordAlerts: alerts,
+    recordRiskLevel: recordRiskLevel(alerts),
     returnCeilingInCents: returnLimit,
     reviews,
     salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
@@ -520,6 +538,7 @@ type GroupRecords = {
 };
 
 export type LotAnalysis = {
+  annualizedReturnInBasisPoints: number | null;
   bidInCents: number;
   breakEven: BreakEvenPoints | null;
   ceilingInCents: number | null;
@@ -530,12 +549,14 @@ export type LotAnalysis = {
   fields: readonly FieldView[];
   groupPlan: GroupPlan | null;
   groupProblems: readonly GroupProblem[];
+  isWellAboveNeighborhood: boolean;
   judgment: Judgment;
   members: readonly DealMember[];
   monthsRows: readonly SensitivityRow[];
   neededReviews: readonly ReviewSubject[];
   neighborhoodComparison: NeighborhoodComparison | null;
   recordAlerts: readonly AlertEntry[];
+  recordRiskLevel: RiskLevel;
   returnCeilingInCents: number | null;
   reviews: readonly StoredReview[];
   salePriceRows: readonly SensitivityRow[];

@@ -13,7 +13,7 @@ import { FigureList } from '#source/client/design-system/figure-list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { Paragraph, Subheading, TextSize, TextTone } from '#source/client/design-system/typography';
 import { formatMoney, formatPercent } from '#source/client/format';
-import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases';
+import { caseSettings } from '#source/domain/scenario-cases';
 
 const resultColumns: readonly DataColumn<ResultLine>[] = [
   { label: copy.metric, value: (line) => line.metric },
@@ -97,12 +97,7 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
         props.analysis.scenario.monthsToSale,
       ),
       metric: copy.annualizedReturn,
-      value: formatPercent(
-        annualizedReturn(
-          result.returnOnTotalCostInBasisPoints,
-          props.analysis.scenario.monthsToSale,
-        ),
-      ),
+      value: formatPercent(props.analysis.annualizedReturnInBasisPoints),
     },
   ];
   return (

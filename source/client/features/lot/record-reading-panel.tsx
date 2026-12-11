@@ -46,7 +46,6 @@ import {
   NoticeKind,
   RecordFlag,
   recordFlags,
-  recordRiskLevel,
   RiskLevel,
   SaleObject,
 } from '#source/domain/record-reading';
@@ -71,7 +70,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.recordReading}>
-      <RiskSummary alerts={props.view.analysis.recordAlerts} />
+      <RiskSummary level={props.view.analysis.recordRiskLevel} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <FormDialog
         doneText={copy.recordReadingSaved}
@@ -193,14 +192,13 @@ function answerText(answer: boolean | null): string {
 }
 
 function RiskSummary(props: RiskSummaryProps): ReactNode {
-  const level = (): RiskLevel => recordRiskLevel(props.alerts);
   return (
-    <Note tone={riskTone(level())}>
+    <Note tone={riskTone(props.level)}>
       <Paragraph size={TextSize.BODY}>
         <Text weight={TextWeight.SEMIBOLD}>
-          {copy.recordRisk}: {riskLevelLabel(level())}.
+          {copy.recordRisk}: {riskLevelLabel(props.level)}.
         </Text>{' '}
-        {riskLevelReason(level())}
+        {riskLevelReason(props.level)}
       </Paragraph>
     </Note>
   );
@@ -321,5 +319,5 @@ type RecordReadingPanelProps = {
 };
 
 type RiskSummaryProps = {
-  alerts: readonly AlertEntry[];
+  level: RiskLevel;
 };
