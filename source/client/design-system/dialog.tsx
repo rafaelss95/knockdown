@@ -142,11 +142,11 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
   const body = (
     <>
       {props.description == null ? null : (
-        <div className="dialog-description">
+        <Box look={BoxLook.DIALOG_DESCRIPTION}>
           <Paragraph>{props.description}</Paragraph>
-        </div>
+        </Box>
       )}
-      <div className="dialog-body">{props.children}</div>
+      <Box look={BoxLook.DIALOG_BODY}>{props.children}</Box>
     </>
   );
   if (props.isPhone) {

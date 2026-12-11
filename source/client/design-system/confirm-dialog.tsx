@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
+import { Box, BoxLook } from '#source/client/design-system/box.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { designText } from '#source/client/design-system/design-text.ts';
 import { Dialog } from '#source/client/design-system/dialog.tsx';
@@ -56,19 +57,19 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
 
 function ConfirmBody(props: ConfirmBodyProps): ReactNode {
   return (
-    <div className="dialog-form">
+    <Box look={BoxLook.CONFIRM}>
       <Paragraph size={TextSize.MEDIUM} tone={TextTone.SOFT}>
         {props.text}
       </Paragraph>
-      <div className="dialog-actions">
+      <Box look={BoxLook.DIALOG_ACTIONS}>
         <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
           {designText().cancel}
         </Button>
         <Button isBusy={props.isBusy} onClick={props.onConfirm} tone={ButtonTone.DANGER}>
           {designText().confirm}
         </Button>
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 

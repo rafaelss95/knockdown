@@ -3246,7 +3246,7 @@ textarea.field-control {
   flex-direction: column;
 }
 
-.dialog-description {
+.box[data-look="dialog-description"] {
   color: var(--color-muted);
   font-size: var(--font-size-body);
 }
@@ -3282,7 +3282,7 @@ textarea.field-control {
   transform: scale(0.92);
 }
 
-.dialog-body {
+.box[data-look="dialog-body"] {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -3955,6 +3955,17 @@ textarea.field-control {
 
 .group-link[data-current="true"] {
   border-color: var(--color-button);
+}
+
+.box[data-look="confirm"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.box[data-look="confirm"] > .box[data-look="dialog-actions"] {
+  overflow: visible;
 }
 
 .form[data-look="dialog"] {
@@ -4875,7 +4886,7 @@ textarea.field-control {
   min-height: 0;
 }
 
-.dialog-body:has(> .form[data-look="dialog"]) {
+.box[data-look="dialog-body"]:has(> .form[data-look="dialog"]) {
   overflow: clip;
 }
 
@@ -4970,13 +4981,13 @@ textarea.field-control {
 }
 
 .dialog > .box[data-look="dialog-head"],
-.dialog-content > .dialog-description,
-.dialog > .dialog-description,
-.dialog-body {
+.dialog-content > .box[data-look="dialog-description"],
+.dialog > .box[data-look="dialog-description"],
+.box[data-look="dialog-body"] {
   padding-inline: 1.5rem;
 }
 
-.dialog-body:has(> .form[data-look="dialog"]) {
+.box[data-look="dialog-body"]:has(> .form[data-look="dialog"]) {
   padding-inline: 0;
 }
 
@@ -4995,15 +5006,15 @@ textarea.field-control {
 
 @media (--small-screen) {
   .dialog > .box[data-look="dialog-head"],
-  .dialog-content > .dialog-description,
-  .dialog > .dialog-description,
-  .dialog-body,
+  .dialog-content > .box[data-look="dialog-description"],
+  .dialog > .box[data-look="dialog-description"],
+  .box[data-look="dialog-body"],
   .box[data-look="dialog-scroll"],
   .form[data-look="dialog"] > :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
     padding-inline: 1.25rem;
   }
 
-  .dialog-body:has(> .form[data-look="dialog"]) {
+  .box[data-look="dialog-body"]:has(> .form[data-look="dialog"]) {
     padding-inline: 0;
   }
 }
