@@ -445,6 +445,7 @@ export const copy = {
     'Cole o link da página do lote. Lemos o anúncio e preenchemos o formulário para você conferir.',
   lotPage: 'Lote',
   lotPhoto: 'Foto da CAIXA de',
+  lotPhotos: 'Fotos do lote',
   lotStatus: 'Situação do lote',
   lots: 'Lotes',
   lotsChanged: 'Alterados',
@@ -500,6 +501,7 @@ export const copy = {
   neighborhoodSuggestions: 'Já usados no grupo:',
   nextAuction: 'Próximo leilão',
   nextPage: 'Próxima',
+  nextPhoto: 'Próxima foto',
   note: 'Observação',
   notesPrefix: 'Obs.:',
   nothingPending: 'Nada pendente para conferir.',
@@ -579,6 +581,7 @@ export const copy = {
   postalCode: 'CEP',
   postalCodeHint: 'Digite o CEP para preencher o endereço.',
   postalCodeLooking: 'Buscando o endereço…',
+  previousPhoto: 'Foto anterior',
   price: 'Preço',
   pricePending: 'Preço pendente',
   pricePerSquareMeter: 'Preço do m² (R$)',
@@ -1414,6 +1417,23 @@ export function approvedCeilingText(amount: string, date: string): string {
 
 export function ceilingVoteText(amount: string): string {
   return `Votar no teto de ${amount}`;
+}
+
+export function photoCounterText(position: number, count: number): string {
+  return `${String(position)} / ${String(count)}`;
+}
+
+export function openPhotosText(count: number): string {
+  return count === 1 ? 'Ver a foto' : `Ver as ${String(count)} fotos`;
+}
+
+export function photoCaptionText(source: LotSource, date: string): string {
+  switch (source) {
+    case LotSource.CAIXA:
+      return `foto da CAIXA · lida em ${date}`;
+    case LotSource.MANUAL:
+      return `foto registrada à mão · em ${date}`;
+  }
 }
 
 export function pendingInvitationsTitle(count: number): string {

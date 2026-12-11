@@ -1,0 +1,51 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import type { CreatedLot } from '#source/contract/api.ts';
+import { importLots } from '#source/application/list-import.ts';
+import { signIn } from '#source/application/people.ts';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
+import { sampleLot } from '#tests/support/ports.ts';
+
+const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg';
+const PRICE_IN_CENTS = 9_000_000;
+
+test('shows the CAIXA photo of a lot with its origin and opens it larger', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace('/api/groups/', '');
+  const owner = await signIn(worker.ports, 'owner@example.test');
+  await importLots(
+    worker.ports,
+    owner,
+    groupId,
+    [sampleLot({ photoLink: PHOTO_LINK })],
+    'list.csv',
+  );
+  const [imported] = await worker.ports.opportunities.forGroup(groupId);
+  openApplication(`/opportunities/${imported?.id ?? ''}`);
+  const open = await screen.findByRole('button', { name: 'Ver a foto' });
+  expect(screen.getByText('1 / 1')).toBeVisible();
+  fireEvent.click(open);
+  const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });
+  expect(within(viewer).getByText(/^foto da CAIXA · lida em \d{2}\/\d{2}$/u)).toBeVisible();
+  expect(within(viewer).getByRole('img')).toHaveAttribute('src', PHOTO_LINK);
+});
+
+test('leaves the photos out of a lot without a photo', async () => {
+  const worker = serveLocalWorker();
+  const client = apiClient(worker.ports);
+  const created = await jsonOf<CreatedLot>(
+    client.post(`${await newGroupPath(client)}/opportunities`, {
+      address: 'Rua A, 1',
+      city: 'Aracaju',
+      kind: 'house',
+      priceInCents: PRICE_IN_CENTS,
+      saleType: 'judicial',
+      state: 'se',
+    }),
+  );
+  openApplication(`/opportunities/${created.opportunity.id}`);
+  await screen.findByRole('heading', { level: 1 });
+  expect(screen.queryByRole('button', { name: 'Ver a foto' })).toBeNull();
+});

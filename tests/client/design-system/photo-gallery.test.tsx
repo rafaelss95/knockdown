@@ -1,0 +1,74 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { copy, openPhotosText, photoCounterText } from '#source/client/copy.ts';
+import { PhotoGallery } from '#source/client/design-system/photo-gallery.tsx';
+import { markupProblems } from '#tests/client/clean-markup.ts';
+
+const labels = {
+  counter: photoCounterText,
+  next: copy.nextPhoto,
+  open: openPhotosText,
+  original: copy.openOriginal,
+  previous: copy.previousPhoto,
+  title: copy.lotPhotos,
+};
+const photos = ['sala', 'cozinha', 'quarto'].map((room) => ({
+  alt: `Foto ${room}`,
+  caption: `legenda ${room}`,
+  source: `https://example.test/${room}.jpg`,
+}));
+
+test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {
+  render(<PhotoGallery labels={labels} originalHref="https://example.test/lote" photos={photos} />);
+  expect(screen.getByText('1 / 3')).toBeVisible();
+  const trigger = screen.getByRole('button', { name: 'Ver as 3 fotos' });
+  fireEvent.click(trigger);
+  const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });
+  expect(within(viewer).getByText('legenda sala')).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  expect(within(viewer).getByText('legenda cozinha')).toBeVisible();
+  expect(within(viewer).getByRole('button', { name: '2 / 3' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.keyDown(document, { key: 'ArrowLeft' });
+  fireEvent.keyDown(document, { key: 'ArrowLeft' });
+  expect(within(viewer).getByText('legenda quarto')).toBeVisible();
+  fireEvent.click(within(viewer).getByRole('button', { name: 'Próxima foto' }));
+  expect(within(viewer).getByText('legenda sala')).toBeVisible();
+  fireEvent.click(within(viewer).getByRole('button', { name: 'Foto anterior' }));
+  fireEvent.click(within(viewer).getByRole('button', { name: '2 / 3' }));
+  expect(within(viewer).getByText('legenda cozinha')).toBeVisible();
+  fireEvent.keyDown(document, { key: 'Enter' });
+  expect(within(viewer).getByText('legenda cozinha')).toBeVisible();
+  fireEvent.error(within(viewer).getByAltText('Foto cozinha'));
+  await waitFor(() => {
+    expect(within(viewer).getByText('legenda quarto')).toBeVisible();
+  });
+  expect(within(viewer).getAllByText('2 / 2').length).toBeGreaterThan(0);
+  expect(within(viewer).getByRole('link', { name: /Abrir no site original/u })).toHaveAttribute(
+    'href',
+    'https://example.test/lote',
+  );
+  fireEvent.keyDown(viewer, { key: 'Escape' });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  expect(screen.getByRole('button', { name: 'Ver as 2 fotos' })).toBeVisible();
+});
+
+test('shows one photo without arrows and nothing when every photo fails', async () => {
+  const [first] = photos;
+  const view = render(
+    <PhotoGallery labels={labels} originalHref="" photos={first == null ? [] : [first]} />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Ver a foto' }));
+  const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });
+  expect(within(viewer).queryByRole('button', { name: 'Próxima foto' })).toBeNull();
+  expect(within(viewer).queryByRole('link')).toBeNull();
+  fireEvent.error(within(viewer).getByAltText('Foto sala'));
+  await waitFor(() => {
+    expect(view.container).toBeEmptyDOMElement();
+  });
+});

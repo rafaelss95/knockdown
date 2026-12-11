@@ -17,6 +17,7 @@ import type { CostLine } from '#source/domain/cost-line.ts';
 import type { ApprovedAmount } from '#source/domain/decision.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { FieldView } from '#source/domain/lot-evidence.ts';
+import type { LotPhoto } from '#source/domain/lot-photo.ts';
 import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms.ts';
 import { requireOpportunity } from '#source/application/access.ts';
 import { analyzeOpportunity, storedScenario } from '#source/application/analysis.ts';
@@ -30,6 +31,7 @@ import { BidStatus } from '#source/domain/bid.ts';
 import { comparableSummary } from '#source/domain/comparable.ts';
 import { canItemize } from '#source/domain/cost-line.ts';
 import { evidenceProblem } from '#source/domain/evidence.ts';
+import { lotPhotos } from '#source/domain/lot-photo.ts';
 import { isActiveColumn } from '#source/domain/pipeline.ts';
 import { RecordFlag } from '#source/domain/record-reading.ts';
 import { emptySaleTerms } from '#source/domain/sale-terms.ts';
@@ -72,6 +74,7 @@ export async function showLot(
     fields: analysis.fields,
     opportunity,
     people,
+    photos: lotPhotos(opportunity.lot, opportunity.createdAt),
     saleTerms,
     saleTermsHistory: await ports.saleTerms.history(opportunity.id),
     versions: await ports.opportunities.versions(opportunity.id),
@@ -254,6 +257,7 @@ export type LotView = {
   fields: readonly FieldView[];
   opportunity: Opportunity;
   people: readonly Person[];
+  photos: readonly LotPhoto[];
   saleTerms: SaleTerms;
   saleTermsHistory: readonly SaleTermsVersion[];
   versions: readonly LotVersion[];

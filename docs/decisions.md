@@ -496,6 +496,12 @@ A vote on the subject "set the ceiling" stores the group ceiling of the lot at t
 
 Why: the old screens show "approved on 12/03, number frozen". A ceiling that moved with every change of a cost line would let a bid drift above what the partners agreed to, and a number typed by one member could differ from what the others saw.
 
+### D-87 The gallery shows only the photos Knockdown knows
+
+The lot answer carries a list of photos, each with its link, its origin, and when it was read. Today the list holds the first photo of a CAIXA lot, the address the import already builds. The viewer is ready for more photos, and the list grows when the reader of the CAIXA page learns to collect every photo of a listing.
+
+Why: the old screens show 18 photos of a lot, but the CAIXA list has no photos, and the listing page could not be checked from here. Showing only links Knockdown has keeps the gallery from inventing photos.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

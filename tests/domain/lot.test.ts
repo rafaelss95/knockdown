@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Lot, SavedSearch } from '#source/domain/lot.ts';
 import { SaleType } from '#source/domain/diligence.ts';
+import { lotPhotos } from '#source/domain/lot-photo.ts';
 import {
   lotChanges,
   LotField,
@@ -13,6 +14,7 @@ import {
   usesUrbanAreaPrices,
   withFieldValue,
 } from '#source/domain/lot.ts';
+import { sampleLot } from '#tests/support/ports.ts';
 
 const PRICE_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 4000;
@@ -172,4 +174,13 @@ test('prices only built urban kinds by the area', () => {
       PropertyKind.UNIDENTIFIED,
     ].toSorted(),
   );
+});
+
+test('lists the photo of a lot with where it came from and when it was read', () => {
+  const readAt = '2026-02-28T09:00:00.000Z';
+  expect(lotPhotos(sampleLot({ photoLink: ' https://example.test/f.jpg ' }), readAt)).toEqual([
+    { link: 'https://example.test/f.jpg', readAt, source: LotSource.CAIXA },
+  ]);
+  expect(lotPhotos(sampleLot({ photoLink: null }), readAt)).toEqual([]);
+  expect(lotPhotos(sampleLot({ photoLink: '  ' }), readAt)).toEqual([]);
 });

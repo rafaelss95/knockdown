@@ -24,6 +24,7 @@ import { DecisionPanel } from '#source/client/features/lot/decision-panel.tsx';
 import { DocumentsPanel } from '#source/client/features/lot/documents-panel.tsx';
 import { LotFacts } from '#source/client/features/lot/lot-facts.tsx';
 import { LotHeader } from '#source/client/features/lot/lot-header.tsx';
+import { LotPhotos } from '#source/client/features/lot/lot-photos.tsx';
 import { HistoryPanel, LotActivityPanel } from '#source/client/features/lot/lot-records.tsx';
 import { MovePanel } from '#source/client/features/lot/move-panel.tsx';
 import { PendingPanel, PropertySummary } from '#source/client/features/lot/property-summary.tsx';
@@ -115,6 +116,7 @@ function LotContent(props: LotContentProps): ReactNode {
           }
           side={
             <>
+              <LotPhotos view={props.view} />
               <PropertySummary view={props.view} />
               <PendingPanel onCheck={check} view={props.view} />
               <ScenarioCasesPanel analysis={props.view.analysis} />
