@@ -23,39 +23,38 @@ import { ActivityKind } from '#source/contract/shared.ts';
 
 export function ChangesStrip(props: ChangesStripProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
-  const latestImport = (): FeedEntry | null =>
+  const latest =
     props.feed.find((entry) => entry.activity.kind === ActivityKind.LIST_IMPORTED) ?? null;
-  const count = (key: string): string => String(latestImport()?.activity.detail[key] ?? 0);
+  const count = (key: string): string => String(latest?.activity.detail[key] ?? 0);
   const alert =
     props.feed.find(
       (entry) => entry.activity.kind === ActivityKind.LOT_CHANGED && entry.opportunity != null,
     ) ?? null;
+  const alertLot = alert?.opportunity ?? null;
   return (
     <Stack element={StackElement.SECTION} label={copy.activityTitle}>
       <Strip>
-        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
-          <Dot tone={DotTone.SUCCESS} />
-          {alert?.opportunity == null ? null : (
-            <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
-              {changesAlertText(
-                activityDetail(alert.activity),
-                alert.opportunity.lot.sourceIdentifier,
-              )}
-            </Text>
-          )}
-          {((entry) =>
-            entry ? (
+        {alertLot == null && latest == null ? null : (
+          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
+            <Dot tone={DotTone.SUCCESS} />
+            {alert == null || alertLot == null ? null : (
+              <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
+                {changesAlertText(activityDetail(alert.activity), alertLot.lot.sourceIdentifier)}
+              </Text>
+            )}
+            {latest == null ? null : (
               <>
                 <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
-                  {importedAtText(formatShortMoment(entry.activity.createdAt))}
+                  {importedAtText(formatShortMoment(latest.activity.createdAt))}
                 </Text>
                 <Count label={copy.changesNew} value={count('created')} />
                 <Count label={copy.changesChanged} value={count('changed')} />
                 <Count label={copy.changesDelisted} value={count('delisted')} />
                 <Count isAlarming label={copy.changesRejected} value={count('rejected')} />
               </>
-            ) : null)(latestImport())}
-        </Stack>
+            )}
+          </Stack>
+        )}
         <Button
           isExpanded={isOpen}
           onClick={() => setIsOpen(true)}

@@ -81,7 +81,7 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   expect(screen.getByRole('link', { name: /CEP 49000-000/u })).toBeVisible();
 });
 
-test('shows the fields and the problem when Salvar of the lot dialog is pressed early', async () => {
+test('asks for the link when Salvar of the lot dialog is pressed early', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   openApplication(`/groups/${groupId}`);
@@ -90,9 +90,9 @@ test('shows the fields and the problem when Salvar of the lot dialog is pressed 
   expect(within(manual).queryByLabelText('Logradouro')).toBeNull();
   fireEvent.click(within(manual).getByRole('button', { name: 'Salvar' }));
   await expect(within(manual).findByRole('alert')).resolves.toHaveTextContent(
-    'Digite o estado com duas letras, como SE.',
+    'Cole o link do lote ou escolha Registrar manualmente.',
   );
-  expect(within(manual).getByLabelText('Logradouro')).toBeVisible();
+  expect(within(manual).queryByLabelText('Logradouro')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -103,6 +103,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: 'Casa' });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
+  expect(screen.getByRole('region', { name: 'O que mudou' }).querySelector('.dot')).toBeNull();
   const row = title.closest('tr') ?? document.body;
   expect(row).toHaveTextContent('Aracaju · SE');
   expect(row).toHaveTextContent('R$ 90.000,00');
@@ -357,6 +358,7 @@ test('alerts the latest change of a lot in the changes strip', async () => {
       /^Alerta: valor de avaliação do lote .+ mudou\. O veredito foi recalculado\.$/u,
     ),
   ).resolves.toBeVisible();
+  expect(screen.getByRole('region', { name: 'O que mudou' }).querySelector('.dot')).not.toBeNull();
 });
 
 test('saves a search for the person on this device and removes it', async () => {

@@ -72,6 +72,8 @@ const emptyFacts: LotFacts = {
 const stateOptions: readonly SelectOption[] = stateCodes()
   .map((code) => ({ label: stateNameOf(code), value: code }))
   .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR'));
+const LINK_MISSING = 'link-missing';
+const LINK_UNREAD = 'link-unread';
 const POSTAL_CODE_LENGTH = 8;
 const POSTAL_CODE_PREFIX_LENGTH = 5;
 const kindOptions = Object.values(PropertyKind).map((kind) => ({
@@ -87,9 +89,12 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   const navigate = useNavigate();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [isLinkEntry, setIsLinkEntry] = useState(true);
   const submit = async (form: FormData): Promise<boolean> => {
-    setIsRevealed(true);
+    if (isLinkEntry) {
+      setProblems(linkEntryProblems(form));
+      return false;
+    }
     setIsSaving(true);
     try {
       const created = await createLot(props.groupId, newLotFrom(form));
@@ -108,7 +113,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       isSaving={isSaving}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
-          setIsRevealed(false);
+          setIsLinkEntry(true);
           setProblems([]);
         }
       }}
@@ -121,7 +126,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
     >
-      <NewLotFields groupId={props.groupId} isRevealed={isRevealed} />
+      <NewLotFields groupId={props.groupId} onLinkEntryChange={setIsLinkEntry} />
     </FormDialog>
   );
 }
@@ -135,7 +140,10 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const lockedFields = saved == null ? [] : lockedLotFields(saved);
   const lockOf = (field: ListingField): string | null =>
     lockedFields.includes(field) ? copy.lockedByImport : null;
-  const shownEntry = props.isRevealed === true && entry === LotEntry.LINK ? LotEntry.READ : entry;
+  const chooseEntry = (next: LotEntry): void => {
+    setEntry(next);
+    props.onLinkEntryChange?.(next === LotEntry.LINK);
+  };
   const fillOne = (suggestion: ListingSuggestion): void => {
     const { field, value } = suggestion;
     if (lockedFields.includes(field)) {
@@ -179,7 +187,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       fillOne(suggestion);
     }
     setSources((current) => ({ ...current, ...quotes }));
-    setEntry(LotEntry.READ);
+    chooseEntry(LotEntry.READ);
   };
   const reading = useListingReading(props.groupId, fill);
   const [isLooking, setIsLooking] = useState(false);
@@ -260,7 +268,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const neighborhoodNames = useNeighborhoodNames(props.groupId, place.state, place.city);
   return (
     <>
-      {shownEntry === LotEntry.MANUAL ? null : (
+      {entry === LotEntry.MANUAL ? null : (
         <>
           <LinkField
             defaultValue={saved?.link}
@@ -273,10 +281,10 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
           <ListingReadingPanel reading={reading} />
         </>
       )}
-      {shownEntry === LotEntry.LINK ? (
+      {entry === LotEntry.LINK ? (
         <Stack align={Alignment.START}>
           <Button
-            onClick={() => setEntry(LotEntry.MANUAL)}
+            onClick={() => chooseEntry(LotEntry.MANUAL)}
             size={ButtonSize.SMALL}
             tone={ButtonTone.TEXT}
             trailingIcon={IconKind.ARROW_RIGHT}
@@ -549,6 +557,10 @@ function cityOptions(names: readonly string[], chosen: string): readonly SelectO
   return all.map((name) => ({ label: name, value: name }));
 }
 
+export function linkEntryProblems(form: FormData): readonly string[] {
+  return [formText(form, 'link').trim().length === 0 ? LINK_MISSING : LINK_UNREAD];
+}
+
 export function newLotFrom(form: FormData): NewLotRequest {
   const state = formText(form, 'state').toUpperCase();
   if (state.length !== STATE_CODE_LENGTH) {
@@ -619,7 +631,7 @@ type ReadingSources = Partial<Record<ListingField, string>>;
 
 type NewLotFieldsProps = {
   groupId: string;
-  isRevealed?: boolean | undefined;
+  onLinkEntryChange?: ((isLinkEntry: boolean) => void) | undefined;
   saved?: Lot | null | undefined;
 };
 

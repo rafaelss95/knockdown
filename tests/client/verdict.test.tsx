@@ -160,8 +160,14 @@ test('sums up the lots worth buying at the top of the list', async () => {
   await screen.findByRole('heading', { level: 2, name: 'Resumo de hoje' });
   const digest = section('Resumo de hoje');
   expect(digest).toHaveTextContent('Praças nos próximos 7 dias:');
-  expect(digest).toHaveTextContent(
-    '1 lotes valem a pena agora · 0 valem só na próxima praça · 1 abaixo do alvo',
+  expect(within(digest).getByText('Valem a pena agora').closest('div')).toHaveTextContent(
+    'Valem a pena agora1',
+  );
+  expect(within(digest).getByText('Valem só na próxima praça').closest('div')).toHaveTextContent(
+    'Valem só na próxima praça0',
+  );
+  expect(within(digest).getByText('Abaixo do alvo').closest('div')).toHaveTextContent(
+    'Abaixo do alvo1',
   );
   expect(within(digest).getAllByRole('link', { name: 'Rua B, 2' })[0]).toHaveAttribute(
     'href',

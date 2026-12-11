@@ -757,7 +757,10 @@ export const copy = {
   themeLight: 'Claro',
   timing: 'Quando é pago',
   todayAuctionsPrefix: 'Praças nos próximos 7 dias:',
+  todayBelowTarget: 'Abaixo do alvo',
   todaySummary: 'Resumo de hoje',
+  todayWorthwhileLater: 'Valem só na próxima praça',
+  todayWorthwhileNow: 'Valem a pena agora',
   total: 'Total',
   totalAreaLabel: 'Área total (m²)',
   totalCost: 'Custo total',
@@ -863,6 +866,9 @@ export const problemTexts: Readonly<Record<string, string>> = {
   label: 'Digite um nome para a linha de custo.',
   'last-admin': 'O grupo precisa de pelo menos um admin.',
   link: 'Cole um link público que comece com http:// ou https://.',
+  'link-missing': 'Cole o link do lote ou escolha Registrar manualmente.',
+  'link-unread':
+    'Ainda não há dados lidos deste link. Cole o texto do anúncio ou escolha Registrar manualmente.',
   'list-part':
     'O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
   'list-report':
@@ -1884,14 +1890,6 @@ function memberCountText(count: number): string {
 
 export function groupTargetChipText(target: string): string {
   return `Alvo do grupo: ${target}`;
-}
-
-export function todayWorthwhileText(
-  nowCount: number,
-  laterCount: number,
-  belowTargetCount: number,
-): string {
-  return `${String(nowCount)} lotes valem a pena agora · ${String(laterCount)} valem só na próxima praça · ${String(belowTargetCount)} abaixo do alvo`;
 }
 
 export function importedAtText(moment: string): string {
