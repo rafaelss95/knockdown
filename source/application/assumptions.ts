@@ -125,6 +125,39 @@ export function assumedScenario(
   };
 }
 
+export function usesGroupAssumptions(
+  stored: StoredScenario,
+  lot: Lot,
+  assumptions: GroupAssumptions,
+  occupancy: Occupancy,
+): boolean {
+  const isMonthsFromGroup = stored.monthsToSale == null && assumptions.monthsToSale != null;
+  if (assumptions.targetReturnInBasisPoints != null || isMonthsFromGroup) {
+    return true;
+  }
+  return !isSameScenario(
+    assumedScenario(stored, lot, assumptions, occupancy),
+    assumedScenario(stored, lot, emptyAssumptions(), occupancy),
+  );
+}
+
+function isSameScenario(one: StoredScenario, other: StoredScenario): boolean {
+  return (
+    one.salePriceInCents === other.salePriceInCents &&
+    one.salePriceEvidence.source === other.salePriceEvidence.source &&
+    one.costLines.every((line, index) => isSameLine(line, other.costLines.at(index)))
+  );
+}
+
+function isSameLine(one: StoredCostLine, other: StoredCostLine | undefined): boolean {
+  return (
+    other != null &&
+    one.amountInCents === other.amountInCents &&
+    one.rateInBasisPoints === other.rateInBasisPoints &&
+    one.evidence.source === other.evidence.source
+  );
+}
+
 function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedValue | null {
   const estimates: AssumedValue[] = [];
   const share = assumptions.appraisalShareInBasisPoints;

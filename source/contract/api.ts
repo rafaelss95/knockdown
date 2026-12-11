@@ -287,6 +287,7 @@ export type SettleView = {
 export type SelectionResultView = SelectionResult;
 
 export type SettingsView = {
+  assumedLotCount: number;
   decisions: readonly GroupDecision[];
   details: GroupDetails;
   invitations: readonly PendingInvitation[];

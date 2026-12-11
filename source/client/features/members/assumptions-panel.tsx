@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
 import type { CityPrice } from '#source/contract/shared.ts';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups.ts';
-import { copy, defaultPlaceholder } from '#source/client/copy.ts';
+import { assumedLotText, copy, defaultPlaceholder } from '#source/client/copy.ts';
 import { ButtonSize } from '#source/client/design-system/button.tsx';
 import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
@@ -146,6 +146,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         ) : null
       }
       look={PanelStyle.PLAIN}
+      note={assumedLotText(props.view.assumedLotCount)}
       title={copy.assumptions}
     >
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>

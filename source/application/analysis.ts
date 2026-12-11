@@ -31,6 +31,7 @@ import {
   emptyAssumptions,
   targetReturnOf,
   usesDefaultTarget,
+  usesGroupAssumptions,
 } from '#source/application/assumptions.ts';
 import { contractLineText, costTemplate, debtLineText } from '#source/application/cost-template.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
@@ -229,6 +230,23 @@ async function groupBenchmarks(ports: Ports, groupId: string): Promise<Neighborh
 async function groupAssumptions(ports: Ports, groupId: string): Promise<GroupAssumptions> {
   const group = await ports.groups.find(groupId);
   return group?.assumptions ?? emptyAssumptions();
+}
+
+export async function assumedLotCount(ports: Ports, groupId: string): Promise<number> {
+  const assumptions = await groupAssumptions(ports, groupId);
+  const saleTerms = await ports.saleTerms.checkedForGroup(groupId);
+  const scenarios = await ports.scenarios.forGroup(groupId);
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  return opportunities.filter(
+    (opportunity) =>
+      opportunity.archive == null &&
+      usesGroupAssumptions(
+        scenarios.get(opportunity.id) ?? defaultScenario(opportunity, ports.identifiers),
+        opportunity.lot,
+        assumptions,
+        saleTerms.get(opportunity.id)?.terms.occupancy ?? Occupancy.UNKNOWN,
+      ),
+  ).length;
 }
 
 export async function groupRecords(ports: Ports, groupId: string): Promise<GroupRecords> {

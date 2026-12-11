@@ -502,6 +502,12 @@ The lot answer carries a list of photos, each with its link, its origin, and whe
 
 Why: the old screens show 18 photos of a lot, but the CAIXA list has no photos, and the listing page could not be checked from here. Showing only links Knockdown has keeps the gallery from inventing photos.
 
+### D-88 The reach of the group assumptions
+
+The group page tells how many active lots take at least one value from the group assumptions. A lot counts when the group saved a return target, which every ceiling uses, when the lot has no months to sale of its own and the group saved them, or when a cost line or the estimated sale price of the lot would differ without the group values. Archived lots never count. A value equal to the default of the system still counts when it comes from the group, because its source changes.
+
+Why: the old screens show "affects 41 lots" next to the group assumptions, so an admin knows how far a change goes before saving it.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

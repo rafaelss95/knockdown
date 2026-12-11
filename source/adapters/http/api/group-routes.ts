@@ -28,6 +28,7 @@ import {
 import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
 import { route } from '#source/adapters/http/router.ts';
 import { isGroupAdmin } from '#source/application/access.ts';
+import { assumedLotCount } from '#source/application/analysis.ts';
 import { groupBids } from '#source/application/bids.ts';
 import { buildDigest } from '#source/application/digest.ts';
 import { keptImportFileIds } from '#source/application/import-files.ts';
@@ -327,6 +328,7 @@ async function settingsView(context: ApiContext): Promise<SettingsView> {
   const groupId = parameter(context, 'groupId');
   const details = await showGroup(context.ports, context.actor, groupId);
   return {
+    assumedLotCount: await assumedLotCount(context.ports, groupId),
     decisions: await groupDecisions(context.ports, groupId, details.members),
     details,
     invitations: await groupInvitations(context.ports, groupId),

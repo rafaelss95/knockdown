@@ -9,6 +9,7 @@ import type {
   StoredCostLine,
 } from '#source/application/ports.ts';
 import type { Lot } from '#source/domain/lot.ts';
+import { assumedLotCount } from '#source/application/analysis.ts';
 import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions.ts';
 import {
   assumptionSource,
@@ -17,6 +18,7 @@ import {
   TemplateItem,
 } from '#source/application/cost-template.ts';
 import { importLots } from '#source/application/list-import.ts';
+import { archiveLots } from '#source/application/lot-archive.ts';
 import { openSearch, saveAssumptions, saveSearch } from '#source/application/people.ts';
 import { runDailyJob, settleTriage } from '#source/application/pipeline-automation.ts';
 import { undoAutomaticMove } from '#source/application/pipeline-moves.ts';
@@ -533,6 +535,57 @@ test('falls back to the price of the city when the neighborhood has none', async
   );
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(analysis.scenario).toMatchObject({ salePriceInCents: 11_062_500 });
+});
+
+test('counts the active lots that take a value from the group assumptions', async () => {
+  const { groupId, opportunityId, owner, ports } = await importedLot(emptyAssumptions());
+  const countOf = async (assumptions: GroupAssumptions): Promise<number> => {
+    await saveAssumptions(ports, owner, groupId, assumptions);
+    return assumedLotCount(ports, groupId);
+  };
+  await saveSaleTerms(ports, owner, opportunityId, {
+    ...emptySaleTerms(),
+    occupancy: Occupancy.VACANT,
+    source: 'Auction notice',
+  });
+  await expect(countOf(emptyAssumptions())).resolves.toBe(0);
+  await expect(
+    countOf({ ...emptyAssumptions(), evictionInCents: EVICTION_IN_CENTS }),
+  ).resolves.toBe(0);
+  await expect(
+    countOf({
+      ...emptyAssumptions(),
+      auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
+    }),
+  ).resolves.toBe(1);
+  await expect(countOf({ ...emptyAssumptions(), monthsToSale: MONTHS_TO_SALE })).resolves.toBe(1);
+  await saveScenarioInputs(ports, owner, opportunityId, {
+    monthsToSale: MONTHS_TO_SALE,
+    plannedBidInCents: null,
+    salePriceEvidence: { evidenceClass: EvidenceClass.REPORTED, source: 'Broker' },
+    salePriceInCents: TYPED_SALE_PRICE_IN_CENTS,
+    targetProfitInCents: 0,
+  });
+  await expect(countOf({ ...emptyAssumptions(), monthsToSale: MONTHS_TO_SALE })).resolves.toBe(0);
+  await expect(
+    countOf({
+      ...emptyAssumptions(),
+      appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
+    }),
+  ).resolves.toBe(0);
+  await expect(
+    countOf({ ...emptyAssumptions(), targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS }),
+  ).resolves.toBe(1);
+  await archiveLots(ports, owner, groupId, [opportunityId]);
+  await expect(assumedLotCount(ports, groupId)).resolves.toBe(0);
+});
+
+test('counts a lot priced by the appraisal share of the group', async () => {
+  const { groupId, ports } = await importedLot({
+    ...emptyAssumptions(),
+    appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
+  });
+  await expect(assumedLotCount(ports, groupId)).resolves.toBe(1);
 });
 
 test('adds the legal advisor, the documents, and the eviction to every new lot', async () => {

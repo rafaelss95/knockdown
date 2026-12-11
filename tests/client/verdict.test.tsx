@@ -170,6 +170,13 @@ test('sums up the lots worth buying at the top of the list', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
+test('tells how many active lots the group assumptions reach', async () => {
+  const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
+  openApplication(`/groups/${groupId}/settings`);
+  await screen.findByRole('heading', { level: 2, name: 'Premissas do grupo' });
+  expect(section('Premissas do grupo')).toHaveTextContent('Afeta 1 lote ativo.');
+});
+
 test('marks a lot that loses money in the list', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}`);
@@ -184,6 +191,9 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: 'Premissas do grupo' });
+  expect(section('Premissas do grupo')).toHaveTextContent(
+    'Nenhum lote ativo usa estas premissas agora.',
+  );
   const panel = await openDialog(section('Premissas do grupo'), 'Editar premissas');
   const target = within(panel).getByLabelText('Retorno mínimo sobre o custo total (%)');
   expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');

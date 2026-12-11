@@ -1331,6 +1331,13 @@ export function applyToSelectedText(count: number): string {
   return count === 1 ? 'Aplicar ao lote selecionado' : `Aplicar aos ${String(count)} selecionados`;
 }
 
+export function assumedLotText(count: number): string {
+  if (count === 0) {
+    return 'Nenhum lote ativo usa estas premissas agora.';
+  }
+  return count === 1 ? 'Afeta 1 lote ativo.' : `Afeta ${String(count)} lotes ativos.`;
+}
+
 export function archivedDoneText(count: number): string {
   return count === 1 ? '1 lote arquivado.' : `${String(count)} lotes arquivados.`;
 }
