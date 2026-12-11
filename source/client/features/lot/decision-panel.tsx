@@ -44,6 +44,31 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
   const vote = async (subject: DecisionSubject, choice: VoteChoice): Promise<boolean> =>
     action.run(async () => castVote(props.view.opportunity.id, { choice, subject }));
   const ceilingInCents = props.view.analysis.ceilingInCents;
+  const votesOf = (decision: DecisionView): ReactNode => {
+    switch (decision.subject) {
+      case DecisionSubject.ACCEPT_OFFER:
+      case DecisionSubject.RENOVATION_OVER_BUDGET:
+      case DecisionSubject.TRIAGE:
+        return null;
+      case DecisionSubject.ENTER_AUCTION:
+        return (
+          <VoteButtons
+            isBusy={action.isSaving()}
+            label={decisionSubjectLabel(DecisionSubject.ENTER_AUCTION)}
+            onVote={(choice) => vote(DecisionSubject.ENTER_AUCTION, choice)}
+          />
+        );
+      case DecisionSubject.SET_CEILING:
+        return ceilingInCents == null ? null : (
+          <VoteButtons
+            caption={ceilingVoteText(formatMoney(ceilingInCents))}
+            isBusy={action.isSaving()}
+            label={ceilingVoteText(formatMoney(ceilingInCents))}
+            onVote={(choice) => vote(DecisionSubject.SET_CEILING, choice)}
+          />
+        );
+    }
+  };
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.vote}>
       <List gap={Space.NONE} look={ListLook.DIVIDED}>
@@ -52,47 +77,41 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
             approved={props.view.approvedCeiling}
             decision={decision}
             key={contentKey(decision)}
+            votes={votesOf(decision)}
           />
         ))}
       </List>
-      <ActionGroup label={decisionSubjectLabel(DecisionSubject.ENTER_AUCTION)}>
+      <ProblemList problems={action.problems()} />
+    </Panel>
+  );
+}
+
+function VoteButtons(props: VoteButtonsProps): ReactNode {
+  return (
+    <Stack gap={Space.XSMALL}>
+      {props.caption == null ? null : (
+        <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+          {props.caption}
+        </Text>
+      )}
+      <ActionGroup label={props.label}>
         <Button
-          isDisabled={action.isSaving()}
-          onClick={() => vote(DecisionSubject.ENTER_AUCTION, VoteChoice.AGAINST)}
+          isDisabled={props.isBusy}
+          onClick={() => props.onVote(VoteChoice.AGAINST)}
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
           {copy.voteAgainst}
         </Button>
         <Button
-          isDisabled={action.isSaving()}
-          onClick={() => vote(DecisionSubject.ENTER_AUCTION, VoteChoice.FOR)}
+          isDisabled={props.isBusy}
+          onClick={() => props.onVote(VoteChoice.FOR)}
           size={ButtonSize.SMALL}
         >
           {copy.voteFor}
         </Button>
       </ActionGroup>
-      {ceilingInCents == null ? null : (
-        <ActionGroup label={ceilingVoteText(formatMoney(ceilingInCents))}>
-          <Button
-            isDisabled={action.isSaving()}
-            onClick={() => vote(DecisionSubject.SET_CEILING, VoteChoice.AGAINST)}
-            size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
-          >
-            {copy.voteAgainst}
-          </Button>
-          <Button
-            isDisabled={action.isSaving()}
-            onClick={() => vote(DecisionSubject.SET_CEILING, VoteChoice.FOR)}
-            size={ButtonSize.SMALL}
-          >
-            {copy.voteFor}
-          </Button>
-        </ActionGroup>
-      )}
-      <ProblemList problems={action.problems()} />
-    </Panel>
+    </Stack>
   );
 }
 
@@ -139,6 +158,7 @@ function DecisionItem(props: DecisionItemProps): ReactNode {
             <VoteChip choice={null} key={`waiting-${name}`} name={name} />
           ))}
         </ChipList>
+        {props.votes}
       </Stack>
     </ListItem>
   );
@@ -191,6 +211,7 @@ function outcomeTone(outcome: DecisionOutcome): BadgeTone {
 type DecisionItemProps = {
   approved: LotPageView['approvedCeiling'];
   decision: DecisionView;
+  votes: ReactNode;
 };
 
 type DecisionPanelProps = {
@@ -201,4 +222,11 @@ type DecisionPanelProps = {
 type VoteChipProps = {
   choice: VoteChoice | null;
   name: string;
+};
+
+type VoteButtonsProps = {
+  caption?: string | undefined;
+  isBusy: boolean;
+  label: string;
+  onVote: (choice: VoteChoice) => Promise<boolean>;
 };

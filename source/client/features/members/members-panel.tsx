@@ -74,7 +74,7 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
         rows={props.view.details.members}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {copy.adminRule} · {copy.exampleShort}
+        {copy.adminRule}
       </Paragraph>
     </Panel>
   );
@@ -216,8 +216,8 @@ function MemberActions(props: MemberActionsProps): ReactNode {
       <Button
         isDisabled={handlers.isBusy}
         onClick={() => handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN)}
-        size={ButtonSize.COMPACT}
-        tone={ButtonTone.TEXT}
+        size={ButtonSize.SMALL}
+        tone={ButtonTone.SECONDARY}
       >
         {isAdmin ? copy.makePartner : copy.makeAdmin}
       </Button>

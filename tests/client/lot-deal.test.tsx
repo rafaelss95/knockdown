@@ -135,7 +135,10 @@ test('records the purchase structure and a vote to enter the auction', async () 
   expect(section('Estrutura da compra e regra de saída')).toHaveTextContent(
     'Uma empresa dos membros',
   );
-  fireEvent.click(within(section('Votação')).getByRole('button', { name: 'A favor' }));
+  const auctionVote = within(section('Votação')).getByRole('group', {
+    name: 'Dar lance neste leilão',
+  });
+  fireEvent.click(within(auctionVote).getByRole('button', { name: 'A favor' }));
   await waitFor(() => {
     const auction = within(section('Votação'))
       .getByText('Dar lance neste leilão', { selector: '.text' })
@@ -146,7 +149,11 @@ test('records the purchase structure and a vote to enter the auction', async () 
         .closest('li'),
     ).toHaveAttribute('data-tone', 'success');
   });
-  fireEvent.click(within(section('Votação')).getByRole('button', { name: 'Contra' }));
+  fireEvent.click(
+    within(
+      within(section('Votação')).getByRole('group', { name: 'Dar lance neste leilão' }),
+    ).getByRole('button', { name: 'Contra' }),
+  );
   await waitFor(() => {
     const auction = within(section('Votação'))
       .getByText('Dar lance neste leilão', { selector: '.text' })
