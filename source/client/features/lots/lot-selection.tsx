@@ -96,7 +96,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   );
   return (
     <>
-      <SelectionBar count={selectedLotsText(opportunityIds.length)}>
+      <SelectionBar count={selectedLotsText(opportunityIds.length)} isShown={props.isShown}>
         {lastColumn == null ? (
           <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
             {columnActions}
@@ -159,6 +159,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
 type SelectionActionsProps = {
   chosenIds: ReadonlySet<string>;
   groupId: string;
+  isShown: boolean;
   onClear: () => void;
   onDone: () => void;
 };

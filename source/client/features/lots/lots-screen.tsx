@@ -291,17 +291,16 @@ function LotsContent(props: LotsContentProps): ReactNode {
               />
             }
           />
-          {shownChoice.size === 0 ? null : (
-            <SelectionActions
-              chosenIds={shownChoice}
-              groupId={props.groupId}
-              onClear={() => setChosenIds(new Set())}
-              onDone={() => {
-                stopSelecting();
-                props.onChanged();
-              }}
-            />
-          )}
+          <SelectionActions
+            chosenIds={shownChoice}
+            groupId={props.groupId}
+            isShown={shownChoice.size > 0}
+            onClear={() => setChosenIds(new Set())}
+            onDone={() => {
+              stopSelecting();
+              props.onChanged();
+            }}
+          />
           <LotResults
             filter={props.view.list.filter}
             hasItems={props.view.list.page.items.length > 0}

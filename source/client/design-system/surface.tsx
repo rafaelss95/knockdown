@@ -27,7 +27,6 @@ export function Surface(props: SurfaceProps): ReactNode {
       'aria-labelledby': props.labelledBy,
       className: 'surface',
       'data-look': props.look ?? SurfaceLook.PANEL,
-      'data-sticky': props.isSticky === true ? 'true' : undefined,
       'data-tone': props.tone ?? undefined,
     },
     props.children,
@@ -37,7 +36,6 @@ export function Surface(props: SurfaceProps): ReactNode {
 type SurfaceProps = {
   children: ReactNode;
   element?: SurfaceElement | undefined;
-  isSticky?: boolean | undefined;
   label?: string | undefined;
   labelledBy?: string | undefined;
   look?: SurfaceLook | undefined;

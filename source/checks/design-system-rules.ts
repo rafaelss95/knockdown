@@ -79,6 +79,7 @@ const primitiveFiles = [
   'photo-gallery.tsx',
   'pill.tsx',
   'progress-bar.tsx',
+  'reveal.tsx',
   'segment-bar.tsx',
   'segmented-control.tsx',
   'select-check.tsx',
