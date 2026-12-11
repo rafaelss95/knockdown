@@ -22,7 +22,6 @@ import {
 } from '#source/domain/decision.ts';
 
 const MAXIMUM_GROUP_DECISION_COUNT = 10;
-const groupSubjects = [DecisionSubject.ENTER_AUCTION, DecisionSubject.SET_CEILING] as const;
 
 export async function castVote(
   ports: Ports,
@@ -77,13 +76,18 @@ export async function groupDecisions(
   const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const nameOf = (personId: string): string => names.get(personId) ?? '';
+  const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
+  const ceilingVotes = await ports.votes.historyForGroup(groupId, DecisionSubject.SET_CEILING);
   const decisions: GroupDecision[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
     if (opportunity.archive != null) {
       continue;
     }
-    for (const subject of groupSubjects) {
-      const votes = await countedVotes(ports, opportunity.id, subject);
+    const counted = [
+      auctionVotes.get(opportunity.id) ?? [],
+      proposalVotes(ceilingVotes.get(opportunity.id) ?? []),
+    ];
+    for (const votes of counted) {
       const latest = votes.at(-1);
       if (latest == null) {
         continue;
@@ -101,7 +105,7 @@ export async function groupDecisions(
         opportunityId: opportunity.id,
         outcome: tally.outcome,
         rule: latest.rule,
-        subject,
+        subject: latest.subject,
         waitingNames: tally.pendingPersonIds.map((personId) => nameOf(personId)),
       });
     }

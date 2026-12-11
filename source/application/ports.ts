@@ -558,6 +558,10 @@ export type VersionRecord = {
 export type VoteRepository = {
   add: (opportunityId: string, vote: StoredVote) => Promise<void>;
   history: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
+  historyForGroup: (
+    groupId: string,
+    subject: DecisionSubject,
+  ) => Promise<ReadonlyMap<string, readonly StoredVote[]>>;
   latest: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
   latestForGroup: (
     groupId: string,

@@ -34,6 +34,15 @@ export function voteRepository(database: Database): VoteRepository {
         .all();
       return results.map((row) => voteFrom(row));
     },
+    historyForGroup: async (groupId, subject) => {
+      const { results } = await database
+        .prepare(
+          `SELECT * FROM votes WHERE subject = ? AND opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY id`,
+        )
+        .bind(subject, groupId)
+        .all();
+      return groupedByOpportunity(results, (row) => voteFrom(row));
+    },
     latest: async (opportunityId, subject) => {
       const { results } = await database
         .prepare(
