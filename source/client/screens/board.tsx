@@ -29,6 +29,7 @@ import { usePageTitle } from '#source/client/page-title.ts';
 import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/parts/button.tsx';
 import { useCardDrag } from '#source/client/parts/card-drag.ts';
 import { ModalDialog, Sheet } from '#source/client/parts/dialog.tsx';
+import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { TextField } from '#source/client/parts/fields/text-field.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
@@ -131,7 +132,7 @@ function BoardContent(props: BoardContentProps): ReactNode {
       <p aria-live="polite" className="visually-hidden">
         {moves.announcement()}
       </p>
-      <div className="board" data-dragging={moves.drag.draggedId() == null ? undefined : 'true'}>
+      <div className="board">
         {boardLanes.map((lane) => (
           <BoardLaneSection key={lane.target} lane={lane} moves={moves} />
         ))}
@@ -150,7 +151,6 @@ function BoardLaneSection(props: BoardLaneProps): ReactNode {
       className="board-column"
       data-column={lane.target}
       data-drop-target={isTarget ? 'true' : undefined}
-      data-empty={items.length === 0 ? 'true' : undefined}
     >
       <header className="board-column-head">
         <div className="board-column-line">
@@ -204,7 +204,12 @@ function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       </Button>
       <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.discardedLots}>
         {items.length === 0 ? (
-          <p className="muted">{copy.discardedEmpty}</p>
+          <EmptyState
+            icon={IconKind.STOP}
+            text={copy.discardedEmptyText}
+            title={copy.discardedEmpty}
+            tone={EmptyTone.QUIET}
+          />
         ) : (
           <ul className="cards">
             {items.map((item) => (

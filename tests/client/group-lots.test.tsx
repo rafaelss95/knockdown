@@ -331,7 +331,7 @@ test('saves a search for the person on this device and removes it', async () => 
     `/groups/${groupId}?kind=house`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Remover busca' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Remover' }));
   const confirm = await screen.findByRole('dialog', { name: 'Remover busca' });
   fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
   await expect(screen.findByText('Busca removida.')).resolves.toBeVisible();
@@ -357,13 +357,13 @@ test('tells when a search could not be saved or removed and lets the removal be 
   });
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: 'Minhas buscas' }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover busca' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover' }));
   const confirm = await screen.findByRole('dialog', { name: 'Remover busca' });
   expect(confirm).toHaveTextContent('Tem certeza que deseja remover a busca Casas?');
   fireEvent.click(within(confirm).getByRole('button', { name: 'Cancelar' }));
   await dialogClosed();
   fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover busca' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover' }));
   const again = await screen.findByRole('dialog', { name: 'Remover busca' });
   fireEvent.click(within(again).getByRole('button', { name: 'Confirmar' }));
   await expect(

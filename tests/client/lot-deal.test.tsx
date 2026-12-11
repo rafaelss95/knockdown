@@ -195,9 +195,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
       'Superado',
     );
   });
-  fireEvent.click(
-    within(section('Lances deste lote')).getByRole('button', { name: 'Remover lance' }),
-  );
+  fireEvent.click(within(section('Lances deste lote')).getByRole('button', { name: 'Remover' }));
   const removal = await screen.findByRole('dialog', { name: 'Remover lance' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   expect(removal).toHaveTextContent('Tem certeza que deseja remover este lance?');

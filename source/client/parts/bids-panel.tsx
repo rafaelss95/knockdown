@@ -260,7 +260,7 @@ function BidItem(props: BidItemProps): ReactNode {
           text={copy.removeBidText}
           title={copy.removeBid}
           triggerIcon={IconKind.TRASH}
-          triggerLabel={copy.removeBid}
+          triggerLabel={copy.remove}
         />
       </div>
     </li>

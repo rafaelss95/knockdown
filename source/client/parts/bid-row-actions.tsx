@@ -66,7 +66,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         submitLabel={copy.save}
         title={copy.editBid}
         triggerIcon={IconKind.PEN}
-        triggerLabel={copy.editBid}
+        triggerLabel={copy.edit}
       >
         <MoneyField
           defaultValue={centsToField(bid.amountInCents)}
@@ -108,7 +108,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         text={copy.removeBidText}
         title={copy.removeBid}
         triggerIcon={IconKind.TRASH}
-        triggerLabel={copy.removeBid}
+        triggerLabel={copy.remove}
       />
     </span>
   );

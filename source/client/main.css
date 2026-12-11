@@ -2386,7 +2386,11 @@ textarea,
 }
 
 .lots-table .cell-action {
-  width: 4rem;
+  width: 5.5rem;
+}
+
+.lots-table .triage-buttons {
+  flex-wrap: nowrap;
 }
 
 .lot-identity {
@@ -5274,9 +5278,7 @@ li:last-child > .row-trigger {
     gap: 0.75rem;
   }
 
-  .board > .board-column,
-  .board > .board-column[data-empty="true"],
-  .board[data-dragging="true"] > .board-column[data-empty="true"] {
+  .board > .board-column {
     flex: none;
   }
 
@@ -6151,15 +6153,6 @@ li:last-child > .row-trigger {
 }
 
 .board > .board-column {
-  flex: 1 1 0;
-  transition: flex-grow var(--motion-strike) ease-out, border-color var(--motion-quick) ease-out, background var(--motion-quick) ease-out;
-}
-
-.board > .board-column[data-empty="true"] {
-  flex: 0 0 12rem;
-}
-
-.board[data-dragging="true"] > .board-column[data-empty="true"] {
   flex: 1 1 0;
 }
 

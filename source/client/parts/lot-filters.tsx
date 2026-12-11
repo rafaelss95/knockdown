@@ -225,9 +225,9 @@ function MySearches(props: MySearchesProps): ReactNode {
                     >
                       {search.name}
                     </Menu.LinkItem>
-                    <Tooltip label={copy.removeSearch}>
+                    <Tooltip label={copy.remove}>
                       <Menu.Item
-                        aria-label={copy.removeSearch}
+                        aria-label={copy.remove}
                         className="search-remove"
                         onClick={() => setRemoving(search)}
                       >

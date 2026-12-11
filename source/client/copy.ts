@@ -266,7 +266,9 @@ export const copy = {
   discardText:
     'Tem certeza que deseja descartar o que preencheu? O formulário fecha e os dados digitados se perdem.',
   discardTitle: 'Descartar alterações?',
-  discardedEmpty: 'Nenhum lote descartado.',
+  discardedEmpty: 'Nenhum lote descartado',
+  discardedEmptyText:
+    'Os lotes descartados na triagem aparecem aqui. Daqui, você pode trazer qualquer um de volta.',
   discardedLots: 'Descartados',
   discount: 'Desconto',
   district: 'Bairro',
@@ -281,6 +283,7 @@ export const copy = {
   downloadCosts: 'Baixar a planilha de custos',
   dropHere: 'Soltar aqui',
   dueOn: 'até',
+  edit: 'Editar',
   editAssumptions: 'Editar premissas',
   editBid: 'Editar lance',
   editCostLine: 'Editar ou remover esta linha',

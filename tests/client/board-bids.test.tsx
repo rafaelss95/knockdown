@@ -48,7 +48,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   expect(row).toHaveTextContent('Este lance está acima do teto do grupo.');
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const edit = await openDialog(row ?? document.body, 'Editar lance');
+  const edit = await openDialog(row ?? document.body, 'Editar', 'Editar lance');
   fireEvent.input(within(edit).getByLabelText('Lance (R$)'), {
     target: { value: '110.000,00' },
   });
@@ -82,7 +82,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   await expect(screen.findByText('Retirado')).resolves.toBeVisible();
   fireEvent.click(
     within(screen.getByText('Retirado').closest('tr') ?? document.body).getByRole('button', {
-      name: 'Remover lance',
+      name: 'Remover',
     }),
   );
   fireEvent.click(
@@ -94,7 +94,7 @@ test('lists no bid at first and then the bids of the group with my share', async
     expect(screen.queryByText('Retirado')).toBeNull();
   });
   const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');
-  fireEvent.click(within(current ?? document.body).getByRole('button', { name: 'Remover lance' }));
+  fireEvent.click(within(current ?? document.body).getByRole('button', { name: 'Remover' }));
   const confirm = await screen.findByRole('dialog', { name: 'Remover lance' });
   fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
   await expect(screen.findByText('Nenhum lance registrado ainda.')).resolves.toBeVisible();

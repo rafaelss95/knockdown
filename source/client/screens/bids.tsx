@@ -144,9 +144,9 @@ function bidTone(status: BidStatus): BadgeTone {
     case BidStatus.OUTBID:
     case BidStatus.WITHDRAWN:
       return BadgeTone.LOSS;
-    case BidStatus.PLACED:
     case BidStatus.PLANNED:
       return BadgeTone.WARNING;
+    case BidStatus.PLACED:
     case BidStatus.WON:
       return BadgeTone.PROFIT;
   }

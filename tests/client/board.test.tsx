@@ -79,7 +79,7 @@ test('groups analysis and diligence in one lane and names the stage of each card
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
   ).toEqual(['A triar', 'Em análise', 'Pronto para lance', 'Lance']);
-  expect(columnNamed('Em análise')).toHaveAttribute('data-empty', 'true');
+  expect(within(columnNamed('Em análise')).getByText('0')).toHaveClass('board-column-count');
   fireEvent.click(handle);
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Em análise' }));
   await waitFor(() => {
@@ -87,10 +87,13 @@ test('groups analysis and diligence in one lane and names the stage of each card
       within(columnNamed('Em análise')).getByText('Em análise', { selector: '.card-stage' }),
     ).toBeVisible();
   });
-  expect(columnNamed('Em análise')).not.toHaveAttribute('data-empty');
+  expect(within(columnNamed('Em análise')).getByText('1')).toHaveClass('board-column-count');
   expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
-  await expect(screen.findByText('Nenhum lote descartado.')).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { name: 'Nenhum lote descartado' }),
+  ).resolves.toBeVisible();
+  expect(screen.getByText(/podem? trazer qualquer um de volta/u)).toBeVisible();
 });
 
 test('moves a card without dragging and puts it back when the move fails', async () => {
