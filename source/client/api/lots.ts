@@ -78,6 +78,14 @@ export async function resumeMoves(opportunityId: string): Promise<LotPageView> {
   return callApi(endpoints.resumeMoves, { body: {}, parameters: { opportunityId } });
 }
 
+export function lotPhotoPath(opportunityId: string, index: number): string {
+  return linkOf(endpoints.lotPhoto, { index: String(index), opportunityId });
+}
+
+export function firstPhotoPath(opportunity: PhotoOwner): string | null {
+  return opportunity.lot.photoLink == null ? null : lotPhotoPath(opportunity.id, 0);
+}
+
 export function costsCsvPath(opportunityId: string): string {
   return linkOf(endpoints.costsCsv, { opportunityId });
 }
@@ -237,3 +245,12 @@ export async function simulateGroup(
 ): Promise<GroupSimulationView> {
   return callApi(endpoints.simulateGroup, { body: request, parameters: { opportunityId } });
 }
+
+type PhotoLot = {
+  photoLink: string | null;
+};
+
+type PhotoOwner = {
+  id: string;
+  lot: PhotoLot;
+};

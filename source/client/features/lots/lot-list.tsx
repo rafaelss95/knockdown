@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { OpportunityListItem } from '#source/contract/shared';
+import { firstPhotoPath } from '#source/client/api/lots';
 import {
   pipelineColumnLabel,
   confirmedCountText,
@@ -136,7 +137,10 @@ function LotIdentity(props: LotItemViewProps): ReactNode {
     <>
       <CoverLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-        <Thumbnail alt={`${copy.lotPhoto} ${lotTitle(lot)}`} source={lot.photoLink} />
+        <Thumbnail
+          alt={`${copy.lotPhoto} ${lotTitle(lot)}`}
+          source={firstPhotoPath(props.item.opportunity)}
+        />
         <Stack gap={Space.XXSMALL}>
           <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL}>
             <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>
@@ -218,7 +222,7 @@ function LotCard(props: LotCardProps): ReactNode {
       photo={{
         alt: `${copy.lotPhoto} ${lotTitle(lot)}`,
         missingText: copy.photoMissing,
-        source: lot.photoLink,
+        source: firstPhotoPath(opportunity),
       }}
     >
       <Stack

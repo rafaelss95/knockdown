@@ -181,7 +181,7 @@ Tasks are not stored. They are derived from the data on every read, so they can 
 - Access signs people in. The Worker verifies the token signature with RS256 and the team's JSON web key set, the audience tag, the issuer, and the expiry. The key set is cached for one hour.
 - A person only reaches the opportunities of the groups they belong to. Every repository query that returns group data takes the person as a parameter.
 - A request that changes data must carry an `Origin` equal to the Worker's origin.
-- Pages send `Content-Security-Policy: default-src 'self'` with images also allowed from `venda-imoveis.caixa.gov.br` for the lot photos, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, and `X-Frame-Options: DENY`.
+- Pages send `Content-Security-Policy: default-src 'self'`, with the lot photos served by the Worker at `/api/opportunities/<id>/photos/<index>` (D-94), `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, and `X-Frame-Options: DENY`.
 - Every value placed in HTML is escaped. SQL uses bound parameters only.
 - The cost sheet file puts an apostrophe before a typed label or source that starts with `=`, `+`, `-`, `@`, a tab, or a carriage return, so a spreadsheet shows it as text instead of running it as a formula.
 

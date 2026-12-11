@@ -5,10 +5,12 @@ import type {
   ListingPages,
   ListProbe,
   Notifier,
+  PhotoSource,
   PlaceLookup,
   Ports,
 } from '#source/application/ports';
 import { unreachableListProbe } from '#source/adapters/caixa/caixa-download';
+import { unreachablePhotos } from '#source/adapters/caixa/caixa-photo';
 import { activityRepository } from '#source/adapters/database/activity-repository';
 import { bidRepository } from '#source/adapters/database/bid-repository';
 import { checklistRepository } from '#source/adapters/database/checklist-repository';
@@ -39,6 +41,7 @@ export function databasePorts(
   listProbe: ListProbe = unreachableListProbe(),
   listingPages: ListingPages = unreachableListingPages(),
   places: PlaceLookup = unreachablePlaces(),
+  photos: PhotoSource = unreachablePhotos(),
 ): Ports {
   return {
     activities: activityRepository(database),
@@ -60,6 +63,7 @@ export function databasePorts(
     notifier,
     opportunities: opportunityRepository(database),
     people: peopleRepository(database),
+    photos,
     places,
     reviews: reviewRepository(database),
     saleTerms: saleTermsRepository(database),

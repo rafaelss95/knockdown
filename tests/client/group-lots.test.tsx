@@ -4,6 +4,7 @@ import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
+import { lotPhotoPath } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
@@ -528,7 +529,8 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   );
   openApplication(`/groups/${groupId}`);
   const photo = await screen.findByAltText(/^Foto da CAIXA de Apartamento/u);
-  expect(photo).toHaveAttribute('src', PHOTO_LINK);
+  const [photographed] = await worker.ports.opportunities.forGroup(groupId);
+  expect(photo).toHaveAttribute('src', lotPhotoPath(photographed?.id ?? '', 0));
   fireEvent.error(photo);
   expect(screen.queryByAltText(/^Foto da CAIXA de/u)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
