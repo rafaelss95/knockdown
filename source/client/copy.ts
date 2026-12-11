@@ -196,7 +196,6 @@ export const copy = {
   chooseStateFirst: 'Escolha o estado primeiro.',
   cities: 'Cidades, separadas por vírgula',
   city: 'Cidade',
-  clashingLots: 'Mesmo horário de leilão que',
   classify: 'Classificar',
   clearAll: 'Limpar tudo',
   clearFilters: 'Limpar',
@@ -1333,6 +1332,15 @@ export function selectedLotsText(count: number): string {
 
 export function applyToSelectedText(count: number): string {
   return count === 1 ? 'Aplicar ao lote selecionado' : `Aplicar aos ${String(count)} selecionados`;
+}
+
+export function clashingAuctionTitle(count: number): string {
+  return count === 1 ? 'Outro leilão do mesmo horário' : 'Outros leilões do mesmo horário';
+}
+
+export function clashingAuctionText(count: number): string {
+  const choice = count === 1 ? 'qual dos dois' : 'qual destes';
+  return `O grupo não consegue acompanhar dois lances ao mesmo tempo. Escolha ${choice} o grupo quer:`;
 }
 
 export function emptySearchTitle(searchText: string): string {

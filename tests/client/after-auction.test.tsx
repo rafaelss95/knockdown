@@ -5,6 +5,7 @@ import { importLots } from '#source/application/list-import.ts';
 import { saveSaleTerms } from '#source/application/sale-terms.ts';
 import { BidStatus } from '#source/domain/bid.ts';
 import { emptySaleTerms } from '#source/domain/sale-terms.ts';
+import { markupProblems } from '#tests/client/clean-markup.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 import { sampleLot } from '#tests/support/ports.ts';
@@ -12,6 +13,7 @@ import { sampleLot } from '#tests/support/ports.ts';
 const FIRST_EMAIL = 'first@example.test';
 const BID_IN_CENTS = 9_000_000;
 const OTHER_ADDRESS = 'Rua Vizinha, 20';
+const THIRD_ADDRESS = 'Rua Terceira, 30';
 
 test('lists the steps after winning and the documents for the resale', async () => {
   const { opportunity, people, ports } = await referenceDeal();
@@ -50,6 +52,40 @@ test('links the lots auctioned at the same time', async () => {
   openApplication(`/opportunities/${opportunity.id}`);
   const link = await screen.findByRole('link', { name: OTHER_ADDRESS });
   expect(link).toHaveAttribute('href', `/opportunities/${other?.id ?? ''}`);
-  expect(screen.getByText(/Mesmo horário de leilão que/u)).toBeInTheDocument();
+  expect(screen.getByText('Outro leilão do mesmo horário')).toBeVisible();
+  expect(
+    screen.getByText(
+      /O grupo não consegue acompanhar dois lances ao mesmo tempo\. Escolha qual dos dois o grupo quer:/u,
+    ),
+  ).toBeVisible();
   expect(screen.queryByRole('region', { name: 'Depois do arremate' })).toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('names every lot auctioned at the same time when there are several', async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  await importLots(
+    ports,
+    first,
+    opportunity.groupId,
+    [
+      sampleLot({ address: OTHER_ADDRESS, sourceIdentifier: 'other-lot' }),
+      sampleLot({ address: THIRD_ADDRESS, sourceIdentifier: 'third-lot' }),
+    ],
+    'others.csv',
+  );
+  const stage = { minimumPriceInCents: BID_IN_CENTS, startsAt: '10:00', startsOn: '2030-01-10' };
+  for (const candidate of await ports.opportunities.forGroup(opportunity.groupId)) {
+    await saveSaleTerms(ports, first, candidate.id, { ...emptySaleTerms(), stages: [stage] });
+  }
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/opportunities/${opportunity.id}`);
+  await screen.findByRole('link', { name: THIRD_ADDRESS });
+  expect(screen.getByRole('link', { name: OTHER_ADDRESS })).toBeVisible();
+  expect(screen.getByText('Outros leilões do mesmo horário')).toBeVisible();
+  expect(screen.getByText(/Escolha qual destes o grupo quer:/u)).toBeVisible();
 });

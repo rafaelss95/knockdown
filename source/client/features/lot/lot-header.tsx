@@ -5,11 +5,13 @@ import { restoreLot } from '#source/client/api/groups.ts';
 import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots.ts';
 import {
   archivedLotText,
-  pipelineColumnLabel,
+  clashingAuctionText,
+  clashingAuctionTitle,
   confirmedFieldsText,
   copy,
   lotNumberText,
   lotSourceLabel,
+  pipelineColumnLabel,
   saleTypeLabel,
   sourceText,
 } from '#source/client/copy.ts';
@@ -162,8 +164,12 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             </>
           )}
           {props.view.clashingLots.length > 0 ? (
-            <Callout tone={CalloutTone.WARNING}>
-              {copy.clashingLots}{' '}
+            <Callout
+              icon={IconKind.ALERT}
+              title={clashingAuctionTitle(props.view.clashingLots.length)}
+              tone={CalloutTone.WARNING}
+            >
+              {clashingAuctionText(props.view.clashingLots.length)}{' '}
               {props.view.clashingLots.map((clash, index) => (
                 <Fragment key={contentKey(clash)}>
                   {index > 0 ? ', ' : ''}
