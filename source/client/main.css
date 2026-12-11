@@ -5206,3 +5206,71 @@ textarea.field-control {
   position: absolute;
 }
 
+.cover-check {
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.cover-check::after {
+  content: "";
+  cursor: pointer;
+  inset: 0;
+  position: absolute;
+  z-index: 2;
+}
+
+.cover-check:focus-visible {
+  outline: 0;
+}
+
+.cover-check:focus-visible::after {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: -0.125rem;
+}
+
+.cover-check[data-look="card"]::after {
+  border-radius: var(--radius-panel);
+}
+
+.cover-check-box {
+  align-items: center;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-control);
+  border-radius: 0.1875rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  height: 0.875rem;
+  justify-content: center;
+  transition:
+    background var(--motion-quick) ease-out,
+    border-color var(--motion-quick) ease-out;
+  width: 0.875rem;
+}
+
+.cover-check[data-checked] > .cover-check-box {
+  background: var(--color-selected);
+  border-color: var(--color-selected);
+}
+
+.cover-check[data-look="card"] > .cover-check-box {
+  background: var(--color-overlay);
+  border: 0.125rem solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0.0625rem 0.25rem var(--color-shadow);
+  height: 1.5rem;
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  width: 1.5rem;
+  z-index: 3;
+}
+
+.cover-check[data-look="card"][data-checked] > .cover-check-box {
+  background: var(--color-selected);
+}
+
+.cover-check[data-look="card"] .checkbox-mark .icon {
+  height: 0.875rem;
+  width: 0.875rem;
+}

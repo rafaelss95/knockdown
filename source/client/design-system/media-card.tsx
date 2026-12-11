@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { CoverCheckChoice } from '#source/client/design-system/cover-check';
+import { CoverCheck, CoverCheckLook } from '#source/client/design-system/cover-check';
 import { CoverLink } from '#source/client/design-system/cover-link';
 import { ImageOffIcon } from '#source/client/design-system/icon';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
@@ -11,9 +13,19 @@ export function CardGrid(props: CardGridProps): ReactNode {
 export function MediaCard(props: MediaCardProps): ReactNode {
   const [isBroken, setIsBroken] = useState(false);
   const source = isBroken ? null : props.photo.source;
+  const { selection } = props;
   return (
-    <li className="media-card" data-selected={props.isSelected === true ? 'true' : undefined}>
-      <CoverLink href={props.href} label={props.label} />
+    <li className="media-card" data-selected={selection?.isChecked === true ? 'true' : undefined}>
+      {selection == null ? (
+        <CoverLink href={props.href} label={props.label} />
+      ) : (
+        <CoverCheck
+          isChecked={selection.isChecked}
+          label={selection.label}
+          look={CoverCheckLook.CARD}
+          onChange={(isChecked) => selection.onChange(isChecked)}
+        />
+      )}
       <div className="media-card-photo">
         {source == null || source.length === 0 ? (
           <span className="media-card-missing">
@@ -51,9 +63,9 @@ type MediaCardProps = {
   children: ReactNode;
   chip?: string | null | undefined;
   href: string;
-  isSelected?: boolean | undefined;
   label: string;
   photo: MediaCardPhoto;
+  selection?: CoverCheckChoice | null | undefined;
 };
 
 type MediaCardPhoto = {

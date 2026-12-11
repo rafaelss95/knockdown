@@ -63,6 +63,7 @@ const primitiveFiles = [
   'button.tsx',
   'cell-meter.tsx',
   'collapsible.tsx',
+  'cover-check.tsx',
   'cover-link.tsx',
   'data-view.tsx',
   'dialog-frame.tsx',

@@ -720,6 +720,7 @@ export const copy = {
   searchSubmit: 'Buscar',
   searchTerm: 'Buscar termo',
   seeAllGroups: 'Ver todos',
+  select: 'Selecionar',
   selectShownLots: 'Selecionar todos os lotes mostrados',
   sendCsv: 'Enviar a lista da CAIXA (.csv)',
   sendCsvNote: 'por estado · o arquivo que você baixou',

@@ -13,7 +13,7 @@ import {
   groupTargetChipText,
   lotsSummaryText,
 } from '#source/client/copy';
-import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { ArchiveIcon, FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
@@ -164,6 +164,11 @@ function LotsContent(props: LotsContentProps): ReactNode {
   };
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
   const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());
+  const [isSelecting, setIsSelecting] = useState(false);
+  const stopSelecting = (): void => {
+    setIsSelecting(false);
+    setChosenIds(new Set());
+  };
   const isPaused: boolean = props.view.group.assumptions.targetReturnInBasisPoints == null;
   const isPhone = usePhoneScreen();
   const shownView: ListView = isPhone ? ListView.CARDS : listView;
@@ -188,6 +193,15 @@ function LotsContent(props: LotsContentProps): ReactNode {
       <PageHeader
         actions={
           <>
+            {props.view.list.totalCount === 0 ? null : (
+              <Button
+                onClick={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
+                size={ButtonSize.SMALL}
+                tone={ButtonTone.SECONDARY}
+              >
+                {isSelecting ? copy.cancel : copy.select}
+              </Button>
+            )}
             {isPhone ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             <ButtonLink
               href={archivedPath(props.groupId)}
@@ -257,7 +271,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
               groupId={props.groupId}
               onClear={() => setChosenIds(new Set())}
               onDone={() => {
-                setChosenIds(new Set());
+                stopSelecting();
                 props.onChanged();
               }}
             />
@@ -269,7 +283,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             list={list}
             listPath={listPath}
             onChanged={props.onChanged}
-            selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
+            selection={isSelecting ? { chosenIds: shownChoice, onChange: setChosenIds } : null}
             view={shownView}
           />
         </>
@@ -340,7 +354,7 @@ type LotResultsProps = {
   list: InfiniteList<OpportunityListItem>;
   listPath: (query: URLSearchParams) => string;
   onChanged: () => void;
-  selection: LotSelection;
+  selection: LotSelection | null;
   view: ListView;
 };
 
@@ -359,6 +373,6 @@ type SearchFieldProps = {
 type LotListProps = {
   items: GroupLotsView['list']['page']['items'];
   onChanged: () => void;
-  selection: LotSelection;
+  selection: LotSelection | null;
   view: ListView;
 };

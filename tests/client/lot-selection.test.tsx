@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { archivedCountText } from '#source/client/copy';
+import { archivedCountText, copy, selectLotText, selectedLotsText } from '#source/client/copy';
 import { archivedPath } from '#source/client/paths';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -14,6 +14,8 @@ import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
 const ARCHIVED_COUNT = 2;
+const CHOSEN_COUNT = 2;
+const ROWS_LEFT_COUNT = 2;
 const streets = ['Rua Um, 1', 'Rua Dois, 2', 'Rua Três, 3'] as const;
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
@@ -26,6 +28,10 @@ async function groupWithThreeLots(): Promise<GroupSetup> {
   );
   await importLots(worker.ports, owner, groupId, lots, 'list.csv');
   return { groupId, ports: worker.ports };
+}
+
+async function startSelecting(): Promise<void> {
+  fireEvent.click(await screen.findByRole('button', { name: copy.select }));
 }
 
 function lotCheck(street: string): HTMLElement {
@@ -47,6 +53,7 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   const { groupId, ports } = await groupWithThreeLots();
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
+  await startSelecting();
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
@@ -67,6 +74,7 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   });
   await expect(columnOf(ports, groupId, second)).resolves.toBe(PipelineColumn.DILIGENCE);
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
+  await startSelecting();
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
@@ -84,6 +92,7 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
   const { groupId, ports } = await groupWithThreeLots();
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
+  await startSelecting();
   fireEvent.click(
     await screen.findByRole('checkbox', { name: 'Selecionar todos os lotes mostrados' }),
   );
@@ -96,10 +105,10 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
   fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Arquivar' }));
   await expect(screen.findByText('2 lotes arquivados.')).resolves.toBeVisible();
   await waitFor(() => {
-    expect(
-      screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
-    ).toBeNull();
+    expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT);
   });
+  await startSelecting();
+  expect(screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` })).toBeNull();
   expect(lotCheck(third)).toBeVisible();
   const archivedLink = await screen.findByRole('link', { name: archivedCountText(ARCHIVED_COUNT) });
   expect(archivedLink).toHaveAttribute('href', archivedPath(groupId));
@@ -131,6 +140,7 @@ test('chooses lots on the cards of a phone', async () => {
   const { groupId } = await groupWithThreeLots();
   const [first = ''] = streets;
   openApplication(`/groups/${groupId}`);
+  await startSelecting();
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
@@ -144,6 +154,7 @@ test('shows the problem when the lots cannot be archived', async () => {
   const { groupId, ports } = await groupWithThreeLots();
   const [first = ''] = streets;
   openApplication(`/groups/${groupId}`);
+  await startSelecting();
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
@@ -158,6 +169,40 @@ test('shows the problem when the lots cannot be archived', async () => {
   fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Diligência' }));
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
+});
+
+test('shows the checks only while selecting and leaves no link or triage behind them', async () => {
+  const { groupId } = await groupWithThreeLots();
+  const [first = '', second = ''] = streets;
+  const firstName = selectLotText(`Apartamento · ${first}`);
+  openApplication(`/groups/${groupId}`);
+  const select = await screen.findByRole('button', { name: copy.select });
+  expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
+  const rows = screen.getAllByRole('row');
+  expect(rows.some((row) => row.querySelector('a.cover-link') != null)).toBe(true);
+  expect(screen.getAllByRole('button', { name: new RegExp(copy.triageDiscard, 'u') })).toHaveLength(
+    streets.length,
+  );
+  fireEvent.click(select);
+  const cancel = screen.getByRole('button', { name: copy.cancel });
+  expect(screen.getAllByRole('row').some((row) => row.querySelector('a.cover-link') != null)).toBe(
+    false,
+  );
+  expect(screen.queryAllByRole('button', { name: new RegExp(copy.triageDiscard, 'u') })).toEqual(
+    [],
+  );
+  fireEvent.click(screen.getByRole('checkbox', { name: firstName }));
+  fireEvent.click(lotCheck(second));
+  expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(cancel);
+  expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).toBeNull();
+  expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: copy.select }));
+  expect(screen.getByRole('checkbox', { name: firstName })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
 });
 
 type GroupSetup = {

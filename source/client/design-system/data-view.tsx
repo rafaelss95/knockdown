@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { CoverCheck, CoverCheckLook } from '#source/client/design-system/cover-check';
 import { designText } from '#source/client/design-system/design-text';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { SelectCheck } from '#source/client/design-system/select-check';
@@ -96,9 +97,10 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
               >
                 {selection == null ? null : (
                   <td className="sheet-cell" data-width="check">
-                    <SelectCheck
+                    <CoverCheck
                       isChecked={selection.chosenKeys.has(props.rowKey(row))}
                       label={selection.rowLabel(row)}
+                      look={CoverCheckLook.ROW}
                       onChange={(isChecked) =>
                         selection.onChange(
                           toggled(selection.chosenKeys, props.rowKey(row), isChecked),
