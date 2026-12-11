@@ -28,7 +28,6 @@ jobs:
           cache: npm
           node-version-file: .node-version
       - run: npm ci
-      - run: npm run check:commits
       - run: npm run lint
       - run: npm run check:dead-code
       - run: npm run format:check

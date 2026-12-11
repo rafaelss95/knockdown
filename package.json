@@ -36,9 +36,8 @@
   "private": true,
   "scripts": {
     "build": "vite build",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run check:sorted && npm run check:line-endings && npm run check:source && npm run check:dead-code && npm run test && npm run check:commits",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run check:sorted && npm run check:line-endings && npm run check:source && npm run check:dead-code && npm run test",
     "check:commit-title": "tsx scripts/check-commit-message.ts",
-    "check:commits": "tsx scripts/check-commit-range.ts",
     "check:dead-code": "knip --reporter compact",
     "check:line-endings": "tsx scripts/check-line-endings.ts",
     "check:sorted": "tsx scripts/check-sorted.ts",

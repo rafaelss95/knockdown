@@ -27,7 +27,7 @@ The copied `.dev.vars` turns on the development sign-in for `localhost`, and `np
 
 `npm run check` runs every guardrail described in [docs/coding-standards.md](docs/coding-standards.md). Read [AGENTS.md](AGENTS.md) before changing the code.
 
-## Commit types
+## Pull request title types
 
 <!-- sort:commit-types -->
 

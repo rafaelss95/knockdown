@@ -207,4 +207,4 @@ These checks complement the prose rules above. They run in `npm run check:source
 
 Pin every direct dependency to an exact version in `package.json`. Commit `package-lock.json`.
 
-Commit subjects follow Conventional Commits. Allowed types are listed in the README.
+Commit messages are free. Pull request titles follow Conventional Commits, with the types listed in the README, and CI checks the title of every pull request.

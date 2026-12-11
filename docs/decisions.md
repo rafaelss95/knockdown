@@ -548,11 +548,11 @@ Every worked example in [product-requirements.md](product-requirements.md) has a
 
 Why: the numbers are the product.
 
-### D-93 One commit is exempt from the commit check
+### D-93 Pull request titles follow Conventional Commits, commits are free
 
-The commit check skips commit `44a0a33`, whose subject used the type `chore`, which the check does not accept. Every other commit still needs a Conventional Commits type the check knows.
+Commit messages may say anything. The title of a pull request must start with a Conventional Commits type from the README, and CI checks it on every pull request. Nothing checks the history of commits.
 
-Why: the commit reached `main` before the check saw it, and the owner chose a narrow exemption over rewriting the history of `main` or accepting `chore` for every commit.
+Why: the owner wants the type on the change that reaches `main` through a pull request, not on each step of the work. A commit with the type `chore` had turned every run on `main` red, since the old check read the whole history.
 
 ## Inputs needed from the owner
 
