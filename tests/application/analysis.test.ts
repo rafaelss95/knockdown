@@ -10,6 +10,7 @@ import {
   showLot,
 } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
+import { CostLineKind } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
 import { BindingLimit } from '#source/domain/group';
 import { TaskKind } from '#source/domain/tasks';
@@ -18,6 +19,7 @@ import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 import { aggregateLine, costLine, REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 
 const FIXED_COST_IN_CENTS = 100_000;
+const WHOLE_RATE_IN_BASIS_POINTS = 10_000;
 const PLAN_BID_IN_CENTS = 5_642_589;
 
 test('opens a new lot with the cost template filled from the system defaults', async () => {
@@ -126,6 +128,24 @@ test('edits and removes cost lines and refuses invalid input', async () => {
       targetProfitInCents: Number.NaN,
     }),
   ).rejects.toThrow(ValidationError);
+});
+
+test('refuses a cost rate above 100 percent', async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first] = people;
+  if (first == null) {
+    return;
+  }
+  const rate = costLine({
+    kind: CostLineKind.PERCENTAGE_OF_BID,
+    rateInBasisPoints: WHOLE_RATE_IN_BASIS_POINTS + 1,
+  });
+  await expect(saveCostLine(ports, first, opportunity.id, rate, null)).rejects.toThrow(
+    new ValidationError(['percentage']),
+  );
+  await expect(
+    saveCostLine(ports, first, opportunity.id, { ...rate, rateInBasisPoints: -1 }, null),
+  ).rejects.toThrow(new ValidationError(['percentage']));
 });
 
 test('hides a lot from people outside its group', async () => {

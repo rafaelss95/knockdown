@@ -5,7 +5,6 @@ import type { CityPrice } from '#source/contract/shared';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
 import { assumedLotText, copy, defaultPlaceholder } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
-import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
@@ -13,6 +12,7 @@ import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { PercentField } from '#source/client/design-system/percent-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -234,7 +234,7 @@ function AssumptionInput(props: AssumptionInputProps): ReactNode {
       );
     case AssumptionUnit.PERCENT:
       return (
-        <DecimalField
+        <PercentField
           defaultValue={props.defaultValue}
           label={props.label}
           name={props.name}

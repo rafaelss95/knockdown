@@ -30,6 +30,7 @@ const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
 const POCKET_CEILING_IN_CENTS = 9_000_000;
 const PROPORTIONAL_POCKET_CEILING_IN_CENTS = 12_000_000;
 const POCKET_BID_LIMIT_IN_CENTS = 5_642_589;
+const WHOLE_SHARE_IN_BASIS_POINTS = 10_000;
 
 test('keeps one bidder and lets the group switch the share mode', async () => {
   const { opportunity, people, ports } = await referenceDeal();
@@ -87,6 +88,14 @@ test('adds only group members to a deal and removes them on request', async () =
       typedShareInBasisPoints: null,
     }),
   ).rejects.toThrow(ValidationError);
+  await expect(
+    updateDealMember(ports, first, opportunity.id, {
+      maximumContributionInCents: null,
+      personId: third.id,
+      role: MemberRole.MEMBER,
+      typedShareInBasisPoints: WHOLE_SHARE_IN_BASIS_POINTS + 1,
+    }),
+  ).rejects.toThrow(new ValidationError(['percentage']));
 });
 
 test('records the purchase structure and the exit rule and asks for them while missing', async () => {
@@ -279,4 +288,11 @@ test('simulates another share mode or member count and keeps the saved deal', as
       typedSharesInBasisPoints: [],
     }),
   ).rejects.toThrow(ValidationError);
+  await expect(
+    simulateGroup(ports, first, opportunity.id, {
+      contributionsInCents,
+      shareMode: ShareMode.TYPED,
+      typedSharesInBasisPoints: [WHOLE_SHARE_IN_BASIS_POINTS + 1, null, null],
+    }),
+  ).rejects.toThrow(new ValidationError(['percentage']));
 });

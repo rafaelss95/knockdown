@@ -17,11 +17,20 @@ import { isRateKind } from '#source/domain/cost-line';
 import { chargesCommission } from '#source/domain/diligence';
 import { EvidenceClass, isMissing } from '#source/domain/evidence';
 import { isApartment, normalizedPlaceName, usesUrbanAreaPrices } from '#source/domain/lot';
-import { percentageOfAmount, roundedQuotient } from '#source/domain/money';
+import { isShareInBasisPoints, percentageOfAmount, roundedQuotient } from '#source/domain/money';
 import { Occupancy } from '#source/domain/sale-terms';
 
 const AMOUNT_PROBLEM = 'amount';
 const CITY_PRICE_PROBLEM = 'city-price';
+const percentageAssumptions = [
+  'appraisalShareInBasisPoints',
+  'auctioneerCommissionInBasisPoints',
+  'brokerageInBasisPoints',
+  'incomeTaxInBasisPoints',
+  'legalAdvisoryInBasisPoints',
+  'propertyTransferTaxInBasisPoints',
+  'targetReturnInBasisPoints',
+] as const satisfies readonly (keyof GroupAssumptions)[];
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const statePattern = /^[A-Z]{2}$/u;
 const systemDefaults: GroupAssumptions = {
@@ -84,6 +93,9 @@ export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumpti
   if (!isValid) {
     throw new ValidationError([AMOUNT_PROBLEM]);
   }
+  if (!percentageAssumptions.every((name) => isShareOrNull(assumptions[name]))) {
+    throw new ValidationError(['percentage']);
+  }
   const cleaned = cityPrices.map((price) => ({
     city: price.city.trim(),
     neighborhood: price.neighborhood.trim(),
@@ -104,6 +116,10 @@ export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumpti
 
 function isAmount(value: number): boolean {
   return Number.isSafeInteger(value) && value >= 0;
+}
+
+function isShareOrNull(value: number | null): boolean {
+  return value == null || isShareInBasisPoints(value);
 }
 
 export function assumedScenario(

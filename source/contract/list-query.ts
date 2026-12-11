@@ -46,6 +46,7 @@ const CHECKED_VALUE = 'true';
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
+const MAXIMUM_PERCENT = 100;
 
 export function listQuery(filter: ListFilter, pageNumber: number): URLSearchParams {
   const query = new URLSearchParams();
@@ -125,11 +126,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     ),
     minimumBathroomCount: wholeNumber(query, ListQueryName.BATHROOMS, 1),
     minimumBedroomCount: wholeNumber(query, ListQueryName.BEDROOMS, 1),
-    minimumDiscountInBasisPoints: wholeNumber(
-      query,
-      ListQueryName.MINIMUM_DISCOUNT,
-      BASIS_POINTS_PER_PERCENT,
-    ),
+    minimumDiscountInBasisPoints: percentNumber(query, ListQueryName.MINIMUM_DISCOUNT),
     minimumParkingSpaceCount: wholeNumber(query, ListQueryName.PARKING, 1),
     minimumPriceInCents: wholeNumber(query, ListQueryName.MINIMUM_PRICE, CENTS_PER_REAL),
     neighborhood:
@@ -181,6 +178,11 @@ function floorFrom(query: URLSearchParams): number | null {
     return isFloorNumber(floor) ? floor : null;
   }
   return query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE ? 0 : null;
+}
+
+function percentNumber(query: URLSearchParams, name: ListQueryName): number | null {
+  const percent = wholeNumber(query, name, 1);
+  return percent == null || percent > MAXIMUM_PERCENT ? null : percent * BASIS_POINTS_PER_PERCENT;
 }
 
 function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {

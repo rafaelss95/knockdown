@@ -13,7 +13,6 @@ import { problemsOf } from '#source/client/api/transport';
 import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { DataView } from '#source/client/design-system/data-view';
-import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { Space, Stack } from '#source/client/design-system/layout';
@@ -21,6 +20,7 @@ import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { PageForm } from '#source/client/design-system/page-form';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { PercentField } from '#source/client/design-system/percent-field';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
@@ -83,7 +83,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
               label={`${copy.member} ${String(index + 1)} · ${copy.maximumContribution}`}
               name="contribution"
             />
-            <DecimalField
+            <PercentField
               defaultValue={row.share}
               label={`${copy.member} ${String(index + 1)} · ${copy.typedShare}`}
               name="share"

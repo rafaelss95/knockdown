@@ -32,6 +32,7 @@ import { comparableSummary } from '#source/domain/comparable';
 import { canItemize } from '#source/domain/cost-line';
 import { evidenceProblem } from '#source/domain/evidence';
 import { lotPhotos } from '#source/domain/lot-photo';
+import { isShareInBasisPoints } from '#source/domain/money';
 import { isActiveColumn } from '#source/domain/pipeline';
 import { RecordFlag } from '#source/domain/record-reading';
 import { emptySaleTerms } from '#source/domain/sale-terms';
@@ -225,8 +226,11 @@ function costLineProblems(line: CostLine): string[] {
   if (evidenceProblem(line.evidence) != null) {
     problems.push('source');
   }
-  if (!isWholeOrNull(line.amountInCents) || !isWholeOrNull(line.rateInBasisPoints)) {
+  if (!isWholeOrNull(line.amountInCents)) {
     problems.push('amount');
+  }
+  if (line.rateInBasisPoints != null && !isShareInBasisPoints(line.rateInBasisPoints)) {
+    problems.push('percentage');
   }
   if (line.isItemized && !canItemize(line.kind)) {
     problems.push('itemized-kind');

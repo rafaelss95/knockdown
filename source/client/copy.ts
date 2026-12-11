@@ -897,6 +897,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   missing: 'Esta página não existe ou é de outro grupo.',
   'months-to-sale': 'Digite os meses até a venda como um número inteiro de zero ou mais.',
   name: 'Digite um nome.',
+  percentage: 'Digite um percentual de 0% a 100%.',
   person: 'Essa pessoa não é membro deste grupo.',
   'postal-code': 'Digite um CEP com 8 números.',
   profession: 'Escolha a profissão de quem revisou.',

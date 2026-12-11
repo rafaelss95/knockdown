@@ -6,6 +6,7 @@ import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { isBidder, MemberRole } from '#source/domain/group';
+import { isShareInBasisPoints } from '#source/domain/money';
 
 export enum DealChange {
   JOINED = 'joined',
@@ -46,6 +47,10 @@ export async function updateDealMember(
   const member = members.find((item) => item.personId === update.personId) ?? null;
   if (member == null || !isAmountOrNull(update.maximumContributionInCents)) {
     throw new ValidationError(['member']);
+  }
+  const share = update.typedShareInBasisPoints;
+  if (share != null && !isShareInBasisPoints(share)) {
+    throw new ValidationError(['percentage']);
   }
   if (isBidder(update.role)) {
     for (const other of members.filter((item) => isBidder(item.role))) {

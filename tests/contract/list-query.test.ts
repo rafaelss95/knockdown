@@ -14,6 +14,7 @@ import { Verdict } from '#source/domain/verdict';
 const THIRD_PAGE_NUMBER = 3;
 const FOURTH_FLOOR_NUMBER = 4;
 const MAXIMUM_FLOOR_NUMBER = 99;
+const WHOLE_IN_BASIS_POINTS = 10_000;
 
 test('writes every filter and the page into the query and reads them back', () => {
   const filter = {
@@ -62,6 +63,15 @@ test('trims the search text and leaves a blank one out of the query', () => {
 test('ignores a floor outside zero to ninety-nine', () => {
   expect(listFilterFrom(new URLSearchParams('floor=100')).floorNumber).toBeNull();
   expect(listFilterFrom(new URLSearchParams('floor=99')).floorNumber).toBe(MAXIMUM_FLOOR_NUMBER);
+});
+
+test('ignores a minimum discount above 100 percent', () => {
+  expect(
+    listFilterFrom(new URLSearchParams('minimumDiscount=101')).minimumDiscountInBasisPoints,
+  ).toBeNull();
+  expect(
+    listFilterFrom(new URLSearchParams('minimumDiscount=100')).minimumDiscountInBasisPoints,
+  ).toBe(WHOLE_IN_BASIS_POINTS);
 });
 
 test('reads the old ground floor check as floor zero', () => {

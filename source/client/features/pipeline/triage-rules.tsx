@@ -16,12 +16,12 @@ import {
 import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
-import { DecimalField } from '#source/client/design-system/decimal-field';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, FormSection } from '#source/client/design-system/form-section';
 import { ListChecksIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
+import { PercentField } from '#source/client/design-system/percent-field';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
@@ -258,7 +258,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
           label={copy.maximumPrice}
           name="maximumPrice"
         />
-        <DecimalField
+        <PercentField
           defaultValue={basisPointsToField(search.minimumDiscountInBasisPoints)}
           label={copy.minimumDiscount}
           name="minimumDiscount"

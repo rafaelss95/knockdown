@@ -1,6 +1,7 @@
 const POSTAL_CODE_LENGTH = 8;
 const POSTAL_CODE_PREFIX_LENGTH = 5;
 const DECIMAL_DIGIT_COUNT = 2;
+const MAXIMUM_PERCENT = 100;
 
 export function keptText(text: string): string {
   return text;
@@ -17,6 +18,14 @@ export function groupedDecimal(text: string): string {
   const digits = trimmed.length === 0 && kept.includes(',') ? '0' : trimmed;
   const grouped = digits.replaceAll(/\B(?=(?:\d{3})+(?!\d))/gu, '.');
   return kept.includes(',') ? `${grouped},${rest.join('').slice(0, DECIMAL_DIGIT_COUNT)}` : grouped;
+}
+
+export function percentText(text: string): string {
+  const grouped = groupedDecimal(text);
+  const [whole = '', decimals = ''] = grouped.replaceAll('.', '').split(',');
+  const wholeNumber = Number(whole);
+  const isOverWhole = wholeNumber === MAXIMUM_PERCENT && /[1-9]/u.test(decimals);
+  return wholeNumber > MAXIMUM_PERCENT || isOverWhole ? String(MAXIMUM_PERCENT) : grouped;
 }
 
 export function postalCodeText(text: string): string {

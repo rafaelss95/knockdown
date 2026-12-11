@@ -5,8 +5,8 @@ import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
 import { copy, defaultPlaceholder } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
-import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
+import { PercentField } from '#source/client/design-system/percent-field';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { basisPointsToField } from '#source/client/format';
 import { optionalBasisPoints } from '#source/client/forms';
@@ -43,7 +43,7 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={props.triggerTone}
     >
-      <DecimalField
+      <PercentField
         defaultValue={basisPointsToField(props.assumptions.targetReturnInBasisPoints)}
         label={copy.targetReturn}
         name={TARGET_FIELD}

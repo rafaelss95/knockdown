@@ -3,6 +3,7 @@ import {
   digitsOnly,
   groupedDecimal,
   keptText,
+  percentText,
   postalCodeText,
 } from '#source/client/design-system/masks';
 
@@ -12,6 +13,14 @@ test('groups an amount, keeps two decimals and starts a bare comma at zero', () 
   expect(groupedDecimal(',')).toBe('0,');
   expect(groupedDecimal(',75')).toBe('0,75');
   expect(groupedDecimal('abc')).toBe('');
+});
+
+test('stops a percentage at 100', () => {
+  expect(percentText('')).toBe('');
+  expect(percentText('0,5')).toBe('0,5');
+  expect(percentText('100')).toBe('100');
+  expect(percentText('100,01')).toBe('100');
+  expect(percentText('1000')).toBe('100');
 });
 
 test('keeps digits, shapes the CEP and leaves plain text alone', () => {

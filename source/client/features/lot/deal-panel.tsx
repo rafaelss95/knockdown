@@ -14,7 +14,6 @@ import {
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { DecimalField } from '#source/client/design-system/decimal-field';
 import { Dialog } from '#source/client/design-system/dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -24,6 +23,7 @@ import { Alignment, Direction, Space, Stack } from '#source/client/design-system
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { PercentField } from '#source/client/design-system/percent-field';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import {
@@ -192,7 +192,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
               label={copy.maximumContribution}
               name="maximumContribution"
             />
-            <DecimalField
+            <PercentField
               defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
               label={copy.typedShare}
               name="typedShare"

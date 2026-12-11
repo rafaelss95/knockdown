@@ -7,6 +7,10 @@ export function wholeInBasisPoints(): number {
   return WHOLE_IN_BASIS_POINTS;
 }
 
+export function isShareInBasisPoints(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0 && value <= WHOLE_IN_BASIS_POINTS;
+}
+
 export function percentageOfAmount(amountInCents: number, rateInBasisPoints: number): number {
   return roundedQuotient(
     BigInt(amountInCents) * BigInt(rateInBasisPoints),

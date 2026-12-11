@@ -16,6 +16,7 @@ import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
 import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
+import { isShareInBasisPoints } from '#source/domain/money';
 
 export enum SettingsPart {
   ASSUMPTIONS = 'assumptions',
@@ -264,6 +265,14 @@ export async function saveSearch(
   search: SavedSearch,
 ): Promise<void> {
   await requireGroup(ports, actor.id, groupId);
+  const discount = search.minimumDiscountInBasisPoints;
+  if (discount != null && !isShareInBasisPoints(discount)) {
+    throw new ValidationError(['percentage']);
+  }
+  const price = search.maximumPriceInCents;
+  if (price != null && !(Number.isSafeInteger(price) && price >= 0)) {
+    throw new ValidationError(['amount']);
+  }
   await ports.groups.saveSearch(groupId, search);
   await ports.activities.add(
     groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {

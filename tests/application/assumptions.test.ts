@@ -239,6 +239,61 @@ test('stores the assumptions, logs the change, and refuses negative values', asy
   ).rejects.toThrow(ValidationError);
 });
 
+test('refuses an assumed percentage above 100 percent', async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await saveAssumptions(
+    ports,
+    owner,
+    group.id,
+    groupAssumptions({ appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS }),
+  );
+  for (const name of [
+    'appraisalShareInBasisPoints',
+    'auctioneerCommissionInBasisPoints',
+    'brokerageInBasisPoints',
+    'incomeTaxInBasisPoints',
+    'legalAdvisoryInBasisPoints',
+    'propertyTransferTaxInBasisPoints',
+    'targetReturnInBasisPoints',
+  ] as const) {
+    await expect(
+      saveAssumptions(
+        ports,
+        owner,
+        group.id,
+        groupAssumptions({ [name]: WHOLE_APPRAISAL_IN_BASIS_POINTS + 1 }),
+      ),
+    ).rejects.toThrow(new ValidationError(['percentage']));
+  }
+});
+
+test('refuses a saved search with a discount above 100 percent or a negative price', async () => {
+  const ports = testPorts();
+  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
+  const [owner] = people;
+  if (owner == null) {
+    return;
+  }
+  await expect(
+    saveSearch(ports, owner, group.id, {
+      ...openSearch(),
+      minimumDiscountInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS + 1,
+    }),
+  ).rejects.toThrow(new ValidationError(['percentage']));
+  await expect(
+    saveSearch(ports, owner, group.id, { ...openSearch(), maximumPriceInCents: -1 }),
+  ).rejects.toThrow(new ValidationError(['amount']));
+  await saveSearch(ports, owner, group.id, {
+    ...openSearch(),
+    minimumDiscountInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
+  });
+});
+
 function lineOf(lines: readonly StoredCostLine[], item: TemplateItem): StoredCostLine | null {
   const index = costTemplate().findIndex((line) => line.item === item);
   return lines[index] ?? null;
