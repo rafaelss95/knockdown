@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { useFormEdit } from '#source/client/parts/form-edit.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 
 const LIST_OFFSET_IN_PIXELS = 6;
@@ -11,6 +12,7 @@ export enum SelectLook {
 }
 
 export function Select(props: SelectProps): ReactNode {
+  const markEdited = useFormEdit();
   return (
     <BaseSelect.Root
       defaultValue={props.defaultValue}
@@ -19,6 +21,7 @@ export function Select(props: SelectProps): ReactNode {
       modal={false}
       name={props.name}
       onValueChange={(value) => {
+        markEdited();
         if (typeof value === 'string') {
           props.onChange?.(value);
         }
@@ -36,6 +39,7 @@ export function Select(props: SelectProps): ReactNode {
 }
 
 export function MultipleSelect(props: MultipleSelectProps): ReactNode {
+  const markEdited = useFormEdit();
   return (
     <BaseSelect.Root
       defaultValue={props.defaultValues}
@@ -44,6 +48,7 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
       multiple
       name={props.name}
       onValueChange={(values) => {
+        markEdited();
         if (Array.isArray(values)) {
           props.onChange?.(textsOf(values));
         }

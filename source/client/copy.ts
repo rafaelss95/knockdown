@@ -796,6 +796,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'months-to-sale': 'Digite os meses até a venda como um número inteiro de zero ou mais.',
   name: 'Digite um nome.',
   person: 'Essa pessoa não é membro deste grupo.',
+  'postal-code': 'Digite um CEP com 8 números.',
   profession: 'Escolha a profissão de quem revisou.',
   'professional-name': 'Digite o nome do profissional.',
   'reason-required': 'Diga por que o card volta ou sai do quadro.',

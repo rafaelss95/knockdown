@@ -29,6 +29,7 @@ import type { ShareMode } from '#source/domain/group.ts';
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot.ts';
 import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
+import type { PostalAddress } from '#source/domain/place.ts';
 import type { RecordReading } from '#source/domain/record-reading.ts';
 import type { ProfessionalReview } from '#source/domain/review.ts';
 import type { SaleTerms } from '#source/domain/sale-terms.ts';
@@ -162,6 +163,10 @@ type LotListView = {
   totalCount: number;
 };
 
+export type CitiesView = {
+  cities: readonly string[];
+};
+
 export type ListingReadingRequest = ListingRequest;
 
 export type ListingReadingView = ListingReading;
@@ -179,6 +184,10 @@ export type ListSearchView = {
 };
 
 export type LotPageView = LotView;
+
+export type PostalAddressView = {
+  address: PostalAddress | null;
+};
 
 export type MemberRequest = {
   email: string;

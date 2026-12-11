@@ -172,7 +172,26 @@ test('shows the rules of each column and edits the saved search and the group vo
   const reopened = await openDialog(document.body, 'Regras e automação');
   const [savedVote] = await within(reopened).findAllByRole('combobox');
   expect(savedVote).toHaveTextContent('Maioria das cotas');
-  fireEvent.click(within(reopened).getByRole('button', { name: 'Salvar' }));
+  await chooseOption(savedVote ?? reopened, 'Todos');
+  fireEvent.click(within(reopened).getByRole('button', { name: 'Cancelar' }));
+  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  fireEvent.click(within(ask).getByRole('button', { name: 'Cancelar' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Descartar alterações?' })).toBeNull();
+  });
+  fireEvent.click(within(reopened).getByRole('button', { name: 'Cancelar' }));
+  fireEvent.click(
+    within(await screen.findByRole('dialog', { name: 'Descartar alterações?' })).getByRole(
+      'button',
+      { name: 'Confirmar' },
+    ),
+  );
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: 'Regras e automação' })).toBeNull();
+  });
+  const third = await openDialog(document.body, 'Regras e automação');
+  await within(third).findAllByRole('combobox');
+  fireEvent.click(within(third).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: 'Regras e automação' })).toBeNull();
   });

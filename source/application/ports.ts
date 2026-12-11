@@ -10,6 +10,7 @@ import type { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/gr
 import type { ListSearch } from '#source/domain/list-search.ts';
 import type { FieldVersion } from '#source/domain/lot-evidence.ts';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
+import type { PostalAddress } from '#source/domain/place.ts';
 import type { RecordReading } from '#source/domain/record-reading.ts';
 import type { ProfessionalReview } from '#source/domain/review.ts';
 import type { SaleTerms } from '#source/domain/sale-terms.ts';
@@ -336,6 +337,11 @@ export type Person = {
   id: string;
 };
 
+export type PlaceLookup = {
+  address: (postalCode: string) => Promise<PostalAddress | null>;
+  cities: (state: string) => Promise<readonly string[]>;
+};
+
 export type Ports = {
   activities: ActivityRepository;
   bids: BidRepository;
@@ -354,6 +360,7 @@ export type Ports = {
   notifier: Notifier;
   opportunities: OpportunityRepository;
   people: PeopleRepository;
+  places: PlaceLookup;
   reviews: ReviewRepository;
   saleTerms: SaleTermsRepository;
   scenarios: ScenarioRepository;

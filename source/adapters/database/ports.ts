@@ -5,6 +5,7 @@ import type {
   ListingPages,
   ListProbe,
   Notifier,
+  PlaceLookup,
   Ports,
 } from '#source/application/ports.ts';
 import { unreachableListProbe } from '#source/adapters/caixa/caixa-download.ts';
@@ -26,6 +27,7 @@ import { scenarioRepository } from '#source/adapters/database/scenario-repositor
 import { voteRepository } from '#source/adapters/database/vote-repository.ts';
 import { silentNotifier } from '#source/adapters/email/notifier.ts';
 import { unreachableListingPages } from '#source/adapters/listing/listing-page.ts';
+import { unreachablePlaces } from '#source/adapters/places/place-lookup.ts';
 
 export function databasePorts(
   database: Database,
@@ -34,6 +36,7 @@ export function databasePorts(
   notifier: Notifier = silentNotifier(),
   listProbe: ListProbe = unreachableListProbe(),
   listingPages: ListingPages = unreachableListingPages(),
+  places: PlaceLookup = unreachablePlaces(),
 ): Ports {
   return {
     activities: activityRepository(database),
@@ -53,6 +56,7 @@ export function databasePorts(
     notifier,
     opportunities: opportunityRepository(database),
     people: peopleRepository(database),
+    places,
     reviews: reviewRepository(database),
     saleTerms: saleTermsRepository(database),
     scenarios: scenarioRepository(database),

@@ -6,6 +6,7 @@ import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import type { IconKind } from '#source/client/parts/icon.tsx';
 import { copy } from '#source/client/copy.ts';
 import { ButtonContent, buttonLook } from '#source/client/parts/button.tsx';
+import { FormEdit } from '#source/client/parts/form-edit.ts';
 import { Icon, IconKind as Icons } from '#source/client/parts/icon.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
 import { usePhoneScreen } from '#source/client/view-preference.ts';
@@ -102,7 +103,9 @@ export function DialogForm(props: DialogFormProps): ReactNode {
       onInput={edit}
       onSubmit={props.onSubmit}
     >
-      <div className="dialog-scroll">{props.children}</div>
+      <FormEdit value={props.onEdit ?? null}>
+        <div className="dialog-scroll">{props.children}</div>
+      </FormEdit>
       <div className="dialog-actions">{props.actions}</div>
     </form>
   );

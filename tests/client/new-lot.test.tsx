@@ -55,21 +55,12 @@ test('adds a lot by hand and opens it', async () => {
 });
 
 test('fills the address from the CEP and locks what it brought', async () => {
-  const worker = serveLocalWorker();
-  const workerFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (input.startsWith('https://viacep.com.br/')) {
-      return Response.json({
-        bairro: '',
-        localidade: 'Aracaju',
-        logradouro: 'Rua Nova',
-        uf: 'SE',
-      });
-    }
-    if (input.startsWith('https://servicodados.ibge.gov.br/')) {
-      return Response.json([{ nome: 'Aracaju' }, { nome: 'Lagarto' }]);
-    }
-    return workerFetch(input, options);
+  const worker = serveLocalWorker({
+    ...testPorts(),
+    places: {
+      address: async () => ({ city: 'Aracaju', district: '', state: 'SE', street: 'Rua Nova' }),
+      cities: async () => ['Aracaju', 'Lagarto'],
+    },
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
@@ -104,21 +95,17 @@ test('fills the address from the CEP and locks what it brought', async () => {
 });
 
 test('clears the city and the district when the state changes and unlocks on a new CEP', async () => {
-  const worker = serveLocalWorker();
-  const workerFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (input.startsWith('https://viacep.com.br/')) {
-      return Response.json({
-        bairro: 'Centro',
-        localidade: 'Aracaju',
-        logradouro: 'Rua Nova',
-        uf: 'SE',
-      });
-    }
-    if (input.startsWith('https://servicodados.ibge.gov.br/')) {
-      return Response.json([]);
-    }
-    return workerFetch(input, options);
+  const worker = serveLocalWorker({
+    ...testPorts(),
+    places: {
+      address: async () => ({
+        city: 'Aracaju',
+        district: 'Centro',
+        state: 'SE',
+        street: 'Rua Nova',
+      }),
+      cities: async () => [],
+    },
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);

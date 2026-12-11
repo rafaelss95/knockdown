@@ -15,7 +15,7 @@ import {
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
-import { sampleLot } from '#tests/support/ports.ts';
+import { sampleLot, testPorts } from '#tests/support/ports.ts';
 
 const OWNER_EMAIL = 'owner@example.test';
 const PRICE_IN_CENTS = 9_000_000;
@@ -220,13 +220,9 @@ test('filters and sorts the lots from the filters sheet', async () => {
 });
 
 test('filters by state, city, district, garage, and floor and clears the search', async () => {
-  const worker = serveLocalWorker();
-  const workerFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (input.startsWith('https://servicodados.ibge.gov.br/')) {
-      return Response.json([{ nome: 'Aracaju' }, { nome: 'Lagarto' }]);
-    }
-    return workerFetch(input, options);
+  const worker = serveLocalWorker({
+    ...testPorts(),
+    places: { address: async () => null, cities: async () => ['Aracaju', 'Lagarto'] },
   });
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);

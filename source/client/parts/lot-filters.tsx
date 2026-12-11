@@ -6,7 +6,7 @@ import type { FormSubmit } from '#source/client/forms.ts';
 import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { ListSearchView } from '#source/contract/api.ts';
 import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
-import { loadCities, stateCodes } from '#source/client/api/places.ts';
+import { loadCities } from '#source/client/api/places.ts';
 import {
   atLeastText,
   auctionSoonText,
@@ -54,6 +54,7 @@ import {
 import { boardColumns } from '#source/domain/board.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { stateCodes } from '#source/domain/place.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 const FIRST_PAGE_NUMBER = 1;
@@ -92,7 +93,7 @@ const COUNT_CHOICE_COUNT = 4;
 const FLOOR_DIGIT_COUNT = 2;
 const stateOptions: readonly SelectOption[] = [
   { label: copy.anyCount, value: ANY_VALUE },
-  ...stateCodes
+  ...stateCodes()
     .map((code) => ({ label: stateNameOf(code), value: code }))
     .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR')),
 ];

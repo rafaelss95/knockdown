@@ -1,3 +1,5 @@
+import type { PostalAddress } from '#source/domain/place.ts';
+
 const LOOKUP_TIMEOUT_IN_MILLISECONDS = 4000;
 const STATE_CODE_LENGTH = 2;
 const viaCepKeys: AddressKeys = {
@@ -80,13 +82,6 @@ type AddressKeys = {
 };
 
 type Fetcher = (url: string, options: RequestInit) => Promise<Response>;
-
-export type PostalAddress = {
-  city: string;
-  district: string;
-  state: string;
-  street: string;
-};
 
 type PostalCodeProvider = {
   keys: AddressKeys;

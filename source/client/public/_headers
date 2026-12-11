@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; connect-src 'self' https://viacep.com.br https://brasilapi.com.br https://opencep.com https://cep.awesomeapi.com.br https://servicodados.ibge.gov.br; img-src 'self' https://venda-imoveis.caixa.gov.br; base-uri 'none'; form-action 'self'; frame-ancestors 'none';
+  Content-Security-Policy: default-src 'self'; connect-src 'self'; img-src 'self' https://venda-imoveis.caixa.gov.br; base-uri 'none'; form-action 'self'; frame-ancestors 'none';
   Referrer-Policy: same-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

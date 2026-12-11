@@ -6,8 +6,7 @@ import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { NewLotRequest } from '#source/contract/api.ts';
 import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
 import { createLot } from '#source/client/api/groups.ts';
-import { loadCities, stateCodes } from '#source/client/api/places.ts';
-import { lookUpPostalCode } from '#source/client/api/postal-codes.ts';
+import { loadCities, lookUpPostalCode } from '#source/client/api/places.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import {
   addressWithPostalCode,
@@ -28,6 +27,7 @@ import { lotPath } from '#source/client/paths.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { ListingField } from '#source/domain/listing-reading.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
+import { stateCodes } from '#source/domain/place.ts';
 
 const STATE_CODE_LENGTH = 2;
 const FLOOR_DIGIT_COUNT = 2;
@@ -47,7 +47,7 @@ const emptyFacts: LotFacts = {
   [ListingField.SALE_TYPE]: SaleType.JUDICIAL,
   [ListingField.TOTAL_AREA]: '',
 };
-const stateOptions: readonly SelectOption[] = stateCodes
+const stateOptions: readonly SelectOption[] = stateCodes()
   .map((code) => ({ label: stateNameOf(code), value: code }))
   .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR'));
 const POSTAL_CODE_LENGTH = 8;

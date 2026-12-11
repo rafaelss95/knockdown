@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { lookUpPostalCode } from '#source/client/api/postal-codes.ts';
+import { lookUpPostalCode } from '#source/adapters/places/postal-codes.ts';
 
 const MISSING_STATUS = 404;
 

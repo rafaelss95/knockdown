@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { openDialog } from '#tests/client/controls.ts';
+import { chooseOption, openDialog } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -51,10 +51,16 @@ test('lists no bid at first and then the bids of the group with my share', async
   fireEvent.input(within(edit).getByLabelText('Lance'), {
     target: { value: '110.000,00' },
   });
+  await chooseOption(within(edit).getByLabelText('Situação'), 'Arrematado');
   fireEvent.click(within(edit).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
     expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
       'R$ 110.000,00',
+    );
+  });
+  await waitFor(() => {
+    expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
+      'Arrematado',
     );
   });
   const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');

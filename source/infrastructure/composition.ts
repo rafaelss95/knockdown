@@ -14,6 +14,7 @@ import { databasePorts } from '#source/adapters/database/ports.ts';
 import { parseObject } from '#source/adapters/database/rows.ts';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier.ts';
 import { listingPageSource } from '#source/adapters/listing/listing-page.ts';
+import { placeLookup } from '#source/adapters/places/place-lookup.ts';
 
 const DEVELOPMENT_MODE = 'development';
 
@@ -27,6 +28,7 @@ export function dependencies(environment: Environment): Dependencies {
       notifier(environment),
       caixaListProbe(fetch),
       listingPageSource(fetch),
+      placeLookup(fetch),
     ),
   };
 }
