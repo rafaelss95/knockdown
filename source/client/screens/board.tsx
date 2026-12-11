@@ -16,6 +16,7 @@ import {
   boardSummaryText,
   copy,
   discardedCountText,
+  lotNumberText,
   movedText,
   moveCardLabel,
   moveReasonQuestion,
@@ -44,6 +45,7 @@ import { verdictIcon } from '#source/client/parts/verdict-badge.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { verdictTone } from '#source/client/verdict-summary.ts';
 import { BoardColumn, boardColumns, manualMoveProblem } from '#source/domain/board.ts';
+import { Verdict } from '#source/domain/verdict.ts';
 
 const MENU_OFFSET_IN_PIXELS = 6;
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
@@ -254,6 +256,7 @@ function BoardCard(props: BoardCardProps): ReactNode {
       className="card"
       data-card={opportunityId}
       data-dragging={isDragged ? 'true' : undefined}
+      data-tone={verdict === Verdict.WORTHWHILE ? 'profit' : undefined}
       exit={{ opacity: 0, scale: 0.96 }}
       initial={{ opacity: 0, scale: 0.96 }}
       layout="position"
@@ -261,11 +264,11 @@ function BoardCard(props: BoardCardProps): ReactNode {
     >
       <a className="card-link" href={lotPath(opportunityId)}>
         <span className="card-top">
+          <span className="card-number">{lotNumberText(lot.sourceIdentifier)}</span>
           <span className="card-verdict" data-tone={verdictTone(verdict)}>
             <Icon kind={verdictIcon(verdict)} />
             {verdictLabel(verdict)}
           </span>
-          <span className="card-number">{lot.sourceIdentifier}</span>
         </span>
         <span className="card-title">{title}</span>
         <span className="card-price">{moneyOrDash(lot.priceInCents)}</span>

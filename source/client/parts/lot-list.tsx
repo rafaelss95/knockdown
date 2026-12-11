@@ -225,6 +225,7 @@ function TriageButtons(props: LotItemProps): ReactNode {
       <IconButton
         icon={IconKind.CLOSE}
         isBusy={triage.sending() === VoteChoice.AGAINST}
+        isDanger
         isPressed={triage.shownChoice() === VoteChoice.AGAINST}
         label={`${copy.triageDiscard} ${lotTitle(props.item.opportunity.lot)}`}
         onClick={() => triage.vote(VoteChoice.AGAINST)}

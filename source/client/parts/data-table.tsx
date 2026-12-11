@@ -39,7 +39,11 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
                   key={column.label}
                   scope="col"
                 >
-                  {column.label}
+                  {column.isAction === true ? (
+                    <span className="visually-hidden">{column.label}</span>
+                  ) : (
+                    column.label
+                  )}
                 </th>
               ))}
             </tr>
@@ -81,7 +85,7 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
               </div>
               <dl className="data-card-fields">
                 {rest
-                  .filter((column) => column.isCardBadge !== true)
+                  .filter((column) => column.isCardBadge !== true && column.isAction !== true)
                   .map((column) => (
                     <div className="data-card-field" key={column.label}>
                       <dt>{column.label}</dt>
@@ -89,6 +93,13 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
                     </div>
                   ))}
               </dl>
+              {rest
+                .filter((column) => column.isAction === true)
+                .map((column) => (
+                  <div className="data-card-actions" key={column.label}>
+                    {column.value(row)}
+                  </div>
+                ))}
             </li>
           ))}
         </ul>
@@ -103,6 +114,7 @@ function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
 }
 
 export type DataColumn<T> = {
+  isAction?: boolean | undefined;
   isCardBadge?: boolean | undefined;
   isNumber?: boolean | undefined;
   label: string;

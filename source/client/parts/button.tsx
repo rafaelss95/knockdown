@@ -116,6 +116,7 @@ export function IconButton(props: IconButtonProps): ReactNode {
         aria-pressed={props.isPressed}
         className={props.shape === IconButtonShape.PILL ? 'icon-pill' : 'icon-action'}
         data-example={props.isExample === true ? 'true' : undefined}
+        data-tone={props.isDanger === true ? 'danger' : undefined}
         data-shape={props.shape === IconButtonShape.SQUARE ? 'square' : undefined}
         onClick={() => props.onClick?.()}
         type="button"
@@ -224,6 +225,7 @@ type IconLinkProps = {
 type IconButtonProps = {
   icon: IconKind;
   isBusy?: boolean | undefined;
+  isDanger?: boolean | undefined;
   isExample?: boolean | undefined;
   isPressed?: boolean | undefined;
   label: string;

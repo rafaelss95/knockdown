@@ -520,7 +520,7 @@ export const copy = {
   onboardingWhyText:
     'Com as premissas vazias, os 293 lotes apareceram como “incompleto” e nenhum card se move.',
   openAssumptions: 'Ajustar as premissas',
-  openGroup: 'Abrir',
+  openGroup: 'Ver detalhes',
   openListing: 'Ver anúncio',
   openMap: 'Ver no mapa',
   openOriginal: 'Abrir no site original',

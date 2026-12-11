@@ -19,6 +19,14 @@ test('drags a card forward to the column under the pointer', async () => {
   expect(handle.closest('li')).toHaveTextContent(
     /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
   );
+  const top = handle.closest('li')?.querySelector('.card-top');
+  expect(top?.firstElementChild).toHaveTextContent(/^Lote /u);
+  expect(top?.lastElementChild).toHaveClass('card-verdict');
+  for (const card of document.querySelectorAll('[data-card]')) {
+    expect(card.getAttribute('data-tone') === 'profit').toBe(
+      card.querySelector('.card-verdict')?.textContent === 'Vale a pena',
+    );
+  }
   pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });

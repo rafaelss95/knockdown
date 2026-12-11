@@ -51,6 +51,7 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
       ),
     },
     {
+      isAction: true,
       label: copy.bidActions,
       value: (item) => <BidRowActions item={item} onChanged={onChanged} />,
     },
