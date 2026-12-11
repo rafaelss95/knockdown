@@ -4,6 +4,9 @@ import type { DecisionView } from '#source/contract/shared.ts';
 import { initialsOf } from '#source/client/account.ts';
 import { castVote } from '#source/client/api/lots.ts';
 import {
+  approvedCeilingText,
+  ceilingProposalText,
+  ceilingVoteText,
   copy,
   decisionRuleLabel,
   decisionRuleText,
@@ -32,26 +35,30 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
+import { formatLocalDay, formatMoney } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 
 export function DecisionPanel(props: DecisionPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const vote = async (choice: VoteChoice): Promise<boolean> =>
-    action.run(async () =>
-      castVote(props.view.opportunity.id, { choice, subject: DecisionSubject.ENTER_AUCTION }),
-    );
+  const vote = async (subject: DecisionSubject, choice: VoteChoice): Promise<boolean> =>
+    action.run(async () => castVote(props.view.opportunity.id, { choice, subject }));
+  const ceilingInCents = props.view.analysis.ceilingInCents;
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.vote}>
       <List gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.decisions.map((decision) => (
-          <DecisionItem decision={decision} key={contentKey(decision)} />
+          <DecisionItem
+            approved={props.view.approvedCeiling}
+            decision={decision}
+            key={contentKey(decision)}
+          />
         ))}
       </List>
       <ActionGroup label={decisionSubjectLabel(DecisionSubject.ENTER_AUCTION)}>
         <Button
           isDisabled={action.isSaving()}
-          onClick={() => vote(VoteChoice.AGAINST)}
+          onClick={() => vote(DecisionSubject.ENTER_AUCTION, VoteChoice.AGAINST)}
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
@@ -59,12 +66,31 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
         </Button>
         <Button
           isDisabled={action.isSaving()}
-          onClick={() => vote(VoteChoice.FOR)}
+          onClick={() => vote(DecisionSubject.ENTER_AUCTION, VoteChoice.FOR)}
           size={ButtonSize.SMALL}
         >
           {copy.voteFor}
         </Button>
       </ActionGroup>
+      {ceilingInCents == null ? null : (
+        <ActionGroup label={ceilingVoteText(formatMoney(ceilingInCents))}>
+          <Button
+            isDisabled={action.isSaving()}
+            onClick={() => vote(DecisionSubject.SET_CEILING, VoteChoice.AGAINST)}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.voteAgainst}
+          </Button>
+          <Button
+            isDisabled={action.isSaving()}
+            onClick={() => vote(DecisionSubject.SET_CEILING, VoteChoice.FOR)}
+            size={ButtonSize.SMALL}
+          >
+            {copy.voteFor}
+          </Button>
+        </ActionGroup>
+      )}
       <ProblemList problems={action.problems()} />
     </Panel>
   );
@@ -89,6 +115,19 @@ function DecisionItem(props: DecisionItemProps): ReactNode {
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
           {decisionRuleText(decisionRuleLabel(decision.rule))}
         </Paragraph>
+        {decision.amountInCents == null ? null : (
+          <Paragraph size={TextSize.SMALL}>
+            {ceilingProposalText(formatMoney(decision.amountInCents))}
+          </Paragraph>
+        )}
+        {decision.subject === DecisionSubject.SET_CEILING && props.approved != null ? (
+          <Paragraph size={TextSize.SMALL} tone={TextTone.SUCCESS}>
+            {approvedCeilingText(
+              formatMoney(props.approved.amountInCents),
+              formatLocalDay(props.approved.approvedAt),
+            )}
+          </Paragraph>
+        ) : null}
         <ChipList>
           {decision.forNames.map((name) => (
             <VoteChip choice={VoteChoice.FOR} key={`for-${name}`} name={name} />
@@ -150,6 +189,7 @@ function outcomeTone(outcome: DecisionOutcome): BadgeTone {
 }
 
 type DecisionItemProps = {
+  approved: LotPageView['approvedCeiling'];
   decision: DecisionView;
 };
 

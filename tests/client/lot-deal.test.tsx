@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
+import { castVote } from '#source/application/votes.ts';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
@@ -11,6 +13,7 @@ import { referenceDeal } from '#tests/support/deal-setup.ts';
 const FIRST_EMAIL = 'first@example.test';
 const PRICE_IN_CENTS = 9_000_000;
 const DEAL_MEMBER_COUNT = 3;
+const PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
 
 async function openReferenceLot(): Promise<string> {
   const { opportunity, ports } = await referenceDeal();
@@ -229,4 +232,29 @@ test('records a planned bid and moves the card by hand', async () => {
   await waitFor(() => {
     expect(screen.getByText('Em análise', { selector: '.pill' })).toBeVisible();
   });
+});
+
+test('votes on the group ceiling and shows it frozen once everyone approves', async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [, second, third] = people;
+  if (second == null || third == null) {
+    throw new RangeError('the deal needs three people');
+  }
+  await castVote(ports, second, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
+  await castVote(ports, third, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/opportunities/${opportunity.id}`);
+  await screen.findByRole('heading', { level: 1 });
+  const ceilingVote = await screen.findByRole(
+    'group',
+    { name: /^Votar no teto de R\$\s56\.425,89$/u },
+    { timeout: PAGE_TIMEOUT_IN_MILLISECONDS },
+  );
+  expect(section('Votação')).toHaveTextContent('Teto de lance de R$ 56.425,89');
+  fireEvent.click(within(ceilingVote).getByRole('button', { name: 'A favor' }));
+  await expect(
+    within(section('Votação')).findByText(
+      /^Teto de R\$\s56\.425,89 aprovado em \d{2}\/\d{2} · número congelado$/u,
+    ),
+  ).resolves.toBeVisible();
 });

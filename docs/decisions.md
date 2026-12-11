@@ -490,6 +490,12 @@ Why: the old screens show admins who edit the group, invite, and remove members,
 
 Why: the old screens show a pending invitation that the person accepts or declines, and nobody should enter a group with money at stake without agreeing to it.
 
+### D-86 The approved ceiling is a frozen number
+
+A vote on the subject "set the ceiling" stores the group ceiling of the lot at the moment of the vote (migration 0023), computed by the API. The votes for one number are tallied with the rule of the subject, and the latest number that passed is the approved ceiling, with the time of the vote that made it pass. A new number reopens the decision without erasing the approved one. A bid records the approved ceiling when there is one, so "above the ceiling" means above what the group agreed. A lot with no ceiling answers `ceiling-missing`.
+
+Why: the old screens show "approved on 12/03, number frozen". A ceiling that moved with every change of a cost line would let a bid drift above what the partners agreed to, and a number typed by one member could differ from what the others saw.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

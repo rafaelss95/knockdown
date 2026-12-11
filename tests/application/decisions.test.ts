@@ -143,6 +143,7 @@ test('settles every card in the daily job and logs the run', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   for (const person of people) {
     await ports.votes.add(opportunity.id, {
+      amountInCents: null,
       choice: VoteChoice.FOR,
       createdAt: ports.clock(),
       personId: person.id,
@@ -196,6 +197,7 @@ test('lists who voted and who has not voted yet while a decision is open', async
   expect(view.decisions).toEqual([
     {
       againstNames: [],
+      amountInCents: null,
       forNames: [first.displayName],
       outcome: DecisionOutcome.OPEN,
       rule: defaultRule(DecisionSubject.TRIAGE),
@@ -204,10 +206,20 @@ test('lists who voted and who has not voted yet while a decision is open', async
     },
     {
       againstNames: [],
+      amountInCents: null,
       forNames: [],
       outcome: DecisionOutcome.OPEN,
       rule: defaultRule(DecisionSubject.ENTER_AUCTION),
       subject: DecisionSubject.ENTER_AUCTION,
+      waitingNames: [first.displayName, second.displayName, third.displayName],
+    },
+    {
+      againstNames: [],
+      amountInCents: null,
+      forNames: [],
+      outcome: DecisionOutcome.OPEN,
+      rule: defaultRule(DecisionSubject.SET_CEILING),
+      subject: DecisionSubject.SET_CEILING,
       waitingNames: [first.displayName, second.displayName, third.displayName],
     },
   ]);

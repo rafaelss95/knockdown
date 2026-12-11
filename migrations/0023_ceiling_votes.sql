@@ -1,0 +1,1 @@
+ALTER TABLE votes ADD COLUMN amount_cents INTEGER;

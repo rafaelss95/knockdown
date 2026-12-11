@@ -533,6 +533,7 @@ export type StoredScenario = {
 };
 
 export type StoredVote = {
+  amountInCents: number | null;
   choice: VoteChoice;
   createdAt: string;
   personId: string;
@@ -547,6 +548,7 @@ export type VersionRecord = {
 
 export type VoteRepository = {
   add: (opportunityId: string, vote: StoredVote) => Promise<void>;
+  history: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
   latest: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
   latestForGroup: (
     groupId: string,

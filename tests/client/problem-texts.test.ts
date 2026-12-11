@@ -4,6 +4,7 @@ import { ApiProblem } from '#source/contract/api.ts';
 import { BidProblem } from '#source/domain/bid.ts';
 import { ComparableProblem } from '#source/domain/comparable.ts';
 import { DebtProblem } from '#source/domain/debt.ts';
+import { VoteProblem } from '#source/domain/decision.ts';
 import { EvidenceProblem } from '#source/domain/evidence.ts';
 import { GroupSettingsProblem } from '#source/domain/group.ts';
 import { InvitationProblem } from '#source/domain/invitation.ts';
@@ -53,6 +54,7 @@ test('explains every problem the domain and the API can report', () => {
     ReviewProblem,
     SaleTermsProblem,
     SelectionProblem,
+    VoteProblem,
   ].flatMap((members) => Object.values(members));
   expect(problems.filter((problem) => problemTexts[problem] == null)).toEqual([]);
 });

@@ -18,6 +18,10 @@ export enum DecisionSubject {
   TRIAGE = 'triage',
 }
 
+export enum VoteProblem {
+  CEILING_MISSING = 'ceiling-missing',
+}
+
 export enum VoteChoice {
   AGAINST = 'against',
   FOR = 'for',
@@ -106,12 +110,66 @@ function majorityOutcome(isApproved: boolean, isRejected: boolean): DecisionOutc
   return isRejected ? DecisionOutcome.REJECTED : DecisionOutcome.OPEN;
 }
 
+export function proposalVotes<T extends PricedVote>(votes: readonly T[]): readonly T[] {
+  const latest = votes.at(-1);
+  if (latest?.amountInCents == null) {
+    return [];
+  }
+  return latestByPerson(votes.filter((vote) => vote.amountInCents === latest.amountInCents));
+}
+
+export function approvedAmount(
+  rule: DecisionRule,
+  voters: readonly Voter[],
+  votes: readonly PricedVote[],
+): ApprovedAmount | null {
+  const amounts: number[] = [];
+  for (const vote of votes.toReversed()) {
+    if (vote.amountInCents == null || amounts.includes(vote.amountInCents)) {
+      continue;
+    }
+    amounts.push(vote.amountInCents);
+  }
+  for (const amountInCents of amounts) {
+    const counted = latestByPerson(votes.filter((vote) => vote.amountInCents === amountInCents));
+    if (tallyVotes(rule, voters, counted).outcome !== DecisionOutcome.APPROVED) {
+      continue;
+    }
+    const approvedAt = counted.reduce(
+      (accumulator, vote) => (vote.createdAt > accumulator ? vote.createdAt : accumulator),
+      '',
+    );
+    return { amountInCents, approvedAt };
+  }
+  return null;
+}
+
+function latestByPerson<T extends PricedVote>(votes: readonly T[]): readonly T[] {
+  const byPerson = new Map<string, T>();
+  for (const vote of votes) {
+    byPerson.set(vote.personId, vote);
+  }
+  return [...byPerson.values()];
+}
+
 type Counts = {
   againstCount: number;
   againstWeight: number;
   forCount: number;
   forWeight: number;
   totalWeight: number;
+};
+
+export type ApprovedAmount = {
+  amountInCents: number;
+  approvedAt: string;
+};
+
+type PricedVote = Vote & PriceAndTime;
+
+type PriceAndTime = {
+  amountInCents: number | null;
+  createdAt: string;
 };
 
 export type Tally = {

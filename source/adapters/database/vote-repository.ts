@@ -4,6 +4,7 @@ import {
   enumMember,
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
+  nullableIntegerColumn,
   textColumn,
 } from '#source/adapters/database/rows.ts';
 import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
@@ -13,10 +14,25 @@ export function voteRepository(database: Database): VoteRepository {
     add: async (opportunityId, vote) => {
       await database
         .prepare(
-          'INSERT INTO votes (opportunity_id, subject, person_id, choice, rule, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO votes (opportunity_id, subject, person_id, choice, rule, created_at, amount_cents) VALUES (?, ?, ?, ?, ?, ?, ?)',
         )
-        .bind(opportunityId, vote.subject, vote.personId, vote.choice, vote.rule, vote.createdAt)
+        .bind(
+          opportunityId,
+          vote.subject,
+          vote.personId,
+          vote.choice,
+          vote.rule,
+          vote.createdAt,
+          vote.amountInCents,
+        )
         .run();
+    },
+    history: async (opportunityId, subject) => {
+      const { results } = await database
+        .prepare('SELECT * FROM votes WHERE opportunity_id = ? AND subject = ? ORDER BY id')
+        .bind(opportunityId, subject)
+        .all();
+      return results.map((row) => voteFrom(row));
     },
     latest: async (opportunityId, subject) => {
       const { results } = await database
@@ -41,6 +57,7 @@ export function voteRepository(database: Database): VoteRepository {
 
 function voteFrom(row: Row): StoredVote {
   return {
+    amountInCents: nullableIntegerColumn(row, 'amount_cents'),
     choice: enumMember(Object.values(VoteChoice), textColumn(row, 'choice')),
     createdAt: textColumn(row, 'created_at'),
     personId: textColumn(row, 'person_id'),

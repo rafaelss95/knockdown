@@ -14,6 +14,7 @@ import type { DecisionView } from '#source/application/votes.ts';
 import type { AfterAuctionEntry } from '#source/domain/after-auction.ts';
 import type { ComparableSummary } from '#source/domain/comparable.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
+import type { ApprovedAmount } from '#source/domain/decision.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { FieldView } from '#source/domain/lot-evidence.ts';
 import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms.ts';
@@ -23,7 +24,7 @@ import { memberActivity } from '#source/application/audit.ts';
 import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { decisionViews } from '#source/application/votes.ts';
+import { approvedCeiling, decisionViews } from '#source/application/votes.ts';
 import { afterAuctionSteps } from '#source/domain/after-auction.ts';
 import { BidStatus } from '#source/domain/bid.ts';
 import { comparableSummary } from '#source/domain/comparable.ts';
@@ -59,6 +60,7 @@ export async function showLot(
             wonAt: won.updatedAt,
           }),
     analysis,
+    approvedCeiling: await approvedCeiling(ports, opportunity, people),
     bids,
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     comparableSummary: comparableSummary(
@@ -243,6 +245,7 @@ export type LotView = {
   activities: readonly Activity[];
   afterAuction: readonly AfterAuctionEntry[] | null;
   analysis: LotAnalysis;
+  approvedCeiling: ApprovedAmount | null;
   bids: readonly Bid[];
   clashingLots: readonly ClashingLot[];
   comparableSummary: ComparableSummary | null;

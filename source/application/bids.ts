@@ -1,3 +1,4 @@
+import type { LotAnalysis } from '#source/application/analysis.ts';
 import type { Bid, DealMember, Opportunity, Person, Ports } from '#source/application/ports.ts';
 import type { BidTerms } from '#source/domain/bid.ts';
 import type { ShareMode } from '#source/domain/group.ts';
@@ -6,6 +7,7 @@ import { analyzeOpportunity } from '#source/application/analysis.ts';
 import { settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
+import { approvedCeiling } from '#source/application/votes.ts';
 import {
   bidTermsProblems,
   BidStatus,
@@ -36,10 +38,11 @@ export async function recordBid(
     throw new ValidationError(problems);
   }
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, amountInCents);
+  const ceilingInCents = await bidCeiling(ports, opportunity, analysis);
   const now = ports.clock();
   const bid: Bid = {
     amountInCents,
-    ceilingInCents: analysis.ceilingInCents,
+    ceilingInCents,
     createdAt: now,
     createdBy: actor.id,
     depositInCents: terms.depositInCents,
@@ -62,7 +65,7 @@ export async function recordBid(
     opportunityId: opportunity.id,
   });
   await settleOpportunity(ports, opportunity);
-  return { bid, isAboveCeiling: isAboveCeiling(amountInCents, analysis.ceilingInCents) };
+  return { bid, isAboveCeiling: isAboveCeiling(amountInCents, ceilingInCents) };
 }
 
 export async function changeBidStatus(
@@ -106,11 +109,12 @@ export async function editBid(
     throw new ValidationError(problems);
   }
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, change.amountInCents);
+  const ceilingInCents = await bidCeiling(ports, opportunity, analysis);
   const now = ports.clock();
   const edited: Bid = {
     ...bid,
     amountInCents: change.amountInCents,
-    ceilingInCents: analysis.ceilingInCents,
+    ceilingInCents,
     depositInCents: change.terms.depositInCents,
     paymentMethod: change.terms.paymentMethod,
     profitInCents: analysis.evaluation.result?.profitInCents ?? null,
@@ -131,8 +135,18 @@ export async function editBid(
   await settleOpportunity(ports, opportunity);
   return {
     bid: edited,
-    isAboveCeiling: isAboveCeiling(change.amountInCents, analysis.ceilingInCents),
+    isAboveCeiling: isAboveCeiling(change.amountInCents, ceilingInCents),
   };
+}
+
+async function bidCeiling(
+  ports: Ports,
+  opportunity: Opportunity,
+  analysis: LotAnalysis,
+): Promise<number | null> {
+  const people = await ports.groups.members(opportunity.groupId);
+  const approved = await approvedCeiling(ports, opportunity, people);
+  return approved?.amountInCents ?? analysis.ceilingInCents;
 }
 
 export async function undoBid(

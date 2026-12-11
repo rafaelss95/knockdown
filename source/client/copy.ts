@@ -807,6 +807,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'bid-deposit': 'A caução precisa ser um valor de zero ou mais.',
   'bid-owner': 'Só quem registrou este lance pode desfazê-lo.',
   'bid-stage': 'Escolha uma praça válida.',
+  'ceiling-missing': 'Ainda não há teto para votar. Complete o cenário e as premissas do lote.',
   checklist: 'Escolha um item do checklist e a situação dele.',
   'checklist-item': 'Esse item do checklist não vale para a modalidade de venda deste lote.',
   city: 'Digite a cidade.',
@@ -1401,6 +1402,18 @@ export function receivedInvitationText(
 ): string {
   const partners = memberCount === 1 ? '1 sócio' : `${String(memberCount)} sócios`;
   return `Convite de ${inviterName} · ${partners} · enviado em ${date}`;
+}
+
+export function ceilingProposalText(amount: string): string {
+  return `Teto de lance de ${amount}`;
+}
+
+export function approvedCeilingText(amount: string, date: string): string {
+  return `Teto de ${amount} aprovado em ${date} · número congelado`;
+}
+
+export function ceilingVoteText(amount: string): string {
+  return `Votar no teto de ${amount}`;
 }
 
 export function pendingInvitationsTitle(count: number): string {
