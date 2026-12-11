@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
-import { copy, lotFieldLabel } from '#source/client/copy';
+import { copy, lotFieldLabel, recordFlagLabel, saleTypeLabel } from '#source/client/copy';
+import { SaleType } from '#source/domain/diligence';
 import { LotField } from '#source/domain/lot';
+import { RecordFlag } from '#source/domain/record-reading';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog, shownDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -93,14 +95,14 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   type(within(elevator).getByLabelText(copy.source), 'Visita');
   await saveFact(elevator);
   await waitFor(() => {
-    expect(factRow('Elevador')).toHaveTextContent(copy.answerFor);
+    expect(factRow(lotFieldLabel(LotField.ELEVATOR))).toHaveTextContent(copy.answerFor);
   });
   const elevatorAbsent = await openFact('Elevador');
   await chooseOption(within(elevatorAbsent).getByLabelText(copy.value), 'Não');
   type(within(elevatorAbsent).getByLabelText(copy.source), 'Visita');
   await saveFact(elevatorAbsent);
   await waitFor(() => {
-    expect(factRow('Elevador')).toHaveTextContent(copy.answerAgainst);
+    expect(factRow(lotFieldLabel(LotField.ELEVATOR))).toHaveTextContent(copy.answerAgainst);
   });
   const saleType = await openFact('Modalidade de venda');
   await chooseOption(within(saleType).getByLabelText(copy.value), 'Venda direta');
@@ -108,7 +110,9 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
   type(within(saleType).getByLabelText(copy.source), 'Edital');
   await saveFact(saleType);
   await waitFor(() => {
-    expect(factRow(lotFieldLabel(LotField.SALE_TYPE))).toHaveTextContent('Venda direta');
+    expect(factRow(lotFieldLabel(LotField.SALE_TYPE))).toHaveTextContent(
+      saleTypeLabel(SaleType.DIRECT_SALE),
+    );
   });
   const floor = await openFact('Andar');
   type(within(floor).getByLabelText(copy.value), '0');
@@ -253,12 +257,18 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
     },
   });
   fireEvent.click(within(reading).getByRole('button', { name: copy.markFromText }));
-  expect(within(reading).getByRole('checkbox', { name: 'Hipoteca' })).toBeChecked();
-  expect(within(reading).getByRole('checkbox', { name: 'Usufruto' })).toBeChecked();
-  expect(within(reading).getByRole('checkbox', { name: 'Usucapião' })).not.toBeChecked();
+  expect(
+    within(reading).getByRole('checkbox', { name: recordFlagLabel(RecordFlag.MORTGAGE) }),
+  ).toBeChecked();
+  expect(
+    within(reading).getByRole('checkbox', { name: recordFlagLabel(RecordFlag.USUFRUCT) }),
+  ).toBeChecked();
+  expect(
+    within(reading).getByRole('checkbox', { name: recordFlagLabel(RecordFlag.ADVERSE_POSSESSION) }),
+  ).not.toBeChecked();
   expect(
     within(reading).getByRole('checkbox', {
-      name: 'Imóvel foreiro (aforamento ou terreno de marinha)',
+      name: recordFlagLabel(RecordFlag.FOREIRO),
     }),
   ).toBeChecked();
   await chooseOption(within(reading).getByLabelText(copy.debtorNotified), 'Sim');
@@ -299,9 +309,9 @@ test('sums up the property and sends each pending item to Conferir', async () =>
   expect(
     within(summary).getByText(copy.filterBedrooms).closest('dt')?.nextElementSibling,
   ).toHaveTextContent(copy.emptyCell);
-  expect(within(summary).getByText('Elevador').closest('dt')?.nextElementSibling).toHaveTextContent(
-    copy.emptyCell,
-  );
+  expect(
+    within(summary).getByText(lotFieldLabel(LotField.ELEVATOR)).closest('dt')?.nextElementSibling,
+  ).toHaveTextContent(copy.emptyCell);
   const pending = section(copy.pendingTitle);
   expect(pending).toHaveTextContent('links faltando');
   expect(screen.queryByRole('heading', { level: 2, name: copy.documents })).toBeNull();

@@ -3,7 +3,9 @@ import { expect, test } from 'vitest';
 import type { AssumptionsRequest, CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { copy } from '#source/client/copy';
+import { copy, propertyKindLabel, verdictLabel } from '#source/client/copy';
+import { PropertyKind } from '#source/domain/lot';
+import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -121,7 +123,7 @@ test('lists the verdict of each upcoming auction stage', async () => {
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 3, name: copy.verdictStages });
   const verdict = section(copy.verdict);
-  expect(verdict).toHaveTextContent('Vale a pena');
+  expect(verdict).toHaveTextContent(verdictLabel(Verdict.WORTHWHILE));
   expect(verdict).toHaveTextContent('no lance de R$ 60.000,00');
   expect(verdict).toHaveTextContent(
     /Só vale a pena na 2ª praça, 25 de jan\. de 2027\. Na 1ª praça, o lance mínimo passa R\$\s[\d.,]+ do lance máximo para a meta\./u,
@@ -187,7 +189,7 @@ test('tells how many active lots the group assumptions reach', async () => {
 test('marks a lot that loses money in the list', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}`);
-  const title = await screen.findByRole('link', { name: 'Casa' });
+  const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   const row = title.closest('tr') ?? document.body;
   expect(row).toHaveTextContent('prejuízo');
   expect(row).toHaveTextContent('dá prejuízo já no lance mínimo');

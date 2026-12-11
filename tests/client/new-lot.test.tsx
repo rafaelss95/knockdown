@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { createOpportunity } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
-import { copy } from '#source/client/copy';
+import { copy, propertyKindLabel, saleTypeLabel } from '#source/client/copy';
+import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, chooseSuggestion } from '#tests/client/controls';
@@ -60,7 +61,7 @@ test('adds a lot by hand and opens it', async () => {
   await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
   type('Cidade', 'Aracaju');
   type('Preço mínimo da 1ª praça (R$)', '120.000,00');
-  await chooseOption(screen.getByLabelText(copy.kind), 'Terreno');
+  await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.LAND));
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /^Terreno · /u }),
@@ -101,7 +102,10 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
   type('Cidade', 'Aracaju');
   type('Preço mínimo da 1ª praça (R$)', '20.000,00');
-  await chooseOption(screen.getByLabelText(copy.kind), 'Vaga/box');
+  await chooseOption(
+    screen.getByLabelText(copy.kind),
+    propertyKindLabel(PropertyKind.PARKING_SPACE),
+  );
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /^Vaga\/box · /u }),
@@ -114,7 +118,10 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
   type('Cidade', 'Aracaju');
   type('Preço mínimo da 1ª praça (R$)', '30.000,00');
-  await chooseOption(screen.getByLabelText(copy.kind), 'Não identificado');
+  await chooseOption(
+    screen.getByLabelText(copy.kind),
+    propertyKindLabel(PropertyKind.UNIDENTIFIED),
+  );
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /^Não identificado · /u }),
@@ -140,7 +147,7 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
   await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
   type('Cidade', city);
   type('Preço mínimo da 1ª praça (R$)', '90.000,00');
-  await chooseOption(screen.getByLabelText(copy.kind), 'Casa');
+  await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.HOUSE));
   type('Bairro', 'taico');
   await chooseSuggestion(screen.getByLabelText(copy.neighborhood), 'Taiçoca de Fora');
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('Taiçoca de Fora');
@@ -222,7 +229,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('');
   expect(screen.getByLabelText(copy.city)).toHaveValue('');
   expect(screen.getByLabelText(copy.city)).toBeEnabled();
-  await chooseOption(screen.getByLabelText(copy.kind), 'Casa');
+  await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.HOUSE));
   expect(screen.queryByLabelText(copy.floor)).toBeNull();
 });
 
@@ -282,7 +289,7 @@ test('reads the link, fills the form, and shows where each value came from', asy
   expect(screen.getByLabelText('Avaliação (R$)')).toHaveValue('150.000,00');
   expect(screen.getByLabelText(copy.privateAreaLabel)).toHaveValue('44,25');
   expect(screen.getByLabelText(copy.state)).toHaveTextContent('Sergipe');
-  expect(screen.getByLabelText(copy.kind)).toHaveTextContent('Casa');
+  expect(screen.getByLabelText(copy.kind)).toHaveTextContent(propertyKindLabel(PropertyKind.HOUSE));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type('Quartos', '3');
   expect(screen.getByLabelText(copy.filterBedrooms)).not.toHaveAccessibleDescription(
@@ -320,7 +327,9 @@ test('fills every kind of value the reader finds and saves them with the lot', a
   expect(screen.getByLabelText(copy.garage)).toHaveValue('1');
   expect(screen.getByLabelText(copy.totalAreaLabel)).toHaveValue('60,00');
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toHaveValue('82.000,00');
-  expect(screen.getByLabelText(copy.saleType)).toHaveTextContent('Leilão extrajudicial');
+  expect(screen.getByLabelText(copy.saleType)).toHaveTextContent(
+    saleTypeLabel(SaleType.EXTRAJUDICIAL),
+  );
   expect(screen.getByLabelText(copy.recordNumberLabel)).toHaveValue('16.357 do 5º Ofício');
   expect(screen.getByLabelText(copy.description)).toHaveValue(
     'Apartamento com varanda e vista para o rio.',

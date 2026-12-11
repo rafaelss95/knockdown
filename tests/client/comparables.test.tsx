@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { copy } from '#source/client/copy';
+import { comparableReachLabel, copy } from '#source/client/copy';
+import { ComparableReach } from '#source/domain/comparable';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -46,7 +47,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   await waitFor(() => {
     expect(panel).toHaveTextContent(/1 anúncio · mediana de R\$\s5\.000,00 por m²/u);
   });
-  expect(panel).toHaveTextContent('Mesma rua');
+  expect(panel).toHaveTextContent(comparableReachLabel(ComparableReach.STREET));
   expect(panel).toHaveTextContent('Com menos de 3 anúncios a mediana é fraca.');
   expect(panel).toHaveTextContent(/Venda sugerida: R\$\s225\.000,00/u);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

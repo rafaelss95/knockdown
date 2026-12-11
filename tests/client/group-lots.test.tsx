@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
+import { LotOrder } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { lotPhotoPath } from '#source/client/api/lots';
-import { copy, propertyKindLabel } from '#source/client/copy';
+import { copy, lotOrderLabel, propertyKindLabel } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -106,7 +107,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
   openApplication(`/groups/${groupId}`);
-  const title = await screen.findByRole('link', { name: 'Casa' });
+  const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
   const row = title.closest('tr') ?? document.body;
   expect(row).toHaveTextContent('Aracaju · SE');
@@ -225,7 +226,10 @@ test('filters and sorts the lots from the filters sheet', async () => {
     expect(lotRows()).toHaveLength(1);
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  await chooseOption(screen.getByRole('combobox', { name: copy.sortLots }), 'maior desconto');
+  await chooseOption(
+    screen.getByRole('combobox', { name: copy.sortLots }),
+    lotOrderLabel(LotOrder.DISCOUNT),
+  );
   await waitFor(() => {
     expect(window.location.search).toBe(
       '?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount',

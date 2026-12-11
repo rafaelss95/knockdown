@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { runDailyJob } from '#source/application/pipeline-automation';
-import { copy } from '#source/client/copy';
+import { copy, pipelineColumnLabel } from '#source/client/copy';
+import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -191,7 +192,9 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   await waitFor(() => {
     expect(screen.queryByRole('button', { name: copy.resumeMoves })).toBeNull();
   });
-  expect(screen.getByText('Diligência', { selector: '.pill' })).toBeVisible();
+  expect(
+    screen.getByText(pipelineColumnLabel(PipelineColumn.DILIGENCE), { selector: '.pill' }),
+  ).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

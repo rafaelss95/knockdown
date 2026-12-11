@@ -3,7 +3,8 @@ import { expect, test } from 'vitest';
 import { changeBidStatus, recordBid } from '#source/application/bids';
 import { importLots } from '#source/application/list-import';
 import { saveSaleTerms } from '#source/application/sale-terms';
-import { copy } from '#source/client/copy';
+import { afterAuctionStepLabel, copy, resaleDocumentLabel } from '#source/client/copy';
+import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
 import { BidStatus } from '#source/domain/bid';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -27,8 +28,12 @@ test('lists the steps after winning and the documents for the resale', async () 
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
   const panel = await screen.findByRole('region', { name: copy.afterAuction });
-  expect(within(panel).getByText('Pagar o lance')).toBeInTheDocument();
-  expect(within(panel).getByText('Certidão negativa de IPTU')).toBeInTheDocument();
+  expect(
+    within(panel).getByText(afterAuctionStepLabel(AfterAuctionStep.PAY_BID)),
+  ).toBeInTheDocument();
+  expect(
+    within(panel).getByText(resaleDocumentLabel(ResaleDocument.MUNICIPAL_TAX_CERTIFICATE)),
+  ).toBeInTheDocument();
 });
 
 test('links the lots auctioned at the same time', async () => {

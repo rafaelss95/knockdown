@@ -2,8 +2,17 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { castVote } from '#source/application/votes';
-import { copy } from '#source/client/copy';
-import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import {
+  bidStatusLabel,
+  copy,
+  decisionSubjectLabel,
+  outcomeLabel,
+  purchaseStructureLabel,
+  shareModeLabel,
+} from '#source/client/copy';
+import { BidStatus } from '#source/domain/bid';
+import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -100,7 +109,7 @@ test('joins the deal, sets the shares, and changes a member', async () => {
   );
   await waitFor(() => {
     expect(within(section(copy.dealTitle)).getByLabelText(copy.shareMode)).toHaveTextContent(
-      'Proporcional ao aporte máximo',
+      shareModeLabel(ShareMode.PROPORTIONAL),
     );
   });
   await chooseOption(
@@ -128,14 +137,16 @@ test('records the purchase structure and a vote to enter the auction', async () 
   await waitFor(() => {
     expect(section(copy.dealTerms)).toHaveTextContent('Vende ao grupo');
   });
-  expect(section(copy.dealTerms)).toHaveTextContent('Uma empresa dos membros');
+  expect(section(copy.dealTerms)).toHaveTextContent(
+    purchaseStructureLabel(PurchaseStructure.COMPANY),
+  );
   const auctionVote = within(section(copy.vote)).getByRole('group', {
-    name: 'Dar lance neste leilão',
+    name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
   });
   fireEvent.click(within(auctionVote).getByRole('button', { name: copy.voteFor }));
   await waitFor(() => {
     const auction = within(section(copy.vote))
-      .getByText('Dar lance neste leilão', { selector: '.text' })
+      .getByText(decisionSubjectLabel(DecisionSubject.ENTER_AUCTION), { selector: '.text' })
       .closest('li');
     expect(
       within(auction ?? document.body)
@@ -145,12 +156,14 @@ test('records the purchase structure and a vote to enter the auction', async () 
   });
   fireEvent.click(
     within(
-      within(section(copy.vote)).getByRole('group', { name: 'Dar lance neste leilão' }),
+      within(section(copy.vote)).getByRole('group', {
+        name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
+      }),
     ).getByRole('button', { name: copy.voteAgainst }),
   );
   await waitFor(() => {
     const auction = within(section(copy.vote))
-      .getByText('Dar lance neste leilão', { selector: '.text' })
+      .getByText(decisionSubjectLabel(DecisionSubject.ENTER_AUCTION), { selector: '.text' })
       .closest('li');
     expect(
       within(auction ?? document.body)
@@ -158,7 +171,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
         .closest('li'),
     ).toHaveAttribute('data-tone', 'danger');
   });
-  expect(section(copy.vote)).toHaveTextContent('Rejeitada');
+  expect(section(copy.vote)).toHaveTextContent(outcomeLabel(DecisionOutcome.REJECTED));
 });
 
 test('asks to confirm a placed bid, records it, and changes or removes it', async () => {
@@ -191,11 +204,17 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   );
   await dialogClosed();
   await waitFor(() => {
-    expect(within(section(copy.lotBids)).getByRole('listitem')).toHaveTextContent('Feito');
+    expect(within(section(copy.lotBids)).getByRole('listitem')).toHaveTextContent(
+      bidStatusLabel(BidStatus.PLACED),
+    );
   });
-  fireEvent.click(within(section(copy.lotBids)).getByRole('button', { name: 'Superado' }));
+  fireEvent.click(
+    within(section(copy.lotBids)).getByRole('button', { name: bidStatusLabel(BidStatus.OUTBID) }),
+  );
   await waitFor(() => {
-    expect(within(section(copy.lotBids)).getByRole('listitem')).toHaveTextContent('Superado');
+    expect(within(section(copy.lotBids)).getByRole('listitem')).toHaveTextContent(
+      bidStatusLabel(BidStatus.OUTBID),
+    );
   });
   fireEvent.click(within(section(copy.lotBids)).getByRole('button', { name: copy.remove }));
   const removal = await screen.findByRole('alertdialog', { name: copy.removeBid });

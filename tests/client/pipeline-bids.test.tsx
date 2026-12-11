@@ -54,7 +54,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   const link = await screen.findByRole('link', { name: /Rua Exemplo/u });
   const row = link.closest('tr');
   expect(row).toHaveTextContent('R$ 120.000,00');
-  expect(row).toHaveTextContent('Feito');
+  expect(row).toHaveTextContent(bidStatusLabel(BidStatus.PLACED));
   expect(row).toHaveTextContent(copy.bidAboveCeiling);
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -62,7 +62,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   fireEvent.input(within(edit).getByLabelText('Lance (R$)'), {
     target: { value: '110.000,00' },
   });
-  await chooseOption(within(edit).getByLabelText(copy.bidStatus), 'Arrematado');
+  await chooseOption(within(edit).getByLabelText(copy.bidStatus), bidStatusLabel(BidStatus.WON));
   fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await waitFor(() => {
     expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
@@ -71,7 +71,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   });
   await waitFor(() => {
     expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
-      'Arrematado',
+      bidStatusLabel(BidStatus.WON),
     );
   });
   const second = await jsonOf<LotPageView>(
@@ -89,9 +89,11 @@ test('lists no bid at first and then the bids of the group with my share', async
   );
   cleanup();
   openApplication(`/groups/${opportunity.groupId}/bids`);
-  await expect(screen.findByText('Retirado')).resolves.toBeVisible();
+  await expect(screen.findByText(bidStatusLabel(BidStatus.WITHDRAWN))).resolves.toBeVisible();
   fireEvent.click(
-    within(screen.getByText('Retirado').closest('tr') ?? document.body).getByRole('button', {
+    within(
+      screen.getByText(bidStatusLabel(BidStatus.WITHDRAWN)).closest('tr') ?? document.body,
+    ).getByRole('button', {
       name: copy.remove,
     }),
   );
@@ -101,7 +103,7 @@ test('lists no bid at first and then the bids of the group with my share', async
     }),
   );
   await waitFor(() => {
-    expect(screen.queryByText('Retirado')).toBeNull();
+    expect(screen.queryByText(bidStatusLabel(BidStatus.WITHDRAWN))).toBeNull();
   });
   const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');
   fireEvent.click(within(current ?? document.body).getByRole('button', { name: copy.remove }));

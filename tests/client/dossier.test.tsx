@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy } from '#source/client/copy';
+import { copy, costKindLabel, shareModeLabel } from '#source/client/copy';
+import { CostLineKind } from '#source/domain/cost-line';
+import { ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -29,7 +31,7 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   );
   expect(document.body).toHaveTextContent('Gerado por first');
   expect(document.body).toHaveTextContent('R$ 101.425,89');
-  expect(section(copy.costSheet)).toHaveTextContent('Agregado a detalhar');
+  expect(section(copy.costSheet)).toHaveTextContent(costKindLabel(CostLineKind.AGGREGATE));
   expect(section(copy.lotFacts)).toHaveTextContent(copy.filterPrice);
   expect(section(copy.debtList)).toHaveTextContent(copy.emptyDebts);
   expect(section(copy.history)).toHaveTextContent('list.csv');
@@ -92,7 +94,7 @@ test('simulates another group without changing the deal', async () => {
   const panel = result.closest('section') ?? document.body;
   expect(within(panel).getAllByRole('row')).toHaveLength(MEMBER_ROW_COUNT);
   expect(panel).toHaveTextContent(copy.pocketBidLimit);
-  await chooseOption(screen.getByLabelText(copy.shareMode), 'Percentuais digitados');
+  await chooseOption(screen.getByLabelText(copy.shareMode), shareModeLabel(ShareMode.TYPED));
   fireEvent.click(screen.getByRole('button', { name: copy.runSimulation }));
   await waitFor(() => {
     expect(

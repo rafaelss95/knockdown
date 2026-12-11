@@ -7,10 +7,11 @@ import {
   archivedCountText,
   classifiedText,
   copy,
+  moveReasonQuestion,
   moveToColumnText,
   pipelineColumnLabel,
-  selectLotText,
   selectedLotsText,
+  selectLotText,
 } from '#source/client/copy';
 import { archivedPath } from '#source/client/paths';
 import { PipelineColumn } from '#source/domain/pipeline';
@@ -75,7 +76,9 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   await expect(screen.findByText('Aplicar aos 2 selecionados')).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Diligência' }));
+  fireEvent.click(
+    screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
+  );
   await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryByText(/selecionados?$/u)).toBeNull();
@@ -99,8 +102,12 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   );
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Descoberto' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descoberto?' });
+  fireEvent.click(
+    screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+  );
+  const dialog = await screen.findByRole('dialog', {
+    name: moveReasonQuestion(PipelineColumn.DISCOVERED),
+  });
   fireEvent.input(within(dialog).getByLabelText(copy.reason), { target: { value: 'Edital novo' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
@@ -184,7 +191,9 @@ test('shows the problem when the lots cannot be archived', async () => {
     updatedAt: '2026-12-11T07:00:00.000Z',
   });
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Diligência' }));
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
+  );
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
 

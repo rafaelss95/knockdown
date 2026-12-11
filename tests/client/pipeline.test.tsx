@@ -1,7 +1,17 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy, discardedByText, propertyKindLabel } from '#source/client/copy';
+import {
+  copy,
+  decisionRuleLabel,
+  discardedByText,
+  moveReasonQuestion,
+  pipelineColumnLabel,
+  pipelineRuleLabel,
+  propertyKindLabel,
+} from '#source/client/copy';
+import { DecisionRule } from '#source/domain/decision';
 import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
@@ -88,15 +98,21 @@ test('asks why before a card is discarded and lists it under Descartados', async
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
-  expect(screen.queryByRole('heading', { name: 'Descartado' })).toBeNull();
+  expect(
+    screen.queryByRole('heading', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
+  ).toBeNull();
   pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: NEAR_IN_PIXELS, clientY: 0 });
   expect(screen.queryByText(copy.dropHere)).toBeNull();
   fireEvent.pointerUp(window);
   fireEvent.click(handle);
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Descartado' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descartado?' });
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
+  );
+  const dialog = await screen.findByRole('dialog', {
+    name: moveReasonQuestion(PipelineColumn.DISCARDED),
+  });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
   await expect(
     within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
@@ -155,15 +171,21 @@ test('moves a card without dragging and puts it back when the move fails', async
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
   const menu = await screen.findByRole('menu', { name: copy.moveTo });
-  expect(within(menu).queryByRole('menuitem', { name: 'Descoberto' })).toBeNull();
+  expect(
+    within(menu).queryByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+  ).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(handle);
   await waitFor(() => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
   fireEvent.click(handle);
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Descartado' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descartado?' });
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
+  );
+  const dialog = await screen.findByRole('dialog', {
+    name: moveReasonQuestion(PipelineColumn.DISCARDED),
+  });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await dialogClosed();
   vi.stubGlobal(
@@ -189,14 +211,18 @@ test('shows the rules of each column and edits the saved search and the group vo
   await screen.findByRole('button', { name: copy.rulesAndAutomation });
   const rules = await openDialog(document.body, copy.rulesAndAutomation);
   await expect(within(rules).findByText(copy.columnRules)).resolves.toBeVisible();
-  const diligence = within(rules).getByRole('button', { name: 'Diligência' });
+  const diligence = within(rules).getByRole('button', {
+    name: pipelineColumnLabel(PipelineColumn.DILIGENCE),
+  });
   expect(diligence).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(diligence);
   await expect(
-    within(rules).findByText('Os links do edital e da matrícula estão registrados'),
+    within(rules).findByText(pipelineRuleLabel(PipelineColumn.DILIGENCE)),
   ).resolves.toBeVisible();
   expect(diligence).toHaveAttribute('aria-expanded', 'true');
-  fireEvent.click(within(rules).getByRole('button', { name: 'Descoberto' }));
+  fireEvent.click(
+    within(rules).getByRole('button', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+  );
   const search = await openDialog(rules, /^Busca salva/u, copy.editSavedSearch);
   fireEvent.input(within(search).getByLabelText(copy.states), {
     target: { value: 'se, al' },
@@ -221,13 +247,13 @@ test('shows the rules of each column and edits the saved search and the group vo
   });
   expect(screen.getByRole('dialog', { name: copy.rulesAndAutomation })).toBeVisible();
   const [vote] = within(rules).getAllByRole('combobox');
-  await chooseOption(vote ?? rules, 'Maioria das cotas');
+  await chooseOption(vote ?? rules, decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(rules).getByRole('button', { name: copy.save }));
   await expect(screen.findByText(copy.rulesSaved)).resolves.toBeVisible();
   const reopened = await openDialog(document.body, copy.rulesAndAutomation);
   const [savedVote] = await within(reopened).findAllByRole('combobox');
-  expect(savedVote).toHaveTextContent('Maioria das cotas');
+  expect(savedVote).toHaveTextContent(decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
   await chooseOption(savedVote ?? reopened, copy.anyChoice);
   fireEvent.click(within(reopened).getByRole('button', { name: copy.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
