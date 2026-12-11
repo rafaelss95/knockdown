@@ -7,6 +7,7 @@ import { Verdict } from '#source/domain/verdict.ts';
 
 export {
   emptyListFilter,
+  floorKindList,
   isFiltering,
   LotOrder,
   lotOrderList,
@@ -21,6 +22,7 @@ export enum ListQueryName {
   COLUMN = 'column',
   DISTRICT = 'district',
   ELEVATOR = 'elevator',
+  FLOOR = 'floor',
   GROUND_FLOOR = 'groundFloor',
   KIND = 'kind',
   MAXIMUM_AREA = 'maximumArea',
@@ -30,7 +32,9 @@ export enum ListQueryName {
   MINIMUM_PRICE = 'minimumPrice',
   ORDER = 'order',
   PAGE = 'page',
+  PARKING = 'parking',
   SALE_TYPE = 'saleType',
+  STATE = 'state',
   UNKNOWN_KEPT = 'keepUnknown',
   VERDICT = 'verdict',
 }
@@ -47,6 +51,7 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendAll(query, ListQueryName.COLUMN, filter.columns);
   appendAll(query, ListQueryName.KIND, filter.kinds);
   appendAll(query, ListQueryName.SALE_TYPE, filter.saleTypes);
+  appendText(query, ListQueryName.STATE, filter.state);
   appendText(query, ListQueryName.CITY, filter.city);
   appendText(query, ListQueryName.DISTRICT, filter.district);
   appendNumber(query, ListQueryName.MINIMUM_PRICE, filter.minimumPriceInCents, CENTS_PER_REAL);
@@ -71,8 +76,9 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   );
   appendNumber(query, ListQueryName.BEDROOMS, filter.minimumBedroomCount, 1);
   appendNumber(query, ListQueryName.BATHROOMS, filter.minimumBathroomCount, 1);
+  appendNumber(query, ListQueryName.PARKING, filter.minimumParkingSpaceCount, 1);
+  appendNumber(query, ListQueryName.FLOOR, filter.floorNumber, 1);
   appendNumber(query, ListQueryName.AUCTION_DAYS, filter.auctionDayCount, 1);
-  appendCheck(query, ListQueryName.GROUND_FLOOR, filter.isGroundFloor);
   appendCheck(query, ListQueryName.ELEVATOR, filter.hasElevator);
   appendCheck(query, ListQueryName.UNKNOWN_KEPT, filter.isUnknownKept);
   appendCheck(query, ListQueryName.AWAITING_MY_VOTE, filter.isAwaitingMyVote);
@@ -91,9 +97,11 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     city: query.get(ListQueryName.CITY) ?? '',
     columns: membersNamed(Object.values(BoardColumn), query.getAll(ListQueryName.COLUMN)),
     district: query.get(ListQueryName.DISTRICT) ?? '',
+    floorNumber:
+      wholeNumber(query, ListQueryName.FLOOR, 1) ??
+      (query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE ? 0 : null),
     hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
     isAwaitingMyVote: query.get(ListQueryName.AWAITING_MY_VOTE) === CHECKED_VALUE,
-    isGroundFloor: query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE,
     isUnknownKept: query.get(ListQueryName.UNKNOWN_KEPT) === CHECKED_VALUE,
     kinds: membersNamed(Object.values(PropertyKind), query.getAll(ListQueryName.KIND)),
     maximumAreaInSquareDecimeters: wholeNumber(
@@ -114,9 +122,11 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
       ListQueryName.MINIMUM_DISCOUNT,
       BASIS_POINTS_PER_PERCENT,
     ),
+    minimumParkingSpaceCount: wholeNumber(query, ListQueryName.PARKING, 1),
     minimumPriceInCents: wholeNumber(query, ListQueryName.MINIMUM_PRICE, CENTS_PER_REAL),
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
+    state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
 }

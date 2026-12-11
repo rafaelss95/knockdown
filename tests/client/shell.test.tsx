@@ -48,13 +48,22 @@ test('toggles between the light and the dark theme and keeps the choice', async 
   expect(window.localStorage.getItem('theme')).toBe('light');
 });
 
-test('lists the onboarding, the terms and the sign out in the account menu', async () => {
+test('lists the identity, the theme, the terms and the sign out in the account menu', async () => {
   serveLocalWorker();
   open('/nowhere');
   await screen.findByRole('heading', { name: 'Esta página não existe' });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
   const terms = await screen.findByRole('link', { name: 'Termos e privacidade' });
+  expect(screen.getByText('owner@example.test')).toBeVisible();
+  expect(screen.getByText('identidade do Cloudflare Access')).toBeVisible();
+  const dark = screen.getByRole('button', { name: 'Escuro' });
+  expect(dark).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(dark);
+  expect(dark).toHaveAttribute('aria-pressed', 'true');
+  expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  fireEvent.click(screen.getByRole('button', { name: 'Dispositivo' }));
+  expect(window.localStorage.getItem('theme')).toBe('system');
   expect(terms).toHaveAttribute('href', '/terms');
   expect(screen.getByRole('link', { name: 'Sair' })).toHaveAttribute(
     'href',
@@ -137,7 +146,7 @@ test('repeats the main screens in the tab bar for the phone', async () => {
   });
   expect(within(tabBar as HTMLElement).getByRole('link', { name: 'Meus grupos' })).toHaveAttribute(
     'href',
-    '/groups/group-one/settings',
+    '/groups',
   );
 });
 

@@ -56,7 +56,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         }
         problems={action.problems()}
         submitLabel={copy.save}
-        title={copy.documents}
+        title={copy.editLinks}
         triggerIcon={IconKind.PEN}
         triggerLabel={copy.editLinks}
         triggerSize={ButtonSize.SMALL}
@@ -64,6 +64,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         {documents.map((document) => (
           <TextField
             defaultValue={document.link}
+            hint={copy.documentLinkHint}
             key={document.name}
             kind={TextKind.URL}
             label={document.label}

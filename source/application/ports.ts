@@ -7,6 +7,7 @@ import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/d
 import type { ChecklistAnswer } from '#source/domain/diligence.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import type { ListSearch } from '#source/domain/list-search.ts';
 import type { FieldVersion } from '#source/domain/lot-evidence.ts';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot.ts';
 import type { RecordReading } from '#source/domain/record-reading.ts';
@@ -245,6 +246,12 @@ export type ListProbe = {
   check: (state: string) => Promise<ListCheck>;
 };
 
+export type ListSearchRepository = {
+  forPerson: (groupId: string, personId: string) => Promise<readonly StoredListSearch[]>;
+  remove: (groupId: string, personId: string, searchId: string) => Promise<void>;
+  save: (search: StoredListSearch) => Promise<void>;
+};
+
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
@@ -335,6 +342,7 @@ export type Ports = {
   identifiers: IdentifierSource;
   imports: ImportRepository;
   listProbe: ListProbe;
+  listSearches: ListSearchRepository;
   lotFields: LotFieldRepository;
   notifier: Notifier;
   opportunities: OpportunityRepository;
@@ -417,6 +425,14 @@ type StoredFieldRecord = {
   evidence: Evidence;
   field: LotField;
   value: LotFieldValue;
+};
+
+export type StoredListSearch = {
+  createdAt: string;
+  groupId: string;
+  id: string;
+  personId: string;
+  search: ListSearch;
 };
 
 export type StoredReview = {

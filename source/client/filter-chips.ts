@@ -4,6 +4,7 @@ import {
   boardColumnLabel,
   copy,
   countAtLeastText,
+  floorText,
   propertyKindLabel,
   rangeText,
   saleTypeLabel,
@@ -43,6 +44,9 @@ export function filterChips(filter: ListFilter): FilterChip[] {
 
 function textChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
+  if (filter.state.length > 0) {
+    chips.push({ label: `${copy.state}: ${filter.state}`, remaining: { ...filter, state: '' } });
+  }
   if (filter.city.length > 0) {
     chips.push({ label: `${copy.city}: ${filter.city}`, remaining: { ...filter, city: '' } });
   }
@@ -100,14 +104,23 @@ function rangeChips(filter: ListFilter): FilterChip[] {
       remaining: { ...filter, minimumBathroomCount: null },
     });
   }
+  if (filter.minimumParkingSpaceCount != null) {
+    chips.push({
+      label: `${copy.garage}: ${countAtLeastText(filter.minimumParkingSpaceCount)}`,
+      remaining: { ...filter, minimumParkingSpaceCount: null },
+    });
+  }
+  if (filter.floorNumber != null) {
+    chips.push({
+      label: floorText(filter.floorNumber),
+      remaining: { ...filter, floorNumber: null },
+    });
+  }
   return chips;
 }
 
 function switchChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
-  if (filter.isGroundFloor) {
-    chips.push({ label: copy.groundFloor, remaining: { ...filter, isGroundFloor: false } });
-  }
   if (filter.hasElevator) {
     chips.push({ label: copy.elevatorChip, remaining: { ...filter, hasElevator: false } });
   }

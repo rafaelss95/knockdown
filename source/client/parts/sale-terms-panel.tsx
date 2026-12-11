@@ -59,7 +59,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         }
         problems={action.problems()}
         submitLabel={copy.save}
-        title={copy.saleTerms}
+        title={copy.changeSaleTerms}
         triggerIcon={IconKind.PEN}
         triggerLabel={copy.changeSaleTerms}
         triggerSize={ButtonSize.SMALL}

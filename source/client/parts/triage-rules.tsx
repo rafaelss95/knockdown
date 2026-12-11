@@ -180,7 +180,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       onSubmit={submit}
       problems={action.problems()}
       submitLabel={copy.save}
-      title={copy.savedSearch}
+      title={copy.editSavedSearch}
       triggerContent={
         <>
           <span className="row-trigger-title">

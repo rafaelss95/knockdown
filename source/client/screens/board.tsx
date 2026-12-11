@@ -92,7 +92,6 @@ function BoardContent(props: BoardContentProps): ReactNode {
             assumptions={view.group.assumptions}
             groupId={props.groupId}
             onView={() => props.onChanged()}
-            triggerLabel={copy.pausedLink}
             triggerTone={ButtonTone.TEXT}
           />
         </p>

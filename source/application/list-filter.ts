@@ -8,6 +8,11 @@ import { normalizedPlaceName, PropertyKind } from '#source/domain/lot.ts';
 import { verdictRank } from '#source/domain/verdict.ts';
 
 const LOTS_PER_PAGE = 50;
+const kindsWithFloors = [
+  PropertyKind.APARTMENT,
+  PropertyKind.COMMERCIAL,
+  PropertyKind.HOUSE,
+] as const;
 const ASCENDING = 1;
 const DESCENDING = -1;
 
@@ -33,15 +38,19 @@ export function lotOrderList(): readonly LotOrder[] {
   return lotOrders;
 }
 
+export function floorKindList(): readonly PropertyKind[] {
+  return kindsWithFloors;
+}
+
 export function emptyListFilter(): ListFilter {
   return {
     auctionDayCount: null,
     city: '',
     columns: [],
     district: '',
+    floorNumber: null,
     hasElevator: false,
     isAwaitingMyVote: false,
-    isGroundFloor: false,
     isUnknownKept: false,
     kinds: [],
     maximumAreaInSquareDecimeters: null,
@@ -50,18 +59,22 @@ export function emptyListFilter(): ListFilter {
     minimumBathroomCount: null,
     minimumBedroomCount: null,
     minimumDiscountInBasisPoints: null,
+    minimumParkingSpaceCount: null,
     minimumPriceInCents: null,
     order: LotOrder.VERDICT,
     saleTypes: [],
+    state: '',
     verdicts: [],
   };
 }
 
 export function isFiltering(filter: ListFilter): boolean {
   const lists = [filter.columns, filter.kinds, filter.saleTypes, filter.verdicts];
-  const texts = [filter.city, filter.district];
+  const texts = [filter.city, filter.district, filter.state];
   const numbers = [
     filter.auctionDayCount,
+    filter.floorNumber,
+    filter.minimumParkingSpaceCount,
     filter.maximumAreaInSquareDecimeters,
     filter.maximumPriceInCents,
     filter.minimumAreaInSquareDecimeters,
@@ -75,8 +88,7 @@ export function isFiltering(filter: ListFilter): boolean {
     texts.some((text) => text.trim().length > 0) ||
     numbers.some((value) => value != null) ||
     filter.hasElevator ||
-    filter.isAwaitingMyVote ||
-    filter.isGroundFloor
+    filter.isAwaitingMyVote
   );
 }
 
@@ -97,6 +109,9 @@ export function filterOpportunities(
       continue;
     }
     if (!contains(lot.city ?? '', filter.city) || !contains(lot.district, filter.district)) {
+      continue;
+    }
+    if (filter.state.length > 0 && lot.state.toUpperCase() !== filter.state.toUpperCase()) {
       continue;
     }
     if (filter.isAwaitingMyVote && !isAwaitingVote(item)) {
@@ -161,20 +176,22 @@ function matchesRanges(item: OpportunityListItem, filter: ListFilter): boolean {
     isAtLeast(lot.discountInBasisPoints, filter.minimumDiscountInBasisPoints, kept) &&
     isAtLeast(lot.bedroomCount, filter.minimumBedroomCount, kept) &&
     isAtLeast(lot.bathroomCount, filter.minimumBathroomCount, kept) &&
+    isAtLeast(lot.parkingSpaceCount, filter.minimumParkingSpaceCount, kept) &&
     isAtMost(daysToAuction(item), filter.auctionDayCount, kept)
   );
 }
 
 function matchesApartment(lot: Lot, filter: ListFilter): boolean {
-  if (!filter.isGroundFloor && !filter.hasElevator) {
+  if (filter.floorNumber == null && !filter.hasElevator) {
     return true;
   }
-  if (lot.kind !== PropertyKind.APARTMENT) {
+  if (lot.kind == null || !floorKindList().includes(lot.kind)) {
     return false;
   }
-  const isGroundFloor = lot.floorNumber == null ? filter.isUnknownKept : lot.floorNumber === 0;
+  const isOnFloor =
+    lot.floorNumber == null ? filter.isUnknownKept : lot.floorNumber === filter.floorNumber;
   const hasElevator = lot.hasElevator ?? filter.isUnknownKept;
-  return (!filter.isGroundFloor || isGroundFloor) && (!filter.hasElevator || hasElevator);
+  return (filter.floorNumber == null || isOnFloor) && (!filter.hasElevator || hasElevator);
 }
 
 function isListed<T>(value: T | null, allowed: readonly T[]): boolean {
@@ -279,9 +296,9 @@ export type ListFilter = {
   city: string;
   columns: readonly BoardColumn[];
   district: string;
+  floorNumber: number | null;
   hasElevator: boolean;
   isAwaitingMyVote: boolean;
-  isGroundFloor: boolean;
   isUnknownKept: boolean;
   kinds: readonly PropertyKind[];
   maximumAreaInSquareDecimeters: number | null;
@@ -290,9 +307,11 @@ export type ListFilter = {
   minimumBathroomCount: number | null;
   minimumBedroomCount: number | null;
   minimumDiscountInBasisPoints: number | null;
+  minimumParkingSpaceCount: number | null;
   minimumPriceInCents: number | null;
   order: LotOrder;
   saleTypes: readonly SaleType[];
+  state: string;
   verdicts: readonly Verdict[];
 };
 

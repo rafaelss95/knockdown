@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Fragment, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import type { FormSubmit } from '#source/client/forms.ts';
 import type { InfiniteList } from '#source/client/parts/infinite-list.ts';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import type { FeedEntry, ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
@@ -176,6 +175,13 @@ function LotsContent(props: LotsContentProps): ReactNode {
         actions={
           <>
             {isPhone ? null : <ViewToggle onChoose={chooseView} view={listView} />}
+            {props.view.list.totalCount === 0 ? null : (
+              <NewLotDialog
+                groupId={props.groupId}
+                triggerSize={ButtonSize.SMALL}
+                triggerTone={ButtonTone.SECONDARY}
+              />
+            )}
             {isPaused ? (
               <TargetDialog
                 assumptions={props.view.group.assumptions}
@@ -218,20 +224,20 @@ function LotsContent(props: LotsContentProps): ReactNode {
               <span className="pause-text">
                 {copy.pausedText}. {copy.defaultsNotice}
               </span>
-              <TargetDialog
-                assumptions={props.view.group.assumptions}
-                groupId={props.groupId}
-                onView={() => props.onChanged()}
-                triggerLabel={copy.pausedLink}
-                triggerTone={ButtonTone.TEXT}
-              />
             </p>
           ) : null}
           <FilterBar
             filter={props.view.list.filter}
+            groupId={props.groupId}
             listPath={listPath}
             ranges={props.view.list.ranges}
-            search={<SearchField filter={props.view.list.filter} listPath={listPath} />}
+            search={
+              <SearchField
+                filter={props.view.list.filter}
+                key={props.view.list.filter.district}
+                listPath={listPath}
+              />
+            }
           />
           <LotResults
             hasItems={props.view.list.page.items.length > 0}
@@ -298,10 +304,7 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
     <section aria-label={copy.activityTitle} className="changes">
       <div className="changes-strip">
         <div className="changes-summary">
-          <span className="changes-title">
-            <span aria-hidden="true" className="changes-dot" />
-            {copy.activityTitle}
-          </span>
+          <span aria-hidden="true" className="changes-dot" />
           {alert?.opportunity == null ? null : (
             <span className="changes-alert">
               {changesAlertText(
@@ -337,7 +340,7 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
           onClick={() => setIsOpen(true)}
           type="button"
         >
-          {copy.changesOpen}
+          {copy.activityTitle}
           <Icon kind={IconKind.ARROW_RIGHT} />
         </button>
       </div>
@@ -350,22 +353,42 @@ function ChangesStrip(props: ChangesStripProps): ReactNode {
 
 function SearchField(props: SearchFieldProps): ReactNode {
   const navigate = useNavigate();
-  const submit = (event: FormSubmit): void => {
-    event.preventDefault();
-    const field = event.currentTarget.elements.namedItem('district');
-    const district = field instanceof HTMLInputElement ? field.value.trim() : '';
+  const [text, setText] = useState(props.filter.district);
+  const search = (district: string): void => {
     void navigate(props.listPath(listQuery({ ...props.filter, district }, FIRST_PAGE_NUMBER)));
   };
   return (
     <search className="search-field">
-      <form className="search-form" onSubmit={submit}>
+      <form
+        className="search-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          search(text.trim());
+        }}
+      >
         <input
           aria-label={copy.searchLots}
-          defaultValue={props.filter.district}
           name="district"
+          onChange={(event) => setText(event.currentTarget.value)}
           placeholder={copy.searchLots}
           type="search"
+          value={text}
         />
+        {text.length === 0 ? null : (
+          <Tooltip label={copy.clearSearch}>
+            <button
+              aria-label={copy.clearSearch}
+              className="search-clear"
+              onClick={() => {
+                setText('');
+                search('');
+              }}
+              type="button"
+            >
+              <Icon kind={IconKind.CLOSE} />
+            </button>
+          </Tooltip>
+        )}
         <Tooltip label={copy.searchSubmit}>
           <button aria-label={copy.searchSubmit} className="search-submit" type="submit">
             <Icon kind={IconKind.SEARCH} />

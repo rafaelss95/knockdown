@@ -25,6 +25,7 @@ import type { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import type { ChecklistAnswer, SaleType } from '#source/domain/diligence.ts';
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { ShareMode } from '#source/domain/group.ts';
+import type { ListSearch } from '#source/domain/list-search.ts';
 import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot.ts';
 import type { PilotMetrics } from '#source/domain/pilot-metrics.ts';
 import type { RecordReading } from '#source/domain/record-reading.ts';
@@ -160,6 +161,18 @@ type LotListView = {
   totalCount: number;
 };
 
+export type ListSearchesView = {
+  searches: readonly ListSearchView[];
+};
+
+export type ListSearchRequest = ListSearch;
+
+export type ListSearchView = {
+  id: string;
+  name: string;
+  query: string;
+};
+
 export type LotPageView = LotView;
 
 export type MemberRequest = {
@@ -181,6 +194,7 @@ export type NewLotRequest = {
   city: string;
   description: string;
   district: string;
+  floorNumber: number | null;
   kind: PropertyKind | null;
   link: string;
   priceInCents: number | null;

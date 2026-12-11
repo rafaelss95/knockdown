@@ -77,7 +77,13 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         triggerIcon={IconKind.PLUS}
         triggerLabel={copy.addDebt}
       >
-        <TextField isRequired kind={TextKind.URL} label={copy.debtLink} name="source" />
+        <TextField
+          hint={copy.debtLinkHint}
+          isRequired
+          kind={TextKind.URL}
+          label={copy.debtLink}
+          name="source"
+        />
         <SelectField
           label={copy.debtKind}
           name="kind"

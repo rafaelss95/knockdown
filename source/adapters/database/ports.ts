@@ -15,6 +15,7 @@ import { dealRepository } from '#source/adapters/database/deal-repository.ts';
 import { debtRepository } from '#source/adapters/database/debt-repository.ts';
 import { groupRepository } from '#source/adapters/database/group-repository.ts';
 import { importRepository } from '#source/adapters/database/import-repository.ts';
+import { listSearchRepository } from '#source/adapters/database/list-search-repository.ts';
 import { lotFieldRepository } from '#source/adapters/database/lot-field-repository.ts';
 import { opportunityRepository } from '#source/adapters/database/opportunity-repository.ts';
 import { peopleRepository } from '#source/adapters/database/people-repository.ts';
@@ -43,6 +44,7 @@ export function databasePorts(
     identifiers,
     imports: importRepository(database),
     listProbe,
+    listSearches: listSearchRepository(database),
     lotFields: lotFieldRepository(database),
     notifier,
     opportunities: opportunityRepository(database),

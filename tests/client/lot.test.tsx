@@ -110,7 +110,7 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
 
 test('saves the scenario and shows what is missing to calculate', async () => {
   await openReferenceLot();
-  const scenario = await openDialog(section('Cenário'), 'Ajustar o cenário', 'Cenário');
+  const scenario = await openDialog(section('Cenário'), 'Ajustar cenário');
   fireEvent.input(within(scenario).getByLabelText('Preço de venda'), { target: { value: '' } });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(scenario).getByRole('button', { name: 'Salvar' }));
@@ -123,7 +123,7 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
-  const form = await openDialog(section('Planilha de custos'), 'Adicionar uma linha');
+  const form = await openDialog(section('Planilha de custos'), 'Adicionar linha');
   fireEvent.input(within(form).getByLabelText('Nome'), { target: { value: 'Reforma da cozinha' } });
   fireEvent.input(within(form).getByLabelText('Valor / Taxa'), {
     target: { value: '10.000,00' },
@@ -151,7 +151,7 @@ test('adds, edits, and removes a cost line', async () => {
   await waitFor(() => {
     expect(within(section('Planilha de custos')).queryByText('Pintura')).toBeNull();
   });
-  const blank = await openDialog(section('Planilha de custos'), 'Adicionar uma linha');
+  const blank = await openDialog(section('Planilha de custos'), 'Adicionar linha');
   fireEvent.submit(within(blank).getByRole('button', { name: 'Salvar' }).closest('form') ?? blank);
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome para a linha de custo.',

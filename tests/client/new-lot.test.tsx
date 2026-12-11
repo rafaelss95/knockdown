@@ -6,6 +6,7 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 
 const PRICE_IN_CENTS = 12_000_000;
+const FLOOR_NUMBER = 3;
 
 function type(label: string, value: string): void {
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
@@ -43,13 +44,13 @@ test('adds a lot by hand and opens it', async () => {
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
 });
 
-test('fills the address from the CEP and keeps what the person typed', async () => {
+test('fills the address from the CEP and locks what it brought', async () => {
   const worker = serveLocalWorker();
   const workerFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
     if (input.startsWith('https://viacep.com.br/')) {
       return Response.json({
-        bairro: 'Centro',
+        bairro: '',
         localidade: 'Aracaju',
         logradouro: 'Rua Nova',
         uf: 'SE',
@@ -65,20 +66,65 @@ test('fills the address from the CEP and keeps what the person typed', async () 
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: 'Registrar lote' });
   type('Cidade', 'Itabaiana');
+  type('Bairro', 'Siqueira Campos');
   type('CEP', '4900');
   type('CEP', '49000-000');
   await waitFor(() => {
     expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua Nova');
   });
-  expect(screen.getByLabelText('Bairro')).toHaveValue('Centro');
+  expect(screen.getByLabelText('Logradouro')).toBeDisabled();
+  expect(screen.getByLabelText('Bairro')).toHaveValue('');
+  expect(screen.getByLabelText('Bairro')).toBeEnabled();
   expect(screen.getByLabelText('Estado')).toHaveTextContent('SE');
   await waitFor(() => {
-    expect(screen.getByLabelText('Cidade')).toHaveTextContent('Itabaiana');
+    expect(screen.getByLabelText('Cidade')).toHaveTextContent('Aracaju');
   });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  type('Bairro', 'Centro');
   type('Número', '9');
   type('Complemento', 'Apto 302');
+  type('Andar', '3');
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.lot.address).toBe('Rua Nova, 9, Apto 302 · CEP 49000-000');
+  expect(opportunity?.lot.city).toBe('Aracaju');
+  expect(opportunity?.lot.district).toBe('Centro');
+  expect(opportunity?.lot.floorNumber).toBe(FLOOR_NUMBER);
+});
+
+test('clears the city and the district when the state changes and unlocks on a new CEP', async () => {
+  const worker = serveLocalWorker();
+  const workerFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (input.startsWith('https://viacep.com.br/')) {
+      return Response.json({
+        bairro: 'Centro',
+        localidade: 'Aracaju',
+        logradouro: 'Rua Nova',
+        uf: 'SE',
+      });
+    }
+    if (input.startsWith('https://servicodados.ibge.gov.br/')) {
+      return Response.json([]);
+    }
+    return workerFetch(input, options);
+  });
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
+  await screen.findByRole('heading', { name: 'Registrar lote' });
+  type('CEP', '49000000');
+  await waitFor(() => {
+    expect(screen.getByLabelText('Bairro')).toBeDisabled();
+  });
+  type('CEP', '4900000');
+  await waitFor(() => {
+    expect(screen.getByLabelText('Bairro')).toBeEnabled();
+  });
+  expect(screen.getByLabelText('Bairro')).toHaveValue('Centro');
+  await chooseOption(screen.getByLabelText('Estado'), 'AL');
+  expect(screen.getByLabelText('Bairro')).toHaveValue('');
+  expect(screen.getByLabelText('Cidade')).toHaveValue('');
+  await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Casa');
+  expect(screen.queryByLabelText('Andar')).toBeNull();
 });

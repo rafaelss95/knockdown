@@ -4,13 +4,7 @@ import type { LotPageView } from '#source/contract/api.ts';
 import type { Bid, LotAnalysis } from '#source/contract/shared.ts';
 import type { BidTerms } from '#source/domain/bid.ts';
 import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots.ts';
-import {
-  bidStatusLabel,
-  copy,
-  paymentMethodLabel,
-  removeBidTitle,
-  stageLabel,
-} from '#source/client/copy.ts';
+import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
 import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
 import { FormError, formText, submittedForm } from '#source/client/forms.ts';
@@ -265,8 +259,8 @@ function BidItem(props: BidItemProps): ReactNode {
           isBusy={props.isBusy}
           onConfirm={props.onUndo}
           text={copy.removeBidText}
-          title={removeBidTitle(formatMoney(props.bid.amountInCents))}
-          triggerLabel={copy.remove}
+          title={copy.removeBid}
+          triggerLabel={copy.removeBid}
         />
       </div>
     </li>

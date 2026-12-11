@@ -39,7 +39,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         }
         problems={action.problems()}
         submitLabel={copy.save}
-        title={copy.scenario}
+        title={copy.editScenario}
         triggerIcon={IconKind.PEN}
         triggerLabel={copy.editScenario}
         triggerSize={ButtonSize.SMALL}

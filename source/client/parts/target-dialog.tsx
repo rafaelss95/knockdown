@@ -38,7 +38,7 @@ export function TargetDialog(props: TargetDialogProps): ReactNode {
       submitLabel={copy.save}
       title={copy.groupTarget}
       triggerIcon={props.triggerIcon}
-      triggerLabel={props.triggerLabel ?? copy.setGroupTarget}
+      triggerLabel={props.triggerLabel ?? copy.groupTarget}
       triggerSize={ButtonSize.SMALL}
       triggerTone={props.triggerTone}
     >

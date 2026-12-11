@@ -12,6 +12,7 @@ import { PropertyKind } from '#source/domain/lot.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 const THIRD_PAGE_NUMBER = 3;
+const FOURTH_FLOOR_NUMBER = 4;
 
 test('writes every filter and the page into the query and reads them back', () => {
   const filter = {
@@ -20,9 +21,9 @@ test('writes every filter and the page into the query and reads them back', () =
     city: 'Aracaju',
     columns: [BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE],
     district: 'Jabotiana',
+    floorNumber: 0,
     hasElevator: true,
     isAwaitingMyVote: true,
-    isGroundFloor: true,
     isUnknownKept: true,
     kinds: [PropertyKind.HOUSE],
     maximumAreaInSquareDecimeters: 12_000,
@@ -31,17 +32,26 @@ test('writes every filter and the page into the query and reads them back', () =
     minimumBathroomCount: 2,
     minimumBedroomCount: 3,
     minimumDiscountInBasisPoints: 3000,
+    minimumParkingSpaceCount: 1,
     minimumPriceInCents: 10_000_000,
     order: LotOrder.AUCTION,
     saleTypes: [SaleType.JUDICIAL],
+    state: 'SE',
     verdicts: [Verdict.WORTHWHILE],
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&city=Aracaju&district=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&auctionDays=7&groundFloor=true&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
+    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=SE&city=Aracaju&district=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
+});
+
+test('reads the old ground floor check as floor zero', () => {
+  expect(listFilterFrom(new URLSearchParams('groundFloor=true')).floorNumber).toBe(0);
+  expect(listFilterFrom(new URLSearchParams('floor=4&groundFloor=true')).floorNumber).toBe(
+    FOURTH_FLOOR_NUMBER,
+  );
 });
 
 test('leaves the empty filter and the first page out of the query', () => {

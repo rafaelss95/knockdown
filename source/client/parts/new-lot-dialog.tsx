@@ -15,7 +15,7 @@ import {
   saleTypeLabel,
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
-import { FormError, formText, optionalCents } from '#source/client/forms.ts';
+import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
 import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
@@ -26,6 +26,7 @@ import { PropertyKind } from '#source/domain/lot.ts';
 const STATE_CODE_LENGTH = 2;
 const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
 const emptyCities: StateCities = { names: [], state: '' };
+const placeParts = ['address', 'city', 'district', 'state'] as const;
 const stateOptions: readonly SelectOption[] = stateCodes.map((code) => ({
   label: code,
   value: code,
@@ -78,12 +79,18 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
 export function NewLotFields(): ReactNode {
   const [place, setPlace] = useState<Place>(emptyPlace);
   const [isLooking, setIsLooking] = useState(false);
-  const found = useRef<Place>(emptyPlace);
+  const [locked, setLocked] = useState<readonly PlacePart[]>([]);
+  const [kind, setKind] = useState<string>(PropertyKind.APARTMENT);
   const asked = useRef('');
   const choosePostalCode = (typed: string): void => {
     const digits = typed.replaceAll(/\D/gu, '');
+    if (digits === asked.current) {
+      return;
+    }
     asked.current = digits;
+    setLocked([]);
     if (digits.length !== POSTAL_CODE_LENGTH) {
+      setIsLooking(false);
       return;
     }
     setIsLooking(true);
@@ -101,15 +108,21 @@ export function NewLotFields(): ReactNode {
         district: address.district,
         state: address.state,
       };
-      setPlace((current) => filledPlace(current, found.current, next));
-      found.current = next;
+      setPlace(next);
+      setLocked(placeParts.filter((part) => next[part].length > 0));
     });
   };
   const change =
-    (key: keyof Place) =>
+    (key: PlacePart) =>
     (value: string): void => {
-      setPlace((current) => ({ ...current, [key]: value }));
+      setPlace((current) =>
+        key === 'state'
+          ? { ...current, city: '', district: '', state: value }
+          : { ...current, [key]: value },
+      );
     };
+  const lockOf = (part: PlacePart): string | null =>
+    locked.includes(part) ? copy.filledByPostalCode : null;
   const [cities, setCities] = useState<StateCities>(emptyCities);
   useEffect(() => {
     if (place.state.length === 0) {
@@ -128,7 +141,7 @@ export function NewLotFields(): ReactNode {
   const cityNames = cities.state === place.state ? cities.names : [];
   return (
     <>
-      <TextField kind={TextKind.URL} label={copy.link} name="link" />
+      <TextField hint={copy.lotLinkHint} kind={TextKind.URL} label={copy.link} name="link" />
       <div className="field-row">
         <TextField
           autoComplete="postal-code"
@@ -141,6 +154,7 @@ export function NewLotFields(): ReactNode {
         <TextField
           isRequired
           label={copy.street}
+          lockReason={lockOf('address')}
           name="address"
           onChange={change('address')}
           value={place.address}
@@ -158,6 +172,7 @@ export function NewLotFields(): ReactNode {
       <div className="field-row">
         <SelectField
           label={copy.state}
+          lockReason={lockOf('state')}
           name="state"
           onChange={change('state')}
           options={stateOptions}
@@ -167,16 +182,24 @@ export function NewLotFields(): ReactNode {
         {cityNames.length > 0 ? (
           <SelectField
             label={copy.city}
+            lockReason={lockOf('city')}
             name="city"
             onChange={change('city')}
             options={cityOptions(cityNames, place.city)}
             value={place.city}
           />
         ) : (
-          <TextField label={copy.city} name="city" onChange={change('city')} value={place.city} />
+          <TextField
+            label={copy.city}
+            lockReason={lockOf('city')}
+            name="city"
+            onChange={change('city')}
+            value={place.city}
+          />
         )}
         <TextField
           label={copy.district}
+          lockReason={lockOf('district')}
           name="district"
           onChange={change('district')}
           value={place.district}
@@ -184,10 +207,11 @@ export function NewLotFields(): ReactNode {
       </div>
       <div className="field-row">
         <SelectField
-          defaultValue={PropertyKind.APARTMENT}
           label={copy.kind}
           name="kind"
+          onChange={setKind}
           options={kindOptions}
+          value={kind}
         />
         <SelectField
           defaultValue={saleTypeOptions[0]?.value}
@@ -196,6 +220,14 @@ export function NewLotFields(): ReactNode {
           options={saleTypeOptions}
         />
       </div>
+      {kind === PropertyKind.APARTMENT ? (
+        <TextField
+          hint={copy.floorHint}
+          kind={TextKind.NUMERIC}
+          label={copy.floor}
+          name="floorNumber"
+        />
+      ) : null}
       <div className="field-row">
         <TextField kind={TextKind.DECIMAL} label={copy.price} name="price" />
         <TextField kind={TextKind.DECIMAL} label={copy.appraisal} name="appraisal" />
@@ -234,25 +266,13 @@ export function newLotFrom(form: FormData): NewLotRequest {
     city: formText(form, 'city'),
     description: formText(form, 'description'),
     district: formText(form, 'district'),
+    floorNumber: optionalWholeNumber(form, 'floorNumber'),
     kind: enumValue(Object.values(PropertyKind), formText(form, 'kind')),
     link: formText(form, 'link'),
     priceInCents: optionalCents(form, 'price'),
     saleType: enumValue(Object.values(SaleType), formText(form, 'saleType')),
     state,
   };
-}
-
-function filledPlace(current: Place, previous: Place, next: Place): Place {
-  return {
-    address: chosenText(current.address, previous.address, next.address),
-    city: chosenText(current.city, previous.city, next.city),
-    district: chosenText(current.district, previous.district, next.district),
-    state: chosenText(current.state, previous.state, next.state),
-  };
-}
-
-function chosenText(current: string, previous: string, next: string): string {
-  return current.length === 0 || current === previous ? next : current;
 }
 
 function postalCodeText(typed: string): string {
@@ -274,6 +294,8 @@ type Place = {
   district: string;
   state: string;
 };
+
+type PlacePart = keyof Place;
 
 type NewLotDialogProps = {
   groupId: string;

@@ -184,11 +184,7 @@ test('saves the group assumptions on the members page and refuses a negative one
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: 'Premissas do grupo' });
-  const panel = await openDialog(
-    section('Premissas do grupo'),
-    'Editar as premissas',
-    'Premissas do grupo',
-  );
+  const panel = await openDialog(section('Premissas do grupo'), 'Editar premissas');
   const target = within(panel).getByLabelText('Retorno mínimo sobre o custo total (%)');
   expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');
   expect(within(panel).getByLabelText('Meses até a venda')).toHaveAttribute(
@@ -214,11 +210,7 @@ test('saves the group assumptions on the members page and refuses a negative one
   await waitFor(() => {
     expect(section('Premissas do grupo')).toHaveTextContent('20,00');
   });
-  const saved = await openDialog(
-    section('Premissas do grupo'),
-    'Editar as premissas',
-    'Premissas do grupo',
-  );
+  const saved = await openDialog(section('Premissas do grupo'), 'Editar premissas');
   expect(within(saved).getByLabelText('Retorno mínimo sobre o custo total (%)')).toHaveValue(
     '20,00',
   );
@@ -247,11 +239,7 @@ test('saves a sale price per square meter for a city', async () => {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: 'Premissas do grupo' });
-  const panel = await openDialog(
-    section('Premissas do grupo'),
-    'Editar as premissas',
-    'Premissas do grupo',
-  );
+  const panel = await openDialog(section('Premissas do grupo'), 'Editar premissas');
   fireEvent.input(within(panel).getByLabelText('Cidade'), { target: { value: 'Aracaju' } });
   fireEvent.input(within(panel).getByLabelText('Estado'), { target: { value: 'se' } });
   fireEvent.input(within(panel).getByLabelText('Bairro'), { target: { value: 'Jabotiana' } });
@@ -263,11 +251,7 @@ test('saves a sale price per square meter for a city', async () => {
   });
   fireEvent.click(within(panel).getByRole('button', { name: 'Salvar' }));
   await dialogClosed();
-  const saved = await openDialog(
-    section('Premissas do grupo'),
-    'Editar as premissas',
-    'Premissas do grupo',
-  );
+  const saved = await openDialog(section('Premissas do grupo'), 'Editar premissas');
   expect(within(saved).getAllByLabelText('Estado')).toHaveLength(CITY_ROW_COUNT);
   const [state] = within(saved).getAllByLabelText('Estado');
   expect(state).toHaveValue('SE');
@@ -314,7 +298,7 @@ test('warns that the verdicts use the system defaults until the group sets its t
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: 'Definir alvo' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Alvo do grupo' }));
   const dialog = await screen.findByRole('dialog', { name: 'Alvo do grupo' });
   const target = within(dialog).getByLabelText('Retorno mínimo sobre o custo total (%)');
   fireEvent.change(target, { target: { value: '-5' } });

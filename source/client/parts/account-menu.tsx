@@ -6,13 +6,20 @@ import { copy } from '#source/client/copy.ts';
 import { restartOnboarding } from '#source/client/onboarding.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths.ts';
+import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
 import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
+const themeChoices = [
+  { label: copy.themeDevice, theme: Theme.SYSTEM },
+  { label: copy.themeLight, theme: Theme.LIGHT },
+  { label: copy.themeDark, theme: Theme.DARK },
+] as const;
 
 export function AccountMenu(props: AccountMenuProps): ReactNode {
   const account = useAccount();
   const person = account.view?.person ?? null;
+  const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(false);
   const isPhone = usePhoneScreen();
   return (
@@ -31,6 +38,36 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
           sideOffset={POPUP_OFFSET_IN_PIXELS}
         >
           <Popover.Popup className="menu-panel account-panel">
+            {person == null ? null : (
+              <div className="account-identity">
+                <span className="avatar" data-size="large">
+                  {initialsOf(person.displayName)}
+                </span>
+                <div className="account-names">
+                  <p className="account-name">{person.displayName}</p>
+                  <p className="account-email">{person.email}</p>
+                  <p className="account-source">{copy.accessIdentity}</p>
+                </div>
+              </div>
+            )}
+            <hr className="menu-divider" />
+            <fieldset aria-label={copy.theme} className="theme-choice">
+              <span className="menu-label">{copy.theme}</span>
+              <div className="segmented">
+                {themeChoices.map((choice) => (
+                  <button
+                    aria-pressed={theme === choice.theme}
+                    className="segment"
+                    key={choice.theme}
+                    onClick={() => chooseTheme(choice.theme)}
+                    type="button"
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <hr className="menu-divider" />
             {isPhone ? (
               <a className="menu-item" href={vocabularyPath()} onClick={() => setIsOpen(false)}>
                 <Icon kind={IconKind.BOOK} />

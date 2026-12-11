@@ -115,7 +115,13 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
         title={copy.comparablesNew}
         triggerLabel={copy.comparablesNew}
       >
-        <TextField isRequired kind={TextKind.URL} label={copy.comparableLink} name="link" />
+        <TextField
+          hint={copy.comparableLinkHint}
+          isRequired
+          kind={TextKind.URL}
+          label={copy.comparableLink}
+          name="link"
+        />
         <div className="field-row">
           <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparablePrice} name="price" />
           <TextField isRequired kind={TextKind.DECIMAL} label={copy.comparableArea} name="area" />

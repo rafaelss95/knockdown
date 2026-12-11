@@ -8,6 +8,7 @@ import type { SelectOption } from '#source/client/parts/select.tsx';
 import { rangeText } from '#source/client/copy.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { MultipleSelect, Select } from '#source/client/parts/select.tsx';
+import { Tooltip } from '#source/client/parts/tooltip.tsx';
 
 export enum TextKind {
   DATE = 'date',
@@ -21,27 +22,40 @@ export enum TextKind {
 }
 
 export function TextField(props: TextFieldProps): ReactNode {
+  const lockReason = props.lockReason ?? null;
+  const input = (
+    <Input
+      autoComplete={props.autoComplete}
+      className="field-control"
+      defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
+      inputMode={inputModeOf(props.kind)}
+      onValueChange={(next) => props.onChange?.(next)}
+      placeholder={props.placeholder}
+      required={props.isRequired}
+      type={inputTypeOf(props.kind)}
+      value={props.value ?? undefined}
+    />
+  );
   return (
     <Field.Root
       className="field"
       data-example={props.isExample === true ? 'true' : undefined}
-      disabled={props.isExample}
+      disabled={props.isExample === true || lockReason != null}
       name={props.name}
     >
       <Field.Label className={props.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
         {props.label}
       </Field.Label>
-      <Input
-        autoComplete={props.autoComplete}
-        className="field-control"
-        defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
-        inputMode={inputModeOf(props.kind)}
-        onValueChange={(next) => props.onChange?.(next)}
-        placeholder={props.placeholder}
-        required={props.isRequired}
-        type={inputTypeOf(props.kind)}
-        value={props.value ?? undefined}
-      />
+      {lockReason == null ? (
+        input
+      ) : (
+        <>
+          <Tooltip label={lockReason}>
+            <div className="locked-control">{input}</div>
+          </Tooltip>
+          <input name={props.name} type="hidden" value={props.value ?? ''} />
+        </>
+      )}
       {props.hint == null ? null : (
         <Field.Description className="field-hint">{props.hint}</Field.Description>
       )}
@@ -79,16 +93,33 @@ export function SelectField(props: SelectFieldProps): ReactNode {
       <label className="field-label" htmlFor={id}>
         {props.label}
       </label>
-      <Select
-        defaultValue={props.defaultValue}
-        id={id}
-        isDisabled={props.isExample}
-        name={props.name}
-        onChange={props.onChange}
-        options={props.options}
-        placeholder={props.placeholder}
-        value={props.value}
-      />
+      {props.lockReason == null ? (
+        <Select
+          defaultValue={props.defaultValue}
+          id={id}
+          isDisabled={props.isExample}
+          name={props.name}
+          onChange={props.onChange}
+          options={props.options}
+          placeholder={props.placeholder}
+          value={props.value}
+        />
+      ) : (
+        <>
+          <Tooltip label={props.lockReason}>
+            <div className="locked-control">
+              <Select
+                id={id}
+                isDisabled
+                options={props.options}
+                placeholder={props.placeholder}
+                value={props.value}
+              />
+            </div>
+          </Tooltip>
+          <input name={props.name} type="hidden" value={props.value ?? ''} />
+        </>
+      )}
       {props.hint == null ? null : <p className="field-hint">{props.hint}</p>}
     </div>
   );
@@ -350,6 +381,7 @@ type SelectFieldProps = {
   hint?: string | undefined;
   isExample?: boolean | undefined;
   label: string;
+  lockReason?: string | null | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   options: readonly SelectOption[];
@@ -398,6 +430,7 @@ type TextFieldProps = {
   isRequired?: boolean | undefined;
   kind?: TextKind | undefined;
   label: string;
+  lockReason?: string | null | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;

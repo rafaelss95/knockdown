@@ -10,6 +10,8 @@ import type {
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
+  ListSearchesView,
+  ListSearchRequest,
   MemberRequest,
   NewGroupRequest,
   NewLotRequest,
@@ -45,6 +47,24 @@ export async function loadBoard(groupId: string): Promise<BoardView> {
 
 export async function loadBids(groupId: string): Promise<BidsView> {
   return getJson<BidsView>(`${GROUPS_PATH}/${groupId}/bids`);
+}
+
+export async function loadListSearches(groupId: string): Promise<ListSearchesView> {
+  return getJson<ListSearchesView>(`${GROUPS_PATH}/${groupId}/searches`);
+}
+
+export async function saveListSearch(
+  groupId: string,
+  request: ListSearchRequest,
+): Promise<ListSearchesView> {
+  return postJson<ListSearchesView>(`${GROUPS_PATH}/${groupId}/searches`, request);
+}
+
+export async function removeListSearch(
+  groupId: string,
+  searchId: string,
+): Promise<ListSearchesView> {
+  return postJson<ListSearchesView>(`${GROUPS_PATH}/${groupId}/searches/${searchId}/remove`, {});
 }
 
 export async function loadSettings(groupId: string): Promise<SettingsView> {

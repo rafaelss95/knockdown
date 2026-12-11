@@ -129,11 +129,7 @@ test('records the bathrooms, the floor, and the elevator of a lot', async () => 
 test('saves the sale terms and lists their versions', async () => {
   await openNewLot();
   expect(screen.getByText('Sem data de leilão')).toBeVisible();
-  const terms = await openDialog(
-    section('Condições de venda'),
-    'Alterar as condições de venda',
-    'Condições de venda',
-  );
+  const terms = await openDialog(section('Condições de venda'), 'Alterar condições de venda');
   type(within(terms).getByLabelText('Leiloeiro'), 'Leilões Sergipe');
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText('Horário da praça').at(0) ?? terms, '10:00');
@@ -163,7 +159,7 @@ test('saves the sale terms and lists their versions', async () => {
 
 test('saves the links of the documents and answers the checklist', async () => {
   await openNewLot();
-  const documents = await openDialog(section('Documentos'), 'Editar os links', 'Documentos');
+  const documents = await openDialog(section('Documentos'), 'Editar links');
   type(within(documents).getByLabelText('Link do edital'), 'https://example.test/edital.pdf');
   fireEvent.click(within(documents).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {

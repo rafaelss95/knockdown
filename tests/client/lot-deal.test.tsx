@@ -77,9 +77,9 @@ test('joins the deal, sets the shares, and changes a member', async () => {
     within(section('Negócio: quem entrou')).getByRole('button', { name: 'Entrar neste negócio' }),
   );
   const edit = await within(section('Negócio: quem entrou')).findByRole('button', {
-    name: 'Alterar',
+    name: 'Alterar owner',
   });
-  const form = await openDialog(edit.closest('li') ?? document.body, 'Alterar', 'owner');
+  const form = await openDialog(edit.closest('li') ?? document.body, 'Alterar owner');
   type(within(form).getByLabelText('Aporte máximo'), '40.000,00');
   await chooseOption(within(form).getByLabelText('Papel'), 'Titular do lance');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -115,8 +115,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
   await openNewLot();
   const terms = await openDialog(
     section('Estrutura da compra e regra de saída'),
-    'Alterar a estrutura e a regra de saída',
-    'Estrutura da compra e regra de saída',
+    'Alterar estrutura e regra de saída',
   );
   await chooseOption(
     within(terms).getByLabelText('Estrutura da compra'),
@@ -190,8 +189,10 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
       'Superado',
     );
   });
-  fireEvent.click(within(section('Lances deste lote')).getByRole('button', { name: 'Remover' }));
-  const removal = await screen.findByRole('dialog', { name: /^Remover o lance de R\$/u });
+  fireEvent.click(
+    within(section('Lances deste lote')).getByRole('button', { name: 'Remover lance' }),
+  );
+  const removal = await screen.findByRole('dialog', { name: 'Remover lance' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(removal).getByRole('button', { name: 'Remover lance' }));
   await waitFor(() => {

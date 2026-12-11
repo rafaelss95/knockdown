@@ -45,6 +45,7 @@ export enum IconKind {
   SEARCH = 'search',
   STOP = 'stop',
   SUN = 'sun',
+  TRASH = 'trash',
   TRENDING_DOWN = 'trending-down',
   TRIANGLE = 'triangle',
   TROPHY = 'trophy',
@@ -151,6 +152,8 @@ function iconPath(kind: IconKind): string {
       return 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M15 9l-6 6M9 9l6 6';
     case IconKind.SUN:
       return 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41';
+    case IconKind.TRASH:
+      return 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6';
     case IconKind.TRENDING_DOWN:
       return 'M16 17h6v-6M22 17l-8.5-8.5-5 5L2 7';
     case IconKind.TRIANGLE:

@@ -1,6 +1,7 @@
 import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context.ts';
 import type { JsonBody } from '#source/adapters/http/api/json-body.ts';
 import type { Route } from '#source/adapters/http/router.ts';
+import type { StoredListSearch } from '#source/application/ports.ts';
 import type {
   AssumptionsRequest,
   BidsView,
@@ -10,6 +11,8 @@ import type {
   GroupLotsView,
   GroupsView,
   ImportResultView,
+  ListSearchesView,
+  ListSearchRequest,
   MemberRequest,
   NewGroupRequest,
   NewLotRequest,
@@ -47,6 +50,11 @@ import {
   sortedLots,
 } from '#source/application/list-filter.ts';
 import { finishListImport, importListPart } from '#source/application/list-import.ts';
+import {
+  listSearchesOf,
+  removeListSearch,
+  saveListSearch,
+} from '#source/application/list-searches.ts';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
 import {
   addGroupMember,
@@ -59,7 +67,7 @@ import {
 } from '#source/application/people.ts';
 import { groupPilotMetrics } from '#source/application/pilot.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
-import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query.ts';
+import { listFilterFrom, listQuery, pageNumberFrom } from '#source/contract/list-query.ts';
 import { calendarDateOf } from '#source/domain/calendar.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
 import { SaleType } from '#source/domain/diligence.ts';
@@ -75,6 +83,13 @@ const routes: readonly Route<ApiHandler>[] = [
   { handler: settings, method: HttpMethod.GET, pattern: '/api/groups/:groupId/settings' },
   { handler: newMember, method: HttpMethod.POST, pattern: '/api/groups/:groupId/members' },
   { handler: search, method: HttpMethod.POST, pattern: '/api/groups/:groupId/search' },
+  { handler: listSearches, method: HttpMethod.GET, pattern: '/api/groups/:groupId/searches' },
+  { handler: newListSearch, method: HttpMethod.POST, pattern: '/api/groups/:groupId/searches' },
+  {
+    handler: listSearchRemoval,
+    method: HttpMethod.POST,
+    pattern: '/api/groups/:groupId/searches/:searchId/remove',
+  },
   { handler: rule, method: HttpMethod.POST, pattern: '/api/groups/:groupId/rules' },
   {
     handler: assumptions,
@@ -196,7 +211,7 @@ async function newLot(context: ApiContext): Promise<Response> {
         description: request.description,
         discountInBasisPoints: null,
         district: request.district,
-        floorNumber: null,
+        floorNumber: request.floorNumber,
         hasElevator: null,
         kind: request.kind ?? PropertyKind.OTHER,
         link: request.link,
@@ -278,6 +293,47 @@ function assumptionsFrom(body: JsonBody): AssumptionsRequest {
   };
 }
 
+async function listSearches(context: ApiContext): Promise<Response> {
+  const stored = await listSearchesOf(context.ports, context.actor, parameter(context, 'groupId'));
+  return jsonResponse(listSearchesView(stored));
+}
+
+async function newListSearch(context: ApiContext): Promise<Response> {
+  const request = listSearchFrom(await jsonBody(context.request));
+  const stored = await saveListSearch(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    request,
+  );
+  return jsonResponse(listSearchesView(stored));
+}
+
+async function listSearchRemoval(context: ApiContext): Promise<Response> {
+  const stored = await removeListSearch(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    parameter(context, 'searchId'),
+  );
+  return jsonResponse(listSearchesView(stored));
+}
+
+function listSearchesView(stored: readonly StoredListSearch[]): ListSearchesView {
+  return {
+    searches: stored.map((entry) => ({
+      id: entry.id,
+      name: entry.search.name,
+      query: entry.search.query,
+    })),
+  };
+}
+
+function listSearchFrom(body: JsonBody): ListSearchRequest {
+  const filter = listFilterFrom(new URLSearchParams(bodyText(body, 'query')));
+  return { name: bodyText(body, 'name'), query: listQuery(filter, 1).toString() };
+}
+
 function newGroupFrom(body: JsonBody): NewGroupRequest {
   return { name: bodyText(body, 'name') };
 }
@@ -310,6 +366,7 @@ function newLotFrom(body: JsonBody): NewLotRequest {
     city: bodyText(body, 'city'),
     description: bodyText(body, 'description'),
     district: bodyText(body, 'district'),
+    floorNumber: bodyInteger(body, 'floorNumber'),
     kind: bodyEnum(body, 'kind', Object.values(PropertyKind)),
     link: bodyText(body, 'link'),
     priceInCents: bodyInteger(body, 'priceInCents'),

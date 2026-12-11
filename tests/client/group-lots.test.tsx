@@ -5,7 +5,13 @@ import { runDailyJob } from '#source/application/board-automation.ts';
 import { importLots } from '#source/application/list-import.ts';
 import { signIn } from '#source/application/people.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption, openDialog, slide, toggleOptions } from '#tests/client/controls.ts';
+import {
+  chooseOption,
+  dialogClosed,
+  openDialog,
+  slide,
+  toggleOptions,
+} from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -87,7 +93,11 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   expect(analyze).toHaveAttribute('aria-pressed', 'true');
   expect(analyze).toHaveAttribute('aria-busy', 'true');
   await waitFor(() => {
-    expect(worker.requests.filter((request) => request !== 'GET /api/groups')).toEqual([
+    expect(
+      worker.requests.filter(
+        (request) => request !== 'GET /api/groups' && !request.endsWith('/searches'),
+      ),
+    ).toEqual([
       `GET /api/groups/${groupId}`,
       `POST /api/opportunities/${opportunityId}/votes`,
       `GET /api/groups/${groupId}`,
@@ -99,7 +109,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
       'true',
     );
   });
-  fireEvent.click(screen.getByRole('button', { name: 'ver o que mudou' }));
+  fireEvent.click(screen.getByRole('button', { name: 'O que mudou' }));
   await expect(screen.findByRole('dialog', { name: 'O que mudou' })).resolves.toHaveTextContent(
     'Registrou um voto',
   );
@@ -180,7 +190,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   await toggleOptions(kinds, ['Casa', 'Terreno', 'Comercial']);
   slide('Desconto mínimo', DISCOUNT_IN_BASIS_POINTS);
   expect(screen.getByText('30%')).toBeInTheDocument();
-  await chooseOption(screen.getByLabelText('Quartos (mínimo)'), '2 ou mais');
+  await chooseOption(screen.getByLabelText('Quartos'), '2 ou mais');
   fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
@@ -207,6 +217,56 @@ test('filters and sorts the lots from the filters sheet', async () => {
   expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
 });
 
+test('filters by state, city, district, garage, and floor and clears the search', async () => {
+  const worker = serveLocalWorker();
+  const workerFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (input.startsWith('https://servicodados.ibge.gov.br/')) {
+      return Response.json([{ nome: 'Aracaju' }, { nome: 'Lagarto' }]);
+    }
+    return workerFetch(input, options);
+  });
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  openApplication(`/groups/${groupId}?city=Lagarto`);
+  fireEvent.click(await screen.findByRole('button', { name: 'Filtros · 1' }));
+  const sheet = await screen.findByRole('dialog', { name: 'Filtros' });
+  fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'Centro' } });
+  await chooseOption(within(sheet).getByLabelText('Estado'), 'SE');
+  expect(within(sheet).getByLabelText('Bairro')).toHaveValue('');
+  await chooseOption(await within(sheet).findByRole('combobox', { name: 'Cidade' }), 'Aracaju');
+  fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'Jabotiana' } });
+  await chooseOption(within(sheet).getByLabelText('Vagas de garagem'), '1 ou mais');
+  fireEvent.input(within(sheet).getByLabelText('Andar'), { target: { value: '2' } });
+  fireEvent.click(within(sheet).getByRole('button', { name: 'Filtrar' }));
+  await waitFor(() => {
+    expect(window.location.search).toBe(
+      '?state=SE&city=Aracaju&district=Jabotiana&parking=1&floor=2',
+    );
+  });
+  await waitFor(() => {
+    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(1);
+  });
+  expect(screen.getByRole('button', { name: 'Filtros · 5' })).toBeVisible();
+  const search = screen.getByRole('searchbox', { name: 'Lote, bairro ou matrícula' });
+  expect(search).toHaveValue('Jabotiana');
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar busca' }));
+  await waitFor(() => {
+    expect(window.location.search).toBe('?state=SE&city=Aracaju&parking=1&floor=2');
+  });
+  expect(screen.queryByRole('button', { name: 'Limpar busca' })).toBeNull();
+  fireEvent.input(screen.getByRole('searchbox', { name: 'Lote, bairro ou matrícula' }), {
+    target: { value: ' Jabotiana ' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+  await waitFor(() => {
+    expect(window.location.search).toBe(
+      '?state=SE&city=Aracaju&district=Jabotiana&parking=1&floor=2',
+    );
+  });
+});
+
 test('undoes an automatic move from the feed', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
@@ -222,7 +282,7 @@ test('undoes an automatic move from the feed', async () => {
   });
   await runDailyJob(worker.ports);
   openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: 'ver o que mudou' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'O que mudou' }));
   const undo = await screen.findByRole('button', { name: 'Desfazer' });
   expect(screen.getByRole('dialog', { name: 'O que mudou' })).toHaveTextContent(
     'Edital, Matrícula',
@@ -259,8 +319,8 @@ test('saves a search for the person on this device and removes it', async () => 
   openApplication(`/groups/${groupId}?kind=house`);
   fireEvent.click(await screen.findByRole('button', { name: 'Minhas buscas' }));
   await expect(screen.findByText('Nenhuma busca salva ainda.')).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Salvar esta busca' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Salvar esta busca' });
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Nova busca' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Nova busca' });
   fireEvent.input(within(dialog).getByLabelText('Nome da busca'), { target: { value: 'Casas' } });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
   await expect(screen.findByText('Busca salva.')).resolves.toBeVisible();
@@ -269,14 +329,61 @@ test('saves a search for the person on this device and removes it', async () => 
     'href',
     `/groups/${groupId}?kind=house`,
   );
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Salvar esta busca' }));
-  const again = await screen.findByRole('dialog', { name: 'Salvar esta busca' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(again).getByRole('button', { name: 'Remover' }));
-  await waitFor(() => {
-    expect(within(again).queryByText('Casas')).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Remover busca' }));
+  const confirm = await screen.findByRole('dialog', { name: 'Remover busca' });
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Remover busca' }));
+  await expect(screen.findByText('Busca removida.')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
+  await expect(screen.findByText('Nenhuma busca salva ainda.')).resolves.toBeVisible();
+});
+
+test('tells when a search could not be saved or removed and lets the removal be dropped', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  await apiClient(worker.ports).post(`/api/groups/${groupId}/searches`, {
+    name: 'Casas',
+    query: 'kind=house',
   });
-  fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
+  const workerFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (options?.method === 'POST' && input.includes('/searches')) {
+      return Response.json({ problems: [] }, { status: 500 });
+    }
+    return workerFetch(input, options);
+  });
+  openApplication(`/groups/${groupId}`);
+  fireEvent.click(await screen.findByRole('button', { name: 'Minhas buscas' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover busca' }));
+  const confirm = await screen.findByRole('dialog', { name: 'Remover busca' });
+  expect(confirm).toHaveTextContent('A busca Casas sai de Minhas buscas');
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Voltar' }));
+  await dialogClosed();
+  fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover busca' }));
+  const again = await screen.findByRole('dialog', { name: 'Remover busca' });
+  fireEvent.click(within(again).getByRole('button', { name: 'Remover busca' }));
+  await expect(
+    screen.findByText('Não deu para remover a busca. Tente de novo.'),
+  ).resolves.toBeVisible();
+  fireEvent.click(within(again).getByRole('button', { name: 'Voltar' }));
+  await dialogClosed();
+  fireEvent.click(screen.getByRole('button', { name: 'Minhas buscas' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Nova busca' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Nova busca' });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  fireEvent.input(within(dialog).getByLabelText('Nome da busca'), {
+    target: { value: 'Terrenos' },
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  await expect(
+    screen.findByText('Não deu para salvar a busca. Tente de novo.'),
+  ).resolves.toBeVisible();
+  expect(within(dialog).getByLabelText('Nome da busca')).toHaveValue('Terrenos');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  await dialogClosed();
 });
 
 test('shows the missing page for a group the person cannot see', async () => {
@@ -321,7 +428,7 @@ test('shows in the feed whether the CAIXA list could be downloaded', async () =>
     },
   });
   openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: 'ver o que mudou' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'O que mudou' }));
   const feed = await screen.findByRole('dialog', { name: 'O que mudou' });
   await waitFor(() => {
     expect(feed).toHaveTextContent('Testou o download automático da lista da CAIXA');

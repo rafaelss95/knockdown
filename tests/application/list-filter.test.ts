@@ -144,7 +144,7 @@ test('filters by verdict, sale type, district, price, area, discount, rooms, and
   expect(isFiltering({ ...emptyListFilter(), isUnknownKept: true })).toBe(false);
 });
 
-test('keeps only apartments on the ground floor or with an elevator when asked', async () => {
+test('keeps only lots on the chosen floor or with an elevator when asked', async () => {
   const items = await listedLots();
   const [apartment, house] = items;
   if (apartment == null || house == null) {
@@ -164,10 +164,16 @@ test('keeps only apartments on the ground floor or with an elevator when asked',
   const lots = [ground, high, unknown, house];
   const filtered = (filter: Partial<ListFilter>): string[] =>
     identifiers(filterOpportunities(lots, { ...emptyListFilter(), ...filter }));
-  expect(filtered({ isGroundFloor: true })).toEqual(['ground']);
+  expect(filtered({ floorNumber: 0 })).toEqual(['ground']);
+  expect(filtered({ floorNumber: 7 })).toEqual(['high']);
+  expect(filtered({ floorNumber: 7, isUnknownKept: true })).toEqual(['high', 'unknown']);
   expect(filtered({ hasElevator: true })).toEqual(['high']);
-  expect(filtered({ hasElevator: true, isUnknownKept: true })).toEqual(['high', 'unknown']);
-  expect(filtered({ hasElevator: true, isGroundFloor: true })).toEqual([]);
+  expect(filtered({ hasElevator: true, isUnknownKept: true })).toEqual([
+    'high',
+    'unknown',
+    'house',
+  ]);
+  expect(filtered({ floorNumber: 0, hasElevator: true })).toEqual([]);
 });
 
 function withLot(item: OpportunityListItem, lot: Partial<Lot>): OpportunityListItem {

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type { SelectOption } from '#source/client/parts/select.tsx';
+import type { ListSearchView } from '#source/contract/api.ts';
 import type { ListFilter, ListRanges } from '#source/contract/shared.ts';
-import { useAccount } from '#source/client/account.ts';
+import { loadCities, stateCodes } from '#source/client/api/places.ts';
 import {
   atLeastText,
   auctionSoonText,
@@ -16,6 +17,7 @@ import {
   filterCountText,
   lotOrderLabel,
   propertyKindLabel,
+  removeSearchText,
   saleTypeLabel,
   sortText,
   verdictLabel,
@@ -24,7 +26,7 @@ import { enumValue } from '#source/client/enums.ts';
 import { filterChips } from '#source/client/filter-chips.ts';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format.ts';
 import { formQuery, formText, submittedForm } from '#source/client/forms.ts';
-import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
+import { Button, ButtonTone } from '#source/client/parts/button.tsx';
 import { ModalDialog, Sheet, SheetSide } from '#source/client/parts/dialog.tsx';
 import {
   CheckboxField,
@@ -35,14 +37,13 @@ import {
   TextField,
   TextKind,
 } from '#source/client/parts/fields.tsx';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { labelsOf, Select, SelectLook } from '#source/client/parts/select.tsx';
 import { useNotify } from '#source/client/parts/toast.tsx';
+import { Tooltip } from '#source/client/parts/tooltip.tsx';
+import { useListSearches } from '#source/client/saved-searches.ts';
 import {
-  removeListSearch,
-  saveListSearch,
-  useSavedSearches,
-} from '#source/client/saved-searches.ts';
-import {
+  floorKindList,
   listFilterFrom,
   listQuery,
   ListQueryName,
@@ -85,22 +86,17 @@ const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
   label: saleTypeLabel(saleType),
   value: saleType,
 }));
-const floorOptions = [
-  { label: copy.anyCount, value: ANY_VALUE },
-  { label: copy.groundFloor, value: CHECKED_VALUE },
-] as const;
 const COUNT_CHOICE_COUNT = 4;
+const stateOptions: readonly SelectOption[] = [
+  { label: copy.anyCount, value: ANY_VALUE },
+  ...stateCodes.map((code) => ({ label: code, value: code })),
+];
 const countOptions: readonly SelectOption[] = [
   { label: copy.anyCount, value: ANY_VALUE },
   ...Array.from({ length: COUNT_CHOICE_COUNT }, (_, index) => ({
     label: atLeastText(index + 1),
     value: String(index + 1),
   })),
-];
-const kindsWithFloors: readonly PropertyKind[] = [
-  PropertyKind.APARTMENT,
-  PropertyKind.COMMERCIAL,
-  PropertyKind.HOUSE,
 ];
 
 export function FilterBar(props: FilterBarProps): ReactNode {
@@ -159,7 +155,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         >
           {filterCountText(filterCount)}
         </button>
-        <MySearches filter={props.filter} listPath={props.listPath} />
+        <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
       </div>
       <LotSort filter={props.filter} listPath={props.listPath} />
       <Sheet
@@ -182,24 +178,31 @@ export function FilterBar(props: FilterBarProps): ReactNode {
 }
 
 function MySearches(props: MySearchesProps): ReactNode {
-  const account = useAccount();
   const notify = useNotify();
+  const listSearches = useListSearches(props.groupId);
   const [isSaving, setIsSaving] = useState(false);
-  const key = `${account.view?.person.id ?? ''}:${props.listPath(new URLSearchParams())}`;
-  const searches = useSavedSearches(key);
-  if (account.view == null) {
-    return null;
-  }
-  const submit = (event: FormSubmit): void => {
+  const [removing, setRemoving] = useState<ListSearchView | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const submit = async (event: FormSubmit): Promise<void> => {
     const name = formText(submittedForm(event), 'searchName').trim();
     if (name.length === 0) {
       return;
     }
+    setIsBusy(true);
     const query = listQuery(props.filter, FIRST_PAGE_NUMBER).toString();
-    if (saveListSearch(key, { name, query })) {
+    const isSaved = await listSearches.save({ name, query });
+    setIsBusy(false);
+    if (isSaved) {
       setIsSaving(false);
-      notify(copy.searchSavedHere);
     }
+    notify(isSaved ? copy.searchSavedHere : copy.searchSaveFailed);
+  };
+  const remove = async (search: ListSearchView): Promise<boolean> => {
+    setIsBusy(true);
+    const isRemoved = await listSearches.remove(search.id);
+    setIsBusy(false);
+    notify(isRemoved ? copy.searchRemoved : copy.searchRemoveFailed);
+    return isRemoved;
   };
   return (
     <>
@@ -212,18 +215,28 @@ function MySearches(props: MySearchesProps): ReactNode {
             sideOffset={MENU_OFFSET_IN_PIXELS}
           >
             <Menu.Popup className="menu-panel groups-panel">
-              {searches.length === 0 ? (
+              {listSearches.searches.length === 0 ? (
                 <p className="menu-note">{copy.mySearchesEmpty}</p>
               ) : (
-                searches.map((search) => (
-                  <Menu.LinkItem
-                    className="group-choice"
-                    closeOnClick
-                    href={props.listPath(new URLSearchParams(search.query))}
-                    key={search.name}
-                  >
-                    {search.name}
-                  </Menu.LinkItem>
+                listSearches.searches.map((search) => (
+                  <div className="search-choice" key={search.id}>
+                    <Menu.LinkItem
+                      className="group-choice"
+                      closeOnClick
+                      href={props.listPath(new URLSearchParams(search.query))}
+                    >
+                      {search.name}
+                    </Menu.LinkItem>
+                    <Tooltip label={copy.removeSearch}>
+                      <Menu.Item
+                        aria-label={copy.removeSearch}
+                        className="search-remove"
+                        onClick={() => setRemoving(search)}
+                      >
+                        <Icon kind={IconKind.TRASH} />
+                      </Menu.Item>
+                    </Tooltip>
+                  </div>
                 ))
               )}
               <Menu.Separator className="menu-divider" />
@@ -233,6 +246,7 @@ function MySearches(props: MySearchesProps): ReactNode {
                 onClick={() => setIsSaving(true)}
               >
                 {copy.saveThisSearch}
+                <Icon kind={IconKind.PLUS} />
               </Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
@@ -244,39 +258,119 @@ function MySearches(props: MySearchesProps): ReactNode {
         onOpenChange={setIsSaving}
         title={copy.saveThisSearch}
       >
-        <form className="dialog-form" onSubmit={submit}>
+        <form className="dialog-form" onSubmit={(event) => void submit(event)}>
           <TextField
             hint={copy.mySearchesHint}
             isRequired
             label={copy.searchName}
             name="searchName"
           />
-          {searches.length === 0 ? null : (
-            <ul className="saved-search-list">
-              {searches.map((search) => (
-                <li className="saved-search-row" key={search.name}>
-                  <span>{search.name}</span>
-                  <Button
-                    onClick={() => removeListSearch(key, search.name)}
-                    size={ButtonSize.SMALL}
-                    tone={ButtonTone.TEXT}
-                  >
-                    {copy.remove}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
           <div className="dialog-actions">
             <Button onClick={() => setIsSaving(false)} tone={ButtonTone.SECONDARY}>
               {copy.cancel}
             </Button>
-            <Button isSubmit>{copy.save}</Button>
+            <Button isBusy={isBusy} isDisabled={isBusy} isSubmit>
+              {copy.save}
+            </Button>
           </div>
         </form>
       </ModalDialog>
+      <ModalDialog
+        isCloseShown={false}
+        isOpen={removing != null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setRemoving(null);
+          }
+        }}
+        title={copy.removeSearch}
+      >
+        <div className="dialog-form">
+          <p className="dialog-text">{removeSearchText(removing?.name ?? '')}</p>
+          <div className="dialog-actions">
+            <Button onClick={() => setRemoving(null)} tone={ButtonTone.SECONDARY}>
+              {copy.goBack}
+            </Button>
+            <Button
+              isBusy={isBusy}
+              isDisabled={isBusy}
+              onClick={async () => {
+                if (removing != null && (await remove(removing))) {
+                  setRemoving(null);
+                }
+              }}
+              tone={ButtonTone.DANGER}
+            >
+              {copy.removeSearch}
+            </Button>
+          </div>
+        </div>
+      </ModalDialog>
     </>
   );
+}
+
+function PlaceFields(props: PlaceFieldsProps): ReactNode {
+  const [state, setState] = useState(props.state);
+  const [city, setCity] = useState(props.city);
+  const [district, setDistrict] = useState(props.district);
+  const [cities, setCities] = useState<StateCities>({ names: [], state: '' });
+  useEffect(() => {
+    if (state.length === 0) {
+      return keepNothing;
+    }
+    let isCurrent = true;
+    void loadCities(state).then((names) => {
+      if (isCurrent) {
+        setCities({ names, state });
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [state]);
+  const names = cities.state === state ? cities.names : [];
+  return (
+    <>
+      <SelectField
+        label={copy.state}
+        name={ListQueryName.STATE}
+        onChange={(value) => {
+          setState(value);
+          setCity('');
+          setDistrict('');
+        }}
+        options={stateOptions}
+        value={state}
+      />
+      {names.length > 0 ? (
+        <SelectField
+          label={copy.city}
+          name={ListQueryName.CITY}
+          onChange={setCity}
+          options={[{ label: copy.anyCount, value: ANY_VALUE }, ...cityOptions(names, city)]}
+          value={city}
+        />
+      ) : (
+        <TextField label={copy.city} name={ListQueryName.CITY} onChange={setCity} value={city} />
+      )}
+      <TextField
+        label={copy.district}
+        name={ListQueryName.DISTRICT}
+        onChange={setDistrict}
+        value={district}
+      />
+    </>
+  );
+}
+
+function cityOptions(names: readonly string[], chosen: string): readonly SelectOption[] {
+  const all = chosen.length === 0 || names.includes(chosen) ? names : [chosen, ...names];
+  return all.map((name) => ({ label: name, value: name }));
+}
+
+function keepNothing(): null {
+  return null;
 }
 
 function FilterForm(props: FilterFormProps): ReactNode {
@@ -341,18 +435,20 @@ function FilterForm(props: FilterFormProps): ReactNode {
           options={countOptions}
         />
         <SelectField
-          defaultValue={ANY_VALUE}
-          isExample
+          defaultValue={countText(props.filter.minimumParkingSpaceCount)}
           label={copy.garage}
+          name={ListQueryName.PARKING}
           options={countOptions}
         />
-        {kinds.length === 0 || kindsWithFloors.some((kind) => kinds.includes(kind)) ? (
+        {kinds.length === 0 || floorKindList().some((kind) => kinds.includes(kind)) ? (
           <>
-            <SelectField
-              defaultValue={props.filter.isGroundFloor ? CHECKED_VALUE : ANY_VALUE}
+            <TextField
+              defaultValue={countText(props.filter.floorNumber)}
+              hint={copy.floorHint}
+              kind={TextKind.NUMERIC}
               label={copy.floor}
-              name={ListQueryName.GROUND_FLOOR}
-              options={floorOptions}
+              name={ListQueryName.FLOOR}
+              placeholder={copy.anyCount}
             />
             <CheckboxField
               isDefaultChecked={props.filter.hasElevator}
@@ -406,11 +502,10 @@ function FilterForm(props: FilterFormProps): ReactNode {
           step={BASIS_POINTS_PER_PERCENT}
           unit={BASIS_POINTS_PER_PERCENT}
         />
-        <TextField defaultValue={props.filter.city} label={copy.city} name={ListQueryName.CITY} />
-        <TextField
-          defaultValue={props.filter.district}
-          label={copy.district}
-          name={ListQueryName.DISTRICT}
+        <PlaceFields
+          city={props.filter.city}
+          district={props.filter.district}
+          state={props.filter.state}
         />
         <MultipleSelectField
           defaultValues={props.filter.saleTypes}
@@ -481,13 +576,26 @@ function ceilingOf(value: number, step: number): number {
   return Math.ceil(value / step) * step;
 }
 
+type PlaceFieldsProps = {
+  city: string;
+  district: string;
+  state: string;
+};
+
+type StateCities = {
+  names: readonly string[];
+  state: string;
+};
+
 type MySearchesProps = {
   filter: ListFilter;
+  groupId: string;
   listPath: (query: URLSearchParams) => string;
 };
 
 type FilterBarProps = {
   filter: ListFilter;
+  groupId: string;
   listPath: (query: URLSearchParams) => string;
   ranges: ListRanges;
   search: ReactNode;

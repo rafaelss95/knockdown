@@ -113,7 +113,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   await screen.findByRole('button', { name: 'Regras e automação' });
   const rules = await openDialog(document.body, 'Regras e automação');
   await expect(within(rules).findByText('Regras por coluna')).resolves.toBeVisible();
-  const search = await openDialog(rules, /^Descoberto/u, 'Busca salva');
+  const search = await openDialog(rules, /^Descoberto/u, 'Editar busca salva');
   fireEvent.input(within(search).getByLabelText('Estados, separados por vírgula'), {
     target: { value: 'se, al' },
   });
@@ -126,7 +126,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   });
   fireEvent.click(within(search).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: 'Busca salva' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Editar busca salva' })).toBeNull();
   });
   await waitFor(() => {
     expect(within(rules).getByRole('button', { name: /^Descoberto/u })).toHaveTextContent(

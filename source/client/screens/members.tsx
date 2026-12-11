@@ -33,11 +33,12 @@ import { DataTable } from '#source/client/parts/data-table.tsx';
 import { TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FigureList } from '#source/client/parts/figure-list.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
-import { IconKind } from '#source/client/parts/icon.tsx';
+import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { useViewAction } from '#source/client/parts/view-action.ts';
+import { groupsPath } from '#source/client/paths.ts';
 import { defaultAssumptions } from '#source/contract/shared.ts';
 
 enum AssumptionUnit {
@@ -124,6 +125,13 @@ export function MembersScreen(): ReactNode {
         <>
           <PageHeader
             actions={<InviteDialog groupId={groupId} onView={handleView} view={view} />}
+            breadcrumb={
+              <>
+                <a href={groupsPath()}>{copy.myGroups}</a>
+                <Icon kind={IconKind.CHEVRON_RIGHT} />
+                <span>{view.details.group.name}</span>
+              </>
+            }
             subtitle={memberCountText(view.details.members.length)}
             title={view.details.group.name}
           />
@@ -209,7 +217,7 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
           onSubmit={submit}
           problems={action.problems()}
           submitLabel={copy.save}
-          title={copy.assumptions}
+          title={copy.editAssumptions}
           triggerIcon={IconKind.PEN}
           triggerLabel={copy.editAssumptions}
           triggerSize={ButtonSize.SMALL}

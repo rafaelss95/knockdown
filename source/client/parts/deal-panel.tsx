@@ -5,6 +5,7 @@ import { initialsOf } from '#source/client/account.ts';
 import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots.ts';
 import {
   copy,
+  editMemberText,
   groupProblemLabel,
   memberTermsText,
   roleLabel,
@@ -150,9 +151,9 @@ function MemberItem(props: MemberItemProps): ReactNode {
         onSubmit={submit}
         problems={action.problems()}
         submitLabel={copy.save}
-        title={props.member.displayName}
+        title={editMemberText(props.member.displayName)}
         triggerIcon={IconKind.PEN}
-        triggerLabel={copy.editMember}
+        triggerLabel={editMemberText(props.member.displayName)}
         triggerSize={ButtonSize.SMALL}
       >
         <div className="field-row">

@@ -16,7 +16,6 @@ import {
   groupsPath,
   homePath,
   importPath,
-  membersPath,
   onboardingPath,
   vocabularyPath,
 } from '#source/client/paths.ts';
@@ -53,10 +52,15 @@ export function Shell(props: ShellProps): ReactNode {
 
 function AppBar(): ReactNode {
   const isPhone = usePhoneScreen();
+  const groupId = useShellGroupId();
   return (
     <header className="app-bar">
       <div className="app-bar-start">
-        <a aria-label={copy.productName} className="brand" href={homePath()}>
+        <a
+          aria-label={copy.productName}
+          className="brand"
+          href={groupId == null ? homePath() : groupLotsPath(groupId)}
+        >
           <BrandMark />
           <span className="brand-name">{copy.productName}</span>
         </a>
@@ -146,7 +150,7 @@ function Navigation(props: NavigationProps): ReactNode {
       ))}
       <NavigationItem
         isTabBar={props.isTabBar}
-        link={{ href: membersPath(groupId), isCurrent: isOnGroups, label: copy.myGroups }}
+        link={{ href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups }}
       />
       <NavigationItem
         isTabBar={props.isTabBar}
