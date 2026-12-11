@@ -55,9 +55,14 @@ export enum IconKind {
   WIFI_OFF = 'wifi-off',
 }
 
+export enum IconTone {
+  HIGHLIGHT = 'highlight',
+  SOFT = 'soft',
+}
+
 export function Icon(props: IconProps): ReactNode {
   return (
-    <svg aria-hidden="true" className="icon" viewBox="0 0 24 24">
+    <svg aria-hidden="true" className="icon" data-tone={props.tone} viewBox="0 0 24 24">
       <path d={iconPath(props.kind)} />
     </svg>
   );
@@ -174,4 +179,5 @@ function iconPath(kind: IconKind): string {
 
 type IconProps = {
   kind: IconKind;
+  tone?: IconTone | undefined;
 };

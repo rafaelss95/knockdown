@@ -8,12 +8,23 @@ import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/cl
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { ConfirmDialog } from '#source/client/design-system/confirm-dialog.tsx';
-import { Dialog } from '#source/client/design-system/dialog.tsx';
+import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog.tsx';
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
@@ -73,9 +84,8 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
     return isSaved;
   };
   return (
-    <section aria-labelledby="bids-title" className="panel" data-part="bids">
-      <div className="panel-head">
-        <h2 id="bids-title">{copy.lotBids}</h2>
+    <Panel
+      action={
         <Dialog
           isOpen={props.isRecording}
           onClose={() => setPending(null)}
@@ -88,25 +98,28 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
         >
           {(close) =>
             pending == null ? (
-              <form
-                className="dialog-form"
-                onSubmit={async (event) => {
-                  if (await submit(submittedForm(event))) {
-                    close();
-                  }
+              <DialogForm
+                actions={
+                  <>
+                    <Button onClick={close} tone={ButtonTone.SECONDARY}>
+                      {copy.cancel}
+                    </Button>
+                    <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
+                      {copy.save}
+                    </Button>
+                  </>
+                }
+                onSubmit={(event) => {
+                  void submit(submittedForm(event)).then((isSaved) => {
+                    if (isSaved) {
+                      close();
+                    }
+                  });
                 }}
               >
                 <BidFields view={props.view} />
                 <ProblemList problems={action.problems()} />
-                <div className="dialog-actions">
-                  <Button onClick={close} tone={ButtonTone.SECONDARY}>
-                    {copy.cancel}
-                  </Button>
-                  <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
-                    {copy.save}
-                  </Button>
-                </div>
-              </form>
+              </DialogForm>
             ) : (
               <BidConfirmation
                 bid={pending}
@@ -122,10 +135,13 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
             )
           }
         </Dialog>
-      </div>
+      }
+      look={PanelStyle.PLAIN}
+      title={copy.lotBids}
+    >
       <ProblemList problems={listAction.problems()} />
       {props.view.bids.length === 0 ? null : (
-        <ul className="bid-list">
+        <List gap={Space.NONE} look={ListLook.DIVIDED}>
           {props.view.bids.map((bid) => (
             <BidItem
               key={bid.id}
@@ -137,9 +153,9 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
             />
           ))}
-        </ul>
+        </List>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -161,7 +177,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
         label={copy.bidAmount}
         name="amount"
       />
-      <div className="field-row">
+      <FieldRow>
         <SelectField
           defaultValue={BidStatus.PLANNED}
           label={copy.bidStatus}
@@ -174,8 +190,8 @@ function BidFields(props: BidFieldsProps): ReactNode {
           name="stage"
           options={stageOptions}
         />
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <MoneyField label={copy.deposit} name="deposit" />
         <SelectField
           defaultValue=""
@@ -183,7 +199,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
           name="paymentMethod"
           options={paymentOptions}
         />
-      </div>
+      </FieldRow>
     </>
   );
 }
@@ -191,10 +207,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
 function BidConfirmation(props: BidConfirmationProps): ReactNode {
   const terms = bidTermsText(props.bid.terms);
   return (
-    <fieldset aria-labelledby="confirm-title" className="dialog-form">
-      <legend className="field-label" id="confirm-title">
-        {copy.confirmBid}
-      </legend>
+    <Fieldset legend={copy.confirmBid}>
       <FigureList
         figures={[
           { label: copy.bidAmount, value: formatMoney(props.bid.amountInCents) },
@@ -209,9 +222,13 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
           { label: copy.ceiling, value: formatMoney(props.bid.analysis.ceilingInCents) },
         ]}
       />
-      {terms.length > 0 ? <p className="panel-note">{terms}</p> : null}
+      {terms.length > 0 ? (
+        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          {terms}
+        </Paragraph>
+      ) : null}
       <ProblemList problems={props.problems} />
-      <div className="dialog-actions">
+      <DialogActions>
         <Button onClick={() => props.onCancel()} tone={ButtonTone.SECONDARY}>
           {copy.cancelBid}
         </Button>
@@ -222,48 +239,52 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
         >
           {copy.confirmBid}
         </Button>
-      </div>
-    </fieldset>
+      </DialogActions>
+    </Fieldset>
   );
 }
 
 function BidItem(props: BidItemProps): ReactNode {
   const terms = bidTermsText(props.bid);
   return (
-    <li className="bid-row">
-      <div className="bid-text">
-        <p className="bid-amount">
-          {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)}
-          {isAboveCeiling(props.bid.amountInCents, props.bid.ceilingInCents) ? (
-            <Badge tone={BadgeTone.WARNING}>{copy.bidAboveCeiling}</Badge>
-          ) : null}
-        </p>
-        <p className="panel-note">
-          {copy.ceiling} {formatMoney(props.bid.ceilingInCents)}
-          {terms.length === 0 ? '' : ` · ${terms}`}
-        </p>
-      </div>
-      <div className="bid-actions">
-        {nextStatuses(props.bid.status).map((status) => (
-          <Button
-            key={status}
-            onClick={() => props.onStatus(status)}
-            size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
-          >
-            {bidStatusLabel(status)}
-          </Button>
-        ))}
-        <ConfirmDialog
-          isBusy={props.isBusy}
-          onConfirm={props.onUndo}
-          text={copy.removeBidText}
-          title={copy.removeBid}
-          triggerIcon={IconKind.TRASH}
-          triggerLabel={copy.remove}
-        />
-      </div>
-    </li>
+    <ListItem>
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+        <Stack gap={Space.XXSMALL} isGrowing>
+          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+            <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
+              {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)}
+            </Text>
+            {isAboveCeiling(props.bid.amountInCents, props.bid.ceilingInCents) ? (
+              <Badge tone={BadgeTone.WARNING}>{copy.bidAboveCeiling}</Badge>
+            ) : null}
+          </Stack>
+          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+            {copy.ceiling} {formatMoney(props.bid.ceilingInCents)}
+            {terms.length === 0 ? '' : ` · ${terms}`}
+          </Paragraph>
+        </Stack>
+        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+          {nextStatuses(props.bid.status).map((status) => (
+            <Button
+              key={status}
+              onClick={() => props.onStatus(status)}
+              size={ButtonSize.SMALL}
+              tone={ButtonTone.SECONDARY}
+            >
+              {bidStatusLabel(status)}
+            </Button>
+          ))}
+          <ConfirmDialog
+            isBusy={props.isBusy}
+            onConfirm={props.onUndo}
+            text={copy.removeBidText}
+            title={copy.removeBid}
+            triggerIcon={IconKind.TRASH}
+            triggerLabel={copy.remove}
+          />
+        </Stack>
+      </Stack>
+    </ListItem>
   );
 }
 

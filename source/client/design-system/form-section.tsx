@@ -3,6 +3,7 @@ import { useId } from 'react';
 import {
   Heading,
   HeadingLevel,
+  Text,
   TextSize,
   TextTone,
   TextWeight,
@@ -27,6 +28,19 @@ export function FormSection(props: FormSectionProps): ReactNode {
   );
 }
 
+export function Fieldset(props: FieldsetProps): ReactNode {
+  return (
+    <fieldset className="field-group">
+      <legend className="field-legend">
+        <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+          {props.legend}
+        </Text>
+      </legend>
+      <div className="field-group-items">{props.children}</div>
+    </fieldset>
+  );
+}
+
 export function FieldRow(props: FieldRowProps): ReactNode {
   return <div className="field-row">{props.children}</div>;
 }
@@ -34,6 +48,11 @@ export function FieldRow(props: FieldRowProps): ReactNode {
 type FormSectionProps = {
   children: ReactNode;
   title: string;
+};
+
+type FieldsetProps = {
+  children: ReactNode;
+  legend: string;
 };
 
 type FieldRowProps = {

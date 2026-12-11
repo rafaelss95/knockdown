@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { Definition, DefinitionList } from '#source/client/design-system/list.tsx';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 
 export function Glossary(props: GlossaryProps): ReactNode {
   return (
-    <DefinitionList isDivided>
+    <DefinitionList look={DefinitionLook.DIVIDED}>
       {props.entries.map((entry) => (
         <Definition
           key={entry.term}

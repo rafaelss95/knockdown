@@ -12,6 +12,7 @@ import {
   riskLevelReason,
   saleObjectLabel,
 } from '#source/client/copy.ts';
+import { AccentBlock, AccentTone } from '#source/client/design-system/accent-block.tsx';
 import { Button, ButtonTone } from '#source/client/design-system/button.tsx';
 import { CheckboxField } from '#source/client/design-system/fields/checkbox-field.tsx';
 import { DateField } from '#source/client/design-system/fields/date-field.tsx';
@@ -21,6 +22,17 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { centsToField } from '#source/client/format.ts';
@@ -56,8 +68,7 @@ const answerOptions = [
 export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   return (
-    <section aria-labelledby="record-title" className="panel">
-      <h2 id="record-title">{copy.recordReading}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.recordReading}>
       <RiskSummary alerts={props.view.analysis.recordAlerts} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <FormDialog
@@ -72,7 +83,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
       >
         <ReadingFields reading={props.view.opportunity.recordReading} />
       </FormDialog>
-    </section>
+    </Panel>
   );
 }
 
@@ -94,18 +105,18 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         onChange={setRecordText}
         value={recordText}
       />
-      <div className="button-row">
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
         <Button onClick={markFromText} tone={ButtonTone.SECONDARY}>
           {copy.markFromText}
         </Button>
-      </div>
+      </Stack>
       <SelectField
         defaultValue={props.reading.saleObject}
         label={copy.saleObject}
         name="saleObject"
         options={saleObjectOptions}
       />
-      <div className="field-row">
+      <FieldRow>
         <MoneyField
           defaultValue={centsToField(props.reading.contractBalanceInCents)}
           label={copy.contractBalance}
@@ -117,32 +128,29 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
           onChange={setAttachmentText}
           value={attachmentText}
         />
-      </div>
+      </FieldRow>
       <SelectField
         defaultValue={props.reading.noticeKind ?? ''}
         label={copy.noticeKind}
         name="noticeKind"
         options={noticeKindOptions}
       />
-      <fieldset className="field-group">
-        <legend className="field-label">{copy.recordFlags}</legend>
-        <div className="check-list">
-          {recordFlags().map((flag) => (
-            <CheckboxField
-              isChecked={flags.includes(flag)}
-              key={flag}
-              label={recordFlagLabel(flag)}
-              name="flags"
-              onChange={(isChecked) => {
-                setFlags((current) =>
-                  isChecked ? [...current, flag] : current.filter((one) => one !== flag),
-                );
-              }}
-              value={flag}
-            />
-          ))}
-        </div>
-      </fieldset>
+      <Fieldset legend={copy.recordFlags}>
+        {recordFlags().map((flag) => (
+          <CheckboxField
+            isChecked={flags.includes(flag)}
+            key={flag}
+            label={recordFlagLabel(flag)}
+            name="flags"
+            onChange={(isChecked) => {
+              setFlags((current) =>
+                isChecked ? [...current, flag] : current.filter((one) => one !== flag),
+              );
+            }}
+            value={flag}
+          />
+        ))}
+      </Fieldset>
       <SelectField
         defaultValue={answerText(props.reading.isDebtorNotified)}
         label={copy.debtorNotified}
@@ -161,14 +169,14 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         name="notified"
         options={answerOptions}
       />
-      <div className="field-row">
+      <FieldRow>
         <DateField
           defaultValue={props.reading.appraisalDate ?? ''}
           label={copy.appraisalDate}
           name="appraisalDate"
         />
         <TextField defaultValue={props.reading.source} label={copy.source} name="source" />
-      </div>
+      </FieldRow>
     </>
   );
 }
@@ -183,23 +191,25 @@ function answerText(answer: boolean | null): string {
 function RiskSummary(props: RiskSummaryProps): ReactNode {
   const level = (): RiskLevel => recordRiskLevel(props.alerts);
   return (
-    <p className="record-risk" data-tone={riskTone(level())}>
-      <strong>
-        {copy.recordRisk}: {riskLevelLabel(level())}.
-      </strong>{' '}
-      {riskLevelReason(level())}
-    </p>
+    <AccentBlock tone={riskTone(level())}>
+      <Paragraph size={TextSize.BODY}>
+        <Text weight={TextWeight.SEMIBOLD}>
+          {copy.recordRisk}: {riskLevelLabel(level())}.
+        </Text>{' '}
+        {riskLevelReason(level())}
+      </Paragraph>
+    </AccentBlock>
   );
 }
 
-function riskTone(level: RiskLevel): string {
+function riskTone(level: RiskLevel): AccentTone {
   switch (level) {
     case RiskLevel.HIGH:
-      return 'loss';
+      return AccentTone.DANGER;
     case RiskLevel.LOW:
-      return 'profit';
+      return AccentTone.SUCCESS;
     case RiskLevel.MEDIUM:
-      return 'warning';
+      return AccentTone.WARNING;
   }
 }
 
@@ -210,26 +220,38 @@ function answerOf(form: FormData, name: string): boolean | null {
 
 function AlertList(props: AlertListProps): ReactNode {
   return props.alerts.length > 0 ? (
-    <ul className="stack record-alerts">
+    <List gap={Space.MEDIUM}>
       {props.alerts.map((entry) => (
-        <li key={contentKey(entry)} className="record-alert" data-tone={toneOf(entry.weight)}>
-          {recordAlertText(entry.alert)}
-        </li>
+        <ListItem key={contentKey(entry)}>
+          <AccentBlock tone={toneOf(entry.weight)}>
+            <Paragraph
+              size={TextSize.BODY}
+              tone={entry.weight === AlertWeight.NOTE ? TextTone.SOFT : TextTone.DEFAULT}
+              weight={
+                entry.weight === AlertWeight.BLOCKING ? TextWeight.SEMIBOLD : TextWeight.REGULAR
+              }
+            >
+              {recordAlertText(entry.alert)}
+            </Paragraph>
+          </AccentBlock>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   ) : (
-    <p className="muted">{copy.recordClear}</p>
+    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      {copy.recordClear}
+    </Paragraph>
   );
 }
 
-function toneOf(weight: AlertWeight): string {
+function toneOf(weight: AlertWeight): AccentTone {
   switch (weight) {
     case AlertWeight.BLOCKING:
-      return 'loss';
+      return AccentTone.DANGER;
     case AlertWeight.NOTE:
-      return 'quiet';
+      return AccentTone.NEUTRAL;
     case AlertWeight.WARNING:
-      return 'warning';
+      return AccentTone.WARNING;
   }
 }
 

@@ -6,6 +6,9 @@ import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy.
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { Space } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formText } from '#source/client/forms.ts';
@@ -21,9 +24,8 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
     props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
   return props.view.opportunity.lot.saleType ? (
-    <section aria-labelledby="checklist-title" className="panel">
-      <h2 id="checklist-title">{copy.checklist}</h2>
-      <ul className="stack">
+    <Panel look={PanelStyle.PLAIN} title={copy.checklist}>
+      <List gap={Space.NONE} look={ListLook.FLUSH}>
         {checklist(props.view.opportunity.lot.saleType).map((entry) => (
           <ChecklistItemView
             key={contentKey(entry)}
@@ -33,8 +35,8 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
             opportunityId={props.view.opportunity.id}
           />
         ))}
-      </ul>
-    </section>
+      </List>
+    </Panel>
   ) : null;
 }
 
@@ -48,7 +50,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
       enumValue(Object.values(ChecklistStatus), formText(form, 'status')) ?? ChecklistStatus.OPEN,
   });
   return (
-    <li data-critical={String(props.entry.isCritical)}>
+    <ListItem>
       <FormDialog
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
@@ -73,7 +75,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         <TextField defaultValue={props.answer?.note ?? ''} label={copy.note} name="note" />
         <TextField defaultValue={props.answer?.source ?? ''} label={copy.source} name="source" />
       </FormDialog>
-    </li>
+    </ListItem>
   );
 }
 

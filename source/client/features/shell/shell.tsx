@@ -15,7 +15,7 @@ import {
 } from '#source/client/design-system/menu.tsx';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
-import { AccountMenu, MenuPlacement } from '#source/client/features/shell/account-menu.tsx';
+import { AccountMenu } from '#source/client/features/shell/account-menu.tsx';
 import { BrandMark } from '#source/client/features/shell/brand-mark.tsx';
 import {
   bidsPath,
@@ -47,9 +47,7 @@ export function Shell(props: ShellProps): ReactNode {
         <OfflineStrip />
         <div className="shell-scroll">
           <main className="content" id="content">
-            <PageHeaderAccessory value={<AccountMenu placement={MenuPlacement.PAGE} />}>
-              {props.children}
-            </PageHeaderAccessory>
+            <PageHeaderAccessory value={<AccountMenu />}>{props.children}</PageHeaderAccessory>
           </main>
         </div>
         {showsNavigation ? <TabBar /> : null}
@@ -80,7 +78,7 @@ function AppBar(): ReactNode {
         {isPhone ? null : (
           <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
         )}
-        <AccountMenu placement={MenuPlacement.BAR} />
+        <AccountMenu />
       </div>
     </header>
   );

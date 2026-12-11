@@ -17,7 +17,18 @@ import { DecimalField } from '#source/client/design-system/fields/decimal-field.
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Space } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { evidenceFill } from '#source/client/features/common/evidence-fill.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
@@ -45,9 +56,8 @@ export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>
     props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
-    <section aria-labelledby="costs-title" className="panel">
-      <h2 id="costs-title">{copy.costSheet}</h2>
-      <ul className="stack">
+    <Panel look={PanelStyle.PLAIN} title={copy.costSheet}>
+      <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
             key={contentKey(line)}
@@ -59,15 +69,15 @@ export function CostSheet(props: CostSheetProps): ReactNode {
           />
         ))}
         {props.analysis.debtLine ? <DebtCostLine line={props.analysis.debtLine} /> : null}
-      </ul>
+      </List>
       <CostLineDialog line={null} onView={props.onView} opportunityId={props.opportunityId} />
-    </section>
+    </Panel>
   );
 }
 
 function CostLineItem(props: CostLineItemProps): ReactNode {
   return (
-    <li className="cost-line" data-evidence={props.line.evidence.evidenceClass}>
+    <ListItem>
       <CostLineDialog
         line={props.line}
         onView={props.onView}
@@ -89,27 +99,27 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
         }}
       />
       {props.line.kind === CostLineKind.AGGREGATE ? (
-        <p className="muted">
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
           {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
           {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{' '}
           {formatMoney(props.amountInCents)}
-        </p>
+        </Paragraph>
       ) : null}
-    </li>
+    </ListItem>
   );
 }
 
 function DebtCostLine(props: DebtCostLineProps): ReactNode {
   return (
-    <li className="cost-line" data-evidence={props.line.evidence.evidenceClass}>
-      <p>
-        <strong>{copy.buyerDebts}</strong>{' '}
-        <span className="muted">
+    <ListItem>
+      <Paragraph size={TextSize.SMALL}>
+        <Text weight={TextWeight.SEMIBOLD}>{copy.buyerDebts}</Text>{' '}
+        <Text tone={TextTone.SOFT}>
           {costGroupLabel(props.line.group)} · {evidenceLabel(props.line.evidence.evidenceClass)}
-        </span>{' '}
-        <span className="number">{formatMoney(props.line.amountInCents)}</span>
-      </p>
-    </li>
+        </Text>{' '}
+        <Text isNumeric>{formatMoney(props.line.amountInCents)}</Text>
+      </Paragraph>
+    </ListItem>
   );
 }
 
@@ -143,7 +153,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       triggerRow={props.row}
     >
       <TextField defaultValue={line?.label ?? ''} isRequired label={copy.label} name="label" />
-      <div className="field-row">
+      <FieldRow>
         <SelectField
           defaultValue={line?.group ?? CostGroup.ACQUISITION}
           label={copy.costGroup}
@@ -156,8 +166,8 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
           name="kind"
           options={kindOptions}
         />
-      </div>
-      <div className="field-row">
+      </FieldRow>
+      <FieldRow>
         <DecimalField
           defaultValue={line == null ? '' : parameterText(line)}
           label={`${copy.amount} / ${copy.rate}`}
@@ -169,7 +179,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
           name="timing"
           options={timingOptions}
         />
-      </div>
+      </FieldRow>
       <EvidenceFields
         evidenceClass={line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS}
         source={line?.evidence.source ?? ''}

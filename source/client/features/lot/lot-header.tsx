@@ -17,9 +17,14 @@ import {
   ButtonSize,
   ButtonTone,
 } from '#source/client/design-system/button.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
+import { Pill, PillTone } from '#source/client/design-system/pill.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import { TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { contentKey } from '#source/client/keys.ts';
 import {
@@ -51,85 +56,87 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
           </Button>
         </>
       }
-      breadcrumb={
-        <>
-          <a href={groupLotsPath(props.view.opportunity.groupId)}>{copy.lots}</a>
-          <Icon kind={IconKind.CHEVRON_RIGHT} />
-          <span>{lotNumberText(lot().sourceIdentifier)}</span>
-        </>
-      }
+      breadcrumb={{
+        current: lotNumberText(lot().sourceIdentifier),
+        steps: [{ href: groupLotsPath(props.view.opportunity.groupId), label: copy.lots }],
+      }}
       details={
-        <div className="lot-details">
-          <p className="lot-tags">
+        <Stack gap={Space.SMALL}>
+          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
             {props.view.analysis.upcomingStage ? (
-              <span className="pill" data-tone="warning">
-                {stageLine(props.view.analysis.upcomingStage)}
-              </span>
+              <Pill tone={PillTone.WARNING}>{stageLine(props.view.analysis.upcomingStage)}</Pill>
             ) : (
-              <span className="pill">{copy.auctionDatesPending}</span>
+              <Pill tone={PillTone.DEFAULT}>{copy.auctionDatesPending}</Pill>
             )}
-            <span className="pill" data-part="board-column">
+            <Pill tone={PillTone.DEFAULT}>
               {boardColumnLabel(props.view.opportunity.boardColumn)}
-            </span>
-            <span className="pill" data-tone="quiet">
+            </Pill>
+            <Pill tone={PillTone.QUIET}>
               {sourceText(lotSourceLabel(lot().source))}
               {lot().link.length > 0 ? (
                 <>
                   {' '}
-                  <a href={lot().link} rel="noreferrer" target="_blank">
+                  <TextLink href={lot().link} isExternal>
                     {copy.openOriginal} →
-                  </a>
+                  </TextLink>
                 </>
               ) : null}
-            </span>
+            </Pill>
             {((saleType) =>
-              saleType ? <span className="pill">{saleTypeLabel(saleType)}</span> : null)(
+              saleType ? <Pill tone={PillTone.DEFAULT}>{saleTypeLabel(saleType)}</Pill> : null)(
               lot().saleType,
             )}
-            <span className="pill">
+            <Pill tone={PillTone.DEFAULT}>
               {confirmedFieldsText(
                 confirmedFieldCount(props.view.analysis),
                 props.view.analysis.fields.length,
               )}
-            </span>
-          </p>
-          <p className="lot-address">
-            <a className="map-link" href={mapLink(lot())} rel="noreferrer" target="_blank">
-              <Icon kind={IconKind.MAP} />
+            </Pill>
+          </Stack>
+          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XLARGE} isWrapped>
+            <TextLink href={mapLink(lot())} icon={IconKind.MAP} isExternal size={TextSize.SMALL}>
               {lot().address}
-            </a>
-            <a className="lot-links" href={costsCsvPath(props.view.opportunity.id)}>
+            </TextLink>
+            <TextLink
+              href={costsCsvPath(props.view.opportunity.id)}
+              size={TextSize.SMALL}
+              tone={TextTone.FAINT}
+            >
               {copy.downloadCosts}
-            </a>
-          </p>
+            </TextLink>
+          </Stack>
           {props.view.opportunity.isHeld ? (
             <>
-              <p className="notice">
-                {copy.heldNote}{' '}
-                <Button
-                  isDisabled={action.isSaving()}
-                  onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
-                  size={ButtonSize.SMALL}
-                  tone={ButtonTone.SECONDARY}
-                >
-                  {copy.resumeMoves}
-                </Button>
-              </p>
+              <Callout
+                action={
+                  <Button
+                    isDisabled={action.isSaving()}
+                    onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
+                    size={ButtonSize.SMALL}
+                    tone={ButtonTone.SECONDARY}
+                  >
+                    {copy.resumeMoves}
+                  </Button>
+                }
+                tone={CalloutTone.WARNING}
+              >
+                {copy.heldNote}
+              </Callout>
               <ProblemList problems={action.problems()} />
             </>
           ) : null}
           {props.view.clashingLots.length > 0 ? (
-            <p className="notice">
+            <Callout tone={CalloutTone.WARNING}>
               {copy.clashingLots}{' '}
               {props.view.clashingLots.map((clash, index) => (
                 <Fragment key={contentKey(clash)}>
                   {index > 0 ? ', ' : ''}
-                  <a href={lotPath(clash.opportunityId)}>{clash.address}</a>
+                  <TextLink href={lotPath(clash.opportunityId)}>{clash.address}</TextLink>
                 </Fragment>
               ))}
-            </p>
+            </Callout>
           ) : null}
-        </div>
+        </Stack>
       }
       isCompact
       title={`${lotHeadline(lot())} · ${lotPlace(lot())}`}

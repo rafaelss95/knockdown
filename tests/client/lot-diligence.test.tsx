@@ -275,7 +275,7 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   const saved = section('Matrícula e edital');
   expect(saved).toHaveTextContent('Hipoteca sem a intimação do credor confirmada');
   expect(saved).toHaveTextContent('Usufruto: quem tem o direito');
-  expect(saved.querySelector('[data-tone="loss"]')).not.toBeNull();
+  expect(saved.querySelector('[data-tone="danger"]')).not.toBeNull();
   expect(saved).toHaveTextContent('Risco geral: Alto.');
   expect(saved).toHaveTextContent('Imóvel foreiro: a transferência paga laudêmio');
   const again = await openDialog(saved, READING_TITLE);
@@ -296,11 +296,15 @@ test('sums up the property and sends each pending item to Conferir', async () =>
   Element.prototype.scrollIntoView = scroll;
   await openNewLot();
   const summary = section('Resumo do imóvel');
-  expect(within(summary).getByText('Lance mínimo').nextElementSibling).toHaveTextContent(
-    'R$ 90.000,00',
+  expect(
+    within(summary).getByText('Lance mínimo').closest('dt')?.nextElementSibling,
+  ).toHaveTextContent('R$ 90.000,00');
+  expect(within(summary).getByText('Quartos').closest('dt')?.nextElementSibling).toHaveTextContent(
+    '-',
   );
-  expect(within(summary).getByText('Quartos').nextElementSibling).toHaveTextContent('-');
-  expect(within(summary).getByText('Elevador').nextElementSibling).toHaveTextContent('-');
+  expect(within(summary).getByText('Elevador').closest('dt')?.nextElementSibling).toHaveTextContent(
+    '-',
+  );
   const pending = section('Pendências');
   expect(pending).toHaveTextContent('links faltando');
   expect(screen.queryByRole('heading', { level: 2, name: 'Documentos' })).toBeNull();

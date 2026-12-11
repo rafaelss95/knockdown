@@ -1,6 +1,20 @@
 import type { ReactNode } from 'react';
 import { Space } from '#source/client/design-system/layout.tsx';
 
+export enum DefinitionLook {
+  DIVIDED = 'divided',
+  GRID = 'grid',
+  ROWS = 'rows',
+  STACKED = 'stacked',
+}
+
+export enum ListLook {
+  BOXED = 'boxed',
+  DIVIDED = 'divided',
+  FLUSH = 'flush',
+  PLAIN = 'plain',
+}
+
 export enum ListMarker {
   BULLET = 'bullet',
   NONE = 'none',
@@ -10,14 +24,14 @@ export enum ListMarker {
 export function List(props: ListProps): ReactNode {
   const marker = props.marker ?? ListMarker.NONE;
   const gap = props.gap ?? Space.SMALL;
-  const divider = props.isDivided === true ? 'true' : undefined;
+  const look = props.look ?? ListLook.PLAIN;
   const role = props.isAlert === true ? 'alert' : undefined;
   return marker === ListMarker.NUMBER ? (
-    <ol className="list" data-divided={divider} data-gap={gap} data-marker={marker} role={role}>
+    <ol className="list" data-gap={gap} data-look={look} data-marker={marker} role={role}>
       {props.children}
     </ol>
   ) : (
-    <ul className="list" data-divided={divider} data-gap={gap} data-marker={marker} role={role}>
+    <ul className="list" data-gap={gap} data-look={look} data-marker={marker} role={role}>
       {props.children}
     </ul>
   );
@@ -29,11 +43,7 @@ export function ListItem(props: ListItemProps): ReactNode {
 
 export function DefinitionList(props: DefinitionListProps): ReactNode {
   return (
-    <dl
-      className="definition-list"
-      data-columns={props.isGrid === true ? 'true' : undefined}
-      data-divided={props.isDivided === true ? 'true' : undefined}
-    >
+    <dl className="definition-list" data-look={props.look ?? DefinitionLook.STACKED}>
       {props.children}
     </dl>
   );
@@ -52,7 +62,7 @@ type ListProps = {
   children: ReactNode;
   gap?: Space | undefined;
   isAlert?: boolean | undefined;
-  isDivided?: boolean | undefined;
+  look?: ListLook | undefined;
   marker?: ListMarker | undefined;
 };
 
@@ -62,8 +72,7 @@ type ListItemProps = {
 
 type DefinitionListProps = {
   children: ReactNode;
-  isDivided?: boolean | undefined;
-  isGrid?: boolean | undefined;
+  look?: DefinitionLook | undefined;
 };
 
 type DefinitionProps = {

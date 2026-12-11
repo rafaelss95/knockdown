@@ -7,6 +7,8 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { FormError, formText } from '#source/client/forms.ts';
@@ -29,9 +31,10 @@ export function MovePanel(props: MovePanelProps): ReactNode {
       return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });
   return (
-    <section aria-labelledby="move-title" className="panel">
-      <h2 id="move-title">{copy.move}</h2>
-      <p className="panel-note">{boardColumnLabel(current)}</p>
+    <Panel look={PanelStyle.PLAIN} title={copy.move}>
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        {boardColumnLabel(current)}
+      </Paragraph>
       <FormDialog
         isSaving={action.isSaving()}
         onSubmit={submit}
@@ -45,7 +48,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         <SelectField defaultValue={current} label={copy.board} name="to" options={columnOptions} />
         <TextField label={copy.reason} name="reason" />
       </FormDialog>
-    </section>
+    </Panel>
   );
 }
 

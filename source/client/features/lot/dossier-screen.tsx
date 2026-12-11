@@ -10,17 +10,13 @@ import { loadDossier } from '#source/client/api/lots.ts';
 import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
 import { DataView } from '#source/client/design-system/data-view.tsx';
+import { DocumentSheet, PrintSection } from '#source/client/design-system/document-sheet.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { ChecklistPanel } from '#source/client/features/lot/checklist-panel.tsx';
 import { DebtsSummary } from '#source/client/features/lot/debts-panel.tsx';
-import {
-  DossierDocument,
-  DossierHeader,
-  PrintedPart,
-  PrintPart,
-} from '#source/client/features/lot/dossier-layout.tsx';
+import { DossierHeader, PrintedPart } from '#source/client/features/lot/dossier-layout.tsx';
 import { fieldValueText } from '#source/client/features/lot/lot-facts.tsx';
 import { HistoryPanel } from '#source/client/features/lot/lot-records.tsx';
 import { ResultsPanel } from '#source/client/features/lot/results-panel.tsx';
@@ -90,13 +86,13 @@ function DossierContent(props: DossierContentProps): ReactNode {
     return true;
   };
   return (
-    <DossierDocument>
+    <DocumentSheet>
       <DossierHeader onExport={exportPdf} printed={printed} view={view} />
       <VerdictPanel analysis={view.lot.analysis} />
       <ResultsPanel analysis={view.lot.analysis} />
-      <PrintPart isHidden={!printed.isCostSheetPrinted}>
+      <PrintSection isHidden={!printed.isCostSheetPrinted}>
         <CostTable view={view.lot} />
-      </PrintPart>
+      </PrintSection>
       <Panel look={PanelStyle.PLAIN} title={copy.saleTerms}>
         <SaleTermsFigures terms={view.lot.saleTerms} />
       </Panel>
@@ -109,10 +105,10 @@ function DossierContent(props: DossierContentProps): ReactNode {
       <Panel look={PanelStyle.PLAIN} title={copy.professionalReviews}>
         <ReviewsSummary view={view.lot} />
       </Panel>
-      <PrintPart isHidden={!printed.isHistoryPrinted}>
+      <PrintSection isHidden={!printed.isHistoryPrinted}>
         <HistoryPanel view={view.lot} />
-      </PrintPart>
-    </DossierDocument>
+      </PrintSection>
+    </DocumentSheet>
   );
 }
 

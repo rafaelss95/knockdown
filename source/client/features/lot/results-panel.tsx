@@ -10,6 +10,13 @@ import {
 } from '#source/client/copy.ts';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Subheading,
+  TextSize,
+  TextTone,
+} from '#source/client/design-system/typography.tsx';
 import { formatMoney, formatPercent } from '#source/client/format.ts';
 import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases.ts';
 
@@ -104,19 +111,22 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
     },
   ];
   return (
-    <section aria-labelledby="results-title" className="panel">
-      <h2 id="results-title">{copy.scenario}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario}>
       <DataView
         columns={resultColumns}
         name="results"
         rowKey={(line) => line.metric}
         rows={lines}
       />
-      {result.incomeTaxInCents > 0 ? <p className="panel-note">{copy.incomeTaxNote}</p> : null}
+      {result.incomeTaxInCents > 0 ? (
+        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          {copy.incomeTaxNote}
+        </Paragraph>
+      ) : null}
       <ScenarioCases analysis={props.analysis} />
       <BreakEven analysis={props.analysis} />
       <Sensitivity analysis={props.analysis} />
-    </section>
+    </Panel>
   );
 }
 
@@ -125,8 +135,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
     return <MissingResults analysis={props.analysis} />;
   }
   return props.analysis.scenarioCases.length > 0 ? (
-    <section aria-labelledby="cases-title" className="panel">
-      <h2 id="cases-title">{copy.scenarioCases}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenarioCases}>
       <DataView
         columns={shortCaseColumns}
         isCardsOnly
@@ -135,29 +144,30 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
         rowTone={caseTone}
         rows={props.analysis.scenarioCases}
       />
-      <p className="panel-note">{scenarioCasesNote(caseSettings())}</p>
-    </section>
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        {scenarioCasesNote(caseSettings())}
+      </Paragraph>
+    </Panel>
   ) : null;
 }
 
 function MissingResults(props: ResultsPanelProps): ReactNode {
   return (
-    <section className="panel">
-      <h2>{copy.scenario}</h2>
-      <p>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario}>
+      <Paragraph size={TextSize.BODY}>
         {copy.missingInput}:{' '}
         {props.analysis.evaluation.missingInputs
           .map((missing) => missingInputLabel(missing))
           .join(', ')}
-      </p>
-    </section>
+      </Paragraph>
+    </Panel>
   );
 }
 
 function ScenarioCases(props: ResultsPanelProps): ReactNode {
   return props.analysis.scenarioCases.length > 0 ? (
     <>
-      <h3>{copy.scenarioCases}</h3>
+      <Subheading>{copy.scenarioCases}</Subheading>
       <DataView
         columns={caseColumns}
         isCardsOnly
@@ -166,7 +176,9 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
         rowTone={caseTone}
         rows={props.analysis.scenarioCases}
       />
-      <p className="panel-note">{scenarioCasesNote(caseSettings())}</p>
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        {scenarioCasesNote(caseSettings())}
+      </Paragraph>
     </>
   ) : null;
 }
@@ -174,7 +186,7 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
 function BreakEven(props: ResultsPanelProps): ReactNode {
   return (
     <>
-      <h3>{copy.breakEvenTitle}</h3>
+      <Subheading>{copy.breakEvenTitle}</Subheading>
       <FigureList
         figures={[
           {
@@ -192,7 +204,9 @@ function BreakEven(props: ResultsPanelProps): ReactNode {
           { label: copy.returnCeiling, value: formatMoney(props.analysis.returnCeilingInCents) },
         ]}
       />
-      <p className="panel-note">{copy.breakEvenNote}</p>
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        {copy.breakEvenNote}
+      </Paragraph>
     </>
   );
 }
@@ -215,7 +229,7 @@ function Sensitivity(props: ResultsPanelProps): ReactNode {
   }
   return (
     <>
-      <h3>{copy.sensitivity}</h3>
+      <Subheading>{copy.sensitivity}</Subheading>
       <DataView
         columns={sensitivityColumns}
         name="sensitivity"

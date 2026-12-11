@@ -18,7 +18,15 @@ test('writes paragraphs and inline text on the type scale', () => {
       <Paragraph size={TextSize.LARGE} tone={TextTone.SOFT} weight={TextWeight.MEDIUM}>
         {copy.reason}
       </Paragraph>
-      <Text isExample isLabel isNumeric isSingleLine size={TextSize.TINY} tone={TextTone.DEFAULT}>
+      <Text
+        isExample
+        isLabel
+        isNumeric
+        isReaderOnly
+        isSingleLine
+        size={TextSize.TINY}
+        tone={TextTone.DEFAULT}
+      >
         {copy.move}
       </Text>
     </>,
@@ -35,6 +43,7 @@ test('writes paragraphs and inline text on the type scale', () => {
   expect(text).toHaveAttribute('data-label', 'true');
   expect(text).toHaveAttribute('data-numeric', 'true');
   expect(text).toHaveAttribute('data-wrap', 'none');
+  expect(text).toHaveAttribute('data-visibility', 'reader');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

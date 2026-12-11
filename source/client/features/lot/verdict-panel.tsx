@@ -1,9 +1,34 @@
 import type { ReactNode } from 'react';
+import { useId } from 'react';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy.ts';
+import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
-import { Icon } from '#source/client/design-system/icon.tsx';
-import { VerdictBadge, verdictIcon } from '#source/client/features/common/verdict-badge.tsx';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Separator } from '#source/client/design-system/separator.tsx';
+import { Surface } from '#source/client/design-system/surface.tsx';
+import {
+  Heading,
+  HeadingLevel,
+  Paragraph,
+  Subheading,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
+import {
+  VerdictBadge,
+  verdictIcon,
+  verdictTextTone,
+} from '#source/client/features/common/verdict-badge.tsx';
 import {
   formatCalendarDate,
   formatMoney,
@@ -11,37 +36,45 @@ import {
   formatShortDate,
 } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
-import {
-  signedPercent,
-  stageWaitSummary,
-  verdictReason,
-  verdictTone,
-} from '#source/client/verdict-summary.ts';
+import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/verdict-summary.ts';
 import { isWellAboveNeighborhood } from '#source/domain/neighborhood.ts';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
+  const titleId = useId();
   return (
-    <section aria-labelledby="verdict-title" className="panel verdict" data-style="framed">
-      <div className="verdict-top">
-        <p className="verdict-eyebrow">{copy.verdictEyebrow}</p>
+    <Surface isFramed labelledBy={titleId}>
+      <Heading id={titleId} isReaderOnly level={HeadingLevel.TWO}>
+        {copy.verdict}
+      </Heading>
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.XLARGE}
+        justify={Justification.BETWEEN}
+      >
+        <Text isLabel size={TextSize.TINY} tone={TextTone.SOFT}>
+          {copy.verdictEyebrow}
+        </Text>
         {props.analysis.upcomingStage ? (
-          <p className="verdict-basis">
+          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
             {calculatedAtText(
               `${stageLabel(props.analysis.upcomingStage.stageNumber)}, ${formatShortDate(props.analysis.upcomingStage.startsOn)}`,
               formatMoney(judgment().bidInCents),
             )}
-          </p>
+          </Text>
         ) : null}
-      </div>
-      <h2 className="visually-hidden" id="verdict-title">
-        {copy.verdict}
-      </h2>
-      <p className="verdict-headline" data-tone={verdictTone(judgment().verdict)}>
-        <Icon kind={verdictIcon(judgment().verdict)} />
+      </Stack>
+      <Paragraph
+        icon={verdictIcon(judgment().verdict)}
+        size={TextSize.DISPLAY}
+        tone={verdictTextTone(judgment().verdict)}
+        weight={TextWeight.BOLD}
+      >
         {verdictLabel(judgment().verdict).toLocaleLowerCase('pt-BR')}
-      </p>
-      <p className="verdict-sentence">{verdictReason(judgment())}</p>
+      </Paragraph>
+      <Paragraph size={TextSize.MEDIUM}>{verdictReason(judgment())}</Paragraph>
+      <Separator />
       <FigureList
         figures={[
           {
@@ -63,18 +96,21 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         ]}
       />
       {props.analysis.stageWait ? (
-        <p className="notice">{stageWaitSummary(props.analysis.stageWait)}</p>
+        <Callout tone={CalloutTone.WARNING}>{stageWaitSummary(props.analysis.stageWait)}</Callout>
       ) : null}
-      {props.analysis.usesDefaultTarget ? <p className="notice">{copy.defaultsNotice}</p> : null}
+      {props.analysis.usesDefaultTarget ? (
+        <Callout tone={CalloutTone.WARNING}>{copy.defaultsNotice}</Callout>
+      ) : null}
       {((maximumBidInCents) =>
         maximumBidInCents ? (
-          <p className="verdict-maximum">
-            {copy.verdictMaximumBid}: <strong>{formatMoney(maximumBidInCents)}</strong>
-          </p>
+          <Paragraph size={TextSize.BODY}>
+            {copy.verdictMaximumBid}:{' '}
+            <Text weight={TextWeight.SEMIBOLD}>{formatMoney(maximumBidInCents)}</Text>
+          </Paragraph>
         ) : null)(judgment().maximumBidInCents)}
       {props.analysis.neighborhoodComparison ? (
         <>
-          <p className="muted">
+          <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
             {copy.neighborhoodAppraisal}{' '}
             {formatMoney(props.analysis.neighborhoodComparison.lotPerSquareMeterInCents)}
             {copy.perSquareMeter} · {copy.neighborhoodMedian} (
@@ -82,29 +118,40 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
             {formatMoney(props.analysis.neighborhoodComparison.medianPerSquareMeterInCents)}
             {copy.perSquareMeter} (
             {signedPercent(props.analysis.neighborhoodComparison.differenceInBasisPoints)})
-          </p>
+          </Paragraph>
           {isWellAboveNeighborhood(props.analysis.neighborhoodComparison) ? (
-            <p className="warning">{copy.neighborhoodAboveWarning}</p>
+            <Paragraph size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+              {copy.neighborhoodAboveWarning}
+            </Paragraph>
           ) : null}
         </>
       ) : null}
       {props.analysis.stageJudgments.length > 1 ? (
         <>
-          <h3>{copy.verdictStages}</h3>
-          <ul className="stage-verdicts">
+          <Subheading>{copy.verdictStages}</Subheading>
+          <List gap={Space.SMALL}>
             {props.analysis.stageJudgments.map((stage) => (
-              <li key={contentKey(stage)}>
-                <span>
-                  {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)}
-                </span>
-                <VerdictBadge verdict={stage.judgment.verdict} />
-              </li>
+              <ListItem key={contentKey(stage)}>
+                <Stack
+                  align={Alignment.CENTER}
+                  direction={Direction.ROW}
+                  gap={Space.MEDIUM}
+                  justify={Justification.BETWEEN}
+                >
+                  <Text size={TextSize.BODY}>
+                    {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)}
+                  </Text>
+                  <VerdictBadge verdict={stage.judgment.verdict} />
+                </Stack>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </>
       ) : null}
-      <p className="example-note">{copy.verdictNote}</p>
-    </section>
+      <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
+        {copy.verdictNote}
+      </Paragraph>
+    </Surface>
   );
 }
 

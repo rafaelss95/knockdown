@@ -9,7 +9,24 @@ import {
   answerText,
 } from '#source/client/copy.ts';
 import { RowButton } from '#source/client/design-system/button.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
+import {
+  Definition,
+  DefinitionList,
+  DefinitionLook,
+  List,
+  ListItem,
+  ListLook,
+} from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
+import { LotAnchor } from '#source/client/features/lot/lot-anchor.ts';
 import { formatArea, formatPercent, moneyOrDash } from '#source/client/format.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { LotField } from '#source/domain/lot.ts';
@@ -36,20 +53,29 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
     },
   ];
   return (
-    <section aria-labelledby="summary-title" className="panel">
-      <h2 id="summary-title">{copy.propertySummary}</h2>
-      <dl className="summary-grid">
+    <Panel look={PanelStyle.PLAIN} title={copy.propertySummary}>
+      <DefinitionList look={DefinitionLook.GRID}>
         {facts.map((fact) => (
-          <div className="summary-fact" key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value ?? copy.emptyCell}</dd>
-          </div>
+          <Definition
+            key={fact.label}
+            term={
+              <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
+                {fact.label}
+              </Text>
+            }
+          >
+            <Text isNumeric size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
+              {fact.value ?? copy.emptyCell}
+            </Text>
+          </Definition>
         ))}
-      </dl>
+      </DefinitionList>
       {lot.description.trim().length === 0 ? null : (
-        <p className="summary-description">{lot.description}</p>
+        <Paragraph hasLineBreaks size={TextSize.MEDIUM} tone={TextTone.SOFT}>
+          {lot.description}
+        </Paragraph>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -65,33 +91,34 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
     opportunity.propertyRecordLink,
   ].filter((link) => link.trim().length === 0).length;
   return (
-    <section aria-labelledby="pending-title" className="panel">
-      <h2 id="pending-title">{copy.pendingTitle}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.pendingTitle}>
       {missingDataCount === 0 && missingLinkCount === 0 ? (
-        <p className="muted">{copy.nothingPending}</p>
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          {copy.nothingPending}
+        </Paragraph>
       ) : (
-        <ul className="row-list">
+        <List look={ListLook.DIVIDED}>
           {missingDataCount === 0 ? null : (
-            <li>
-              <RowButton onClick={() => props.onCheck('facts-title')}>
-                <Icon kind={IconKind.ALERT} />
-                <span className="document-name">{missingDataText(missingDataCount)}</span>
-                <Icon kind={IconKind.ARROW_RIGHT} />
-              </RowButton>
-            </li>
+            <ListItem>
+              <RowButton
+                icon={IconKind.ALERT}
+                label={missingDataText(missingDataCount)}
+                onClick={() => props.onCheck(LotAnchor.FACTS)}
+              />
+            </ListItem>
           )}
           {missingLinkCount === 0 ? null : (
-            <li>
-              <RowButton onClick={() => props.onCheck('documents-title')}>
-                <Icon kind={IconKind.LINK} />
-                <span className="document-name">{missingLinksText(missingLinkCount)}</span>
-                <Icon kind={IconKind.ARROW_RIGHT} />
-              </RowButton>
-            </li>
+            <ListItem>
+              <RowButton
+                icon={IconKind.LINK}
+                label={missingLinksText(missingLinkCount)}
+                onClick={() => props.onCheck(LotAnchor.DOCUMENTS)}
+              />
+            </ListItem>
           )}
-        </ul>
+        </List>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -100,7 +127,7 @@ function countText(count: number | null): string | null {
 }
 
 type PendingPanelProps = {
-  onCheck: (headingId: string) => void;
+  onCheck: (anchor: LotAnchor) => void;
   view: LotPageView;
 };
 

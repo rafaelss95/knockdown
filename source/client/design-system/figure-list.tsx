@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react';
-import { Definition, DefinitionList } from '#source/client/design-system/list.tsx';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
+
+export enum FigureTone {
+  DANGER = 'danger',
+  SUCCESS = 'success',
+}
 
 export function FigureList(props: FigureListProps): ReactNode {
   return (
-    <DefinitionList isGrid>
+    <DefinitionList look={DefinitionLook.GRID}>
       {props.figures.map((figure) => (
         <Definition
           key={figure.label}
@@ -14,7 +19,12 @@ export function FigureList(props: FigureListProps): ReactNode {
             </Text>
           }
         >
-          <Text isNumeric size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
+          <Text
+            isNumeric
+            size={TextSize.LARGE}
+            tone={figureTextTone(figure.tone)}
+            weight={TextWeight.SEMIBOLD}
+          >
             {figure.value}
           </Text>
         </Definition>
@@ -23,8 +33,20 @@ export function FigureList(props: FigureListProps): ReactNode {
   );
 }
 
+function figureTextTone(tone: FigureTone | undefined): TextTone {
+  switch (tone) {
+    case FigureTone.DANGER:
+      return TextTone.DANGER;
+    case FigureTone.SUCCESS:
+      return TextTone.SUCCESS;
+    case undefined:
+      return TextTone.DEFAULT;
+  }
+}
+
 type Figure = {
   label: string;
+  tone?: FigureTone | undefined;
   value: string;
 };
 

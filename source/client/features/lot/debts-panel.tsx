@@ -22,7 +22,19 @@ import { NumberField } from '#source/client/design-system/fields/number-field.ts
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Space } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Subheading,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format.ts';
@@ -63,9 +75,10 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const [kind, setKind] = useState<string>(DebtKind.MUNICIPAL_PROPERTY_TAX);
   return (
-    <section aria-labelledby="debts-title" className="panel">
-      <h2 id="debts-title">{copy.debtList}</h2>
-      <p className="muted">{copy.propertyTaxSteps}</p>
+    <Panel look={PanelStyle.PLAIN} title={copy.debtList}>
+      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        {copy.propertyTaxSteps}
+      </Paragraph>
       <DebtsSummary
         onRemove={async (debtId) =>
           action.run(async () => removeDebt(props.view.opportunity.id, debtId))
@@ -94,7 +107,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         {kind === DebtKind.OTHER ? (
           <TextField isRequired label={copy.otherDebtWhat} name="description" />
         ) : null}
-        <div className="field-row">
+        <FieldRow>
           <NumberField hint={copy.debtYearHint} label={copy.debtYear} name="year" />
           <DateField
             hint={copy.referenceDateHint}
@@ -102,8 +115,8 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
             label={copy.referenceDate}
             name="referenceDate"
           />
-        </div>
-        <div className="field-row">
+        </FieldRow>
+        <FieldRow>
           <MoneyField
             hint={copy.principalHint}
             isRequired
@@ -112,8 +125,8 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           />
           <MoneyField label={copy.fine} name="fine" />
           <MoneyField label={copy.interest} name="interest" />
-        </div>
-        <div className="field-row">
+        </FieldRow>
+        <FieldRow>
           <SelectField
             defaultValue={DebtStatus.OPEN}
             label={copy.debtStatus}
@@ -127,9 +140,9 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
             name="payer"
             options={debtPayerOptions}
           />
-        </div>
+        </FieldRow>
       </FormDialog>
-    </section>
+    </Panel>
   );
 }
 
@@ -138,8 +151,8 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
     <>
       {debtGroups(props.view.analysis.debts, props.view.acquisitionYear).map((group) => (
         <Fragment key={contentKey(group)}>
-          {group.period ? <h3>{debtPeriodLabel(group.period)}</h3> : null}
-          <ul className="stack">
+          {group.period ? <Subheading>{debtPeriodLabel(group.period)}</Subheading> : null}
+          <List gap={Space.LARGE}>
             {group.debts.map((entry) => (
               <DebtItem
                 key={contentKey(entry)}
@@ -148,15 +161,17 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
                 saleType={props.view.opportunity.lot.saleType}
               />
             ))}
-          </ul>
+          </List>
         </Fragment>
       ))}
-      <p>
+      <Paragraph size={TextSize.BODY}>
         {copy.buyerDebts}: {formatMoney(props.view.analysis.debtLine?.amountInCents ?? 0)}
-      </p>
+      </Paragraph>
     </>
   ) : (
-    <p className="muted">{copy.emptyDebts}</p>
+    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      {copy.emptyDebts}
+    </Paragraph>
   );
 }
 
@@ -164,44 +179,45 @@ function DebtItem(props: DebtItemProps): ReactNode {
   const { onRemove } = props;
   const likelihood = (): LikelihoodEntry => debtLikelihood(props.entry.debt, props.saleType);
   return (
-    <li>
-      <p>
-        <strong>
+    <ListItem>
+      <Paragraph size={TextSize.BODY}>
+        <Text weight={TextWeight.SEMIBOLD}>
           {debtKindLabel(props.entry.debt.kind)}{' '}
           {props.entry.debt.year == null ? '' : String(props.entry.debt.year)}
-        </strong>{' '}
+        </Text>{' '}
         {props.entry.debt.description}{' '}
-        <span className="number">{formatMoney(debtTotalInCents(props.entry.debt))}</span>
-      </p>
-      <p className="muted">
+        <Text isNumeric>{formatMoney(debtTotalInCents(props.entry.debt))}</Text>
+      </Paragraph>
+      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
         {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{' '}
         {formatMoney(props.entry.debt.fineInCents)} · {copy.interest}{' '}
         {formatMoney(props.entry.debt.interestInCents)} · {debtStatusLabel(props.entry.debt.status)}{' '}
         · {copy.debtPayer}: {debtPayerLabel(props.entry.debt.payer)} · {copy.referenceDate}{' '}
         {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{' '}
         {props.entry.debt.source}
-      </p>
-      <p className="debt-likelihood" data-tone={likelihoodTone(likelihood().likelihood)}>
-        {copy.debtLikelihood}: <strong>{debtLikelihoodLabel(likelihood().likelihood)}</strong>,{' '}
+      </Paragraph>
+      <Paragraph size={TextSize.BODY} tone={likelihoodTone(likelihood().likelihood)}>
+        {copy.debtLikelihood}:{' '}
+        <Text weight={TextWeight.SEMIBOLD}>{debtLikelihoodLabel(likelihood().likelihood)}</Text>,{' '}
         {likelihoodReasonText(likelihood().reason)}.
-      </p>
+      </Paragraph>
       {onRemove ? (
         <Button onClick={() => onRemove(props.entry.id)} tone={ButtonTone.SECONDARY}>
           {copy.remove}
         </Button>
       ) : null}
-    </li>
+    </ListItem>
   );
 }
 
-function likelihoodTone(likelihood: DebtLikelihood): string {
+function likelihoodTone(likelihood: DebtLikelihood): TextTone {
   switch (likelihood) {
     case DebtLikelihood.HIGH:
-      return 'loss';
+      return TextTone.DANGER;
     case DebtLikelihood.LOW:
-      return 'quiet';
+      return TextTone.SOFT;
     case DebtLikelihood.MEDIUM:
-      return 'warning';
+      return TextTone.EMPHASIS;
   }
 }
 

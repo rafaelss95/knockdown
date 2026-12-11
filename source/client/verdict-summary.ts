@@ -12,27 +12,6 @@ import { formatCalendarDate, formatMoney, formatPercent } from '#source/client/f
 import { caseSettings } from '#source/domain/scenario-cases.ts';
 import { losesInPessimisticCase, Verdict } from '#source/domain/verdict.ts';
 
-export enum VerdictTone {
-  LOSS = 'loss',
-  PROFIT = 'profit',
-  QUIET = 'quiet',
-  WARNING = 'warning',
-}
-
-export function verdictTone(verdict: Verdict): VerdictTone {
-  switch (verdict) {
-    case Verdict.AT_RISK:
-    case Verdict.BELOW_TARGET:
-      return VerdictTone.WARNING;
-    case Verdict.INCOMPLETE:
-      return VerdictTone.QUIET;
-    case Verdict.LOSS:
-      return VerdictTone.LOSS;
-    case Verdict.WORTHWHILE:
-      return VerdictTone.PROFIT;
-  }
-}
-
 export function verdictReason(judgment: Judgment, isTargetShown = true): string {
   switch (judgment.verdict) {
     case Verdict.AT_RISK:

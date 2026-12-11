@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { loadSettings } from '#source/client/api/groups.ts';
 import { copy, memberCountText } from '#source/client/copy.ts';
-import { Breadcrumb } from '#source/client/design-system/breadcrumb.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { SplitLayout } from '#source/client/design-system/split-layout.tsx';
@@ -29,13 +28,10 @@ export function MembersScreen(): ReactNode {
         <>
           <PageHeader
             actions={<InviteForm groupId={groupId} onView={handleView} view={view} />}
-            breadcrumb={
-              <Breadcrumb
-                current={view.details.group.name}
-                parentLabel={copy.myGroups}
-                parentPath={groupsPath()}
-              />
-            }
+            breadcrumb={{
+              current: view.details.group.name,
+              steps: [{ href: groupsPath(), label: copy.myGroups }],
+            }}
             subtitle={memberCountText(view.details.members.length)}
             title={view.details.group.name}
           />

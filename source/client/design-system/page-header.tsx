@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
+import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb.tsx';
+import { Breadcrumb } from '#source/client/design-system/breadcrumb.tsx';
 import {
   Heading,
   HeadingLevel,
@@ -14,11 +16,9 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
   const accessory = useContext(PageHeaderAccessoryContext);
   return (
     <header className="page-header" data-size={props.isCompact === true ? 'compact' : undefined}>
-      {props.breadcrumb ? (
-        <nav aria-label={props.title} className="breadcrumb">
-          {props.breadcrumb}
-        </nav>
-      ) : null}
+      {props.breadcrumb == null ? null : (
+        <Breadcrumb label={props.title} trail={props.breadcrumb} />
+      )}
       <div className="page-title">
         <Heading
           id={props.titleId}
@@ -39,7 +39,7 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
 
 type PageHeaderProps = {
   actions?: ReactNode;
-  breadcrumb?: ReactNode;
+  breadcrumb?: BreadcrumbTrail | undefined;
   details?: ReactNode;
   isCompact?: boolean;
   subtitle?: ReactNode;

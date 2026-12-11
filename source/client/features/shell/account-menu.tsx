@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react';
-import { Popover } from '@base-ui/react/popover';
 import { useState } from 'react';
 import type { GroupsView } from '#source/contract/api.ts';
 import { initialsOf, useAccount } from '#source/client/account.ts';
 import { renameMe } from '#source/client/api/people.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { copy } from '#source/client/copy.ts';
+import {
+  AvatarMenu,
+  IdentityCard,
+  PopoverDivider,
+  PopoverLink,
+} from '#source/client/design-system/avatar-menu.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { IconKind } from '#source/client/design-system/icon.tsx';
 import { SegmentedControl } from '#source/client/design-system/segmented-control.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 import { formText } from '#source/client/forms.ts';
@@ -16,93 +21,75 @@ import { restartOnboarding } from '#source/client/onboarding.ts';
 import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths.ts';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
 
-const POPUP_OFFSET_IN_PIXELS = 8;
 const themeChoices = [
   { label: copy.themeDevice, value: Theme.SYSTEM },
   { label: copy.themeLight, value: Theme.LIGHT },
   { label: copy.themeDark, value: Theme.DARK },
 ] as const;
 
-export function AccountMenu(props: AccountMenuProps): ReactNode {
+export function AccountMenu(): ReactNode {
   const account = useAccount();
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(false);
   const isPhone = usePhoneScreen();
+  const close = (): void => setIsOpen(false);
   return (
-    <Popover.Root onOpenChange={setIsOpen} open={isOpen}>
-      <Popover.Trigger
-        aria-label={person?.displayName ?? copy.accessIdentity}
-        className="account-button"
-        data-placement={props.placement}
-      >
-        <span className="avatar">{person == null ? null : initialsOf(person.displayName)}</span>
-      </Popover.Trigger>
-      <Popover.Portal keepMounted>
-        <Popover.Positioner
-          align="end"
-          className="menu-positioner"
-          sideOffset={POPUP_OFFSET_IN_PIXELS}
-        >
-          <Popover.Popup className="menu-panel account-panel">
-            {person == null ? null : (
-              <div className="account-identity">
-                <span className="avatar" data-size="large">
-                  {initialsOf(person.displayName)}
-                </span>
-                <div className="account-names">
-                  <p className="account-name">{person.displayName}</p>
-                  <p className="account-email">{person.email}</p>
-                  <p className="account-source">{copy.accessIdentity}</p>
-                </div>
-                <NameDialog
-                  displayName={person.displayName}
-                  onRenamed={(renamed) => {
-                    if (account.view != null) {
-                      account.show({ ...account.view, person: renamed });
-                    }
-                  }}
-                />
-              </div>
-            )}
-            <hr className="menu-divider" />
-            <SegmentedControl
-              label={copy.theme}
-              onChange={chooseTheme}
-              options={themeChoices}
-              value={theme}
-            />
-            <hr className="menu-divider" />
-            {isPhone ? (
-              <a className="menu-item" href={vocabularyPath()} onClick={() => setIsOpen(false)}>
-                <Icon kind={IconKind.BOOK} />
-                {copy.vocabulary}
-              </a>
-            ) : null}
-            <a
-              className="menu-item"
-              href={onboardingPath()}
-              onClick={() => {
-                restartOnboarding();
-                setIsOpen(false);
+    <AvatarMenu
+      avatarText={person == null ? '' : initialsOf(person.displayName)}
+      isOpen={isOpen}
+      label={person?.displayName ?? copy.accessIdentity}
+      onOpenChange={setIsOpen}
+    >
+      {person == null ? null : (
+        <IdentityCard
+          action={
+            <NameDialog
+              displayName={person.displayName}
+              onRenamed={(renamed) => {
+                if (account.view != null) {
+                  account.show({ ...account.view, person: renamed });
+                }
               }}
-            >
-              <Icon kind={IconKind.RESET} />
-              {copy.restartOnboarding}
-            </a>
-            <a className="menu-item" href={termsPath()} onClick={() => setIsOpen(false)}>
-              <Icon kind={IconKind.FILE} />
-              {copy.terms}
-            </a>
-            <hr className="menu-divider" />
-            <a className="menu-item" href={signOutPath()}>
-              <Icon kind={IconKind.LOG_OUT} />
-              {copy.signOut}
-            </a>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+            />
+          }
+          avatarText={initialsOf(person.displayName)}
+          detail={person.email}
+          name={person.displayName}
+          note={copy.accessIdentity}
+        />
+      )}
+      <PopoverDivider />
+      <SegmentedControl
+        label={copy.theme}
+        onChange={chooseTheme}
+        options={themeChoices}
+        value={theme}
+      />
+      <PopoverDivider />
+      {isPhone ? (
+        <PopoverLink href={vocabularyPath()} icon={IconKind.BOOK} onFollow={close}>
+          {copy.vocabulary}
+        </PopoverLink>
+      ) : null}
+      <PopoverLink
+        href={onboardingPath()}
+        icon={IconKind.RESET}
+        onFollow={() => {
+          restartOnboarding();
+          close();
+        }}
+      >
+        {copy.restartOnboarding}
+      </PopoverLink>
+      <PopoverLink href={termsPath()} icon={IconKind.FILE} onFollow={close}>
+        {copy.terms}
+      </PopoverLink>
+      <PopoverDivider />
+      <PopoverLink href={signOutPath()} icon={IconKind.LOG_OUT}>
+        {copy.signOut}
+      </PopoverLink>
+    </AvatarMenu>
   );
 }
 
@@ -145,15 +132,6 @@ function NameDialog(props: NameDialogProps): ReactNode {
     </FormDialog>
   );
 }
-
-export enum MenuPlacement {
-  BAR = 'bar',
-  PAGE = 'page',
-}
-
-type AccountMenuProps = {
-  placement: MenuPlacement;
-};
 
 type NameDialogProps = {
   displayName: string;

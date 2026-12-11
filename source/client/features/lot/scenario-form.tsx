@@ -8,7 +8,9 @@ import { MoneyField } from '#source/client/design-system/fields/money-field.tsx'
 import { NumberField } from '#source/client/design-system/fields/number-field.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
@@ -20,8 +22,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const { scenario } = props;
   return (
-    <section aria-labelledby="scenario-title" className="panel">
-      <h2 id="scenario-title">{copy.scenario}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario}>
       <FigureList
         figures={[
           { label: copy.salePrice, value: moneyOrDash(scenario.salePriceInCents) },
@@ -54,7 +55,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
           evidenceClass={scenario.salePriceEvidence.evidenceClass}
           source={scenario.salePriceEvidence.source}
         />
-        <div className="field-row">
+        <FieldRow>
           <NumberField
             defaultValue={scenario.monthsToSale == null ? '' : String(scenario.monthsToSale)}
             label={copy.monthsToSale}
@@ -65,14 +66,14 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
             label={copy.plannedBid}
             name="plannedBid"
           />
-        </div>
+        </FieldRow>
         <MoneyField
           defaultValue={centsToField(scenario.targetProfitInCents)}
           label={copy.targetProfit}
           name="targetProfit"
         />
       </FormDialog>
-    </section>
+    </Panel>
   );
 }
 

@@ -116,6 +116,10 @@ export function DialogForm(props: DialogFormProps): ReactNode {
   );
 }
 
+export function DialogActions(props: DialogActionsProps): ReactNode {
+  return <div className="dialog-actions">{props.children}</div>;
+}
+
 export function SheetForm(props: SheetFormProps): ReactNode {
   return (
     <form className="sheet-form" onSubmit={props.onSubmit}>
@@ -280,6 +284,10 @@ type DialogFormProps = {
   children: ReactNode;
   onEdit?: (() => void) | undefined;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+};
+
+type DialogActionsProps = {
+  children: ReactNode;
 };
 
 type SheetFormProps = {

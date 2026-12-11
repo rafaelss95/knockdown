@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react';
+import { Slider } from '@base-ui/react/slider';
+
+export function ScrubSlider(props: ScrubSliderProps): ReactNode {
+  return (
+    <Slider.Root
+      className="slider scrub-slider"
+      largeStep={props.largeStep}
+      max={props.maximum}
+      min={props.minimum}
+      onValueChange={(value) => {
+        if (typeof value === 'number') {
+          props.onChange(value);
+        }
+      }}
+      step={props.step}
+      value={props.value}
+    >
+      <Slider.Control className="slider-control">
+        <Slider.Track className="slider-track">
+          <Slider.Indicator className="slider-indicator" />
+          <Slider.Thumb aria-label={props.label} className="slider-thumb scrub-slider-thumb" />
+        </Slider.Track>
+      </Slider.Control>
+    </Slider.Root>
+  );
+}
+
+type ScrubSliderProps = {
+  label: string;
+  largeStep: number;
+  maximum: number;
+  minimum: number;
+  onChange: (value: number) => void;
+  step: number;
+  value: number;
+};

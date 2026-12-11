@@ -18,7 +18,19 @@ import { LinkField } from '#source/client/design-system/fields/link-field.tsx';
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format.ts';
@@ -37,34 +49,35 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
   const formAction = useViewAction<LotPageView>((view) => props.onView(view));
   const opportunityId: string = props.view.opportunity.id;
   return (
-    <section aria-labelledby="comparables-title" className="panel">
-      <h2 id="comparables-title">{copy.comparables}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.comparables}>
       {props.view.comparableSummary ? (
         <>
-          <p>
+          <Paragraph size={TextSize.BODY}>
             {comparableSummaryText(
               props.view.comparableSummary.count,
               formatMoney(props.view.comparableSummary.medianPerSquareMeterInCents),
               formatMoney(props.view.comparableSummary.lowestPerSquareMeterInCents),
               formatMoney(props.view.comparableSummary.highestPerSquareMeterInCents),
             )}
-          </p>
+          </Paragraph>
           {!props.view.comparableSummary.isStrong ? (
-            <p className="warning">{copy.comparablesWeak}</p>
+            <Paragraph size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+              {copy.comparablesWeak}
+            </Paragraph>
           ) : null}
           {props.view.comparableSummary.suggestedSalePriceInCents ? (
-            <div className="button-row">
-              <div className="suggested-sale">
-                <p className="suggested-sale-value">
+            <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
+              <Stack gap={Space.XXSMALL}>
+                <Paragraph size={TextSize.BODY}>
                   {copy.suggestedSale}:{' '}
-                  <strong>
+                  <Text weight={TextWeight.SEMIBOLD}>
                     {formatMoney(props.view.comparableSummary.suggestedSalePriceInCents)}
-                  </strong>
-                </p>
-                <p className="panel-note">
+                  </Text>
+                </Paragraph>
+                <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
                   {suggestedSaleNote(props.view.comparableSummary.negotiationDiscountInBasisPoints)}
-                </p>
-              </div>
+                </Paragraph>
+              </Stack>
               <Button
                 isDisabled={action.isSaving()}
                 onClick={() => action.run(async () => adoptComparablePrice(opportunityId))}
@@ -72,40 +85,46 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
               >
                 {copy.adoptComparablePrice}
               </Button>
-            </div>
+            </Stack>
           ) : (
-            <p className="muted">{copy.comparablesNeedArea}</p>
+            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+              {copy.comparablesNeedArea}
+            </Paragraph>
           )}
         </>
       ) : (
-        <p className="muted">{copy.comparablesEmpty}</p>
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          {copy.comparablesEmpty}
+        </Paragraph>
       )}
       {props.view.comparables.length > 0 ? (
-        <ul className="stack">
+        <List gap={Space.LARGE}>
           {props.view.comparables.map((entry) => (
-            <li key={entry.id}>
-              <p>
-                <strong>{comparableReachLabel(entry.comparable.reach)}</strong> ·{' '}
-                {formatMoney(entry.comparable.priceInCents)} ·{' '}
+            <ListItem key={entry.id}>
+              <Paragraph size={TextSize.BODY}>
+                <Text weight={TextWeight.SEMIBOLD}>
+                  {comparableReachLabel(entry.comparable.reach)}
+                </Text>{' '}
+                · {formatMoney(entry.comparable.priceInCents)} ·{' '}
                 {formatArea(entry.comparable.areaInSquareDecimeters)} ·{' '}
                 {formatMoney(pricePerSquareMeter(entry.comparable))}
                 {copy.perSquareMeter}
-              </p>
-              <p className="muted">
+              </Paragraph>
+              <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
                 {formatCalendarDate(entry.comparable.observedOn)} ·{' '}
-                <a href={entry.comparable.link} rel="noreferrer" target="_blank">
+                <TextLink href={entry.comparable.link} isExternal>
                   {copy.openListing}
-                </a>
-              </p>
+                </TextLink>
+              </Paragraph>
               <Button
                 onClick={() => action.run(async () => removeComparable(opportunityId, entry.id))}
                 tone={ButtonTone.SECONDARY}
               >
                 {copy.remove}
               </Button>
-            </li>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       ) : null}
       <ProblemList problems={action.problems()} />
       <FormDialog
@@ -124,11 +143,11 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           label={copy.comparableLink}
           name="link"
         />
-        <div className="field-row">
+        <FieldRow>
           <MoneyField isRequired label={copy.comparablePrice} name="price" />
           <DecimalField isRequired label={copy.comparableArea} name="area" />
-        </div>
-        <div className="field-row">
+        </FieldRow>
+        <FieldRow>
           <SelectField
             defaultValue={ComparableReach.BUILDING}
             label={copy.comparableReach}
@@ -141,9 +160,9 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
             label={copy.comparableObservedOn}
             name="observedOn"
           />
-        </div>
+        </FieldRow>
       </FormDialog>
-    </section>
+    </Panel>
   );
 }
 

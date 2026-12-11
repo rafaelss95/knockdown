@@ -4,7 +4,7 @@ import type { FeedEntry } from '#source/contract/shared.ts';
 import { importFilePath } from '#source/client/api/groups.ts';
 import { caixaHeadings, copy } from '#source/client/copy.ts';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Definition, DefinitionList } from '#source/client/design-system/list.tsx';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
 import {
   Menu,
   MenuAction,
@@ -56,7 +56,12 @@ export function runColumns(
       value: (entry) => {
         const fileId = textIn(entry, 'fileId');
         return keptIds.includes(fileId) ? (
-          <TextLink href={importFilePath(groupId, fileId)} icon={IconKind.DOWNLOAD}>
+          <TextLink
+            href={importFilePath(groupId, fileId)}
+            icon={IconKind.DOWNLOAD}
+            size={TextSize.SMALL}
+            tone={TextTone.SOFT}
+          >
             {copy.downloadFile}
           </TextLink>
         ) : null;
@@ -67,7 +72,7 @@ export function runColumns(
 
 export function RunCounters(props: RunCountersProps): ReactNode {
   return (
-    <DefinitionList isGrid>
+    <DefinitionList look={DefinitionLook.GRID}>
       <RunCounter count={countIn(props.entry, 'created')} label={copy.changesNew} />
       <RunCounter count={countIn(props.entry, 'changed')} label={copy.changesChanged} />
       <RunCounter count={countIn(props.entry, 'unchanged')} label={copy.lotsUnchanged} />

@@ -19,8 +19,14 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { TimeField } from '#source/client/design-system/fields/time-field.tsx';
+import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Space } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import {
@@ -54,8 +60,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const terms = props.view.saleTerms;
   return (
-    <section aria-labelledby="sale-terms-title" className="panel">
-      <h2 id="sale-terms-title">{copy.saleTerms}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.saleTerms}>
       {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms} /> : null}
       <FormDialog
         isSaving={action.isSaving()}
@@ -83,7 +88,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
           label={copy.paymentRules}
           name="paymentRules"
         />
-        <div className="field-row">
+        <FieldRow>
           <SelectField
             defaultValue={terms.financingAcceptance}
             label={copy.financingAcceptance}
@@ -96,7 +101,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
             name="fgts"
             options={acceptanceOptions}
           />
-        </div>
+        </FieldRow>
         <SelectField
           defaultValue={terms.occupancy}
           label={copy.occupancy}
@@ -113,13 +118,13 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
       {props.view.saleTermsHistory.length > 0 ? (
         <SaleTermsHistory history={props.view.saleTermsHistory} />
       ) : null}
-    </section>
+    </Panel>
   );
 }
 
 function StageFields(props: StageFieldsProps): ReactNode {
   return (
-    <div className="field-row">
+    <FieldRow>
       <DateField
         defaultValue={props.stage?.startsOn ?? ''}
         label={`${copy.stageDate} ${String(props.number)}`}
@@ -135,41 +140,31 @@ function StageFields(props: StageFieldsProps): ReactNode {
         label={copy.stagePrice}
         name="stagePrice"
       />
-    </div>
+    </FieldRow>
   );
 }
 
 export function SaleTermsFigures(props: SaleTermsFiguresProps): ReactNode {
   return (
-    <dl className="figures">
-      <Figure label={copy.auctioneer} value={filledText(props.terms.auctioneer)} />
-      {props.terms.stages.map((stage, index) => (
-        <Figure
-          key={stage.startsOn}
-          label={`${copy.stageDate} ${String(index + 1)}`}
-          value={`${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)} · ${formatMoney(stage.minimumPriceInCents)}`}
-        />
-      ))}
-      <Figure label={copy.commissionRule} value={filledText(props.terms.commissionRule)} />
-      <Figure label={copy.paymentRules} value={filledText(props.terms.paymentRules)} />
-      <Figure
-        label={copy.financingAcceptance}
-        value={acceptanceLabel(props.terms.financingAcceptance)}
-      />
-      <Figure label={copy.fgtsAcceptance} value={acceptanceLabel(props.terms.fgtsAcceptance)} />
-      <Figure label={copy.occupancy} value={occupancyLabel(props.terms.occupancy)} />
-      <Figure label={copy.declaredDebts} value={filledText(props.terms.declaredDebts)} />
-      <Figure label={copy.source} value={filledText(props.terms.source)} />
-    </dl>
-  );
-}
-
-function Figure(props: FigureProps): ReactNode {
-  return (
-    <div className="figure-item">
-      <dt>{props.label}</dt>
-      <dd>{props.value}</dd>
-    </div>
+    <FigureList
+      figures={[
+        { label: copy.auctioneer, value: filledText(props.terms.auctioneer) },
+        ...props.terms.stages.map((stage, index) => ({
+          label: `${copy.stageDate} ${String(index + 1)}`,
+          value: `${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)} · ${formatMoney(stage.minimumPriceInCents)}`,
+        })),
+        { label: copy.commissionRule, value: filledText(props.terms.commissionRule) },
+        { label: copy.paymentRules, value: filledText(props.terms.paymentRules) },
+        {
+          label: copy.financingAcceptance,
+          value: acceptanceLabel(props.terms.financingAcceptance),
+        },
+        { label: copy.fgtsAcceptance, value: acceptanceLabel(props.terms.fgtsAcceptance) },
+        { label: copy.occupancy, value: occupancyLabel(props.terms.occupancy) },
+        { label: copy.declaredDebts, value: filledText(props.terms.declaredDebts) },
+        { label: copy.source, value: filledText(props.terms.source) },
+      ]}
+    />
   );
 }
 
@@ -187,24 +182,26 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
   const entries = historyEntries(props.history);
   return (
     <Collapsible label={copy.saleTermsHistory}>
-      <ol className="stack">
+      <List gap={Space.LARGE}>
         {entries.map((entry) => (
-          <li key={contentKey(entry)}>
-            <p>
+          <ListItem key={contentKey(entry)}>
+            <Paragraph size={TextSize.BODY}>
               {formatDateTime(entry.version.createdAt)} · {entry.version.authorName} ·{' '}
               {entry.version.terms.source.length === 0
                 ? copy.sourcePending
                 : entry.version.terms.source}
-            </p>
-            <p className="muted">{stagesText(entry.version.terms)}</p>
-            <p className="muted">
+            </Paragraph>
+            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+              {stagesText(entry.version.terms)}
+            </Paragraph>
+            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
               {entry.parts.length === 0
                 ? copy.checkedAgain
                 : `${copy.changedParts}: ${entry.parts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
-            </p>
-          </li>
+            </Paragraph>
+          </ListItem>
         ))}
-      </ol>
+      </List>
     </Collapsible>
   );
 }
@@ -270,11 +267,6 @@ function stagesFrom(form: FormData): AuctionStage[] {
   }
   return stages;
 }
-
-type FigureProps = {
-  label: string;
-  value: string;
-};
 
 type HistoryEntry = {
   parts: readonly SaleTermsPart[];

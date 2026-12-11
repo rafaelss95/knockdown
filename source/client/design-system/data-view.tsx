@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { copy } from '#source/client/copy.ts';
-import { Definition, DefinitionList } from '#source/client/design-system/list.tsx';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
 import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import {
   ListView,
@@ -116,7 +116,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                   </span>
                 ))}
               </div>
-              <DefinitionList isGrid>
+              <DefinitionList look={DefinitionLook.GRID}>
                 {fields.map((column) => (
                   <Definition
                     key={column.label}

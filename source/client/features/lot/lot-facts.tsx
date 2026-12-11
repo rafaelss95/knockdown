@@ -15,10 +15,15 @@ import { MoneyField } from '#source/client/design-system/fields/money-field.tsx'
 import { NumberField } from '#source/client/design-system/fields/number-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { evidenceFill } from '#source/client/features/common/evidence-fill.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
+import { LotAnchor } from '#source/client/features/lot/lot-anchor.ts';
 import {
   centsToField,
   formatArea,
@@ -52,9 +57,8 @@ const saleTypeOptions = [
 
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
-    <section aria-labelledby="facts-title" className="panel">
-      <h2 id="facts-title">{copy.lotFacts}</h2>
-      <ul className="row-list">
+    <Panel anchorId={LotAnchor.FACTS} look={PanelStyle.PLAIN} title={copy.lotFacts}>
+      <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.fields.map((entry) => (
           <FactItem
             key={contentKey(entry)}
@@ -63,8 +67,8 @@ export function LotFacts(props: LotFactsProps): ReactNode {
             opportunityId={props.view.opportunity.id}
           />
         ))}
-      </ul>
-    </section>
+      </List>
+    </Panel>
   );
 }
 
@@ -77,7 +81,7 @@ function FactItem(props: FactItemProps): ReactNode {
   const value: LotFieldValue = props.entry.current?.value ?? null;
   const label = lotFieldLabel(props.entry.field);
   return (
-    <li>
+    <ListItem>
       <FormDialog
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
@@ -99,22 +103,26 @@ function FactItem(props: FactItemProps): ReactNode {
         <FieldInput field={props.entry.field} value={value} />
         <EvidenceFields evidenceClass={evidence.evidenceClass} source="" />
         {props.entry.history.length > 0 ? (
-          <div className="field-group">
-            <p className="field-label">{copy.fieldHistory}</p>
-            <ol className="activity">
+          <Stack gap={Space.SMALL}>
+            <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+              {copy.fieldHistory}
+            </Text>
+            <List>
               {props.entry.history.map((version) => (
-                <li key={contentKey(version)}>
-                  {formatDateTime(version.createdAt)} ·{' '}
-                  {fieldValueText(props.entry.field, version.value)} ·{' '}
-                  {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
-                  {version.authorName}
-                </li>
+                <ListItem key={contentKey(version)}>
+                  <Text size={TextSize.SMALL}>
+                    {formatDateTime(version.createdAt)} ·{' '}
+                    {fieldValueText(props.entry.field, version.value)} ·{' '}
+                    {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
+                    {version.authorName}
+                  </Text>
+                </ListItem>
               ))}
-            </ol>
-          </div>
+            </List>
+          </Stack>
         ) : null}
       </FormDialog>
-    </li>
+    </ListItem>
   );
 }
 

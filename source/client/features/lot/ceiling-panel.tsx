@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import { bindingLabel, copy, pocketBindingText } from '#source/client/copy.ts';
+import { Space, Stack } from '#source/client/design-system/layout.tsx';
+import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 import { formatMoney } from '#source/client/format.ts';
 
 export function CeilingPanel(props: CeilingPanelProps): ReactNode {
@@ -11,9 +15,8 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
     return member == null ? [] : [member];
   });
   return (
-    <section aria-labelledby="ceiling-title" className="panel">
-      <h2 id="ceiling-title">{copy.ceiling}</h2>
-      <ul className="ceiling-list">
+    <Panel look={PanelStyle.PLAIN} title={copy.ceiling}>
+      <DefinitionList look={DefinitionLook.ROWS}>
         <CeilingRow
           label={copy.ceilingToday}
           note={plan == null ? copy.calculationPending : bindingLabel(plan.bindingLimit)}
@@ -47,20 +50,31 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
             />
           </>
         )}
-      </ul>
-    </section>
+      </DefinitionList>
+    </Panel>
   );
 }
 
 function CeilingRow(props: CeilingRowProps): ReactNode {
   return (
-    <li className="ceiling-row">
-      <span className="ceiling-text">
-        <span className="ceiling-label">{props.label}</span>
-        {props.note == null ? null : <span className="panel-note">{props.note}</span>}
-      </span>
-      <span className="ceiling-value">{props.value}</span>
-    </li>
+    <Definition
+      term={
+        <Stack gap={Space.XXSMALL}>
+          <Text size={TextSize.BODY} weight={TextWeight.MEDIUM}>
+            {props.label}
+          </Text>
+          {props.note == null ? null : (
+            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+              {props.note}
+            </Text>
+          )}
+        </Stack>
+      }
+    >
+      <Text isNumeric size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
+        {props.value}
+      </Text>
+    </Definition>
   );
 }
 

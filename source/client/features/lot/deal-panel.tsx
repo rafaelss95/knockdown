@@ -11,6 +11,7 @@ import {
   roleLabel,
   shareModeLabel,
 } from '#source/client/copy.ts';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { Dialog } from '#source/client/design-system/dialog.tsx';
@@ -18,8 +19,19 @@ import { DecimalField } from '#source/client/design-system/fields/decimal-field.
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { SimulationTool } from '#source/client/features/lot/simulation-tool.tsx';
@@ -51,9 +63,8 @@ export function DealPanel(props: DealPanelProps): ReactNode {
     void action.run(async () => chooseShareMode(opportunityId, { shareMode }));
   };
   return (
-    <section aria-labelledby="deal-title" className="panel">
-      <div className="panel-head">
-        <h2 id="deal-title">{copy.dealTitle}</h2>
+    <Panel
+      action={
         <Button
           isDisabled={action.isSaving()}
           onClick={() => action.run(async () => joinDeal(opportunityId))}
@@ -62,7 +73,10 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         >
           {copy.join}
         </Button>
-      </div>
+      }
+      look={PanelStyle.PLAIN}
+      title={copy.dealTitle}
+    >
       <SelectField
         label={copy.shareMode}
         onChange={chooseMode}
@@ -70,7 +84,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         value={props.view.opportunity.shareMode}
       />
       <ProblemList problems={action.problems()} />
-      <ul className="member-list">
+      <List gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.analysis.members.map((member, index) => (
           <MemberItem
             key={member.personId}
@@ -82,22 +96,28 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           />
         ))}
         {outsiders.map((person) => (
-          <li className="member-row" data-tone="outside" key={person.id}>
-            <span className="person-mark">{initialsOf(person.displayName)}</span>
-            <div className="member-text">
-              <p className="member-name">
-                {person.displayName} · {copy.outsideDeal}
-              </p>
-              <p className="panel-note">{copy.outsideDealNote}</p>
-            </div>
-          </li>
+          <ListItem key={person.id}>
+            <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+              <Avatar size={AvatarSize.SMALL} text={initialsOf(person.displayName)} />
+              <Stack gap={Space.XXSMALL} isGrowing>
+                <Text size={TextSize.SMALL} tone={TextTone.SOFT} weight={TextWeight.SEMIBOLD}>
+                  {person.displayName} · {copy.outsideDeal}
+                </Text>
+                <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+                  {copy.outsideDealNote}
+                </Paragraph>
+              </Stack>
+            </Stack>
+          </ListItem>
         ))}
-      </ul>
-      <p className="panel-note">{copy.dealNote}</p>
+      </List>
+      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        {copy.dealNote}
+      </Paragraph>
       {props.view.analysis.groupProblems.map((problem) => (
-        <p key={problem} className="warning">
+        <Paragraph key={problem} size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
           {groupProblemText(problem, props.view.analysis.members)}
-        </p>
+        </Paragraph>
       ))}
       <Dialog
         title={copy.simulateGroup}
@@ -108,7 +128,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
       >
         {() => <SimulationTool lot={props.view} opportunityId={opportunityId} />}
       </Dialog>
-    </section>
+    </Panel>
   );
 }
 
@@ -126,58 +146,64 @@ function MemberItem(props: MemberItemProps): ReactNode {
       }),
     );
   return (
-    <li className="member-row">
-      <span className="person-mark">{props.index + 1}</span>
-      <div className="member-text">
-        <p className="member-name">
-          {props.member.displayName} · {roleLabel(props.member.role)}
-          {isLimiting ? <Badge tone={BadgeTone.WARNING}>{copy.limitingMember}</Badge> : null}
-        </p>
-        <p className="panel-note">
-          {memberTermsText(
-            formatMoney(props.member.maximumContributionInCents),
-            formatPercent(props.view.analysis.groupPlan?.sharesInBasisPoints[props.index] ?? null),
+    <ListItem>
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+        <Avatar size={AvatarSize.SMALL} text={String(props.index + 1)} />
+        <Stack gap={Space.XXSMALL} isGrowing>
+          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+            <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
+              {props.member.displayName} · {roleLabel(props.member.role)}
+            </Text>
+            {isLimiting ? <Badge tone={BadgeTone.WARNING}>{copy.limitingMember}</Badge> : null}
+          </Stack>
+          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+            {memberTermsText(
+              formatMoney(props.member.maximumContributionInCents),
+              formatPercent(
+                props.view.analysis.groupPlan?.sharesInBasisPoints[props.index] ?? null,
+              ),
+            )}
+          </Paragraph>
+          {memberPlan == null ? null : (
+            <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+              {copy.bidAmount} {formatMoney(memberPlan.bidShareInCents)} · {copy.cashBeforeSale}{' '}
+              {formatMoney(memberPlan.cashBeforeSaleInCents)} · {copy.profitShare}{' '}
+              {formatMoney(memberPlan.profitShareInCents)} · {copy.shortfall}{' '}
+              {formatMoney(memberPlan.shortfallInCents)}
+            </Paragraph>
           )}
-        </p>
-        {memberPlan == null ? null : (
-          <p className="panel-note">
-            {copy.bidAmount} {formatMoney(memberPlan.bidShareInCents)} · {copy.cashBeforeSale}{' '}
-            {formatMoney(memberPlan.cashBeforeSaleInCents)} · {copy.profitShare}{' '}
-            {formatMoney(memberPlan.profitShareInCents)} · {copy.shortfall}{' '}
-            {formatMoney(memberPlan.shortfallInCents)}
-          </p>
-        )}
-      </div>
-      <FormDialog
-        isSaving={action.isSaving()}
-        onSubmit={submit}
-        problems={action.problems()}
-        submitLabel={copy.save}
-        title={editMemberText(props.member.displayName)}
-        triggerIcon={IconKind.PEN}
-        triggerLabel={editMemberText(props.member.displayName)}
-        triggerSize={ButtonSize.SMALL}
-      >
-        <div className="field-row">
-          <MoneyField
-            defaultValue={centsToField(props.member.maximumContributionInCents)}
-            label={copy.maximumContribution}
-            name="maximumContribution"
+        </Stack>
+        <FormDialog
+          isSaving={action.isSaving()}
+          onSubmit={submit}
+          problems={action.problems()}
+          submitLabel={copy.save}
+          title={editMemberText(props.member.displayName)}
+          triggerIcon={IconKind.PEN}
+          triggerLabel={editMemberText(props.member.displayName)}
+          triggerSize={ButtonSize.SMALL}
+        >
+          <FieldRow>
+            <MoneyField
+              defaultValue={centsToField(props.member.maximumContributionInCents)}
+              label={copy.maximumContribution}
+              name="maximumContribution"
+            />
+            <DecimalField
+              defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
+              label={copy.typedShare}
+              name="typedShare"
+            />
+          </FieldRow>
+          <SelectField
+            defaultValue={props.member.role}
+            label={copy.role}
+            name="role"
+            options={roleOptions}
           />
-          <DecimalField
-            defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
-            label={copy.typedShare}
-            name="typedShare"
-          />
-        </div>
-        <SelectField
-          defaultValue={props.member.role}
-          label={copy.role}
-          name="role"
-          options={roleOptions}
-        />
-      </FormDialog>
-    </li>
+        </FormDialog>
+      </Stack>
+    </ListItem>
   );
 }
 

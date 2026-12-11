@@ -410,12 +410,9 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
   serveLocalWorker(ports, 'first@example.test');
   openApplication(`/groups/${opportunity.groupId}`);
   await screen.findByRole('link', { name: /^Apartamento/u });
-  const ruler = document.querySelector('svg.ruler-small');
+  const ruler = document.querySelector('svg[data-size="small"]');
   expect(ruler?.querySelectorAll('rect')).toHaveLength(RULER_PART_COUNT);
-  expect(ruler?.querySelector('[data-part="segment-profit"]')).toHaveAttribute(
-    'class',
-    'segment-profit',
-  );
+  expect(ruler?.querySelectorAll('rect')[2]).toHaveAttribute('data-tone', 'success');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

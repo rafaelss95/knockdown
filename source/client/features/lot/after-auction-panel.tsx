@@ -6,40 +6,54 @@ import {
   copy,
   resaleDocumentLabel,
 } from '#source/client/copy.ts';
+import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
+import { Space } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Subheading,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { formatCalendarDate } from '#source/client/format.ts';
 import { contentKey } from '#source/client/keys.ts';
 import { resaleChecklist } from '#source/domain/after-auction.ts';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
   return props.view.afterAuction ? (
-    <section aria-labelledby="after-auction-title" className="panel">
-      <h2 id="after-auction-title">{copy.afterAuction}</h2>
-      <ol className="stack">
+    <Panel look={PanelStyle.PLAIN} title={copy.afterAuction}>
+      <List gap={Space.LARGE}>
         {props.view.afterAuction.map((entry) => (
-          <li key={contentKey(entry)}>
-            <p className="step-title">
+          <ListItem key={contentKey(entry)}>
+            <Paragraph size={TextSize.BODY} weight={TextWeight.SEMIBOLD}>
               {afterAuctionStepLabel(entry.step)}
               {entry.dueOn ? (
                 <>
                   {' '}
-                  <span className="badge">
+                  <Badge tone={BadgeTone.NEUTRAL}>
                     {copy.dueOn} {formatCalendarDate(entry.dueOn)}
-                  </span>
+                  </Badge>
                 </>
               ) : null}
-            </p>
-            <p className="muted">{afterAuctionStepText(entry.step)}</p>
-          </li>
+            </Paragraph>
+            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+              {afterAuctionStepText(entry.step)}
+            </Paragraph>
+          </ListItem>
         ))}
-      </ol>
-      <h3>{copy.resaleChecklist}</h3>
-      <ul className="stack">
+      </List>
+      <Subheading>{copy.resaleChecklist}</Subheading>
+      <List gap={Space.LARGE}>
         {resaleChecklist().map((document) => (
-          <li key={document}>{resaleDocumentLabel(document)}</li>
+          <ListItem key={document}>{resaleDocumentLabel(document)}</ListItem>
         ))}
-      </ul>
-      <p className="muted">{copy.afterAuctionNote}</p>
-    </section>
+      </List>
+      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        {copy.afterAuctionNote}
+      </Paragraph>
+    </Panel>
   ) : null;
 }
 

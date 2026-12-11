@@ -8,7 +8,16 @@ import {
   taskReasonText,
   taskText,
 } from '#source/client/copy.ts';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon, IconKind, IconTone } from '#source/client/design-system/icon.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem, ListLook } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 import { contentKey } from '#source/client/keys.ts';
 import { taskEffects } from '#source/domain/tasks.ts';
 
@@ -16,24 +25,30 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>
     props.view.people.find((person) => person.id === personId)?.displayName ?? '';
   return (
-    <section aria-labelledby="tasks-title" className="panel">
-      <h2 id="tasks-title">{copy.tasks}</h2>
-      <ul className="task-list">
+    <Panel look={PanelStyle.PLAIN} title={copy.tasks}>
+      <List gap={Space.MEDIUM} look={ListLook.BOXED}>
         {props.view.analysis.tasks.map((task) => (
-          <li className="task-row" data-critical={String(task.isCritical)} key={contentKey(task)}>
-            <Icon kind={IconKind.ALERT} />
-            <div className="task-text">
-              <p className="task-title">{taskText(task)}</p>
-              <p className="task-note">
-                {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
-                {taskEvidenceText(task.kind)} {copy.suggestedPerson}:{' '}
-                {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}
-              </p>
-            </div>
-          </li>
+          <ListItem key={contentKey(task)}>
+            <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.MEDIUM}>
+              <Icon
+                kind={IconKind.ALERT}
+                tone={task.isCritical ? IconTone.HIGHLIGHT : IconTone.SOFT}
+              />
+              <Stack gap={Space.XXSMALL}>
+                <Paragraph size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
+                  {taskText(task)}
+                </Paragraph>
+                <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
+                  {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
+                  {taskEvidenceText(task.kind)} {copy.suggestedPerson}:{' '}
+                  {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}
+                </Paragraph>
+              </Stack>
+            </Stack>
+          </ListItem>
         ))}
-      </ul>
-    </section>
+      </List>
+    </Panel>
   );
 }
 

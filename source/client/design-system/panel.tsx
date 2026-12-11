@@ -15,7 +15,8 @@ export enum PanelStyle {
 }
 
 export function Panel(props: PanelProps): ReactNode {
-  const titleId = useId();
+  const generatedId = useId();
+  const titleId = props.anchorId ?? generatedId;
   const isFramed = props.look === PanelStyle.FRAMED;
   return (
     <section
@@ -39,6 +40,7 @@ export function Panel(props: PanelProps): ReactNode {
             {props.note}
           </Text>
         ) : null}
+        {props.action}
       </div>
       {props.children}
     </section>
@@ -46,6 +48,8 @@ export function Panel(props: PanelProps): ReactNode {
 }
 
 type PanelProps = {
+  action?: ReactNode;
+  anchorId?: string | undefined;
   children: ReactNode;
   look: PanelStyle;
   note?: ReactNode;

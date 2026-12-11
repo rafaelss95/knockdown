@@ -60,7 +60,9 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
     );
   });
   const ruler = section('Régua do negócio');
-  expect(ruler.querySelectorAll('rect.tick')).toHaveLength(TICK_COUNT);
+  expect(ruler.querySelectorAll('rect.segment-bar-mark:not([data-weight="strong"])')).toHaveLength(
+    TICK_COUNT,
+  );
   expect(within(ruler).getByRole('slider', { name: 'Lance' })).toHaveValue('78556.78');
   const sideCases = section('Cenários');
   expect(within(sideCases).queryByRole('table')).toBeNull();
@@ -91,14 +93,14 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
   const hammer = within(ruler).getByRole('slider', { name: 'Lance' });
   fireEvent.change(hammer, { target: { value: '100000' } });
   await waitFor(() => {
-    expect(ruler.querySelector('[data-part="bid"]')).toHaveTextContent('R$ 100.000,00');
+    expect(figureValue(ruler, 'Lance')).toHaveTextContent('R$ 100.000,00');
   });
   expect(lot.requests).toContain(
     `GET /api/opportunities/${lot.opportunityId}/simulation?bid=10000000`,
   );
   fireEvent.keyDown(hammer, { key: 'PageDown' });
   await waitFor(() => {
-    expect(ruler.querySelector('[data-part="bid"]')).toHaveTextContent('R$ 99.000,00');
+    expect(figureValue(ruler, 'Lance')).toHaveTextContent('R$ 99.000,00');
   });
   fireEvent.keyDown(hammer, { key: 'ArrowLeft' });
   await waitFor(() => {
@@ -183,7 +185,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   await waitFor(() => {
     expect(screen.queryByRole('button', { name: 'Retomar os movimentos automáticos' })).toBeNull();
   });
-  expect(document.querySelector('[data-part="board-column"]')).toHaveTextContent('Diligência');
+  expect(screen.getByText('Diligência', { selector: '.pill' })).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -192,3 +194,8 @@ type ReferenceLot = {
   opportunityId: string;
   requests: string[];
 };
+
+function figureValue(container: HTMLElement, label: string): Element | null {
+  const term = [...container.querySelectorAll('dt')].find((each) => each.textContent === label);
+  return term?.nextElementSibling ?? null;
+}

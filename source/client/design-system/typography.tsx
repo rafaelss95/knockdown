@@ -46,6 +46,15 @@ export function Text(props: TextProps): ReactNode {
   return <TextElement element="span" look={props} />;
 }
 
+export function Subheading(props: SubheadingProps): ReactNode {
+  return (
+    <TextElement
+      element="h3"
+      look={{ children: props.children, size: TextSize.BODY, weight: TextWeight.SEMIBOLD }}
+    />
+  );
+}
+
 export function Status(props: TextProps): ReactNode {
   return <TextElement element="output" look={props} />;
 }
@@ -76,14 +85,22 @@ function TextElement(props: TextElementProps): ReactNode {
       'data-numeric': look.isNumeric === true ? 'true' : undefined,
       'data-size': look.size,
       'data-tone': look.tone,
+      'data-visibility': look.isReaderOnly === true ? 'reader' : undefined,
       'data-weight': look.weight,
-      'data-wrap': look.isSingleLine === true ? 'none' : undefined,
+      'data-wrap': wrapOf(look),
       dateTime: props.dateTime,
       id: props.id,
     },
     look.icon == null ? null : <Icon kind={look.icon} />,
     look.children,
   );
+}
+
+function wrapOf(look: TextProps): string | undefined {
+  if (look.isSingleLine === true) {
+    return 'none';
+  }
+  return look.hasLineBreaks === true ? 'lines' : undefined;
 }
 
 function headingElement(level: HeadingLevel): string {
@@ -101,10 +118,12 @@ function headingElement(level: HeadingLevel): string {
 
 type TextProps = {
   children: ReactNode;
+  hasLineBreaks?: boolean | undefined;
   icon?: IconKind | undefined;
   isExample?: boolean | undefined;
   isLabel?: boolean | undefined;
   isNumeric?: boolean | undefined;
+  isReaderOnly?: boolean | undefined;
   isSingleLine?: boolean | undefined;
   size?: TextSize | undefined;
   tone?: TextTone | undefined;
@@ -112,6 +131,10 @@ type TextProps = {
 };
 
 type HeadingProps = HeadingPlace & TextProps;
+
+type SubheadingProps = {
+  children: ReactNode;
+};
 
 type TimeProps = TimeMoment & TextProps;
 

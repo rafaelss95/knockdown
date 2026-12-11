@@ -1,6 +1,7 @@
 import type { PointerEvent, ReactNode, RefObject } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Icon, IconKind, IconTone } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 
 export enum ButtonTone {
   DANGER = 'danger',
@@ -67,8 +68,41 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
 export function RowButton(props: RowButtonProps): ReactNode {
   return (
     <button className="row-button" onClick={() => props.onClick()} type="button">
-      {props.children}
+      <RowContent
+        icon={props.icon}
+        label={props.label}
+        note={props.note}
+        trailingIcon={IconKind.ARROW_RIGHT}
+      />
     </button>
+  );
+}
+
+export function RowLink(props: RowLinkProps): ReactNode {
+  return (
+    <a className="row-button" href={props.href} rel="noreferrer" target="_blank">
+      <RowContent icon={props.icon} label={props.label} trailingIcon={IconKind.ARROW_UP_RIGHT} />
+    </a>
+  );
+}
+
+function RowContent(props: RowContentProps): ReactNode {
+  return (
+    <>
+      <Icon kind={props.icon} />
+      <span className="row-button-label">
+        <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
+          {props.label}
+        </Text>
+      </span>
+      {props.note == null ? (
+        <Icon kind={props.trailingIcon} tone={IconTone.SOFT} />
+      ) : (
+        <Text size={TextSize.TINY} tone={TextTone.HIGHLIGHT}>
+          {props.note}
+        </Text>
+      )}
+    </>
   );
 }
 
@@ -181,8 +215,23 @@ type ChipButtonProps = {
 };
 
 type RowButtonProps = {
-  children: ReactNode;
+  icon: IconKind;
+  label: string;
+  note?: string | undefined;
   onClick: () => void;
+};
+
+type RowLinkProps = {
+  href: string;
+  icon: IconKind;
+  label: string;
+};
+
+type RowContentProps = {
+  icon: IconKind;
+  label: string;
+  note?: string | undefined;
+  trailingIcon: IconKind;
 };
 
 type HandleButtonProps = {

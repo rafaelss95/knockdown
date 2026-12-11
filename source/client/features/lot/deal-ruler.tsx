@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
-import { Slider } from '@base-ui/react/slider';
 import { useEffect, useRef, useState } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import { saveScenario, simulateBid } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
+import { FigureList, FigureTone } from '#source/client/design-system/figure-list.tsx';
+import { InlineForm, ValueBox } from '#source/client/design-system/inline-form.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { ScrubSlider } from '#source/client/design-system/scrub-slider.tsx';
+import { SegmentBar, SegmentBarSize } from '#source/client/design-system/segment-bar.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
-import { RulerSegments } from '#source/client/features/common/ruler-segments.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { hammerMark, rulerSegments } from '#source/client/features/common/ruler-parts.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatMoney, formatPercent } from '#source/client/format.ts';
 import {
@@ -84,49 +89,31 @@ export function DealRuler(props: DealRulerProps): ReactNode {
     [],
   );
   return props.analysis.evaluation.result ? (
-    <section aria-labelledby="ruler-title" className="panel ruler-panel">
-      <div className="ruler-head">
-        <h2 id="ruler-title">{copy.ruler}</h2>
-        <p className="panel-note">{copy.rulerHelp}</p>
-      </div>
+    <Panel look={PanelStyle.PLAIN} note={copy.rulerHelp} title={copy.ruler}>
       <RulerDrawing analysis={shown} />
-      <p className="ruler-legend">
+      <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
         {copy.pocketBidLimit} {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)}{' '}
         · {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{' '}
         {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{' '}
         {copy.salePrice} {formatMoney(props.analysis.evaluation.result.salePriceInCents)}
-      </p>
+      </Paragraph>
       <RulerFigures analysis={shown} />
-      <form
-        className="hammer-form"
+      <InlineForm
         onSubmit={(event) => {
           event.preventDefault();
           void applyToScenario();
         }}
       >
-        <output className="hammer-value">
-          {formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}
-        </output>
-        <Slider.Root
-          className="slider hammer"
+        <ValueBox>{formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}</ValueBox>
+        <ScrubSlider
+          label={copy.bidAmount}
           largeStep={LARGE_STEP_IN_REAIS}
-          max={props.analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
-          min={0}
-          onValueChange={(value) => {
-            if (typeof value === 'number') {
-              schedule(value);
-            }
-          }}
+          maximum={props.analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
+          minimum={0}
+          onChange={schedule}
           step={BID_STEP_IN_REAIS}
           value={bidInReais}
-        >
-          <Slider.Control className="slider-control">
-            <Slider.Track className="slider-track">
-              <Slider.Indicator className="slider-indicator" />
-              <Slider.Thumb aria-label={copy.bidAmount} className="slider-thumb hammer-thumb" />
-            </Slider.Track>
-          </Slider.Control>
-        </Slider.Root>
+        />
         <Button
           isBusy={action.isSaving()}
           isDisabled={action.isSaving()}
@@ -136,69 +123,54 @@ export function DealRuler(props: DealRulerProps): ReactNode {
         >
           {copy.applyBidToScenario}
         </Button>
-      </form>
-    </section>
+      </InlineForm>
+    </Panel>
   ) : (
-    <p className="muted">{copy.calculationPending}</p>
+    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      {copy.calculationPending}
+    </Paragraph>
   );
 }
 
-function RulerGeometry(props: RulerGeometryProps): ReactNode {
-  return props.geometry == null ? null : <RulerSegments geometry={props.geometry} />;
-}
-
 function RulerDrawing(props: RulerPartProps): ReactNode {
+  const geometry = rulerGeometry(props.analysis);
   return (
-    <svg
-      aria-hidden="true"
-      className="ruler ruler-large"
-      preserveAspectRatio="none"
-      viewBox={`0 0 ${String(rulerWidth())} ${String(rulerHeight())}`}
-    >
-      <RulerGeometry geometry={rulerGeometry(props.analysis)} />
-      {tickPositions(props.analysis).map((position) => (
-        <rect
-          key={position}
-          className="tick"
-          height={rulerHeight()}
-          width={tickWidth()}
-          x={position}
-          y="0"
-        />
-      ))}
-    </svg>
+    <SegmentBar
+      height={rulerHeight()}
+      marks={[
+        ...(geometry == null ? [] : [hammerMark(geometry)]),
+        ...tickPositions(props.analysis).map((position) => ({
+          isStrong: false,
+          position,
+          width: tickWidth(),
+        })),
+      ]}
+      segments={geometry == null ? [] : rulerSegments(geometry)}
+      size={SegmentBarSize.LARGE}
+      width={rulerWidth()}
+    />
   );
 }
 
 function RulerFigures(props: RulerPartProps): ReactNode {
-  return props.analysis.evaluation.result ? (
-    <dl className="figures">
-      <div className="figure-item">
-        <dt>{copy.bidAmount}</dt>
-        <dd data-part="bid">{formatMoney(props.analysis.evaluation.result.bidInCents)}</dd>
-      </div>
-      <div className="figure-item">
-        <dt>{copy.profit}</dt>
-        <dd
-          data-part="profit"
-          data-tone={props.analysis.evaluation.result.profitInCents < 0 ? 'loss' : 'profit'}
-        >
-          {formatMoney(props.analysis.evaluation.result.profitInCents)}
-        </dd>
-      </div>
-      <div className="figure-item">
-        <dt>{copy.returnOnTotalCost}</dt>
-        <dd>{formatPercent(props.analysis.evaluation.result.returnOnTotalCostInBasisPoints)}</dd>
-      </div>
-      <div className="figure-item">
-        <dt>{copy.returnOnBid}</dt>
-        <dd>{formatPercent(props.analysis.evaluation.result.returnOnBidInBasisPoints)}</dd>
-      </div>
-      <div className="figure-item">
-        <dt>{copy.ceiling}</dt>
-        <dd>{formatMoney(props.analysis.ceilingInCents)}</dd>
-      </div>
-    </dl>
+  const { result } = props.analysis.evaluation;
+  return result ? (
+    <FigureList
+      figures={[
+        { label: copy.bidAmount, value: formatMoney(result.bidInCents) },
+        {
+          label: copy.profit,
+          tone: result.profitInCents < 0 ? FigureTone.DANGER : FigureTone.SUCCESS,
+          value: formatMoney(result.profitInCents),
+        },
+        {
+          label: copy.returnOnTotalCost,
+          value: formatPercent(result.returnOnTotalCostInBasisPoints),
+        },
+        { label: copy.returnOnBid, value: formatPercent(result.returnOnBidInBasisPoints) },
+        { label: copy.ceiling, value: formatMoney(props.analysis.ceilingInCents) },
+      ]}
+    />
   ) : null;
 }
 
@@ -210,8 +182,4 @@ type DealRulerProps = {
 
 type RulerPartProps = {
   analysis: LotAnalysis;
-};
-
-type RulerGeometryProps = {
-  geometry: ReturnType<typeof rulerGeometry>;
 };

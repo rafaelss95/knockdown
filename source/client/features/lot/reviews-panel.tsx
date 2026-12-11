@@ -10,6 +10,23 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
+import { Space, Stack } from '#source/client/design-system/layout.tsx';
+import {
+  Definition,
+  DefinitionList,
+  DefinitionLook,
+  List,
+  ListItem,
+} from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import {
+  Paragraph,
+  Subheading,
+  Text,
+  TextSize,
+  TextTone,
+} from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatCalendarDate } from '#source/client/format.ts';
@@ -31,8 +48,7 @@ const professionOptions = Object.values(Profession).map((profession) => ({
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   return (
-    <section aria-labelledby="reviews-title" className="panel">
-      <h2 id="reviews-title">{copy.professionalReviews}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.professionalReviews}>
       <ReviewsSummary view={props.view} />
       <FormDialog
         isSaving={action.isSaving()}
@@ -50,10 +66,10 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
           name="profession"
           options={professionOptions}
         />
-        <div className="field-row">
+        <FieldRow>
           <TextField isRequired label={copy.professionalName} name="professionalName" />
           <TextField isRequired label={copy.registrationNumber} name="registrationNumber" />
-        </div>
+        </FieldRow>
         <DateField isRequired label={copy.reviewedOn} name="reviewedOn" />
         <TextAreaField isRequired label={copy.scope} name="scope" />
         <CheckboxGroupField
@@ -65,43 +81,51 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
           }))}
         />
       </FormDialog>
-    </section>
+    </Panel>
   );
 }
 
 export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   return (
     <>
-      <h3 className="section-title">{copy.neededReviews}</h3>
-      <ul className="review-list">
+      <Subheading>{copy.neededReviews}</Subheading>
+      <DefinitionList look={DefinitionLook.ROWS}>
         {props.view.analysis.neededReviews.map((subject) => (
-          <li className="review-row" key={subject}>
-            <span className="review-name">
-              {reviewSubjectLabel(subject)}
-              <span className="panel-note">{professionLabel(professionFor(subject))}</span>
-            </span>
+          <Definition
+            key={subject}
+            term={
+              <Stack gap={Space.XXSMALL}>
+                <Text size={TextSize.SMALL}>{reviewSubjectLabel(subject)}</Text>
+                <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+                  {professionLabel(professionFor(subject))}
+                </Text>
+              </Stack>
+            }
+          >
             {props.view.analysis.uncoveredReviews.includes(subject) ? (
               <Badge tone={BadgeTone.WARNING}>{copy.waitingForReview}</Badge>
             ) : (
               <Badge tone={BadgeTone.SUCCESS}>{copy.reviewed}</Badge>
             )}
-          </li>
+          </Definition>
         ))}
-      </ul>
+      </DefinitionList>
       {props.view.analysis.reviews.length === 0 ? (
-        <p className="muted">{copy.emptyReviews}</p>
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          {copy.emptyReviews}
+        </Paragraph>
       ) : null}
-      <ol className="activity">
+      <List gap={Space.SMALL}>
         {props.view.analysis.reviews.map((entry) => (
-          <li key={contentKey(entry)}>
+          <ListItem key={contentKey(entry)}>
             {formatCalendarDate(entry.review.reviewedOn)} ·{' '}
             {professionLabel(entry.review.profession)} · {entry.review.professionalName} (
             {entry.review.registrationNumber}) · {entry.review.scope} ·{' '}
             {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(', ')} ·{' '}
             {copy.author} {entry.authorName}
-          </li>
+          </ListItem>
         ))}
-      </ol>
+      </List>
     </>
   );
 }

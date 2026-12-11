@@ -135,24 +135,24 @@ test('records the purchase structure and a vote to enter the auction', async () 
   fireEvent.click(within(section('Votação')).getByRole('button', { name: 'A favor' }));
   await waitFor(() => {
     const auction = within(section('Votação'))
-      .getByText('Dar lance neste leilão', { selector: '.decision-name' })
+      .getByText('Dar lance neste leilão', { selector: '.text' })
       .closest('li');
     expect(
       within(auction ?? document.body)
         .getByText('owner')
         .closest('li'),
-    ).toHaveAttribute('data-choice', 'for');
+    ).toHaveAttribute('data-tone', 'success');
   });
   fireEvent.click(within(section('Votação')).getByRole('button', { name: 'Contra' }));
   await waitFor(() => {
     const auction = within(section('Votação'))
-      .getByText('Dar lance neste leilão', { selector: '.decision-name' })
+      .getByText('Dar lance neste leilão', { selector: '.text' })
       .closest('li');
     expect(
       within(auction ?? document.body)
         .getByText('owner')
         .closest('li'),
-    ).toHaveAttribute('data-choice', 'against');
+    ).toHaveAttribute('data-tone', 'danger');
   });
   expect(section('Votação')).toHaveTextContent('Rejeitada');
 });
@@ -227,6 +227,6 @@ test('records a planned bid and moves the card by hand', async () => {
   fireEvent.click(within(move).getByRole('button', { name: 'Mover' }));
   await dialogClosed();
   await waitFor(() => {
-    expect(document.querySelector('[data-part="board-column"]')).toHaveTextContent('Em análise');
+    expect(screen.getByText('Em análise', { selector: '.pill' })).toBeVisible();
   });
 });

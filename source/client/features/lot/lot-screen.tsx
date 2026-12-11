@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import type { LotAnchor } from '#source/client/features/lot/lot-anchor.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import { loadLot } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
@@ -80,12 +81,10 @@ function LotContent(props: LotContentProps): ReactNode {
     setTab(LotTab.DECIDE);
     setIsRecordingBid(true);
   };
-  const check = (headingId: string): void => {
+  const check = (anchor: LotAnchor): void => {
     setTab(LotTab.CHECK);
     requestAnimationFrame(() => {
-      document
-        .querySelector(`#${headingId}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector(`#${anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   };
   return (

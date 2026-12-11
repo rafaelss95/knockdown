@@ -16,7 +16,14 @@ import { DataView } from '#source/client/design-system/data-view.tsx';
 import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
+import { FigureList } from '#source/client/design-system/figure-list.tsx';
+import { FieldRow } from '#source/client/design-system/form-section.tsx';
+import { Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { PageForm } from '#source/client/design-system/page-form.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { enumValue } from '#source/client/enums.ts';
 import {
   basisPointsToField,
@@ -61,8 +68,8 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
     }
   };
   return (
-    <div className="simulation">
-      <form className="form-page" onSubmit={submit}>
+    <Stack gap={Space.XLARGE}>
+      <PageForm actions={<Button isSubmit>{copy.runSimulation}</Button>} isPlain onSubmit={submit}>
         <SelectField
           defaultValue={lot.opportunity.shareMode}
           label={copy.shareMode}
@@ -70,7 +77,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
           options={shareModeOptions}
         />
         {rows.map((row, index) => (
-          <div className="field-row" key={row.key}>
+          <FieldRow key={row.key}>
             <MoneyField
               defaultValue={row.contribution}
               label={`${copy.member} ${String(index + 1)} · ${copy.maximumContribution}`}
@@ -81,53 +88,43 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
               label={`${copy.member} ${String(index + 1)} · ${copy.typedShare}`}
               name="share"
             />
-          </div>
+          </FieldRow>
         ))}
         <ProblemList problems={problems} />
-        <div className="dialog-actions">
-          <Button isSubmit>{copy.runSimulation}</Button>
-        </div>
-      </form>
+      </PageForm>
       {simulated == null ? null : <SimulationResult simulated={simulated} />}
-    </div>
+    </Stack>
   );
 }
 
 function SimulationResult(props: SimulationResultProps): ReactNode {
   const { plan } = props.simulated;
   return (
-    <section aria-labelledby="simulation-title" className="panel">
-      <h2 id="simulation-title">{copy.simulationResult}</h2>
+    <Panel look={PanelStyle.PLAIN} title={copy.simulationResult}>
       {props.simulated.problems.length > 0 ? (
-        <ul className="stack">
+        <List gap={Space.LARGE}>
           {props.simulated.problems.map((problem) => (
-            <li key={problem} className="warning">
-              {groupProblemLabel(problem)}
-            </li>
+            <ListItem key={problem}>
+              <Text size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+                {groupProblemLabel(problem)}
+              </Text>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       ) : null}
       {plan ? (
         <>
-          <dl className="figures">
-            <div className="figure-item">
-              <dt>{copy.bidAmount}</dt>
-              <dd>{formatMoney(props.simulated.bidInCents)}</dd>
-            </div>
-            <div className="figure-item">
-              <dt>{copy.pocketCeiling}</dt>
-              <dd>{formatMoney(plan.pocketCeilingInCents)}</dd>
-            </div>
-            <div className="figure-item">
-              <dt>{copy.pocketBidLimit}</dt>
-              <dd>{formatMoney(plan.pocketBidLimitInCents)}</dd>
-            </div>
-            <div className="figure-item">
-              <dt>{copy.ceiling}</dt>
-              <dd>{formatMoney(plan.groupBidCeilingInCents)}</dd>
-            </div>
-          </dl>
-          <p className="muted">{bindingLabel(plan.bindingLimit)}</p>
+          <FigureList
+            figures={[
+              { label: copy.bidAmount, value: formatMoney(props.simulated.bidInCents) },
+              { label: copy.pocketCeiling, value: formatMoney(plan.pocketCeilingInCents) },
+              { label: copy.pocketBidLimit, value: formatMoney(plan.pocketBidLimitInCents) },
+              { label: copy.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
+            ]}
+          />
+          <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+            {bindingLabel(plan.bindingLimit)}
+          </Paragraph>
           <DataView
             columns={memberColumns(plan.sharesInBasisPoints)}
             name="simulation"
@@ -136,9 +133,11 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
           />
         </>
       ) : (
-        <p className="muted">{copy.calculationPending}</p>
+        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          {copy.calculationPending}
+        </Paragraph>
       )}
-    </section>
+    </Panel>
   );
 }
 
