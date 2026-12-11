@@ -111,6 +111,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
     >
       <TextField
         defaultValue={props.view.details.group.name}
+        hint={copy.groupNameHint}
         isRequired
         label={copy.groupNameLabel}
         name="name"

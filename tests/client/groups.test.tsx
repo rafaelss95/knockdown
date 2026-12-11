@@ -19,6 +19,13 @@ test('lists no group at first and explains how to start', async () => {
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Meus grupos');
   const dialog = await openDialog(document.body, 'Criar grupo');
   expect(within(dialog).getByLabelText('Nome do grupo')).toBeRequired();
+  expect(within(dialog).getByLabelText('Nome do grupo')).toHaveAttribute(
+    'placeholder',
+    'Ex.: Grupo Aracaju',
+  );
+  expect(
+    within(dialog).getByText('Depois de salvar, configure as premissas e convide os sócios.'),
+  ).toBeVisible();
   expect(document.title).toBe('Meus grupos · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

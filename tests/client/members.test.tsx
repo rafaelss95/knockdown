@@ -114,6 +114,11 @@ test('lets the admin rename the group and shows the admin in the summary', async
   ).toBeVisible();
   const name = within(edit).getByLabelText('Nome');
   expect(name).toHaveValue('Partners');
+  expect(
+    within(edit).getByText(
+      'O nome aparece no seletor de grupos, nos convites e no e-mail do convite.',
+    ),
+  ).toBeVisible();
   fireEvent.input(name, { target: { value: ' ' } });
   fireEvent.submit(name.closest('form') ?? edit);
   await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(

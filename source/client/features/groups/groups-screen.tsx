@@ -64,6 +64,7 @@ function NewGroupDialog(): ReactNode {
   };
   return (
     <FormDialog
+      description={copy.createGroupHelp}
       doneText={copy.groupCreated}
       isSaving={isSaving}
       onSubmit={submit}
@@ -75,7 +76,12 @@ function NewGroupDialog(): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
-      <TextField isRequired label={copy.groupName} name="name" />
+      <TextField
+        isRequired
+        label={copy.groupName}
+        name="name"
+        placeholder={copy.groupNamePlaceholder}
+      />
     </FormDialog>
   );
 }
