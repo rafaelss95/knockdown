@@ -5,7 +5,7 @@ import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { MissingScreen } from '#source/client/features/missing/missing-screen.tsx';
+import { MissingScreen } from '#source/client/features/common/missing-screen.tsx';
 import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
 import { useSessionExpired } from '#source/client/session.ts';
 import { ApiProblem } from '#source/contract/api.ts';

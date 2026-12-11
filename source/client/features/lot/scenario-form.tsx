@@ -9,8 +9,8 @@ import { NumberField } from '#source/client/design-system/fields/number-field.ts
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields.tsx';
 import { centsToField, moneyOrDash } from '#source/client/format.ts';
 import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';

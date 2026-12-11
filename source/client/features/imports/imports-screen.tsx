@@ -4,13 +4,13 @@ import { useParams } from 'react-router';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
 import { copy } from '#source/client/copy.ts';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
 import { ModalDialog } from '#source/client/design-system/dialog.tsx';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { Text, TextTone } from '#source/client/design-system/text.tsx';
-import { TitledPanel } from '#source/client/design-system/titled-panel.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
 import {
   countIn,
   FormatList,
@@ -66,37 +66,41 @@ function ImportContent(props: ImportContentProps): ReactNode {
         subtitle={copy.importHelp}
         title={copy.imports}
       />
-      <TitledPanel title={copy.listDownload}>
-        <Text tone={TextTone.NOTE}>
+      <Panel look={PanelStyle.PLAIN} title={copy.listDownload}>
+        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
           {check == null
             ? copy.emptyActivity
             : `${formatShortMoment(check.activity.createdAt)} · ${textIn(check, 'state')} · ${
                 countIn(check, 'isAvailable') === 1 ? copy.listAvailable : copy.listRefused
               }`}
-        </Text>
-      </TitledPanel>
-      <TitledPanel title={copy.lastRun}>
+        </Paragraph>
+      </Panel>
+      <Panel look={PanelStyle.PLAIN} title={copy.lastRun}>
         {latest == null ? (
-          <Text tone={TextTone.NOTE}>{copy.emptyActivity}</Text>
+          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+            {copy.emptyActivity}
+          </Paragraph>
         ) : (
           <>
-            <Text tone={TextTone.NOTE}>
+            <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
               {formatShortMoment(latest.activity.createdAt)} · {textIn(latest, 'origin')}
-            </Text>
+            </Paragraph>
             <RunCounters entry={latest} />
           </>
         )}
-      </TitledPanel>
+      </Panel>
       {runs.length > 0 ? (
-        <TitledPanel title={copy.runHistory}>
-          <Text tone={TextTone.NOTE}>{copy.runFileNote}</Text>
-          <DataTable
+        <Panel look={PanelStyle.PLAIN} title={copy.runHistory}>
+          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+            {copy.runFileNote}
+          </Paragraph>
+          <DataView
             columns={runColumns(props.groupId, props.view.importFileIds)}
             name="imports"
             rowKey={(entry) => contentKey(entry.activity)}
             rows={runs}
           />
-        </TitledPanel>
+        </Panel>
       ) : null}
       <ModalDialog
         isCloseShown={false}
@@ -115,7 +119,9 @@ function ImportContent(props: ImportContentProps): ReactNode {
         onOpenChange={setIsFormatShown}
         title={copy.expectedFormat}
       >
-        <Text tone={TextTone.NOTE}>{copy.expectedFormatNote}</Text>
+        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          {copy.expectedFormatNote}
+        </Paragraph>
         <FormatList />
       </ModalDialog>
     </>

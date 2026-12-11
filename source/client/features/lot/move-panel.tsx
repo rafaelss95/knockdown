@@ -7,8 +7,8 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { FormError, formText } from '#source/client/forms.ts';
 import { boardColumns } from '#source/domain/board.ts';
 

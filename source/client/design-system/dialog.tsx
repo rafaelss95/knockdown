@@ -9,7 +9,7 @@ import { ButtonContent, buttonLook } from '#source/client/design-system/button.t
 import { FormEdit } from '#source/client/design-system/form-edit.ts';
 import { Icon, IconKind as Icons } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
-import { usePhoneScreen } from '#source/client/view-preference.ts';
+import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 
 export function Dialog(props: DialogProps): ReactNode {
   const [isOwnOpen, setIsOwnOpen] = useState(false);

@@ -1,17 +1,26 @@
 import type { ReactNode } from 'react';
 import { problemText } from '#source/client/copy.ts';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
+import { List, ListItem } from '#source/client/design-system/list.tsx';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 
 export function ProblemList(props: ProblemListProps): ReactNode {
   return props.problems.length > 0 ? (
-    <ul className="stack" role="alert">
+    <List isAlert>
       {props.problems.map((problem) => (
-        <li key={problem} className="problem">
-          <Icon kind={IconKind.ALERT} />
-          <span>{problemText(problem)}</span>
-        </li>
+        <ListItem key={problem}>
+          <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.SMALL}>
+            <Text tone={TextTone.DANGER}>
+              <Icon kind={IconKind.ALERT} />
+            </Text>
+            <Text size={TextSize.BODY} tone={TextTone.DANGER}>
+              {problemText(problem)}
+            </Text>
+          </Stack>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   ) : null;
 }
 

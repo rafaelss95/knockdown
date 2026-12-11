@@ -23,12 +23,12 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { basisPointsToField, centsToField } from '#source/client/format.ts';
 import {
   formText,

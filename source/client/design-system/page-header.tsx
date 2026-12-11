@@ -1,7 +1,17 @@
 import type { ReactNode } from 'react';
-import { AccountMenu, MenuPlacement } from '#source/client/features/shell/account-menu.tsx';
+import { createContext, useContext } from 'react';
+import {
+  Heading,
+  HeadingLevel,
+  TextSize,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
+
+const PageHeaderAccessoryContext = createContext<ReactNode>(null);
+export const PageHeaderAccessory = PageHeaderAccessoryContext.Provider;
 
 export function PageHeader(props: PageHeaderProps): ReactNode {
+  const accessory = useContext(PageHeaderAccessoryContext);
   return (
     <header className="page-header" data-size={props.isCompact === true ? 'compact' : undefined}>
       {props.breadcrumb ? (
@@ -9,11 +19,18 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
           {props.breadcrumb}
         </nav>
       ) : null}
-      <h1 className="page-title" id={props.titleId}>
-        {props.title}
-      </h1>
+      <div className="page-title">
+        <Heading
+          id={props.titleId}
+          level={HeadingLevel.ONE}
+          size={TextSize.DISPLAY}
+          weight={TextWeight.BOLD}
+        >
+          {props.title}
+        </Heading>
+      </div>
       {props.actions ? <div className="page-actions">{props.actions}</div> : null}
-      <AccountMenu placement={MenuPlacement.PAGE} />
+      {accessory}
       {props.subtitle ? <div className="page-subtitle">{props.subtitle}</div> : null}
       {props.details ? <div className="page-details">{props.details}</div> : null}
     </header>

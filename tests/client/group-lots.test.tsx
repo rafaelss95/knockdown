@@ -132,7 +132,7 @@ test('pages through a long list as it scrolls', async () => {
   openApplication(`/groups/${groupId}`);
   await waitFor(
     () => {
-      expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+      expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
     },
     { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
   );
@@ -167,7 +167,7 @@ test('offers to try again when the next page of lots fails', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
   await waitFor(
     () => {
-      expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(LONG_LIST_COUNT);
+      expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
     },
     { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
   );
@@ -200,7 +200,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
   });
   await waitFor(() => {
-    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(1);
+    expect(lotRows()).toHaveLength(1);
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await chooseOption(screen.getByRole('combobox', { name: 'Ordenar por' }), 'maior desconto');
@@ -246,7 +246,7 @@ test('filters by state, city, neighborhood, garage, and floor and clears the sea
     );
   });
   await waitFor(() => {
-    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(1);
+    expect(lotRows()).toHaveLength(1);
   });
   expect(screen.getByRole('button', { name: 'Filtros · 5' })).toBeVisible();
   const search = screen.getByRole('searchbox', { name: 'Lote, bairro ou matrícula' });
@@ -465,7 +465,7 @@ test('filters the lots by a price range and shows the chosen values', async () =
     expect(window.location.search).toBe('?maximumPrice=100000');
   });
   await waitFor(() => {
-    expect(document.querySelectorAll('.lots-table tbody tr')).toHaveLength(1);
+    expect(lotRows()).toHaveLength(1);
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -521,3 +521,8 @@ type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
 type ObserverEntry = {
   isIntersecting: boolean;
 };
+
+function lotRows(): readonly HTMLElement[] {
+  const [, body] = screen.getAllByRole('rowgroup');
+  return body == null ? [] : within(body).getAllByRole('row');
+}

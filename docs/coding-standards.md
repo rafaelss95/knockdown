@@ -109,7 +109,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A confirmation asks a question that starts with "Tem certeza que deseja", then says what happens, and offers Cancelar and Confirmar.
 - Every save shows a spinner in its button until the answer comes back.
 - Every behavior asked for gets a test that shows it.
-- Screens compose the components in `source/client/design-system` and render no native tag. Text, TitledPanel, Surface, SplitLayout, and the other parts carry the markup. A table is a DataTable.
+- Screens compose the components in `source/client/design-system` and render no native tag. Text, TitledPanel, Surface, SplitLayout, and the other parts carry the markup. A table is a DataView.
 - Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in `source/client/design-system/fields`, the select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
 - Each kind of value has its own field component, one per file in `source/client/design-system/fields`, such as `MoneyField`, `NumberField`, or `PostalCodeField`. A field does not take a kind prop.
 - A form error shows in the danger color with an alert icon. A warning about the analysis keeps the highlight color.
@@ -193,7 +193,7 @@ These checks complement the prose rules above. They run in `npm run check:source
 | Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                | `source/checks/architecture-rules.ts`   |
 | An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints          | `source/checks/endpoint-rules.ts`       |
 | Native inputs, selects, textareas, and buttons live only in the field and control components                                                                 | `source/checks/native-control-rules.ts` |
-| Screens render no native tag and compose design system parts, tables live only in DataTable, and a link that looks like a button is a ButtonLink             | `source/checks/markup-rules.ts`         |
+| Screens render no native tag and compose design system parts, tables live only in DataView, and a link that looks like a button is a ButtonLink              | `source/checks/markup-rules.ts`         |
 | Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label | `tests/client/clean-markup.ts`          |
 
 ## Dependencies and commits

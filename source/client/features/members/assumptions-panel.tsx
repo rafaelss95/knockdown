@@ -11,7 +11,7 @@ import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { basisPointsToField, centsToField, parseCents } from '#source/client/format.ts';
 import {
   formTexts,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { LotAnalysis } from '#source/contract/shared.ts';
 import {
   copy,
@@ -8,7 +8,7 @@ import {
   scenarioCaseLabel,
   scenarioCasesNote,
 } from '#source/client/copy.ts';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { formatMoney, formatPercent } from '#source/client/format.ts';
 import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases.ts';
@@ -16,48 +16,48 @@ import { annualizedReturn, caseSettings } from '#source/domain/scenario-cases.ts
 const resultColumns: readonly DataColumn<ResultLine>[] = [
   { label: copy.metric, value: (line) => line.metric },
   { label: copy.formula, value: (line) => line.formula },
-  { isNumber: true, label: copy.result, value: (line) => line.value },
+  { isNumeric: true, label: copy.result, value: (line) => line.value },
 ];
 const caseColumns: readonly DataColumn<CaseLine>[] = [
   { label: copy.scenarioCase, value: (line) => scenarioCaseLabel(line.scenarioCase) },
   {
-    isNumber: true,
+    isNumeric: true,
     label: copy.monthsColumn,
     value: (line) => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
   },
-  { isNumber: true, label: copy.salePrice, value: (line) => formatMoney(line.salePriceInCents) },
-  { isNumber: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
+  { isNumeric: true, label: copy.salePrice, value: (line) => formatMoney(line.salePriceInCents) },
+  { isNumeric: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
   {
-    isNumber: true,
+    isNumeric: true,
     label: copy.returnOnTotalCost,
     value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
   },
   {
-    isNumber: true,
+    isNumeric: true,
     label: copy.annualizedReturn,
     value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
   },
 ];
 const shortCaseColumns: readonly DataColumn<CaseLine>[] = [
   { label: copy.scenarioCase, value: (line) => scenarioCaseLabel(line.scenarioCase) },
-  { isNumber: true, label: copy.caseSale, value: (line) => formatMoney(line.salePriceInCents) },
-  { isNumber: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
+  { isNumeric: true, label: copy.caseSale, value: (line) => formatMoney(line.salePriceInCents) },
+  { isNumeric: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
   {
-    isNumber: true,
+    isNumeric: true,
     label: copy.caseReturn,
     value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
   },
   {
-    isNumber: true,
+    isNumeric: true,
     label: copy.caseYear,
     value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
   },
 ];
 const sensitivityColumns: readonly DataColumn<SensitivityLine>[] = [
   { label: copy.salePrice, value: (line) => line.heading },
-  { isNumber: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
+  { isNumeric: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
   {
-    isNumber: true,
+    isNumeric: true,
     label: copy.returnOnTotalCost,
     value: (line) => formatPercent(line.returnInBasisPoints),
   },
@@ -106,7 +106,7 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
   return (
     <section aria-labelledby="results-title" className="panel">
       <h2 id="results-title">{copy.scenario}</h2>
-      <DataTable
+      <DataView
         columns={resultColumns}
         name="results"
         rowKey={(line) => line.metric}
@@ -127,7 +127,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
   return props.analysis.scenarioCases.length > 0 ? (
     <section aria-labelledby="cases-title" className="panel">
       <h2 id="cases-title">{copy.scenarioCases}</h2>
-      <DataTable
+      <DataView
         columns={shortCaseColumns}
         isCardsOnly
         name="cases"
@@ -158,7 +158,7 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
   return props.analysis.scenarioCases.length > 0 ? (
     <>
       <h3>{copy.scenarioCases}</h3>
-      <DataTable
+      <DataView
         columns={caseColumns}
         isCardsOnly
         name="cases"
@@ -216,7 +216,7 @@ function Sensitivity(props: ResultsPanelProps): ReactNode {
   return (
     <>
       <h3>{copy.sensitivity}</h3>
-      <DataTable
+      <DataView
         columns={sensitivityColumns}
         name="sensitivity"
         rowKey={(line) => line.heading}

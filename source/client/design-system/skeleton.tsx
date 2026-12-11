@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
-import { usePhoneScreen } from '#source/client/view-preference.ts';
+import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 
 export enum SkeletonVariant {
   FORM = 'form',

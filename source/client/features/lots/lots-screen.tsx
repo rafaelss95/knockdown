@@ -11,14 +11,20 @@ import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.
 import { SearchBox } from '#source/client/design-system/fields/search-box.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { useInfiniteList } from '#source/client/design-system/infinite-list.ts';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import {
   ListSkeleton,
   ScreenSkeleton,
   SkeletonVariant,
 } from '#source/client/design-system/skeleton.tsx';
+import {
+  ListView,
+  saveListView,
+  storedListView,
+  usePhoneScreen,
+} from '#source/client/design-system/view-preference.ts';
 import { ViewToggle } from '#source/client/design-system/view-toggle.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { NewLotForm } from '#source/client/features/common/new-lot-form.tsx';
 import { TargetForm } from '#source/client/features/common/target-form.tsx';
 import { ChangesStrip } from '#source/client/features/lots/changes-strip.tsx';
@@ -31,12 +37,6 @@ import { formatPercent } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { groupLotsPath, importPath } from '#source/client/paths.ts';
-import {
-  ListView,
-  saveListView,
-  storedListView,
-  usePhoneScreen,
-} from '#source/client/view-preference.ts';
 import { listQuery } from '#source/contract/list-query.ts';
 
 const LOTS_SCREEN = 'lots';

@@ -1,22 +1,30 @@
 import type { ReactNode } from 'react';
-import { contentKey } from '#source/client/keys.ts';
+import { Definition, DefinitionList } from '#source/client/design-system/list.tsx';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 
 export function FigureList(props: FigureListProps): ReactNode {
   return (
-    <dl className="figures">
+    <DefinitionList isGrid>
       {props.figures.map((figure) => (
-        <div key={contentKey(figure)} className="figure-item">
-          <dt>{figure.label}</dt>
-          <dd data-tone={figure.tone ?? false}>{figure.value}</dd>
-        </div>
+        <Definition
+          key={figure.label}
+          term={
+            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+              {figure.label}
+            </Text>
+          }
+        >
+          <Text isNumeric size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
+            {figure.value}
+          </Text>
+        </Definition>
       ))}
-    </dl>
+    </DefinitionList>
   );
 }
 
 type Figure = {
   label: string;
-  tone?: string | null;
   value: string;
 };
 

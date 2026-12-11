@@ -7,7 +7,7 @@ import { copy, defaultPlaceholder } from '#source/client/copy.ts';
 import { ButtonSize } from '#source/client/design-system/button.tsx';
 import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { basisPointsToField } from '#source/client/format.ts';
 import { optionalBasisPoints } from '#source/client/forms.ts';
 import { defaultAssumptions } from '#source/contract/shared.ts';

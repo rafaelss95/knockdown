@@ -14,8 +14,8 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
 import { FormError, formText, submittedForm } from '#source/client/forms.ts';
 import {

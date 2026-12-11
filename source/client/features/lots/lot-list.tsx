@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import type { Lot } from '#source/domain/lot.ts';
 import {
@@ -14,7 +14,12 @@ import {
 } from '#source/client/copy.ts';
 import { IconButton, IconButtonShape } from '#source/client/design-system/button.tsx';
 import { CoverLink } from '#source/client/design-system/cover-link.tsx';
-import { DataTable, TableLook } from '#source/client/design-system/data-table.tsx';
+import {
+  ColumnEmphasis,
+  ColumnWidth,
+  DataView,
+  DataViewLook,
+} from '#source/client/design-system/data-view.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
 import { MiniRuler } from '#source/client/features/common/mini-ruler.tsx';
@@ -34,10 +39,10 @@ import { VoteChoice } from '#source/domain/decision.ts';
 
 export function LotTable(props: LotListProps): ReactNode {
   return (
-    <DataTable
+    <DataView
       columns={lotColumns(props.onChanged)}
       isTableOnly
-      look={TableLook.LOTS}
+      look={DataViewLook.FRAMED}
       name="lots"
       rowKey={(item) => item.opportunity.id}
       rows={props.items}
@@ -47,39 +52,50 @@ export function LotTable(props: LotListProps): ReactNode {
 
 function lotColumns(onChanged: () => void): readonly DataColumn<OpportunityListItem>[] {
   return [
-    { cellClass: 'cell-lot', label: copy.columnLot, value: (item) => <LotIdentity item={item} /> },
     {
-      cellClass: 'cell-verdict',
+      label: copy.columnLot,
+      value: (item) => <LotIdentity item={item} />,
+      width: ColumnWidth.XLARGE,
+    },
+    {
       label: copy.columnVerdict,
       value: (item) => <LotVerdict item={item} />,
+      width: ColumnWidth.LARGE,
     },
-    { cellClass: 'cell-notes', label: copy.columnNotes, value: (item) => notesText(item) },
     {
-      cellClass: 'cell-money',
-      isStrong: true,
+      emphasis: ColumnEmphasis.SOFT,
+      label: copy.columnNotes,
+      value: (item) => notesText(item),
+      width: ColumnWidth.LARGE,
+    },
+    {
+      emphasis: ColumnEmphasis.STRONG,
+      isNumeric: true,
       label: copy.columnBid,
       value: (item) => moneyOrDash(item.analysis.judgment.maximumBidInCents),
+      width: ColumnWidth.MEDIUM,
     },
     {
-      cellClass: 'cell-money',
+      isNumeric: true,
       label: copy.columnMinimum,
       value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
+      width: ColumnWidth.MEDIUM,
     },
     {
-      cellClass: 'cell-stage',
       label: copy.columnStage,
       value: (item) => <StageCell item={item} />,
+      width: ColumnWidth.SMALL,
     },
     {
-      cellClass: 'cell-ruler',
       label: copy.columnRuler,
       value: (item) => <MiniRuler analysis={item.analysis} />,
+      width: ColumnWidth.MEDIUM,
     },
     {
-      cellClass: 'cell-action',
       isAction: true,
       label: copy.triage,
       value: (item) => <TriageButtons item={item} onChanged={onChanged} />,
+      width: ColumnWidth.SMALL,
     },
   ];
 }

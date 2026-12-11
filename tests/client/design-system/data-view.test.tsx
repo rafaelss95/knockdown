@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy.ts';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { phoneScreen } from '#tests/client/phone-screen.ts';
 
@@ -12,10 +12,10 @@ const CARD_COUNT = 2;
 test('shows records as a table or as cards and only as cards on a phone', () => {
   const columns = [
     { label: copy.city, value: (row: string) => row },
-    { isNumber: true, label: copy.neighborhood, value: (row: string) => row.length },
+    { isNumeric: true, label: copy.neighborhood, value: (row: string) => row.length },
   ];
   const view = render(
-    <DataTable
+    <DataView
       columns={columns}
       name="parts"
       rowKey={(row) => row}
@@ -29,8 +29,8 @@ test('shows records as a table or as cards and only as cards on a phone', () => 
   expect(screen.getAllByRole('listitem')).toHaveLength(CARD_COUNT);
   view.unmount();
   phoneScreen();
-  render(<DataTable columns={[]} name="empty" rowKey={(row: string) => row} rows={[]} />);
-  render(<DataTable columns={columns} name="phone" rowKey={(row) => row} rows={['Aracaju']} />);
+  render(<DataView columns={[]} name="empty" rowKey={(row: string) => row} rows={[]} />);
+  render(<DataView columns={columns} name="phone" rowKey={(row) => row} rows={['Aracaju']} />);
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByRole('button', { name: copy.viewCards })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

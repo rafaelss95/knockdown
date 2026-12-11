@@ -1,17 +1,21 @@
 import type { ReactNode } from 'react';
-import { useId } from 'react';
+import { List, ListItem, ListMarker } from '#source/client/design-system/list.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
+import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 
 export function HowPanel(props: HowPanelProps): ReactNode {
-  const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="panel">
-      <h2 id={titleId}>{props.title}</h2>
-      <ul className="how-list">
+    <Panel look={PanelStyle.PLAIN} title={props.title}>
+      <List marker={ListMarker.BULLET}>
         {props.points.map((point) => (
-          <li key={point}>{point}</li>
+          <ListItem key={point}>
+            <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+              {point}
+            </Text>
+          </ListItem>
         ))}
-      </ul>
-    </section>
+      </List>
+    </Panel>
   );
 }
 

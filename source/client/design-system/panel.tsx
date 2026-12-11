@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
+import {
+  Heading,
+  HeadingLevel,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+} from '#source/client/design-system/typography.tsx';
 
 export enum PanelStyle {
   FRAMED = 'framed',
@@ -8,21 +16,29 @@ export enum PanelStyle {
 
 export function Panel(props: PanelProps): ReactNode {
   const titleId = useId();
+  const isFramed = props.look === PanelStyle.FRAMED;
   return (
     <section
       aria-labelledby={titleId}
       className="panel"
-      data-part={props.part}
-      data-style={props.look === PanelStyle.FRAMED ? 'framed' : undefined}
+      data-style={isFramed ? 'framed' : undefined}
     >
       <div className="panel-head">
-        <h2
-          className={props.look === PanelStyle.FRAMED ? 'panel-title' : 'panel-label'}
+        <Heading
           id={titleId}
+          isLabel={!isFramed}
+          level={HeadingLevel.TWO}
+          size={isFramed ? TextSize.MEDIUM : TextSize.CAPTION}
+          tone={isFramed ? TextTone.DEFAULT : TextTone.FAINT}
+          weight={isFramed ? TextWeight.SEMIBOLD : TextWeight.REGULAR}
         >
           {props.title}
-        </h2>
-        {props.note ? <span className="panel-note">{props.note}</span> : null}
+        </Heading>
+        {props.note ? (
+          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+            {props.note}
+          </Text>
+        ) : null}
       </div>
       {props.children}
     </section>
@@ -33,6 +49,5 @@ type PanelProps = {
   children: ReactNode;
   look: PanelStyle;
   note?: ReactNode;
-  part?: string;
   title: string;
 };

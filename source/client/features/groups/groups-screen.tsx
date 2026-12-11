@@ -9,9 +9,9 @@ import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx'
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { GroupList } from '#source/client/features/groups/group-list.tsx';
 import { formText } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';

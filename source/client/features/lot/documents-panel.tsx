@@ -7,7 +7,7 @@ import { ButtonSize, RowButton } from '#source/client/design-system/button.tsx';
 import { LinkField } from '#source/client/design-system/fields/link-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formText } from '#source/client/forms.ts';
 
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {

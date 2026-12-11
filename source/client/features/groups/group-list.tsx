@@ -4,7 +4,7 @@ import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { Text, TextTone } from '#source/client/design-system/text.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import { groupLotsPath } from '#source/client/paths.ts';
 
 export function GroupList(props: GroupListProps): ReactNode {
@@ -32,7 +32,9 @@ export function GroupList(props: GroupListProps): ReactNode {
       ))}
     </ul>
   ) : (
-    <Text tone={TextTone.EMPTY}>{copy.emptyGroups}</Text>
+    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      {copy.emptyGroups}
+    </Paragraph>
   );
 }
 

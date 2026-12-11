@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { PrintedParts } from '#source/client/features/lot/dossier-layout.tsx';
 import type { DossierView, LotPageView } from '#source/contract/api.ts';
 import type { CostLineKind } from '#source/domain/cost-line.ts';
@@ -9,10 +9,10 @@ import type { FieldView } from '#source/domain/lot-evidence.ts';
 import { loadDossier } from '#source/client/api/lots.ts';
 import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
+import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
-import { TitledPanel } from '#source/client/design-system/titled-panel.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { ChecklistPanel } from '#source/client/features/lot/checklist-panel.tsx';
 import { DebtsSummary } from '#source/client/features/lot/debts-panel.tsx';
 import {
@@ -37,7 +37,7 @@ const costColumns: readonly DataColumn<CostRow>[] = [
   { label: copy.metric, value: (line) => line.label },
   { label: copy.formula, value: (line) => costKindLabel(line.kind) },
   { label: copy.evidence, value: (line) => evidenceLabel(line.evidence) },
-  { isNumber: true, label: copy.result, value: (line) => formatMoney(line.amountInCents) },
+  { isNumeric: true, label: copy.result, value: (line) => formatMoney(line.amountInCents) },
 ];
 const factColumns: readonly DataColumn<FieldView>[] = [
   { label: copy.label, value: (entry) => lotFieldLabel(entry.field) },
@@ -97,18 +97,18 @@ function DossierContent(props: DossierContentProps): ReactNode {
       <PrintPart isHidden={!printed.isCostSheetPrinted}>
         <CostTable view={view.lot} />
       </PrintPart>
-      <TitledPanel title={copy.saleTerms}>
+      <Panel look={PanelStyle.PLAIN} title={copy.saleTerms}>
         <SaleTermsFigures terms={view.lot.saleTerms} />
-      </TitledPanel>
+      </Panel>
       <FactsTable view={view.lot} />
       <TasksPanel view={view.lot} />
       <ChecklistPanel onView={props.onLot} view={view.lot} />
-      <TitledPanel title={copy.debtList}>
+      <Panel look={PanelStyle.PLAIN} title={copy.debtList}>
         <DebtsSummary onRemove={null} view={view.lot} />
-      </TitledPanel>
-      <TitledPanel title={copy.professionalReviews}>
+      </Panel>
+      <Panel look={PanelStyle.PLAIN} title={copy.professionalReviews}>
         <ReviewsSummary view={view.lot} />
-      </TitledPanel>
+      </Panel>
       <PrintPart isHidden={!printed.isHistoryPrinted}>
         <HistoryPanel view={view.lot} />
       </PrintPart>
@@ -133,27 +133,27 @@ function CostTable(props: DossierPartProps): ReactNode {
     });
   }
   return (
-    <TitledPanel title={copy.costSheet}>
-      <DataTable
+    <Panel look={PanelStyle.PLAIN} title={copy.costSheet}>
+      <DataView
         columns={costColumns}
         name="dossier-costs"
         rowKey={(line) => line.label}
         rows={lines}
       />
-    </TitledPanel>
+    </Panel>
   );
 }
 
 function FactsTable(props: DossierPartProps): ReactNode {
   return (
-    <TitledPanel title={copy.lotFacts}>
-      <DataTable
+    <Panel look={PanelStyle.PLAIN} title={copy.lotFacts}>
+      <DataView
         columns={factColumns}
         name="dossier-facts"
         rowKey={(entry) => entry.field}
         rows={props.view.fields}
       />
-    </TitledPanel>
+    </Panel>
   );
 }
 

@@ -20,7 +20,7 @@ import {
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { contentKey } from '#source/client/keys.ts';
 import {
   confirmedFieldCount,

@@ -7,6 +7,8 @@ import { copy } from '#source/client/copy.ts';
 import { useCurrentGroupId } from '#source/client/current-group.ts';
 import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { PageHeaderAccessory } from '#source/client/design-system/page-header.tsx';
+import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 import { AccountMenu, MenuPlacement } from '#source/client/features/shell/account-menu.tsx';
 import { BrandMark } from '#source/client/features/shell/brand-mark.tsx';
 import {
@@ -21,7 +23,6 @@ import {
 } from '#source/client/paths.ts';
 import { useSignedOut } from '#source/client/session.ts';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme.ts';
-import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 const MENU_OFFSET_IN_PIXELS = 8;
 const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
@@ -41,7 +42,9 @@ export function Shell(props: ShellProps): ReactNode {
         <OfflineStrip />
         <div className="shell-scroll">
           <main className="content" id="content">
-            {props.children}
+            <PageHeaderAccessory value={<AccountMenu placement={MenuPlacement.PAGE} />}>
+              {props.children}
+            </PageHeaderAccessory>
           </main>
         </div>
         {showsNavigation ? <TabBar /> : null}

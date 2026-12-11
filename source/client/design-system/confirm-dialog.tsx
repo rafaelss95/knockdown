@@ -3,6 +3,7 @@ import type { IconKind } from '#source/client/design-system/icon.tsx';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { Dialog, ModalDialog } from '#source/client/design-system/dialog.tsx';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
   return (
@@ -56,7 +57,9 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
 function ConfirmBody(props: ConfirmBodyProps): ReactNode {
   return (
     <div className="dialog-form">
-      <p className="dialog-text">{props.text}</p>
+      <Paragraph size={TextSize.MEDIUM} tone={TextTone.SOFT}>
+        {props.text}
+      </Paragraph>
       <div className="dialog-actions">
         <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
           {copy.cancel}

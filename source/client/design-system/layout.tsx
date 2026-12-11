@@ -1,0 +1,94 @@
+import type { ReactNode } from 'react';
+import { createElement } from 'react';
+
+export enum Space {
+  LARGE = 'large',
+  MEDIUM = 'medium',
+  NONE = 'none',
+  SMALL = 'small',
+  XLARGE = 'xlarge',
+  XSMALL = 'xsmall',
+  XXLARGE = 'xxlarge',
+  XXSMALL = 'xxsmall',
+}
+
+export enum Direction {
+  COLUMN = 'column',
+  ROW = 'row',
+}
+
+export enum Alignment {
+  BASELINE = 'baseline',
+  CENTER = 'center',
+  END = 'end',
+  START = 'start',
+  STRETCH = 'stretch',
+}
+
+export enum Justification {
+  BETWEEN = 'between',
+  CENTER = 'center',
+  END = 'end',
+  START = 'start',
+}
+
+export enum StackElement {
+  ARTICLE = 'article',
+  ASIDE = 'aside',
+  DIV = 'div',
+  FOOTER = 'footer',
+  HEADER = 'header',
+  NAVIGATION = 'nav',
+  SECTION = 'section',
+}
+
+export enum ColumnSize {
+  LARGE = 'large',
+  MEDIUM = 'medium',
+  SMALL = 'small',
+}
+
+export function Stack(props: StackProps): ReactNode {
+  return createElement(
+    props.element ?? StackElement.DIV,
+    {
+      'aria-label': props.label,
+      'aria-labelledby': props.labelledBy,
+      className: 'stack',
+      'data-align': props.align,
+      'data-direction': props.direction === Direction.ROW ? 'row' : undefined,
+      'data-gap': props.gap ?? Space.MEDIUM,
+      'data-grow': props.isGrowing === true ? 'true' : undefined,
+      'data-justify': props.justify,
+      'data-wrap': props.isWrapped === true ? 'true' : undefined,
+    },
+    props.children,
+  );
+}
+
+export function Grid(props: GridProps): ReactNode {
+  return (
+    <div className="grid" data-columns={props.columnSize} data-gap={props.gap ?? Space.MEDIUM}>
+      {props.children}
+    </div>
+  );
+}
+
+type StackProps = {
+  align?: Alignment | undefined;
+  children: ReactNode;
+  direction?: Direction | undefined;
+  element?: StackElement | undefined;
+  gap?: Space | undefined;
+  isGrowing?: boolean | undefined;
+  isWrapped?: boolean | undefined;
+  justify?: Justification | undefined;
+  label?: string | undefined;
+  labelledBy?: string | undefined;
+};
+
+type GridProps = {
+  children: ReactNode;
+  columnSize: ColumnSize;
+  gap?: Space | undefined;
+};

@@ -21,8 +21,8 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { TextAreaField } from '#source/client/design-system/fields/text-area-field.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { centsToField } from '#source/client/format.ts';
 import { FormError, formText, formTexts, optionalCents } from '#source/client/forms.ts';
 import { contentKey } from '#source/client/keys.ts';

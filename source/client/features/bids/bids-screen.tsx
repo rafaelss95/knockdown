@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { BidsView } from '#source/contract/api.ts';
 import type { GroupBid } from '#source/contract/shared.ts';
 import { loadBids } from '#source/client/api/groups.ts';
 import { bidStatusLabel, bidsSummaryText, copy } from '#source/client/copy.ts';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
 import { HowPanel } from '#source/client/design-system/how-panel.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { Surface } from '#source/client/design-system/surface.tsx';
 import { BidLot } from '#source/client/features/bids/bid-lot.tsx';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { formatMoney, moneyOrDash } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
@@ -27,14 +27,14 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
   return [
     { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
     {
-      isNumber: true,
+      isNumeric: true,
       label: copy.groupValue,
       value: (item) => formatMoney(item.bid.amountInCents),
     },
-    { isNumber: true, label: copy.myShare, value: (item) => myShareText(item) },
+    { isNumeric: true, label: copy.myShare, value: (item) => myShareText(item) },
     { label: copy.bidder, value: (item) => item.bidderName ?? copy.bidderPending },
-    { isNumber: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
-    { isNumber: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
+    { isNumeric: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
+    { isNumeric: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
     {
       label: copy.bidStatus,
       value: (item) => (
@@ -80,7 +80,7 @@ function BidsContent(props: BidsContentProps): ReactNode {
       <PageHeader subtitle={bidsSummaryText(bids.length, aboveCount)} title={copy.bids} />
       {bids.length > 0 ? (
         <Surface label={copy.bids}>
-          <DataTable
+          <DataView
             columns={bidColumns(props.onChanged)}
             name="bids"
             rowKey={(item) => item.bid.id}

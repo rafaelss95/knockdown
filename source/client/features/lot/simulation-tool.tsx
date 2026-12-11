@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { FormSubmit } from '#source/client/forms.ts';
 import type {
   GroupSimulationRequest,
@@ -12,7 +12,7 @@ import { simulateGroup } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
 import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy.ts';
 import { Button } from '#source/client/design-system/button.tsx';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
 import { DecimalField } from '#source/client/design-system/fields/decimal-field.tsx';
 import { MoneyField } from '#source/client/design-system/fields/money-field.tsx';
 import { SelectField } from '#source/client/design-system/fields/select-field.tsx';
@@ -128,7 +128,7 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
             </div>
           </dl>
           <p className="muted">{bindingLabel(plan.bindingLimit)}</p>
-          <DataTable
+          <DataView
             columns={memberColumns(plan.sharesInBasisPoints)}
             name="simulation"
             rowKey={(line) => String(line.number)}
@@ -177,27 +177,27 @@ function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLin
   return [
     { label: copy.member, value: (line) => `${copy.member} ${String(line.number)}` },
     {
-      isNumber: true,
+      isNumeric: true,
       label: copy.shareMode,
       value: (line) => formatPercent(shares[line.number - 1] ?? null),
     },
     {
-      isNumber: true,
+      isNumeric: true,
       label: copy.bidAmount,
       value: (line) => formatMoney(line.member.bidShareInCents),
     },
     {
-      isNumber: true,
+      isNumeric: true,
       label: copy.cashBeforeSale,
       value: (line) => formatMoney(line.member.cashBeforeSaleInCents),
     },
     {
-      isNumber: true,
+      isNumeric: true,
       label: copy.profitShare,
       value: (line) => formatMoney(line.member.profitShareInCents),
     },
     {
-      isNumber: true,
+      isNumeric: true,
       label: copy.shortfall,
       value: (line) => formatMoney(line.member.shortfallInCents),
     },

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { FeedEntry } from '#source/contract/shared.ts';
 import { importFilePath } from '#source/client/api/groups.ts';
 import { caixaHeadings, copy } from '#source/client/copy.ts';
@@ -50,10 +50,10 @@ export function runColumns(
 ): readonly DataColumn<FeedEntry>[] {
   return [
     { label: copy.runWhen, value: (entry) => formatShortMoment(entry.activity.createdAt) },
-    { isNumber: true, label: copy.runNew, value: (entry) => countIn(entry, 'created') },
-    { isNumber: true, label: copy.runChanged, value: (entry) => countIn(entry, 'changed') },
-    { isNumber: true, label: copy.runDelisted, value: (entry) => countIn(entry, 'delisted') },
-    { isNumber: true, label: copy.runRejected, value: (entry) => countIn(entry, 'rejected') },
+    { isNumeric: true, label: copy.runNew, value: (entry) => countIn(entry, 'created') },
+    { isNumeric: true, label: copy.runChanged, value: (entry) => countIn(entry, 'changed') },
+    { isNumeric: true, label: copy.runDelisted, value: (entry) => countIn(entry, 'delisted') },
+    { isNumeric: true, label: copy.runRejected, value: (entry) => countIn(entry, 'rejected') },
     { label: copy.runNotes, value: (entry) => textIn(entry, 'origin') },
     {
       label: copy.runFile,

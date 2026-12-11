@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import type { DataColumn } from '#source/client/design-system/data-table.tsx';
+import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { SettingsView } from '#source/contract/api.ts';
 import { initialsOf } from '#source/client/account.ts';
 import { addMember } from '#source/client/api/groups.ts';
 import { copy } from '#source/client/copy.ts';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { DataTable } from '#source/client/design-system/data-table.tsx';
+import { DataView } from '#source/client/design-system/data-view.tsx';
 import { EmailField } from '#source/client/design-system/fields/email-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formText } from '#source/client/forms.ts';
 
 export function MembersPanel(props: MembersPanelProps): ReactNode {
@@ -18,7 +18,7 @@ export function MembersPanel(props: MembersPanelProps): ReactNode {
   return (
     <section aria-labelledby={titleId} className="panel">
       <h2 id={titleId}>{copy.partners}</h2>
-      <DataTable
+      <DataView
         columns={memberColumns(props.members[0]?.email ?? null)}
         name="members"
         rowKey={(member) => member.email}

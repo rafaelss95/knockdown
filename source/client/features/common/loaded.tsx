@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LoadedView } from '#source/client/loaded-view.ts';
-import { FailurePanel } from '#source/client/design-system/failure-panel.tsx';
+import { FailurePanel } from '#source/client/features/common/failure-panel.tsx';
 
 export function Loaded<T>(props: LoadedProps<T>): ReactNode {
   const handleRetry = props.loaded.reload;

@@ -7,8 +7,8 @@ import { saveScenario, simulateBid } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { useNotify } from '#source/client/design-system/toast.tsx';
-import { useViewAction } from '#source/client/design-system/view-action.ts';
 import { RulerSegments } from '#source/client/features/common/ruler-segments.tsx';
+import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatMoney, formatPercent } from '#source/client/format.ts';
 import {
   rulerGeometry,

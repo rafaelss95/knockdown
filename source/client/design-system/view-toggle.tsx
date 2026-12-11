@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy.ts';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
-import { ListView } from '#source/client/view-preference.ts';
+import { ListView } from '#source/client/design-system/view-preference.ts';
 
 export function ViewToggle(props: ViewToggleProps): ReactNode {
   return (

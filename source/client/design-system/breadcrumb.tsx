@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import { Text } from '#source/client/design-system/typography.tsx';
 
 export function Breadcrumb(props: BreadcrumbProps): ReactNode {
   return (
     <>
-      <a href={props.parentPath}>{props.parentLabel}</a>
+      <TextLink href={props.parentPath}>{props.parentLabel}</TextLink>
       <Icon kind={IconKind.CHEVRON_RIGHT} />
-      <span>{props.current}</span>
+      <Text>{props.current}</Text>
     </>
   );
 }

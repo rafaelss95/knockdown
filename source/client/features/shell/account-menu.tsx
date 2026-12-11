@@ -10,11 +10,11 @@ import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { SegmentedControl } from '#source/client/design-system/segmented-control.tsx';
+import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 import { formText } from '#source/client/forms.ts';
 import { restartOnboarding } from '#source/client/onboarding.ts';
 import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths.ts';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme.ts';
-import { usePhoneScreen } from '#source/client/view-preference.ts';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
 const themeChoices = [

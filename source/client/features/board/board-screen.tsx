@@ -4,7 +4,6 @@ import type { BoardView } from '#source/contract/api.ts';
 import { loadBoard } from '#source/client/api/groups.ts';
 import { boardSummaryText, copy } from '#source/client/copy.ts';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Loaded } from '#source/client/design-system/loaded.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import {
@@ -14,6 +13,7 @@ import {
 } from '#source/client/features/board/board-lanes.tsx';
 import { boardLanes, useBoardMoves } from '#source/client/features/board/board-moves.ts';
 import { TriageRules } from '#source/client/features/board/triage-rules.tsx';
+import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { NewLotForm } from '#source/client/features/common/new-lot-form.tsx';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';

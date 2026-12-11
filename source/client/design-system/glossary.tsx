@@ -1,15 +1,25 @@
 import type { ReactNode } from 'react';
+import { Definition, DefinitionList } from '#source/client/design-system/list.tsx';
+import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography.tsx';
 
 export function Glossary(props: GlossaryProps): ReactNode {
   return (
-    <dl className="glossary">
+    <DefinitionList isDivided>
       {props.entries.map((entry) => (
-        <div className="glossary-entry" key={entry.term}>
-          <dt>{entry.term}</dt>
-          <dd>{entry.definition}</dd>
-        </div>
+        <Definition
+          key={entry.term}
+          term={
+            <Text size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
+              {entry.term}
+            </Text>
+          }
+        >
+          <Text size={TextSize.MEDIUM} tone={TextTone.SOFT}>
+            {entry.definition}
+          </Text>
+        </Definition>
       ))}
-    </dl>
+    </DefinitionList>
   );
 }
 
