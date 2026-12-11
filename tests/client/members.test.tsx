@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { castVote } from '#source/application/votes.ts';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import { DeliveryStatus } from '#source/domain/invitation.ts';
@@ -74,6 +74,26 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   await waitFor(() => {
     expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
   });
+});
+
+test('says no invitation went out when the request to invite fails', async () => {
+  await openMembers();
+  const served = globalThis.fetch;
+  vi.stubGlobal('fetch', async (input: string, options: RequestInit = {}) =>
+    options.method === 'POST' && input.endsWith('/invitations')
+      ? Promise.reject(new TypeError('offline'))
+      : served(input, options),
+  );
+  const invite = await openDialog(document.body, 'Convidar por e-mail');
+  fireEvent.input(within(invite).getByLabelText('E-mail'), {
+    target: { value: 'partner@example.test' },
+  });
+  fireEvent.click(within(invite).getByRole('button', { name: 'Salvar' }));
+  await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
+    'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
 });
 
 test('lets the admin rename the group and shows the admin in the summary', async () => {

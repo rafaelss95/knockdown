@@ -51,8 +51,11 @@ import {
 import { useViewAction } from '#source/client/features/common/view-action.ts';
 import { formatLocalDay } from '#source/client/format.ts';
 import { formText } from '#source/client/forms.ts';
+import { ApiProblem } from '#source/contract/api.ts';
 import { GroupRole } from '#source/domain/group.ts';
 import { DeliveryStatus } from '#source/domain/invitation.ts';
+
+const INVITATION_FAILED = 'invitation-failed';
 
 export function MembersPanel(props: SettingsPartProps): ReactNode {
   const notify = useNotify();
@@ -127,7 +130,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       isSaving={action.isSaving()}
       onOpenChange={setIsOpen}
       onSubmit={submit}
-      problems={action.problems()}
+      problems={invitationProblems(action.problems())}
       submitLabel={copy.save}
       title={copy.inviteByEmail}
       triggerIcon={IconKind.MAIL_PLUS}
@@ -138,6 +141,10 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       <EmailField isRequired label={copy.email} name="email" />
     </FormDialog>
   );
+}
+
+function invitationProblems(problems: readonly string[]): string[] {
+  return problems.map((problem) => (problem === ApiProblem.FAILED ? INVITATION_FAILED : problem));
 }
 
 export function InvitationsPanel(props: SettingsPartProps): ReactNode {

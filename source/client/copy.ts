@@ -848,6 +848,8 @@ export const problemTexts: Readonly<Record<string, string>> = {
   floor: 'Digite um andar de 0 a 99.',
   'group-name': 'Digite um nome de 1 a 60 caracteres.',
   'group-role': 'Escolha admin ou sócio.',
+  'invitation-failed':
+    'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
   'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
   label: 'Digite um nome para a linha de custo.',
   'last-admin': 'O grupo precisa de pelo menos um admin.',
