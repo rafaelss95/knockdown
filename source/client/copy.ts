@@ -140,7 +140,6 @@ export const copy = {
   auctioneer: 'Leiloeiro',
   author: 'Registrado por',
   automaticAuthor: 'Knockdown',
-  automaticEntry: 'Automático',
   awaitingMyVote: 'Só os lotes esperando meu voto',
   awaitingMyVoteChip: 'Esperando meu voto',
   bathroomsMinimum: 'Banheiros',
@@ -1367,10 +1366,12 @@ export function unreadBadgeText(unreadCount: number): string | null {
 }
 
 export function notificationTitle(actorName: string | null, label: string): string {
-  if (actorName == null) {
-    return label;
-  }
-  return `${actorName} ${label.charAt(0).toLocaleLowerCase('pt-BR')}${label.slice(1)}`;
+  const subject = actorName ?? copy.productName;
+  return `${subject} ${label.charAt(0).toLocaleLowerCase('pt-BR')}${label.slice(1)}`;
+}
+
+export function groupNamedText(name: string): string {
+  return `Grupo ${name}`;
 }
 
 export function moveToColumnText(column: string): string {

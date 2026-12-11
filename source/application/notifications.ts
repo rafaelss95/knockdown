@@ -32,6 +32,7 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
   const names = await memberNames(
     ports,
     groups.map((group) => group.id),
+    activities,
   );
   const opportunities = await opportunitiesOf(ports, activities);
   const movedIds = new Set<string>();
@@ -65,12 +66,21 @@ export async function readNotifications(ports: Ports, actor: Person): Promise<No
 async function memberNames(
   ports: Ports,
   groupIds: readonly string[],
+  activities: readonly Activity[],
 ): Promise<ReadonlyMap<string, string>> {
   const names = new Map<string, string>();
   for (const groupId of groupIds) {
     for (const member of await ports.groups.members(groupId)) {
       names.set(member.id, member.displayName);
     }
+  }
+  for (const activity of activities) {
+    const personId = activity.createdBy;
+    if (personId == null || names.has(personId)) {
+      continue;
+    }
+    const person = await ports.people.find(personId);
+    names.set(personId, person?.displayName ?? '');
   }
   return names;
 }

@@ -9,11 +9,11 @@ import { problemsOf } from '#source/client/api/transport';
 import {
   activityLabel,
   copy,
+  groupNamedText,
   notificationsLabel,
   notificationTitle,
   unreadBadgeText,
 } from '#source/client/copy';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import {
   Button,
   ButtonSize,
@@ -146,7 +146,7 @@ function NotificationList(props: NotificationListProps): ReactNode {
 
 function NotificationItem(props: NotificationItemProps): ReactNode {
   const { activity, lotAddress } = props.entry;
-  const detail = [props.entry.groupName, activityDetail(activity)]
+  const detail = [groupNamedText(props.entry.groupName), activityDetail(activity)]
     .filter((part) => part.length > 0)
     .join(' · ');
   const undoneId = props.entry.canUndo ? activity.opportunityId : null;
@@ -171,9 +171,6 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
       title={
         <>
           {notificationTitle(props.entry.actorName, activityLabel(activity.kind))}
-          {activity.isAutomatic ? (
-            <Badge tone={BadgeTone.WARNING}>{copy.automaticEntry}</Badge>
-          ) : null}
           {lotAddress == null || activity.opportunityId == null ? null : (
             <TextLink href={lotPath(activity.opportunityId)}>{lotAddress}</TextLink>
           )}

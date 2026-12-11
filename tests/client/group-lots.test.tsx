@@ -6,8 +6,15 @@ import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { lotPhotoPath } from '#source/client/api/lots';
-import { copy, lotOrderLabel, propertyKindLabel } from '#source/client/copy';
+import {
+  activityLabel,
+  copy,
+  lotOrderLabel,
+  notificationTitle,
+  propertyKindLabel,
+} from '#source/client/copy';
 import { importPath } from '#source/client/paths';
+import { ActivityKind } from '#source/contract/shared';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
@@ -337,7 +344,11 @@ test('undoes an automatic move from the notifications', async () => {
   );
   const sheet = await screen.findByRole('dialog', { name: copy.notifications });
   const undo = await within(sheet).findByRole('button', { name: copy.undo });
-  expect(within(undo.closest('li') ?? document.body).getByText(copy.automaticEntry)).toBeVisible();
+  expect(
+    within(undo.closest('li') ?? document.body).getByText(
+      notificationTitle(null, activityLabel(ActivityKind.CARD_MOVED)),
+    ),
+  ).toBeVisible();
   fireEvent.click(undo);
   await waitFor(() => {
     expect(within(sheet).queryByRole('button', { name: copy.undo })).toBeNull();

@@ -2,7 +2,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { notifications } from '#source/application/notifications';
 import { openSearch, saveSearch } from '#source/application/people';
-import { activityLabel, copy, notificationsLabel, notificationTitle } from '#source/client/copy';
+import {
+  activityLabel,
+  copy,
+  groupNamedText,
+  notificationsLabel,
+  notificationTitle,
+} from '#source/client/copy';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { ActivityKind } from '#source/contract/shared';
 import { liveSockets } from '#tests/client/live-socket';
@@ -36,7 +42,7 @@ test('counts what the others did, lists it in a sheet, and marks it read on open
       notificationTitle(partner.displayName, activityLabel(ActivityKind.SETTINGS_CHANGED)),
     ),
   ).toBeVisible();
-  expect(within(sheet).getByText(new RegExp(group.name, 'u'))).toBeVisible();
+  expect(within(sheet).getByText(new RegExp(groupNamedText(group.name), 'u'))).toBeVisible();
   expect(new URLSearchParams(window.location.search).get('dialog')).toBe('notifications');
   await waitFor(async () => {
     await expect(notifications(worker.ports, owner)).resolves.toMatchObject({ unreadCount: 0 });
