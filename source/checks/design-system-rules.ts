@@ -40,6 +40,70 @@ const textTags = [
   'strong',
   'time',
 ] as const;
+const primitiveFiles = [
+  'avatar.tsx',
+  'badge.tsx',
+  'brand-mark.tsx',
+  'button.tsx',
+  'cell-meter.tsx',
+  'cover-link.tsx',
+  'dot.tsx',
+  'fill-mark.tsx',
+  'icon.tsx',
+  'layout.tsx',
+  'list-sentinel.tsx',
+  'list.tsx',
+  'pill.tsx',
+  'progress-bar.tsx',
+  'segment-bar.tsx',
+  'select-check.tsx',
+  'separator.tsx',
+  'spinner.tsx',
+  'surface.tsx',
+  'text-link.tsx',
+  'thumbnail.tsx',
+  'typography.tsx',
+] as const;
+const compositeMigrationFiles = [
+  'accent-block.tsx',
+  'accordion.tsx',
+  'action-group.tsx',
+  'app-shell.tsx',
+  'avatar-chip.tsx',
+  'avatar-menu.tsx',
+  'breadcrumb.tsx',
+  'callout.tsx',
+  'centered-column.tsx',
+  'collapsible.tsx',
+  'confirm-dialog.tsx',
+  'data-view.tsx',
+  'dialog.tsx',
+  'document-sheet.tsx',
+  'empty-state.tsx',
+  'form-section.tsx',
+  'inline-form.tsx',
+  'kanban.tsx',
+  'link-card.tsx',
+  'media-card.tsx',
+  'menu.tsx',
+  'page-form.tsx',
+  'page-header.tsx',
+  'panel.tsx',
+  'photo-gallery.tsx',
+  'segmented-control.tsx',
+  'select.tsx',
+  'selection-bar.tsx',
+  'skeleton.tsx',
+  'split-layout.tsx',
+  'state-page.tsx',
+  'strip.tsx',
+  'tabs.tsx',
+  'tag-list.tsx',
+  'timeline.tsx',
+  'trigger-row.tsx',
+  'view-toggle.tsx',
+  'wizard.tsx',
+] as const;
 const textPrimitiveFiles = [
   'app-shell.tsx',
   'avatar-menu.tsx',
@@ -111,14 +175,30 @@ function partProblems(filePath: string, text: string): readonly string[] {
   const isTextPrimitive =
     filePath.includes(FIELDS_FOLDER) ||
     textPrimitiveFiles.some((name) => filePath.endsWith(`${sep}${name}`));
+  const isPrimitive =
+    filePath.includes(FIELDS_FOLDER) ||
+    primitiveFiles.some((name) => filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`));
+  const isMigrating = compositeMigrationFiles.some((name) =>
+    filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`),
+  );
+  let hasNativeElement = false;
   visitJsx(source, (name) => {
-    if (isTextPrimitive) {
+    if (!/^[a-z]/u.test(name)) {
       return;
     }
-    if (textTags.some((tag) => tag === name)) {
+    hasNativeElement = true;
+    if (!isPrimitive && !isMigrating) {
+      problems.add(
+        `${filePath} renders a native <${name}>; compose it from the design-system primitives`,
+      );
+    }
+    if (!isTextPrimitive && textTags.some((tag) => tag === name)) {
       problems.add(`${filePath} renders a native <${name}>; use the typography primitives`);
     }
   });
+  if (isMigrating && !hasNativeElement) {
+    problems.add(`${filePath} renders no native element; take it off the composite migration list`);
+  }
   return [...problems];
 }
 

@@ -55,9 +55,10 @@ test('keeps the design system free of the app and its text in the typography pri
     "import { Shell } from '#source/client/features/shell/shell.tsx';",
     "import { useState } from 'react';",
   ].join('\n');
-  expect(designSystemProblems(part, imports)).toEqual([
-    `${part} imports #source/client/paths.ts; the design system knows nothing of the app`,
-    `${part} imports #source/client/features/shell/shell.tsx; the design system knows nothing of the app`,
+  const composite = join(client, 'design-system', 'figure-list.tsx');
+  expect(designSystemProblems(composite, imports)).toEqual([
+    `${composite} imports #source/client/paths.ts; the design system knows nothing of the app`,
+    `${composite} imports #source/client/features/shell/shell.tsx; the design system knows nothing of the app`,
   ]);
   expect(
     designSystemProblems(part, 'export const v = <section><h2>x</h2><p>y</p></section>;'),
@@ -72,6 +73,24 @@ test('keeps the design system free of the app and its text in the typography pri
   expect(designSystemProblems(join('/repo', 'source', 'domain', 'lot.ts'), '<p />')).toEqual([]);
   expect(designSystemProblems(join(client, 'main.css'), '<p />')).toEqual([]);
   expect(designSystemProblems(join(client, 'router.tsx'), 'export const v = <div />;')).toEqual([]);
+});
+
+test('lets only the primitives render native elements and shrinks the migration list', () => {
+  const composite = join(client, 'design-system', 'banner.tsx');
+  expect(designSystemProblems(composite, 'export const v = <div><span>x</span></div>;')).toEqual([
+    `${composite} renders a native <div>; compose it from the design-system primitives`,
+    `${composite} renders a native <span>; compose it from the design-system primitives`,
+  ]);
+  expect(
+    designSystemProblems(composite, 'export const v = <Stack><Text>x</Text></Stack>;'),
+  ).toEqual([]);
+  const primitive = join(client, 'design-system', 'layout.tsx');
+  expect(designSystemProblems(primitive, 'export const v = <div />;')).toEqual([]);
+  const migrating = join(client, 'design-system', 'wizard.tsx');
+  expect(designSystemProblems(migrating, 'export const v = <div />;')).toEqual([]);
+  expect(designSystemProblems(migrating, 'export const v = <Stack />;')).toEqual([
+    `${migrating} renders no native element; take it off the composite migration list`,
+  ]);
 });
 
 test('finds stylesheet classes that no design-system markup uses', () => {
