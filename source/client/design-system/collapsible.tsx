@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
-import { Box, BoxLook } from '#source/client/design-system/box';
 import { Icon, IconKind } from '#source/client/design-system/icon';
 
 export function Collapsible(props: CollapsibleProps): ReactNode {
@@ -11,7 +10,7 @@ export function Collapsible(props: CollapsibleProps): ReactNode {
         {props.label}
       </BaseCollapsible.Trigger>
       <BaseCollapsible.Panel className="collapsible-panel">
-        <Box look={BoxLook.COLLAPSIBLE_BODY}>{props.children}</Box>
+        <div className="collapsible-body">{props.children}</div>
       </BaseCollapsible.Panel>
     </BaseCollapsible.Root>
   );

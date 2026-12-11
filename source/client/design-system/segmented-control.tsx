@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
 import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
 import { Group, GroupLook } from '#source/client/design-system/form';
 
 export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>): ReactNode {
   return (
     <Group label={props.label} look={GroupLook.CHOICES}>
-      <Box element={BoxElement.SPAN} look={BoxLook.MENU_LABEL}>
-        {props.label}
-      </Box>
-      <Box look={BoxLook.SEGMENTED}>
+      <span className="menu-label">{props.label}</span>
+      <div className="segmented">
         {props.options.map((option) => (
           <ToggleButton
             isPressed={props.value === option.value}
@@ -20,7 +17,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
             {option.label}
           </ToggleButton>
         ))}
-      </Box>
+      </div>
     </Group>
   );
 }

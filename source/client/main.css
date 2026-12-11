@@ -612,7 +612,7 @@ textarea,
   width: 17.5rem;
 }
 
-.box[data-look="menu-label"] {
+.menu-label {
   color: var(--color-control);
   font-size: var(--font-size-caption);
   letter-spacing: 0.0625rem;
@@ -3171,7 +3171,7 @@ textarea.field-control {
   transform: translateX(-100%);
 }
 
-.side-sheet > .box[data-look="dialog-head"] {
+.side-sheet > .dialog-head {
   flex: none;
   padding: 1.5rem 1.5rem 0;
 }
@@ -3195,7 +3195,7 @@ textarea.field-control {
   padding: 0;
 }
 
-.box[data-look="sheet-fields"] {
+.sheet-form-fields {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -3207,7 +3207,7 @@ textarea.field-control {
   position: relative;
 }
 
-.box[data-look="sheet-actions"] {
+.sheet-form-actions {
   align-self: stretch;
   background: var(--color-background);
   border-top: 0.0625rem solid var(--color-line);
@@ -3227,7 +3227,7 @@ textarea.field-control {
   padding-bottom: 1.5rem;
 }
 
-.box[data-look="dialog-head"] {
+.dialog-head {
   align-items: center;
   display: flex;
   gap: 0.75rem;
@@ -3246,7 +3246,7 @@ textarea.field-control {
   flex-direction: column;
 }
 
-.box[data-look="dialog-description"] {
+.dialog-description {
   color: var(--color-muted);
   font-size: var(--font-size-body);
 }
@@ -3282,7 +3282,7 @@ textarea.field-control {
   transform: scale(0.92);
 }
 
-.box[data-look="dialog-body"] {
+.dialog-body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -3301,7 +3301,7 @@ textarea.field-control {
   padding: 0.75rem;
 }
 
-:is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+.dialog-actions {
   align-self: flex-end;
   display: grid;
   gap: 0.5rem;
@@ -3957,17 +3957,6 @@ textarea.field-control {
   border-color: var(--color-button);
 }
 
-.box[data-look="confirm"] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  min-width: 0;
-}
-
-.box[data-look="confirm"] > .box[data-look="dialog-actions"] {
-  overflow: visible;
-}
-
 .form[data-look="dialog"] {
   border: 0;
   display: flex;
@@ -4029,11 +4018,11 @@ textarea.field-control {
   border-bottom: 0;
 }
 
-.box[data-look="trigger-title"] > .badge {
+.row-trigger-title > .badge {
   align-self: flex-start;
 }
 
-.box[data-look="trigger-title"] {
+.row-trigger-title {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -4042,7 +4031,7 @@ textarea.field-control {
   min-width: 0;
 }
 
-.box[data-look="trigger-value"] {
+.row-trigger-value {
   font-size: var(--font-size-small);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -4133,7 +4122,7 @@ textarea.field-control {
   height: 0;
 }
 
-.box[data-look="accordion-body"] {
+.accordion-body {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -4179,7 +4168,7 @@ textarea.field-control {
   height: 0;
 }
 
-.box[data-look="collapsible-body"] {
+.collapsible-body {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -4213,12 +4202,12 @@ textarea.field-control {
     width: auto;
   }
 
-  :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+  .dialog-actions {
     align-self: stretch;
     grid-auto-flow: row;
   }
 
-  .box[data-look="sheet-actions"] {
+  .sheet-form-actions {
     grid-auto-flow: column;
   }
 
@@ -4436,7 +4425,7 @@ textarea.field-control {
     width: 100%;
   }
 
-  .side-sheet > .box[data-look="dialog-head"] {
+  .side-sheet > .dialog-head {
     padding: 1.25rem 1.25rem 0;
   }
 
@@ -4444,11 +4433,11 @@ textarea.field-control {
     padding: 0 1.25rem 1.25rem;
   }
 
-  .box[data-look="sheet-fields"] {
+  .sheet-form-fields {
     padding: 0 1.25rem 1rem;
   }
 
-  .box[data-look="sheet-actions"] {
+  .sheet-form-actions {
     padding: 0.75rem 1.25rem 1.25rem;
   }
 
@@ -4802,12 +4791,12 @@ textarea.field-control {
   padding: 0.25rem 0.5rem;
 }
 
-.group[data-look="choices"] .box[data-look="menu-label"] {
+.group[data-look="choices"] .menu-label {
   color: var(--color-text-soft);
   font-size: var(--font-size-caption);
 }
 
-.box[data-look="segmented"] {
+.segmented {
   background: var(--color-background);
   border-radius: var(--radius-chip);
   display: flex;
@@ -4886,11 +4875,11 @@ textarea.field-control {
   min-height: 0;
 }
 
-.box[data-look="dialog-body"]:has(> .form[data-look="dialog"]) {
+.dialog-body:has(> .form[data-look="dialog"]) {
   overflow: clip;
 }
 
-.box[data-look="dialog-scroll"] {
+.dialog-scroll {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -4902,7 +4891,7 @@ textarea.field-control {
   position: relative;
 }
 
-.form[data-look="dialog"] > :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+.form[data-look="dialog"] > .dialog-actions {
   flex: none;
 }
 
@@ -4980,41 +4969,41 @@ textarea.field-control {
   flex: 1 1 0;
 }
 
-.dialog > .box[data-look="dialog-head"],
-.dialog-content > .box[data-look="dialog-description"],
-.dialog > .box[data-look="dialog-description"],
-.box[data-look="dialog-body"] {
+.dialog > .dialog-head,
+.dialog-content > .dialog-description,
+.dialog > .dialog-description,
+.dialog-body {
   padding-inline: 1.5rem;
 }
 
-.box[data-look="dialog-body"]:has(> .form[data-look="dialog"]) {
+.dialog-body:has(> .form[data-look="dialog"]) {
   padding-inline: 0;
 }
 
-.box[data-look="dialog-scroll"],
-.form[data-look="dialog"] > :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+.dialog-scroll,
+.form[data-look="dialog"] > .dialog-actions {
   padding-inline: 1.5rem;
 }
 
-.form[data-look="dialog"] > :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+.form[data-look="dialog"] > .dialog-actions {
   padding-block: 0.25rem;
 }
 
-.form[data-look="dialog"] > :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+.form[data-look="dialog"] > .dialog-actions {
   overflow: visible;
 }
 
 @media (--small-screen) {
-  .dialog > .box[data-look="dialog-head"],
-  .dialog-content > .box[data-look="dialog-description"],
-  .dialog > .box[data-look="dialog-description"],
-  .box[data-look="dialog-body"],
-  .box[data-look="dialog-scroll"],
-  .form[data-look="dialog"] > :is(.box[data-look="dialog-actions"], .box[data-look="sheet-actions"]) {
+  .dialog > .dialog-head,
+  .dialog-content > .dialog-description,
+  .dialog > .dialog-description,
+  .dialog-body,
+  .dialog-scroll,
+  .form[data-look="dialog"] > .dialog-actions {
     padding-inline: 1.25rem;
   }
 
-  .box[data-look="dialog-body"]:has(> .form[data-look="dialog"]) {
+  .dialog-body:has(> .form[data-look="dialog"]) {
     padding-inline: 0;
   }
 }

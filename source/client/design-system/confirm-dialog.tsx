@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon';
-import { Box, BoxLook } from '#source/client/design-system/box';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { Dialog } from '#source/client/design-system/dialog';
+import { Dialog, DialogActions } from '#source/client/design-system/dialog';
+import { Space, Stack } from '#source/client/design-system/layout';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
@@ -57,19 +57,19 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
 
 function ConfirmBody(props: ConfirmBodyProps): ReactNode {
   return (
-    <Box look={BoxLook.CONFIRM}>
+    <Stack gap={Space.LARGE}>
       <Paragraph size={TextSize.MEDIUM} tone={TextTone.SOFT}>
         {props.text}
       </Paragraph>
-      <Box look={BoxLook.DIALOG_ACTIONS}>
+      <DialogActions>
         <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
           {designText().cancel}
         </Button>
         <Button isBusy={props.isBusy} onClick={props.onConfirm} tone={ButtonTone.DANGER}>
           {designText().confirm}
         </Button>
-      </Box>
-    </Box>
+      </DialogActions>
+    </Stack>
   );
 }
 

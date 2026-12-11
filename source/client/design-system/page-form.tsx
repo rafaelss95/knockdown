@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FormSubmit } from '#source/client/forms';
-import { Box, BoxLook } from '#source/client/design-system/box';
+import { DialogActions } from '#source/client/design-system/dialog';
 import { Form, FormLook } from '#source/client/design-system/form';
 
 export function PageForm(props: PageFormProps): ReactNode {
@@ -10,7 +10,7 @@ export function PageForm(props: PageFormProps): ReactNode {
       onSubmit={props.onSubmit}
     >
       {props.children}
-      <Box look={BoxLook.DIALOG_ACTIONS}>{props.actions}</Box>
+      <DialogActions>{props.actions}</DialogActions>
     </Form>
   );
 }
