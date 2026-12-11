@@ -54,7 +54,7 @@ const allowedPackagesByLayer: PackageRules = {
     'react-dom/client',
     'react-router',
   ],
-  [Layer.CONTRACT]: [],
+  [Layer.CONTRACT]: ['valibot'],
   [Layer.DOMAIN]: [],
   [Layer.INFRASTRUCTURE]: [],
 };

@@ -578,11 +578,11 @@ A bell in the header counts what other members and Knockdown recorded in the gro
 
 Why: the owner wants to know what the others did without reloading a page. One hub per person lets a person in several groups keep a single socket, and sending only a signal keeps the rules and the permissions in the API (D-95).
 
-### D-98 Forms come from definitions in the contract
+### D-98 Forms come from schemas in the contract
 
-A form whose fields map one to one to a request is defined once in `source/contract/forms.ts`: the name of each field is a key of the request, and the definition gives its kind, whether it is required, its maximum length, and the problem the API answers when the field is wrong. The parser of the API reads the request through that definition, and the app draws the fields from it with `FormFields` and builds the request with `formRequest`. The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
+A form whose fields map one to one to a request is a Valibot schema in `source/contract/forms.ts`. Each check of a field carries the problem the API answers when it fails, and the type of the request comes from the schema. The API reads the body through the schema with `bodyFields`, and any other failure answers `request-body`. The app reads the fields with `formFields` (kind, required, maximum length), draws them with `FormFields`, and builds the request with `formRequest`. Only the contract layer may import Valibot, so the rest of the code never depends on it. The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
 
-Why: the API knows the fields and their rules, so the form and the validation cannot drift apart. The Worker serves the app, so both ship in the same release, and the definition travels in the bundle instead of in one more request before each dialog opens. It keeps the request types checked by the compiler, and an open tab never receives a kind of field it cannot draw.
+Why: the API knows the fields and their rules, so the form and the validation cannot drift apart. Valibot was chosen over Zod because it is modular, so only the checks in use reach the bundle of the app. The Worker serves the app, so both ship in the same release, and the definition travels in the bundle instead of in one more request before each dialog opens. It keeps the request types checked by the compiler, and an open tab never receives a kind of field it cannot draw.
 
 ## Inputs needed from the owner
 

@@ -1,30 +1,30 @@
 import type { ReactNode } from 'react';
 import type { FieldProps } from '#source/client/design-system/text-input';
-import type { FieldName, FieldShape, FormShape, FormValues } from '#source/contract/forms';
+import type { FormField, FormSchema, FormValues } from '#source/contract/forms';
 import { EmailField } from '#source/client/design-system/email-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { FieldKind } from '#source/contract/forms';
+import { FieldKind, formFields } from '#source/contract/forms';
 
 const fieldComponents = {
   [FieldKind.EMAIL]: EmailField,
   [FieldKind.TEXT]: TextField,
 } as const satisfies Record<FieldKind, (props: FieldProps) => ReactNode>;
 
-export function FormFields<Shape extends FormShape>(props: FormFieldsProps<Shape>): ReactNode {
+export function FormFields<Form extends FormSchema>(props: FormFieldsProps<Form>): ReactNode {
   const texts: Readonly<Partial<Record<string, FieldTexts>>> = props.texts;
-  const defaultValues: Readonly<Partial<Record<string, string>>> = props.defaultValues ?? {};
+  const defaultValues: Readonly<Partial<Record<string, unknown>>> = props.defaultValues ?? {};
   const fields: ReactNode[] = [];
-  for (const [name, field] of Object.entries(props.form)) {
-    const fieldTexts = texts[name];
+  for (const field of formFields(props.form)) {
+    const fieldTexts = texts[field.name];
     if (fieldTexts == null) {
       continue;
     }
+    const defaultValue = defaultValues[field.name];
     fields.push(
-      <FormField
-        defaultValue={defaultValues[name]}
+      <SchemaField
+        defaultValue={typeof defaultValue === 'string' ? defaultValue : undefined}
         field={field}
-        key={name}
-        name={name}
+        key={field.name}
         texts={fieldTexts}
       />,
     );
@@ -32,7 +32,7 @@ export function FormFields<Shape extends FormShape>(props: FormFieldsProps<Shape
   return fields;
 }
 
-function FormField(props: FormFieldProps): ReactNode {
+function SchemaField(props: SchemaFieldProps): ReactNode {
   const Field = fieldComponents[props.field.kind];
   return (
     <Field
@@ -40,8 +40,8 @@ function FormField(props: FormFieldProps): ReactNode {
       hint={props.texts.hint}
       isRequired={props.field.isRequired}
       label={props.texts.label}
-      maximumLength={props.field.maximumLength}
-      name={props.name}
+      maximumLength={props.field.maximumLength ?? undefined}
+      name={props.field.name}
       placeholder={props.texts.placeholder}
     />
   );
@@ -53,15 +53,14 @@ type FieldTexts = {
   placeholder?: string | undefined;
 };
 
-type FormFieldProps = {
-  defaultValue: string | undefined;
-  field: FieldShape;
-  name: string;
-  texts: FieldTexts;
+type FormFieldsProps<Form extends FormSchema> = {
+  defaultValues?: Partial<FormValues<Form>> | undefined;
+  form: Form;
+  texts: Record<keyof FormValues<Form>, FieldTexts>;
 };
 
-type FormFieldsProps<Shape> = {
-  defaultValues?: Partial<FormValues<Shape>> | undefined;
-  form: Shape;
-  texts: Record<FieldName<Shape>, FieldTexts>;
+type SchemaFieldProps = {
+  defaultValue: string | undefined;
+  field: FormField;
+  texts: FieldTexts;
 };

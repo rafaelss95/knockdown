@@ -1,3 +1,4 @@
+import type { InferOutput } from 'valibot';
 import type { LotAnalysis } from '#source/application/analysis';
 import type { GroupBid } from '#source/application/bids';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
@@ -26,6 +27,7 @@ import type {
 } from '#source/application/ports';
 import type { LotView, ScenarioInputs } from '#source/application/scenario-editing';
 import type { GroupDecision } from '#source/application/votes';
+import type { groupNameForm, memberForm } from '#source/contract/forms';
 import type { BidStatus, BidTerms } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
@@ -219,9 +221,7 @@ export type PostalAddressView = {
   address: PostalAddress | null;
 };
 
-export type MemberRequest = {
-  email: string;
-};
+export type MemberRequest = InferOutput<typeof memberForm>;
 
 export type DisplayNameRequest = {
   displayName: string;
@@ -242,9 +242,7 @@ export type MoveRequest = {
   to: PipelineColumn;
 };
 
-export type NewGroupRequest = {
-  name: string;
-};
+export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
 export type NewLotRequest = {
   address: string;

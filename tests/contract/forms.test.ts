@@ -1,12 +1,15 @@
 import { expect, test } from 'vitest';
 import { ValidationError } from '#source/application/validation-error';
-import { groupNameForm, memberForm } from '#source/contract/forms';
-import { bodyFields, bodyOf } from '#source/contract/request-body';
+import { FieldKind, formFields, groupNameForm, memberForm } from '#source/contract/forms';
+import { bodyFields } from '#source/contract/request-body';
 import { parseMemberRequest, parseNewGroupRequest } from '#source/contract/requests';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
 
+const BODY_PROBLEM = 'request-body';
+const EMAIL_PROBLEM = 'email';
+
 test('reads every field of a form from the body, trimmed', () => {
-  expect(bodyFields(bodyOf({ name: '  Grupo Exemplo  ' }), groupNameForm)).toEqual({
+  expect(bodyFields({ extra: true, name: '  Grupo Exemplo  ' }, groupNameForm)).toEqual({
     name: 'Grupo Exemplo',
   });
   expect(parseMemberRequest({ email: ' pessoa@exemplo.test ' })).toEqual({
@@ -24,7 +27,24 @@ test('answers the problem of each field the body leaves empty or too long', () =
   expect(parseNewGroupRequest({ name: 'x'.repeat(maximumGroupNameLength) }).name).toHaveLength(
     maximumGroupNameLength,
   );
-  expect(problemsOf(() => parseMemberRequest({}))).toEqual([memberForm.email.problem]);
+  expect(problemsOf(() => parseMemberRequest({}))).toEqual([EMAIL_PROBLEM]);
+  expect(problemsOf(() => parseMemberRequest({ email: 'sem arroba' }))).toEqual([EMAIL_PROBLEM]);
+  expect(problemsOf(() => parseNewGroupRequest({ name: 7 }))).toEqual([BODY_PROBLEM]);
+  expect(problemsOf(() => parseNewGroupRequest(null))).toEqual([BODY_PROBLEM]);
+});
+
+test('describes each field of a form for the screens to draw', () => {
+  expect(formFields(groupNameForm)).toEqual([
+    {
+      isRequired: true,
+      kind: FieldKind.TEXT,
+      maximumLength: maximumGroupNameLength,
+      name: 'name',
+    },
+  ]);
+  expect(formFields(memberForm)).toEqual([
+    { isRequired: true, kind: FieldKind.EMAIL, maximumLength: null, name: 'email' },
+  ]);
 });
 
 function problemsOf(parse: () => unknown): readonly string[] {

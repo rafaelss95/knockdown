@@ -468,7 +468,7 @@ export function parseListSearchRequest(value: unknown): ListSearchRequest {
 }
 
 export function parseNewGroupRequest(value: unknown): NewGroupRequest {
-  return bodyFields(bodyOf(value), groupNameForm);
+  return bodyFields(value, groupNameForm);
 }
 
 export function parseRoleRequest(value: unknown): RoleRequest {
@@ -480,7 +480,7 @@ export function parseRoleRequest(value: unknown): RoleRequest {
 }
 
 export function parseMemberRequest(value: unknown): MemberRequest {
-  return bodyFields(bodyOf(value), memberForm);
+  return bodyFields(value, memberForm);
 }
 
 export function parseSearchRequest(value: unknown): SearchRequest {

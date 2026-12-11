@@ -1,55 +1,108 @@
-import type { MemberRequest, NewGroupRequest } from '#source/contract/api';
+import type { ErrorMessage, InferOutput, ObjectEntries, ObjectIssue, ObjectSchema } from 'valibot';
+import { email, maxLength, minLength, object, optional, pipe, string, trim } from 'valibot';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
 
 const EMAIL_PROBLEM = 'email';
+const EMPTY_TEXT = '';
+const MINIMUM_TEXT_LENGTH = 1;
 
 export enum FieldKind {
   EMAIL = 'email',
   TEXT = 'text',
 }
 
-export const groupNameForm = {
-  name: {
-    isRequired: true,
-    kind: FieldKind.TEXT,
-    maximumLength: maximumGroupNameLength,
-    problem: GroupSettingsProblem.NAME,
-  },
-} as const satisfies FormShape<NewGroupRequest>;
-
-export const memberForm = {
-  email: { isRequired: true, kind: FieldKind.EMAIL, problem: EMAIL_PROBLEM },
-} as const satisfies FormShape<MemberRequest>;
-
-export function isFieldText(field: FieldShape, text: string): boolean {
-  if (field.isRequired && text.length === 0) {
-    return false;
-  }
-  return field.maximumLength == null || text.length <= field.maximumLength;
+enum CheckType {
+  EMAIL = 'email',
+  MAXIMUM_LENGTH = 'max_length',
+  MINIMUM_LENGTH = 'min_length',
 }
 
-export function formValues<Shape extends FormShape>(
-  form: Shape,
-  textOf: (name: string, field: FieldShape) => string,
-): FormValues<Shape> {
+export const groupNameForm = object({
+  name: pipe(
+    optional(string(), EMPTY_TEXT),
+    trim(),
+    minLength(MINIMUM_TEXT_LENGTH, GroupSettingsProblem.NAME),
+    maxLength(maximumGroupNameLength, GroupSettingsProblem.NAME),
+  ),
+});
+
+export const memberForm = object({
+  email: pipe(
+    optional(string(), EMPTY_TEXT),
+    trim(),
+    minLength(MINIMUM_TEXT_LENGTH, EMAIL_PROBLEM),
+    email(EMAIL_PROBLEM),
+  ),
+});
+
+export function formFields(form: FormSchema): readonly FormField[] {
+  return Object.entries(form.entries).map(([name, entry]) => {
+    const checks = checksOf(entry);
+    return {
+      isRequired: checks.some(
+        (check) =>
+          check.type === CheckType.MINIMUM_LENGTH &&
+          typeof check.requirement === 'number' &&
+          check.requirement >= MINIMUM_TEXT_LENGTH,
+      ),
+      kind: checks.some((check) => check.type === CheckType.EMAIL)
+        ? FieldKind.EMAIL
+        : FieldKind.TEXT,
+      maximumLength: maximumLengthOf(checks),
+      name,
+    };
+  });
+}
+
+export function formValues<Form extends FormSchema>(
+  form: Form,
+  textOf: (name: string) => string,
+): FormValues<Form> {
   const values: Record<string, string> = {};
-  for (const [name, field] of Object.entries(form)) {
-    values[name] = textOf(name, field);
+  for (const field of formFields(form)) {
+    values[field.name] = textOf(field.name);
   }
-  return values as FormValues<Shape>;
+  return values as FormValues<Form>;
 }
 
-export type FieldName<Shape> = Extract<keyof Shape, string>;
+function checksOf(entry: object): readonly Check[] {
+  if (!('pipe' in entry) || !Array.isArray(entry.pipe)) {
+    return [];
+  }
+  const checks: Check[] = [];
+  for (const item of entry.pipe) {
+    if (typeof item !== 'object' || item == null || !('type' in item)) {
+      continue;
+    }
+    checks.push({
+      requirement: 'requirement' in item ? item.requirement : null,
+      type: String(item.type),
+    });
+  }
+  return checks;
+}
 
-export type FieldShape = {
+function maximumLengthOf(checks: readonly Check[]): number | null {
+  for (const check of checks) {
+    if (check.type === CheckType.MAXIMUM_LENGTH && typeof check.requirement === 'number') {
+      return check.requirement;
+    }
+  }
+  return null;
+}
+
+export type FormField = {
   isRequired: boolean;
   kind: FieldKind;
-  maximumLength?: number | undefined;
-  problem: string;
+  maximumLength: number | null;
+  name: string;
 };
 
-export type FormShape<Request = Record<string, string>> = {
-  readonly [Name in keyof Request]: FieldShape;
-};
+export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>;
 
-export type FormValues<Shape> = Record<FieldName<Shape>, string>;
+export type FormValues<Form extends FormSchema> = InferOutput<Form>;
+
+type Check = {
+  requirement: unknown;
+  type: string;
+};

@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { FormShape, FormValues } from '#source/contract/forms';
+import type { FormSchema, FormValues } from '#source/contract/forms';
 import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/format';
 import { formValues } from '#source/contract/forms';
 
@@ -71,9 +71,9 @@ type SubmitLike = {
   preventDefault: () => void;
 };
 
-export function formRequest<Shape extends FormShape>(
+export function formRequest<Form extends FormSchema>(
   form: FormData,
-  shape: Shape,
-): FormValues<Shape> {
-  return formValues(shape, (name) => formText(form, name));
+  schema: Form,
+): FormValues<Form> {
+  return formValues(schema, (name) => formText(form, name));
 }
