@@ -9,11 +9,17 @@ import {
   usePhoneScreen,
 } from '#source/client/view-preference.ts';
 
+export enum TableLook {
+  LOTS = 'lots',
+  SHEET = 'sheet',
+}
+
 export function DataTable<T>(props: DataTableProps<T>): ReactNode {
   const isPhone = usePhoneScreen();
   const [view, setView] = useState(() => storedListView(props.name));
-  const isCardsOnly = isPhone || props.isCardsOnly === true;
-  const shown = isCardsOnly ? ListView.CARDS : view;
+  const isTableOnly = props.isTableOnly === true;
+  const isCardsOnly = !isTableOnly && (isPhone || props.isCardsOnly === true);
+  const shown = shownView(isTableOnly, isCardsOnly, view);
   const choose = (chosen: ListView): void => {
     setView(chosen);
     saveListView(props.name, chosen);
@@ -24,21 +30,17 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
   }
   return (
     <div className="data-table">
-      {isCardsOnly ? null : (
+      {isCardsOnly || isTableOnly ? null : (
         <div className="data-table-head">
           <ViewToggle onChoose={choose} view={view} />
         </div>
       )}
       {shown === ListView.TABLE ? (
-        <table className="sheet">
+        <TableFrame look={props.look ?? TableLook.SHEET}>
           <thead>
             <tr>
               {props.columns.map((column) => (
-                <th
-                  className={column.isNumber === true ? 'number' : undefined}
-                  key={column.label}
-                  scope="col"
-                >
+                <th className={cellClassOf(column)} key={column.label} scope="col">
                   {column.isAction === true ? (
                     <span className="visually-hidden">{column.label}</span>
                   ) : (
@@ -51,11 +53,14 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
           <tbody>
             {props.rows.map((row) => (
               <tr data-tone={props.rowTone?.(row) ?? undefined} key={props.rowKey(row)}>
-                <th scope="row">{cellValue(first, row)}</th>
+                <th className={first.cellClass} scope="row">
+                  {cellValue(first, row)}
+                </th>
                 {rest.map((column) => (
                   <td
-                    className={column.isNumber === true ? 'number' : undefined}
+                    className={cellClassOf(column)}
                     data-label={column.label}
+                    data-weight={column.isStrong === true ? 'strong' : undefined}
                     key={column.label}
                   >
                     {cellValue(column, row)}
@@ -64,7 +69,7 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
               </tr>
             ))}
           </tbody>
-        </table>
+        </TableFrame>
       ) : (
         <ul className="data-cards">
           {props.rows.map((row) => (
@@ -108,15 +113,41 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
   );
 }
 
+function shownView(isTableOnly: boolean, isCardsOnly: boolean, chosen: ListView): ListView {
+  if (isTableOnly) {
+    return ListView.TABLE;
+  }
+  return isCardsOnly ? ListView.CARDS : chosen;
+}
+
+function TableFrame(props: TableFrameProps): ReactNode {
+  return props.look === TableLook.LOTS ? (
+    <div className="lots-table-frame">
+      <table className="lots-table">{props.children}</table>
+    </div>
+  ) : (
+    <table className="sheet">{props.children}</table>
+  );
+}
+
+function cellClassOf<T>(column: DataColumn<T>): string | undefined {
+  const classes = [column.isNumber === true ? 'number' : '', column.cellClass ?? ''].filter(
+    (name) => name.length > 0,
+  );
+  return classes.length === 0 ? undefined : classes.join(' ');
+}
+
 function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
   const value = column.value(row);
   return value == null || value === '' ? copy.emptyCell : value;
 }
 
 export type DataColumn<T> = {
+  cellClass?: string | undefined;
   isAction?: boolean | undefined;
   isCardBadge?: boolean | undefined;
   isNumber?: boolean | undefined;
+  isStrong?: boolean | undefined;
   label: string;
   value: (row: T) => ReactNode;
 };
@@ -124,8 +155,15 @@ export type DataColumn<T> = {
 type DataTableProps<T> = {
   columns: readonly DataColumn<T>[];
   isCardsOnly?: boolean | undefined;
+  isTableOnly?: boolean | undefined;
+  look?: TableLook | undefined;
   name: string;
   rowKey: (row: T) => string;
   rowTone?: ((row: T) => string | null) | undefined;
   rows: readonly T[];
+};
+
+type TableFrameProps = {
+  children: ReactNode;
+  look: TableLook;
 };

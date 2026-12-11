@@ -2331,13 +2331,18 @@ textarea,
   width: 100%;
 }
 
-.lots-table th {
+.lots-table thead th {
   color: var(--color-text-soft);
   font-size: 0.5625rem;
   font-weight: 400;
   letter-spacing: 0.0625rem;
   text-align: left;
   text-transform: uppercase;
+}
+
+.lots-table tbody th {
+  font-weight: inherit;
+  text-align: left;
 }
 
 .lots-table th,
@@ -2357,11 +2362,12 @@ textarea,
   padding-right: 0.875rem;
 }
 
-.lots-table th.cell-money {
+.lots-table thead th.cell-money {
   text-align: right;
 }
 
-.lots-table tbody tr:last-child td {
+.lots-table tbody tr:last-child td,
+.lots-table tbody tr:last-child th {
   border-bottom: 0;
 }
 

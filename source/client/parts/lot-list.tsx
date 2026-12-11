@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { DataColumn } from '#source/client/parts/data-table.tsx';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
 import type { Lot } from '#source/domain/lot.ts';
 import {
@@ -21,6 +22,7 @@ import {
 import { lotTitle } from '#source/client/lot-summary.ts';
 import { IconButton, IconButtonShape } from '#source/client/parts/button.tsx';
 import { CoverLink } from '#source/client/parts/cover-link.tsx';
+import { DataTable, TableLook } from '#source/client/parts/data-table.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { MiniRuler } from '#source/client/parts/mini-ruler.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
@@ -32,98 +34,102 @@ import { VoteChoice } from '#source/domain/decision.ts';
 
 export function LotTable(props: LotListProps): ReactNode {
   return (
-    <div className="lots-table-frame">
-      <table className="lots-table">
-        <thead>
-          <tr>
-            <th className="cell-lot" scope="col">
-              {copy.columnLot}
-            </th>
-            <th className="cell-verdict" scope="col">
-              {copy.columnVerdict}
-            </th>
-            <th className="cell-notes" scope="col">
-              {copy.columnNotes}
-            </th>
-            <th className="cell-money" scope="col">
-              {copy.columnBid}
-            </th>
-            <th className="cell-money" scope="col">
-              {copy.columnMinimum}
-            </th>
-            <th className="cell-stage" scope="col">
-              {copy.columnStage}
-            </th>
-            <th className="cell-ruler" scope="col">
-              {copy.columnRuler}
-            </th>
-            <th className="cell-action" scope="col">
-              <span className="visually-hidden">{copy.triage}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.items.map((item) => (
-            <LotTableRow key={item.opportunity.id} item={item} onChanged={props.onChanged} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      columns={lotColumns(props.onChanged)}
+      isTableOnly
+      look={TableLook.LOTS}
+      name="lots"
+      rowKey={(item) => item.opportunity.id}
+      rows={props.items}
+    />
   );
 }
 
-function LotTableRow(props: LotItemProps): ReactNode {
+function lotColumns(onChanged: () => void): readonly DataColumn<OpportunityListItem>[] {
+  return [
+    { cellClass: 'cell-lot', label: copy.columnLot, value: (item) => <LotIdentity item={item} /> },
+    {
+      cellClass: 'cell-verdict',
+      label: copy.columnVerdict,
+      value: (item) => <LotVerdict item={item} />,
+    },
+    { cellClass: 'cell-notes', label: copy.columnNotes, value: (item) => notesText(item) },
+    {
+      cellClass: 'cell-money',
+      isStrong: true,
+      label: copy.columnBid,
+      value: (item) => moneyOrDash(item.analysis.judgment.maximumBidInCents),
+    },
+    {
+      cellClass: 'cell-money',
+      label: copy.columnMinimum,
+      value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
+    },
+    {
+      cellClass: 'cell-stage',
+      label: copy.columnStage,
+      value: (item) => <StageCell item={item} />,
+    },
+    {
+      cellClass: 'cell-ruler',
+      label: copy.columnRuler,
+      value: (item) => <MiniRuler analysis={item.analysis} />,
+    },
+    {
+      cellClass: 'cell-action',
+      isAction: true,
+      label: copy.triage,
+      value: (item) => <TriageButtons item={item} onChanged={onChanged} />,
+    },
+  ];
+}
+
+function LotIdentity(props: LotItemViewProps): ReactNode {
+  return (
+    <>
+      <CoverLink
+        href={lotPath(props.item.opportunity.id)}
+        label={lotHeadline(props.item.opportunity.lot)}
+      />
+      <div className="lot-identity">
+        <LotThumb lot={props.item.opportunity.lot} />
+        <div className="lot-identity-text">
+          <p className="lot-name-line">
+            <span className="lot-number">
+              {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
+            </span>{' '}
+            <span className="lot-name">{lotHeadline(props.item.opportunity.lot)}</span>
+          </p>
+          <p className="lot-place">{lotPlace(props.item.opportunity.lot)}</p>
+          <Confidence item={props.item} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function LotVerdict(props: LotItemViewProps): ReactNode {
   const { analysis } = props.item;
   return (
-    <tr>
-      <td className="cell-lot">
-        <CoverLink
-          href={lotPath(props.item.opportunity.id)}
-          label={lotHeadline(props.item.opportunity.lot)}
-        />
-        <div className="lot-identity">
-          <LotThumb lot={props.item.opportunity.lot} />
-          <div className="lot-identity-text">
-            <p className="lot-name-line">
-              <span className="lot-number">
-                {lotNumberText(props.item.opportunity.lot.sourceIdentifier)}
-              </span>{' '}
-              <span className="lot-name">{lotHeadline(props.item.opportunity.lot)}</span>
-            </p>
-            <p className="lot-place">{lotPlace(props.item.opportunity.lot)}</p>
-            <Confidence item={props.item} />
-          </div>
-        </div>
-      </td>
-      <td className="cell-verdict">
-        <p className="verdict-line" data-tone={verdictTone(analysis.judgment.verdict)}>
-          <Icon kind={verdictIcon(analysis.judgment.verdict)} />
-          <span className="verdict-word">{verdictWord(props.item)}</span>
-        </p>
-        <p className="verdict-reason">{verdictReason(analysis.judgment, false)}</p>
-        {analysis.stageWait == null ? null : (
-          <span className="stage-chip">{stageWaitSummary(analysis.stageWait)}</span>
-        )}
-      </td>
-      <td className="cell-notes">{notesText(props.item)}</td>
-      <td className="cell-money" data-weight="strong">
-        {moneyOrDash(analysis.judgment.maximumBidInCents)}
-      </td>
-      <td className="cell-money">{moneyOrDash(props.item.opportunity.lot.priceInCents)}</td>
-      <td className="cell-stage">
-        {analysis.upcomingStage == null ? (
-          <span className="muted">{copy.auctionDatesPending}</span>
-        ) : (
-          <span className="stage-text">{stageLine(analysis.upcomingStage)}</span>
-        )}
-      </td>
-      <td className="cell-ruler">
-        <MiniRuler analysis={analysis} />
-      </td>
-      <td className="cell-action">
-        <TriageButtons item={props.item} onChanged={props.onChanged} />
-      </td>
-    </tr>
+    <>
+      <p className="verdict-line" data-tone={verdictTone(analysis.judgment.verdict)}>
+        <Icon kind={verdictIcon(analysis.judgment.verdict)} />
+        <span className="verdict-word">{verdictWord(props.item)}</span>
+      </p>
+      <p className="verdict-reason">{verdictReason(analysis.judgment, false)}</p>
+      {analysis.stageWait == null ? null : (
+        <span className="stage-chip">{stageWaitSummary(analysis.stageWait)}</span>
+      )}
+    </>
+  );
+}
+
+function StageCell(props: LotItemViewProps): ReactNode {
+  const stage = props.item.analysis.upcomingStage;
+  return stage == null ? (
+    <span className="muted">{copy.auctionDatesPending}</span>
+  ) : (
+    <span className="stage-text">{stageLine(stage)}</span>
   );
 }
 
@@ -306,5 +312,9 @@ type LotPhotoProps = {
 };
 
 type LotThumbProps = {
+  item: OpportunityListItem;
+};
+
+type LotItemViewProps = {
   item: OpportunityListItem;
 };
