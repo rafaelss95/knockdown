@@ -50,6 +50,16 @@ export async function openDialog(
   return screen.findByRole('dialog', { name: title });
 }
 
+export async function shownDialog(): Promise<HTMLElement> {
+  return waitFor(() => {
+    const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));
+    if (open == null) {
+      throw new TypeError('No dialog is open.');
+    }
+    return open;
+  });
+}
+
 export async function dialogClosed(): Promise<void> {
   await waitFor(() => {
     const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));

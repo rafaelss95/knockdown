@@ -61,6 +61,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
         {isReviewed ? copy.reviewedByLawyer : copy.purchaseStructurePending}
       </Paragraph>
       <FormDialog
+        doneText={copy.dealTermsSaved}
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}

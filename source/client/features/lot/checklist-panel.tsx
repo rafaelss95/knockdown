@@ -52,6 +52,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
   return (
     <ListItem>
       <FormDialog
+        doneText={copy.checklistAnswerSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => answerChecklist(props.opportunityId, answer(form)))

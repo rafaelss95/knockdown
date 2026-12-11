@@ -9,6 +9,7 @@ import { Button } from '#source/client/design-system/button';
 import { PageForm } from '#source/client/design-system/page-form';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ProblemList } from '#source/client/design-system/problem-list';
+import { useNotify } from '#source/client/design-system/toast';
 import {
   linkEntryProblems,
   NewLotFields,
@@ -22,6 +23,7 @@ export function NewLotScreen(): ReactNode {
   const params = useParams();
   const navigate = useNavigate();
   const [problems, setProblems] = useState<readonly string[]>([]);
+  const notify = useNotify();
   const [isSaving, setIsSaving] = useState(false);
   const [isLinkEntry, setIsLinkEntry] = useState(true);
   usePageTitle(copy.addOpportunity);
@@ -34,6 +36,7 @@ export function NewLotScreen(): ReactNode {
     setIsSaving(true);
     try {
       const created = await createLot(params['groupId'] ?? '', newLotFrom(form));
+      notify(copy.opportunityAdded);
       navigate(lotPath(created.opportunity.id));
     } catch (error) {
       setProblems(problemsOf(error));

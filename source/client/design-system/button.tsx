@@ -1,4 +1,5 @@
 import type { PointerEvent, ReactNode, RefObject } from 'react';
+import { useState } from 'react';
 import { Icon, IconKind, IconTone } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
@@ -26,9 +27,11 @@ enum ButtonType {
 }
 
 export function Button(props: ButtonProps): ReactNode {
+  const pending = usePendingClick(props.onClick);
+  const isBusy = props.isBusy === true || pending.isPending;
   return (
     <button
-      aria-busy={props.isBusy}
+      aria-busy={isBusy}
       aria-disabled={props.isExample === true ? 'true' : undefined}
       aria-expanded={props.isExpanded}
       aria-label={props.label}
@@ -36,15 +39,12 @@ export function Button(props: ButtonProps): ReactNode {
       className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
       data-example={props.isExample === true ? 'true' : undefined}
       data-size={sizeOf(props.size)}
-      disabled={props.isDisabled === true || props.isBusy === true}
-      onClick={() => props.onClick?.()}
+      disabled={props.isDisabled === true || isBusy}
+      onClick={() => pending.click()}
       type={props.isSubmit === true ? ButtonType.SUBMIT : ButtonType.BUTTON}
     >
-      {props.isBusy === true ? <span aria-hidden="true" className="button-spinner" /> : null}
-      <ButtonContent
-        icon={props.isBusy === true ? undefined : props.icon}
-        trailingIcon={props.trailingIcon}
-      >
+      {isBusy ? <span aria-hidden="true" className="button-spinner" /> : null}
+      <ButtonContent icon={isBusy ? undefined : props.icon} trailingIcon={props.trailingIcon}>
         {props.children}
       </ButtonContent>
     </button>
@@ -84,6 +84,18 @@ export function RowLink(props: RowLinkProps): ReactNode {
       <RowContent icon={props.icon} label={props.label} trailingIcon={IconKind.ARROW_UP_RIGHT} />
     </a>
   );
+}
+
+function usePendingClick(onClick: (() => unknown) | undefined): PendingClick {
+  const [isPending, setIsPending] = useState(false);
+  const click = (): void => {
+    const result = onClick?.();
+    if (result instanceof Promise) {
+      setIsPending(true);
+      void result.finally(() => setIsPending(false));
+    }
+  };
+  return { click, isPending };
 }
 
 function RowContent(props: RowContentProps): ReactNode {
@@ -141,10 +153,12 @@ export function ButtonLink(props: ButtonLinkProps): ReactNode {
 }
 
 export function IconButton(props: IconButtonProps): ReactNode {
+  const pending = usePendingClick(props.onClick);
+  const isBusy = props.isBusy === true || pending.isPending;
   return (
     <Tooltip label={props.tooltip ?? props.label}>
       <button
-        aria-busy={props.isBusy}
+        aria-busy={isBusy}
         aria-disabled={props.isExample === true ? 'true' : undefined}
         aria-label={props.label}
         aria-pressed={props.isPressed}
@@ -152,10 +166,15 @@ export function IconButton(props: IconButtonProps): ReactNode {
         data-example={props.isExample === true ? 'true' : undefined}
         data-tone={props.isDanger === true ? 'danger' : undefined}
         data-shape={props.shape === IconButtonShape.SQUARE ? 'square' : undefined}
-        onClick={() => props.onClick?.()}
+        disabled={isBusy}
+        onClick={() => pending.click()}
         type="button"
       >
-        <Icon kind={props.icon} />
+        {isBusy ? (
+          <span aria-hidden="true" className="button-spinner" />
+        ) : (
+          <Icon kind={props.icon} />
+        )}
       </button>
     </Tooltip>
   );
@@ -231,6 +250,11 @@ type ChipButtonProps = {
   isActive: boolean;
   isExpanded: boolean;
   onClick: () => void;
+};
+
+type PendingClick = {
+  click: () => void;
+  isPending: boolean;
 };
 
 type RowButtonProps = {

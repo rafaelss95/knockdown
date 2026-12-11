@@ -207,6 +207,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
     );
   return (
     <FormDialog
+      doneText={copy.savedSearchUpdated}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}

@@ -74,6 +74,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
       <RiskSummary alerts={props.view.analysis.recordAlerts} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <FormDialog
+        doneText={copy.recordReadingSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveRecordReading(props.view.opportunity.id, readingFrom(form)))

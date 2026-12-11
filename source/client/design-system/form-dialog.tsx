@@ -58,7 +58,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
               const isDone = await props.onSubmit(form).finally(() => setIsSubmitting(false));
               if (isDone) {
                 close();
-                if (props.doneText != null) {
+                if (props.doneText !== null) {
                   notify(props.doneText);
                 }
               }
@@ -103,7 +103,7 @@ type DiscardDialogProps = {
 type FormDialogProps = {
   children: ReactNode;
   description?: string | undefined;
-  doneText?: string | undefined;
+  doneText: string | null;
   isOpen?: boolean | undefined;
   isSaving: boolean;
   isTriggerIconOnly?: boolean | undefined;
@@ -114,7 +114,7 @@ type FormDialogProps = {
   submitLabel: string;
   title: string;
   triggerIcon?: IconKind | undefined;
-  triggerLabel: string;
+  triggerLabel?: string | undefined;
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
   triggerTone?: ButtonTone | undefined;

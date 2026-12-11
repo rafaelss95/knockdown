@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
+import { chooseOption, dialogClosed, openDialog, shownDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -172,7 +172,7 @@ test('saves the links of the documents and answers the checklist', async () => {
   const [first] = within(checklist).getAllByRole('listitem');
   const trigger = within(first ?? checklist).getByRole('button');
   fireEvent.click(trigger);
-  const item = await screen.findByRole('dialog');
+  const item = await shownDialog();
   await chooseOption(within(item).getByLabelText('Situação'), 'Com problema');
   type(within(item).getByLabelText('Observação'), 'Ver com o advogado');
   fireEvent.click(within(item).getByRole('button', { name: 'Salvar' }));

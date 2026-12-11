@@ -190,9 +190,9 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                   <Button
                     icon={IconKind.MAIL_PLUS}
                     isDisabled={action.isSaving()}
-                    onClick={() => {
-                      void action.run(async () => resendInvitation(props.groupId, invitation.id));
-                    }}
+                    onClick={async () =>
+                      action.run(async () => resendInvitation(props.groupId, invitation.id))
+                    }
                     size={ButtonSize.SMALL}
                     tone={ButtonTone.SECONDARY}
                   >

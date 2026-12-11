@@ -63,6 +63,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
     <Panel look={PanelStyle.PLAIN} title={copy.saleTerms}>
       {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms} /> : null}
       <FormDialog
+        doneText={copy.saleTermsSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))

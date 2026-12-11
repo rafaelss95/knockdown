@@ -35,6 +35,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         ]}
       />
       <FormDialog
+        doneText={copy.scenarioSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveScenario(props.opportunityId, scenarioFrom(form)))

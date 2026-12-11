@@ -128,6 +128,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
   const { line } = props;
   return (
     <FormDialog
+      doneText={copy.costLineSaved}
       isSaving={action.isSaving()}
       onSubmit={async (form) =>
         action.run(async () =>

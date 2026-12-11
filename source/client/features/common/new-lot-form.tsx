@@ -109,6 +109,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   };
   return (
     <FormDialog
+      doneText={copy.opportunityAdded}
       description={copy.addOpportunityHelp}
       isSaving={isSaving}
       onOpenChange={(isOpen) => {

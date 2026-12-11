@@ -51,6 +51,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
     <Panel look={PanelStyle.PLAIN} title={copy.professionalReviews}>
       <ReviewsSummary view={props.view} />
       <FormDialog
+        doneText={copy.reviewAdded}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => recordReview(props.view.opportunity.id, reviewFrom(form)))

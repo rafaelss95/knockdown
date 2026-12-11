@@ -124,6 +124,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
       ) : null}
       <ProblemList problems={action.problems()} />
       <FormDialog
+        doneText={copy.comparableAdded}
         isSaving={formAction.isSaving()}
         onSubmit={async (form) =>
           formAction.run(async () => recordComparable(opportunityId, comparableFrom(form)))

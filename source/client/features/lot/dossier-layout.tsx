@@ -37,6 +37,7 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
             {copy.breakEvenNote}
           </Paragraph>
           <FormDialog
+            doneText={null}
             description={copy.exportDossierText}
             isSaving={false}
             onSubmit={props.onExport}

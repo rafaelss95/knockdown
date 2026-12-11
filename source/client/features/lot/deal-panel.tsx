@@ -66,8 +66,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
     <Panel
       action={
         <Button
-          isDisabled={action.isSaving()}
-          onClick={() => action.run(async () => joinDeal(opportunityId))}
+          onClick={async () => action.run(async () => joinDeal(opportunityId))}
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
@@ -174,6 +173,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
           )}
         </Stack>
         <FormDialog
+          doneText={copy.changesSaved}
           isSaving={action.isSaving()}
           onSubmit={submit}
           problems={action.problems()}

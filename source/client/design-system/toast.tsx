@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
 import { designText } from '#source/client/design-system/design-text';
 import { Icon, IconKind } from '#source/client/design-system/icon';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export const TOAST_TIMEOUT_IN_MILLISECONDS = 5000;
 const TOAST_LIMIT = 3;
@@ -38,12 +39,14 @@ function ToastList(): ReactNode {
       <Toast.Content className="toast-content">
         {toast.type === ToastTone.DANGER ? <Icon kind={IconKind.ALERT} /> : null}
         <Toast.Description className="toast-text" />
-        <Toast.Close aria-label={designText().close} className="toast-close">
-          <svg aria-hidden="true" className="toast-timer" viewBox="0 0 28 28">
-            <circle cx="14" cy="14" pathLength="1" r="13" />
-          </svg>
-          <Icon kind={IconKind.CLOSE} />
-        </Toast.Close>
+        <Tooltip label={designText().close}>
+          <Toast.Close aria-label={designText().close} className="toast-close">
+            <svg aria-hidden="true" className="toast-timer" viewBox="0 0 28 28">
+              <circle cx="14" cy="14" pathLength="1" r="13" />
+            </svg>
+            <Icon kind={IconKind.CLOSE} />
+          </Toast.Close>
+        </Tooltip>
       </Toast.Content>
     </Toast.Root>
   ));

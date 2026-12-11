@@ -45,6 +45,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         ))}
       </List>
       <FormDialog
+        doneText={copy.linksSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () =>

@@ -86,6 +86,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         view={props.view}
       />
       <FormDialog
+        doneText={copy.debtAdded}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => recordDebt(props.view.opportunity.id, debtFrom(form)))

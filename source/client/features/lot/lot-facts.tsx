@@ -77,6 +77,7 @@ function FactItem(props: FactItemProps): ReactNode {
   return (
     <ListItem>
       <FormDialog
+        doneText={copy.factSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () =>

@@ -59,6 +59,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
   return (
     <RowActions>
       <FormDialog
+        doneText={copy.bidUpdated}
         isSaving={isSaving}
         isTriggerIconOnly
         onSubmit={async (form) =>

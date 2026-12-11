@@ -36,6 +36,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         {pipelineColumnLabel(current)}
       </Paragraph>
       <FormDialog
+        doneText={copy.lotMoved}
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
