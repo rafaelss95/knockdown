@@ -11,7 +11,7 @@ test('gives every icon of the set a path of its own', () => {
   const names = [...text.matchAll(/export function (?<name>\w+Icon)\(/gu)].map(
     (match) => match.groups?.['name'] ?? '',
   );
-  const paths = [...text.matchAll(/<Glyph\s+path="(?<path>[^"]+)"/gu)].map(
+  const paths = [...text.matchAll(/<IconPath\s+path="(?<path>[^"]+)"/gu)].map(
     (match) => match.groups?.['path'] ?? '',
   );
   expect(names.length).toBeGreaterThan(0);
