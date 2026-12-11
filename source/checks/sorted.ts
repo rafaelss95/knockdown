@@ -11,7 +11,6 @@ import {
 } from '#source/checks/file-kinds.ts';
 import { listFiles } from '#source/checks/files.ts';
 import { stripJsonComments } from '#source/checks/oxlint-rules.ts';
-import { isSemanticLiteralOrderBinding } from '#source/checks/sorted-literal-allowlist.ts';
 
 const LIST_MARKER_LENGTH = 2;
 const MIN_SORTABLE_LITERAL_COUNT = 2;
@@ -27,7 +26,7 @@ export function checkSorted(root: string): readonly string[] {
       problems.push(...structureProblems(filePath, readFileSync(filePath, 'utf8')));
     }
     if (isSortedLiteralScope(filePath, root) && isLiteralCollectionFile(filePath)) {
-      problems.push(...literalCollectionProblems(filePath, readFileSync(filePath, 'utf8'), root));
+      problems.push(...literalCollectionProblems(filePath, readFileSync(filePath, 'utf8')));
     }
   }
   problems.push(...pathTextProblems(join(root, '.gitignore'), gitignoreProblems));
@@ -111,8 +110,7 @@ function isLiteralCollectionFile(filePath: string): boolean {
   return isTypeScriptSourceFile(filePath) || isJavaScriptFile(filePath);
 }
 
-function literalCollectionProblems(filePath: string, text: string, root: string): string[] {
-  const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+function literalCollectionProblems(filePath: string, text: string): string[] {
   const sourceFile = ts.createSourceFile(
     filePath,
     text,
@@ -124,7 +122,7 @@ function literalCollectionProblems(filePath: string, text: string, root: string)
   const visit = (node: ts.Node): void => {
     if (ts.isVariableStatement(node) && hasConstModifier(node)) {
       for (const declaration of node.declarationList.declarations) {
-        problems.push(...literalCollectionBindingProblems(relativePath, filePath, declaration));
+        problems.push(...literalCollectionBindingProblems(filePath, declaration));
       }
     }
     ts.forEachChild(node, visit);
@@ -143,7 +141,6 @@ function hasConstModifier(node: ts.VariableStatement): boolean {
 }
 
 function literalCollectionBindingProblems(
-  relativePath: string,
   filePath: string,
   declaration: ts.VariableDeclaration,
 ): readonly string[] {
@@ -151,10 +148,6 @@ function literalCollectionBindingProblems(
     return [];
   }
   const binding = declaration.name.text;
-  const allowlisted = isSemanticLiteralOrderBinding(relativePath, binding);
-  if (allowlisted != null) {
-    return [];
-  }
   const values = literalStringValues(declaration.initializer);
   if (values == null) {
     return [];
