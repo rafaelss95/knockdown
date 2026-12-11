@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
+import { Surface, SurfaceLook } from '#source/client/design-system/surface';
 import {
   Heading,
   HeadingLevel,
@@ -19,11 +20,7 @@ export function Panel(props: PanelProps): ReactNode {
   const titleId = props.anchorId ?? generatedId;
   const isFramed = props.look === PanelStyle.FRAMED;
   return (
-    <section
-      aria-labelledby={titleId}
-      className="panel"
-      data-style={isFramed ? 'framed' : undefined}
-    >
+    <Surface labelledBy={titleId} look={isFramed ? SurfaceLook.FRAMED : SurfaceLook.PANEL}>
       <div className="panel-head">
         <Heading
           id={titleId}
@@ -43,7 +40,7 @@ export function Panel(props: PanelProps): ReactNode {
         {props.action}
       </div>
       {props.children}
-    </section>
+    </Surface>
   );
 }
 

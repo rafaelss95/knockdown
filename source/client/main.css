@@ -1189,7 +1189,7 @@ textarea,
 }
 
 .stack[hidden],
-.surface:is([data-look="panel"], [data-look="framed"])[hidden] {
+.surface[hidden] {
   display: none;
 }
 
@@ -1428,15 +1428,15 @@ textarea,
 }
 
 .grid[data-columns="small"] {
-  grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
 }
 
 .grid[data-columns="medium"] {
-  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
 }
 
 .grid[data-columns="large"] {
-  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
 }
 
 .list {
@@ -1552,8 +1552,7 @@ textarea,
 
 .surface[data-look="card"] {
   background: var(--color-surface);
-  border: 0.0625rem solid var(--color-line);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-panel);
   padding: 0.75rem 0.875rem;
 }
 
@@ -4158,13 +4157,6 @@ textarea.field-control {
 
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (--small-screen) {
-  .surface[data-look="card"] {
-    border: 0;
-    border-radius: var(--radius-panel);
   }
 }
 
