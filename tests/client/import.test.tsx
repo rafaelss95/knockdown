@@ -113,14 +113,54 @@ test('stops after four failed parts in a row and says what happened', async () =
   expect(screen.getByRole('button', { name: 'Importar' })).not.toHaveAttribute('aria-busy', 'true');
 });
 
+test('says when the daily check of the CAIXA list runs for the saved states', async () => {
+  const worker = serveLocalWorker();
+  const client = apiClient(worker.ports);
+  const groupPath = await newGroupPath(client);
+  await client.post(`${groupPath}/search`, {
+    cities: [],
+    kinds: [],
+    maximumPriceInCents: null,
+    minimumDiscountInBasisPoints: null,
+    saleTypes: [],
+    states: ['SE', 'AL'],
+  });
+  openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
+  await expect(
+    screen.findByText(
+      'Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de SE, AL. Depois da primeira execução, o resultado aparece em O que mudou.',
+    ),
+  ).resolves.toBeVisible();
+});
+
+test('runs the daily job at 06:00 in Brasília, the time the imports screen names', () => {
+  const settings: WranglerTriggers = JSON.parse(
+    readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8'),
+  );
+  expect(settings.triggers.crons).toEqual(['0 9 * * *']);
+});
+
 test('shows the expected format and the last run of the group', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
   await expect(screen.findByText('Última execução')).resolves.toBeVisible();
+  expect(
+    screen.getByText(
+      'Escolha os estados da busca salva, nas regras da triagem, para o Knockdown conferir todo dia às 06:00 de Brasília se a CAIXA libera a lista.',
+    ),
+  ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Importar manualmente' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: /^Ver o formato esperado/u }));
   const format = await screen.findByRole('dialog', { name: 'Ver o formato esperado' });
   expect(format).toHaveTextContent('N° do imóvel');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+type WranglerCrons = {
+  crons: readonly string[];
+};
+
+type WranglerTriggers = {
+  triggers: WranglerCrons;
+};

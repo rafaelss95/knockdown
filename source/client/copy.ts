@@ -84,6 +84,8 @@ export const copy = {
   addCostLine: 'Adicionar linha',
   addDebt: 'Registrar dívida',
   addOpportunity: 'Registrar lote',
+  addOpportunityHelp:
+    'Use quando o lote não vem da lista da CAIXA. Um lote sem link da fonte fica com a tarefa de adicionar o link até alguém informar a fonte.',
   addReview: 'Registrar uma revisão profissional',
   address: 'Endereço',
   addressNumber: 'Número',
@@ -1351,6 +1353,13 @@ export function clashingAuctionText(count: number): string {
 
 export function inviteDescription(groupName: string): string {
   return `Envie um convite para participar do grupo ${groupName}. A pessoa só terá acesso depois de aceitar.`;
+}
+
+export function listDownloadPendingText(states: readonly string[]): string {
+  if (states.length === 0) {
+    return 'Escolha os estados da busca salva, nas regras da triagem, para o Knockdown conferir todo dia às 06:00 de Brasília se a CAIXA libera a lista.';
+  }
+  return `Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de ${states.join(', ')}. Depois da primeira execução, o resultado aparece em O que mudou.`;
 }
 
 export function emptySearchTitle(searchText: string): string {

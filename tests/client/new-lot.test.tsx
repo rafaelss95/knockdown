@@ -38,6 +38,11 @@ test('adds a lot by hand and opens it', async () => {
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: 'Registrar lote' });
+  expect(
+    screen.getByText(
+      'Use quando o lote não vem da lista da CAIXA. Um lote sem link da fonte fica com a tarefa de adicionar o link até alguém informar a fonte.',
+    ),
+  ).toBeVisible();
   expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
     'href',
     `/groups/${groupId}`,

@@ -103,6 +103,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   };
   return (
     <FormDialog
+      description={copy.addOpportunityHelp}
       isSaving={isSaving}
       isSubmitDisabled={!isReady}
       onOpenChange={(isOpen) => {

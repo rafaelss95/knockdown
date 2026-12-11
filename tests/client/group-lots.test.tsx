@@ -66,6 +66,7 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   expect(document.title).toBe('Lotes · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const manual = await openDialog(document.body, 'Registrar lote');
+  expect(within(manual).getByText(/^Use quando o lote não vem da lista da CAIXA\./u)).toBeVisible();
   expect(within(manual).getByRole('button', { name: 'Salvar' })).toBeDisabled();
   fireEvent.click(within(manual).getByRole('button', { name: 'Registrar manualmente' }));
   fireEvent.input(within(manual).getByLabelText('CEP'), { target: { value: '49000000' } });

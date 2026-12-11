@@ -34,7 +34,7 @@ export function NewLotScreen(): ReactNode {
   };
   return (
     <>
-      <PageHeader title={copy.addOpportunity} />
+      <PageHeader subtitle={copy.addOpportunityHelp} title={copy.addOpportunity} />
       <PageForm
         actions={
           <Button isBusy={isSaving} isDisabled={isSaving || !isReady} isSubmit>

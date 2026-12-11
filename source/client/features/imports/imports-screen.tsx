@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
-import { copy } from '#source/client/copy.ts';
+import { copy, listDownloadPendingText } from '#source/client/copy.ts';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { Dialog } from '#source/client/design-system/dialog.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
@@ -69,7 +69,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
       <Panel look={PanelStyle.PLAIN} title={copy.listDownload}>
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
           {check == null
-            ? copy.emptyActivity
+            ? listDownloadPendingText(props.view.group.savedSearch.states)
             : `${formatShortMoment(check.activity.createdAt)} · ${textIn(check, 'state')} · ${
                 countIn(check, 'isAvailable') === 1 ? copy.listAvailable : copy.listRefused
               }`}
