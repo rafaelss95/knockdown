@@ -9,6 +9,7 @@ import { submittedForm } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { Button } from '#source/client/parts/button.tsx';
 import { NewLotFields, newLotFrom } from '#source/client/parts/new-lot-dialog.tsx';
+import { PageForm } from '#source/client/parts/page-form.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ProblemList } from '#source/client/parts/problem-list.tsx';
 import { lotPath } from '#source/client/paths.ts';
@@ -34,15 +35,17 @@ export function NewLotScreen(): ReactNode {
   return (
     <>
       <PageHeader title={copy.addOpportunity} />
-      <form className="panel form-page" onSubmit={submit}>
-        <NewLotFields groupId={params['groupId'] ?? ''} onReadyChange={setIsReady} />
-        <ProblemList problems={problems} />
-        <div className="dialog-actions">
+      <PageForm
+        actions={
           <Button isBusy={isSaving} isDisabled={isSaving || !isReady} isSubmit>
             {copy.save}
           </Button>
-        </div>
-      </form>
+        }
+        onSubmit={submit}
+      >
+        <NewLotFields groupId={params['groupId'] ?? ''} onReadyChange={setIsReady} />
+        <ProblemList problems={problems} />
+      </PageForm>
     </>
   );
 }

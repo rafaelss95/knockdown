@@ -10,6 +10,7 @@ import { Loaded } from '#source/client/parts/loaded.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { SimulationTool } from '#source/client/parts/simulation-tool.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { Surface } from '#source/client/parts/surface.tsx';
 import { lotPath } from '#source/client/paths.ts';
 
 export function GroupSimulationScreen(): ReactNode {
@@ -38,9 +39,9 @@ export function GroupSimulationScreen(): ReactNode {
             subtitle={`${lot.opportunity.lot.address} · ${copy.simulationNote}`}
             title={copy.simulateGroup}
           />
-          <section className="panel">
+          <Surface label={copy.simulateGroup}>
             <SimulationTool lot={lot} opportunityId={opportunityId} />
-          </section>
+          </Surface>
         </>
       )}
     </Loaded>

@@ -4718,7 +4718,7 @@ textarea.field-control {
   line-height: 1.6;
 }
 
-.vocabulary {
+.centered-column {
   align-self: center;
   display: flex;
   flex-direction: column;

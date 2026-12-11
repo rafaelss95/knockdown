@@ -32,6 +32,7 @@ import { ReviewsPanel } from '#source/client/parts/reviews-panel.tsx';
 import { SaleTermsPanel } from '#source/client/parts/sale-terms-panel.tsx';
 import { ScenarioForm } from '#source/client/parts/scenario-form.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
+import { SplitLayout } from '#source/client/parts/split-layout.tsx';
 import { Tabs } from '#source/client/parts/tabs.tsx';
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
 import { VerdictPanel } from '#source/client/parts/verdict-panel.tsx';
@@ -92,62 +93,72 @@ function LotContent(props: LotContentProps): ReactNode {
       <LotHeader onRegisterBid={registerBid} onView={props.onView} view={props.view} />
       <Tabs label={copy.lots} onChoose={setTab} tabs={lotTabs} value={tab} />
       {tab === LotTab.DECIDE ? (
-        <div className="lot-columns">
-          <div className="lot-main">
-            <VerdictPanel analysis={props.view.analysis} />
-            <DealRuler
-              analysis={props.view.analysis}
-              onView={props.onView}
-              opportunityId={props.opportunityId}
-            />
-            <CeilingPanel view={props.view} />
-            <DecisionPanel onView={props.onView} view={props.view} />
-            <DealPanel onView={props.onView} view={props.view} />
-            <TasksPanel view={props.view} />
-            <BidsPanel
-              isRecording={isRecordingBid}
-              onRecordingChange={setIsRecordingBid}
-              onView={props.onView}
-              view={props.view}
-            />
-          </div>
-          <aside aria-label={copy.tabDecide} className="lot-side">
-            <PropertySummary view={props.view} />
-            <PendingPanel onCheck={check} view={props.view} />
-            <ScenarioCasesPanel analysis={props.view.analysis} />
-            <ScenarioForm
-              onView={props.onView}
-              opportunityId={props.opportunityId}
-              scenario={props.view.analysis.scenario}
-            />
-            <AfterAuctionPanel view={props.view} />
-          </aside>
-        </div>
+        <SplitLayout
+          main={
+            <>
+              <VerdictPanel analysis={props.view.analysis} />
+              <DealRuler
+                analysis={props.view.analysis}
+                onView={props.onView}
+                opportunityId={props.opportunityId}
+              />
+              <CeilingPanel view={props.view} />
+              <DecisionPanel onView={props.onView} view={props.view} />
+              <DealPanel onView={props.onView} view={props.view} />
+              <TasksPanel view={props.view} />
+              <BidsPanel
+                isRecording={isRecordingBid}
+                onRecordingChange={setIsRecordingBid}
+                onView={props.onView}
+                view={props.view}
+              />
+            </>
+          }
+          side={
+            <>
+              <PropertySummary view={props.view} />
+              <PendingPanel onCheck={check} view={props.view} />
+              <ScenarioCasesPanel analysis={props.view.analysis} />
+              <ScenarioForm
+                onView={props.onView}
+                opportunityId={props.opportunityId}
+                scenario={props.view.analysis.scenario}
+              />
+              <AfterAuctionPanel view={props.view} />
+            </>
+          }
+          sideLabel={copy.tabDecide}
+        />
       ) : (
-        <div className="lot-columns">
-          <div className="lot-main">
-            <LotFacts onView={props.onView} view={props.view} />
-            <DocumentsPanel onView={props.onView} view={props.view} />
-            <RecordReadingPanel onView={props.onView} view={props.view} />
-            <SaleTermsPanel onView={props.onView} view={props.view} />
-            <DebtsPanel onView={props.onView} view={props.view} />
-            <ChecklistPanel onView={props.onView} view={props.view} />
-            <ReviewsPanel onView={props.onView} view={props.view} />
-            <ComparablesPanel onView={props.onView} view={props.view} />
-            <ResultsPanel analysis={props.view.analysis} />
-            <CostSheet
-              analysis={props.view.analysis}
-              onView={props.onView}
-              opportunityId={props.opportunityId}
-            />
-            <DealTermsPanel onView={props.onView} view={props.view} />
-            <MovePanel onView={props.onView} view={props.view} />
-          </div>
-          <aside aria-label={copy.tabCheck} className="lot-side">
-            <HistoryPanel view={props.view} />
-            <LotActivityPanel view={props.view} />
-          </aside>
-        </div>
+        <SplitLayout
+          main={
+            <>
+              <LotFacts onView={props.onView} view={props.view} />
+              <DocumentsPanel onView={props.onView} view={props.view} />
+              <RecordReadingPanel onView={props.onView} view={props.view} />
+              <SaleTermsPanel onView={props.onView} view={props.view} />
+              <DebtsPanel onView={props.onView} view={props.view} />
+              <ChecklistPanel onView={props.onView} view={props.view} />
+              <ReviewsPanel onView={props.onView} view={props.view} />
+              <ComparablesPanel onView={props.onView} view={props.view} />
+              <ResultsPanel analysis={props.view.analysis} />
+              <CostSheet
+                analysis={props.view.analysis}
+                onView={props.onView}
+                opportunityId={props.opportunityId}
+              />
+              <DealTermsPanel onView={props.onView} view={props.view} />
+              <MovePanel onView={props.onView} view={props.view} />
+            </>
+          }
+          side={
+            <>
+              <HistoryPanel view={props.view} />
+              <LotActivityPanel view={props.view} />
+            </>
+          }
+          sideLabel={copy.tabCheck}
+        />
       )}
     </>
   );

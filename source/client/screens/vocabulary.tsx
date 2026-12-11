@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { copy, vocabularyTerms } from '#source/client/copy.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
+import { CenteredColumn } from '#source/client/parts/centered-column.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { LiveSearchField } from '#source/client/parts/fields/live-search-field.tsx';
+import { Glossary } from '#source/client/parts/glossary.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 
@@ -15,7 +17,7 @@ export function VocabularyScreen(): ReactNode {
     (entry) => wanted.length === 0 || comparable(entry.term).includes(wanted),
   );
   return (
-    <div className="vocabulary">
+    <CenteredColumn>
       <PageHeader subtitle={copy.vocabularySubtitle} title={copy.vocabulary} />
       <LiveSearchField
         isLabelHidden
@@ -25,18 +27,11 @@ export function VocabularyScreen(): ReactNode {
         value={search}
       />
       {shown.length > 0 ? (
-        <dl className="glossary">
-          {shown.map((entry) => (
-            <div className="glossary-entry" key={entry.term}>
-              <dt>{entry.term}</dt>
-              <dd>{entry.definition}</dd>
-            </div>
-          ))}
-        </dl>
+        <Glossary entries={shown} />
       ) : (
         <EmptyState icon={IconKind.BOOK} title={copy.emptyTerms} tone={EmptyTone.QUIET} />
       )}
-    </div>
+    </CenteredColumn>
   );
 }
 

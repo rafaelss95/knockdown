@@ -5,13 +5,14 @@ import { usePageTitle } from '#source/client/page-title.ts';
 import { ButtonLink } from '#source/client/parts/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
+import { StatePage } from '#source/client/parts/state-page.tsx';
 import { groupLotsPath, groupsPath } from '#source/client/paths.ts';
 
 export function MissingScreen(): ReactNode {
   const groupId = useCurrentGroupId();
   usePageTitle(copy.missingPageTitle);
   return (
-    <div className="state-page">
+    <StatePage>
       <EmptyState
         icon={IconKind.DASHED}
         text={copy.missingPageHelp}
@@ -22,6 +23,6 @@ export function MissingScreen(): ReactNode {
           {copy.goToLots}
         </ButtonLink>
       </EmptyState>
-    </div>
+    </StatePage>
   );
 }
