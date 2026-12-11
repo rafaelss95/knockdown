@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { colorTokenProblems } from '#source/checks/color-token-rules.ts';
+import { actionColorProblems, colorTokenProblems } from '#source/checks/color-token-rules.ts';
 import { writeTree } from '#tests/temporary-files.ts';
 
 test('requires semantic palette tokens and rejects literal white backgrounds', () => {
@@ -41,4 +41,21 @@ test('reports missing palette contract and missing main stylesheet', () => {
     'main.css must style controls with var(--color-control-border)',
   ]);
   expect(colorTokenProblems(writeTree({}))).toEqual([]);
+});
+
+test('keeps the tooltip color off actions and paints the current tab with the action color', () => {
+  expect(
+    actionColorProblems(
+      '.tooltip { background: var(--color-tooltip); }\n.media-card-chip { color: var(--color-on-tooltip); }\n@media (width < 40rem) { .tab[aria-current="page"] { background: var(--color-button); } }',
+    ),
+  ).toEqual([]);
+  expect(
+    actionColorProblems(
+      '.button[data-tone="primary"], .tooltip { background: var(--color-tooltip); }\n@media (width < 40rem) { .tab[aria-current="page"] { background: var(--color-tooltip); } }',
+    ),
+  ).toEqual([
+    'main.css gives .button[data-tone="primary"], .tooltip the tooltip color: actions and the current tab use --color-button',
+    'main.css gives .tab[aria-current="page"] the tooltip color: actions and the current tab use --color-button',
+    'main.css must paint .tab[aria-current="page"] with var(--color-button)',
+  ]);
 });

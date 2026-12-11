@@ -4,16 +4,45 @@ import { isTypeScriptSourceFile } from '#source/checks/file-kinds.ts';
 import { listFiles } from '#source/checks/files.ts';
 
 const stylePath = join('source', 'client', 'main.css');
+const RULE_PATTERN = /([^{}]+)\{([^{}]*)\}/gu;
+const TOOLTIP_TOKEN_PATTERN = /var\(--color-(?:on-)?tooltip\)/u;
+const TOOLTIP_SELECTOR_PATTERN = /^\.(?:media-card-chip|tooltip)\b/u;
+const ACTION_BACKGROUND_PATTERN = /background:\s*var\(--color-button\)/u;
+const CURRENT_TAB_SELECTOR = '.tab[aria-current="page"]';
 const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b/u;
 const LITERAL_WHITE_BACKGROUND_PATTERN =
   /background(?:-color)?\s*:[^;]*\b(?:white|#fff\b|#ffffff\b)\b/iu;
 
 export function colorTokenProblems(root: string): readonly string[] {
+  const filePath = join(root, stylePath);
+  const actionProblems = existsSync(filePath)
+    ? actionColorProblems(readFileSync(filePath, 'utf8'))
+    : [];
   return [
+    ...actionProblems,
     ...mainCssTokenProblems(root),
     ...mainCssLiteralWhiteBackgroundProblems(root),
     ...sourceHexColorProblems(root),
   ];
+}
+
+export function actionColorProblems(style: string): readonly string[] {
+  const problems: string[] = [];
+  for (const match of style.matchAll(RULE_PATTERN)) {
+    const [, selectorText = '', body = ''] = match;
+    const selectors = selectorText.split(',').map((selector) => selector.trim());
+    const isTooltipRule = selectors.every((selector) => TOOLTIP_SELECTOR_PATTERN.test(selector));
+    if (TOOLTIP_TOKEN_PATTERN.test(body) && !isTooltipRule) {
+      problems.push(
+        `main.css gives ${selectors.join(', ')} the tooltip color: actions and the current tab use --color-button`,
+      );
+    }
+    const isCurrentTab = selectors.some((selector) => selector === CURRENT_TAB_SELECTOR);
+    if (isCurrentTab && !ACTION_BACKGROUND_PATTERN.test(body)) {
+      problems.push(`main.css must paint ${CURRENT_TAB_SELECTOR} with var(--color-button)`);
+    }
+  }
+  return problems;
 }
 
 function mainCssLiteralWhiteBackgroundProblems(root: string): readonly string[] {

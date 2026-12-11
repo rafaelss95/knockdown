@@ -111,7 +111,7 @@ test('keeps every text color, the focus ring, the chosen vote, and field borders
       check('--color-focus', ground, GRAPHIC_CONTRAST);
     }
     check('--color-on-button', '--color-button', TEXT_CONTRAST);
-    check('--color-on-pill', '--color-pill', TEXT_CONTRAST);
+    check('--color-on-tooltip', '--color-tooltip', TEXT_CONTRAST);
     check('--color-on-brand', '--color-brand', TEXT_CONTRAST);
     check('--color-warning-text', '--color-warning-background', TEXT_CONTRAST);
     check('--color-danger', '--color-danger-background', TEXT_CONTRAST);
