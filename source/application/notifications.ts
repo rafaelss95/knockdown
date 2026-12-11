@@ -1,4 +1,5 @@
-import type { Activity, Person, Ports } from '#source/application/ports';
+import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
+import { automaticMoveOrigin } from '#source/application/pipeline-moves';
 import { ActivityKind } from '#source/application/ports';
 
 const NOTIFICATION_LIMIT = 30;
@@ -32,14 +33,27 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
     ports,
     groups.map((group) => group.id),
   );
-  const addresses = await lotAddresses(ports, activities);
-  const entries = activities.map((activity) => ({
-    activity,
-    actorName: activity.createdBy == null ? null : (names.get(activity.createdBy) ?? null),
-    groupName: groupNames.get(activity.groupId) ?? '',
-    isUnread: readAt == null || activity.createdAt > readAt,
-    lotAddress: addresses.get(activity.opportunityId ?? '') ?? null,
-  }));
+  const opportunities = await opportunitiesOf(ports, activities);
+  const movedIds = new Set<string>();
+  const entries: NotificationEntry[] = [];
+  for (const activity of activities) {
+    const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
+    const isLatestMove =
+      activity.kind === ActivityKind.CARD_MOVED &&
+      opportunity != null &&
+      !movedIds.has(opportunity.id);
+    if (isLatestMove) {
+      movedIds.add(opportunity.id);
+    }
+    entries.push({
+      activity,
+      actorName: activity.createdBy == null ? null : (names.get(activity.createdBy) ?? null),
+      canUndo: isLatestMove && automaticMoveOrigin(activity, opportunity) != null,
+      groupName: groupNames.get(activity.groupId) ?? '',
+      isUnread: readAt == null || activity.createdAt > readAt,
+      lotAddress: opportunity?.lot.address ?? null,
+    });
+  }
   return { entries, unreadCount: entries.filter((entry) => entry.isUnread).length };
 }
 
@@ -61,27 +75,28 @@ async function memberNames(
   return names;
 }
 
-async function lotAddresses(
+async function opportunitiesOf(
   ports: Ports,
   activities: readonly Activity[],
-): Promise<ReadonlyMap<string, string>> {
-  const addresses = new Map<string, string>();
+): Promise<ReadonlyMap<string, Opportunity>> {
+  const opportunities = new Map<string, Opportunity>();
   for (const activity of activities) {
     const opportunityId = activity.opportunityId;
-    if (opportunityId == null || addresses.has(opportunityId)) {
+    if (opportunityId == null || opportunities.has(opportunityId)) {
       continue;
     }
     const opportunity = await ports.opportunities.find(opportunityId);
     if (opportunity != null) {
-      addresses.set(opportunityId, opportunity.lot.address);
+      opportunities.set(opportunityId, opportunity);
     }
   }
-  return addresses;
+  return opportunities;
 }
 
 export type NotificationEntry = {
   activity: Activity;
   actorName: string | null;
+  canUndo: boolean;
   groupName: string;
   isUnread: boolean;
   lotAddress: string | null;

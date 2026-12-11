@@ -68,7 +68,6 @@ const primitiveFiles = [
   'data-view.tsx',
   'dialog-frame.tsx',
   'dialog.tsx',
-  'dot.tsx',
   'empty-state.tsx',
   'fill-mark.tsx',
   'form.tsx',

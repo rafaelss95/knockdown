@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import type { NotificationsView } from '#source/contract/api';
 import type { NotificationEntry } from '#source/contract/shared';
 import { activityDetail } from '#source/client/activity';
+import { undoMove } from '#source/client/api/lots';
 import { loadNotifications, readNotifications } from '#source/client/api/people';
+import { problemsOf } from '#source/client/api/transport';
 import {
   activityLabel,
   copy,
@@ -12,15 +14,23 @@ import {
   unreadBadgeText,
 } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { IconButton, IconButtonShape } from '#source/client/design-system/button';
+import {
+  Button,
+  ButtonSize,
+  ButtonTone,
+  IconButton,
+  IconButtonShape,
+} from '#source/client/design-system/button';
 import { Sheet } from '#source/client/design-system/dialog';
 import { BellIcon } from '#source/client/design-system/icon';
+import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Timeline, TimelineItem } from '#source/client/design-system/timeline';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { activityIcon } from '#source/client/features/common/activity-icon';
 import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
+import { reloadEveryView } from '#source/client/loaded-view';
 import { lotPath } from '#source/client/paths';
 
 const NOTIFICATIONS_ROUTE = 'notifications';
@@ -73,13 +83,24 @@ export function NotificationBell(): ReactNode {
         route={NOTIFICATIONS_ROUTE}
         title={copy.notifications}
       >
-        <NotificationList entries={view?.entries ?? []} />
+        <NotificationList entries={view?.entries ?? []} onUndone={setView} />
       </Sheet>
     </>
   );
 }
 
 function NotificationList(props: NotificationListProps): ReactNode {
+  const [problems, setProblems] = useState<readonly string[]>([]);
+  const undo = async (opportunityId: string): Promise<void> => {
+    try {
+      await undoMove(opportunityId);
+      setProblems([]);
+      reloadEveryView();
+      props.onUndone(await loadNotifications());
+    } catch (error) {
+      setProblems(problemsOf(error));
+    }
+  };
   if (props.entries.length === 0) {
     return (
       <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
@@ -88,11 +109,14 @@ function NotificationList(props: NotificationListProps): ReactNode {
     );
   }
   return (
-    <Timeline>
-      {props.entries.map((entry) => (
-        <NotificationItem entry={entry} key={contentKey(entry)} />
-      ))}
-    </Timeline>
+    <>
+      <ProblemList problems={problems} />
+      <Timeline>
+        {props.entries.map((entry) => (
+          <NotificationItem entry={entry} key={contentKey(entry)} onUndo={undo} />
+        ))}
+      </Timeline>
+    </>
   );
 }
 
@@ -101,8 +125,20 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
   const detail = [props.entry.groupName, activityDetail(activity)]
     .filter((part) => part.length > 0)
     .join(' · ');
+  const undoneId = props.entry.canUndo ? activity.opportunityId : null;
   return (
     <TimelineItem
+      actions={
+        undoneId == null ? null : (
+          <Button
+            onClick={async () => props.onUndo(undoneId)}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.undo}
+          </Button>
+        )
+      }
       dateTime={activity.createdAt}
       detail={detail}
       icon={activityIcon(activity.kind)}
@@ -125,8 +161,10 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
 
 type NotificationItemProps = {
   entry: NotificationEntry;
+  onUndo: (opportunityId: string) => Promise<void>;
 };
 
 type NotificationListProps = {
   entries: readonly NotificationEntry[];
+  onUndone: (view: NotificationsView) => void;
 };

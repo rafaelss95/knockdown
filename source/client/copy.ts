@@ -81,7 +81,6 @@ export const copy = {
   acceptInvitation: 'Aceitar',
   accessIdentity: 'identidade do Cloudflare Access',
   activeFilters: 'Filtros ativos',
-  activityTitle: 'O que mudou',
   addCostLine: 'Adicionar linha',
   addDebt: 'Registrar dívida',
   addOpportunity: 'Registrar lote',
@@ -662,7 +661,7 @@ export const copy = {
   remove: 'Remover',
   removeBid: 'Remover lance',
   removeBidText:
-    'Tem certeza que deseja remover este lance? A remoção fica registrada em O que mudou, com autor e data.',
+    'Tem certeza que deseja remover este lance? A remoção fica registrada no histórico do lote, com autor e data.',
   removeFilter: 'Remover o filtro',
   removeMember: 'Remover do grupo',
   removeSearch: 'Remover busca',
@@ -1389,7 +1388,7 @@ export function listDownloadPendingText(states: readonly string[]): string {
   if (states.length === 0) {
     return 'Escolha os estados da busca salva, nas regras da triagem, para o Knockdown conferir todo dia às 06:00 de Brasília se a CAIXA libera a lista.';
   }
-  return `Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de ${states.join(', ')}. Depois da primeira execução, o resultado aparece em O que mudou.`;
+  return `Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de ${states.join(', ')}. Depois da primeira execução, o resultado aparece aqui.`;
 }
 
 export function emptySearchTitle(searchText: string): string {
@@ -1830,8 +1829,9 @@ export const vocabularyTerms: readonly VocabularyTerm[] = [
     term: 'Mediana do m²',
   },
   {
-    definition: 'Feed do que o Knockdown fez sozinho e do que os membros registraram.',
-    term: 'O que mudou',
+    definition:
+      'O que os outros membros e o Knockdown registraram nos seus grupos desde a última vez que você olhou.',
+    term: 'Notificações',
   },
   { definition: 'Ocupação declarada do lote.', term: 'Ocupado, desocupado' },
   { definition: 'Fase do leilão. A segunda praça costuma ter preço mínimo menor.', term: 'Praça' },
@@ -1943,10 +1943,6 @@ function memberCountText(count: number): string {
 
 export function groupTargetChipText(target: string): string {
   return `Alvo do grupo: ${target}`;
-}
-
-export function importedAtText(moment: string): string {
-  return `importação ${moment}`;
 }
 
 export function lotNumberText(identifier: string): string {
@@ -2072,10 +2068,6 @@ export function removeSearchText(name: string): string {
 
 export function editMemberText(name: string): string {
   return `Alterar ${name}`;
-}
-
-export function changesAlertText(detail: string, identifier: string): string {
-  return `Alerta: ${detail.toLowerCase()} do lote ${identifier} mudou. O veredito foi recalculado.`;
 }
 
 export function atLeastText(count: number): string {

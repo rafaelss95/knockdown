@@ -2381,17 +2381,6 @@ textarea,
   color: var(--color-text-faint);
 }
 
-.dot {
-  border-radius: var(--radius-avatar);
-  flex: none;
-  height: 0.375rem;
-  width: 0.375rem;
-}
-
-.dot[data-tone="success"] {
-  background: var(--color-success);
-}
-
 .chip {
   border-radius: var(--radius-chip);
   color: var(--color-text-soft);

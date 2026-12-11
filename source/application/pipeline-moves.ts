@@ -87,7 +87,7 @@ export async function undoAutomaticMove(
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const latest = await ports.activities.latest(opportunity.id, ActivityKind.CARD_MOVED);
-  const previous = latest == null ? null : undoTarget(latest, opportunity);
+  const previous = latest == null ? null : automaticMoveOrigin(latest, opportunity);
   if (previous == null) {
     throw new ValidationError(['undo']);
   }
@@ -129,14 +129,17 @@ export async function activityFeed(
     }
     entries.push({
       activity,
-      canUndo: isLatestMove && undoTarget(activity, opportunity) != null,
+      canUndo: isLatestMove && automaticMoveOrigin(activity, opportunity) != null,
       opportunity,
     });
   }
   return entries;
 }
 
-function undoTarget(activity: Activity, opportunity: Opportunity): PipelineColumn | null {
+export function automaticMoveOrigin(
+  activity: Activity,
+  opportunity: Opportunity,
+): PipelineColumn | null {
   const to = pipelineColumnNamed(String(activity.detail['to'] ?? ''));
   if (!activity.isAutomatic || to !== opportunity.pipelineColumn) {
     return null;

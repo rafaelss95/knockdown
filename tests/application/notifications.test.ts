@@ -22,6 +22,7 @@ test('lists what the others did in the groups of the person and counts it until 
     {
       activity: { createdBy: partner.id, kind: ActivityKind.SETTINGS_CHANGED },
       actorName: partner.displayName,
+      canUndo: false,
       groupName: group.name,
       isUnread: true,
       lotAddress: null,

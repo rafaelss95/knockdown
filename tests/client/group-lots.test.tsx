@@ -6,6 +6,7 @@ import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { lotPhotoPath } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
+import { importPath } from '#source/client/paths';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
@@ -104,7 +105,6 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: 'Casa' });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
-  expect(screen.getByRole('region', { name: 'O que mudou' }).querySelector('.dot')).toBeNull();
   const row = title.closest('tr') ?? document.body;
   expect(row).toHaveTextContent('Aracaju · SE');
   expect(row).toHaveTextContent('R$ 90.000,00');
@@ -136,10 +136,6 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
       'true',
     );
   });
-  fireEvent.click(screen.getByRole('button', { name: 'O que mudou' }));
-  await expect(screen.findByRole('dialog', { name: 'O que mudou' })).resolves.toHaveTextContent(
-    'Registrou um voto',
-  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -318,7 +314,7 @@ test('says when the search finds no lot and clears only the search', async () =>
   });
 });
 
-test('undoes an automatic move from the feed', async () => {
+test('undoes an automatic move from the notifications', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
@@ -333,36 +329,18 @@ test('undoes an automatic move from the feed', async () => {
   });
   await runDailyJob(worker.ports);
   openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: 'O que mudou' }));
-  const undo = await screen.findByRole('button', { name: 'Desfazer' });
-  expect(screen.getByRole('dialog', { name: 'O que mudou' })).toHaveTextContent(
-    'Edital, Matrícula',
+  fireEvent.click(
+    await screen.findByRole('button', { name: new RegExp(`^${copy.notifications}, `, 'u') }),
   );
-  expect(within(undo.closest('li') ?? document.body).getByText('Automático')).toBeVisible();
+  const sheet = await screen.findByRole('dialog', { name: copy.notifications });
+  const undo = await within(sheet).findByRole('button', { name: copy.undo });
+  expect(within(undo.closest('li') ?? document.body).getByText(copy.automaticEntry)).toBeVisible();
   fireEvent.click(undo);
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+    expect(within(sheet).queryByRole('button', { name: copy.undo })).toBeNull();
   });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.isHeld).toBe(true);
-});
-
-test('alerts the latest change of a lot in the changes strip', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const opportunityId = await newLot(worker, groupId);
-  await apiClient(worker.ports).post(`/api/opportunities/${opportunityId}/fields`, {
-    evidence: { evidenceClass: 'confirmed', source: 'Edital' },
-    field: 'appraisal-value',
-    value: 15_000_000,
-  });
-  openApplication(`/groups/${groupId}`);
-  await expect(
-    screen.findByText(
-      /^Alerta: valor de avaliação do lote .+ mudou\. O veredito foi recalculado\.$/u,
-    ),
-  ).resolves.toBeVisible();
-  expect(screen.getByRole('region', { name: 'O que mudou' }).querySelector('.dot')).not.toBeNull();
 });
 
 test('saves a search for the person on this device and removes it', async () => {
@@ -467,7 +445,7 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('shows in the feed whether the CAIXA list could be downloaded', async () => {
+test('shows on the imports page whether the CAIXA list could be downloaded', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ['SE', 'AL'] });
@@ -477,16 +455,11 @@ test('shows in the feed whether the CAIXA list could be downloaded', async () =>
       check: async (state) => ({ isAvailable: state === 'SE', status: REFUSED_STATUS }),
     },
   });
-  openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: 'O que mudou' }));
-  const feed = await screen.findByRole('dialog', { name: 'O que mudou' });
+  openApplication(importPath(groupId));
+  const panel = await screen.findByRole('region', { name: copy.listDownload });
   await waitFor(() => {
-    expect(feed).toHaveTextContent('Testou o download automático da lista da CAIXA');
+    expect(panel).toHaveTextContent(copy.listRefused);
   });
-  expect(feed).toHaveTextContent('A lista pode ser baixada sem upload');
-  expect(feed).toHaveTextContent(
-    'A CAIXA recusou o download. Continue enviando o arquivo manualmente (403)',
-  );
 });
 
 test('filters the lots by a price range and shows the chosen values', async () => {

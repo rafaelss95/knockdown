@@ -128,7 +128,7 @@ test('says when the daily check of the CAIXA list runs for the saved states', as
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
   await expect(
     screen.findByText(
-      'Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de SE, AL. Depois da primeira execução, o resultado aparece em O que mudou.',
+      'Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de SE, AL. Depois da primeira execução, o resultado aparece aqui.',
     ),
   ).resolves.toBeVisible();
 });

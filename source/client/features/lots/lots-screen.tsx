@@ -36,7 +36,6 @@ import { pageSearch } from '#source/client/dialog-routing';
 import { Loaded } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
 import { TargetForm } from '#source/client/features/common/target-form';
-import { ChangesStrip } from '#source/client/features/lots/changes-strip';
 import { FilterBar } from '#source/client/features/lots/lot-filters';
 import { LotCards, LotTable } from '#source/client/features/lots/lot-list';
 import { SelectionActions } from '#source/client/features/lots/lot-selection';
@@ -244,13 +243,9 @@ function LotsContent(props: LotsContentProps): ReactNode {
         )}
         title={copy.lots}
       />
-      {props.view.list.totalCount === 0 ? (
-        <ChangesStrip feed={props.view.feed} onChanged={props.onChanged} />
-      ) : null}
       {props.view.list.totalCount > 0 ? (
         <>
           <TodaySummary digest={props.view.digest} />
-          <ChangesStrip feed={props.view.feed} onChanged={props.onChanged} />
           {isPaused ? <PauseStrip /> : null}
           <FilterBar
             filter={props.view.list.filter}
