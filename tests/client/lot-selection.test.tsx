@@ -73,7 +73,7 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   await expect(screen.findByText('Aplicar aos 2 selecionados')).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('menuitem', { name: 'Diligência' }));
   await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
@@ -97,12 +97,12 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('menuitem', { name: 'Descoberto' }));
   const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descoberto?' });
-  fireEvent.input(within(dialog).getByLabelText('Motivo'), { target: { value: 'Edital novo' } });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Mover' }));
+  fireEvent.input(within(dialog).getByLabelText(copy.reason), { target: { value: 'Edital novo' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
 });
@@ -112,16 +112,14 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
   await startSelecting();
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: 'Selecionar todos os lotes mostrados' }),
-  );
+  fireEvent.click(await screen.findByRole('checkbox', { name: copy.selectShownLots }));
   expect(screen.getByText('3 lotes selecionados')).toBeVisible();
   fireEvent.click(lotCheck(third));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Desmarcar' }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.clearSelection }));
   expect(screen.queryByText(/selecionados?$/u)).toBeNull();
   fireEvent.click(lotCheck(first));
   fireEvent.click(lotCheck(second));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Arquivar' }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.archive }));
   await expect(screen.findByText('2 lotes arquivados.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT);
@@ -133,7 +131,7 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
   expect(archivedLink).toHaveAttribute('href', archivedPath(groupId));
   fireEvent.click(archivedLink);
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Lotes arquivados' }),
+    screen.findByRole('heading', { level: 1, name: copy.archivedLots }),
   ).resolves.toBeVisible();
   expect(document.title).toBe('Lotes arquivados · knockdown');
   expect(screen.getByText(/Desarquivar devolve ao lugar de antes/u)).toBeVisible();
@@ -141,17 +139,17 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
     ARCHIVED_COUNT,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const [restoring] = screen.getAllByRole('button', { name: 'Desarquivar' });
+  const [restoring] = screen.getAllByRole('button', { name: copy.restore });
   fireEvent.click(restoring ?? document.body);
   await waitFor(() => {
-    expect(screen.getAllByRole('button', { name: 'Desarquivar' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: copy.restore })).toHaveLength(1);
   });
   const [kept] = await ports.opportunities
     .forGroup(groupId)
     .then((opportunities) => opportunities.filter((opportunity) => opportunity.archive != null));
   expect(kept).toBeDefined();
-  fireEvent.click(screen.getByRole('button', { name: 'Desarquivar' }));
-  await expect(screen.findByText('Nenhum lote arquivado.')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: copy.restore }));
+  await expect(screen.findByText(copy.emptyArchivedLots)).resolves.toBeVisible();
 });
 
 test('chooses lots on the cards of a small screen', async () => {
@@ -185,7 +183,7 @@ test('shows the problem when the lots cannot be archived', async () => {
     opportunityIds: [lot?.id ?? ''],
     updatedAt: '2026-12-11T07:00:00.000Z',
   });
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Diligência' }));
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
@@ -246,7 +244,7 @@ test('marks an archived lot on its page and restores it from there', async () =>
       'Este lote está arquivado desde 10/12. Ele saiu da lista e do quadro, mas nada foi apagado.',
     ),
   ).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Desarquivar' }));
+  fireEvent.click(screen.getByRole('button', { name: copy.restore }));
   await waitFor(() => {
     expect(screen.queryByText(/Este lote está arquivado/u)).toBeNull();
   });

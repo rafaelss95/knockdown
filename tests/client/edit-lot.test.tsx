@@ -49,14 +49,14 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   });
   expect(within(dialog).getByText(copy.editLotNote)).toBeVisible();
   expect(screen.getByText(/^Editando um lote já registrado · /u)).toBeVisible();
-  expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua A, 1');
-  expect(screen.getByLabelText('Logradouro')).toBeEnabled();
+  expect(screen.getByLabelText(copy.street)).toHaveValue('Rua A, 1');
+  expect(screen.getByLabelText(copy.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText('Bairro'), { target: { value: 'Jabotiana' } });
+  fireEvent.input(screen.getByLabelText(copy.neighborhood), { target: { value: 'Jabotiana' } });
   fireEvent.input(screen.getByLabelText('Preço mínimo da 1ª praça (R$)'), {
     target: { value: '82.000,00' },
   });
-  fireEvent.input(screen.getByLabelText('Andar'), { target: { value: String(FLOOR_NUMBER) } });
+  fireEvent.input(screen.getByLabelText(copy.floor), { target: { value: String(FLOOR_NUMBER) } });
   fireEvent.click(screen.getByRole('button', { name: copy.saveChanges }));
   await expect(screen.findByText(copy.lotUpdated)).resolves.toBeVisible();
   await waitFor(() => {
@@ -80,15 +80,13 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   await importLots(worker.ports, owner, groupId, [sampleLot({ bathroomCount: null })], 'list.csv');
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}/edit`);
-  await expect(screen.findByLabelText('Logradouro')).resolves.toBeDisabled();
+  await expect(screen.findByLabelText(copy.street)).resolves.toBeDisabled();
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toBeDisabled();
-  expect(screen.getByLabelText('Link')).toBeDisabled();
-  expect(screen.getByLabelText('Descrição')).toHaveAttribute('readonly');
-  expect(
-    screen.getAllByText('Veio da importação da CAIXA e fica bloqueado.').length,
-  ).toBeGreaterThan(0);
-  expect(screen.getByLabelText('Banheiros')).toBeEnabled();
-  fireEvent.input(screen.getByLabelText('Banheiros'), { target: { value: '1' } });
+  expect(screen.getByLabelText(copy.link)).toBeDisabled();
+  expect(screen.getByLabelText(copy.description)).toHaveAttribute('readonly');
+  expect(screen.getAllByText(copy.lockedByImport).length).toBeGreaterThan(0);
+  expect(screen.getByLabelText(copy.filterBathrooms)).toBeEnabled();
+  fireEvent.input(screen.getByLabelText(copy.filterBathrooms), { target: { value: '1' } });
   fireEvent.click(screen.getByRole('button', { name: copy.saveChanges }));
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(

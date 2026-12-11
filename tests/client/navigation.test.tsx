@@ -32,14 +32,17 @@ async function openLots(): Promise<string> {
   );
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}`);
-  await screen.findByRole('heading', { level: 1, name: 'Lotes' });
+  await screen.findByRole('heading', { level: 1, name: copy.lots });
   return groupId;
 }
 
 test('shows the lots as cards and keeps the choice for the next visit', async () => {
   await openLots();
-  fireEvent.click(screen.getByRole('button', { name: 'Cards' }));
-  expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: copy.viewCards }));
+  expect(screen.getByRole('button', { name: copy.viewCards })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   const card =
     screen
       .getAllByRole('listitem')
@@ -53,13 +56,13 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
   );
   expect(window.localStorage.getItem('view:lots')).toBe('cards');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: 'Tabela' }));
+  fireEvent.click(screen.getByRole('button', { name: copy.viewTable }));
   await expect(screen.findByRole('table')).resolves.toBeVisible();
 });
 
 test('follows a link inside the app without reloading the page', async () => {
   const groupId = await openLots();
-  fireEvent.click(within(appBar()).getByRole('link', { name: 'Triagem' }));
+  fireEvent.click(within(appBar()).getByRole('link', { name: copy.triage }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}/pipeline`);
   });
@@ -67,7 +70,7 @@ test('follows a link inside the app without reloading the page', async () => {
 
 test('leaves the browser to open a link with a modifier key, another button, or another target', async () => {
   const groupId = await openLots();
-  const link = within(appBar()).getByRole('link', { name: 'Triagem' });
+  const link = within(appBar()).getByRole('link', { name: copy.triage });
   fireEvent.click(link, { ctrlKey: true });
   fireEvent.click(link, { metaKey: true });
   fireEvent.click(link, { shiftKey: true });
@@ -83,7 +86,7 @@ test('leaves the browser to open a link with a modifier key, another button, or 
 
 test('leaves the server links, the other sites, and the anchors of the page to the browser', async () => {
   const groupId = await openLots();
-  const link = within(appBar()).getByRole('link', { name: 'Triagem' });
+  const link = within(appBar()).getByRole('link', { name: copy.triage });
   for (const href of [
     '/api/groups',
     '/cdn-cgi/access/logout',

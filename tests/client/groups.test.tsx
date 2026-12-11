@@ -19,16 +19,14 @@ test('lists no group at first and explains how to start', async () => {
   serveLocalWorker();
   openApplication('/groups');
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Meus grupos');
-  const dialog = await openDialog(document.body, 'Criar grupo');
-  expect(within(dialog).getByLabelText('Nome do grupo')).toBeRequired();
-  expect(within(dialog).getByLabelText('Nome do grupo')).toHaveAttribute(
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.myGroups);
+  const dialog = await openDialog(document.body, copy.createGroup);
+  expect(within(dialog).getByLabelText(copy.groupName)).toBeRequired();
+  expect(within(dialog).getByLabelText(copy.groupName)).toHaveAttribute(
     'placeholder',
     'Ex.: Grupo Aracaju',
   );
-  expect(
-    within(dialog).getByText('Depois de salvar, configure as premissas e convide os sócios.'),
-  ).toBeVisible();
+  expect(within(dialog).getByText(copy.createGroupHelp)).toBeVisible();
   expect(document.title).toBe('Meus grupos · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -54,15 +52,15 @@ test('creates a group and opens its page', async () => {
   const worker = serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, 'Criar grupo');
-  fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), {
+  const dialog = await openDialog(document.body, copy.createGroup);
+  fireEvent.input(within(dialog).getByLabelText(copy.groupName), {
     target: { value: '  Grupo Aracaju  ' },
   });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: 'Grupo Aracaju' }),
   ).resolves.toBeVisible();
-  await expect(screen.findByText('Grupo criado com sucesso.')).resolves.toBeVisible();
+  await expect(screen.findByText(copy.groupCreated)).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
   expect(window.location.pathname).toBe(`/groups/${group?.id ?? ''}/settings`);
@@ -80,14 +78,14 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, 'Criar grupo');
-  const field = within(dialog).getByLabelText('Nome do grupo');
+  const dialog = await openDialog(document.body, copy.createGroup);
+  const field = within(dialog).getByLabelText(copy.groupName);
   fireEvent.input(field, { target: { value: '   ' } });
   fireEvent.submit(field.closest('form') ?? field);
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome de 1 a 60 caracteres.',
   );
-  expect(within(dialog).getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  expect(within(dialog).getByRole('button', { name: copy.save })).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -102,22 +100,22 @@ test('asks before discarding a typed form and shows the save in progress', async
   const worker = serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, 'Criar grupo');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  const dialog = await openDialog(document.body, copy.createGroup);
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await dialogClosed();
-  const again = await openDialog(document.body, 'Criar grupo');
-  fireEvent.input(within(again).getByLabelText('Nome do grupo'), { target: { value: 'Sócios' } });
-  fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
-  const ask = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
+  const again = await openDialog(document.body, copy.createGroup);
+  fireEvent.input(within(again).getByLabelText(copy.groupName), { target: { value: 'Sócios' } });
+  fireEvent.click(within(again).getByRole('button', { name: copy.cancel }));
+  const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(ask).getByRole('button', { name: 'Cancelar' }));
+  fireEvent.click(within(ask).getByRole('button', { name: copy.cancel }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: 'Descartar alterações?' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.discardTitle })).toBeNull();
   });
-  expect(within(again).getByLabelText('Nome do grupo')).toHaveValue('Sócios');
-  fireEvent.keyDown(within(again).getByLabelText('Nome do grupo'), { key: 'Escape' });
-  const escaped = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
-  fireEvent.click(within(escaped).getByRole('button', { name: 'Cancelar' }));
+  expect(within(again).getByLabelText(copy.groupName)).toHaveValue('Sócios');
+  fireEvent.keyDown(within(again).getByLabelText(copy.groupName), { key: 'Escape' });
+  const escaped = await screen.findByRole('alertdialog', { name: copy.discardTitle });
+  fireEvent.click(within(escaped).getByRole('button', { name: copy.cancel }));
   let release = (): void => undefined;
   const workerFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
@@ -128,7 +126,7 @@ test('asks before discarding a typed form and shows the save in progress', async
     }
     return workerFetch(input, options);
   });
-  const save = within(again).getByRole('button', { name: 'Salvar' });
+  const save = within(again).getByRole('button', { name: copy.save });
   fireEvent.click(save);
   await waitFor(() => {
     expect(save).toBeDisabled();
@@ -146,15 +144,15 @@ test('discards a typed form after confirming', async () => {
   serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, 'Criar grupo');
-  fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), { target: { value: 'Sócios' } });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
-  const ask = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
-  fireEvent.click(within(ask).getByRole('button', { name: 'Confirmar' }));
+  const dialog = await openDialog(document.body, copy.createGroup);
+  fireEvent.input(within(dialog).getByLabelText(copy.groupName), { target: { value: 'Sócios' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
+  const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
+  fireEvent.click(within(ask).getByRole('button', { name: copy.confirm }));
   await dialogClosed();
-  const fresh = await openDialog(document.body, 'Criar grupo');
-  expect(within(fresh).getByLabelText('Nome do grupo')).toHaveValue('');
-  fireEvent.click(within(fresh).getByRole('button', { name: 'Cancelar' }));
+  const fresh = await openDialog(document.body, copy.createGroup);
+  expect(within(fresh).getByLabelText(copy.groupName)).toHaveValue('');
+  fireEvent.click(within(fresh).getByRole('button', { name: copy.cancel }));
   await dialogClosed();
 });
 
@@ -166,7 +164,7 @@ test('joins a group with an invitation and declines another', async () => {
   const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: 'Lagarto' }));
   await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
   openApplication('/groups');
-  const join = await openDialog(document.body, 'Entrar com convite');
+  const join = await openDialog(document.body, copy.joinWithInvitation);
   await expect(
     within(join).findByText(
       'Você tem 2 convites pendentes. Ao aceitar, terá acesso aos lotes e decisões do grupo.',
@@ -177,12 +175,12 @@ test('joins a group with an invitation and declines another', async () => {
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const lagarto = within(join).getByText('Lagarto').closest('li') ?? join;
-  fireEvent.click(within(lagarto).getByRole('button', { name: 'Recusar' }));
-  await expect(screen.findByText('Convite recusado.')).resolves.toBeVisible();
+  fireEvent.click(within(lagarto).getByRole('button', { name: copy.declineInvitation }));
+  await expect(screen.findByText(copy.invitationDeclined)).resolves.toBeVisible();
   await waitFor(() => {
     expect(within(join).queryByText('Lagarto')).toBeNull();
   });
-  fireEvent.click(within(join).getByRole('button', { name: 'Aceitar' }));
+  fireEvent.click(within(join).getByRole('button', { name: copy.acceptInvitation }));
   await expect(screen.findByText('Você entrou no Partners.')).resolves.toBeVisible();
   await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
   expect(window.location.pathname).toBe(`${aracaju.replace('/api', '')}/settings`);
@@ -202,7 +200,7 @@ test('opens the pending invitations as soon as the invited person enters', async
 test('says when the account has no invitation', async () => {
   serveLocalWorker();
   openApplication('/groups');
-  const join = await openDialog(document.body, 'Entrar com convite');
+  const join = await openDialog(document.body, copy.joinWithInvitation);
   await expect(
     within(join).findByText(/^Nenhum convite encontrado nesta conta/u),
   ).resolves.toBeVisible();

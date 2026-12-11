@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { repositoryRoot } from '#tests/repository-root';
@@ -15,14 +16,14 @@ async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
-  fireEvent.click(await screen.findByRole('button', { name: 'Importar manualmente' }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.manualImport }));
   fireEvent.click(await screen.findByRole('menuitem', { name: /^Enviar a lista da CAIXA/u }));
-  await screen.findByLabelText('Arquivo da lista da CAIXA (.csv)');
+  await screen.findByLabelText(copy.importFile);
   return worker;
 }
 
 function choose(file: File): void {
-  const input = screen.getByLabelText('Arquivo da lista da CAIXA (.csv)');
+  const input = screen.getByLabelText(copy.importFile);
   fireEvent.change(input, { target: { files: [file] } });
   fireEvent.submit(input.closest('form') ?? input);
 }
@@ -35,9 +36,7 @@ function fixture(): File {
 test('imports the CAIXA list in parts and shows what changed', async () => {
   const worker = await openImport();
   choose(fixture());
-  await expect(
-    screen.findByRole('heading', { name: 'Resultado da importação' }),
-  ).resolves.toBeVisible();
+  await expect(screen.findByRole('heading', { name: copy.importResult })).resolves.toBeVisible();
   expect(document.body).toHaveTextContent('Linha 8: Falta o número do imóvel');
   expect(worker.requests.filter((request) => request.endsWith('/import/parts'))).toHaveLength(1);
   const finish = worker.requests.findIndex((request) => request.endsWith('/import/finish'));
@@ -50,20 +49,20 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
   });
   expect(document.querySelector('progress')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  expect(screen.queryByRole('button', { name: 'Fechar' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+  expect(screen.queryByRole('button', { name: copy.close })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: copy.close }));
   await waitFor(() => {
-    expect(screen.queryByLabelText('Arquivo da lista da CAIXA (.csv)')).toBeNull();
+    expect(screen.queryByLabelText(copy.importFile)).toBeNull();
   });
 });
 
 test('keeps the sent file and downloads it from the history of imports', async () => {
   const worker = await openImport();
   choose(fixture());
-  await screen.findByRole('heading', { name: 'Resultado da importação' });
-  fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
-  const download = await screen.findByRole('link', { name: 'Baixar arquivo' });
-  expect(screen.getByText('Os arquivos enviados ficam guardados por 90 dias.')).toBeVisible();
+  await screen.findByRole('heading', { name: copy.importResult });
+  fireEvent.click(screen.getByRole('button', { name: copy.close }));
+  const download = await screen.findByRole('link', { name: copy.downloadFile });
+  expect(screen.getByText(copy.runFileNote)).toBeVisible();
   const path = download.getAttribute('href') ?? '';
   expect(path).toMatch(/^\/api\/groups\/[\w-]+\/import-files\/[\w-]+$/u);
   const response = await fetch(path);
@@ -78,20 +77,18 @@ test('keeps the sent file and downloads it from the history of imports', async (
 
 test('closes the CSV upload with Cancelar and no X', async () => {
   await openImport();
-  const dialog = screen.getByRole('dialog', { name: 'Enviar a lista da CAIXA (.csv)' });
-  expect(within(dialog).queryByRole('button', { name: 'Fechar' })).toBeNull();
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  const dialog = screen.getByRole('dialog', { name: copy.sendCsv });
+  expect(within(dialog).queryByRole('button', { name: copy.close })).toBeNull();
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: 'Enviar a lista da CAIXA (.csv)' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.sendCsv })).toBeNull();
   });
 });
 
 test('names the expected headings when the file is not a CAIXA list', async () => {
   await openImport();
   choose(new File(['nome;idade\nAna;30\n'], 'people.csv', { type: 'text/csv' }));
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-    'Este arquivo não é uma lista da CAIXA',
-  );
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.foreignListTitle);
   expect(screen.getByRole('alert')).toHaveTextContent('N° do imóvel, UF, Cidade');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -108,9 +105,12 @@ test('stops after four failed parts in a row and says what happened', async () =
   }
   vi.useRealTimers();
   await waitFor(() => {
-    expect(screen.getByRole('alert')).toHaveTextContent('A importação parou no meio');
+    expect(screen.getByRole('alert')).toHaveTextContent(copy.importStoppedTitle);
   });
-  expect(screen.getByRole('button', { name: 'Importar' })).not.toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByRole('button', { name: copy.import })).not.toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
 });
 
 test('says when the daily check of the CAIXA list runs for the saved states', async () => {
@@ -144,15 +144,15 @@ test('shows the expected format and the last run of the group', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
-  await expect(screen.findByText('Última execução')).resolves.toBeVisible();
+  await expect(screen.findByText(copy.lastRun)).resolves.toBeVisible();
   expect(
     screen.getByText(
       'Escolha os estados da busca salva, nas regras da triagem, para o Knockdown conferir todo dia às 06:00 de Brasília se a CAIXA libera a lista.',
     ),
   ).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Importar manualmente' }));
+  fireEvent.click(screen.getByRole('button', { name: copy.manualImport }));
   fireEvent.click(await screen.findByRole('menuitem', { name: /^Ver o formato esperado/u }));
-  const format = await screen.findByRole('dialog', { name: 'Ver o formato esperado' });
+  const format = await screen.findByRole('dialog', { name: copy.expectedFormat });
   expect(format).toHaveTextContent('N° do imóvel');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

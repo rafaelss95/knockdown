@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { createGroup, signIn } from '#source/application/people';
 import { initialsOf } from '#source/client/account';
+import { copy } from '#source/client/copy';
 import { loadFonts } from '#source/client/fonts';
 import { finishOnboarding, hasFinishedOnboarding } from '#source/client/onboarding';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -25,11 +26,8 @@ test('opens the onboarding from the start page on the first visit', async () => 
   ).resolves.toBeVisible();
   expect(window.location.pathname).toBe('/onboarding');
   expect(screen.getByText('Passo 1 de 4 · Identidade')).toBeVisible();
-  expect(screen.getByText('Ana Ribeiro te convidou por e-mail em 12/03.')).toHaveAttribute(
-    'data-example',
-    'true',
-  );
-  expect(screen.getByRole('link', { name: 'Sair' })).toHaveAttribute(
+  expect(screen.getByText(copy.onboardingInvitation)).toHaveAttribute('data-example', 'true');
+  expect(screen.getByRole('link', { name: copy.signOut })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
   );
@@ -41,16 +39,16 @@ test('walks the four steps and ends on the assumptions of the group', async () =
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
   await screen.findByRole('heading', { name: 'Você entrou no grupo Aracaju' });
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Você só vê os seus grupos' }),
+    screen.findByRole('heading', { level: 1, name: copy.onboardingNextGroups }),
   ).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-  await screen.findByRole('heading', { level: 1, name: 'Cada número tem classe' });
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-  await screen.findByRole('heading', { level: 1, name: 'O primeiro passo destrava tudo' });
+  fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
+  await screen.findByRole('heading', { level: 1, name: copy.onboardingNextClasses });
+  fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
+  await screen.findByRole('heading', { level: 1, name: copy.onboardingNextFirstStep });
   expect(screen.getByText('Passo 4 de 4 · O primeiro passo')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Ajustar as premissas' }));
+  fireEvent.click(screen.getByRole('button', { name: copy.openAssumptions }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   });
@@ -60,7 +58,7 @@ test('walks the four steps and ends on the assumptions of the group', async () =
 test('skips to the lots of the group and does not open the onboarding again', async () => {
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
-  fireEvent.click(await screen.findByRole('button', { name: 'ver o grupo primeiro' }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.onboardingSkip }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}`);
   });
@@ -70,11 +68,12 @@ test('skips to the lots of the group and does not open the onboarding again', as
 test('offers to create a group when the person is in none', async () => {
   serveLocalWorker();
   openApplication('/onboarding');
-  await expect(
-    screen.findByRole('heading', { name: 'Você ainda não está em nenhum grupo' }),
-  ).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: 'Criar grupo' })).toHaveAttribute('href', '/groups');
-  expect(screen.getByRole('button', { name: 'Entrar com convite' })).toHaveAttribute(
+  await expect(screen.findByRole('heading', { name: copy.firstGroupTitle })).resolves.toBeVisible();
+  expect(screen.getByRole('link', { name: copy.createGroupShort })).toHaveAttribute(
+    'href',
+    '/groups',
+  );
+  expect(screen.getByRole('button', { name: copy.joinWithInvite })).toHaveAttribute(
     'aria-disabled',
     'true',
   );

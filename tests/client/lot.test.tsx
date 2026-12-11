@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { runDailyJob } from '#source/application/pipeline-automation';
+import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -45,16 +46,16 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   const lot = await openReferenceLot();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Apartamento/u);
   expect(document.title).toBe('Apartamento · Rua Exemplo, 100, Apto 201 · knockdown');
-  expect(screen.getByRole('link', { name: 'Dossiê' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: copy.dossier })).toHaveAttribute(
     'href',
     `/opportunities/${lot.opportunityId}/dossier`,
   );
-  expect(screen.getByRole('link', { name: 'Baixar a planilha de custos' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: copy.downloadCosts })).toHaveAttribute(
     'href',
     `/api/opportunities/${lot.opportunityId}/costs.csv`,
   );
   await waitFor(() => {
-    expect(within(appBar()).getByRole('link', { name: 'Lotes' })).toHaveAttribute(
+    expect(within(appBar()).getByRole('link', { name: copy.lots })).toHaveAttribute(
       'href',
       `/groups/${lot.groupId}`,
     );
@@ -63,34 +64,37 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   expect(ruler.querySelectorAll('rect.segment-bar-mark:not([data-weight="strong"])')).toHaveLength(
     TICK_COUNT,
   );
-  expect(within(ruler).getByRole('slider', { name: 'Lance' })).toHaveValue('78556.78');
+  expect(within(ruler).getByRole('slider', { name: copy.bidAmount })).toHaveValue('78556.78');
   const sideCases = section('Cenários');
   expect(within(sideCases).queryByRole('table')).toBeNull();
-  expect(within(sideCases).queryByRole('button', { name: 'Tabela' })).toBeNull();
+  expect(within(sideCases).queryByRole('button', { name: copy.viewTable })).toBeNull();
   for (const name of ['Otimista', 'Provável', 'Pessimista']) {
     expect(within(sideCases).getByText(name)).toBeInTheDocument();
   }
-  fireEvent.click(screen.getByRole('tab', { name: 'Conferir' }));
-  const breakEven = await screen.findByText('Pontos de equilíbrio');
+  fireEvent.click(screen.getByRole('tab', { name: copy.tabCheck }));
+  const breakEven = await screen.findByText(copy.breakEvenTitle);
   const results = breakEven.textContent ?? '';
   expect(document.body).toHaveTextContent('16,94%');
   expect(document.body).toHaveTextContent('68,12%');
   expect(document.body).toHaveTextContent('R$ 101.425,89');
   expect(results.length).toBeGreaterThan(0);
-  const cases = screen.getByRole('heading', { level: 3, name: 'Cenários' }).nextElementSibling;
+  const cases = screen.getByRole('heading', {
+    level: 3,
+    name: copy.scenarioCases,
+  }).nextElementSibling;
   expect(cases).not.toBeNull();
   expect(within(cases as HTMLElement).queryByRole('table')).toBeNull();
   for (const name of ['Otimista', 'Provável', 'Pessimista']) {
     expect(within(cases as HTMLElement).getByText(name)).toBeInTheDocument();
   }
-  expect(screen.getAllByText('Retorno ao ano').length).toBeGreaterThan(0);
+  expect(screen.getAllByText(copy.annualizedReturn).length).toBeGreaterThan(0);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('tests another bid on the ruler and uses it in the scenario', async () => {
   const lot = await openReferenceLot();
   const ruler = section('Régua do negócio');
-  const hammer = within(ruler).getByRole('slider', { name: 'Lance' });
+  const hammer = within(ruler).getByRole('slider', { name: copy.bidAmount });
   fireEvent.change(hammer, { target: { value: '100000' } });
   await waitFor(() => {
     expect(figureValue(ruler, 'Lance')).toHaveTextContent('R$ 100.000,00');
@@ -108,8 +112,8 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
       TICK_COUNT,
     );
   });
-  fireEvent.click(within(ruler).getByRole('button', { name: 'Usar este lance no cenário' }));
-  await expect(screen.findByText('Lance planejado do cenário atualizado.')).resolves.toBeVisible();
+  fireEvent.click(within(ruler).getByRole('button', { name: copy.applyBidToScenario }));
+  await expect(screen.findByText(copy.bidUsedInScenario)).resolves.toBeVisible();
   expect(section('Cenário')).toHaveTextContent('R$ 98.900,00');
 });
 
@@ -120,46 +124,48 @@ test('saves the scenario and shows what is missing to calculate', async () => {
     target: { value: '' },
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(scenario).getByRole('button', { name: 'Salvar' }));
+  fireEvent.click(within(scenario).getByRole('button', { name: copy.save }));
   await expect(screen.findByText(/Não calculado, falta/u)).resolves.toHaveTextContent(
-    'Preço de venda',
+    copy.salePrice,
   );
-  expect(screen.getAllByText('Não calculado').length).toBeGreaterThan(0);
+  expect(screen.getAllByText(copy.calculationPending).length).toBeGreaterThan(0);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
   const form = await openDialog(section('Planilha de custos'), 'Adicionar linha');
-  fireEvent.input(within(form).getByLabelText('Nome'), { target: { value: 'Reforma da cozinha' } });
+  fireEvent.input(within(form).getByLabelText(copy.label), {
+    target: { value: 'Reforma da cozinha' },
+  });
   fireEvent.input(within(form).getByLabelText('Valor / Taxa'), {
     target: { value: '10.000,00' },
   });
-  await chooseOption(within(form).getByLabelText('Evidência'), 'Confirmado');
-  fireEvent.input(within(form).getByLabelText('Fonte'), { target: { value: 'Orçamento' } });
+  await chooseOption(within(form).getByLabelText(copy.evidence), 'Confirmado');
+  fireEvent.input(within(form).getByLabelText(copy.source), { target: { value: 'Orçamento' } });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }));
+  fireEvent.click(within(form).getByRole('button', { name: copy.save }));
   await dialogClosed();
   const added = await within(section('Planilha de custos')).findByText('Reforma da cozinha');
   const item = added.closest('li') ?? document.body;
   expect(item).toHaveTextContent('R$ 10.000,00');
-  expect(item).toHaveTextContent('Confirmado');
+  expect(item).toHaveTextContent(copy.onboardingClassConfirmed);
   fireEvent.click(within(item).getByRole('button'));
   const edit = await screen.findByRole('dialog', { name: 'Reforma da cozinha' });
-  fireEvent.input(within(edit).getByLabelText('Nome'), { target: { value: 'Pintura' } });
-  fireEvent.click(within(edit).getByRole('button', { name: 'Salvar' }));
+  fireEvent.input(within(edit).getByLabelText(copy.label), { target: { value: 'Pintura' } });
+  fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await dialogClosed();
   const painted = await within(section('Planilha de custos')).findByText('Pintura');
   fireEvent.click(within(painted.closest('li') ?? document.body).getByRole('button'));
   const removal = await screen.findByRole('dialog', { name: 'Pintura' });
-  fireEvent.click(within(removal).getByRole('button', { name: 'Remover' }));
+  fireEvent.click(within(removal).getByRole('button', { name: copy.remove }));
   fireEvent.keyDown(removal, { key: 'Escape' });
   await dialogClosed();
   await waitFor(() => {
     expect(within(section('Planilha de custos')).queryByText('Pintura')).toBeNull();
   });
   const blank = await openDialog(section('Planilha de custos'), 'Adicionar linha');
-  fireEvent.submit(within(blank).getByRole('button', { name: 'Salvar' }).closest('form') ?? blank);
+  fireEvent.submit(within(blank).getByRole('button', { name: copy.save }).closest('form') ?? blank);
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome para a linha de custo.',
   );
@@ -178,12 +184,12 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   await runDailyJob(worker.ports);
   await client.post(`${lotPath}/move/undo`, {});
   openApplication(`/opportunities/${opportunityId}`);
-  const resume = await screen.findByRole('button', { name: 'Retomar os movimentos automáticos' });
+  const resume = await screen.findByRole('button', { name: copy.resumeMoves });
   expect(screen.getByText(/Não calculado, falta/u)).toBeVisible();
-  expect(screen.queryByRole('heading', { name: 'Régua do negócio' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: copy.ruler })).toBeNull();
   fireEvent.click(resume);
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Retomar os movimentos automáticos' })).toBeNull();
+    expect(screen.queryByRole('button', { name: copy.resumeMoves })).toBeNull();
   });
   expect(screen.getByText('Diligência', { selector: '.pill' })).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

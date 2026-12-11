@@ -4,6 +4,7 @@ import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { lotPhotoPath } from '#source/client/api/lots';
+import { copy } from '#source/client/copy';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleLot } from '#tests/support/ports';
@@ -28,7 +29,7 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
   const open = await screen.findByRole('button', { name: 'Ver a foto' });
   expect(screen.getByText('1 / 1')).toBeVisible();
   fireEvent.click(open);
-  const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });
+  const viewer = await screen.findByRole('dialog', { name: copy.lotPhotos });
   expect(within(viewer).getByText(/^foto da CAIXA · lida em \d{2}\/\d{2}$/u)).toBeVisible();
   expect(within(viewer).getByRole('img')).toHaveAttribute(
     'src',

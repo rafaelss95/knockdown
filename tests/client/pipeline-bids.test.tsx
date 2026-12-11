@@ -21,9 +21,9 @@ test('shows every lane of the triage with the lot in its own', async () => {
   expect(card).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = card.closest('section') ?? document.body;
-  expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent('A triar');
+  expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent(copy.laneTriage);
   expect(card.closest('li')).toHaveTextContent('R$ 78.556,78');
-  expect(within(appBar()).getByRole('link', { name: 'Triagem' })).toHaveAttribute(
+  expect(within(appBar()).getByRole('link', { name: copy.triage })).toHaveAttribute(
     'href',
     `/groups/${opportunity.groupId}/pipeline`,
   );
@@ -42,7 +42,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/bids`);
-  await expect(screen.findByText('Nenhum lance registrado ainda.')).resolves.toBeVisible();
+  await expect(screen.findByText(copy.emptyBids)).resolves.toBeVisible();
   await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
     amountInCents: HIGH_BID_IN_CENTS,
     isConfirmed: true,
@@ -55,15 +55,15 @@ test('lists no bid at first and then the bids of the group with my share', async
   const row = link.closest('tr');
   expect(row).toHaveTextContent('R$ 120.000,00');
   expect(row).toHaveTextContent('Feito');
-  expect(row).toHaveTextContent('Este lance está acima do teto do grupo.');
+  expect(row).toHaveTextContent(copy.bidAboveCeiling);
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const edit = await openDialog(row ?? document.body, 'Editar', 'Editar lance');
+  const edit = await openDialog(row ?? document.body, copy.edit, copy.editBid);
   fireEvent.input(within(edit).getByLabelText('Lance (R$)'), {
     target: { value: '110.000,00' },
   });
-  await chooseOption(within(edit).getByLabelText('Situação'), 'Arrematado');
-  fireEvent.click(within(edit).getByRole('button', { name: 'Salvar' }));
+  await chooseOption(within(edit).getByLabelText(copy.bidStatus), 'Arrematado');
+  fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await waitFor(() => {
     expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
       'R$ 110.000,00',
@@ -92,22 +92,22 @@ test('lists no bid at first and then the bids of the group with my share', async
   await expect(screen.findByText('Retirado')).resolves.toBeVisible();
   fireEvent.click(
     within(screen.getByText('Retirado').closest('tr') ?? document.body).getByRole('button', {
-      name: 'Remover',
+      name: copy.remove,
     }),
   );
   fireEvent.click(
-    within(await screen.findByRole('alertdialog', { name: 'Remover lance' })).getByRole('button', {
-      name: 'Confirmar',
+    within(await screen.findByRole('alertdialog', { name: copy.removeBid })).getByRole('button', {
+      name: copy.confirm,
     }),
   );
   await waitFor(() => {
     expect(screen.queryByText('Retirado')).toBeNull();
   });
   const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');
-  fireEvent.click(within(current ?? document.body).getByRole('button', { name: 'Remover' }));
-  const confirm = await screen.findByRole('alertdialog', { name: 'Remover lance' });
-  fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
-  await expect(screen.findByText('Nenhum lance registrado ainda.')).resolves.toBeVisible();
+  fireEvent.click(within(current ?? document.body).getByRole('button', { name: copy.remove }));
+  const confirm = await screen.findByRole('alertdialog', { name: copy.removeBid });
+  fireEvent.click(within(confirm).getByRole('button', { name: copy.confirm }));
+  await expect(screen.findByText(copy.emptyBids)).resolves.toBeVisible();
 });
 
 test('shows each bid as a lot card with its status beside the lot number', async () => {

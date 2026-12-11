@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
+import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -29,19 +30,19 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   );
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${opportunity?.id ?? ''}`);
-  fireEvent.click(await screen.findByRole('tab', { name: 'Conferir' }));
+  fireEvent.click(await screen.findByRole('tab', { name: copy.tabCheck }));
   const heading = await screen.findByRole('heading', {
     level: 2,
-    name: 'Comparáveis de mercado',
+    name: copy.comparables,
   });
   const panel = heading.closest('section') ?? document.body;
   expect(panel).toHaveTextContent('Nenhum anúncio registrado');
-  const dialog = await openDialog(panel, 'Adicionar anúncio');
-  type(within(dialog).getByLabelText('Link do anúncio'), 'https://www.olx.com.br/anuncio/1');
-  type(within(dialog).getByLabelText('Preço pedido (R$)'), '300.000,00');
-  type(within(dialog).getByLabelText('Área (m²)'), '60');
-  await chooseOption(within(dialog).getByLabelText('Onde fica'), 'Mesma rua');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+  const dialog = await openDialog(panel, copy.comparablesNew);
+  type(within(dialog).getByLabelText(copy.comparableLink), 'https://www.olx.com.br/anuncio/1');
+  type(within(dialog).getByLabelText(copy.comparablePrice), '300.000,00');
+  type(within(dialog).getByLabelText(copy.comparableArea), '60');
+  await chooseOption(within(dialog).getByLabelText(copy.comparableReach), 'Mesma rua');
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   await waitFor(() => {
     expect(panel).toHaveTextContent(/1 anúncio · mediana de R\$\s5\.000,00 por m²/u);
   });
@@ -49,20 +50,20 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   expect(panel).toHaveTextContent('Com menos de 3 anúncios a mediana é fraca.');
   expect(panel).toHaveTextContent(/Venda sugerida: R\$\s225\.000,00/u);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(panel).getByRole('button', { name: 'Usar como hipótese' }));
+  fireEvent.click(within(panel).getByRole('button', { name: copy.adoptComparablePrice }));
   await waitFor(() => {
     expect(worker.requests).toContain(
       `POST /api/opportunities/${opportunity?.id ?? ''}/comparables/sale-price`,
     );
   });
-  fireEvent.click(within(panel).getByRole('button', { name: 'Remover' }));
+  fireEvent.click(within(panel).getByRole('button', { name: copy.remove }));
   await expect(within(panel).findByText(/Nenhum anúncio registrado/u)).resolves.toBeVisible();
-  const again = await openDialog(panel, 'Adicionar anúncio');
-  expect(within(again).getByLabelText('Data da consulta')).not.toHaveValue('');
-  type(within(again).getByLabelText('Preço pedido (R$)'), '0');
-  type(within(again).getByLabelText('Link do anúncio'), 'https://www.olx.com.br/anuncio/2');
-  type(within(again).getByLabelText('Área (m²)'), '60');
-  fireEvent.click(within(again).getByRole('button', { name: 'Salvar' }));
+  const again = await openDialog(panel, copy.comparablesNew);
+  expect(within(again).getByLabelText(copy.comparableObservedOn)).not.toHaveValue('');
+  type(within(again).getByLabelText(copy.comparablePrice), '0');
+  type(within(again).getByLabelText(copy.comparableLink), 'https://www.olx.com.br/anuncio/2');
+  type(within(again).getByLabelText(copy.comparableArea), '60');
+  fireEvent.click(within(again).getByRole('button', { name: copy.save }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Digite o preço pedido no anúncio, maior que zero.',
   );
