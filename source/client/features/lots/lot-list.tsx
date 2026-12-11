@@ -15,7 +15,6 @@ import {
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { IconButton, IconButtonShape } from '#source/client/design-system/button';
 import { CellMeter } from '#source/client/design-system/cell-meter';
-import { CoverLink } from '#source/client/design-system/cover-link';
 import {
   ColumnEmphasis,
   ColumnWidth,
@@ -34,6 +33,7 @@ import {
 } from '#source/client/design-system/layout';
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
 import { ProblemList } from '#source/client/design-system/problem-list';
+import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import {
   Paragraph,
@@ -147,7 +147,7 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
   return (
     <>
       {props.isSelecting ? null : (
-        <CoverLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
+        <StretchedLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
       )}
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Thumbnail

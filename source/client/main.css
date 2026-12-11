@@ -5117,29 +5117,29 @@ textarea.field-control {
   position: relative;
 }
 
-.sheet tbody tr:has(.cover-link),
-.data-card:has(.cover-link) {
+.sheet tbody tr:has(.stretched-link),
+.data-card:has(.stretched-link) {
   cursor: pointer;
 }
 
-.sheet tbody tr:has(.cover-link):hover {
+.sheet tbody tr:has(.stretched-link):hover {
   background: var(--color-neutral-100);
 }
 
-.cover-link {
+.stretched-link {
   border-radius: inherit;
   inset: 0;
   position: absolute;
 }
 
-.data-card:has(.cover-link) :is(a, button):not(.cover-link),
-.media-card:has(.cover-link) :is(a, button):not(.cover-link),
-.sheet tbody tr:has(.cover-link) :is(a, button):not(.cover-link) {
+.data-card:has(.stretched-link) :is(a, button):not(.stretched-link),
+.media-card:has(.stretched-link) :is(a, button):not(.stretched-link),
+.sheet tbody tr:has(.stretched-link) :is(a, button):not(.stretched-link) {
   position: relative;
   z-index: 1;
 }
 
-.cover-link:focus-visible {
+.stretched-link:focus-visible {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: -0.125rem;
 }
@@ -5207,12 +5207,12 @@ textarea.field-control {
   position: absolute;
 }
 
-.cover-check {
+.stretched-checkbox {
   cursor: pointer;
   display: inline-flex;
 }
 
-.cover-check::after {
+.stretched-checkbox::after {
   content: "";
   cursor: pointer;
   inset: 0;
@@ -5220,20 +5220,20 @@ textarea.field-control {
   z-index: 2;
 }
 
-.cover-check:focus-visible {
+.stretched-checkbox:focus-visible {
   outline: 0;
 }
 
-.cover-check:focus-visible::after {
+.stretched-checkbox:focus-visible::after {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: -0.125rem;
 }
 
-.cover-check[data-look="card"]::after {
+.stretched-checkbox[data-look="card"]::after {
   border-radius: var(--radius-panel);
 }
 
-.cover-check-box {
+.stretched-checkbox-box {
   align-items: center;
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-control);
@@ -5249,15 +5249,15 @@ textarea.field-control {
   width: 0.875rem;
 }
 
-.cover-check[data-checked] > .cover-check-box {
+.stretched-checkbox[data-checked] > .stretched-checkbox-box {
   background: var(--color-selected);
   border-color: var(--color-selected);
 }
 
-.cover-check[data-look="card"] > .cover-check-box {
+.stretched-checkbox[data-look="card"] > .stretched-checkbox-box {
   background: var(--color-overlay);
   border: 0.125rem solid var(--color-surface);
-  border-radius: 50%;
+  border-radius: 0.375rem;
   box-shadow: 0 0.0625rem 0.25rem var(--color-shadow);
   height: 1.5rem;
   position: absolute;
@@ -5267,11 +5267,11 @@ textarea.field-control {
   z-index: 3;
 }
 
-.cover-check[data-look="card"][data-checked] > .cover-check-box {
+.stretched-checkbox[data-look="card"][data-checked] > .stretched-checkbox-box {
   background: var(--color-selected);
 }
 
-.cover-check[data-look="card"] .checkbox-mark .icon {
+.stretched-checkbox[data-look="card"] .checkbox-mark .icon {
   height: 0.875rem;
   width: 0.875rem;
 }

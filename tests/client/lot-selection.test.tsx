@@ -208,15 +208,15 @@ test('shows the checks only while selecting and leaves no link or triage behind 
   const select = await screen.findByRole('button', { name: copy.select });
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
   const rows = screen.getAllByRole('row');
-  expect(rows.some((row) => row.querySelector('a.cover-link') != null)).toBe(true);
+  expect(rows.some((row) => row.querySelector('a.stretched-link') != null)).toBe(true);
   expect(screen.getAllByRole('button', { name: new RegExp(copy.triageDiscard, 'u') })).toHaveLength(
     streets.length,
   );
   fireEvent.click(select);
   const cancel = screen.getByRole('button', { name: copy.cancel });
-  expect(screen.getAllByRole('row').some((row) => row.querySelector('a.cover-link') != null)).toBe(
-    false,
-  );
+  expect(
+    screen.getAllByRole('row').some((row) => row.querySelector('a.stretched-link') != null),
+  ).toBe(false);
   expect(screen.queryAllByRole('button', { name: new RegExp(copy.triageDiscard, 'u') })).toEqual(
     [],
   );

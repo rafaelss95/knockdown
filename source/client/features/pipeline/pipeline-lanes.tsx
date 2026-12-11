@@ -19,7 +19,6 @@ import {
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { CoverLink } from '#source/client/design-system/cover-link';
 import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { PauseIcon, StopIcon } from '#source/client/design-system/icon';
@@ -40,6 +39,7 @@ import {
 import { LiveRegion } from '#source/client/design-system/live-region';
 import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
+import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { TextField } from '#source/client/design-system/text-field';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Tone } from '#source/client/design-system/tone';
@@ -194,7 +194,7 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
       isBusy={props.moves.busyId() === opportunityId}
       isHighlighted={verdict === Verdict.WORTHWHILE}
     >
-      <CoverLink href={lotPath(opportunityId)} label={title} />
+      <StretchedLink href={lotPath(opportunityId)} label={title} />
       <CardBody column={current} item={props.item} look={props.look} note={props.note} />
       <StageDeadline stage={props.item.analysis.upcomingStage} />
       <HandleButton

@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { CoverCheckChoice } from '#source/client/design-system/cover-check';
-import { CoverCheck, CoverCheckLook } from '#source/client/design-system/cover-check';
-import { CoverLink } from '#source/client/design-system/cover-link';
+import type { StretchedCheckboxChoice } from '#source/client/design-system/stretched-checkbox';
 import { ImageOffIcon } from '#source/client/design-system/icon';
+import {
+  StretchedCheckbox,
+  StretchedCheckboxLook,
+} from '#source/client/design-system/stretched-checkbox';
+import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function CardGrid(props: CardGridProps): ReactNode {
@@ -17,12 +20,12 @@ export function MediaCard(props: MediaCardProps): ReactNode {
   return (
     <li className="media-card" data-selected={selection?.isChecked === true ? 'true' : undefined}>
       {selection == null ? (
-        <CoverLink href={props.href} label={props.label} />
+        <StretchedLink href={props.href} label={props.label} />
       ) : (
-        <CoverCheck
+        <StretchedCheckbox
           isChecked={selection.isChecked}
           label={selection.label}
-          look={CoverCheckLook.CARD}
+          look={StretchedCheckboxLook.CARD}
           onChange={(isChecked) => selection.onChange(isChecked)}
         />
       )}
@@ -65,7 +68,7 @@ type MediaCardProps = {
   href: string;
   label: string;
   photo: MediaCardPhoto;
-  selection?: CoverCheckChoice | null | undefined;
+  selection?: StretchedCheckboxChoice | null | undefined;
 };
 
 type MediaCardPhoto = {

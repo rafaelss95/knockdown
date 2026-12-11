@@ -8,8 +8,8 @@ import {
   registeredText,
   stageLabel,
 } from '#source/client/copy';
-import { CoverLink } from '#source/client/design-system/cover-link';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 import { formatCalendarDate, formatMoney } from '#source/client/format';
@@ -31,7 +31,7 @@ export function BidLot(props: BidRowProps): ReactNode {
   const terms = bidTermsText(bid);
   return (
     <>
-      <CoverLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />
+      <StretchedLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Thumbnail
           alt={`${copy.lotPhoto} ${lotTitle(opportunity.lot)}`}
