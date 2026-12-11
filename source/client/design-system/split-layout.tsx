@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
+import { Columns, Space, Stack, StackElement } from '#source/client/design-system/layout';
 
 export function SplitLayout(props: SplitLayoutProps): ReactNode {
   return (
-    <Box look={BoxLook.COLUMNS}>
-      <Box look={BoxLook.COLUMNS_MAIN}>{props.main}</Box>
-      <Box element={BoxElement.ASIDE} label={props.sideLabel} look={BoxLook.COLUMNS_SIDE}>
-        {props.side}
-      </Box>
-    </Box>
+    <Columns
+      main={<Stack gap={Space.LARGE}>{props.main}</Stack>}
+      side={
+        <Stack element={StackElement.ASIDE} gap={Space.MEDIUM} label={props.sideLabel}>
+          {props.side}
+        </Stack>
+      }
+    />
   );
 }
 

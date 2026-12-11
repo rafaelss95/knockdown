@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import type { VectorLayer } from '#source/client/design-system/vector';
-import { Box, BoxLook, BoxTone } from '#source/client/design-system/box';
+import {
+  Surface,
+  SurfaceElement,
+  SurfaceLook,
+  SurfaceTone,
+} from '#source/client/design-system/surface';
 import { Vector, VectorMotion } from '#source/client/design-system/vector';
 
 const HAMMER_VIEW_BOX = '0 0 32 32';
@@ -24,9 +29,13 @@ const hammerLayers: readonly VectorLayer[] = [
 
 export function BrandMark(props: BrandMarkProps): ReactNode {
   return (
-    <Box look={BoxLook.MARK} tone={props.isAction === true ? BoxTone.ACTION : undefined}>
+    <Surface
+      element={SurfaceElement.SPAN}
+      look={SurfaceLook.TILE}
+      tone={props.isAction === true ? SurfaceTone.ACTION : null}
+    >
       <Vector layers={hammerLayers} viewBox={HAMMER_VIEW_BOX} />
-    </Box>
+    </Surface>
   );
 }
 

@@ -48,6 +48,10 @@ export enum ColumnSize {
   SMALL = 'small',
 }
 
+export enum StackWidth {
+  READING = 'reading',
+}
+
 export function Stack(props: StackProps): ReactNode {
   return createElement(
     props.element ?? StackElement.DIV,
@@ -61,10 +65,21 @@ export function Stack(props: StackProps): ReactNode {
       'data-grow': props.isGrowing === true ? 'true' : undefined,
       'data-justify': props.justify,
       'data-phone': props.isColumnOnPhone === true ? 'column' : undefined,
+      'data-raised': props.isRaised === true ? 'true' : undefined,
+      'data-width': props.width,
       'data-wrap': props.isWrapped === true ? 'true' : undefined,
       role: props.isGroup === true ? 'group' : undefined,
     },
     props.children,
+  );
+}
+
+export function Columns(props: ColumnsProps): ReactNode {
+  return (
+    <div className="columns">
+      {props.main}
+      {props.side}
+    </div>
   );
 }
 
@@ -85,14 +100,21 @@ type StackProps = {
   isColumnOnPhone?: boolean | undefined;
   isGroup?: boolean | undefined;
   isGrowing?: boolean | undefined;
+  isRaised?: boolean | undefined;
   isWrapped?: boolean | undefined;
   justify?: Justification | undefined;
   label?: string | undefined;
   labelledBy?: string | undefined;
+  width?: StackWidth | undefined;
 };
 
 type GridProps = {
   children: ReactNode;
   columnSize: ColumnSize;
   gap?: Space | undefined;
+};
+
+type ColumnsProps = {
+  main: ReactNode;
+  side: ReactNode;
 };

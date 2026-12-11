@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
 import { Group, GroupLook } from '#source/client/design-system/form';
+import { ColumnSize, Grid, Space, Stack } from '#source/client/design-system/layout';
+import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
 import {
   Heading,
   HeadingLevel,
@@ -14,20 +15,22 @@ import {
 export function FormSection(props: FormSectionProps): ReactNode {
   const titleId = useId();
   return (
-    <Box element={BoxElement.SECTION} labelledBy={titleId} look={BoxLook.FORM_SECTION}>
-      <Heading
-        id={titleId}
-        isLabel
-        isReaderOnly={props.isTitleHidden === true}
-        level={HeadingLevel.THREE}
-        size={TextSize.TINY}
-        tone={TextTone.SOFT}
-        weight={TextWeight.SEMIBOLD}
-      >
-        {props.title}
-      </Heading>
-      {props.children}
-    </Box>
+    <Surface element={SurfaceElement.SECTION} labelledBy={titleId} look={SurfaceLook.CARD}>
+      <Stack gap={Space.MEDIUM}>
+        <Heading
+          id={titleId}
+          isLabel
+          isReaderOnly={props.isTitleHidden === true}
+          level={HeadingLevel.THREE}
+          size={TextSize.TINY}
+          tone={TextTone.SOFT}
+          weight={TextWeight.SEMIBOLD}
+        >
+          {props.title}
+        </Heading>
+        {props.children}
+      </Stack>
+    </Surface>
   );
 }
 
@@ -41,13 +44,17 @@ export function Fieldset(props: FieldsetProps): ReactNode {
       }
       look={GroupLook.FIELDS}
     >
-      <Box look={BoxLook.GROUP_ITEMS}>{props.children}</Box>
+      <Stack gap={Space.MEDIUM}>{props.children}</Stack>
     </Group>
   );
 }
 
 export function FieldRow(props: FieldRowProps): ReactNode {
-  return <Box look={BoxLook.FIELD_ROW}>{props.children}</Box>;
+  return (
+    <Grid columnSize={ColumnSize.SMALL} gap={Space.LARGE}>
+      {props.children}
+    </Grid>
+  );
 }
 
 type FormSectionProps = {

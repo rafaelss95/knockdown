@@ -38,7 +38,7 @@ async function columnOf(ports: Ports, groupId: string, street: string): Promise<
 }
 
 function selectionBar(): HTMLElement {
-  return screen.getByText(/selecionados?$/u).closest('[data-look="toolbar"]') ?? document.body;
+  return screen.getByText(/selecionados?$/u).closest('[data-look="floating"]') ?? document.body;
 }
 
 test('moves the chosen lots to a column and asks why when the move goes back', async () => {

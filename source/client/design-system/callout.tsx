@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon';
 import { AlertRegion } from '#source/client/design-system/alert-region';
-import { Box, BoxLook, BoxTone } from '#source/client/design-system/box';
 import { Icon } from '#source/client/design-system/icon';
-import { Space, Stack } from '#source/client/design-system/layout';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import {
+  Surface,
+  SurfaceElement,
+  SurfaceLook,
+  SurfaceTone,
+} from '#source/client/design-system/surface';
 import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography';
 
 export enum CalloutTone {
@@ -18,29 +23,32 @@ export function Callout(props: CalloutProps): ReactNode {
         <Text weight={TextWeight.SEMIBOLD}>{props.title}</Text>{' '}
       </>
     );
-  const box = (
-    <Box
-      look={BoxLook.CALLOUT}
-      tone={props.tone === CalloutTone.DANGER ? BoxTone.DANGER : BoxTone.WARNING}
+  const notice = (
+    <Surface
+      element={SurfaceElement.DIV}
+      look={SurfaceLook.NOTICE}
+      tone={props.tone === CalloutTone.DANGER ? SurfaceTone.DANGER : SurfaceTone.WARNING}
     >
-      {props.icon == null ? null : <Icon kind={props.icon} />}
-      <Stack gap={Space.XSMALL} isGrowing>
-        {typeof props.children === 'string' ? (
-          <Paragraph>
-            {title}
-            {props.children}
-          </Paragraph>
-        ) : (
-          <>
-            {title}
-            {props.children}
-          </>
-        )}
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+        {props.icon == null ? null : <Icon kind={props.icon} />}
+        <Stack gap={Space.XSMALL} isGrowing>
+          {typeof props.children === 'string' ? (
+            <Paragraph>
+              {title}
+              {props.children}
+            </Paragraph>
+          ) : (
+            <>
+              {title}
+              {props.children}
+            </>
+          )}
+        </Stack>
+        {props.action}
       </Stack>
-      {props.action}
-    </Box>
+    </Surface>
   );
-  return props.isAlert === true ? <AlertRegion>{box}</AlertRegion> : box;
+  return props.isAlert === true ? <AlertRegion>{notice}</AlertRegion> : notice;
 }
 
 type CalloutProps = {

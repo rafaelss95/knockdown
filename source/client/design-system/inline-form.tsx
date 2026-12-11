@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { FormSubmit } from '#source/client/forms';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
 import { Form, FormLook } from '#source/client/design-system/form';
+import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
 import { Status, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function InlineForm(props: InlineFormProps): ReactNode {
@@ -14,11 +14,11 @@ export function InlineForm(props: InlineFormProps): ReactNode {
 
 export function ValueBox(props: ValueBoxProps): ReactNode {
   return (
-    <Box element={BoxElement.SPAN} look={BoxLook.VALUE}>
+    <Surface element={SurfaceElement.SPAN} look={SurfaceLook.OUTLINE}>
       <Status isNumeric size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
         {props.children}
       </Status>
-    </Box>
+    </Surface>
   );
 }
 

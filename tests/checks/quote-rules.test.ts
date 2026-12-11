@@ -25,9 +25,9 @@ test('reports a curly quote in source or test code', () => {
 
 test('asks for double quotes in CSS and ignores apostrophes in CSS comments', () => {
   const stylesheet = join('/repo', 'source', 'client', 'main.css');
-  expect(quoteProblems(stylesheet, '/* the group\'s list */\n.box[data-look="strip"] {}')).toEqual(
-    [],
-  );
+  expect(
+    quoteProblems(stylesheet, '/* the group\'s list */\n.surface[data-look="card"] {}'),
+  ).toEqual([]);
   expect(quoteProblems(stylesheet, ".box[data-look='strip'] {}")).toEqual([
     `${stylesheet} uses single quotes; CSS strings take double quotes`,
   ]);

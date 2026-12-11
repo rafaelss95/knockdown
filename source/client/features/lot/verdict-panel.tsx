@@ -13,7 +13,7 @@ import {
 } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
 import { Separator } from '#source/client/design-system/separator';
-import { Surface } from '#source/client/design-system/surface';
+import { Surface, SurfaceLook } from '#source/client/design-system/surface';
 import {
   Heading,
   HeadingLevel,
@@ -43,7 +43,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
   const titleId = useId();
   return (
-    <Surface isFramed labelledBy={titleId}>
+    <Surface labelledBy={titleId} look={SurfaceLook.FRAMED}>
       <Heading id={titleId} isReaderOnly level={HeadingLevel.TWO}>
         {copy.verdict}
       </Heading>

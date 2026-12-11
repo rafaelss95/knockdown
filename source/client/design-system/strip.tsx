@@ -1,8 +1,27 @@
 import type { ReactNode } from 'react';
-import { Box, BoxLook } from '#source/client/design-system/box';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout';
+import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
 
 export function Strip(props: StripProps): ReactNode {
-  return <Box look={BoxLook.STRIP}>{props.children}</Box>;
+  return (
+    <Surface element={SurfaceElement.DIV} look={SurfaceLook.CARD}>
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.XLARGE}
+        isColumnOnPhone
+        justify={Justification.BETWEEN}
+      >
+        {props.children}
+      </Stack>
+    </Surface>
+  );
 }
 
 type StripProps = {

@@ -12,7 +12,6 @@ import {
   riskLevelReason,
   saleObjectLabel,
 } from '#source/client/copy';
-import { Box, BoxLook, BoxTone } from '#source/client/design-system/box';
 import { Button, ButtonTone } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DateField } from '#source/client/design-system/date-field';
@@ -24,6 +23,12 @@ import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
+import {
+  Surface,
+  SurfaceElement,
+  SurfaceLook,
+  SurfaceTone,
+} from '#source/client/design-system/surface';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
 import {
@@ -191,25 +196,25 @@ function answerText(answer: boolean | null): string {
 function RiskSummary(props: RiskSummaryProps): ReactNode {
   const level = (): RiskLevel => recordRiskLevel(props.alerts);
   return (
-    <Box look={BoxLook.ACCENT} tone={riskTone(level())}>
+    <Surface element={SurfaceElement.DIV} look={SurfaceLook.RAIL} tone={riskTone(level())}>
       <Paragraph size={TextSize.BODY}>
         <Text weight={TextWeight.SEMIBOLD}>
           {copy.recordRisk}: {riskLevelLabel(level())}.
         </Text>{' '}
         {riskLevelReason(level())}
       </Paragraph>
-    </Box>
+    </Surface>
   );
 }
 
-function riskTone(level: RiskLevel): BoxTone {
+function riskTone(level: RiskLevel): SurfaceTone {
   switch (level) {
     case RiskLevel.HIGH:
-      return BoxTone.DANGER;
+      return SurfaceTone.DANGER;
     case RiskLevel.LOW:
-      return BoxTone.SUCCESS;
+      return SurfaceTone.SUCCESS;
     case RiskLevel.MEDIUM:
-      return BoxTone.WARNING;
+      return SurfaceTone.WARNING;
   }
 }
 
@@ -223,7 +228,7 @@ function AlertList(props: AlertListProps): ReactNode {
     <List gap={Space.MEDIUM}>
       {props.alerts.map((entry) => (
         <ListItem key={contentKey(entry)}>
-          <Box look={BoxLook.ACCENT} tone={toneOf(entry.weight)}>
+          <Surface element={SurfaceElement.DIV} look={SurfaceLook.RAIL} tone={toneOf(entry.weight)}>
             <Paragraph
               size={TextSize.BODY}
               tone={entry.weight === AlertWeight.NOTE ? TextTone.SOFT : TextTone.DEFAULT}
@@ -233,7 +238,7 @@ function AlertList(props: AlertListProps): ReactNode {
             >
               {recordAlertText(entry.alert)}
             </Paragraph>
-          </Box>
+          </Surface>
         </ListItem>
       ))}
     </List>
@@ -244,14 +249,14 @@ function AlertList(props: AlertListProps): ReactNode {
   );
 }
 
-function toneOf(weight: AlertWeight): BoxTone {
+function toneOf(weight: AlertWeight): SurfaceTone {
   switch (weight) {
     case AlertWeight.BLOCKING:
-      return BoxTone.DANGER;
+      return SurfaceTone.DANGER;
     case AlertWeight.NOTE:
-      return BoxTone.NEUTRAL;
+      return SurfaceTone.NEUTRAL;
     case AlertWeight.WARNING:
-      return BoxTone.WARNING;
+      return SurfaceTone.WARNING;
   }
 }
 

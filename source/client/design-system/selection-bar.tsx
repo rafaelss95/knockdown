@@ -1,18 +1,32 @@
 import type { ReactNode } from 'react';
-import { Box, BoxLook } from '#source/client/design-system/box';
-import { Direction, Space, Stack } from '#source/client/design-system/layout';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout';
+import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
 import { LiveMode, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function SelectionBar(props: SelectionBarProps): ReactNode {
   return (
-    <Box look={BoxLook.TOOLBAR}>
-      <Text live={LiveMode.POLITE} size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
-        {props.count}
-      </Text>
-      <Stack direction={Direction.ROW} gap={Space.SMALL} isWrapped>
-        {props.children}
+    <Surface element={SurfaceElement.DIV} isSticky look={SurfaceLook.FLOATING}>
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.LARGE}
+        isWrapped
+        justify={Justification.BETWEEN}
+      >
+        <Text live={LiveMode.POLITE} size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
+          {props.count}
+        </Text>
+        <Stack direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+          {props.children}
+        </Stack>
       </Stack>
-    </Box>
+    </Surface>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Box, BoxElement, BoxLook } from '#source/client/design-system/box';
 import { Group, GroupLook } from '#source/client/design-system/form';
+import { Direction, Space, Stack } from '#source/client/design-system/layout';
 
 export function ActionGroup(props: ActionGroupProps): ReactNode {
   return (
@@ -12,9 +12,9 @@ export function ActionGroup(props: ActionGroupProps): ReactNode {
 
 export function RowActions(props: RowActionsProps): ReactNode {
   return (
-    <Box element={BoxElement.SPAN} look={BoxLook.ROW_ACTIONS}>
+    <Stack direction={Direction.ROW} gap={Space.XSMALL} isRaised>
       {props.children}
-    </Box>
+    </Stack>
   );
 }
 
