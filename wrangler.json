@@ -17,7 +17,21 @@
       "migrations_dir": "migrations"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "LiveHub",
+        "name": "LIVE"
+      }
+    ]
+  },
   "main": "source/infrastructure/worker.ts",
+  "migrations": [
+    {
+      "new_sqlite_classes": ["LiveHub"],
+      "tag": "live-hub"
+    }
+  ],
   "name": "knockdown",
   "observability": {
     "enabled": true

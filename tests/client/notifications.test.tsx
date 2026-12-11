@@ -3,7 +3,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { notifications } from '#source/application/notifications';
 import { openSearch, saveSearch } from '#source/application/people';
 import { activityLabel, copy, notificationsLabel, notificationTitle } from '#source/client/copy';
+import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { ActivityKind } from '#source/contract/shared';
+import { liveSockets } from '#tests/client/live-socket';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { groupWithPeople } from '#tests/support/ports';
 
@@ -43,6 +45,25 @@ test('counts what the others did, lists it in a sheet, and marks it read on open
   await expect(
     screen.findByRole('button', { name: notificationsLabel(0) }),
   ).resolves.not.toHaveTextContent('1');
+});
+
+test('looks again as soon as the live socket says something changed', async () => {
+  const worker = serveLocalWorker();
+  const { group, people } = await groupWithPeople(worker.ports, [
+    'owner@example.test',
+    'partner@example.test',
+  ]);
+  const [, partner] = people;
+  if (partner == null) {
+    return;
+  }
+  openApplication(`/groups/${group.id}`);
+  await screen.findByRole('button', { name: notificationsLabel(0) });
+  const [socket] = liveSockets();
+  expect(socket?.address).toBe(`ws://${window.location.host}${LIVE_NOTIFICATIONS_PATH}`);
+  await saveSearch(worker.ports, partner, group.id, openSearch());
+  socket?.receive('changed');
+  await expect(screen.findByRole('button', { name: notificationsLabel(1) })).resolves.toBeVisible();
 });
 
 test('says when nothing is new and looks again every minute', async () => {

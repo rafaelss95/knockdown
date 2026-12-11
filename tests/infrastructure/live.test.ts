@@ -1,0 +1,126 @@
+import { expect, test } from 'vitest';
+import type { HubNamespace } from '#source/adapters/http/live-socket';
+import type { Environment, HubSocket } from '#source/infrastructure/cloudflare';
+import {
+  announceChange,
+  announceToEveryone,
+  openLiveSocket,
+} from '#source/adapters/http/live-socket';
+import { HttpStatus } from '#source/adapters/http/responses';
+import { dependencies } from '#source/infrastructure/composition';
+import { LiveHub } from '#source/infrastructure/live-hub';
+import worker from '#source/infrastructure/worker';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { sqliteDatabase } from '#tests/support/sqlite-database';
+
+const LIVE_URL = 'http://localhost/api/notifications/live';
+const OWNER_EMAIL = 'owner@example.test';
+const SWITCHING_STATUS = 200;
+
+function recordingHubs(): RecordingHubs {
+  const reached: string[] = [];
+  const hubs: HubNamespace = {
+    get: (identifier) => ({
+      fetch: async () => {
+        reached.push(identifier.toString());
+        return new Response(null, { status: SWITCHING_STATUS });
+      },
+    }),
+    idFromName: (name) => ({ toString: () => name }),
+  };
+  return { hubs, reached };
+}
+
+async function seededEnvironment(hubs: HubNamespace): Promise<SeededEnvironment> {
+  const database = sqliteDatabase();
+  const { people } = await groupWithPeople(testPorts(database), [
+    OWNER_EMAIL,
+    'partner@example.test',
+  ]);
+  const environment: Environment = {
+    AUTHENTICATION_MODE: 'development',
+    DATABASE: database,
+    DEVELOPMENT_EMAIL: OWNER_EMAIL,
+    LIVE: hubs,
+  };
+  return { environment, personIds: people.map((person) => person.id) };
+}
+
+test('tells the other members of the groups when someone changes something', async () => {
+  const { hubs, reached } = recordingHubs();
+  const { environment, personIds } = await seededEnvironment(hubs);
+  const [ownerId, partnerId] = personIds;
+  await announceChange(
+    new Request('http://localhost/api/groups', { method: 'POST' }),
+    hubs,
+    dependencies(environment),
+  );
+  expect(reached).toEqual([partnerId]);
+  reached.length = 0;
+  await announceToEveryone(hubs, dependencies(environment));
+  expect(reached.toSorted()).toEqual([ownerId, partnerId].toSorted());
+});
+
+test('opens the live socket of the signed-in person only', async () => {
+  const { hubs, reached } = recordingHubs();
+  const { environment, personIds } = await seededEnvironment(hubs);
+  const built = dependencies(environment);
+  const plain = await openLiveSocket(new Request(LIVE_URL), hubs, built);
+  expect(plain.status).toBe(HttpStatus.MISSING);
+  const upgrade = { headers: { Upgrade: 'websocket' } };
+  const stranger = dependencies({ ...environment, DEVELOPMENT_EMAIL: 'stranger@example.test' });
+  const refused = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, stranger);
+  expect(refused.status).toBe(HttpStatus.UNAUTHORIZED);
+  const opened = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, built);
+  expect(opened.status).toBe(SWITCHING_STATUS);
+  expect(reached).toEqual([personIds[0]]);
+  const unbound = await openLiveSocket(new Request(LIVE_URL, upgrade), undefined, built);
+  expect(unbound.status).toBe(HttpStatus.MISSING);
+});
+
+test('announces after a change that worked and not after a reading', async () => {
+  const { hubs } = recordingHubs();
+  const { environment } = await seededEnvironment(hubs);
+  const waited: Promise<unknown>[] = [];
+  const context = { waitUntil: (promise: Promise<unknown>) => waited.push(promise) };
+  await worker.fetch(new Request('http://localhost/api/groups'), environment, context);
+  expect(waited).toHaveLength(0);
+  await worker.fetch(
+    new Request('http://localhost/api/groups', {
+      body: JSON.stringify({ name: 'Maceió' }),
+      headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
+      method: 'POST',
+    }),
+    environment,
+    context,
+  );
+  expect(waited).toHaveLength(1);
+  const socket = await worker.fetch(
+    new Request(LIVE_URL, { headers: { Upgrade: 'websocket' } }),
+    environment,
+    context,
+  );
+  expect(socket.status).toBe(SWITCHING_STATUS);
+});
+
+test('sends a change to every socket of the hub', async () => {
+  const sent: string[] = [];
+  const sockets: HubSocket[] = [
+    { send: (message) => sent.push(`first ${message}`) },
+    { send: (message) => sent.push(`second ${message}`) },
+  ];
+  const hub = new LiveHub({ acceptWebSocket: () => null, getWebSockets: () => sockets });
+  const answer = await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
+  expect(answer.status).toBe(HttpStatus.EMPTY);
+  expect(sent).toEqual(['first changed', 'second changed']);
+});
+
+type RecordingHubs = {
+  hubs: HubNamespace;
+  reached: string[];
+};
+
+type SeededEnvironment = {
+  environment: Environment;
+  personIds: readonly string[];
+};

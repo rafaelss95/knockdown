@@ -32,8 +32,10 @@ import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { reloadEveryView } from '#source/client/loaded-view';
 import { lotPath } from '#source/client/paths';
+import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 
 const NOTIFICATIONS_ROUTE = 'notifications';
+const RECONNECT_DELAY_IN_MILLISECONDS = 30_000;
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 
 export function NotificationBell(): ReactNode {
@@ -53,9 +55,25 @@ export function NotificationBell(): ReactNode {
         void refresh();
       }
     }, REFRESH_INTERVAL_IN_MILLISECONDS);
+    let socket: WebSocket | null = null;
+    let reconnection = 0;
+    const connect = (): void => {
+      socket = new WebSocket(liveAddress());
+      socket.addEventListener('message', () => {
+        void refresh();
+      });
+      socket.addEventListener('close', () => {
+        if (isMounted) {
+          reconnection = window.setTimeout(connect, RECONNECT_DELAY_IN_MILLISECONDS);
+        }
+      });
+    };
+    connect();
     return () => {
       isMounted = false;
       window.clearInterval(timer);
+      window.clearTimeout(reconnection);
+      socket?.close();
     };
   }, []);
   const changeOpen = (isNowOpen: boolean): void => {
@@ -87,6 +105,12 @@ export function NotificationBell(): ReactNode {
       </Sheet>
     </>
   );
+}
+
+function liveAddress(): string {
+  const address = new URL(LIVE_NOTIFICATIONS_PATH, window.location.href);
+  address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:';
+  return address.toString();
 }
 
 function NotificationList(props: NotificationListProps): ReactNode {

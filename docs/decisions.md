@@ -572,6 +572,12 @@ Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the addre
 
 Why: the owner wants every dialog reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
 
+### D-97 Notifications in the header, live through a Durable Object
+
+A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed. The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. The hub sends only the word `changed`, and the data still comes from the API. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification.
+
+Why: the owner wants to know what the others did without reloading a page. One hub per person lets a person in several groups keep a single socket, and sending only a signal keeps the rules and the permissions in the API (D-95).
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).

@@ -3,10 +3,12 @@ import type { PhotoFile } from '#source/application/ports';
 export enum HttpStatus {
   BAD_REQUEST = 400,
   CREATED = 201,
+  EMPTY = 204,
   FORBIDDEN = 403,
   MISSING = 404,
   OK = 200,
   SERVER_ERROR = 500,
+  SWITCHING_PROTOCOLS = 101,
   UNAUTHORIZED = 401,
 }
 

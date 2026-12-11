@@ -4,18 +4,46 @@ import type {
   ScheduledController,
 } from '#source/infrastructure/cloudflare';
 import { handleRequest } from '#source/adapters/http/application-handler';
+import {
+  announceChange,
+  announceToEveryone,
+  isLiveRequest,
+  openLiveSocket,
+} from '#source/adapters/http/live-socket';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { dependencies } from '#source/infrastructure/composition';
 
+export { LiveHub } from '#source/infrastructure/live-hub';
+
+const CHANGING_METHOD = 'POST';
 const worker = {
-  fetch: async (request: Request, environment: Environment): Promise<Response> =>
-    handleRequest(request, dependencies(environment)),
+  fetch: async (
+    request: Request,
+    environment: Environment,
+    context: ExecutionContext,
+  ): Promise<Response> => {
+    const built = dependencies(environment);
+    if (isLiveRequest(request)) {
+      return openLiveSocket(request, environment.LIVE, built);
+    }
+    const response = await handleRequest(request, built);
+    if (request.method === CHANGING_METHOD && response.ok) {
+      context.waitUntil(announceChange(request, environment.LIVE, built));
+    }
+    return response;
+  },
   scheduled: async (
     _controller: ScheduledController,
     environment: Environment,
     context: ExecutionContext,
   ): Promise<void> => {
-    context.waitUntil(runDailyJob(dependencies(environment).ports));
+    const built = dependencies(environment);
+    context.waitUntil(
+      runDailyJob(built.ports).then(async (result) => {
+        await announceToEveryone(environment.LIVE, built);
+        return result;
+      }),
+    );
   },
 };
 

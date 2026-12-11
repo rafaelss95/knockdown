@@ -99,6 +99,7 @@ export enum HttpMethod {
   POST = 'POST',
 }
 
+export const LIVE_NOTIFICATIONS_PATH = '/api/notifications/live';
 export const endpoints = {
   acceptInvitation: post<EmptyRequest, JoinedGroupView>()(
     '/api/invitations/:invitationId/accept',

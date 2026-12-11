@@ -12,10 +12,12 @@ test('signs the development person in only on localhost', async () => {
     DATABASE: sqliteDatabase(),
     DEVELOPMENT_EMAIL: 'owner@example.test',
   };
-  const local = await worker.fetch(new Request(LOCAL_URL), environment);
+  const context = { waitUntil: () => null };
+  const local = await worker.fetch(new Request(LOCAL_URL), environment, context);
   const remote = await worker.fetch(
     new Request('https://knockdown.example.test/api/groups'),
     environment,
+    context,
   );
   expect({ local: local.status, remote: remote.status }).toEqual({
     local: HttpStatus.OK,
