@@ -32,6 +32,7 @@ const allowedPackagesByLayer: PackageRules = {
   [Layer.CHECKS]: [],
   [Layer.CLIENT]: [
     '@base-ui/react/accordion',
+    '@base-ui/react/autocomplete',
     '@base-ui/react/checkbox',
     '@base-ui/react/collapsible',
     '@base-ui/react/dialog',

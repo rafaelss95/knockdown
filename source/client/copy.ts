@@ -510,7 +510,7 @@ export const copy = {
   neighborhoodAppraisal: 'Avaliação da CAIXA deste lote',
   neighborhoodLots: 'lotes',
   neighborhoodMedian: 'mediana do bairro',
-  neighborhoodSuggestions: 'Já usados no grupo:',
+  neighborhoodSuggestions: 'Bairros já usados no grupo',
   nextAuction: 'Próximo leilão',
   nextPage: 'Próxima',
   nextPhoto: 'Próxima foto',

@@ -466,6 +466,8 @@ Why: the old screens list these kinds, and a farm or a parking space priced by t
 
 Why: no public service lists the neighborhoods of every Brazilian city, and the names the group already used are the ones its filters and prices must match. One spelling per neighborhood keeps the filter from splitting a name written in capitals without accents, as the CAIXA list writes it, from the same name typed by a member.
 
+The field shows the names in a Base UI Autocomplete wrapped by the design system: the list opens as the member types or presses the down arrow, the arrows and Enter choose a name, and the list never limits what can be typed. The owner allowed `@base-ui/react/autocomplete` in the client packages for this.
+
 ### D-82 Archiving hides a lot without touching it
 
 An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the list, the pipeline, and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive` and `POST /api/groups/:groupId/classify` take from 1 to 200 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. `POST /api/opportunities/:opportunityId/restore` brings one back.

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { SuggestionField } from '#source/client/design-system/fields/suggestion-field.tsx';
@@ -39,29 +39,53 @@ function NeighborhoodField(props: NeighborhoodFieldProps): ReactNode {
 }
 
 function shownSuggestions(): readonly string[] {
-  const group = screen.queryByRole('group', { name: LABEL });
-  return group == null
+  const list = screen.queryByRole('listbox', { name: LABEL });
+  return list == null
     ? []
-    : within(group)
-        .queryAllByRole('button')
-        .map((button) => button.textContent);
+    : within(list)
+        .queryAllByRole('option')
+        .map((option) => option.textContent);
 }
 
-test('shows the first suggestions, narrows them without case or accents, and fills the field', () => {
+function openSuggestions(field: HTMLElement): void {
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+}
+
+test('lists the first suggestions, narrows them without case or accents, and fills the field', async () => {
   const onChange = vi.fn<(value: string) => void>();
   const { container } = render(<NeighborhoodField onChange={onChange} />);
+  const field = screen.getByRole('combobox', { name: 'Bairro' });
+  expect(shownSuggestions()).toEqual([]);
+  openSuggestions(field);
   expect(shownSuggestions()).toEqual(suggestions.slice(0, SHOWN_COUNT));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText('Bairro'), { target: { value: 'FAROL' } });
+  fireEvent.input(field, { target: { value: 'FAROL' } });
+  openSuggestions(field);
   expect(shownSuggestions()).toEqual(['Farolândia']);
-  fireEvent.click(screen.getByRole('button', { name: 'Farolândia' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Farolândia' }));
   expect(onChange).toHaveBeenLastCalledWith('Farolândia');
-  expect(screen.getByLabelText('Bairro')).toHaveValue('Farolândia');
-  expect(shownSuggestions()).toEqual([]);
-  fireEvent.input(screen.getByLabelText('Bairro'), { target: { value: 'Bairro Novo' } });
+  expect(field).toHaveValue('Farolândia');
+  await waitFor(() => {
+    expect(shownSuggestions()).toEqual([]);
+  });
+  fireEvent.input(field, { target: { value: 'Bairro Novo' } });
+  openSuggestions(field);
   expect(shownSuggestions()).toEqual([]);
   const form = container.querySelector('form') ?? document.createElement('form');
   expect(new FormData(form).getAll('neighborhood')).toEqual(['Bairro Novo']);
+});
+
+test('chooses a suggestion with the arrow keys and Enter', () => {
+  const onChange = vi.fn<(value: string) => void>();
+  render(<NeighborhoodField onChange={onChange} />);
+  const field = screen.getByRole('combobox', { name: 'Bairro' });
+  fireEvent.input(field, { target: { value: 'ata' } });
+  openSuggestions(field);
+  expect(shownSuggestions()).toEqual(['Atalaia']);
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  fireEvent.keyDown(field, { key: 'Enter' });
+  expect(onChange).toHaveBeenLastCalledWith('Atalaia');
+  expect(field).toHaveValue('Atalaia');
 });
 
 test('offers nothing on a locked field, on an example, or without suggestions', () => {

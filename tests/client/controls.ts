@@ -1,8 +1,17 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { expect } from 'vitest';
 
 export async function chooseOption(trigger: HTMLElement, name: string): Promise<void> {
   fireEvent.click(trigger);
   press(await screen.findByRole('option', { name }));
+}
+
+export async function chooseSuggestion(field: HTMLElement, name: string): Promise<void> {
+  await waitFor(() => {
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name })).toBeVisible();
+  });
+  fireEvent.click(screen.getByRole('option', { name }));
 }
 
 export async function toggleOptions(trigger: HTMLElement, names: readonly string[]): Promise<void> {

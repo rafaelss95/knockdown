@@ -12,6 +12,7 @@ import {
   openDialog,
   slide,
   toggleOptions,
+  chooseSuggestion,
 } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
@@ -254,7 +255,7 @@ test('filters by state, city, a suggested neighborhood, garage, and floor and cl
   expect(within(sheet).getByLabelText('Bairro')).toHaveValue('');
   await chooseOption(await within(sheet).findByRole('combobox', { name: 'Cidade' }), 'Aracaju');
   fireEvent.input(within(sheet).getByLabelText('Bairro'), { target: { value: 'jabo' } });
-  fireEvent.click(await within(sheet).findByRole('button', { name: 'Jabotiana' }));
+  await chooseSuggestion(within(sheet).getByLabelText('Bairro'), 'Jabotiana');
   expect(within(sheet).getByLabelText('Bairro')).toHaveValue('Jabotiana');
   await chooseOption(within(sheet).getByLabelText('Vagas de garagem'), '1 ou mais');
   fireEvent.input(within(sheet).getByLabelText('Andar'), { target: { value: '2' } });

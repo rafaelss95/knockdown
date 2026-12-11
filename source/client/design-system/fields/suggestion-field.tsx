@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
-import { useId } from 'react';
+import { Autocomplete } from '@base-ui/react/autocomplete';
+import { Field } from '@base-ui/react/field';
 import type { FieldProps, InputFormat } from '#source/client/design-system/fields/text-input.tsx';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { keptText } from '#source/client/design-system/fields/masks.ts';
 import { sameLabel, TextInput } from '#source/client/design-system/fields/text-input.tsx';
-import { Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 
 const MAXIMUM_SHOWN_COUNT = 6;
+const LIST_OFFSET_IN_PIXELS = 4;
 const suggestionFormat: InputFormat = {
   clean: keptText,
   inputMode: 'text',
@@ -17,47 +16,53 @@ const suggestionFormat: InputFormat = {
 
 export function SuggestionField(props: SuggestionFieldProps): ReactNode {
   const { suggestions, suggestionsLabel, ...field } = props;
-  const labelId = useId();
-  const isLocked = field.disabledReason != null || field.isExample === true;
-  const shown = isLocked ? [] : matchingSuggestions(suggestions, props.value);
+  if (field.disabledReason != null || field.isExample === true) {
+    return <TextInput field={field} format={suggestionFormat} />;
+  }
   return (
-    <Stack gap={Space.XSMALL}>
-      <TextInput field={field} format={suggestionFormat} />
-      {shown.length === 0 ? null : (
-        <Stack direction={Direction.ROW} gap={Space.SMALL} isGroup isWrapped labelledBy={labelId}>
-          <Text id={labelId} size={TextSize.CAPTION} tone={TextTone.FAINT}>
-            {suggestionsLabel}
-          </Text>
-          {shown.map((suggestion) => (
-            <Button
-              key={suggestion}
-              onClick={() => props.onChange(suggestion)}
-              size={ButtonSize.COMPACT}
-              tone={ButtonTone.SECONDARY}
-            >
-              {suggestion}
-            </Button>
-          ))}
-        </Stack>
+    <Field.Root className="field" name={field.name}>
+      <Field.Label className={field.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
+        {field.label}
+      </Field.Label>
+      <Autocomplete.Root
+        filter={isSuggested}
+        items={suggestions}
+        limit={MAXIMUM_SHOWN_COUNT}
+        onValueChange={(next) => props.onChange(keptText(next))}
+        openOnInputClick
+        required={field.isRequired}
+        value={props.value}
+      >
+        <Autocomplete.Input
+          autoComplete={field.autoComplete ?? 'off'}
+          className="field-control"
+          placeholder={field.placeholder}
+        />
+        <Autocomplete.Portal>
+          <Autocomplete.Positioner className="select-positioner" sideOffset={LIST_OFFSET_IN_PIXELS}>
+            <Autocomplete.Popup className="select-list">
+              <Autocomplete.List aria-label={suggestionsLabel}>
+                {(suggestion: string) => (
+                  <Autocomplete.Item className="select-option" key={suggestion} value={suggestion}>
+                    {suggestion}
+                  </Autocomplete.Item>
+                )}
+              </Autocomplete.List>
+            </Autocomplete.Popup>
+          </Autocomplete.Positioner>
+        </Autocomplete.Portal>
+      </Autocomplete.Root>
+      {field.hint == null ? null : (
+        <Field.Description className="field-hint">{field.hint}</Field.Description>
       )}
-    </Stack>
+    </Field.Root>
   );
 }
 
-function matchingSuggestions(suggestions: readonly string[], typed: string): readonly string[] {
+function isSuggested(suggestion: string, typed: string): boolean {
   const wanted = searchableText(typed);
-  const matches: string[] = [];
-  for (const suggestion of suggestions) {
-    const text = searchableText(suggestion);
-    if (text === wanted || !text.includes(wanted)) {
-      continue;
-    }
-    matches.push(suggestion);
-    if (matches.length === MAXIMUM_SHOWN_COUNT) {
-      break;
-    }
-  }
-  return matches;
+  const text = searchableText(suggestion);
+  return text !== wanted && text.includes(wanted);
 }
 
 function searchableText(text: string): string {

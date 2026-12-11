@@ -4,7 +4,7 @@ import { createOpportunity } from '#source/application/opportunities.ts';
 import { signIn } from '#source/application/people.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
-import { chooseOption } from '#tests/client/controls.ts';
+import { chooseOption, chooseSuggestion } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 import { sampleLot, testPorts } from '#tests/support/ports.ts';
@@ -146,7 +146,7 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
   type('Preço mínimo da 1ª praça (R$)', '90.000,00');
   await chooseOption(screen.getByLabelText('Tipo de imóvel'), 'Casa');
   type('Bairro', 'taico');
-  fireEvent.click(await screen.findByRole('button', { name: 'Taiçoca de Fora' }));
+  await chooseSuggestion(screen.getByLabelText('Bairro'), 'Taiçoca de Fora');
   expect(screen.getByLabelText('Bairro')).toHaveValue('Taiçoca de Fora');
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await expect(
