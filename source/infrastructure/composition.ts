@@ -10,7 +10,6 @@ import {
   refuseEveryone,
 } from '#source/adapters/access/authentication';
 import { caixaListProbe } from '#source/adapters/caixa/caixa-download';
-import { caixaPhotoSource } from '#source/adapters/caixa/caixa-photo';
 import { databasePorts } from '#source/adapters/database/ports';
 import { parseObject } from '#source/adapters/database/rows';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
@@ -30,7 +29,6 @@ export function dependencies(environment: Environment): Dependencies {
       caixaListProbe(fetch),
       listingPageSource(fetch),
       placeLookup(fetch),
-      caixaPhotoSource(fetch),
     ),
   };
 }

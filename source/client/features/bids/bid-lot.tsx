@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { GroupBid } from '#source/contract/shared';
-import { firstPhotoPath } from '#source/client/api/lots';
 import {
   copy,
   lotNumberText,
@@ -35,7 +34,7 @@ export function BidLot(props: BidRowProps): ReactNode {
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Thumbnail
           alt={`${copy.lotPhoto} ${lotTitle(opportunity.lot)}`}
-          source={firstPhotoPath(opportunity)}
+          source={opportunity.lot.photoLink}
         />
         <Stack gap={Space.XXSMALL}>
           <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>

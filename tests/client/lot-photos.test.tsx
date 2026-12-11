@@ -3,7 +3,6 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { lotPhotoPath } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -32,10 +31,7 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
   fireEvent.click(open);
   const viewer = await loadedDialog(await screen.findByRole('dialog', { name: copy.lotPhotos }));
   expect(within(viewer).getByText(/^foto da CAIXA · lida em \d{2}\/\d{2}$/u)).toBeVisible();
-  expect(within(viewer).getByRole('img')).toHaveAttribute(
-    'src',
-    lotPhotoPath(imported?.id ?? '', 0),
-  );
+  expect(within(viewer).getByRole('img')).toHaveAttribute('src', PHOTO_LINK);
 });
 
 test('leaves the photos out of a lot without a photo', async () => {

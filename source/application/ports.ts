@@ -393,15 +393,6 @@ export type Person = {
   id: string;
 };
 
-export type PhotoFile = {
-  content: Uint8Array;
-  contentType: string;
-};
-
-export type PhotoSource = {
-  download: (link: string) => Promise<PhotoFile | null>;
-};
-
 export type PlaceLookup = {
   address: (postalCode: string) => Promise<PostalAddress | null>;
   cities: (state: string) => Promise<readonly string[]>;
@@ -427,7 +418,6 @@ export type Ports = {
   notifier: Notifier;
   opportunities: OpportunityRepository;
   people: PeopleRepository;
-  photos: PhotoSource;
   places: PlaceLookup;
   reviews: ReviewRepository;
   saleTerms: SaleTermsRepository;

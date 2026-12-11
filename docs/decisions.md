@@ -556,7 +556,7 @@ Why: the owner wants the type on the change that reaches `main` through a pull r
 
 ### D-94 The app talks only to our Worker
 
-The browser sends every request of the app to the Worker under `/api`, and the Worker is the only part that calls an outside service, such as the CAIXA site, ViaCEP, BrasilAPI, or IBGE. The client calls `fetch` only in its transport and only with a path from `source/contract/endpoints.ts`. A link the person opens in a new tab, such as a map search, is not a call of the app. The lot photos come through the Worker too: it fetches each one from the CAIXA site, only from that host, and the page policy allows images from our own origin alone. If CAIXA refuses the Worker, the photo shows as unavailable.
+The browser sends every request of the app to the Worker under `/api`, and the Worker is the only part that calls an outside service, such as the CAIXA site, ViaCEP, BrasilAPI, or IBGE. The client calls `fetch` only in its transport and only with a path from `source/contract/endpoints.ts`. A link the person opens in a new tab, such as a map search, is not a call of the app. The lot photos are the one exception: the browser loads them from the CAIXA site, and the page policy allows that host for images. The Worker tried to serve them for a few hours, and every photo came back unavailable, because the CAIXA site refuses requests from data centers, as it refuses the download of its lists.
 
 Why: one intermediary keeps the keys, the retries, the caching, and the access rules in one place, keeps outside hosts out of the page policy, and lets a provider change without a new release of the app.
 

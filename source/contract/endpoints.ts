@@ -192,7 +192,6 @@ export const endpoints = {
   ),
   listSearches: get<ListSearchesView>()('/api/groups/:groupId/searches'),
   lot: get<LotPageView>()('/api/opportunities/:opportunityId'),
-  lotPhoto: get<FileAnswer>()('/api/opportunities/:opportunityId/photos/:index'),
   moveCard: post<MoveRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/move',
     parseMoveRequest,

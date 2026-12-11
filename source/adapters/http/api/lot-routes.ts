@@ -10,7 +10,7 @@ import type {
 import { parameter } from '#source/adapters/http/api/api-context';
 import { jsonValue } from '#source/adapters/http/api/json-body';
 import { costsCsvResponse } from '#source/adapters/http/costs-csv';
-import { jsonResponse, photoResponse } from '#source/adapters/http/responses';
+import { jsonResponse } from '#source/adapters/http/responses';
 import { route } from '#source/adapters/http/router';
 import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids';
 import {
@@ -24,7 +24,6 @@ import { answerChecklistItem, recordReview } from '#source/application/diligence
 import { simulateGroup } from '#source/application/group-simulation';
 import { restoreLot } from '#source/application/lot-archive';
 import { recordLotField } from '#source/application/lot-fields';
-import { lotPhoto } from '#source/application/lot-photos';
 import { editLot, updateDocuments } from '#source/application/opportunities';
 import {
   moveCard,
@@ -69,7 +68,6 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.simulateBid, simulation),
   route(endpoints.dossier, dossier),
   route(endpoints.costsCsv, costsCsv),
-  route(endpoints.lotPhoto, photo),
   route(endpoints.simulateGroup, groupSimulation),
   route(endpoints.saveScenario, scenario),
   route(endpoints.addCostLine, addCostLine),
@@ -127,18 +125,6 @@ async function dossier(context: ApiContext): Promise<Response> {
 
 async function costsCsv(context: ApiContext): Promise<Response> {
   return costsCsvResponse(await lotView(context, null));
-}
-
-async function photo(context: ApiContext): Promise<Response> {
-  const index = Number(parameter(context, 'index'));
-  return photoResponse(
-    await lotPhoto(
-      context.ports,
-      context.actor,
-      parameter(context, 'opportunityId'),
-      Number.isSafeInteger(index) && index >= 0 ? index : -1,
-    ),
-  );
 }
 
 async function groupSimulation(context: ApiContext): Promise<Response> {

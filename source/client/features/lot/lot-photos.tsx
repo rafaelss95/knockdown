@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import { lotPhotoPath } from '#source/client/api/lots';
 import { copy, openPhotosText, photoCaptionText, photoCounterText } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { formatLocalDay } from '#source/client/format';
@@ -24,10 +23,10 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
     <PhotoGallery
       labels={galleryLabels}
       originalHref={lot.link}
-      photos={props.view.photos.map((photo, index) => ({
+      photos={props.view.photos.map((photo) => ({
         alt: `${copy.lotPhoto} ${lotTitle(lot)}`,
         caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),
-        source: lotPhotoPath(props.view.opportunity.id, index),
+        source: photo.link,
       }))}
       route="photos"
     />

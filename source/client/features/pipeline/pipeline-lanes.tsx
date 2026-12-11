@@ -4,7 +4,6 @@ import type { PipelineLane, PipelineMoves } from '#source/client/features/pipeli
 import type { FormSubmit } from '#source/client/forms';
 import type { PipelineView } from '#source/contract/api';
 import type { OpportunityListItem } from '#source/contract/shared';
-import { firstPhotoPath } from '#source/client/api/lots';
 import {
   copy,
   discardedByText,
@@ -250,7 +249,7 @@ function CardBody(props: CardBodyProps): ReactNode {
         <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
           <Thumbnail
             alt={`${copy.lotPhoto} ${lotTitle(props.item.opportunity.lot)}`}
-            source={firstPhotoPath(props.item.opportunity)}
+            source={props.item.opportunity.lot.photoLink}
           />
           <Stack gap={Space.XXSMALL} isGrowing>
             <CardSummary item={props.item} />

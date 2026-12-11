@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { GroupBid } from '#source/contract/shared';
-import { firstPhotoPath } from '#source/client/api/lots';
 import { bidStatusLabel, copy, lotNumberText, registeredText } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { FigureList } from '#source/client/design-system/figure-list';
@@ -46,7 +45,7 @@ function BidCard(props: BidCardProps): ReactNode {
       photo={{
         alt: `${copy.lotPhoto} ${lotTitle(opportunity.lot)}`,
         missingText: copy.photoMissing,
-        source: firstPhotoPath(opportunity),
+        source: opportunity.lot.photoLink,
       }}
     >
       <Stack
