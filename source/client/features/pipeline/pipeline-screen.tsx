@@ -36,14 +36,14 @@ export function PipelineScreen(): ReactNode {
 
 function PipelineContent(props: PipelineContentProps): ReactNode {
   const { view } = props;
-  const moves = usePipelineMoves(view.items);
+  const moves = usePipelineMoves(view.items, props.onChanged);
   const isPaused = view.group.assumptions.targetReturnInBasisPoints == null;
   return (
     <>
       <PageHeader
         actions={
           <>
-            <DiscardedLots moves={moves} />
+            <DiscardedLots moves={moves} notes={view.discards} />
             <NewLotForm
               groupId={props.groupId}
               triggerSize={ButtonSize.SMALL}

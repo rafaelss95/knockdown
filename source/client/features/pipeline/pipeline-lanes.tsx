@@ -5,12 +5,14 @@ import type { FormSubmit } from '#source/client/forms';
 import type { PipelineView } from '#source/contract/api';
 import type { OpportunityListItem } from '#source/contract/shared';
 import {
-  pipelineColumnLabel,
   copy,
+  discardedByText,
   discardedCountText,
   lotNumberText,
   moveCardLabel,
+  moveReasonLabel,
   moveReasonQuestion,
+  pipelineColumnLabel,
   verdictLabel,
 } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
@@ -116,8 +118,9 @@ function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
           <PipelineCard
             key={item.opportunity.id}
             item={item}
-            moves={props.moves}
             look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
+            moves={props.moves}
+            note={null}
           />
         ))}
         {isTarget ? <KanbanSlot key="slot" label={copy.dropHere} /> : null}
@@ -154,8 +157,11 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
               <PipelineCard
                 key={item.opportunity.id}
                 item={item}
-                moves={props.moves}
                 look={CardLook.SHEET}
+                moves={props.moves}
+                note={discardText(
+                  props.notes.find((note) => note.opportunityId === item.opportunity.id) ?? null,
+                )}
               />
             ))}
           </KanbanCards>
@@ -192,6 +198,11 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
           <Thumbnail alt={`${copy.lotPhoto} ${title}`} source={lot.photoLink} />
           <Stack gap={Space.XXSMALL} isGrowing>
             <CardSummary item={props.item} />
+            {props.note == null ? null : (
+              <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+                {props.note}
+              </Paragraph>
+            )}
           </Stack>
         </Stack>
       ) : (
@@ -226,6 +237,16 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
       <ProblemList problems={props.moves.problemsOf(opportunityId)} />
     </KanbanCard>
   );
+}
+
+function discardText(note: DiscardNote | null): string | null {
+  if (note == null) {
+    return null;
+  }
+  if (note.automaticReason != null) {
+    return `${copy.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
+  }
+  return note.movedByName == null ? null : discardedByText(note.movedByName, note.reasonText ?? '');
 }
 
 function CardSummary(props: CardSummaryProps): ReactNode {
@@ -313,14 +334,18 @@ type CardSummaryProps = {
   item: OpportunityListItem;
 };
 
+type DiscardNote = PipelineView['discards'][number];
+
 type DiscardedLotsProps = {
   moves: PipelineMoves;
+  notes: readonly DiscardNote[];
 };
 
 type PipelineCardProps = {
   item: OpportunityListItem;
   look: CardLook;
   moves: PipelineMoves;
+  note: string | null;
 };
 
 type ReasonDialogProps = {

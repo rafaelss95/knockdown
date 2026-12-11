@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 export enum IconKind {
   ALERT = 'alert',
+  ARCHIVE = 'archive',
   AREA = 'area',
   ARROW_LEFT = 'arrow-left',
   ARROW_RIGHT = 'arrow-right',
@@ -72,6 +73,8 @@ function iconPath(kind: IconKind): string {
   switch (kind) {
     case IconKind.ALERT:
       return 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 8L12 12M12 16L12.01 16';
+    case IconKind.ARCHIVE:
+      return 'M3 3h18v5H3zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4';
     case IconKind.AREA:
       return 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5';
     case IconKind.ARROW_LEFT:

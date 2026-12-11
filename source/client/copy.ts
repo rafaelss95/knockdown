@@ -118,6 +118,7 @@ export const copy = {
   archivedLots: 'Lotes arquivados',
   archivedLotsNote:
     'Saíram da lista e do quadro, mas nada foi apagado. Desarquivar devolve ao lugar de antes.',
+  archivedShort: 'Arquivados',
   areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 44,25',
   assumedBrokerage: 'Corretagem (% da venda)',
   assumedCommission: 'Comissão do leiloeiro (% do lance)',
@@ -282,6 +283,7 @@ export const copy = {
   discardText:
     'Tem certeza que deseja descartar o que preencheu? O formulário fecha e os dados digitados se perdem.',
   discardTitle: 'Descartar alterações?',
+  discardedAutomatically: 'Automático',
   discardedEmpty: 'Nenhum lote descartado',
   discardedEmptyText:
     'Os lotes descartados na triagem aparecem aqui. Daqui, você pode trazer qualquer um de volta.',
@@ -2010,6 +2012,14 @@ export function filledFromReadingText(count: number, origin: string): string {
 
 export function discardedCountText(count: number): string {
   return `${copy.discardedLots} (${String(count)})`;
+}
+
+export function archivedCountText(count: number): string {
+  return `${copy.archivedShort} (${String(count)})`;
+}
+
+export function discardedByText(name: string, reason: string): string {
+  return reason.length === 0 ? `Movido por ${name}` : `Movido por ${name}: ${reason}`;
 }
 
 export function removeSearchText(name: string): string {

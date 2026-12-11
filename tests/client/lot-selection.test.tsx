@@ -3,6 +3,8 @@ import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
+import { archivedCountText } from '#source/client/copy';
+import { archivedPath } from '#source/client/paths';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -99,7 +101,9 @@ test('archives the chosen lots, lists them apart, and restores one to the list',
     ).toBeNull();
   });
   expect(lotCheck(third)).toBeVisible();
-  fireEvent.click(screen.getByRole('link', { name: 'Lotes arquivados' }));
+  const archivedLink = await screen.findByRole('link', { name: archivedCountText(ARCHIVED_COUNT) });
+  expect(archivedLink).toHaveAttribute('href', archivedPath(groupId));
+  fireEvent.click(archivedLink);
   await expect(
     screen.findByRole('heading', { level: 1, name: 'Lotes arquivados' }),
   ).resolves.toBeVisible();

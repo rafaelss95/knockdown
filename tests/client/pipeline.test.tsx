@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { discardedByText } from '#source/client/copy';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
@@ -82,7 +83,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
 });
 
 test('asks why before a card is discarded and lists it under Descartados', async () => {
-  const { opportunity, ports } = await referenceDeal();
+  const { opportunity, people, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
@@ -112,6 +113,13 @@ test('asks why before a card is discarded and lists it under Descartados', async
     .getByRole('link', { name: /Rua Exemplo/u })
     .closest('li');
   expect(discardedCard?.querySelector('.thumbnail')).not.toBeNull();
+  await waitFor(() => {
+    expect(
+      within(sheet)
+        .getByRole('link', { name: /Rua Exemplo/u })
+        .closest('li'),
+    ).toHaveTextContent(discardedByText(people[0]?.displayName ?? '', 'Ocupado por terceiros'));
+  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

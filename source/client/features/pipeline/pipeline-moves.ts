@@ -45,7 +45,10 @@ function laneOf(column: PipelineColumn): PipelineLane {
   return pipelineLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
 }
 
-export function usePipelineMoves(items: readonly OpportunityListItem[]): PipelineMoves {
+export function usePipelineMoves(
+  items: readonly OpportunityListItem[],
+  onMoved: () => void,
+): PipelineMoves {
   const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, PipelineColumn>>(
     new Map(),
   );
@@ -91,6 +94,7 @@ export function usePipelineMoves(items: readonly OpportunityListItem[]): Pipelin
       const column = view.opportunity.pipelineColumn;
       place(opportunityId, column);
       setAnnouncement(movedText(lotTitle(item.opportunity.lot), column));
+      onMoved();
     } catch (error) {
       place(opportunityId, previous);
       setArrivedId(null);

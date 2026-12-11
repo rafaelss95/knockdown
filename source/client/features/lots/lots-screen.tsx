@@ -6,7 +6,13 @@ import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
 import { loadGroupLots } from '#source/client/api/groups';
-import { copy, emptySearchTitle, groupTargetChipText, lotsSummaryText } from '#source/client/copy';
+import {
+  archivedCountText,
+  copy,
+  emptySearchTitle,
+  groupTargetChipText,
+  lotsSummaryText,
+} from '#source/client/copy';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { IconKind } from '#source/client/design-system/icon';
@@ -19,8 +25,6 @@ import {
   ScreenSkeleton,
   SkeletonVariant,
 } from '#source/client/design-system/skeleton';
-import { TextLink } from '#source/client/design-system/text-link';
-import { TextSize } from '#source/client/design-system/typography';
 import {
   ListView,
   saveListView,
@@ -174,6 +178,14 @@ function LotsContent(props: LotsContentProps): ReactNode {
         actions={
           <>
             {isPhone ? null : <ViewToggle onChoose={chooseView} view={listView} />}
+            <ButtonLink
+              href={archivedPath(props.groupId)}
+              icon={IconKind.ARCHIVE}
+              size={ButtonSize.SMALL}
+              tone={ButtonTone.SECONDARY}
+            >
+              {archivedCountText(props.view.archivedCount)}
+            </ButtonLink>
             {props.view.list.totalCount === 0 ? null : (
               <NewLotForm
                 groupId={props.groupId}
@@ -249,9 +261,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
             selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
             view={shownView}
           />
-          <TextLink href={archivedPath(props.groupId)} size={TextSize.SMALL}>
-            {copy.archivedLots}
-          </TextLink>
         </>
       ) : (
         <EmptyState

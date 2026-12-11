@@ -1,6 +1,7 @@
 import type { LotAnalysis } from '#source/application/analysis';
 import type { GroupBid } from '#source/application/bids';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
+import type { DiscardNote } from '#source/application/discard-notes';
 import type { SimulatedGroup } from '#source/application/group-simulation';
 import type {
   AcceptedInvitation,
@@ -74,6 +75,7 @@ export type BidsView = {
 };
 
 export type PipelineView = {
+  discards: readonly DiscardNote[];
   group: PurchaseGroup;
   isAdmin: boolean;
   items: readonly OpportunityListItem[];
@@ -116,6 +118,7 @@ export type FieldRequest = {
 };
 
 export type GroupLotsView = {
+  archivedCount: number;
   digest: Digest;
   feed: readonly FeedEntry[];
   group: PurchaseGroup;

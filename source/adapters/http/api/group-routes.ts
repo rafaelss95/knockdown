@@ -27,6 +27,7 @@ import { isGroupAdmin } from '#source/application/access';
 import { assumedLotCount } from '#source/application/analysis';
 import { groupBids } from '#source/application/bids';
 import { buildDigest } from '#source/application/digest';
+import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
 import { keptImportFileIds } from '#source/application/import-files';
 import {
   cancelInvitation,
@@ -142,6 +143,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
   const filter = listFilterFrom(context.url.searchParams);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);
   const view: GroupLotsView = {
+    archivedCount: await archivedLotCount(context.ports, context.actor, groupId),
     digest: buildDigest(items, calendarDateOf(context.ports.clock())),
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
     group,
@@ -162,6 +164,7 @@ async function pipeline(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
   const view: PipelineView = {
+    discards: await discardNotes(context.ports, context.actor, groupId),
     group,
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     items: await listOpportunities(context.ports, context.actor, groupId),
