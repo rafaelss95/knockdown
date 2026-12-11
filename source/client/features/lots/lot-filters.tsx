@@ -21,9 +21,9 @@ import {
   stateNameOf,
   verdictLabel,
 } from '#source/client/copy';
+import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Button, ButtonTone, ChipButton } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
-import { ConfirmModal } from '#source/client/design-system/confirm-dialog';
 import {
   Dialog,
   DialogForm,
@@ -290,14 +290,16 @@ function MySearches(props: MySearchesProps): ReactNode {
           />
         </DialogForm>
       </Dialog>
-      <ConfirmModal
+      <AlertDialog
         isBusy={isBusy}
         isOpen={removing != null}
         onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (removing != null && (await remove(removing))) {
             setRemoving(null);
+            return true;
           }
+          return false;
         }}
         text={removeSearchText(removing?.name ?? '')}
         title={copy.removeSearch}

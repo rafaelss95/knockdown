@@ -41,6 +41,15 @@ function press(element: HTMLElement): void {
   fireEvent.click(element);
 }
 
+export async function openAlertDialog(
+  container: HTMLElement,
+  name: string,
+  title: string,
+): Promise<HTMLElement> {
+  fireEvent.click(within(container).getByRole('button', { name }));
+  return screen.findByRole('alertdialog', { name: title });
+}
+
 export async function openDialog(
   container: HTMLElement,
   name: RegExp | string,

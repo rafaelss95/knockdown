@@ -7,7 +7,7 @@ import { editBid, undoBid } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
 import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
-import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
+import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
@@ -107,13 +107,12 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
           />
         </FieldRow>
       </FormDialog>
-      <ConfirmDialog
+      <AlertDialog
         isBusy={isSaving}
         onConfirm={async () => run(async () => undoBid(opportunity.id, bid.id))}
         text={copy.removeBidText}
         title={copy.removeBid}
-        triggerIcon={TrashIcon}
-        triggerLabel={copy.remove}
+        trigger={{ icon: TrashIcon, label: copy.remove }}
       />
     </RowActions>
   );

@@ -6,7 +6,7 @@ import { AdminAction } from '#source/client/features/members/admin-action';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { DeliveryStatus } from '#source/domain/invitation';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, openDialog } from '#tests/client/controls';
+import { dialogClosed, openAlertDialog, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client';
@@ -74,10 +74,10 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
     'Essa pessoa já tem um convite pendente para este grupo.',
   );
   fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
-  const discard = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  const discard = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
   fireEvent.click(within(discard).getByRole('button', { name: 'Confirmar' }));
   await dialogClosed();
-  const confirm = await openDialog(pending, 'Cancelar convite');
+  const confirm = await openAlertDialog(pending, 'Cancelar convite', 'Cancelar convite');
   expect(
     within(confirm).getByText(/O convite para partner@example.test deixa de valer/u),
   ).toBeVisible();
@@ -163,7 +163,7 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   fireEvent.click(within(partnerRow).getByRole('button', { name: 'Tornar admin' }));
   await expect(screen.findByText('3 membros · admin: owner, partner')).resolves.toBeVisible();
   const thirdRow = within(section('Sócios')).getByText('third@example.test').closest('tr');
-  const confirm = await openDialog(thirdRow ?? document.body, 'Remover', 'Remover do grupo');
+  const confirm = await openAlertDialog(thirdRow ?? document.body, 'Remover', 'Remover do grupo');
   expect(within(confirm).getByText(/third perde o acesso aos lotes/u)).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
   await expect(screen.findByText('2 membros · admin: owner, partner')).resolves.toBeVisible();

@@ -2334,7 +2334,7 @@ export function bidsSummaryText(bidCount: number, aboveCeilingCount: number): st
 }
 
 export function registeredText(date: string): string {
-  return `registrado em ${date}`;
+  return `Registrado em ${date}`;
 }
 
 export function lotCountText(count: number): string {

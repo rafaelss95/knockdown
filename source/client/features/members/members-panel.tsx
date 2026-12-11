@@ -21,11 +21,11 @@ import {
   removeMemberText,
 } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
+import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { DataView } from '#source/client/design-system/data-view';
 import { EmailField } from '#source/client/design-system/email-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -235,15 +235,14 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                   >
                     {copy.resendInvitation}
                   </Button>
-                  <ConfirmDialog
+                  <AlertDialog
                     isBusy={action.isSaving()}
                     onConfirm={async () =>
                       action.run(async () => cancelInvitation(props.groupId, invitation.id))
                     }
                     text={cancelInvitationText(invitation.email)}
                     title={copy.cancelInvitation}
-                    triggerIcon={CloseIcon}
-                    triggerLabel={copy.cancelInvitation}
+                    trigger={{ icon: CloseIcon, label: copy.cancelInvitation }}
                   />
                 </RowActions>
               ) : null}
@@ -291,13 +290,12 @@ function MemberActions(props: MemberActionsProps): ReactNode {
       >
         {isAdmin ? copy.makePartner : copy.makeAdmin}
       </Button>
-      <ConfirmDialog
+      <AlertDialog
         isBusy={handlers.isBusy}
         onConfirm={async () => handlers.remove(member)}
         text={removeMemberText(member.displayName)}
         title={copy.removeMember}
-        triggerIcon={TrashIcon}
-        triggerLabel={copy.remove}
+        trigger={{ icon: TrashIcon, label: copy.remove }}
       />
     </RowActions>
   );

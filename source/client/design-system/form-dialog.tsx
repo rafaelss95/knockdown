@@ -3,8 +3,8 @@ import { useState } from 'react';
 import type { ButtonSize } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
+import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Button, ButtonTone } from '#source/client/design-system/button';
-import { ConfirmModal } from '#source/client/design-system/confirm-dialog';
 import { designText } from '#source/client/design-system/design-text';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { ProblemList } from '#source/client/design-system/problem-list';
@@ -84,11 +84,14 @@ export function FormDialog(props: FormDialogProps): ReactNode {
 
 export function DiscardDialog(props: DiscardDialogProps): ReactNode {
   return (
-    <ConfirmModal
+    <AlertDialog
       isBusy={false}
       isOpen={props.isOpen}
       onCancel={props.onKeep}
-      onConfirm={props.onDiscard}
+      onConfirm={async () => {
+        props.onDiscard();
+        return true;
+      }}
       text={designText().discardText}
       title={designText().discardTitle}
     />

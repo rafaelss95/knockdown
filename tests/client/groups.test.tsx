@@ -107,7 +107,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   const again = await openDialog(document.body, 'Criar grupo');
   fireEvent.input(within(again).getByLabelText('Nome do grupo'), { target: { value: 'Sócios' } });
   fireEvent.click(within(again).getByRole('button', { name: 'Cancelar' }));
-  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  const ask = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(ask).getByRole('button', { name: 'Cancelar' }));
   await waitFor(() => {
@@ -115,7 +115,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   });
   expect(within(again).getByLabelText('Nome do grupo')).toHaveValue('Sócios');
   fireEvent.keyDown(within(again).getByLabelText('Nome do grupo'), { key: 'Escape' });
-  const escaped = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  const escaped = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
   fireEvent.click(within(escaped).getByRole('button', { name: 'Cancelar' }));
   let release = (): void => undefined;
   const workerFetch = globalThis.fetch;
@@ -148,7 +148,7 @@ test('discards a typed form after confirming', async () => {
   const dialog = await openDialog(document.body, 'Criar grupo');
   fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), { target: { value: 'Sócios' } });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
-  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  const ask = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
   fireEvent.click(within(ask).getByRole('button', { name: 'Confirmar' }));
   await dialogClosed();
   const fresh = await openDialog(document.body, 'Criar grupo');

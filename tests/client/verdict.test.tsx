@@ -242,7 +242,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
     within(saved).getByLabelText('Reforma por lote, quando o lote não tem área (R$)'),
   ).toHaveValue('5');
   fireEvent.click(within(saved).getByRole('button', { name: 'Cancelar' }));
-  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  const ask = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(ask).getByRole('button', { name: 'Confirmar' }));
   await dialogClosed();

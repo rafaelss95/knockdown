@@ -6,9 +6,9 @@ import type { Bid, LotAnalysis } from '#source/contract/shared';
 import type { BidTerms } from '#source/domain/bid';
 import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
 import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
@@ -283,13 +283,12 @@ function BidItem(props: BidItemProps): ReactNode {
               {bidStatusLabel(status)}
             </Button>
           ))}
-          <ConfirmDialog
+          <AlertDialog
             isBusy={props.isBusy}
             onConfirm={props.onUndo}
             text={copy.removeBidText}
             title={copy.removeBid}
-            triggerIcon={TrashIcon}
-            triggerLabel={copy.remove}
+            trigger={{ icon: TrashIcon, label: copy.remove }}
           />
         </Stack>
       </Stack>

@@ -229,14 +229,14 @@ test('shows the rules of each column and edits the saved search and the group vo
   expect(savedVote).toHaveTextContent('Maioria das cotas');
   await chooseOption(savedVote ?? reopened, 'Todos');
   fireEvent.click(within(reopened).getByRole('button', { name: 'Cancelar' }));
-  const ask = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+  const ask = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' });
   fireEvent.click(within(ask).getByRole('button', { name: 'Cancelar' }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: 'Descartar alterações?' })).toBeNull();
   });
   fireEvent.click(within(reopened).getByRole('button', { name: 'Cancelar' }));
   fireEvent.click(
-    within(await screen.findByRole('dialog', { name: 'Descartar alterações?' })).getByRole(
+    within(await screen.findByRole('alertdialog', { name: 'Descartar alterações?' })).getByRole(
       'button',
       { name: 'Confirmar' },
     ),

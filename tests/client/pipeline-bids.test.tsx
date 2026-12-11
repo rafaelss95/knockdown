@@ -96,7 +96,7 @@ test('lists no bid at first and then the bids of the group with my share', async
     }),
   );
   fireEvent.click(
-    within(await screen.findByRole('dialog', { name: 'Remover lance' })).getByRole('button', {
+    within(await screen.findByRole('alertdialog', { name: 'Remover lance' })).getByRole('button', {
       name: 'Confirmar',
     }),
   );
@@ -105,7 +105,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   });
   const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');
   fireEvent.click(within(current ?? document.body).getByRole('button', { name: 'Remover' }));
-  const confirm = await screen.findByRole('dialog', { name: 'Remover lance' });
+  const confirm = await screen.findByRole('alertdialog', { name: 'Remover lance' });
   fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
   await expect(screen.findByText('Nenhum lance registrado ainda.')).resolves.toBeVisible();
 });
