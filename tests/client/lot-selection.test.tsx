@@ -16,6 +16,7 @@ import {
 import { archivedPath } from '#source/client/paths';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
+import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
@@ -105,9 +106,11 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   fireEvent.click(
     screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
   );
-  const dialog = await screen.findByRole('dialog', {
-    name: moveReasonQuestion(PipelineColumn.DISCOVERED),
-  });
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', {
+      name: moveReasonQuestion(PipelineColumn.DISCOVERED),
+    }),
+  );
   fireEvent.input(within(dialog).getByLabelText(copy.reason), { target: { value: 'Edital novo' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();

@@ -14,7 +14,7 @@ import { BidStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
+import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -230,7 +230,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
 test('records a planned bid and moves the card by hand', async () => {
   await openNewLot();
   fireEvent.click(within(appHeader()).getByRole('button', { name: copy.recordBid }));
-  const bids = await screen.findByRole('dialog', { name: copy.recordBid });
+  const bids = await loadedDialog(await screen.findByRole('dialog', { name: copy.recordBid }));
   type(within(bids).getByLabelText('Lance (R$)'), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: copy.save }));
   await dialogClosed();

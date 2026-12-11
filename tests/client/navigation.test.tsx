@@ -7,6 +7,7 @@ import { contentKey } from '#source/client/keys';
 import { groupsPath } from '#source/client/paths';
 import { Store } from '#source/client/store';
 import { markupProblems } from '#tests/client/clean-markup';
+import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 
@@ -124,7 +125,7 @@ test('keys a value by its content and tells listeners only about a real change',
 test('writes an open dialog into the address and opens the dialog an address names', async () => {
   const worker = serveLocalWorker();
   openApplication(`${groupsPath()}${dialogSearch('new-group')}`);
-  const dialog = await screen.findByRole('dialog', { name: copy.createGroup });
+  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.createGroup }));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await waitFor(() => {
     expect(window.location.search).toBe('');

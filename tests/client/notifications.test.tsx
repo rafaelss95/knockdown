@@ -11,6 +11,7 @@ import {
 } from '#source/client/copy';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { ActivityKind } from '#source/contract/shared';
+import { loadedDialog } from '#tests/client/controls';
 import { liveSockets } from '#tests/client/live-socket';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { groupWithPeople } from '#tests/support/ports';
@@ -38,7 +39,7 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
   const bell = await screen.findByRole('button', { name: notificationsLabel(CHANGE_COUNT) });
   expect(bell).toHaveTextContent(String(CHANGE_COUNT));
   fireEvent.click(bell);
-  const sheet = await screen.findByRole('dialog', { name: copy.notifications });
+  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.notifications }));
   const title = notificationTitle(
     partner.displayName,
     activityLabel(ActivityKind.SETTINGS_CHANGED),
@@ -108,7 +109,7 @@ test('says when nothing is new and looks again every minute', async () => {
   }
   openApplication(`/groups/${group.id}`);
   fireEvent.click(await screen.findByRole('button', { name: notificationsLabel(0) }));
-  const sheet = await screen.findByRole('dialog', { name: copy.notifications });
+  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.notifications }));
   expect(within(sheet).getByText(copy.emptyNotifications)).toBeVisible();
   fireEvent.keyDown(sheet, { key: 'Escape' });
   await saveSearch(worker.ports, partner, group.id, openSearch());

@@ -1,18 +1,22 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { lazy, useState } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { saveDocuments } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { ButtonSize, RowButton, RowLink } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FileIcon, PenIcon } from '#source/client/design-system/icon';
-import { LinkField } from '#source/client/design-system/link-field';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { formText } from '#source/client/forms';
 
+const DocumentsFields = lazy(async () =>
+  import('#source/client/features/lot/documents-fields').then((module) => ({
+    default: module.DocumentsFields,
+  })),
+);
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const [isEditing, setIsEditing] = useState(false);
@@ -66,15 +70,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         triggerLabel={copy.editLinks}
         triggerSize={ButtonSize.SMALL}
       >
-        {documents.map((document) => (
-          <LinkField
-            defaultValue={document.link}
-            hint={copy.documentLinkHint}
-            key={document.name}
-            label={document.label}
-            name={document.name}
-          />
-        ))}
+        <DocumentsFields documents={documents} />
       </FormDialog>
     </Panel>
   );

@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react';
+import { copy, purchaseStructureLabel } from '#source/client/copy';
+import { SelectField } from '#source/client/design-system/select-field';
+import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { PurchaseStructure } from '#source/domain/group';
+
+const structureOptions = [
+  { label: '-', value: '' },
+  ...Object.values(PurchaseStructure).map((structure) => ({
+    label: purchaseStructureLabel(structure),
+    value: structure,
+  })),
+];
+
+export function DealTermsFields(props: DealTermsFieldsProps): ReactNode {
+  return (
+    <>
+      <SelectField
+        defaultValue={props.purchaseStructure ?? ''}
+        label={copy.purchaseStructure}
+        name="purchaseStructure"
+        options={structureOptions}
+      />
+      <TextAreaField defaultValue={props.exitRule} label={copy.exitRule} name="exitRule" />
+    </>
+  );
+}
+
+type DealTermsFieldsProps = {
+  exitRule: string;
+  purchaseStructure: PurchaseStructure | null;
+};

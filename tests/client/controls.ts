@@ -67,13 +67,14 @@ export async function loadedDialog(dialog: HTMLElement): Promise<HTMLElement> {
 }
 
 export async function shownDialog(): Promise<HTMLElement> {
-  return waitFor(() => {
+  const shown = await waitFor(() => {
     const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));
     if (open == null) {
       throw new TypeError('No dialog is open.');
     }
     return open;
   });
+  return loadedDialog(shown);
 }
 
 export async function dialogClosed(): Promise<void> {

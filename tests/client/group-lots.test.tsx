@@ -19,11 +19,12 @@ import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
+  chooseSuggestion,
   dialogClosed,
+  loadedDialog,
   openDialog,
   slide,
   toggleOptions,
-  chooseSuggestion,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -264,7 +265,7 @@ test('filters by state, city, a suggested neighborhood, garage, and floor and cl
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}?city=Lagarto`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros · 1' }));
-  const sheet = await screen.findByRole('dialog', { name: copy.filters });
+  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.filters }));
   fireEvent.input(within(sheet).getByLabelText(copy.neighborhood), { target: { value: 'Centro' } });
   await chooseOption(within(sheet).getByLabelText(copy.state), 'Sergipe');
   expect(within(sheet).getByLabelText(copy.neighborhood)).toHaveValue('');
@@ -342,7 +343,7 @@ test('undoes an automatic move from the notifications', async () => {
   fireEvent.click(
     await screen.findByRole('button', { name: new RegExp(`^${copy.notifications}, `, 'u') }),
   );
-  const sheet = await screen.findByRole('dialog', { name: copy.notifications });
+  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.notifications }));
   const undo = await within(sheet).findByRole('button', { name: copy.undo });
   expect(
     within(undo.closest('li') ?? document.body).getByText(
@@ -365,7 +366,9 @@ test('saves a search for the person on this device and removes it', async () => 
   fireEvent.click(await screen.findByRole('button', { name: copy.mySearches }));
   await expect(screen.findByText(copy.mySearchesEmpty)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('menuitem', { name: copy.saveThisSearch }));
-  const dialog = await screen.findByRole('dialog', { name: copy.saveThisSearch });
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.saveThisSearch }),
+  );
   fireEvent.input(within(dialog).getByLabelText(copy.searchName), { target: { value: 'Casas' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   await expect(screen.findByText(copy.searchSavedHere)).resolves.toBeVisible();
@@ -415,7 +418,9 @@ test('tells when a search could not be saved or removed and lets the removal be 
   await dialogClosed();
   fireEvent.click(screen.getByRole('button', { name: copy.mySearches }));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.saveThisSearch }));
-  const dialog = await screen.findByRole('dialog', { name: copy.saveThisSearch });
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.saveThisSearch }),
+  );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   fireEvent.input(within(dialog).getByLabelText(copy.searchName), {
     target: { value: 'Terrenos' },

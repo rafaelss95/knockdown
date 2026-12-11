@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
+import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
@@ -152,7 +153,9 @@ test('shows the expected format and the last run of the group', async () => {
   ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: copy.manualImport }));
   fireEvent.click(await screen.findByRole('menuitem', { name: /^Ver o formato esperado/u }));
-  const format = await screen.findByRole('dialog', { name: copy.expectedFormat });
+  const format = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.expectedFormat }),
+  );
   expect(format).toHaveTextContent('N° do imóvel');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

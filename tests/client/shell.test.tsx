@@ -4,6 +4,7 @@ import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
 import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
+import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
 import { sampleLot } from '#tests/support/ports';
 
@@ -81,7 +82,7 @@ test('renames the account from the account menu', async () => {
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
   fireEvent.click(await screen.findByRole('button', { name: copy.edit }));
-  const naming = await screen.findByRole('dialog', { name: copy.yourName });
+  const naming = await loadedDialog(await screen.findByRole('dialog', { name: copy.yourName }));
   expect(within(naming).getByLabelText(copy.displayName)).toHaveValue('owner');
   fireEvent.input(within(naming).getByLabelText(copy.displayName), { target: { value: '   ' } });
   fireEvent.click(within(naming).getByRole('button', { name: copy.save }));

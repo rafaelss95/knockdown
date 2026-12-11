@@ -1,17 +1,21 @@
 import type { ReactNode } from 'react';
+import { lazy } from 'react';
 import type { ButtonTone } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
-import { copy, defaultPlaceholder } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { PercentField } from '#source/client/design-system/percent-field';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { basisPointsToField } from '#source/client/format';
 import { optionalBasisPoints } from '#source/client/forms';
 import { defaultAssumptions } from '#source/contract/shared';
 
+const TargetFields = lazy(async () =>
+  import('#source/client/features/common/target-fields').then((module) => ({
+    default: module.TargetFields,
+  })),
+);
 const TARGET_FIELD = 'targetReturnInBasisPoints';
 
 export function TargetForm(props: TargetFormProps): ReactNode {
@@ -43,13 +47,9 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={props.triggerTone}
     >
-      <PercentField
-        defaultValue={basisPointsToField(props.assumptions.targetReturnInBasisPoints)}
-        label={copy.targetReturn}
-        name={TARGET_FIELD}
-        placeholder={
-          suggested == null ? undefined : defaultPlaceholder(basisPointsToField(suggested))
-        }
+      <TargetFields
+        suggested={suggested}
+        targetReturnInBasisPoints={props.assumptions.targetReturnInBasisPoints}
       />
     </FormDialog>
   );

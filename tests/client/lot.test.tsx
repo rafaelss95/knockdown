@@ -5,7 +5,7 @@ import { runDailyJob } from '#source/application/pipeline-automation';
 import { copy, pipelineColumnLabel } from '#source/client/copy';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
+import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { sectionNamed } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -152,13 +152,15 @@ test('adds, edits, and removes a cost line', async () => {
   expect(item).toHaveTextContent('R$ 10.000,00');
   expect(item).toHaveTextContent(copy.onboardingClassConfirmed);
   fireEvent.click(within(item).getByRole('button'));
-  const edit = await screen.findByRole('dialog', { name: 'Reforma da cozinha' });
+  const edit = await loadedDialog(
+    await screen.findByRole('dialog', { name: 'Reforma da cozinha' }),
+  );
   fireEvent.input(within(edit).getByLabelText(copy.label), { target: { value: 'Pintura' } });
   fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await dialogClosed();
   const painted = await within(section(copy.costSheet)).findByText('Pintura');
   fireEvent.click(within(painted.closest('li') ?? document.body).getByRole('button'));
-  const removal = await screen.findByRole('dialog', { name: 'Pintura' });
+  const removal = await loadedDialog(await screen.findByRole('dialog', { name: 'Pintura' }));
   fireEvent.click(within(removal).getByRole('button', { name: copy.remove }));
   fireEvent.keyDown(removal, { key: 'Escape' });
   await dialogClosed();

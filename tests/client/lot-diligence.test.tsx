@@ -6,7 +6,13 @@ import { SaleType } from '#source/domain/diligence';
 import { LotField } from '#source/domain/lot';
 import { RecordFlag } from '#source/domain/record-reading';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, openDialog, shownDialog } from '#tests/client/controls';
+import {
+  chooseOption,
+  dialogClosed,
+  loadedDialog,
+  openDialog,
+  shownDialog,
+} from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -166,7 +172,7 @@ test('saves the links of the documents and answers the checklist', async () => {
   fireEvent.click(
     within(section(copy.documents)).getByRole('button', { name: /^Link do edital/u }),
   );
-  const documents = await screen.findByRole('dialog', { name: copy.editLinks });
+  const documents = await loadedDialog(await screen.findByRole('dialog', { name: copy.editLinks }));
   type(within(documents).getByLabelText(copy.noticeLink), 'https://example.test/edital.pdf');
   fireEvent.click(within(documents).getByRole('button', { name: copy.save }));
   await waitFor(() => {
@@ -191,7 +197,7 @@ test('saves the links of the documents and answers the checklist', async () => {
 test('records a debt the buyer pays and removes it', async () => {
   await openNewLot();
   fireEvent.click(within(section(copy.debtList)).getByRole('button', { name: copy.addDebt }));
-  const dialog = await screen.findByRole('dialog', { name: copy.addDebt });
+  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.addDebt }));
   expect(within(dialog).queryByLabelText(copy.otherDebtWhat)).toBeNull();
   await chooseOption(within(dialog).getByLabelText(copy.debtKind), 'Outra');
   type(within(dialog).getByLabelText(copy.otherDebtWhat), 'Taxa de lixo');

@@ -7,7 +7,7 @@ import { copy, propertyKindLabel, verdictLabel } from '#source/client/copy';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, openDialog } from '#tests/client/controls';
+import { dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -312,7 +312,7 @@ test('warns that the verdicts use the system defaults until the group sets its t
   await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('button', { name: copy.groupTarget }));
-  const dialog = await screen.findByRole('dialog', { name: copy.groupTarget });
+  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.groupTarget }));
   const target = within(dialog).getByLabelText(copy.targetReturn);
   fireEvent.change(target, { target: { value: '-5' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
@@ -324,6 +324,6 @@ test('warns that the verdicts use the system defaults until the group sets its t
   });
   const chip = await screen.findByRole('button', { name: 'Alvo do grupo: 20,00%' });
   fireEvent.click(chip);
-  const edit = await screen.findByRole('dialog', { name: copy.groupTarget });
+  const edit = await loadedDialog(await screen.findByRole('dialog', { name: copy.groupTarget }));
   expect(within(edit).getByLabelText(copy.targetReturn)).toHaveValue('20,00');
 });

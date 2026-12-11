@@ -8,7 +8,6 @@ const FEATURES_FOLDER = `source${sep}client${sep}features${sep}`;
 const routedDialogTags = new Set(['Dialog', 'FormDialog', 'Sheet']);
 const eagerDialogMigration: readonly string[] = [
   'source/client/features/bids/bid-row-actions.tsx',
-  'source/client/features/common/target-form.tsx',
   'source/client/features/groups/groups-screen.tsx',
   'source/client/features/groups/join-dialog.tsx',
   'source/client/features/imports/imports-screen.tsx',
@@ -17,12 +16,9 @@ const eagerDialogMigration: readonly string[] = [
   'source/client/features/lot/comparables-panel.tsx',
   'source/client/features/lot/cost-sheet.tsx',
   'source/client/features/lot/deal-panel.tsx',
-  'source/client/features/lot/deal-terms-panel.tsx',
   'source/client/features/lot/debts-panel.tsx',
-  'source/client/features/lot/documents-panel.tsx',
   'source/client/features/lot/dossier-layout.tsx',
   'source/client/features/lot/lot-facts.tsx',
-  'source/client/features/lot/move-panel.tsx',
   'source/client/features/lot/record-reading-panel.tsx',
   'source/client/features/lot/reviews-panel.tsx',
   'source/client/features/lot/sale-terms-panel.tsx',

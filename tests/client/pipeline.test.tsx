@@ -14,7 +14,7 @@ import { PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls';
+import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
@@ -110,9 +110,11 @@ test('asks why before a card is discarded and lists it under Descartados', async
   fireEvent.click(
     await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
   );
-  const dialog = await screen.findByRole('dialog', {
-    name: moveReasonQuestion(PipelineColumn.DISCARDED),
-  });
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', {
+      name: moveReasonQuestion(PipelineColumn.DISCARDED),
+    }),
+  );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
   await expect(
     within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
@@ -125,7 +127,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
   await dialogClosed();
   const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
   fireEvent.click(discarded);
-  const sheet = await screen.findByRole('dialog', { name: copy.discardedLots });
+  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.discardedLots }));
   const discardedCard = within(sheet)
     .getByRole('link', { name: /Rua Exemplo/u })
     .closest('li');
@@ -183,9 +185,11 @@ test('moves a card without dragging and puts it back when the move fails', async
   fireEvent.click(
     await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
   );
-  const dialog = await screen.findByRole('dialog', {
-    name: moveReasonQuestion(PipelineColumn.DISCARDED),
-  });
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', {
+      name: moveReasonQuestion(PipelineColumn.DISCARDED),
+    }),
+  );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await dialogClosed();
   vi.stubGlobal(

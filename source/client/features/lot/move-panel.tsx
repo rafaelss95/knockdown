@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { moveCard } from '#source/client/api/lots';
 import { pipelineColumnLabel, copy } from '#source/client/copy';
@@ -6,18 +7,17 @@ import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { ArrowRightIcon } from '#source/client/design-system/icon';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { SelectField } from '#source/client/design-system/select-field';
-import { TextField } from '#source/client/design-system/text-field';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
 import { pipelineColumns } from '#source/domain/pipeline';
 
-const columnOptions = pipelineColumns.map((column) => ({
-  label: pipelineColumnLabel(column),
-  value: column,
-}));
+const MoveFields = lazy(async () =>
+  import('#source/client/features/lot/move-fields').then((module) => ({
+    default: module.MoveFields,
+  })),
+);
 
 export function MovePanel(props: MovePanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
@@ -47,13 +47,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         triggerLabel={copy.move}
         triggerSize={ButtonSize.SMALL}
       >
-        <SelectField
-          defaultValue={current}
-          label={copy.pipeline}
-          name="to"
-          options={columnOptions}
-        />
-        <TextField label={copy.reason} name="reason" />
+        <MoveFields current={current} />
       </FormDialog>
     </Panel>
   );

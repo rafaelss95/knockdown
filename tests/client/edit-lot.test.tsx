@@ -41,9 +41,11 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   openApplication(`/opportunities/${opportunityId}`);
   fireEvent.click(await screen.findByRole('button', { name: copy.editLot }));
   const dialog = await loadedDialog(
-    await screen.findByRole('dialog', {
-      name: editLotTitle(created.opportunity.lot.sourceIdentifier),
-    }),
+    await loadedDialog(
+      await screen.findByRole('dialog', {
+        name: editLotTitle(created.opportunity.lot.sourceIdentifier),
+      }),
+    ),
   );
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(
@@ -109,7 +111,7 @@ test('closes the edit dialog back to the lot page without saving', async () => {
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   const opportunityId = imported?.id ?? '';
   openApplication(editLotPath(opportunityId));
-  const dialog = await loadedDialog(await screen.findByRole('dialog'));
+  const dialog = await loadedDialog(await loadedDialog(await screen.findByRole('dialog')));
   expect(window.location.search).toBe(dialogSearch(EDIT_LOT_ROUTE));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await waitFor(() => {

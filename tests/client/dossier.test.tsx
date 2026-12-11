@@ -4,7 +4,7 @@ import { copy, costKindLabel, shareModeLabel } from '#source/client/copy';
 import { CostLineKind } from '#source/domain/cost-line';
 import { ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption } from '#tests/client/controls';
+import { chooseOption, loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { referenceDeal } from '#tests/support/deal-setup';
@@ -44,7 +44,7 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   const checklist = section(copy.checklist);
   const [first] = within(checklist).getAllByRole('listitem');
   fireEvent.click(within(first ?? checklist).getByRole('button'));
-  const item = await screen.findByRole('dialog');
+  const item = await loadedDialog(await screen.findByRole('dialog'));
   fireEvent.input(within(item).getByLabelText(copy.note), { target: { value: 'Tudo certo' } });
   fireEvent.click(within(item).getByRole('button', { name: copy.save }));
   await waitFor(() => {
@@ -57,7 +57,9 @@ test('exports the dossier with the sections the person chose', async () => {
   await openReference('dossier');
   const print = vi.spyOn(window, 'print').mockReturnValue();
   fireEvent.click(screen.getByRole('button', { name: copy.exportDossier }));
-  const dialog = await screen.findByRole('dialog', { name: copy.exportDossier });
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.exportDossier }),
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(dialog).getByRole('checkbox', { name: copy.includeHistory }));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.generatePdf }));

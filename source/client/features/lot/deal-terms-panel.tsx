@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { saveDealTerms } from '#source/client/api/lots';
 import { copy, purchaseStructureLabel } from '#source/client/copy';
@@ -7,8 +8,6 @@ import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon } from '#source/client/design-system/icon';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { SelectField } from '#source/client/design-system/select-field';
-import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -16,13 +15,11 @@ import { formText } from '#source/client/forms';
 import { PurchaseStructure } from '#source/domain/group';
 import { DealAssumption } from '#source/domain/review';
 
-const structureOptions = [
-  { label: '-', value: '' },
-  ...Object.values(PurchaseStructure).map((structure) => ({
-    label: purchaseStructureLabel(structure),
-    value: structure,
+const DealTermsFields = lazy(async () =>
+  import('#source/client/features/lot/deal-terms-fields').then((module) => ({
+    default: module.DealTermsFields,
   })),
-];
+);
 
 export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
@@ -72,13 +69,10 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
         triggerLabel={copy.editDealTerms}
         triggerSize={ButtonSize.SMALL}
       >
-        <SelectField
-          defaultValue={opportunity.purchaseStructure ?? ''}
-          label={copy.purchaseStructure}
-          name="purchaseStructure"
-          options={structureOptions}
+        <DealTermsFields
+          exitRule={opportunity.exitRule}
+          purchaseStructure={opportunity.purchaseStructure}
         />
-        <TextAreaField defaultValue={opportunity.exitRule} label={copy.exitRule} name="exitRule" />
       </FormDialog>
     </Panel>
   );
