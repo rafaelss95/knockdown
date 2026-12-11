@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { usePendingWork } from '#source/client/dialog-routing';
 import { MissingScreen } from '#source/client/features/common/missing-screen';
 
 const SKELETON_COLUMN_COUNT = 4;
@@ -92,17 +93,20 @@ const VocabularyScreen = lazy(async () =>
   })),
 );
 
+function LoadingScreen(): ReactNode {
+  usePendingWork(true);
+  return (
+    <ScreenSkeleton
+      columnCount={SKELETON_COLUMN_COUNT}
+      rowCount={SKELETON_ROW_COUNT}
+      variant={SkeletonVariant.TABLE}
+    />
+  );
+}
+
 export function ApplicationRoutes(): ReactNode {
   return (
-    <Suspense
-      fallback={
-        <ScreenSkeleton
-          columnCount={SKELETON_COLUMN_COUNT}
-          rowCount={SKELETON_ROW_COUNT}
-          variant={SkeletonVariant.TABLE}
-        />
-      }
-    >
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         <Route element={<HomeScreen />} path="/" />
         <Route element={<OnboardingScreen />} path="/onboarding" />

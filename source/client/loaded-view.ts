@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePendingWork } from '#source/client/dialog-routing';
 
 const RELOAD_EVENT = 'reload';
 const reloads = new EventTarget();
@@ -49,6 +50,7 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
     };
   }, [reload]);
   const isCurrentKey = loaded.key === key;
+  usePendingWork(!isCurrentKey);
   return {
     error: isCurrentKey ? loaded.error : null,
     lastView: loaded.view,

@@ -53,6 +53,7 @@ test('shows a controlled dialog and a sheet on a small screen', async () => {
 });
 
 test('writes an open dialog into the route and closes it from there', async () => {
+  const registered: string[] = [];
   const routes: string[] = [];
   const router = {
     close: (route: string) => {
@@ -62,6 +63,12 @@ test('writes an open dialog into the route and closes it from there', async () =
       routes.push(route);
     },
     openRoutes: routes,
+    register: (route: string) => {
+      registered.push(route);
+      return () => {
+        registered.splice(registered.indexOf(route), 1);
+      };
+    },
   };
   const { rerender } = render(
     <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
@@ -72,6 +79,7 @@ test('writes an open dialog into the route and closes it from there', async () =
   );
   fireEvent.click(screen.getByRole('button', { name: copy.addDebt }));
   expect(routes).toEqual([NEW_DEBT_ROUTE]);
+  expect(registered).toEqual([NEW_DEBT_ROUTE]);
   await expect(screen.findByRole('dialog', { name: copy.addDebt })).resolves.toBeVisible();
   rerender(
     <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
@@ -97,6 +105,7 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
       opened.push(route);
     },
     openRoutes: [MOVE_ROUTE],
+    register: vi.fn<(route: string) => () => void>(() => vi.fn<() => void>()),
   };
   const { rerender } = render(
     <DialogRouterProvider value={router}>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list';
 import type { LotSelection } from '#source/client/features/lots/lot-list';
@@ -32,7 +32,7 @@ import {
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
-import { pageSearch } from '#source/client/dialog-routing';
+import { openDialogRoutes, pageSearch, useAcceptedParameters } from '#source/client/dialog-routing';
 import { Loaded } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
 import { TargetForm } from '#source/client/features/common/target-form';
@@ -45,9 +45,11 @@ import { formatPercent } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { archivedPath, groupLotsPath, importPath } from '#source/client/paths';
-import { listQuery } from '#source/contract/list-query';
+import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
+import { ListQueryName, listQuery } from '#source/contract/list-query';
 
 const LOTS_SCREEN = 'lots';
+const listQueryNames = Object.values(ListQueryName);
 const FIRST_PAGE_NUMBER = 1;
 const SKELETON_ROW_COUNT = 6;
 const SKELETON_COLUMN_COUNT = 5;
@@ -61,7 +63,27 @@ export function GroupLotsScreen(): ReactNode {
     `${groupId}${pageSearch(location.search)}`,
   );
   const handleChanged = loaded.reload;
+  const navigate = useNavigate();
   usePageTitle(copy.lots);
+  useAcceptedParameters(listQueryNames);
+  const canonicalView = loaded.view;
+  useEffect(() => {
+    if (canonicalView == null) {
+      return;
+    }
+    const canonical = listQuery(canonicalView.list.filter, canonicalView.list.page.pageNumber);
+    if (isSameQuery(canonical, new URLSearchParams(pageSearch(location.search)))) {
+      return;
+    }
+    for (const route of openDialogRoutes(location.search)) {
+      canonical.append(DIALOG_PARAMETER, route);
+    }
+    const search = canonical.toString();
+    void navigate(
+      { pathname: location.pathname, search: search.length === 0 ? '' : `?${search}` },
+      { replace: true },
+    );
+  }, [canonicalView, location.pathname, location.search, navigate]);
   const stale = loaded.lastView?.group.id === groupId ? loaded.lastView : null;
   const shown = loaded.view ?? stale;
   if (shown != null && loaded.error == null) {
@@ -88,6 +110,15 @@ export function GroupLotsScreen(): ReactNode {
       {() => null}
     </Loaded>
   );
+}
+
+function isSameQuery(one: URLSearchParams, other: URLSearchParams): boolean {
+  const sorted = (query: URLSearchParams): string =>
+    [...query.entries()]
+      .map(([name, value]) => `${name}=${value}`)
+      .toSorted()
+      .join('&');
+  return sorted(one) === sorted(other);
 }
 
 function LotResults(props: LotResultsProps): ReactNode {

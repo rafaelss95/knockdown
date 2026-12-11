@@ -21,6 +21,13 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
   const isControlledOpen = options.isOpen === true;
   const isFirstRun = useRef(true);
   const latestOpenChange = useRef(options.onOpenChange);
+  const register = router?.register;
+  useEffect(() => {
+    if (route == null || register == null) {
+      return;
+    }
+    return register(route);
+  }, [register, route]);
   useEffect(() => {
     latestOpenChange.current = options.onOpenChange;
   });
@@ -78,6 +85,7 @@ export type DialogRouter = {
   close: (route: string) => void;
   open: (route: string) => void;
   openRoutes: readonly string[];
+  register: (route: string) => () => void;
 };
 
 type DialogRouterProviderProps = {
