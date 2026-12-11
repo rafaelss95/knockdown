@@ -5,9 +5,11 @@ import { useState } from 'react';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
 import type { TriggerRow } from '#source/client/design-system/trigger-row.tsx';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button.tsx';
 import { designText } from '#source/client/design-system/design-text.ts';
 import { FormEdit } from '#source/client/design-system/form-edit.ts';
+import { Form, FormLook } from '#source/client/design-system/form.tsx';
 import { Icon, IconKind as Icons } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row.tsx';
@@ -114,31 +116,25 @@ export function DialogForm(props: DialogFormProps): ReactNode {
     }
   };
   return (
-    <form
-      className="dialog-form"
-      data-layout="fixed"
-      onChange={edit}
-      onInput={edit}
-      onSubmit={props.onSubmit}
-    >
+    <Form look={FormLook.DIALOG} onEdit={edit} onSubmit={props.onSubmit}>
       <FormEdit value={props.onEdit ?? null}>
-        <div className="dialog-scroll">{props.children}</div>
+        <Box look={BoxLook.DIALOG_SCROLL}>{props.children}</Box>
       </FormEdit>
-      <div className="dialog-actions">{props.actions}</div>
-    </form>
+      <Box look={BoxLook.DIALOG_ACTIONS}>{props.actions}</Box>
+    </Form>
   );
 }
 
 export function DialogActions(props: DialogActionsProps): ReactNode {
-  return <div className="dialog-actions">{props.children}</div>;
+  return <Box look={BoxLook.DIALOG_ACTIONS}>{props.children}</Box>;
 }
 
 export function SheetForm(props: SheetFormProps): ReactNode {
   return (
-    <form className="sheet-form" onSubmit={props.onSubmit}>
-      <div className="sheet-form-fields">{props.children}</div>
-      <div className="dialog-actions sheet-form-actions">{props.actions}</div>
-    </form>
+    <Form look={FormLook.SHEET} onSubmit={props.onSubmit}>
+      <Box look={BoxLook.SHEET_FIELDS}>{props.children}</Box>
+      <Box look={BoxLook.SHEET_ACTIONS}>{props.actions}</Box>
+    </Form>
   );
 }
 
@@ -159,7 +155,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
         <Drawer.Backdrop className="dialog-backdrop" />
         <Drawer.Viewport className="dialog-viewport">
           <Drawer.Popup className="dialog">
-            <header className="dialog-head">
+            <Box element={BoxElement.HEADER} look={BoxLook.DIALOG_HEAD}>
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
               {props.isCloseShown ? (
@@ -169,7 +165,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
                   </Drawer.Close>
                 </Tooltip>
               ) : null}
-            </header>
+            </Box>
             <Drawer.Content className="dialog-content">{body}</Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>
@@ -181,7 +177,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
       <BaseDialog.Backdrop className="dialog-backdrop" />
       <BaseDialog.Viewport className="dialog-viewport">
         <BaseDialog.Popup className="dialog">
-          <header className="dialog-head">
+          <Box element={BoxElement.HEADER} look={BoxLook.DIALOG_HEAD}>
             <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
             {props.headAction}
             {props.isCloseShown ? (
@@ -191,7 +187,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
                 </BaseDialog.Close>
               </Tooltip>
             ) : null}
-          </header>
+          </Box>
           {body}
         </BaseDialog.Popup>
       </BaseDialog.Viewport>
@@ -228,7 +224,7 @@ export function Sheet(props: SheetProps): ReactNode {
             data-layout={props.hasFooter === true ? 'footer' : undefined}
             data-side={side}
           >
-            <header className="dialog-head">
+            <Box element={BoxElement.HEADER} look={BoxLook.DIALOG_HEAD}>
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
               {props.isCloseShown === false ? null : (
@@ -238,7 +234,7 @@ export function Sheet(props: SheetProps): ReactNode {
                   </Drawer.Close>
                 </Tooltip>
               )}
-            </header>
+            </Box>
             <Drawer.Content className="sheet-content">{props.children}</Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>

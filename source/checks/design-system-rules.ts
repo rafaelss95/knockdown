@@ -57,6 +57,7 @@ const primitiveFiles = [
   'cover-link.tsx',
   'dot.tsx',
   'fill-mark.tsx',
+  'form.tsx',
   'icon.tsx',
   'layout.tsx',
   'list-sentinel.tsx',
@@ -74,7 +75,6 @@ const primitiveFiles = [
   'vector.tsx',
 ] as const;
 const compositeMigrationFiles = [
-  'action-group.tsx',
   'app-shell.tsx',
   'avatar-chip.tsx',
   'avatar-menu.tsx',
@@ -82,22 +82,17 @@ const compositeMigrationFiles = [
   'data-view.tsx',
   'dialog.tsx',
   'document-sheet.tsx',
-  'form-section.tsx',
-  'inline-form.tsx',
   'kanban.tsx',
   'link-card.tsx',
   'media-card.tsx',
   'menu.tsx',
-  'page-form.tsx',
   'page-header.tsx',
   'panel.tsx',
   'photo-gallery.tsx',
-  'segmented-control.tsx',
   'select.tsx',
   'skeleton.tsx',
   'tabs.tsx',
   'timeline.tsx',
-  'view-toggle.tsx',
   'wizard.tsx',
 ] as const;
 const textPrimitiveFiles = [

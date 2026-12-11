@@ -1,23 +1,27 @@
 import type { ReactNode } from 'react';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
+import { ToggleButton, ToggleLook } from '#source/client/design-system/button.tsx';
+import { Group, GroupLook } from '#source/client/design-system/form.tsx';
 
 export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>): ReactNode {
   return (
-    <fieldset aria-label={props.label} className="theme-choice">
-      <span className="menu-label">{props.label}</span>
-      <div className="segmented">
+    <Group label={props.label} look={GroupLook.CHOICES}>
+      <Box element={BoxElement.SPAN} look={BoxLook.MENU_LABEL}>
+        {props.label}
+      </Box>
+      <Box look={BoxLook.SEGMENTED}>
         {props.options.map((option) => (
-          <button
-            aria-pressed={props.value === option.value}
-            className="segment"
+          <ToggleButton
+            isPressed={props.value === option.value}
             key={option.value}
+            look={ToggleLook.SEGMENT}
             onClick={() => props.onChange(option.value)}
-            type="button"
           >
             {option.label}
-          </button>
+          </ToggleButton>
         ))}
-      </div>
-    </fieldset>
+      </Box>
+    </Group>
   );
 }
 

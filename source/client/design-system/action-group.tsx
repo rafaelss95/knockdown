@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
+import { Group, GroupLook } from '#source/client/design-system/form.tsx';
 
 export function ActionGroup(props: ActionGroupProps): ReactNode {
   return (
-    <fieldset aria-label={props.label} className="action-group">
+    <Group label={props.label} look={GroupLook.ACTIONS}>
       {props.children}
-    </fieldset>
+    </Group>
   );
 }
 
 export function RowActions(props: RowActionsProps): ReactNode {
-  return <span className="row-actions">{props.children}</span>;
+  return (
+    <Box element={BoxElement.SPAN} look={BoxLook.ROW_ACTIONS}>
+      {props.children}
+    </Box>
+  );
 }
 
 type RowActionsProps = {

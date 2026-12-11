@@ -1,22 +1,24 @@
 import type { ReactNode } from 'react';
 import type { FormSubmit } from '#source/client/forms.ts';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
+import { Form, FormLook } from '#source/client/design-system/form.tsx';
 import { Status, TextSize, TextWeight } from '#source/client/design-system/typography.tsx';
 
 export function InlineForm(props: InlineFormProps): ReactNode {
   return (
-    <form className="inline-form" onSubmit={props.onSubmit}>
+    <Form look={FormLook.INLINE} onSubmit={props.onSubmit}>
       {props.children}
-    </form>
+    </Form>
   );
 }
 
 export function ValueBox(props: ValueBoxProps): ReactNode {
   return (
-    <span className="value-box">
+    <Box element={BoxElement.SPAN} look={BoxLook.VALUE}>
       <Status isNumeric size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
         {props.children}
       </Status>
-    </span>
+    </Box>
   );
 }
 

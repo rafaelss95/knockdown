@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import type { FormSubmit } from '#source/client/forms.ts';
+import { Box, BoxLook } from '#source/client/design-system/box.tsx';
+import { Form, FormLook } from '#source/client/design-system/form.tsx';
 
 export function PageForm(props: PageFormProps): ReactNode {
   return (
-    <form
-      className={props.isPlain === true ? 'form-page' : 'panel form-page'}
+    <Form
+      look={props.isPlain === true ? FormLook.PAGE : FormLook.PAGE_PANEL}
       onSubmit={props.onSubmit}
     >
       {props.children}
-      <div className="dialog-actions">{props.actions}</div>
-    </form>
+      <Box look={BoxLook.DIALOG_ACTIONS}>{props.actions}</Box>
+    </Form>
   );
 }
 

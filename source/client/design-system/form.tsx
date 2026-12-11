@@ -1,0 +1,55 @@
+import type { FormEvent, ReactNode } from 'react';
+
+export enum FormLook {
+  DIALOG = 'dialog',
+  INLINE = 'inline',
+  PAGE = 'page',
+  PAGE_PANEL = 'page-panel',
+  SHEET = 'sheet',
+}
+
+export enum GroupLook {
+  ACTIONS = 'actions',
+  CHOICES = 'choices',
+  FIELDS = 'fields',
+  VIEWS = 'views',
+}
+
+export function Form(props: FormProps): ReactNode {
+  return (
+    <form
+      className="form"
+      data-look={props.look}
+      onChange={props.onEdit}
+      onInput={props.onEdit}
+      onSubmit={(event) => {
+        props.onSubmit(event);
+      }}
+    >
+      {props.children}
+    </form>
+  );
+}
+
+export function Group(props: GroupProps): ReactNode {
+  return (
+    <fieldset aria-label={props.label} className="group" data-look={props.look}>
+      {props.legend == null ? null : <legend className="group-legend">{props.legend}</legend>}
+      {props.children}
+    </fieldset>
+  );
+}
+
+type FormProps = {
+  children: ReactNode;
+  look: FormLook;
+  onEdit?: ((event: FormEvent<HTMLFormElement>) => void) | undefined;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => unknown;
+};
+
+type GroupProps = {
+  children: ReactNode;
+  label?: string | undefined;
+  legend?: ReactNode;
+  look: GroupLook;
+};

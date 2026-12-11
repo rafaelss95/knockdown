@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { Box, BoxLook } from '#source/client/design-system/box.tsx';
 import {
   ButtonContent,
   buttonLook,
@@ -67,11 +68,11 @@ export function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <BaseMenu.Popup aria-label={props.label} className="menu-panel menu-list">
-            <div className="menu-label">
+            <Box look={BoxLook.MENU_LABEL}>
               <Text isLabel size={TextSize.CAPTION} tone={TextTone.SOFT}>
                 {props.label}
               </Text>
-            </div>
+            </Box>
             {props.children}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

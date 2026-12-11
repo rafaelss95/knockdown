@@ -1,30 +1,30 @@
 import type { ReactNode } from 'react';
+import { ToggleButton, ToggleLook } from '#source/client/design-system/button.tsx';
 import { designText } from '#source/client/design-system/design-text.ts';
+import { Group, GroupLook } from '#source/client/design-system/form.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { ListView } from '#source/client/design-system/view-preference.ts';
 
 export function ViewToggle(props: ViewToggleProps): ReactNode {
   return (
-    <fieldset aria-label={designText().viewLabel} className="view-toggle">
-      <button
-        aria-pressed={props.view === ListView.TABLE ? 'true' : 'false'}
-        className="view-option"
+    <Group label={designText().viewLabel} look={GroupLook.VIEWS}>
+      <ToggleButton
+        isPressed={props.view === ListView.TABLE}
+        look={ToggleLook.VIEW}
         onClick={() => props.onChoose(ListView.TABLE)}
-        type="button"
       >
         <Icon kind={IconKind.LIST} />
         {designText().viewTable}
-      </button>
-      <button
-        aria-pressed={props.view === ListView.CARDS ? 'true' : 'false'}
-        className="view-option"
+      </ToggleButton>
+      <ToggleButton
+        isPressed={props.view === ListView.CARDS}
+        look={ToggleLook.VIEW}
         onClick={() => props.onChoose(ListView.CARDS)}
-        type="button"
       >
         <Icon kind={IconKind.GRID} />
         {designText().viewCards}
-      </button>
-    </fieldset>
+      </ToggleButton>
+    </Group>
   );
 }
 

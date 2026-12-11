@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
+import { Box, BoxElement, BoxLook } from '#source/client/design-system/box.tsx';
+import { Group, GroupLook } from '#source/client/design-system/form.tsx';
 import {
   Heading,
   HeadingLevel,
@@ -12,7 +14,7 @@ import {
 export function FormSection(props: FormSectionProps): ReactNode {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="dialog-section">
+    <Box element={BoxElement.SECTION} labelledBy={titleId} look={BoxLook.FORM_SECTION}>
       <Heading
         id={titleId}
         isLabel
@@ -25,25 +27,27 @@ export function FormSection(props: FormSectionProps): ReactNode {
         {props.title}
       </Heading>
       {props.children}
-    </section>
+    </Box>
   );
 }
 
 export function Fieldset(props: FieldsetProps): ReactNode {
   return (
-    <fieldset className="field-group">
-      <legend className="field-legend">
+    <Group
+      legend={
         <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
           {props.legend}
         </Text>
-      </legend>
-      <div className="field-group-items">{props.children}</div>
-    </fieldset>
+      }
+      look={GroupLook.FIELDS}
+    >
+      <Box look={BoxLook.GROUP_ITEMS}>{props.children}</Box>
+    </Group>
   );
 }
 
 export function FieldRow(props: FieldRowProps): ReactNode {
-  return <div className="field-row">{props.children}</div>;
+  return <Box look={BoxLook.FIELD_ROW}>{props.children}</Box>;
 }
 
 type FormSectionProps = {
