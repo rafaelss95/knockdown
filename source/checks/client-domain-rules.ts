@@ -18,11 +18,6 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   'source/client/features/lot/comparables-panel.tsx': ['auctionDateOf', 'pricePerSquareMeter'],
   'source/client/features/lot/cost-sheet.tsx': ['isRateKind'],
   'source/client/features/lot/deal-panel.tsx': ['typedShareGap'],
-  'source/client/features/lot/debts-panel.tsx': [
-    'debtLikelihood',
-    'debtPeriod',
-    'debtTotalInCents',
-  ],
   'source/client/features/lot/lot-facts.tsx': ['calendarDateOf'],
   'source/client/features/lot/record-reading-panel.tsx': ['recordRiskLevel'],
   'source/client/features/lot/results-panel.tsx': ['annualizedReturn'],

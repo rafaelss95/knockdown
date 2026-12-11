@@ -1,5 +1,6 @@
 import type { LotAnalysis } from '#source/application/analysis';
 import type { BidView } from '#source/application/bids';
+import type { DebtGroupView } from '#source/application/debts';
 import type {
   Activity,
   LotVersion,
@@ -23,6 +24,7 @@ import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity, storedScenario } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { bidView } from '#source/application/bids';
+import { debtGroups } from '#source/application/debts';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
@@ -51,8 +53,9 @@ export async function showLot(
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
   const people = await ports.groups.members(opportunity.groupId);
   const comparables = await ports.comparables.forOpportunity(opportunity.id);
+  const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {
-    acquisitionYear: won == null ? null : new Date(won.updatedAt).getUTCFullYear(),
+    acquisitionYear,
     activities: await ports.activities.forOpportunity(opportunity.id),
     afterAuction:
       won == null
@@ -72,6 +75,7 @@ export async function showLot(
       opportunity.lot.privateAreaInSquareDecimeters ?? opportunity.lot.totalAreaInSquareDecimeters,
     ),
     comparables,
+    debtGroups: debtGroups(analysis.debts, acquisitionYear, opportunity.lot.saleType),
     decisions: await decisionViews(ports, opportunity, people),
     fields: analysis.fields,
     opportunity,
@@ -258,6 +262,7 @@ export type LotView = {
   clashingLots: readonly ClashingLot[];
   comparableSummary: ComparableSummary | null;
   comparables: readonly StoredComparable[];
+  debtGroups: readonly DebtGroupView[];
   decisions: readonly DecisionView[];
   fields: readonly FieldView[];
   opportunity: Opportunity;

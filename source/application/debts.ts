@@ -1,12 +1,25 @@
 import type { Opportunity, Person, Ports, StoredDebt } from '#source/application/ports';
-import type { Debt } from '#source/domain/debt';
+import type { Debt, LikelihoodEntry } from '#source/domain/debt';
+import type { SaleType } from '#source/domain/diligence';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ActivityKind } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
-import { debtProblems, debtTotalInCents } from '#source/domain/debt';
+import {
+  debtLikelihood,
+  debtPeriod,
+  DebtPeriod,
+  debtProblems,
+  debtTotalInCents,
+} from '#source/domain/debt';
 
+const periodOrder = [
+  DebtPeriod.BEFORE_ACQUISITION,
+  DebtPeriod.ACQUISITION_YEAR,
+  DebtPeriod.AFTER_ACQUISITION,
+  DebtPeriod.WITHOUT_YEAR,
+] as const;
 export async function recordDebt(
   ports: Ports,
   actor: Person,
@@ -42,6 +55,30 @@ export async function recordDebt(
   );
   await settleOpportunity(ports, opportunity);
   return stored;
+}
+
+export function debtGroups(
+  debts: readonly StoredDebt[],
+  acquisitionYear: number | null,
+  saleType: SaleType | null,
+): readonly DebtGroupView[] {
+  const views = debts.map((entry) => ({
+    ...entry,
+    likelihood: debtLikelihood(entry.debt, saleType),
+    totalInCents: debtTotalInCents(entry.debt),
+  }));
+  if (acquisitionYear == null) {
+    return [{ debts: views, period: null }];
+  }
+  const groups: DebtGroupView[] = [];
+  for (const period of periodOrder) {
+    const members = views.filter((entry) => debtPeriod(entry.debt, acquisitionYear) === period);
+    if (members.length === 0) {
+      continue;
+    }
+    groups.push({ debts: members, period });
+  }
+  return groups;
 }
 
 export async function removeDebt(
@@ -82,3 +119,15 @@ function debtEntries(debt: Debt): DebtEntries {
 }
 
 type DebtEntries = Readonly<Record<string, number | string | null>>;
+
+export type DebtGroupView = {
+  debts: readonly DebtView[];
+  period: DebtPeriod | null;
+};
+
+export type DebtView = StoredDebt & DebtVerdict;
+
+type DebtVerdict = {
+  likelihood: LikelihoodEntry;
+  totalInCents: number;
+};

@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fragment, useState } from 'react';
 import type { DebtRequest, LotPageView } from '#source/contract/api';
-import type { StoredDebt } from '#source/contract/shared';
-import type { LikelihoodEntry } from '#source/domain/debt';
-import type { SaleType } from '#source/domain/diligence';
+import type { DebtView } from '#source/contract/shared';
 import { recordDebt, removeDebt } from '#source/client/api/lots';
 import {
   copy,
@@ -40,17 +38,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format';
 import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import {
-  DebtKind,
-  DebtLikelihood,
-  debtLikelihood,
-  DebtPayer,
-  DebtPeriod,
-  debtPeriod,
-  DebtProblem,
-  DebtStatus,
-  debtTotalInCents,
-} from '#source/domain/debt';
+import { DebtKind, DebtLikelihood, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
 
 const debtKindOptions = Object.values(DebtKind).map((kind) => ({
   label: debtKindLabel(kind),
@@ -64,12 +52,6 @@ const debtPayerOptions = Object.values(DebtPayer).map((payer) => ({
   label: debtPayerLabel(payer),
   value: payer,
 }));
-const periodOrder = [
-  DebtPeriod.BEFORE_ACQUISITION,
-  DebtPeriod.ACQUISITION_YEAR,
-  DebtPeriod.AFTER_ACQUISITION,
-  DebtPeriod.WITHOUT_YEAR,
-] as const;
 
 export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
@@ -149,17 +131,12 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
 export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
   return props.view.analysis.debts.length > 0 ? (
     <>
-      {debtGroups(props.view.analysis.debts, props.view.acquisitionYear).map((group) => (
+      {props.view.debtGroups.map((group) => (
         <Fragment key={contentKey(group)}>
           {group.period ? <Subheading>{debtPeriodLabel(group.period)}</Subheading> : null}
           <List gap={Space.LARGE}>
             {group.debts.map((entry) => (
-              <DebtItem
-                entry={entry}
-                key={contentKey(entry)}
-                onRemove={props.onRemove}
-                saleType={props.view.opportunity.lot.saleType}
-              />
+              <DebtItem entry={entry} key={contentKey(entry)} onRemove={props.onRemove} />
             ))}
           </List>
         </Fragment>
@@ -177,7 +154,7 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
 
 function DebtItem(props: DebtItemProps): ReactNode {
   const { onRemove } = props;
-  const likelihood = (): LikelihoodEntry => debtLikelihood(props.entry.debt, props.saleType);
+  const { likelihood } = props.entry;
   return (
     <ListItem>
       <Paragraph size={TextSize.BODY}>
@@ -186,7 +163,7 @@ function DebtItem(props: DebtItemProps): ReactNode {
           {props.entry.debt.year == null ? '' : String(props.entry.debt.year)}
         </Text>{' '}
         {props.entry.debt.description}{' '}
-        <Text isNumeric>{formatMoney(debtTotalInCents(props.entry.debt))}</Text>
+        <Text isNumeric>{formatMoney(props.entry.totalInCents)}</Text>
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
         {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{' '}
@@ -196,10 +173,10 @@ function DebtItem(props: DebtItemProps): ReactNode {
         {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{' '}
         {props.entry.debt.source}
       </Paragraph>
-      <Paragraph size={TextSize.BODY} tone={likelihoodTone(likelihood().likelihood)}>
+      <Paragraph size={TextSize.BODY} tone={likelihoodTone(likelihood.likelihood)}>
         {copy.debtLikelihood}:{' '}
-        <Text weight={TextWeight.SEMIBOLD}>{debtLikelihoodLabel(likelihood().likelihood)}</Text>,{' '}
-        {likelihoodReasonText(likelihood().reason)}.
+        <Text weight={TextWeight.SEMIBOLD}>{debtLikelihoodLabel(likelihood.likelihood)}</Text>,{' '}
+        {likelihoodReasonText(likelihood.reason)}.
       </Paragraph>
       {onRemove ? (
         <Button onClick={() => onRemove(props.entry.id)} tone={ButtonTone.SECONDARY}>
@@ -219,21 +196,6 @@ function likelihoodTone(likelihood: DebtLikelihood): TextTone {
     case DebtLikelihood.MEDIUM:
       return TextTone.EMPHASIS;
   }
-}
-
-function debtGroups(debts: readonly StoredDebt[], acquisitionYear: number | null): DebtGroup[] {
-  if (acquisitionYear == null) {
-    return [{ debts, period: null }];
-  }
-  const groups: DebtGroup[] = [];
-  for (const period of periodOrder) {
-    const members = debts.filter((entry) => debtPeriod(entry.debt, acquisitionYear) === period);
-    if (members.length === 0) {
-      continue;
-    }
-    groups.push({ debts: members, period });
-  }
-  return groups;
 }
 
 function debtFrom(form: FormData): DebtRequest {
@@ -276,15 +238,9 @@ function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
   return null;
 }
 
-type DebtGroup = {
-  debts: readonly StoredDebt[];
-  period: DebtPeriod | null;
-};
-
 type DebtItemProps = {
-  entry: StoredDebt;
+  entry: DebtView;
   onRemove: ((debtId: string) => Promise<boolean>) | null;
-  saleType: SaleType | null;
 };
 
 type DebtsPanelProps = {

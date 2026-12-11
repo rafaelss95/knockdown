@@ -1,9 +1,17 @@
 import { expect, test } from 'vitest';
-import { recordDebt, removeDebt } from '#source/application/debts';
+import type { StoredDebt } from '#source/application/ports';
+import { debtGroups, recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem } from '#source/application/diligence';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
-import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import {
+  DebtKind,
+  debtLikelihood,
+  DebtPayer,
+  DebtPeriod,
+  DebtProblem,
+  DebtStatus,
+} from '#source/domain/debt';
 import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
 import { DealAssumption } from '#source/domain/review';
 import { TaskKind } from '#source/domain/tasks';
@@ -40,6 +48,18 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
   expect(after.analysis.evaluation.result).toMatchObject({ profitInCents: 2_160_911 });
   expect(after.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.CHECK_PROPERTY_TAX);
   expect(after.analysis.uncoveredReviews).toContain(DealAssumption.DEBT_PAYER);
+  expect(after.debtGroups).toEqual([
+    {
+      debts: [
+        {
+          ...stored,
+          likelihood: debtLikelihood(stored.debt, opportunity.lot.saleType),
+          totalInCents: PRINCIPAL_IN_CENTS + FINE_IN_CENTS + INTEREST_IN_CENTS,
+        },
+      ],
+      period: null,
+    },
+  ]);
   await removeDebt(ports, first, opportunity.id, stored.id);
   const removed = await showLot(ports, first, opportunity.id, null);
   expect(removed.analysis.debtLine).toBeNull();
@@ -63,4 +83,35 @@ test('closes the property tax task when the checklist says the tax was checked',
   });
   const view = await showLot(ports, first, opportunity.id, null);
   expect(view.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.CHECK_PROPERTY_TAX);
+});
+
+test('groups the debts by the year the group bought the lot', () => {
+  const debt = {
+    description: 'Tax',
+    fineInCents: 0,
+    interestInCents: 0,
+    kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
+    payer: DebtPayer.BUYER,
+    principalInCents: PRINCIPAL_IN_CENTS,
+    referenceDate: '2026-12-08',
+    source: 'City hall portal',
+    status: DebtStatus.ACTIVE_DEBT,
+    year: TAX_YEAR,
+  };
+  const stored = (identifier: string, year: number | null): StoredDebt => ({
+    createdAt: '2026-12-08T12:00:00.000Z',
+    createdBy: 'person',
+    debt: { ...debt, year },
+    id: identifier,
+  });
+  const groups = debtGroups(
+    [stored('later', TAX_YEAR + 1), stored('earlier', TAX_YEAR - 1), stored('undated', null)],
+    TAX_YEAR,
+    null,
+  );
+  expect(groups.map((group) => [group.period, group.debts.map((entry) => entry.id)])).toEqual([
+    [DebtPeriod.BEFORE_ACQUISITION, ['earlier']],
+    [DebtPeriod.AFTER_ACQUISITION, ['later']],
+    [DebtPeriod.WITHOUT_YEAR, ['undated']],
+  ]);
 });
