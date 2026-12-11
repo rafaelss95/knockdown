@@ -25,8 +25,8 @@ import {
 import { Button, ButtonTone, ChipButton } from '#source/client/design-system/button.tsx';
 import { ConfirmModal } from '#source/client/design-system/confirm-dialog.tsx';
 import {
+  Dialog,
   DialogForm,
-  ModalDialog,
   Sheet,
   SheetForm,
   SheetSide,
@@ -254,7 +254,7 @@ function MySearches(props: MySearchesProps): ReactNode {
           {copy.saveThisSearch}
         </MenuAction>
       </Menu>
-      <ModalDialog
+      <Dialog
         isCloseShown={false}
         isOpen={isSaving}
         onOpenChange={setIsSaving}
@@ -280,7 +280,7 @@ function MySearches(props: MySearchesProps): ReactNode {
             name="searchName"
           />
         </DialogForm>
-      </ModalDialog>
+      </Dialog>
       <ConfirmModal
         isBusy={isBusy}
         isOpen={removing != null}

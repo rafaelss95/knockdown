@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
-import { Dialog, ModalDialog } from '#source/client/design-system/dialog.tsx';
+import { Dialog } from '#source/client/design-system/dialog.tsx';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
@@ -34,7 +34,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
 
 export function ConfirmModal(props: ConfirmModalProps): ReactNode {
   return (
-    <ModalDialog
+    <Dialog
       isCloseShown={false}
       isOpen={props.isOpen}
       onOpenChange={(isOpen) => {
@@ -50,7 +50,7 @@ export function ConfirmModal(props: ConfirmModalProps): ReactNode {
         onConfirm={props.onConfirm}
         text={props.text}
       />
-    </ModalDialog>
+    </Dialog>
   );
 }
 

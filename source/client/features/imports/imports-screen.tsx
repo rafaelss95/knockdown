@@ -5,7 +5,7 @@ import type { GroupLotsView } from '#source/contract/api.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
 import { copy } from '#source/client/copy.ts';
 import { DataView } from '#source/client/design-system/data-view.tsx';
-import { ModalDialog } from '#source/client/design-system/dialog.tsx';
+import { Dialog } from '#source/client/design-system/dialog.tsx';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { Panel, PanelStyle } from '#source/client/design-system/panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
@@ -102,7 +102,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
           />
         </Panel>
       ) : null}
-      <ModalDialog
+      <Dialog
         isCloseShown={false}
         isOpen={isSending}
         onOpenChange={setIsSending}
@@ -113,17 +113,13 @@ function ImportContent(props: ImportContentProps): ReactNode {
           onCancel={() => setIsSending(false)}
           onDone={props.onChanged}
         />
-      </ModalDialog>
-      <ModalDialog
-        isOpen={isFormatShown}
-        onOpenChange={setIsFormatShown}
-        title={copy.expectedFormat}
-      >
+      </Dialog>
+      <Dialog isOpen={isFormatShown} onOpenChange={setIsFormatShown} title={copy.expectedFormat}>
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
           {copy.expectedFormatNote}
         </Paragraph>
         <FormatList />
-      </ModalDialog>
+      </Dialog>
     </>
   );
 }

@@ -22,7 +22,7 @@ import {
 } from '#source/client/design-system/button.tsx';
 import { Callout, CalloutTone } from '#source/client/design-system/callout.tsx';
 import { CoverLink } from '#source/client/design-system/cover-link.tsx';
-import { DialogForm, ModalDialog, Sheet } from '#source/client/design-system/dialog.tsx';
+import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
 import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
@@ -250,7 +250,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
     await props.moves.move(item, pending.to, formText(form, 'reason'));
   };
   return (
-    <ModalDialog
+    <Dialog
       isOpen={pending != null}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
@@ -277,7 +277,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
           problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}
         />
       </DialogForm>
-    </ModalDialog>
+    </Dialog>
   );
 }
 

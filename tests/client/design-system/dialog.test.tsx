@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy.ts';
-import { Dialog, ModalDialog, Sheet } from '#source/client/design-system/dialog.tsx';
+import { Dialog, Sheet } from '#source/client/design-system/dialog.tsx';
 import { phoneScreen } from '#tests/client/phone-screen.ts';
 
 test('opens a dialog as a bottom sheet on a phone and closes it from inside', async () => {
@@ -29,12 +29,12 @@ test('opens a dialog as a bottom sheet on a phone and closes it from inside', as
 
 test('shows a controlled dialog and a sheet on a phone', async () => {
   phoneScreen();
-  const changed = vi.fn<(isOpen: boolean, details?: unknown) => void>();
+  const changed = vi.fn<(isOpen: boolean) => void>();
   render(
     <>
-      <ModalDialog isOpen onOpenChange={changed} title={copy.reason}>
+      <Dialog isOpen onOpenChange={changed} title={copy.reason}>
         <p>{copy.reason}</p>
-      </ModalDialog>
+      </Dialog>
       <Sheet isOpen={false} onOpenChange={changed} title={copy.filters}>
         <p>{copy.filters}</p>
       </Sheet>
@@ -43,6 +43,6 @@ test('shows a controlled dialog and a sheet on a phone', async () => {
   const dialog = await screen.findByRole('dialog', { name: copy.reason });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.close }));
   await waitFor(() => {
-    expect(changed).toHaveBeenCalledWith(false, expect.anything());
+    expect(changed).toHaveBeenCalledWith(false);
   });
 });

@@ -38,7 +38,7 @@ export function Dialog(props: DialogProps): ReactNode {
   };
   const label =
     props.triggerRow == null ? (
-      <ButtonContent icon={props.triggerIcon}>{props.triggerLabel}</ButtonContent>
+      <ButtonContent icon={props.triggerIcon}>{props.triggerLabel ?? ''}</ButtonContent>
     ) : (
       <TriggerRowContent row={props.triggerRow} />
     );
@@ -50,10 +50,22 @@ export function Dialog(props: DialogProps): ReactNode {
       isPhone={isPhone}
       title={props.title}
     >
-      {props.children(close)}
+      {typeof props.children === 'function' ? props.children(close) : props.children}
     </DialogPopup>
   );
   const iconKind = props.isTriggerIconOnly === true ? (props.triggerIcon ?? null) : null;
+  const { triggerLabel } = props;
+  if (triggerLabel == null) {
+    return isPhone ? (
+      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
+        {popup}
+      </Drawer.Root>
+    ) : (
+      <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
+        {popup}
+      </BaseDialog.Root>
+    );
+  }
   if (isPhone) {
     const trigger =
       iconKind == null ? (
@@ -61,8 +73,8 @@ export function Dialog(props: DialogProps): ReactNode {
           {label}
         </Drawer.Trigger>
       ) : (
-        <Tooltip label={props.triggerLabel}>
-          <Drawer.Trigger aria-label={props.triggerLabel} className="icon-action">
+        <Tooltip label={triggerLabel}>
+          <Drawer.Trigger aria-label={triggerLabel} className="icon-action">
             <Icon kind={iconKind} />
           </Drawer.Trigger>
         </Tooltip>
@@ -80,8 +92,8 @@ export function Dialog(props: DialogProps): ReactNode {
         {label}
       </BaseDialog.Trigger>
     ) : (
-      <Tooltip label={props.triggerLabel}>
-        <BaseDialog.Trigger aria-label={props.triggerLabel} className="icon-action">
+      <Tooltip label={triggerLabel}>
+        <BaseDialog.Trigger aria-label={triggerLabel} className="icon-action">
           <Icon kind={iconKind} />
         </BaseDialog.Trigger>
       </Tooltip>
@@ -127,27 +139,6 @@ export function SheetForm(props: SheetFormProps): ReactNode {
       <div className="sheet-form-fields">{props.children}</div>
       <div className="dialog-actions sheet-form-actions">{props.actions}</div>
     </form>
-  );
-}
-
-export function ModalDialog(props: ModalDialogProps): ReactNode {
-  const isPhone = usePhoneScreen();
-  const popup = (
-    <DialogPopup isCloseShown={props.isCloseShown !== false} isPhone={isPhone} title={props.title}>
-      {props.children}
-    </DialogPopup>
-  );
-  if (isPhone) {
-    return (
-      <Drawer.Root onOpenChange={props.onOpenChange} open={props.isOpen} swipeDirection="down">
-        {popup}
-      </Drawer.Root>
-    );
-  }
-  return (
-    <BaseDialog.Root onOpenChange={props.onOpenChange} open={props.isOpen}>
-      {popup}
-    </BaseDialog.Root>
   );
 }
 
@@ -266,7 +257,7 @@ type DialogPopupProps = {
 };
 
 type DialogProps = {
-  children: (close: () => void) => ReactNode;
+  children: ReactNode | ((close: () => void) => ReactNode);
   description?: string | undefined;
   headAction?: ReactNode;
   isCloseBlocked?: boolean | undefined;
@@ -278,7 +269,7 @@ type DialogProps = {
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   title: string;
   triggerIcon?: IconKind | undefined;
-  triggerLabel: string;
+  triggerLabel?: string | undefined;
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
   triggerTone?: ButtonTone | undefined;
@@ -299,14 +290,6 @@ type SheetFormProps = {
   actions: ReactNode;
   children: ReactNode;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-};
-
-type ModalDialogProps = {
-  children: ReactNode;
-  isCloseShown?: boolean | undefined;
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  title: string;
 };
 
 type SheetProps = {
