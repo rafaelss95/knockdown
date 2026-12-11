@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { copy } from '#source/client/copy.ts';
 import { ViewToggle } from '#source/client/parts/view-toggle.tsx';
 import {
   ListView,
@@ -45,14 +46,14 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
           <tbody>
             {props.rows.map((row) => (
               <tr data-tone={props.rowTone?.(row) ?? undefined} key={props.rowKey(row)}>
-                <th scope="row">{first.value(row)}</th>
+                <th scope="row">{cellValue(first, row)}</th>
                 {rest.map((column) => (
                   <td
                     className={column.isNumber === true ? 'number' : undefined}
                     data-label={column.label}
                     key={column.label}
                   >
-                    {column.value(row)}
+                    {cellValue(column, row)}
                   </td>
                 ))}
               </tr>
@@ -83,7 +84,7 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
                   .map((column) => (
                     <div className="data-card-field" key={column.label}>
                       <dt>{column.label}</dt>
-                      <dd>{column.value(row)}</dd>
+                      <dd>{cellValue(column, row)}</dd>
                     </div>
                   ))}
               </dl>
@@ -93,6 +94,11 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
       )}
     </div>
   );
+}
+
+function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
+  const value = column.value(row);
+  return value == null || value === '' ? copy.emptyCell : value;
 }
 
 export type DataColumn<T> = {

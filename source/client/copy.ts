@@ -250,6 +250,7 @@ export const copy = {
   email: 'E-mail',
   emptyActivity: 'Nada aconteceu sozinho ainda.',
   emptyBids: 'Nenhum lance registrado ainda.',
+  emptyCell: '-',
   emptyDebts: 'Nenhuma dívida registrada ainda.',
   emptyFilteredLots: 'Nenhum lote atende a esses filtros.',
   emptyGroups: 'Crie um grupo para acompanhar lotes com seus sócios.',

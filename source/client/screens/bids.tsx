@@ -13,7 +13,7 @@ import {
   registeredText,
   stageLabel,
 } from '#source/client/copy.ts';
-import { formatCalendarDate, formatMoney } from '#source/client/format.ts';
+import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
@@ -21,6 +21,7 @@ import { DataTable } from '#source/client/parts/data-table.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
+import { LotThumb } from '#source/client/parts/lot-list.tsx';
 import { PageHeader } from '#source/client/parts/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { lotPath } from '#source/client/paths.ts';
@@ -34,8 +35,8 @@ const bidColumns: readonly DataColumn<GroupBid>[] = [
   { isNumber: true, label: copy.groupValue, value: (item) => formatMoney(item.bid.amountInCents) },
   { isNumber: true, label: copy.myShare, value: (item) => myShareText(item) },
   { label: copy.bidder, value: (item) => item.bidderName ?? copy.bidderPending },
-  { isNumber: true, label: copy.ceiling, value: (item) => formatMoney(item.bid.ceilingInCents) },
-  { isNumber: true, label: copy.profit, value: (item) => formatMoney(item.bid.profitInCents) },
+  { isNumber: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
+  { isNumber: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
   {
     label: copy.bidStatus,
     value: (item) => (
@@ -102,18 +103,21 @@ function BidLot(props: BidRowProps): ReactNode {
     .filter((part) => part.length > 0)
     .join(' · ');
   return (
-    <span className="bid-lot">
-      <span className="lot-number">{lotNumberText(opportunity.lot.sourceIdentifier)}</span>
-      <a className="bid-lot-title" href={lotPath(opportunity.id)}>
-        {opportunity.lot.address}
-      </a>
-      {terms.length === 0 ? null : <span className="panel-note">{terms}</span>}
-      <span className="panel-note">
-        {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
+    <span className="bid-identity">
+      <LotThumb lot={opportunity.lot} />
+      <span className="bid-lot">
+        <span className="lot-number">{lotNumberText(opportunity.lot.sourceIdentifier)}</span>
+        <a className="bid-lot-title" href={lotPath(opportunity.id)}>
+          {opportunity.lot.address}
+        </a>
+        {terms.length === 0 ? null : <span className="panel-note">{terms}</span>}
+        <span className="panel-note">
+          {registeredText(formatCalendarDate(calendarDateOf(bid.createdAt)))}
+        </span>
+        {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
+          <span className="bid-alert">{copy.bidAboveCeiling}</span>
+        ) : null}
       </span>
-      {isAboveCeiling(bid.amountInCents, bid.ceilingInCents) ? (
-        <span className="bid-alert">{copy.bidAboveCeiling}</span>
-      ) : null}
     </span>
   );
 }

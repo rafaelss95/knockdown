@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
+import type { Lot } from '#source/domain/lot.ts';
 import {
   boardColumnLabel,
   confirmedCountText,
@@ -76,7 +77,7 @@ function LotTableRow(props: LotItemProps): ReactNode {
     <tr>
       <td className="cell-lot">
         <div className="lot-identity">
-          <LotThumb item={props.item} />
+          <LotThumb lot={props.item.opportunity.lot} />
           <div className="lot-identity-text">
             <p className="lot-name-line">
               <span className="lot-number">
@@ -239,12 +240,12 @@ function TriageButtons(props: LotItemProps): ReactNode {
   );
 }
 
-function LotThumb(props: LotThumbProps): ReactNode {
+export function LotThumb(props: LotPhotoProps): ReactNode {
   const [isBroken, setIsBroken] = useState(false);
-  const source = isBroken ? null : props.item.opportunity.lot.photoLink;
+  const source = isBroken ? null : props.lot.photoLink;
   return source ? (
     <img
-      alt={`${copy.lotPhoto} ${lotTitle(props.item.opportunity.lot)}`}
+      alt={`${copy.lotPhoto} ${lotTitle(props.lot)}`}
       className="lot-thumb"
       loading="lazy"
       onError={() => setIsBroken(true)}
@@ -292,6 +293,10 @@ type LotListProps = {
 type LotItemProps = {
   item: OpportunityListItem;
   onChanged: () => void;
+};
+
+type LotPhotoProps = {
+  lot: Lot;
 };
 
 type LotThumbProps = {

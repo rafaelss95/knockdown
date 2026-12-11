@@ -455,14 +455,25 @@ textarea,
   height: 100%;
   justify-content: center;
   padding: 0;
-  transition: color var(--motion-quick) ease-out;
+  transition: color var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .navigation-link::after {
-  background: transparent;
+  background: var(--color-amber);
   content: "";
   height: 0.125rem;
+  transform: scaleX(0);
+  transition: transform var(--motion-strike) ease-out;
   width: 100%;
+}
+
+.navigation-link:hover::after {
+  background: var(--color-line);
+  transform: scaleX(1);
+}
+
+.navigation-link:active {
+  transform: scale(0.96);
 }
 
 .navigation-link:hover {
@@ -479,6 +490,7 @@ textarea,
 .navigation-link[aria-current="page"]::after,
 .navigation-link[data-current="true"]::after {
   background: var(--color-amber);
+  transform: scaleX(1);
 }
 
 .icon-action {
@@ -519,6 +531,7 @@ textarea,
   cursor: pointer;
   display: block;
   padding: 0;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .avatar {
@@ -592,7 +605,7 @@ textarea,
   gap: 0.375rem;
   min-width: 0;
   padding: 0.3125rem 0.625rem;
-  transition: background var(--motion-quick) ease-out;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .group-selector:hover,
@@ -623,6 +636,7 @@ textarea,
   gap: 0.5rem;
   justify-content: space-between;
   padding: 0.625rem 0.5rem;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .group-choice:hover,
@@ -689,6 +703,7 @@ textarea,
   gap: 0.5rem;
   padding: 0.25rem 0;
   text-align: left;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .menu-item .icon {
@@ -828,7 +843,8 @@ textarea,
 }
 
 .button:active {
-  transform: scale(0.97);
+  filter: brightness(0.92);
+  transform: scale(0.96);
 }
 
 .button:disabled,
@@ -1938,6 +1954,7 @@ textarea,
   font-size: 0.75rem;
   gap: 0.375rem;
   padding: 0.3125rem 0.625rem;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .view-option .icon {
@@ -2143,6 +2160,7 @@ textarea,
   font-weight: 600;
   gap: 0.3125rem;
   padding: 0;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
   white-space: nowrap;
 }
 
@@ -2388,6 +2406,7 @@ textarea,
   height: 2rem;
   justify-content: center;
   object-fit: cover;
+  transition: transform var(--motion-strike) ease-out;
   width: 2.5rem;
 }
 
@@ -2614,6 +2633,7 @@ textarea,
 }
 
 .lot-card-title::after,
+.lots-table .lot-name::after,
 .card-link::after {
   content: "";
   inset: 0;
@@ -2625,6 +2645,28 @@ textarea,
   position: relative;
 }
 
+.lots-table tbody tr {
+  cursor: pointer;
+  position: relative;
+  transition: background var(--motion-quick) ease-out;
+}
+
+.lots-table tbody tr:hover {
+  background: var(--color-neutral-100);
+}
+
+.lots-table tbody tr:hover .lot-name {
+  text-decoration: underline;
+}
+
+.data-card:hover .lot-thumb,
+.lots-table tbody tr:hover .lot-thumb,
+.sheet tbody tr:hover .lot-thumb {
+  transform: scale(1.12);
+}
+
+.lots-table .triage-buttons,
+.lots-table .lot-name-line .lot-number,
 .lot-card .triage-buttons,
 .card .deadline {
   position: relative;
@@ -3005,7 +3047,8 @@ textarea.field-control {
   text-align: left;
   transition:
     border-color var(--motion-quick) ease-out,
-    background var(--motion-quick) ease-out;
+    background var(--motion-quick) ease-out,
+    transform var(--motion-press) ease-out;
   width: 100%;
 }
 
@@ -5347,11 +5390,15 @@ li:last-child > .row-trigger {
     justify-content: center;
     min-width: 0;
     text-align: center;
-    transition: background var(--motion-quick) ease-out;
+    transition: background var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
   }
 
   .tab:hover {
     text-decoration: none;
+  }
+
+  .tab:active {
+    transform: scale(0.94);
   }
 
   .tab[aria-current="page"] {
@@ -5786,6 +5833,16 @@ li:last-child > .row-trigger {
   .card-handle,
   .lot-card,
   .lot-card-image,
+  .lot-thumb,
+  .lots-table tbody tr,
+  .account-button,
+  .changes-open,
+  .group-choice,
+  .group-selector,
+  .menu-item,
+  .navigation-link::after,
+  .segment,
+  .view-option,
   .group-link,
   .tooltip,
   .disclosure-panel,
@@ -5891,7 +5948,7 @@ li:last-child > .row-trigger {
   flex: 1;
   font-size: 0.6875rem;
   padding: 0.3125rem 0;
-  transition: background var(--motion-quick) ease-out, color var(--motion-quick) ease-out;
+  transition: background var(--motion-quick) ease-out, color var(--motion-quick) ease-out, transform var(--motion-press) ease-out;
 }
 
 .segment:hover {
@@ -5921,4 +5978,24 @@ li:last-child > .row-trigger {
   background: var(--color-neutral-100);
   color: var(--color-text-soft);
   pointer-events: none;
+}
+
+.account-button:active,
+.changes-open:active,
+.group-selector:active,
+.segment:active,
+.view-option:active {
+  transform: scale(0.95);
+}
+
+.group-choice:active,
+.menu-item:active,
+.select-trigger:active {
+  transform: scale(0.98);
+}
+
+.bid-identity {
+  align-items: center;
+  display: flex;
+  gap: 0.625rem;
 }
