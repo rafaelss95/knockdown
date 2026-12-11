@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { copy } from '#source/client/copy.ts';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list.tsx';
+import { SelectCheck } from '#source/client/design-system/select-check.tsx';
 import { Text, TextSize, TextTone } from '#source/client/design-system/typography.tsx';
 import {
   ListView,
@@ -42,6 +43,8 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
   if (first == null) {
     return null;
   }
+  const { selection } = props;
+  const rowKeys = props.rows.map((row) => props.rowKey(row));
   const badges = badgeColumns(rest);
   const fields = fieldColumns(rest);
   const actions = actionColumns(rest);
@@ -56,6 +59,15 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
         <SheetFrame look={props.look ?? DataViewLook.SHEET}>
           <thead>
             <tr>
+              {selection == null ? null : (
+                <th className="sheet-cell" data-width="check" scope="col">
+                  <SelectCheck
+                    isChecked={isEveryRowChosen(selection, rowKeys)}
+                    label={selection.allLabel}
+                    onChange={(isChecked) => selection.onChange(new Set(isChecked ? rowKeys : []))}
+                  />
+                </th>
+              )}
               {props.columns.map((column) => (
                 <th
                   className="sheet-cell"
@@ -75,7 +87,26 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
           </thead>
           <tbody>
             {props.rows.map((row) => (
-              <tr data-tone={props.rowTone?.(row) ?? undefined} key={props.rowKey(row)}>
+              <tr
+                data-selected={
+                  selection?.chosenKeys.has(props.rowKey(row)) === true ? 'true' : undefined
+                }
+                data-tone={props.rowTone?.(row) ?? undefined}
+                key={props.rowKey(row)}
+              >
+                {selection == null ? null : (
+                  <td className="sheet-cell" data-width="check">
+                    <SelectCheck
+                      isChecked={selection.chosenKeys.has(props.rowKey(row))}
+                      label={selection.rowLabel(row)}
+                      onChange={(isChecked) =>
+                        selection.onChange(
+                          toggled(selection.chosenKeys, props.rowKey(row), isChecked),
+                        )
+                      }
+                    />
+                  </td>
+                )}
                 <th
                   className="sheet-cell"
                   data-emphasis={first.emphasis}
@@ -152,6 +183,24 @@ function shownView(isTableOnly: boolean, isCardsOnly: boolean, chosen: ListView)
   return isCardsOnly ? ListView.CARDS : chosen;
 }
 
+export function toggled(
+  keys: ReadonlySet<string>,
+  key: string,
+  isChosen: boolean,
+): ReadonlySet<string> {
+  const next = new Set(keys);
+  if (isChosen) {
+    next.add(key);
+  } else {
+    next.delete(key);
+  }
+  return next;
+}
+
+function isEveryRowChosen<T>(selection: RowSelection<T>, rowKeys: readonly string[]): boolean {
+  return rowKeys.length > 0 && rowKeys.every((key) => selection.chosenKeys.has(key));
+}
+
 function SheetFrame(props: SheetFrameProps): ReactNode {
   return props.look === DataViewLook.FRAMED ? (
     <div className="sheet-frame">
@@ -204,6 +253,14 @@ type DataViewProps<T> = {
   rowKey: (row: T) => string;
   rowTone?: ((row: T) => string | null) | undefined;
   rows: readonly T[];
+  selection?: RowSelection<T> | undefined;
+};
+
+type RowSelection<T> = {
+  allLabel: string;
+  chosenKeys: ReadonlySet<string>;
+  onChange: (keys: ReadonlySet<string>) => void;
+  rowLabel: (row: T) => string;
 };
 
 type SheetFrameProps = {

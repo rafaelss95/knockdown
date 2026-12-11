@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { useState } from 'react';
+import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy.ts';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { markupProblems } from '#tests/client/clean-markup.ts';
@@ -35,3 +37,57 @@ test('shows records as a table or as cards and only as cards on a phone', () => 
   expect(screen.queryByRole('button', { name: copy.viewCards })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+function ChoosableTable(props: ChoosableTableProps): ReactNode {
+  const [chosenKeys, setChosenKeys] = useState<ReadonlySet<string>>(new Set());
+  return (
+    <DataView
+      columns={[{ label: copy.city, value: (row: string) => row }]}
+      isTableOnly
+      name="choosable"
+      rowKey={(row) => row}
+      rows={props.rows}
+      selection={{
+        allLabel: 'Selecionar todas',
+        chosenKeys,
+        onChange: (keys) => {
+          setChosenKeys(keys);
+          props.onChange(keys);
+        },
+        rowLabel: (row) => `Selecionar ${row}`,
+      }}
+    />
+  );
+}
+
+test('chooses rows one by one or all at once and marks the chosen rows', () => {
+  const onChange = vi.fn<(keys: ReadonlySet<string>) => void>();
+  render(<ChoosableTable onChange={onChange} rows={['Aracaju', 'Lagarto']} />);
+  const all = screen.getByRole('checkbox', { name: 'Selecionar todas' });
+  expect(all).not.toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Lagarto' }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set(['Lagarto']));
+  expect(screen.getByRole('checkbox', { name: 'Selecionar Lagarto' })).toBeChecked();
+  expect(
+    screen.getByRole('checkbox', { name: 'Selecionar Lagarto' }).closest('tr'),
+  ).toHaveAttribute('data-selected', 'true');
+  fireEvent.click(all);
+  expect(onChange).toHaveBeenLastCalledWith(new Set(['Aracaju', 'Lagarto']));
+  expect(screen.getByRole('checkbox', { name: 'Selecionar todas' })).toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Aracaju' }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set(['Lagarto']));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set());
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('leaves the choice of all rows off when there are no rows', () => {
+  render(<ChoosableTable onChange={() => null} rows={[]} />);
+  expect(screen.getByRole('checkbox', { name: 'Selecionar todas' })).not.toBeChecked();
+});
+
+type ChoosableTableProps = {
+  onChange: (keys: ReadonlySet<string>) => void;
+  rows: readonly string[];
+};

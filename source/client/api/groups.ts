@@ -21,6 +21,9 @@ import type {
   RuleRequest,
   SearchRequest,
   SettingsView,
+  ArchivedLotsView,
+  ClassifyRequest,
+  SelectionResultView,
 } from '#source/contract/api.ts';
 import { callApi, linkOf } from '#source/client/api/transport.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
@@ -137,4 +140,26 @@ export async function settlePipeline(groupId: string): Promise<boolean> {
 
 export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {
   return callApi(endpoints.createLot, { body: request, parameters: { groupId } });
+}
+
+export async function archiveLots(
+  groupId: string,
+  opportunityIds: readonly string[],
+): Promise<SelectionResultView> {
+  return callApi(endpoints.archiveLots, { body: { opportunityIds }, parameters: { groupId } });
+}
+
+export async function classifyLots(
+  groupId: string,
+  request: ClassifyRequest,
+): Promise<SelectionResultView> {
+  return callApi(endpoints.classifyLots, { body: request, parameters: { groupId } });
+}
+
+export async function loadArchivedLots(groupId: string): Promise<ArchivedLotsView> {
+  return callApi(endpoints.archivedLots, { body: null, parameters: { groupId } });
+}
+
+export async function restoreLot(opportunityId: string): Promise<ArchivedLotsView> {
+  return callApi(endpoints.restoreLot, { body: {}, parameters: { opportunityId } });
 }

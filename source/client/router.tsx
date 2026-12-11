@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
+import { ArchivedScreen } from '#source/client/features/archived/archived-screen.tsx';
 import { BidsScreen } from '#source/client/features/bids/bids-screen.tsx';
 import { MissingScreen } from '#source/client/features/common/missing-screen.tsx';
 import { GroupsScreen } from '#source/client/features/groups/groups-screen.tsx';
@@ -26,6 +27,7 @@ export function ApplicationRoutes(): ReactNode {
       <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
       <Route element={<PipelineScreen />} path="/groups/:groupId/pipeline" />
       <Route element={<PipelineRedirect />} path="/groups/:groupId/board" />
+      <Route element={<ArchivedScreen />} path="/groups/:groupId/archived" />
       <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
       <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
       <Route element={<ImportScreen />} path="/groups/:groupId/import" />

@@ -109,6 +109,10 @@ export const copy = {
   appraisal: 'Avaliação',
   appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
   appraisalShare: 'Preço de venda estimado (% da avaliação)',
+  archive: 'Arquivar',
+  archivedLots: 'Lotes arquivados',
+  archivedLotsNote:
+    'Saíram da lista e do quadro, mas nada foi apagado. Desarquivar devolve ao lugar de antes.',
   areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 44,25',
   assumedBrokerage: 'Corretagem (% da venda)',
   assumedCommission: 'Comissão do leiloeiro (% do lance)',
@@ -189,9 +193,11 @@ export const copy = {
   cities: 'Cidades, separadas por vírgula',
   city: 'Cidade',
   clashingLots: 'Mesmo horário de leilão que',
+  classify: 'Classificar',
   clearAll: 'Limpar tudo',
   clearFilters: 'Limpar',
   clearSearch: 'Limpar busca',
+  clearSelection: 'Desmarcar',
   close: 'Fechar',
   closeFilters: 'Fechar filtros',
   columnBid: 'Maior lance',
@@ -289,6 +295,7 @@ export const copy = {
   elevatorChip: 'Com elevador',
   email: 'E-mail',
   emptyActivity: 'Nada aconteceu sozinho ainda.',
+  emptyArchivedLots: 'Nenhum lote arquivado.',
   emptyBids: 'Nenhum lance registrado ainda.',
   emptyCell: '-',
   emptyDebts: 'Nenhuma dívida registrada ainda.',
@@ -606,6 +613,7 @@ export const copy = {
   resaleChecklist: 'Para revender: documentos que o comprador vai pedir',
   resetFilters: 'Limpar filtros',
   restartOnboarding: 'Reiniciar onboarding',
+  restore: 'Desarquivar',
   result: 'Resultado',
   resumeMoves: 'Retomar os movimentos automáticos',
   returnCeiling: 'Teto pelo retorno',
@@ -652,6 +660,7 @@ export const copy = {
   searchSubmit: 'Buscar',
   searchTerm: 'Buscar termo',
   seeAllGroups: 'Ver todos',
+  selectShownLots: 'Selecionar todos os lotes mostrados',
   sendCsv: 'Enviar a lista da CAIXA (.csv)',
   sendCsvNote: 'por estado · o arquivo que você baixou',
   sensitivity: 'Sensibilidade',
@@ -1266,6 +1275,31 @@ export function moveReasonLabel(reason: MoveReason): string {
 
 export function moveCardLabel(title: string): string {
   return `Mover ${title}`;
+}
+
+export function selectLotText(title: string): string {
+  return `Selecionar ${title}`;
+}
+
+export function selectedLotsText(count: number): string {
+  return count === 1 ? '1 lote selecionado' : `${String(count)} lotes selecionados`;
+}
+
+export function applyToSelectedText(count: number): string {
+  return count === 1 ? 'Aplicar ao lote selecionado' : `Aplicar aos ${String(count)} selecionados`;
+}
+
+export function archivedDoneText(count: number): string {
+  return count === 1 ? '1 lote arquivado.' : `${String(count)} lotes arquivados.`;
+}
+
+export function classifiedText(column: PipelineColumn, changedCount: number): string {
+  const moved = changedCount === 1 ? '1 lote movido' : `${String(changedCount)} lotes movidos`;
+  return `${moved} para ${pipelineColumnLabel(column)}.`;
+}
+
+export function archivedLineText(date: string, name: string): string {
+  return name.length === 0 ? `arquivado em ${date}` : `arquivado em ${date} por ${name}`;
 }
 
 export function moveReasonQuestion(column: PipelineColumn): string {

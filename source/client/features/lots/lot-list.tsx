@@ -7,6 +7,7 @@ import {
   copy,
   lotNumberText,
   outcomeLabel,
+  selectLotText,
   stageLabel,
   verdictLabel,
 } from '#source/client/copy.ts';
@@ -19,6 +20,7 @@ import {
   ColumnWidth,
   DataView,
   DataViewLook,
+  toggled,
 } from '#source/client/design-system/data-view.tsx';
 import { FigureList } from '#source/client/design-system/figure-list.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
@@ -31,6 +33,7 @@ import {
 } from '#source/client/design-system/layout.tsx';
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card.tsx';
 import { ProblemList } from '#source/client/design-system/problem-list.tsx';
+import { SelectCheck } from '#source/client/design-system/select-check.tsx';
 import { Thumbnail } from '#source/client/design-system/thumbnail.tsx';
 import {
   Paragraph,
@@ -67,6 +70,12 @@ export function LotTable(props: LotListProps): ReactNode {
       name="lots"
       rowKey={(item) => item.opportunity.id}
       rows={props.items}
+      selection={{
+        allLabel: copy.selectShownLots,
+        chosenKeys: props.selection.chosenIds,
+        onChange: props.selection.onChange,
+        rowLabel: (item) => selectLotText(lotTitle(item.opportunity.lot)),
+      }}
     />
   );
 }
@@ -186,13 +195,18 @@ export function LotCards(props: LotListProps): ReactNode {
   return (
     <CardGrid>
       {props.items.map((item) => (
-        <LotCard key={item.opportunity.id} item={item} onChanged={props.onChanged} />
+        <LotCard
+          item={item}
+          key={item.opportunity.id}
+          onChanged={props.onChanged}
+          selection={props.selection}
+        />
       ))}
     </CardGrid>
   );
 }
 
-function LotCard(props: LotItemProps): ReactNode {
+function LotCard(props: LotCardProps): ReactNode {
   const { analysis, opportunity } = props.item;
   const { lot } = opportunity;
   return (
@@ -212,9 +226,20 @@ function LotCard(props: LotItemProps): ReactNode {
         gap={Space.MEDIUM}
         justify={Justification.BETWEEN}
       >
-        <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
-          {lotNumberText(lot.sourceIdentifier)}
-        </Text>
+        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XSMALL}>
+          <SelectCheck
+            isChecked={props.selection.chosenIds.has(opportunity.id)}
+            label={selectLotText(lotTitle(lot))}
+            onChange={(isChecked) =>
+              props.selection.onChange(
+                toggled(props.selection.chosenIds, opportunity.id, isChecked),
+              )
+            }
+          />
+          <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
+            {lotNumberText(lot.sourceIdentifier)}
+          </Text>
+        </Stack>
         <VerdictBadge verdict={analysis.judgment.verdict} />
       </Stack>
       <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
@@ -303,10 +328,7 @@ function notesText(item: OpportunityListItem): string {
   return `${outcomeLabel(item.triage.outcome)} · ${pipelineColumnLabel(item.opportunity.pipelineColumn)}`;
 }
 
-type LotListProps = {
-  items: readonly OpportunityListItem[];
-  onChanged: () => void;
-};
+type LotCardProps = LotItemProps & SelectionHolder;
 
 type LotItemProps = {
   item: OpportunityListItem;
@@ -315,4 +337,19 @@ type LotItemProps = {
 
 type LotItemViewProps = {
   item: OpportunityListItem;
+};
+
+type LotListProps = {
+  items: readonly OpportunityListItem[];
+  onChanged: () => void;
+  selection: LotSelection;
+};
+
+export type LotSelection = {
+  chosenIds: ReadonlySet<string>;
+  onChange: (chosenIds: ReadonlySet<string>) => void;
+};
+
+type SelectionHolder = {
+  selection: LotSelection;
 };

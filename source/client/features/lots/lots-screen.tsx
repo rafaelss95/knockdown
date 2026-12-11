@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list.ts';
+import type { LotSelection } from '#source/client/features/lots/lot-list.tsx';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
@@ -18,6 +19,8 @@ import {
   ScreenSkeleton,
   SkeletonVariant,
 } from '#source/client/design-system/skeleton.tsx';
+import { TextLink } from '#source/client/design-system/text-link.tsx';
+import { TextSize } from '#source/client/design-system/typography.tsx';
 import {
   ListView,
   saveListView,
@@ -31,12 +34,13 @@ import { TargetForm } from '#source/client/features/common/target-form.tsx';
 import { ChangesStrip } from '#source/client/features/lots/changes-strip.tsx';
 import { FilterBar } from '#source/client/features/lots/lot-filters.tsx';
 import { LotCards, LotTable } from '#source/client/features/lots/lot-list.tsx';
+import { SelectionActions } from '#source/client/features/lots/lot-selection.tsx';
 import { PauseStrip } from '#source/client/features/lots/pause-strip.tsx';
 import { TodaySummary } from '#source/client/features/lots/today-summary.tsx';
 import { formatPercent } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { groupLotsPath, importPath } from '#source/client/paths.ts';
+import { archivedPath, groupLotsPath, importPath } from '#source/client/paths.ts';
 import { listQuery } from '#source/contract/list-query.ts';
 
 const LOTS_SCREEN = 'lots';
@@ -109,7 +113,12 @@ function LotResults(props: LotResultsProps): ReactNode {
   }
   return (
     <>
-      <LotList items={list.items} onChanged={props.onChanged} view={props.view} />
+      <LotList
+        items={list.items}
+        onChanged={props.onChanged}
+        selection={props.selection}
+        view={props.view}
+      />
       {list.hasMore ? (
         <ListSentinel
           failedText={copy.loadingMoreLotsFailed}
@@ -126,9 +135,9 @@ function LotResults(props: LotResultsProps): ReactNode {
 
 function LotList(props: LotListProps): ReactNode {
   if (props.view === ListView.TABLE) {
-    return <LotTable items={props.items} onChanged={props.onChanged} />;
+    return <LotTable items={props.items} onChanged={props.onChanged} selection={props.selection} />;
   }
-  return <LotCards items={props.items} onChanged={props.onChanged} />;
+  return <LotCards items={props.items} onChanged={props.onChanged} selection={props.selection} />;
 }
 
 function LotsContent(props: LotsContentProps): ReactNode {
@@ -138,6 +147,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
     saveListView(LOTS_SCREEN, chosen);
   };
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
+  const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());
   const isPaused: boolean = props.view.group.assumptions.targetReturnInBasisPoints == null;
   const isPhone = usePhoneScreen();
   const shownView: ListView = isPhone ? ListView.CARDS : listView;
@@ -153,6 +163,10 @@ function LotsContent(props: LotsContentProps): ReactNode {
     },
     pageCount: props.view.list.page.pageCount,
   });
+  const shownIds = new Set(list.items.map((item) => item.opportunity.id));
+  const shownChoice: ReadonlySet<string> = new Set(
+    [...chosenIds].filter((opportunityId) => shownIds.has(opportunityId)),
+  );
   return (
     <>
       <PageHeader
@@ -221,8 +235,23 @@ function LotsContent(props: LotsContentProps): ReactNode {
             list={list}
             listPath={listPath}
             onChanged={props.onChanged}
+            selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
             view={shownView}
           />
+          {shownChoice.size === 0 ? null : (
+            <SelectionActions
+              chosenIds={shownChoice}
+              groupId={props.groupId}
+              onClear={() => setChosenIds(new Set())}
+              onDone={() => {
+                setChosenIds(new Set());
+                props.onChanged();
+              }}
+            />
+          )}
+          <TextLink href={archivedPath(props.groupId)} size={TextSize.SMALL}>
+            {copy.archivedLots}
+          </TextLink>
         </>
       ) : (
         <EmptyState
@@ -263,6 +292,7 @@ type LotResultsProps = {
   list: InfiniteList<OpportunityListItem>;
   listPath: (query: URLSearchParams) => string;
   onChanged: () => void;
+  selection: LotSelection;
   view: ListView;
 };
 
@@ -281,5 +311,6 @@ type SearchFieldProps = {
 type LotListProps = {
   items: GroupLotsView['list']['page']['items'];
   onChanged: () => void;
+  selection: LotSelection;
   view: ListView;
 };

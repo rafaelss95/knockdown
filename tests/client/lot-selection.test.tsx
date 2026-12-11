@@ -1,0 +1,156 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import type { Ports } from '#source/application/ports.ts';
+import { importLots } from '#source/application/list-import.ts';
+import { signIn } from '#source/application/people.ts';
+import { PipelineColumn } from '#source/domain/pipeline.ts';
+import { markupProblems } from '#tests/client/clean-markup.ts';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
+import { phoneScreen } from '#tests/client/phone-screen.ts';
+import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
+import { sampleLot } from '#tests/support/ports.ts';
+
+const OWNER_EMAIL = 'owner@example.test';
+const ARCHIVED_COUNT = 2;
+const streets = ['Rua Um, 1', 'Rua Dois, 2', 'Rua Três, 3'] as const;
+
+async function groupWithThreeLots(): Promise<GroupSetup> {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const groupId = groupPath.replace('/api/groups/', '');
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  const lots = streets.map((address, index) =>
+    sampleLot({ address, sourceIdentifier: `84444114000${String(index)}` }),
+  );
+  await importLots(worker.ports, owner, groupId, lots, 'list.csv');
+  return { groupId, ports: worker.ports };
+}
+
+function lotCheck(street: string): HTMLElement {
+  return screen.getByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
+}
+
+async function columnOf(ports: Ports, groupId: string, street: string): Promise<string> {
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  return (
+    opportunities.find((opportunity) => opportunity.lot.address === street)?.pipelineColumn ?? ''
+  );
+}
+
+function selectionBar(): HTMLElement {
+  return screen.getByText(/selecionados?$/u).closest('.selection-bar') ?? document.body;
+}
+
+test('moves the chosen lots to a column and asks why when the move goes back', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [first = '', second = '', third = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  fireEvent.click(
+    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
+  );
+  fireEvent.click(lotCheck(second));
+  expect(screen.getByText('2 lotes selecionados')).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
+  await expect(screen.findByText('Aplicar aos 2 selecionados')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Diligência' }));
+  await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(screen.queryByText(/selecionados?$/u)).toBeNull();
+  });
+  await expect(columnOf(ports, groupId, second)).resolves.toBe(PipelineColumn.DILIGENCE);
+  await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
+  fireEvent.click(
+    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
+  );
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
+  await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Descoberto' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descoberto?' });
+  fireEvent.input(within(dialog).getByLabelText('Motivo'), { target: { value: 'Edital novo' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Mover' }));
+  await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
+  await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
+});
+
+test('archives the chosen lots, lists them apart, and restores one to the list', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [first = '', second = '', third = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  fireEvent.click(
+    await screen.findByRole('checkbox', { name: 'Selecionar todos os lotes mostrados' }),
+  );
+  expect(screen.getByText('3 lotes selecionados')).toBeVisible();
+  fireEvent.click(lotCheck(third));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Desmarcar' }));
+  expect(screen.queryByText(/selecionados?$/u)).toBeNull();
+  fireEvent.click(lotCheck(first));
+  fireEvent.click(lotCheck(second));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Arquivar' }));
+  await expect(screen.findByText('2 lotes arquivados.')).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(
+      screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
+    ).toBeNull();
+  });
+  expect(lotCheck(third)).toBeVisible();
+  fireEvent.click(screen.getByRole('link', { name: 'Lotes arquivados' }));
+  await expect(
+    screen.findByRole('heading', { level: 1, name: 'Lotes arquivados' }),
+  ).resolves.toBeVisible();
+  expect(document.title).toBe('Lotes arquivados · knockdown');
+  expect(screen.getByText(/Desarquivar devolve ao lugar de antes/u)).toBeVisible();
+  expect(screen.getAllByText(/^arquivado em \d{2}\/\d{2} por owner$/u)).toHaveLength(
+    ARCHIVED_COUNT,
+  );
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const [restoring] = screen.getAllByRole('button', { name: 'Desarquivar' });
+  fireEvent.click(restoring ?? document.body);
+  await waitFor(() => {
+    expect(screen.getAllByRole('button', { name: 'Desarquivar' })).toHaveLength(1);
+  });
+  const [kept] = await ports.opportunities
+    .forGroup(groupId)
+    .then((opportunities) => opportunities.filter((opportunity) => opportunity.archive != null));
+  expect(kept).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: 'Desarquivar' }));
+  await expect(screen.findByText('Nenhum lote arquivado.')).resolves.toBeVisible();
+});
+
+test('chooses lots on the cards of a phone', async () => {
+  phoneScreen();
+  const { groupId } = await groupWithThreeLots();
+  const [first = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  fireEvent.click(
+    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
+  );
+  expect(screen.getByText('1 lote selecionado')).toBeVisible();
+  fireEvent.click(lotCheck(first));
+  expect(screen.queryByText(/selecionados?$/u)).toBeNull();
+});
+
+test('shows the problem when the lots cannot be archived', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [first = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  fireEvent.click(
+    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
+  );
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  const lot = opportunities.find((opportunity) => opportunity.lot.address === first);
+  await ports.opportunities.changeArchive({
+    activities: [],
+    archive: { archivedAt: '2026-12-11T07:00:00.000Z', archivedBy: lot?.createdBy ?? '' },
+    opportunityIds: [lot?.id ?? ''],
+    updatedAt: '2026-12-11T07:00:00.000Z',
+  });
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Diligência' }));
+  await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
+});
+
+type GroupSetup = {
+  groupId: string;
+  ports: Ports;
+};

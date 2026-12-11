@@ -5045,3 +5045,34 @@ textarea.field-control {
   position: relative;
   z-index: 1;
 }
+
+.select-check {
+  display: inline-flex;
+  padding: 0.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+.sheet-cell[data-width="check"] {
+  width: 2.25rem;
+}
+
+.sheet tbody tr[data-selected] {
+  background: var(--color-neutral-100);
+}
+
+.selection-bar {
+  align-items: center;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: var(--radius-panel);
+  bottom: 0.75rem;
+  box-shadow: 0 0.5rem 1.25rem var(--color-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.625rem 0.875rem;
+  position: sticky;
+  z-index: 5;
+}
