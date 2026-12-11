@@ -9,6 +9,7 @@ import { FillLevel } from '#source/client/design-system/fill-mark';
 import { IconKind } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
 import { TextLink } from '#source/client/design-system/text-link';
+import { Tone } from '#source/client/design-system/tone';
 import { Text } from '#source/client/design-system/typography';
 import {
   LegendList,
@@ -62,7 +63,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
   return current ? (
     <Wizard>
       <WizardBar
-        brandMark={<BrandMark isAction />}
+        brandMark={<BrandMark tone={Tone.ACTION} />}
         brandName={copy.productName}
         end={
           <>

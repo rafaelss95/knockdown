@@ -11,8 +11,8 @@ import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state'
 import { HowPanel } from '#source/client/design-system/how-panel';
 import { IconKind } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
-import { Surface } from '#source/client/design-system/surface';
 import { BidLot } from '#source/client/features/bids/bid-lot';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
 import { Loaded } from '#source/client/features/common/loaded';
@@ -79,14 +79,14 @@ function BidsContent(props: BidsContentProps): ReactNode {
     <>
       <PageHeader subtitle={bidsSummaryText(bids.length, aboveCount)} title={copy.bids} />
       {bids.length > 0 ? (
-        <Surface label={copy.bids}>
+        <Panel isTitleHidden look={PanelStyle.PLAIN} title={copy.bids}>
           <DataView
             columns={bidColumns(props.onChanged)}
             name="bids"
             rowKey={(item) => item.bid.id}
             rows={bids}
           />
-        </Surface>
+        </Panel>
       ) : (
         <EmptyState icon={IconKind.HAMMER} title={copy.emptyBids} tone={EmptyTone.QUIET} />
       )}

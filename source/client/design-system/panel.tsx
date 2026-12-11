@@ -21,24 +21,30 @@ export function Panel(props: PanelProps): ReactNode {
   const isFramed = props.look === PanelStyle.FRAMED;
   return (
     <Surface labelledBy={titleId} look={isFramed ? SurfaceLook.FRAMED : SurfaceLook.PANEL}>
-      <div className="panel-head">
-        <Heading
-          id={titleId}
-          isLabel={!isFramed}
-          level={HeadingLevel.TWO}
-          size={isFramed ? TextSize.MEDIUM : TextSize.CAPTION}
-          tone={isFramed ? TextTone.DEFAULT : TextTone.FAINT}
-          weight={isFramed ? TextWeight.SEMIBOLD : TextWeight.REGULAR}
-        >
+      {props.isTitleHidden === true ? (
+        <Heading id={titleId} isReaderOnly level={HeadingLevel.TWO}>
           {props.title}
         </Heading>
-        {props.note ? (
-          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
-            {props.note}
-          </Text>
-        ) : null}
-        {props.action}
-      </div>
+      ) : (
+        <div className="panel-head">
+          <Heading
+            id={titleId}
+            isLabel={!isFramed}
+            level={HeadingLevel.TWO}
+            size={isFramed ? TextSize.MEDIUM : TextSize.CAPTION}
+            tone={isFramed ? TextTone.DEFAULT : TextTone.FAINT}
+            weight={isFramed ? TextWeight.SEMIBOLD : TextWeight.REGULAR}
+          >
+            {props.title}
+          </Heading>
+          {props.note ? (
+            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+              {props.note}
+            </Text>
+          ) : null}
+          {props.action}
+        </div>
+      )}
       {props.children}
     </Surface>
   );
@@ -48,6 +54,7 @@ type PanelProps = {
   action?: ReactNode;
   anchorId?: string | undefined;
   children: ReactNode;
+  isTitleHidden?: boolean | undefined;
   look: PanelStyle;
   note?: ReactNode;
   title: string;

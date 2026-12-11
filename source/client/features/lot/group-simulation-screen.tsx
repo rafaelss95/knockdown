@@ -5,8 +5,8 @@ import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
-import { Surface } from '#source/client/design-system/surface';
 import { Loaded } from '#source/client/features/common/loaded';
 import { SimulationTool } from '#source/client/features/lot/simulation-tool';
 import { useLoadedView } from '#source/client/loaded-view';
@@ -39,9 +39,9 @@ export function GroupSimulationScreen(): ReactNode {
             subtitle={`${lot.opportunity.lot.address} · ${copy.simulationNote}`}
             title={copy.simulateGroup}
           />
-          <Surface label={copy.simulateGroup}>
+          <Panel isTitleHidden look={PanelStyle.PLAIN} title={copy.simulateGroup}>
             <SimulationTool lot={lot} opportunityId={opportunityId} />
-          </Surface>
+          </Panel>
         </>
       )}
     </Loaded>

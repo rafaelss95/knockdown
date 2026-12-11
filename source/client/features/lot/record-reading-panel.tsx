@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { NoteTone } from '#source/client/design-system/note';
 import type { LotPageView, RecordReadingRequest } from '#source/contract/api';
 import type { AlertEntry } from '#source/domain/record-reading';
 import { saveRecordReading } from '#source/client/api/lots';
@@ -20,17 +21,13 @@ import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
+import { Note } from '#source/client/design-system/note';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
-import {
-  Surface,
-  SurfaceElement,
-  SurfaceLook,
-  SurfaceTone,
-} from '#source/client/design-system/surface';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { Tone } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Text,
@@ -196,25 +193,25 @@ function answerText(answer: boolean | null): string {
 function RiskSummary(props: RiskSummaryProps): ReactNode {
   const level = (): RiskLevel => recordRiskLevel(props.alerts);
   return (
-    <Surface element={SurfaceElement.DIV} look={SurfaceLook.RAIL} tone={riskTone(level())}>
+    <Note tone={riskTone(level())}>
       <Paragraph size={TextSize.BODY}>
         <Text weight={TextWeight.SEMIBOLD}>
           {copy.recordRisk}: {riskLevelLabel(level())}.
         </Text>{' '}
         {riskLevelReason(level())}
       </Paragraph>
-    </Surface>
+    </Note>
   );
 }
 
-function riskTone(level: RiskLevel): SurfaceTone {
+function riskTone(level: RiskLevel): NoteTone {
   switch (level) {
     case RiskLevel.HIGH:
-      return SurfaceTone.DANGER;
+      return Tone.DANGER;
     case RiskLevel.LOW:
-      return SurfaceTone.SUCCESS;
+      return Tone.SUCCESS;
     case RiskLevel.MEDIUM:
-      return SurfaceTone.WARNING;
+      return Tone.WARNING;
   }
 }
 
@@ -228,7 +225,7 @@ function AlertList(props: AlertListProps): ReactNode {
     <List gap={Space.MEDIUM}>
       {props.alerts.map((entry) => (
         <ListItem key={contentKey(entry)}>
-          <Surface element={SurfaceElement.DIV} look={SurfaceLook.RAIL} tone={toneOf(entry.weight)}>
+          <Note tone={toneOf(entry.weight)}>
             <Paragraph
               size={TextSize.BODY}
               tone={entry.weight === AlertWeight.NOTE ? TextTone.SOFT : TextTone.DEFAULT}
@@ -238,7 +235,7 @@ function AlertList(props: AlertListProps): ReactNode {
             >
               {recordAlertText(entry.alert)}
             </Paragraph>
-          </Surface>
+          </Note>
         </ListItem>
       ))}
     </List>
@@ -249,14 +246,14 @@ function AlertList(props: AlertListProps): ReactNode {
   );
 }
 
-function toneOf(weight: AlertWeight): SurfaceTone {
+function toneOf(weight: AlertWeight): NoteTone {
   switch (weight) {
     case AlertWeight.BLOCKING:
-      return SurfaceTone.DANGER;
+      return Tone.DANGER;
     case AlertWeight.NOTE:
-      return SurfaceTone.NEUTRAL;
+      return Tone.NEUTRAL;
     case AlertWeight.WARNING:
-      return SurfaceTone.WARNING;
+      return Tone.WARNING;
   }
 }
 

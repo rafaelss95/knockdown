@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
+import type { Tone } from '#source/client/design-system/tone';
 import type { VectorLayer } from '#source/client/design-system/vector';
-import {
-  Surface,
-  SurfaceElement,
-  SurfaceLook,
-  SurfaceTone,
-} from '#source/client/design-system/surface';
+import { Tile } from '#source/client/design-system/tile';
 import { Vector, VectorMotion } from '#source/client/design-system/vector';
 
 const HAMMER_VIEW_BOX = '0 0 32 32';
@@ -29,16 +25,12 @@ const hammerLayers: readonly VectorLayer[] = [
 
 export function BrandMark(props: BrandMarkProps): ReactNode {
   return (
-    <Surface
-      element={SurfaceElement.SPAN}
-      look={SurfaceLook.TILE}
-      tone={props.isAction === true ? SurfaceTone.ACTION : null}
-    >
+    <Tile tone={props.tone}>
       <Vector layers={hammerLayers} viewBox={HAMMER_VIEW_BOX} />
-    </Surface>
+    </Tile>
   );
 }
 
 type BrandMarkProps = {
-  isAction?: boolean | undefined;
+  tone?: Tone.ACTION | undefined;
 };

@@ -3,12 +3,8 @@ import type { IconKind } from '#source/client/design-system/icon';
 import { AlertRegion } from '#source/client/design-system/alert-region';
 import { Icon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
-import {
-  Surface,
-  SurfaceElement,
-  SurfaceLook,
-  SurfaceTone,
-} from '#source/client/design-system/surface';
+import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
+import { Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography';
 
 export enum CalloutTone {
@@ -27,7 +23,7 @@ export function Callout(props: CalloutProps): ReactNode {
     <Surface
       element={SurfaceElement.DIV}
       look={SurfaceLook.NOTICE}
-      tone={props.tone === CalloutTone.DANGER ? SurfaceTone.DANGER : SurfaceTone.WARNING}
+      tone={props.tone === CalloutTone.DANGER ? Tone.DANGER : Tone.WARNING}
     >
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         {props.icon == null ? null : <Icon kind={props.icon} />}

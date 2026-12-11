@@ -45,6 +45,11 @@ test('keeps features off the UI libraries and out of each other', () => {
   expect(designSystemProblems(feature, imports)).toEqual([
     `${feature} imports the pipeline feature; share it through features/common`,
   ]);
+  const internal = "import { Surface } from '#source/client/design-system/surface';";
+  expect(designSystemProblems(feature, internal)).toEqual([
+    `${feature} imports #source/client/design-system/surface, which is internal to the design system; use Panel, Note, Tile, or another named part`,
+  ]);
+  expect(designSystemProblems(join(client, 'design-system', 'note.tsx'), internal)).toEqual([]);
 });
 
 test('keeps the design system free of the app and its text in the typography primitives', () => {

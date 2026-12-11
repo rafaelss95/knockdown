@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
+import type { Tone } from '#source/client/design-system/tone';
 
 export enum SurfaceElement {
   DIV = 'div',
@@ -16,14 +17,6 @@ export enum SurfaceLook {
   PANEL = 'panel',
   RAIL = 'rail',
   TILE = 'tile',
-}
-
-export enum SurfaceTone {
-  ACTION = 'action',
-  DANGER = 'danger',
-  NEUTRAL = 'neutral',
-  SUCCESS = 'success',
-  WARNING = 'warning',
 }
 
 export function Surface(props: SurfaceProps): ReactNode {
@@ -48,5 +41,5 @@ type SurfaceProps = {
   label?: string | undefined;
   labelledBy?: string | undefined;
   look?: SurfaceLook | undefined;
-  tone?: SurfaceTone | null | undefined;
+  tone?: Tone | null | undefined;
 };

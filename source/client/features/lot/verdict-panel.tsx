@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useId } from 'react';
 import type { LotAnalysis } from '#source/contract/shared';
 import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy';
 import { Callout, CalloutTone } from '#source/client/design-system/callout';
@@ -12,11 +11,9 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
+import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { Separator } from '#source/client/design-system/separator';
-import { Surface, SurfaceLook } from '#source/client/design-system/surface';
 import {
-  Heading,
-  HeadingLevel,
   Paragraph,
   Subheading,
   Text,
@@ -41,12 +38,8 @@ import { isWellAboveNeighborhood } from '#source/domain/neighborhood';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
-  const titleId = useId();
   return (
-    <Surface labelledBy={titleId} look={SurfaceLook.FRAMED}>
-      <Heading id={titleId} isReaderOnly level={HeadingLevel.TWO}>
-        {copy.verdict}
-      </Heading>
+    <Panel isTitleHidden look={PanelStyle.FRAMED} title={copy.verdict}>
       <Stack
         align={Alignment.CENTER}
         direction={Direction.ROW}
@@ -151,7 +144,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
       <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
         {copy.verdictNote}
       </Paragraph>
-    </Surface>
+    </Panel>
   );
 }
 
