@@ -2,29 +2,25 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { DataColumn } from '#source/client/parts/data-table.tsx';
+import type { PrintedParts } from '#source/client/parts/dossier-layout.tsx';
 import type { DossierView, LotPageView } from '#source/contract/api.ts';
 import type { CostLineKind } from '#source/domain/cost-line.ts';
 import type { FieldView } from '#source/domain/lot-evidence.ts';
 import { loadDossier } from '#source/client/api/lots.ts';
-import {
-  copy,
-  costKindLabel,
-  evidenceLabel,
-  lotFieldLabel,
-  lotNumberText,
-} from '#source/client/copy.ts';
+import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy.ts';
 import { useCurrentGroup } from '#source/client/current-group.ts';
-import { formatDateTime, formatMoney } from '#source/client/format.ts';
+import { formatMoney } from '#source/client/format.ts';
 import { useLoadedView } from '#source/client/loaded-view.ts';
-import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { ChecklistPanel } from '#source/client/parts/checklist-panel.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { DebtsSummary } from '#source/client/parts/debts-panel.tsx';
-import { CheckboxField } from '#source/client/parts/fields/checkbox-field.tsx';
-import { FormDialog } from '#source/client/parts/form-dialog.tsx';
-import { Icon, IconKind } from '#source/client/parts/icon.tsx';
+import {
+  DossierDocument,
+  DossierHeader,
+  PrintedPart,
+  PrintPart,
+} from '#source/client/parts/dossier-layout.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
 import { fieldValueText } from '#source/client/parts/lot-facts.tsx';
 import { HistoryPanel } from '#source/client/parts/lot-records.tsx';
@@ -33,8 +29,8 @@ import { ReviewsSummary } from '#source/client/parts/reviews-panel.tsx';
 import { SaleTermsFigures } from '#source/client/parts/sale-terms-panel.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/parts/skeleton.tsx';
 import { TasksPanel } from '#source/client/parts/tasks-panel.tsx';
+import { TitledPanel } from '#source/client/parts/titled-panel.tsx';
 import { VerdictPanel } from '#source/client/parts/verdict-panel.tsx';
-import { groupLotsPath, lotPath } from '#source/client/paths.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 
 const costColumns: readonly DataColumn<CostRow>[] = [
@@ -55,11 +51,6 @@ const factColumns: readonly DataColumn<FieldView>[] = [
   },
   { label: copy.source, value: (entry) => entry.current?.evidence.source ?? '' },
 ];
-
-enum PrintedPart {
-  COST_SHEET = 'costSheet',
-  HISTORY = 'history',
-}
 
 const allParts: PrintedParts = { isCostSheetPrinted: true, isHistoryPrinted: true };
 
@@ -99,81 +90,29 @@ function DossierContent(props: DossierContentProps): ReactNode {
     return true;
   };
   return (
-    <article className="dossier">
-      <header className="dossier-head">
-        <div className="dossier-heading">
-          <nav aria-label={copy.dossier} className="breadcrumb">
-            <a href={groupLotsPath(view.lot.opportunity.groupId)}>{copy.lots}</a>
-            <Icon kind={IconKind.CHEVRON_RIGHT} />
-            <a href={lotPath(view.lot.opportunity.id)}>
-              {lotNumberText(view.lot.opportunity.lot.sourceIdentifier)}
-            </a>
-            <Icon kind={IconKind.CHEVRON_RIGHT} />
-            <span>{copy.dossier}</span>
-          </nav>
-          <h1 className="dossier-title">
-            {copy.dossier} · {lotTitle(view.lot.opportunity.lot)}
-          </h1>
-          <p className="panel-note">
-            {view.lot.opportunity.lot.neighborhood},{' '}
-            {view.lot.opportunity.lot.city ?? copy.locationPending} -{' '}
-            {view.lot.opportunity.lot.state}
-          </p>
-        </div>
-        <div className="dossier-meta">
-          <p>
-            {copy.generatedBy} {view.generatedBy} · {formatDateTime(view.generatedAt)}
-          </p>
-          <p>{copy.breakEvenNote}</p>
-          <FormDialog
-            description={copy.exportDossierText}
-            isSaving={false}
-            onSubmit={exportPdf}
-            problems={[]}
-            submitLabel={copy.generatePdf}
-            title={copy.exportDossier}
-            triggerIcon={IconKind.FILE}
-            triggerLabel={copy.exportDossier}
-            triggerSize={ButtonSize.SMALL}
-            triggerTone={ButtonTone.SECONDARY}
-          >
-            <CheckboxField
-              isDefaultChecked={printed.isCostSheetPrinted}
-              label={copy.includeCostSheet}
-              name={PrintedPart.COST_SHEET}
-            />
-            <CheckboxField
-              isDefaultChecked={printed.isHistoryPrinted}
-              label={copy.includeHistory}
-              name={PrintedPart.HISTORY}
-            />
-          </FormDialog>
-        </div>
-      </header>
+    <DossierDocument>
+      <DossierHeader onExport={exportPdf} printed={printed} view={view} />
       <VerdictPanel analysis={view.lot.analysis} />
       <ResultsPanel analysis={view.lot.analysis} />
-      <div className="print-part" data-print={printed.isCostSheetPrinted ? undefined : 'hidden'}>
+      <PrintPart isHidden={!printed.isCostSheetPrinted}>
         <CostTable view={view.lot} />
-      </div>
-      <section className="panel">
-        <h2>{copy.saleTerms}</h2>
+      </PrintPart>
+      <TitledPanel title={copy.saleTerms}>
         <SaleTermsFigures terms={view.lot.saleTerms} />
-      </section>
+      </TitledPanel>
       <FactsTable view={view.lot} />
       <TasksPanel view={view.lot} />
       <ChecklistPanel onView={props.onLot} view={view.lot} />
-      <section className="panel">
-        <h2>{copy.debtList}</h2>
+      <TitledPanel title={copy.debtList}>
         <DebtsSummary onRemove={null} view={view.lot} />
-      </section>
-      <section className="panel">
-        <h2>{copy.professionalReviews}</h2>
+      </TitledPanel>
+      <TitledPanel title={copy.professionalReviews}>
         <ReviewsSummary view={view.lot} />
-      </section>
-      <div className="print-part" data-print={printed.isHistoryPrinted ? undefined : 'hidden'}>
+      </TitledPanel>
+      <PrintPart isHidden={!printed.isHistoryPrinted}>
         <HistoryPanel view={view.lot} />
-      </div>
-    </article>
+      </PrintPart>
+    </DossierDocument>
   );
 }
 
@@ -194,29 +133,27 @@ function CostTable(props: DossierPartProps): ReactNode {
     });
   }
   return (
-    <section className="panel">
-      <h2>{copy.costSheet}</h2>
+    <TitledPanel title={copy.costSheet}>
       <DataTable
         columns={costColumns}
         name="dossier-costs"
         rowKey={(line) => line.label}
         rows={lines}
       />
-    </section>
+    </TitledPanel>
   );
 }
 
 function FactsTable(props: DossierPartProps): ReactNode {
   return (
-    <section className="panel">
-      <h2>{copy.lotFacts}</h2>
+    <TitledPanel title={copy.lotFacts}>
       <DataTable
         columns={factColumns}
         name="dossier-facts"
         rowKey={(entry) => entry.field}
         rows={props.view.fields}
       />
-    </section>
+    </TitledPanel>
   );
 }
 
@@ -231,11 +168,6 @@ type CostRow = {
   evidence: EvidenceClass;
   kind: CostLineKind;
   label: string;
-};
-
-type PrintedParts = {
-  isCostSheetPrinted: boolean;
-  isHistoryPrinted: boolean;
 };
 
 type DossierPartProps = {
