@@ -14,11 +14,11 @@ async function groupWithLot(): Promise<GroupWithLot> {
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   return { groupId: groupPath.replace('/api/groups/', ''), opportunityId: created.opportunity.id };

@@ -114,7 +114,7 @@ export const copy = {
   archivedLotsNote:
     'Saíram da lista e do quadro, mas nada foi apagado. Desarquivar devolve ao lugar de antes.',
   archivedShort: 'Arquivados',
-  areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 44,25',
+  areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 12,34',
   assumedBrokerage: 'Corretagem (% da venda)',
   assumedCommission: 'Comissão do leiloeiro (% do lance)',
   assumedCondominiumFee: 'Condomínio por mês (R$)',
@@ -370,7 +370,7 @@ export const copy = {
   groupName: 'Nome do grupo',
   groupNameHint: 'O nome aparece no seletor de grupos, nos convites e no e-mail do convite.',
   groupNameLabel: 'Nome',
-  groupNamePlaceholder: 'Ex.: Grupo Aracaju',
+  groupNamePlaceholder: 'Ex.: Grupo Exemplo',
   groupRenamed: 'Grupo renomeado.',
   groupTarget: 'Alvo do grupo',
   groupValue: 'Valor do grupo',
@@ -466,7 +466,7 @@ export const copy = {
   missingPageHelp:
     'O endereço pode estar errado ou a página foi movida. Seus lotes, lances e dados do grupo continuam salvos.',
   missingPageTitle: 'Esta página não existe',
-  moneyHint: 'Apenas números. Ex.: 82.000,00',
+  moneyHint: 'Apenas números. Ex.: 1.234,56',
   moneySuffix: '(R$)',
   monthsColumn: 'Meses',
   monthsToSale: 'Meses até a venda',

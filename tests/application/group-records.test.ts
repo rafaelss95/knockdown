@@ -56,7 +56,7 @@ async function addRecords(ports: Ports, actor: Person, opportunity: Opportunity)
   await recordReview(ports, actor, opportunity.id, {
     profession: Profession.LAWYER,
     professionalName: 'Ana Souza',
-    registrationNumber: 'OAB/SE 1234',
+    registrationNumber: 'OAB/TO 1234',
     reviewedOn: '2026-12-08',
     scope: 'Read the notice and the property record.',
     subjects: [ChecklistItem.LIENS],

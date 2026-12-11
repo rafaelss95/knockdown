@@ -24,7 +24,7 @@ test('lists no group at first and explains how to start', async () => {
   expect(within(dialog).getByLabelText(copy.groupName)).toBeRequired();
   expect(within(dialog).getByLabelText(copy.groupName)).toHaveAttribute(
     'placeholder',
-    'Ex.: Grupo Aracaju',
+    'Ex.: Grupo Exemplo',
   );
   expect(within(dialog).getByText(copy.createGroupHelp)).toBeVisible();
   expect(document.title).toBe('Meus grupos · knockdown');
@@ -34,10 +34,10 @@ test('lists no group at first and explains how to start', async () => {
 test('lists the groups of the person with a link to each one', async () => {
   const { ports } = serveLocalWorker();
   const owner = await signIn(ports, OWNER_EMAIL);
-  const group = await createGroup(ports, owner, 'Sócios de Aracaju');
+  const group = await createGroup(ports, owner, 'Sócios de Cidade Exemplo');
   openApplication('/groups');
   const link = await within(screen.getByRole('main')).findByRole('link', {
-    name: /^Sócios de Aracaju/u,
+    name: /^Sócios de Cidade Exemplo/u,
   });
   expect(link).toHaveAttribute('href', `/groups/${group.id}`);
   expect(
@@ -54,11 +54,11 @@ test('creates a group and opens its page', async () => {
   await screen.findByText(/Crie um grupo/u);
   const dialog = await openDialog(document.body, copy.createGroup);
   fireEvent.input(within(dialog).getByLabelText(copy.groupName), {
-    target: { value: '  Grupo Aracaju  ' },
+    target: { value: '  Grupo Exemplo  ' },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Grupo Aracaju' }),
+    screen.findByRole('heading', { level: 1, name: 'Grupo Exemplo' }),
   ).resolves.toBeVisible();
   await expect(screen.findByText(copy.groupCreated)).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -159,9 +159,9 @@ test('discards a typed form after confirming', async () => {
 test('joins a group with an invitation and declines another', async () => {
   const worker = serveLocalWorker(undefined, INVITEE_EMAIL);
   const owner = apiClient(worker.ports);
-  const aracaju = await newGroupPath(owner);
-  await owner.post(`${aracaju}/invitations`, { email: INVITEE_EMAIL });
-  const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: 'Lagarto' }));
+  const firstGroupPath = await newGroupPath(owner);
+  await owner.post(`${firstGroupPath}/invitations`, { email: INVITEE_EMAIL });
+  const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: 'Cidade Farol' }));
   await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
   openApplication('/groups');
   const join = await openDialog(document.body, copy.joinWithInvitation);
@@ -174,16 +174,16 @@ test('joins a group with an invitation and declines another', async () => {
     within(join).getAllByText(/^Convite de owner · 1 sócio · enviado em \d{2}\/\d{2}$/u),
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const lagarto = within(join).getByText('Lagarto').closest('li') ?? join;
+  const lagarto = within(join).getByText('Cidade Farol').closest('li') ?? join;
   fireEvent.click(within(lagarto).getByRole('button', { name: copy.declineInvitation }));
   await expect(screen.findByText(copy.invitationDeclined)).resolves.toBeVisible();
   await waitFor(() => {
-    expect(within(join).queryByText('Lagarto')).toBeNull();
+    expect(within(join).queryByText('Cidade Farol')).toBeNull();
   });
   fireEvent.click(within(join).getByRole('button', { name: copy.acceptInvitation }));
   await expect(screen.findByText('Você entrou no Partners.')).resolves.toBeVisible();
   await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
-  expect(window.location.pathname).toBe(`${aracaju.replace('/api', '')}/settings`);
+  expect(window.location.pathname).toBe(`${firstGroupPath.replace('/api', '')}/settings`);
 });
 
 test('opens the pending invitations as soon as the invited person enters', async () => {

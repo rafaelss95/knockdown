@@ -78,8 +78,8 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     groupId,
     [
       sampleLot(),
-      sampleLot({ kind: PropertyKind.HOUSE, sourceIdentifier: '8444400000002' }),
-      sampleLot({ sourceIdentifier: '8444400000003' }),
+      sampleLot({ kind: PropertyKind.HOUSE, sourceIdentifier: '2000000000002' }),
+      sampleLot({ sourceIdentifier: '2000000000003' }),
     ],
     'list.csv',
   );
@@ -109,15 +109,20 @@ test('saves the group assumptions and refuses a negative one', async () => {
     client.post(`${groupPath}/assumptions`, {
       appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
       cityPrices: [
-        { city: 'Aracaju', neighborhood: 'Jabotiana', pricePerSquareMeterInCents: 1, state: 'SE' },
-        { city: 'Aracaju', pricePerSquareMeterInCents: 1, state: 'SE' },
+        {
+          city: 'Cidade Exemplo',
+          neighborhood: 'Jasmim',
+          pricePerSquareMeterInCents: 1,
+          state: 'TO',
+        },
+        { city: 'Cidade Exemplo', pricePerSquareMeterInCents: 1, state: 'TO' },
       ],
       monthsToSale: ASSUMED_MONTHS_TO_SALE,
       targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
     }),
   );
   expect(saved.details.group.assumptions.cityPrices.map((price) => price.neighborhood)).toEqual([
-    'Jabotiana',
+    'Jasmim',
     '',
   ]);
   expect(saved.details.group.assumptions).toMatchObject({
@@ -152,21 +157,21 @@ test('changes the members, the saved search, and a decision rule', async () => {
   expect(joined.invitations).toEqual([]);
   const searched = await jsonOf<SettingsView>(
     client.post(`${groupPath}/search`, {
-      cities: ['Aracaju', ' '],
+      cities: ['Cidade Exemplo', ' '],
       kinds: [PropertyKind.APARTMENT],
       maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
       minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
       saleTypes: [SaleType.DIRECT_SALE],
-      states: ['se', ''],
+      states: ['to', ''],
     }),
   );
   expect(searched.details.group.savedSearch).toEqual({
-    cities: ['Aracaju'],
+    cities: ['Cidade Exemplo'],
     kinds: [PropertyKind.APARTMENT],
     maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
     saleTypes: [SaleType.DIRECT_SALE],
-    states: ['SE'],
+    states: ['TO'],
   });
   const ruled = await jsonOf<SettingsView>(
     client.post(`${groupPath}/rules`, {
@@ -184,7 +189,7 @@ test('changes the members, the saved search, and a decision rule', async () => {
   await expect(badKind.json()).resolves.toEqual({ problems: ['request-body'] });
   const badPrice = await client.post(`${groupPath}/search`, { maximumPriceInCents: 1.5 });
   await expect(badPrice.json()).resolves.toEqual({ problems: ['request-body'] });
-  const badCities = await client.post(`${groupPath}/search`, { cities: 'Aracaju' });
+  const badCities = await client.post(`${groupPath}/search`, { cities: 'Cidade Exemplo' });
   await expect(badCities.json()).resolves.toEqual({ problems: ['request-body'] });
   const badCity = await client.post(`${groupPath}/search`, { cities: [1] });
   await expect(badCity.json()).resolves.toEqual({ problems: ['request-body'] });

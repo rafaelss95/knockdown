@@ -62,17 +62,17 @@ test('edits every part of a lot registered by hand and records who changed what'
   expect(lockedLotFields(created.lot)).toEqual([]);
   const edited = await editLot(ports, owner, created.id, {
     ...editOf(manual),
-    address: 'Rua Ilha das Flores, 10',
+    address: 'Rua Fictícia, 10',
     bathroomCount: 1,
     city: '',
     kind: PropertyKind.APARTMENT,
     link: 'https://example.test/lote/0231',
-    neighborhood: 'Farolândia',
+    neighborhood: 'Fênix',
     priceInCents: NEW_PRICE_IN_CENTS,
     saleType: SaleType.JUDICIAL,
   });
   expect(edited.lot).toMatchObject({
-    address: 'Rua Ilha das Flores, 10',
+    address: 'Rua Fictícia, 10',
     bathroomCount: 1,
     city: null,
     kind: PropertyKind.APARTMENT,

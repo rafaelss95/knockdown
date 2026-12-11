@@ -34,7 +34,7 @@ async function groupWithThreeLots(): Promise<GroupSetup> {
   const groupId = groupPath.replace('/api/groups/', '');
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const lots = streets.map((address, index) =>
-    sampleLot({ address, sourceIdentifier: `84444114000${String(index)}` }),
+    sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
   );
   await importLots(worker.ports, owner, groupId, lots, 'list.csv');
   return { groupId, ports: worker.ports };

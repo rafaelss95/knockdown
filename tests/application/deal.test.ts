@@ -209,7 +209,7 @@ test('asks for a professional review until a member records one for every subjec
   const stored = await recordReview(ports, first, opportunity.id, {
     profession: Profession.LAWYER,
     professionalName: ' Ana Souza ',
-    registrationNumber: 'OAB/SE 1234',
+    registrationNumber: 'OAB/TO 1234',
     reviewedOn: '2026-12-08',
     scope: 'Read the notice and the property record.',
     subjects: [
@@ -244,7 +244,7 @@ test('asks for a professional review until a member records one for every subjec
     recordReview(ports, first, opportunity.id, {
       profession: Profession.ACCOUNTANT,
       professionalName: '',
-      registrationNumber: 'CRC/SE 99',
+      registrationNumber: 'CRC/TO 99',
       reviewedOn: '2026-12-08',
       scope: 'Structure',
       subjects: [DealAssumption.PURCHASE_STRUCTURE],

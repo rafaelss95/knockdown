@@ -8,7 +8,7 @@ const PART_ANSWER = {
   problem: null,
   rejectedRows: [],
   skipped: 0,
-  states: ['SE'],
+  states: ['TO'],
   unchanged: 0,
 };
 const LONG_LIST_LINE_COUNT = 150;

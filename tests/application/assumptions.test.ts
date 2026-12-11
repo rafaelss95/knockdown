@@ -386,10 +386,10 @@ test('estimates the sale price and the renovation from the area of the lot', asy
     groupAssumptions({
       cityPrices: [
         {
-          city: ' aracaju ',
+          city: ' cidade exemplo ',
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-          state: 'se',
+          state: 'to',
         },
       ],
       renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
@@ -409,10 +409,10 @@ test('prices rural lots and parking spaces without the urban price per square me
       groupAssumptions({
         cityPrices: [
           {
-            city: 'Aracaju',
+            city: 'Cidade Exemplo',
             neighborhood: '',
             pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-            state: 'SE',
+            state: 'TO',
           },
         ],
         renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
@@ -433,10 +433,10 @@ test('keeps the appraisal estimate when it is lower or the lot has no area', asy
       appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS,
       cityPrices: [
         {
-          city: 'Aracaju',
+          city: 'Cidade Exemplo',
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-          state: 'SE',
+          state: 'TO',
         },
       ],
     }),
@@ -460,10 +460,10 @@ test('refuses a city price without a two-letter state', async () => {
       groupAssumptions({
         cityPrices: [
           {
-            city: 'Aracaju',
+            city: 'Cidade Exemplo',
             neighborhood: '',
             pricePerSquareMeterInCents: 1,
-            state: 'Sergipe',
+            state: 'Tocantins',
           },
         ],
       }),
@@ -528,38 +528,38 @@ test('the daily job sends nothing when no lot is worth buying', async () => {
 
 test('the daily job checks the CAIXA list of every state in the saved search', async () => {
   const { groupId, owner, ports } = await importedLot(emptyAssumptions());
-  await saveSearch(ports, owner, groupId, { ...openSearch(), states: ['SE', 'AL'] });
+  await saveSearch(ports, owner, groupId, { ...openSearch(), states: ['TO', 'PI'] });
   const checked: string[] = [];
   const listProbe: ListProbe = {
     check: async (state) => {
       checked.push(state);
-      return { isAvailable: state === 'SE', status: OK_STATUS };
+      return { isAvailable: state === 'TO', status: OK_STATUS };
     },
   };
   await runDailyJob({ ...ports, listProbe });
-  expect(checked).toEqual(['SE', 'AL']);
+  expect(checked).toEqual(['TO', 'PI']);
   const feed = await ports.activities.feed(groupId, [ActivityKind.LIST_CHECKED], LIST_CHECK_COUNT);
   expect(feed.map((activity) => activity.detail)).toEqual([
-    { isAvailable: 0, state: 'AL', status: OK_STATUS },
-    { isAvailable: 1, state: 'SE', status: OK_STATUS },
+    { isAvailable: 0, state: 'PI', status: OK_STATUS },
+    { isAvailable: 1, state: 'TO', status: OK_STATUS },
   ]);
 });
 
 test('prefers the price of the neighborhood of the lot over the price of its city', async () => {
   const cityWide = {
-    city: 'Aracaju',
+    city: 'Cidade Exemplo',
     neighborhood: '',
     pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-    state: 'SE',
+    state: 'TO',
   };
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({
       cityPrices: [
         cityWide,
-        { ...cityWide, neighborhood: 'Atalaia', pricePerSquareMeterInCents: 1 },
+        { ...cityWide, neighborhood: 'Aurora', pricePerSquareMeterInCents: 1 },
         {
           ...cityWide,
-          neighborhood: ' jabotiana ',
+          neighborhood: ' jasmim ',
           pricePerSquareMeterInCents: NEIGHBORHOOD_PRICE_IN_CENTS,
         },
       ],
@@ -574,16 +574,16 @@ test('falls back to the price of the city when the neighborhood has none', async
     groupAssumptions({
       cityPrices: [
         {
-          city: 'Aracaju',
-          neighborhood: 'Atalaia',
+          city: 'Cidade Exemplo',
+          neighborhood: 'Aurora',
           pricePerSquareMeterInCents: 1,
-          state: 'SE',
+          state: 'TO',
         },
         {
-          city: 'Aracaju',
+          city: 'Cidade Exemplo',
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-          state: 'SE',
+          state: 'TO',
         },
       ],
     }),

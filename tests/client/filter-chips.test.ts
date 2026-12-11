@@ -27,7 +27,7 @@ test('turns every active filter into a chip that removes only itself', () => {
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: AUCTION_DAY_COUNT,
-    city: 'Aracaju',
+    city: 'Cidade Exemplo',
     columns: [PipelineColumn.DISCOVERED],
     floorNumber: 0,
     hasElevator: true,
@@ -40,9 +40,9 @@ test('turns every active filter into a chip that removes only itself', () => {
     minimumBedroomCount: ROOM_COUNT,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT,
     minimumParkingSpaceCount: 1,
-    neighborhood: 'Atalaia',
+    neighborhood: 'Aurora',
     saleTypes: [SaleType.JUDICIAL],
-    state: 'SE',
+    state: 'TO',
     verdicts: [Verdict.WORTHWHILE, Verdict.LOSS],
   };
   const chips = filterChips(filter);
@@ -52,9 +52,9 @@ test('turns every active filter into a chip that removes only itself', () => {
     expect.any(String),
     'Apartamento',
     expect.any(String),
-    'Estado: Sergipe',
-    'Cidade: Aracaju',
-    'Bairro: Atalaia',
+    'Estado: Tocantins',
+    'Cidade: Cidade Exemplo',
+    'Bairro: Aurora',
     'Leilão em até 7 dias',
     expect.stringMatching(/^Preço: até R\$\s300\.000$/u),
     'Área: a partir de 50,00 m²',

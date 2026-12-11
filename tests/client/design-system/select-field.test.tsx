@@ -10,15 +10,15 @@ test('locks a select with its reason and shows its hint', () => {
         hint="Estado do imóvel"
         label="Estado"
         name="state"
-        options={[{ label: 'Sergipe', value: 'SE' }]}
-        value="SE"
+        options={[{ label: 'Tocantins', value: 'TO' }]}
+        value="TO"
       />
       <SelectField isExample label="Cidade" options={[]} />
     </form>,
   );
-  expect(screen.getByLabelText('Estado')).toHaveTextContent('Sergipe');
+  expect(screen.getByLabelText('Estado')).toHaveTextContent('Tocantins');
   expect(screen.getByText('Estado do imóvel')).toBeVisible();
   expect(screen.getByText('Selecione')).toBeInTheDocument();
   const form = container.querySelector('form') ?? document.createElement('form');
-  expect(new FormData(form).get('state')).toBe('SE');
+  expect(new FormData(form).get('state')).toBe('TO');
 });

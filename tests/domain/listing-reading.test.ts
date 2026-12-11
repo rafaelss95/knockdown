@@ -12,17 +12,17 @@ const APARTMENT_FLOOR_NUMBER = 3;
 const APARTMENT_BEDROOM_COUNT = 2;
 const LANCESE_TEXT = [
   '61ª Hasta Pública do Tribunal Regional do Trabalho da 20ª Região - Lote 001',
-  'RECANTO DAS CHÁCARAS - POVOADO ROBALO - ARACAJU/SE',
+  'RECANTO DAS CHÁCARAS - POVOADO ROBALO - CIDADE EXEMPLO/TO',
   'Venda Direta R$720.000,00',
   'Valor de Avaliação: R$1.200.000,00',
   'LEILÃO JUDICIAL Online',
-  'Cidade: Aracaju/SE',
-  'Endereço: Rua José Honorino Gama, 268',
-  'Matrícula: 16.357 do 5º Ofício da Comarca de Aracaju',
+  'Cidade: Cidade Exemplo/TO',
+  'Endereço: Rua Exemplo Dois, 200',
+  'Matrícula: 12.345 do 1º Ofício da Comarca de Cidade Exemplo',
   'Descrição: lote no 14, da Quadra A, com área de 1.090,00 m², medindo 54 m de frente.',
 ].join('\n');
 const APARTMENT_TEXT =
-  'Apartamento residencial no 3º andar, 2 quartos, 1 banheiro, 1 vaga de garagem coberta, 44,25 m² de área privativa. Lance mínimo: R$ 82.000,00. Leilão extrajudicial. Bairro: Jabotiana, Aracaju';
+  'Apartamento residencial no 3º andar, 2 quartos, 1 banheiro, 1 vaga de garagem coberta, 44,25 m² de área privativa. Lance mínimo: R$ 82.000,00. Leilão extrajudicial. Bairro: Jasmim, Cidade Exemplo';
 
 test('reads the values of an auctioneer page with the passage each came from', () => {
   const suggestions = listingSuggestions(LANCESE_TEXT);
@@ -36,11 +36,11 @@ test('reads the values of an auctioneer page with the passage each came from', (
   expect(byField.get(ListingField.SALE_TYPE)?.value).toBe(SaleType.JUDICIAL);
   expect(byField.get(ListingField.KIND)?.value).toBe(PropertyKind.LAND);
   expect(byField.get(ListingField.TOTAL_AREA)?.value).toBe(LANCESE_AREA_IN_SQUARE_DECIMETERS);
-  expect(byField.get(ListingField.CITY)?.value).toBe('Aracaju');
-  expect(byField.get(ListingField.STATE)?.value).toBe('SE');
-  expect(byField.get(ListingField.ADDRESS)?.value).toBe('Rua José Honorino Gama, 268');
+  expect(byField.get(ListingField.CITY)?.value).toBe('Cidade Exemplo');
+  expect(byField.get(ListingField.STATE)?.value).toBe('TO');
+  expect(byField.get(ListingField.ADDRESS)?.value).toBe('Rua Exemplo Dois, 200');
   expect(byField.get(ListingField.RECORD_NUMBER)?.value).toBe(
-    '16.357 do 5º Ofício da Comarca de Aracaju',
+    '12.345 do 1º Ofício da Comarca de Cidade Exemplo',
   );
   expect(String(byField.get(ListingField.DESCRIPTION)?.value)).toMatch(/^lote no 14, da Quadra A/u);
   expect(byField.get(ListingField.DESCRIPTION)?.quote).toMatch(/^Descrição: lote no 14.{20,}…$/u);
@@ -60,10 +60,11 @@ test('reads rooms, floor, parking, and private area from an ad', () => {
   expect(byField.get(ListingField.PRIVATE_AREA)).toBe(PRIVATE_AREA_IN_SQUARE_DECIMETERS);
   expect(byField.get(ListingField.PRICE)).toBe(APARTMENT_PRICE_IN_CENTS);
   expect(byField.get(ListingField.SALE_TYPE)).toBe(SaleType.EXTRAJUDICIAL);
-  expect(byField.get(ListingField.NEIGHBORHOOD)).toBe('Jabotiana');
-  expect(
-    listingSuggestions('Cidade: Nossa Senhora do Socorro/SE').map((entry) => entry.value),
-  ).toEqual(['Nossa Senhora do Socorro', 'SE']);
+  expect(byField.get(ListingField.NEIGHBORHOOD)).toBe('Jasmim');
+  expect(listingSuggestions('Cidade: Cidade Vizinha/TO').map((entry) => entry.value)).toEqual([
+    'Cidade Vizinha',
+    'TO',
+  ]);
 });
 
 test('reads the ground floor and finds nothing in an unrelated text', () => {

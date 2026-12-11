@@ -116,17 +116,17 @@ async function importQueryCounts(lotCount: number): Promise<ImportQueryCounts> {
 
 test('imports a list, skips lots outside the search, and records changes as versions', async () => {
   const { group, owner, ports } = await setup();
-  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: ['Aracaju'] });
+  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: ['Cidade Exemplo'] });
   const inside = sampleLot();
-  const outside = sampleLot({ city: 'Lagarto', sourceIdentifier: '8444400000001' });
-  const first = await importLots(ports, owner, group.id, [inside, outside], 'list-se.csv');
-  const repeated = await importLots(ports, owner, group.id, [inside, outside], 'list-se.csv');
+  const outside = sampleLot({ city: 'Cidade Farol', sourceIdentifier: '2000000000001' });
+  const first = await importLots(ports, owner, group.id, [inside, outside], 'list-to.csv');
+  const repeated = await importLots(ports, owner, group.id, [inside, outside], 'list-to.csv');
   const changed = await importLots(
     ports,
     owner,
     group.id,
     [{ ...inside, priceInCents: NEW_PRICE_IN_CENTS }],
-    'list-se-2.csv',
+    'list-to-2.csv',
   );
   expect({ changed, first, repeated }).toEqual({
     changed: { changed: 1, created: 0, delisted: 0, skipped: 0, unchanged: 0 },
@@ -147,7 +147,7 @@ test('marks a lot missing from a later list of the same state and restores it wh
   const { group, owner, ports } = await setup();
   const lot = sampleLot();
   await importLots(ports, owner, group.id, [lot], 'first.csv');
-  const other = sampleLot({ sourceIdentifier: '8444400000002' });
+  const other = sampleLot({ sourceIdentifier: '2000000000002' });
   const later = await importLots(ports, owner, group.id, [other], 'second.csv');
   expect(later.delisted).toBe(1);
   await expect(
@@ -171,7 +171,7 @@ test('logs the file, the states, and the rows the import could not read', async 
   );
   const [latest] = await ports.activities.recent(group.id, 1);
   expect(latest).toMatchObject({
-    detail: { origin: 'lists.csv', rejected: REJECTED_ROW_COUNT, states: 'RJ SE' },
+    detail: { origin: 'lists.csv', rejected: REJECTED_ROW_COUNT, states: 'RJ TO' },
     kind: ActivityKind.LIST_IMPORTED,
   });
 });
@@ -230,14 +230,14 @@ test('imports a list in parts with the same result as one import', async () => {
   const whole = await setup();
   const parted = await setup();
   for (const { group, owner, ports } of [whole, parted]) {
-    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: ['Aracaju'] });
+    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: ['Cidade Exemplo'] });
   }
-  const repriced = sampleLot({ sourceIdentifier: '8444400000001' });
-  const kept = sampleLot({ sourceIdentifier: '8444400000002' });
-  const dropped = sampleLot({ sourceIdentifier: '8444400000003' });
-  const outside = sampleLot({ city: 'Lagarto', sourceIdentifier: '8444400000004' });
-  const otherState = sampleLot({ sourceIdentifier: '8444400000005', state: 'AL' });
-  const added = sampleLot({ sourceIdentifier: '8444400000006' });
+  const repriced = sampleLot({ sourceIdentifier: '2000000000001' });
+  const kept = sampleLot({ sourceIdentifier: '2000000000002' });
+  const dropped = sampleLot({ sourceIdentifier: '2000000000003' });
+  const outside = sampleLot({ city: 'Cidade Farol', sourceIdentifier: '2000000000004' });
+  const otherState = sampleLot({ sourceIdentifier: '2000000000005', state: 'PI' });
+  const added = sampleLot({ sourceIdentifier: '2000000000006' });
   const firstList = [repriced, kept, dropped, outside, otherState];
   const secondList = [{ ...repriced, priceInCents: NEW_PRICE_IN_CENTS }, kept, outside, added];
   const wholeSummaries: ImportSummary[] = [];
@@ -267,7 +267,7 @@ test('leaves the list flags and the list activity to the end of an import in par
   const { group, owner, ports } = await setup();
   const lot = sampleLot();
   await importLots(ports, owner, group.id, [lot], 'first.csv');
-  const other = sampleLot({ sourceIdentifier: '8444400000002' });
+  const other = sampleLot({ sourceIdentifier: '2000000000002' });
   const summary = await importListPart(ports, owner, group.id, [other], 'second.csv');
   expect(summary).toEqual({ changed: 0, created: 1, delisted: 0, skipped: 0, unchanged: 0 });
   await expect(
@@ -313,7 +313,7 @@ test('refuses a part or the end of an import from a person outside the group', a
       listedIdentifiers: [],
       origin: 'list.csv',
       rejectedRowCount: 0,
-      states: ['SE'],
+      states: ['TO'],
       summary: { changed: 0, created: 0, delisted: 0, skipped: 0, unchanged: 0 },
     }),
   ).rejects.toBeInstanceOf(AbsentResourceError);
@@ -334,7 +334,7 @@ test('imports a part and ends a list in the same number of queries however many 
         listedIdentifiers: [],
         origin: 'list.csv',
         rejectedRowCount: 0,
-        states: ['SE'],
+        states: ['TO'],
         summary: { changed: 0, created: lotCount, delisted: 0, skipped: 0, unchanged: 0 },
       }),
     );

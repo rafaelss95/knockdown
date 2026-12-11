@@ -28,11 +28,11 @@ async function openNewLot(): Promise<string> {
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   await import('#source/client/features/lot/lot-screen');
@@ -161,7 +161,7 @@ test('saves the sale terms and lists their versions', async () => {
   await openNewLot();
   expect(screen.getByText(copy.auctionDatesPending)).toBeVisible();
   const terms = await openDialog(section(copy.saleTerms), 'Alterar condições de venda');
-  type(within(terms).getByLabelText(copy.auctioneer), 'Leilões Sergipe');
+  type(within(terms).getByLabelText(copy.auctioneer), 'Leiloeiro Exemplo');
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText(copy.stageTime).at(0) ?? terms, '10:00');
   type(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0) ?? terms, '1,2,3');
@@ -173,7 +173,7 @@ test('saves the sale terms and lists their versions', async () => {
   await waitFor(() => {
     expect(section(copy.saleTerms)).toHaveTextContent(copy.saleTermsHistory);
   });
-  expect(section(copy.saleTerms)).toHaveTextContent('Leilões Sergipe');
+  expect(section(copy.saleTerms)).toHaveTextContent('Leiloeiro Exemplo');
   expect(screen.getByText('1ª praça · 10/01 · faltam 32 dias')).toHaveAttribute(
     'data-tone',
     'warning',

@@ -29,11 +29,11 @@ async function newLotId(worker: ReturnType<typeof serveLocalWorker>): Promise<st
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   return created.opportunity.id;

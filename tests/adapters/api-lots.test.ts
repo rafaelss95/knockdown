@@ -46,11 +46,11 @@ async function newLotPath(client: ApiClient, groupPath: string): Promise<string>
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   return `/api/opportunities/${created.opportunity.id}`;
@@ -70,9 +70,9 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   const lotPath = await newLotPath(client, groupPath);
   const view = await jsonOf<LotPageView>(client.get(lotPath));
   expect(view.opportunity.lot).toMatchObject({
-    city: 'Aracaju',
+    city: 'Cidade Exemplo',
     priceInCents: PRICE_IN_CENTS,
-    state: 'SE',
+    state: 'TO',
   });
   const simulated = await jsonOf<SimulationView>(
     client.get(`${lotPath}/simulation?bid=${String(SIMULATED_BID_IN_CENTS)}`),
@@ -87,14 +87,14 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   expect(csv.headers.get('Content-Type')).toContain('text/csv');
   await expect(csv.text()).resolves.toContain('label,group,kind,timing,evidence,source,amount');
   await expect(
-    problemsOf(client.post(`${groupPath}/opportunities`, { address: 'x', state: 'Sergipe' })),
+    problemsOf(client.post(`${groupPath}/opportunities`, { address: 'x', state: 'Tocantins' })),
   ).resolves.toEqual(['state']);
   await expect(
     problemsOf(
       client.post(`${groupPath}/opportunities`, {
         address: 'x',
         floorNumber: OUT_OF_RANGE_FLOOR_NUMBER,
-        state: 'SE',
+        state: 'TO',
       }),
     ),
   ).resolves.toEqual(['floor']);
@@ -275,7 +275,7 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
     client.post(`${lotPath}/reviews`, {
       profession: 'lawyer',
       professionalName: 'Ana Souza',
-      registrationNumber: 'OAB/SE 1234',
+      registrationNumber: 'OAB/TO 1234',
       reviewedOn: '2026-12-08',
       scope: 'Company structure fits the notice',
       subjects: ['purchase-structure', 'liens'],
@@ -421,7 +421,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
 test('imports a list through the API and ends it with the result', async () => {
   const client = apiClient(testPorts());
   const groupPath = await newGroupPath(client);
-  const file = readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-se.csv'));
+  const file = readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv'));
   const lines = decodeListFile(file).split(/\r?\n/u);
   const head = lines.slice(0, HEAD_LINE_COUNT);
   const parts: ImportPartView[] = [];
@@ -432,7 +432,7 @@ test('imports a list through the API and ends it with the result', async () => {
           firstLineNumber: start + 1,
           head,
           lines: lines.slice(start, start + PART_LINE_COUNT),
-          origin: 'list-se.csv',
+          origin: 'list-to.csv',
         }),
       ),
     );
@@ -443,10 +443,10 @@ test('imports a list through the API and ends it with the result', async () => {
       changed: 0,
       created,
       listedIdentifiers: parts.flatMap((part) => part.listedIdentifiers),
-      origin: 'list-se.csv',
+      origin: 'list-to.csv',
       rejectedRows: parts.flatMap((part) => part.rejectedRows),
       skipped: 0,
-      states: ['SE'],
+      states: ['TO'],
       unchanged: 0,
     }),
   );
@@ -455,7 +455,9 @@ test('imports a list through the API and ends it with the result', async () => {
     { lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' },
   ]);
   const finishProblems = await Promise.all([
-    problemsOf(client.post(`${groupPath}/import/finish`, { origin: 'x.csv', states: ['Sergipe'] })),
+    problemsOf(
+      client.post(`${groupPath}/import/finish`, { origin: 'x.csv', states: ['Tocantins'] }),
+    ),
     problemsOf(
       client.post(`${groupPath}/import/finish`, {
         changed: 0,

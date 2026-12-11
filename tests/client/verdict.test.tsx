@@ -69,11 +69,11 @@ async function judgedLotFor(
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
       appraisalValueInCents: APPRAISAL_IN_CENTS,
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   return {
@@ -139,11 +139,11 @@ test('sums up the lots worth buying at the top of the list', async () => {
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
       address: 'Rua B, 2',
       appraisalValueInCents: APPRAISAL_IN_CENTS,
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: SECOND_STAGE_PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   await apiClient(worker.ports).post(`/api/opportunities/${created.opportunity.id}/sale-terms`, {
@@ -251,10 +251,10 @@ test('saves a sale price per square meter for a city', async () => {
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: copy.assumptions });
   const panel = await openDialog(section(copy.assumptions), 'Editar premissas');
-  fireEvent.input(within(panel).getByLabelText(copy.city), { target: { value: 'Aracaju' } });
-  fireEvent.input(within(panel).getByLabelText(copy.state), { target: { value: 'se' } });
+  fireEvent.input(within(panel).getByLabelText(copy.city), { target: { value: 'Cidade Exemplo' } });
+  fireEvent.input(within(panel).getByLabelText(copy.state), { target: { value: 'to' } });
   fireEvent.input(within(panel).getByLabelText(copy.neighborhood), {
-    target: { value: 'Jabotiana' },
+    target: { value: 'Jasmim' },
   });
   fireEvent.input(within(panel).getByLabelText(copy.pricePerSquareMeter), {
     target: { value: '2.500,00' },
@@ -267,8 +267,8 @@ test('saves a sale price per square meter for a city', async () => {
   const saved = await openDialog(section(copy.assumptions), 'Editar premissas');
   expect(within(saved).getAllByLabelText(copy.state)).toHaveLength(CITY_ROW_COUNT);
   const [state] = within(saved).getAllByLabelText(copy.state);
-  expect(state).toHaveValue('SE');
-  expect(within(saved).getAllByLabelText(copy.neighborhood)[0]).toHaveValue('Jabotiana');
+  expect(state).toHaveValue('TO');
+  expect(within(saved).getAllByLabelText(copy.neighborhood)[0]).toHaveValue('Jasmim');
   expect(within(saved).getAllByLabelText(copy.pricePerSquareMeter)[0]).toHaveValue('2.500,00');
   expect(within(saved).getByLabelText(copy.assumedRenovationPerSquareMeter)).toHaveValue('300,00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

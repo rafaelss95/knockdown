@@ -10,7 +10,7 @@ import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const DISCARDED_COUNT = 2;
 const ARCHIVED_COUNT = 2;
-const SOURCE_IDENTIFIERS = ['8444400000001', '8444400000002', '8444400000003'] as const;
+const SOURCE_IDENTIFIERS = ['2000000000001', '2000000000002', '2000000000003'] as const;
 
 test('says why each lot in the discarded column is there and leaves the others out', async () => {
   const ports = testPorts();

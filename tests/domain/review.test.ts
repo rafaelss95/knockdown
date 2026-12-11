@@ -19,7 +19,7 @@ function lawyerReview(overrides: Partial<ProfessionalReview> = {}): Professional
   return {
     profession: Profession.LAWYER,
     professionalName: 'Ana Souza',
-    registrationNumber: 'OAB/SE 1234',
+    registrationNumber: 'OAB/TO 1234',
     reviewedOn: '2026-12-08',
     scope: 'Read the notice and the property record. No lien survives the sale.',
     subjects: [ChecklistItem.LIENS],

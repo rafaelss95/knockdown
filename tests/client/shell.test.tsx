@@ -180,11 +180,13 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
 test('switches the group from the selector beside the brand and keeps the screen', async () => {
   const worker = serveLocalWorker();
   const owner = await signIn(worker.ports, 'owner@example.test');
-  const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
+  const first = await createGroup(worker.ports, owner, 'Sócios de Cidade Exemplo');
   const second = await createGroup(worker.ports, owner, 'Família');
   open(`/groups/${first.id}/pipeline`);
-  fireEvent.click(await within(appBar()).findByRole('button', { name: 'Sócios de Aracaju' }));
-  const current = await screen.findByRole('menuitem', { name: 'Sócios de Aracaju' });
+  fireEvent.click(
+    await within(appBar()).findByRole('button', { name: 'Sócios de Cidade Exemplo' }),
+  );
+  const current = await screen.findByRole('menuitem', { name: 'Sócios de Cidade Exemplo' });
   expect(current).toHaveAttribute('aria-current', 'true');
   expect(current).toHaveAttribute('href', `/groups/${first.id}/pipeline`);
   expect(screen.getByRole('menuitem', { name: 'Família' })).toHaveAttribute(
@@ -206,12 +208,14 @@ test('switches the group from the selector beside the brand and keeps the screen
 test('switches to the lots of another group from a lot page', async () => {
   const worker = serveLocalWorker();
   const owner = await signIn(worker.ports, 'owner@example.test');
-  const first = await createGroup(worker.ports, owner, 'Sócios de Aracaju');
+  const first = await createGroup(worker.ports, owner, 'Sócios de Cidade Exemplo');
   const second = await createGroup(worker.ports, owner, 'Família');
   await importLots(worker.ports, owner, first.id, [sampleLot()], 'list.csv');
   const [opportunity] = await worker.ports.opportunities.forGroup(first.id);
   open(`/opportunities/${opportunity?.id ?? ''}`);
-  fireEvent.click(await within(appBar()).findByRole('button', { name: 'Sócios de Aracaju' }));
+  fireEvent.click(
+    await within(appBar()).findByRole('button', { name: 'Sócios de Cidade Exemplo' }),
+  );
   await expect(screen.findByRole('menuitem', { name: 'Família' })).resolves.toHaveAttribute(
     'href',
     `/groups/${second.id}`,

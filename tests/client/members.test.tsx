@@ -119,11 +119,11 @@ test('lets the admin rename the group and shows the admin in the summary', async
   await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome de 1 a 60 caracteres.',
   );
-  fireEvent.input(name, { target: { value: 'Grupo Aracaju' } });
+  fireEvent.input(name, { target: { value: 'Grupo Exemplo' } });
   fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await dialogClosed();
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Grupo Aracaju' }),
+    screen.findByRole('heading', { level: 1, name: 'Grupo Exemplo' }),
   ).resolves.toBeVisible();
   await expect(screen.findByText(copy.groupRenamed)).resolves.toBeVisible();
 });

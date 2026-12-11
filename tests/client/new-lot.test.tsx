@@ -17,12 +17,12 @@ const FULL_LISTING = [
   'Apartamento no 4º andar, 2 banheiros, 1 vaga, área total: 60,00 m²',
   'Lance mínimo: R$ 82.000,00 - Leilão extrajudicial',
   'Endereço: Rua das Flores, 10',
-  'Bairro: Jabotiana',
-  'Matrícula: 16.357 do 5º Ofício',
+  'Bairro: Jasmim',
+  'Matrícula: 12.345 do 1º Ofício',
   'Descrição: Apartamento com varanda e vista para o rio.',
 ].join('\n');
 const LISTING =
-  'Casa com 2 quartos e 44,25 m² de área privativa. Valor de Avaliação: R$ 150.000,00. Cidade: Aracaju/SE';
+  'Casa com 2 quartos e 44,25 m² de área privativa. Valor de Avaliação: R$ 150.000,00. Cidade: Cidade Exemplo/TO';
 
 function type(label: string, value: string): void {
   fireEvent.input(screen.getByLabelText(label), { target: { value } });
@@ -58,8 +58,8 @@ test('adds a lot by hand and opens it', async () => {
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite o estado com duas letras, como SE.',
   );
-  await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
-  type('Cidade', 'Aracaju');
+  await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
+  type('Cidade', 'Cidade Exemplo');
   type('Preço mínimo da 1ª praça (R$)', '120.000,00');
   await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.LAND));
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
@@ -99,8 +99,8 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
   type('Logradouro', 'Rua da Garagem');
   type('Número', '1');
-  await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
-  type('Cidade', 'Aracaju');
+  await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
+  type('Cidade', 'Cidade Exemplo');
   type('Preço mínimo da 1ª praça (R$)', '20.000,00');
   await chooseOption(
     screen.getByLabelText(copy.kind),
@@ -115,8 +115,8 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
   type('Logradouro', 'Rua Sem Nome');
   type('Número', '2');
-  await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
-  type('Cidade', 'Aracaju');
+  await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
+  type('Cidade', 'Cidade Exemplo');
   type('Preço mínimo da 1ª praça (R$)', '30.000,00');
   await chooseOption(
     screen.getByLabelText(copy.kind),
@@ -133,7 +133,7 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
   const owner = await signIn(worker.ports, 'owner@example.test');
-  const city = 'Nossa Senhora do Socorro';
+  const city = 'Cidade Vizinha';
   await createOpportunity(
     worker.ports,
     owner,
@@ -144,7 +144,7 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
   type('Logradouro', 'Rua Nova');
   type('Número', '9');
-  await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
+  await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
   type('Cidade', city);
   type('Preço mínimo da 1ª praça (R$)', '90.000,00');
   await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.HOUSE));
@@ -166,8 +166,13 @@ test('fills the address from the CEP and locks what it brought', async () => {
   const worker = serveLocalWorker({
     ...testPorts(),
     places: {
-      address: async () => ({ city: 'Aracaju', neighborhood: '', state: 'SE', street: 'Rua Nova' }),
-      cities: async () => ['Aracaju', 'Lagarto'],
+      address: async () => ({
+        city: 'Cidade Exemplo',
+        neighborhood: '',
+        state: 'TO',
+        street: 'Rua Nova',
+      }),
+      cities: async () => ['Cidade Exemplo', 'Cidade Farol'],
     },
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
@@ -183,9 +188,9 @@ test('fills the address from the CEP and locks what it brought', async () => {
   expect(screen.getByLabelText(copy.street)).toBeDisabled();
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('');
   expect(screen.getByLabelText(copy.neighborhood)).toBeEnabled();
-  expect(screen.getByLabelText(copy.state)).toHaveTextContent('Sergipe');
+  expect(screen.getByLabelText(copy.state)).toHaveTextContent('Tocantins');
   await waitFor(() => {
-    expect(screen.getByLabelText(copy.city)).toHaveTextContent('Aracaju');
+    expect(screen.getByLabelText(copy.city)).toHaveTextContent('Cidade Exemplo');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type('Bairro', 'Centro');
@@ -196,7 +201,7 @@ test('fills the address from the CEP and locks what it brought', async () => {
   await screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.lot.address).toBe('Rua Nova, 9, Apto 302 · CEP 49000-000');
-  expect(opportunity?.lot.city).toBe('Aracaju');
+  expect(opportunity?.lot.city).toBe('Cidade Exemplo');
   expect(opportunity?.lot.neighborhood).toBe('Centro');
   expect(opportunity?.lot.floorNumber).toBe(FLOOR_NUMBER);
 });
@@ -206,9 +211,9 @@ test('clears the city and the neighborhood when the state changes and unlocks on
     ...testPorts(),
     places: {
       address: async () => ({
-        city: 'Aracaju',
+        city: 'Cidade Exemplo',
         neighborhood: 'Centro',
-        state: 'SE',
+        state: 'TO',
         street: 'Rua Nova',
       }),
       cities: async () => [],
@@ -225,7 +230,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
     expect(screen.getByLabelText(copy.neighborhood)).toBeEnabled();
   });
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('Centro');
-  await chooseOption(screen.getByLabelText(copy.state), 'Alagoas');
+  await chooseOption(screen.getByLabelText(copy.state), 'Piauí');
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('');
   expect(screen.getByLabelText(copy.city)).toHaveValue('');
   expect(screen.getByLabelText(copy.city)).toBeEnabled();
@@ -288,7 +293,7 @@ test('reads the link, fills the form, and shows where each value came from', asy
   );
   expect(screen.getByLabelText('Avaliação (R$)')).toHaveValue('150.000,00');
   expect(screen.getByLabelText(copy.privateAreaLabel)).toHaveValue('44,25');
-  expect(screen.getByLabelText(copy.state)).toHaveTextContent('Sergipe');
+  expect(screen.getByLabelText(copy.state)).toHaveTextContent('Tocantins');
   expect(screen.getByLabelText(copy.kind)).toHaveTextContent(propertyKindLabel(PropertyKind.HOUSE));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   type('Quartos', '3');
@@ -321,7 +326,7 @@ test('fills every kind of value the reader finds and saves them with the lot', a
   type('Link', 'https://leiloes.example.test/lote/7');
   await expect(screen.findByText(/^Preenchemos 11 campos/u)).resolves.toBeVisible();
   expect(screen.getByLabelText(copy.street)).toHaveValue('Rua das Flores, 10');
-  expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('Jabotiana');
+  expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('Jasmim');
   expect(screen.getByLabelText(copy.floor)).toHaveValue('4');
   expect(screen.getByLabelText(copy.filterBathrooms)).toHaveValue('2');
   expect(screen.getByLabelText(copy.garage)).toHaveValue('1');
@@ -330,18 +335,18 @@ test('fills every kind of value the reader finds and saves them with the lot', a
   expect(screen.getByLabelText(copy.saleType)).toHaveTextContent(
     saleTypeLabel(SaleType.EXTRAJUDICIAL),
   );
-  expect(screen.getByLabelText(copy.recordNumberLabel)).toHaveValue('16.357 do 5º Ofício');
+  expect(screen.getByLabelText(copy.recordNumberLabel)).toHaveValue('12.345 do 1º Ofício');
   expect(screen.getByLabelText(copy.description)).toHaveValue(
     'Apartamento com varanda e vista para o rio.',
   );
-  await chooseOption(screen.getByLabelText(copy.state), 'Sergipe');
+  await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('');
   expect(screen.getByLabelText(copy.neighborhood)).not.toHaveAccessibleDescription(/Veio do link/u);
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /^Apartamento · /u }),
   ).resolves.toBeVisible();
-  expect(screen.getByText('16.357 do 5º Ofício')).toBeVisible();
+  expect(screen.getByText('12.345 do 1º Ofício')).toBeVisible();
   expect(screen.getByText('Apartamento com varanda e vista para o rio.')).toBeVisible();
 });
 

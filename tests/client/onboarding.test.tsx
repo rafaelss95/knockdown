@@ -14,7 +14,7 @@ const FONT_FILE_COUNT = 2;
 async function groupOfOwner(): Promise<string> {
   const { ports } = serveLocalWorker();
   const owner = await signIn(ports, OWNER_EMAIL);
-  const group = await createGroup(ports, owner, 'Aracaju');
+  const group = await createGroup(ports, owner, 'Exemplo');
   return group.id;
 }
 
@@ -22,7 +22,7 @@ test('opens the onboarding from the start page on the first visit', async () => 
   await groupOfOwner();
   openApplication('/');
   await expect(
-    screen.findByRole('heading', { name: 'Você entrou no grupo Aracaju' }),
+    screen.findByRole('heading', { name: 'Você entrou no grupo Exemplo' }),
   ).resolves.toBeVisible();
   expect(window.location.pathname).toBe('/onboarding');
   expect(screen.getByText('Passo 1 de 4 · Identidade')).toBeVisible();
@@ -38,7 +38,7 @@ test('opens the onboarding from the start page on the first visit', async () => 
 test('walks the four steps and ends on the assumptions of the group', async () => {
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
-  await screen.findByRole('heading', { name: 'Você entrou no grupo Aracaju' });
+  await screen.findByRole('heading', { name: 'Você entrou no grupo Exemplo' });
   fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
   await expect(
     screen.findByRole('heading', { level: 1, name: copy.onboardingNextGroups }),
@@ -95,7 +95,7 @@ test('keeps the onboarding finished only while the browser allows storage', () =
 
 test('writes the initials of the person for the avatar', () => {
   expect(initialsOf('Marina Rocha')).toBe('MR');
-  expect(initialsOf('  Rafael  ')).toBe('RA');
+  expect(initialsOf('  Teresa  ')).toBe('TE');
   expect(initialsOf('Ana de Souza Lima')).toBe('AL');
 });
 

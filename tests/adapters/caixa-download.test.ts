@@ -8,7 +8,7 @@ import { repositoryRoot } from '#tests/repository-root';
 const REFUSED_STATUS = 403;
 
 function listBytes(): Blob {
-  return new Blob([readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-se.csv'))]);
+  return new Blob([readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv'))]);
 }
 
 test('finds the list header in the first bytes of the download', async () => {
@@ -17,8 +17,8 @@ test('finds the list header in the first bytes of the download', async () => {
     requested.push(String(input));
     return new Response(listBytes());
   });
-  await expect(probe.check('SE')).resolves.toEqual({ isAvailable: true, status: HttpStatus.OK });
-  expect(requested).toEqual(['https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_SE.csv']);
+  await expect(probe.check('TO')).resolves.toEqual({ isAvailable: true, status: HttpStatus.OK });
+  expect(requested).toEqual(['https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_TO.csv']);
 });
 
 test('reports a refusal, a page that is not the list, and a network failure', async () => {
@@ -27,16 +27,16 @@ test('reports a refusal, a page that is not the list, and a network failure', as
   const offline = caixaListProbe(async () => {
     throw new TypeError('network');
   });
-  await expect(refused.check('SE')).resolves.toEqual({
+  await expect(refused.check('TO')).resolves.toEqual({
     isAvailable: false,
     status: REFUSED_STATUS,
   });
-  await expect(challenge.check('SE')).resolves.toEqual({
+  await expect(challenge.check('TO')).resolves.toEqual({
     isAvailable: false,
     status: HttpStatus.OK,
   });
-  await expect(offline.check('SE')).resolves.toEqual({ isAvailable: false, status: 0 });
-  await expect(unreachableListProbe().check('SE')).resolves.toEqual({
+  await expect(offline.check('TO')).resolves.toEqual({ isAvailable: false, status: 0 });
+  await expect(unreachableListProbe().check('TO')).resolves.toEqual({
     isAvailable: false,
     status: 0,
   });

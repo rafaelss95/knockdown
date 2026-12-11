@@ -30,8 +30,8 @@ function choose(file: File): void {
 }
 
 function fixture(): File {
-  const bytes = readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-se.csv'));
-  return new File([bytes], 'list-se.csv', { type: 'text/csv' });
+  const bytes = readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv'));
+  return new File([bytes], 'list-to.csv', { type: 'text/csv' });
 }
 
 test('imports the CAIXA list in parts and shows what changed', async () => {
@@ -46,7 +46,7 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
     expect.stringMatching(/\/settle$/u),
   ]);
   await waitFor(() => {
-    expect(document.body).toHaveTextContent('list-se.csv');
+    expect(document.body).toHaveTextContent('list-to.csv');
   });
   expect(document.querySelector('progress')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -67,11 +67,11 @@ test('keeps the sent file and downloads it from the history of imports', async (
   const path = download.getAttribute('href') ?? '';
   expect(path).toMatch(/^\/api\/groups\/[\w-]+\/import-files\/[\w-]+$/u);
   const response = await fetch(path);
-  expect(response.headers.get('Content-Disposition')).toContain('filename="list-se.csv"');
+  expect(response.headers.get('Content-Disposition')).toContain('filename="list-to.csv"');
   const sent = new Uint8Array(await fixture().arrayBuffer());
   expect(new Uint8Array(await response.arrayBuffer())).toEqual(sent);
   expect(
-    worker.requests.some((request) => request.includes('/import-files?name=list-se.csv')),
+    worker.requests.some((request) => request.includes('/import-files?name=list-to.csv')),
   ).toBe(true);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -124,12 +124,12 @@ test('says when the daily check of the CAIXA list runs for the saved states', as
     maximumPriceInCents: null,
     minimumDiscountInBasisPoints: null,
     saleTypes: [],
-    states: ['SE', 'AL'],
+    states: ['TO', 'PI'],
   });
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
   await expect(
     screen.findByText(
-      'Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de SE, AL. Depois da primeira execução, o resultado aparece aqui.',
+      'Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de TO, PI. Depois da primeira execução, o resultado aparece aqui.',
     ),
   ).resolves.toBeVisible();
 });

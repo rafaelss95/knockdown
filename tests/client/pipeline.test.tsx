@@ -229,10 +229,10 @@ test('shows the rules of each column and edits the saved search and the group vo
   );
   const search = await openDialog(rules, /^Busca salva/u, copy.editSavedSearch);
   fireEvent.input(within(search).getByLabelText(copy.states), {
-    target: { value: 'se, al' },
+    target: { value: 'to, pi' },
   });
   fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
-    target: { value: 'Aracaju, , Maceió' },
+    target: { value: 'Cidade Exemplo, , Cidade Fictícia' },
   });
   fireEvent.click(
     within(search).getByRole('checkbox', { name: propertyKindLabel(PropertyKind.APARTMENT) }),
@@ -246,7 +246,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   });
   await waitFor(() => {
     expect(within(rules).getByRole('button', { name: /^Busca salva/u })).toHaveTextContent(
-      'SE, AL, Aracaju, Maceió',
+      'TO, PI, Cidade Exemplo, Cidade Fictícia',
     );
   });
   expect(screen.getByRole('dialog', { name: copy.rulesAndAutomation })).toBeVisible();

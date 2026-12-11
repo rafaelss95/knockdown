@@ -29,7 +29,7 @@ const HOUSE_AREA_IN_SQUARE_DECIMETERS = 12_000;
 
 function fixture(): string {
   return decodeListFile(
-    readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-se.csv')),
+    readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv')),
   );
 }
 
@@ -41,21 +41,21 @@ test('reads every lot of the state list and rejects lines without an identifier'
     { lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
   ]);
   expect(result.lots.map((lot) => [lot.sourceIdentifier, lot.kind, lot.saleType])).toEqual([
-    ['8444411404840', PropertyKind.APARTMENT, SaleType.DIRECT_SALE],
-    ['8444405066113', PropertyKind.HOUSE, SaleType.EXTRAJUDICIAL],
-    ['8444400000003', PropertyKind.COMMERCIAL, SaleType.OPEN_BIDDING],
-    ['8444400000004', PropertyKind.LAND, SaleType.DIRECT_SALE],
+    ['1000000000001', PropertyKind.APARTMENT, SaleType.DIRECT_SALE],
+    ['1000000000002', PropertyKind.HOUSE, SaleType.EXTRAJUDICIAL],
+    ['2000000000003', PropertyKind.COMMERCIAL, SaleType.OPEN_BIDDING],
+    ['2000000000004', PropertyKind.LAND, SaleType.DIRECT_SALE],
   ]);
   expect(result.lots[0]).toMatchObject({
     appraisalValueInCents: 13_093_000,
     bedroomCount: 2,
-    city: 'ARACAJU',
+    city: 'CIDADE EXEMPLO',
     discountInBasisPoints: 4000,
     parkingSpaceCount: 1,
     priceInCents: 7_855_678,
     privateAreaInSquareDecimeters: 4425,
     source: LotSource.CAIXA,
-    state: 'SE',
+    state: 'TO',
     totalAreaInSquareDecimeters: null,
   });
   expect(result.lots[1]).toMatchObject({
@@ -90,7 +90,7 @@ test('reads the list in parts with the same lots and line numbers as the whole f
 
 test('numbers the rows of a later part from its first line', () => {
   const head = [caixaHeadings.join(';')];
-  const result = readCaixaRows(head, [';SE;ARACAJU;;;;;;;;'], LATER_LINE_NUMBER);
+  const result = readCaixaRows(head, [';TO;CIDADE EXEMPLO;;;;;;;;'], LATER_LINE_NUMBER);
   expect(result.rejectedRows).toEqual([
     { lineNumber: LATER_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
   ]);
@@ -113,7 +113,9 @@ test('rejects a file without the CAIXA header', () => {
 });
 
 test('rejects a row whose state is not two letters and says why', () => {
-  const result = readCaixaList(`${caixaHeadings.join(';')}\n123;Sergipe;ARACAJU;;;;;;;;\n`);
+  const result = readCaixaList(
+    `${caixaHeadings.join(';')}\n123;Tocantins;CIDADE EXEMPLO;;;;;;;;\n`,
+  );
   expect(result.lots).toEqual([]);
   expect(result.rejectedRows).toEqual([
     { lineNumber: STATE_LINE_NUMBER, problem: RowProblem.INVALID_STATE },
@@ -153,13 +155,13 @@ test('reads the land area of a plot when it has no built area', () => {
     ';Terreno;',
     ';Gleba, 0.00 de área total, 0.00 de área privativa, 250.00 de área do terreno.;',
   );
-  const land = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === '8444400000004');
+  const land = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === '2000000000004');
   expect(land).toMatchObject({
     kind: PropertyKind.LAND,
     privateAreaInSquareDecimeters: null,
     totalAreaInSquareDecimeters: PLOT_AREA_IN_SQUARE_DECIMETERS,
   });
-  const house = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === '8444405066113');
+  const house = readCaixaList(plot).lots.find((lot) => lot.sourceIdentifier === '1000000000002');
   expect(house?.totalAreaInSquareDecimeters).toBe(HOUSE_AREA_IN_SQUARE_DECIMETERS);
 });
 
@@ -167,7 +169,7 @@ test('reads the floor of an apartment from its address and the bathrooms when co
   const apartmentWith = (address: string, rooms: string): Lot | null =>
     readCaixaList(
       fixture().replace('RUA EXEMPLO, N. 100, APTO 201', address).replace('2 qto(s),', rooms),
-    ).lots.find((lot) => lot.sourceIdentifier === '8444411404840') ?? null;
+    ).lots.find((lot) => lot.sourceIdentifier === '1000000000001') ?? null;
   expect(apartmentWith('RUA A, N. 1, APTO 201', '2 qto(s),')).toMatchObject({
     bathroomCount: null,
     floorNumber: 2,
@@ -181,7 +183,7 @@ test('reads the floor of an apartment from its address and the bathrooms when co
   expect(apartmentWith('RUA A, N. 1, Apto 4, TÉRREO', '2 qto(s),')?.floorNumber).toBe(0);
   expect(apartmentWith('RUA A, N. 1, Apto 4', '2 qto(s),')?.floorNumber).toBeNull();
   const house = readCaixaList(fixture()).lots.find(
-    (lot) => lot.sourceIdentifier === '8444405066113',
+    (lot) => lot.sourceIdentifier === '1000000000002',
   );
   expect(house?.floorNumber).toBeNull();
 });

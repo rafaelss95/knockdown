@@ -26,19 +26,19 @@ const MEMBER_COUNT = 3;
 
 test('creates a person on the first sign-in and finds the same person later', async () => {
   const ports = testPorts();
-  const first = await signIn(ports, ' Rafael@Example.test ');
-  const again = await signIn(ports, 'rafael@example.test');
-  expect(first).toEqual({ displayName: 'rafael', email: 'rafael@example.test', id: 'id-1' });
+  const first = await signIn(ports, ' Teresa@Example.test ');
+  const again = await signIn(ports, 'teresa@example.test');
+  expect(first).toEqual({ displayName: 'teresa', email: 'teresa@example.test', id: 'id-1' });
   expect(again).toEqual(first);
   await expect(signIn(ports, 'not an e-mail')).rejects.toThrow(ValidationError);
 });
 
 test('renames a person and keeps the new name for the next sign-in', async () => {
   const ports = testPorts();
-  const person = await signIn(ports, 'rafael@example.test');
-  const renamed = await renamePerson(ports, person, '  Rafael   S. ');
-  expect(renamed).toEqual({ ...person, displayName: 'Rafael S.' });
-  await expect(signIn(ports, 'rafael@example.test')).resolves.toEqual(renamed);
+  const person = await signIn(ports, 'teresa@example.test');
+  const renamed = await renamePerson(ports, person, '  Teresa   S. ');
+  expect(renamed).toEqual({ ...person, displayName: 'Teresa S.' });
+  await expect(signIn(ports, 'teresa@example.test')).resolves.toEqual(renamed);
   await expect(renamePerson(ports, person, '   ')).rejects.toThrow(ValidationError);
   await expect(renamePerson(ports, person, 'R'.repeat(TOO_LONG_NAME_LENGTH))).rejects.toThrow(
     ValidationError,
@@ -76,7 +76,7 @@ test('saves the group search', async () => {
   const ports = testPorts();
   const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
   const [owner] = people;
-  const search = { ...openSearch(), cities: ['Aracaju'], states: ['SE'] };
+  const search = { ...openSearch(), cities: ['Cidade Exemplo'], states: ['TO'] };
   if (owner != null) {
     await saveSearch(ports, owner, group.id, search);
   }
@@ -105,7 +105,7 @@ test('lets only the admin rename the group, with a name of 1 to 60 characters', 
   }
   const roles = await ports.groups.members(group.id);
   expect(roles.map((member) => member.role)).toEqual([GroupRole.ADMIN, GroupRole.PARTNER]);
-  await expect(renameGroup(ports, partner, group.id, 'Grupo Sergipe')).rejects.toEqual(
+  await expect(renameGroup(ports, partner, group.id, 'Grupo Teste')).rejects.toEqual(
     new ValidationError([GroupSettingsProblem.ADMIN_ONLY]),
   );
   const nameError = new ValidationError([GroupSettingsProblem.NAME]);
@@ -113,11 +113,11 @@ test('lets only the admin rename the group, with a name of 1 to 60 characters', 
   await expect(
     renameGroup(ports, owner, group.id, 'G'.repeat(TOO_LONG_GROUP_NAME_LENGTH)),
   ).rejects.toEqual(nameError);
-  await renameGroup(ports, owner, group.id, ' Grupo Sergipe ');
-  await expect(ports.groups.find(group.id)).resolves.toMatchObject({ name: 'Grupo Sergipe' });
+  await renameGroup(ports, owner, group.id, ' Grupo Teste ');
+  await expect(ports.groups.find(group.id)).resolves.toMatchObject({ name: 'Grupo Teste' });
   const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
   expect(feed.map((activity) => activity.detail['part'])).toContain(SettingsPart.NAME);
-  await renameGroup(ports, owner, group.id, 'Grupo Sergipe');
+  await renameGroup(ports, owner, group.id, 'Grupo Teste');
   await expect(
     ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH),
   ).resolves.toHaveLength(feed.length);

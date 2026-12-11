@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { caixaPhotoSource, unreachablePhotos } from '#source/adapters/caixa/caixa-photo';
 
-const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg';
+const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
 const REFUSED_STATUS = 403;
 const PHOTO_BYTES = new TextEncoder().encode('photo');
 

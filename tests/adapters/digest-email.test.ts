@@ -26,7 +26,7 @@ function digest(overrides: Partial<Digest> = {}): Digest {
       {
         address: 'Rua A, 1',
         bidInCents: BID_IN_CENTS,
-        city: 'Aracaju',
+        city: 'Cidade Exemplo',
         laterStageNumber: null,
         maximumBidInCents: MAXIMUM_BID_IN_CENTS,
         opportunityId: 'lot-1',
@@ -41,7 +41,7 @@ test('writes the subject and the text of the daily summary', () => {
   expect(digestSubject('Partners', digest())).toMatch(/^Knockdown · Partners: 1 /u);
   expect(digestSubject('Partners', digest({ worthwhile: [] }))).toMatch(/: 0 /u);
   const text = digestText(digest(), APPLICATION_URL);
-  expect(text).toContain('Rua A, 1, Aracaju');
+  expect(text).toContain('Rua A, 1, Cidade Exemplo');
   expect(text).toContain('20,40%');
   expect(text).toMatch(/R\$\s78\.930,57/u);
   expect(text).toContain(`${APPLICATION_URL}/opportunities/lot-1`);
@@ -121,7 +121,7 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
     },
     { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
   );
-  const mail = { groupName: 'Aracaju', inviterName: 'Rafael', recipient: 'ana@example.test' };
+  const mail = { groupName: 'Exemplo', inviterName: 'Teresa', recipient: 'ana@example.test' };
   await expect(notifier.sendInvitation(mail)).resolves.toBe(DeliveryStatus.DELIVERED);
   await expect(
     notifier.sendInvitation({ ...mail, recipient: 'refused@example.test' }),
@@ -129,9 +129,9 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
   await expect(silentNotifier().sendInvitation(mail)).resolves.toBe(DeliveryStatus.UNSENT);
   expect(sent).toEqual([
     {
-      subject: 'Knockdown · Convite para o grupo Aracaju',
+      subject: 'Knockdown · Convite para o grupo Exemplo',
       text: [
-        'Rafael convidou você para o grupo Aracaju no Knockdown.',
+        'Teresa convidou você para o grupo Exemplo no Knockdown.',
         '',
         `Entre com este e-mail em ${APPLICATION_URL}/groups?dialog=join-group para aceitar ou recusar.`,
         '',

@@ -29,12 +29,12 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   const created = await jsonOf<CreatedLot>(
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'apartment',
       neighborhood: 'Centro',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   const opportunityId = created.opportunity.id;
@@ -57,7 +57,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(screen.getByLabelText(copy.street)).toHaveValue('Rua A, 1');
   expect(screen.getByLabelText(copy.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText(copy.neighborhood), { target: { value: 'Jabotiana' } });
+  fireEvent.input(screen.getByLabelText(copy.neighborhood), { target: { value: 'Jasmim' } });
   fireEvent.input(screen.getByLabelText('Preço mínimo da 1ª praça (R$)'), {
     target: { value: '82.000,00' },
   });
@@ -73,7 +73,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(saved?.lot).toMatchObject({
     address: 'Rua A, 1',
     floorNumber: FLOOR_NUMBER,
-    neighborhood: 'Jabotiana',
+    neighborhood: 'Jasmim',
     priceInCents: EDITED_PRICE_IN_CENTS,
   });
 });

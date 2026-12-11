@@ -22,7 +22,7 @@ test('shows records as a table or as cards and only as cards on a small screen',
       name="parts"
       rowKey={(row) => row}
       rowTone={(row) => (row.length > SHORT_NAME_LENGTH ? 'loss' : null)}
-      rows={['Aracaju', 'Bom']}
+      rows={['Cidade Exemplo', 'Bom']}
     />,
   );
   expect(screen.getAllByRole('row')).toHaveLength(TABLE_ROW_COUNT);
@@ -33,7 +33,12 @@ test('shows records as a table or as cards and only as cards on a small screen',
   smallScreen();
   render(<DataView columns={[]} name="empty" rowKey={(row: string) => row} rows={[]} />);
   render(
-    <DataView columns={columns} name="small-screen" rowKey={(row) => row} rows={['Aracaju']} />,
+    <DataView
+      columns={columns}
+      name="small-screen"
+      rowKey={(row) => row}
+      rows={['Cidade Exemplo']}
+    />,
   );
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByRole('button', { name: copy.viewCards })).toBeNull();
@@ -64,20 +69,20 @@ function ChoosableTable(props: ChoosableTableProps): ReactNode {
 
 test('chooses rows one by one or all at once and marks the chosen rows', () => {
   const onChange = vi.fn<(keys: ReadonlySet<string>) => void>();
-  render(<ChoosableTable onChange={onChange} rows={['Aracaju', 'Lagarto']} />);
+  render(<ChoosableTable onChange={onChange} rows={['Cidade Exemplo', 'Cidade Farol']} />);
   const all = screen.getByRole('checkbox', { name: 'Selecionar todas' });
   expect(all).not.toBeChecked();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Lagarto' }));
-  expect(onChange).toHaveBeenLastCalledWith(new Set(['Lagarto']));
-  expect(screen.getByRole('checkbox', { name: 'Selecionar Lagarto' })).toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Cidade Farol' }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set(['Cidade Farol']));
+  expect(screen.getByRole('checkbox', { name: 'Selecionar Cidade Farol' })).toBeChecked();
   expect(
-    screen.getByRole('checkbox', { name: 'Selecionar Lagarto' }).closest('tr'),
+    screen.getByRole('checkbox', { name: 'Selecionar Cidade Farol' }).closest('tr'),
   ).toHaveAttribute('data-selected', 'true');
   fireEvent.click(all);
-  expect(onChange).toHaveBeenLastCalledWith(new Set(['Aracaju', 'Lagarto']));
+  expect(onChange).toHaveBeenLastCalledWith(new Set(['Cidade Exemplo', 'Cidade Farol']));
   expect(screen.getByRole('checkbox', { name: 'Selecionar todas' })).toBeChecked();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Aracaju' }));
-  expect(onChange).toHaveBeenLastCalledWith(new Set(['Lagarto']));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Cidade Exemplo' }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set(['Cidade Farol']));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }));
   expect(onChange).toHaveBeenLastCalledWith(new Set());

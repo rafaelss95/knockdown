@@ -10,12 +10,12 @@ const SHOWN_COUNT = 6;
 const suggestions = [
   'Aeroporto',
   'América',
-  'Atalaia',
+  'Aurora',
   'Centro',
-  'Farolândia',
-  'Grageru',
-  'Jabotiana',
-  'Luzia',
+  'Fênix',
+  'Girassol',
+  'Jasmim',
+  'Lírio',
 ] as const;
 
 function NeighborhoodField(props: NeighborhoodFieldProps): ReactNode {
@@ -59,12 +59,12 @@ test('lists the first suggestions, narrows them without case or accents, and fil
   openSuggestions(field);
   expect(shownSuggestions()).toEqual(suggestions.slice(0, SHOWN_COUNT));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(field, { target: { value: 'FAROL' } });
+  fireEvent.input(field, { target: { value: 'FENI' } });
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual(['Farolândia']);
-  fireEvent.click(screen.getByRole('option', { name: 'Farolândia' }));
-  expect(onChange).toHaveBeenLastCalledWith('Farolândia');
-  expect(field).toHaveValue('Farolândia');
+  expect(shownSuggestions()).toEqual(['Fênix']);
+  fireEvent.click(screen.getByRole('option', { name: 'Fênix' }));
+  expect(onChange).toHaveBeenLastCalledWith('Fênix');
+  expect(field).toHaveValue('Fênix');
   await waitFor(() => {
     expect(shownSuggestions()).toEqual([]);
   });
@@ -79,13 +79,13 @@ test('chooses a suggestion with the arrow keys and Enter', () => {
   const onChange = vi.fn<(value: string) => void>();
   render(<NeighborhoodField onChange={onChange} />);
   const field = screen.getByRole('combobox', { name: 'Bairro' });
-  fireEvent.input(field, { target: { value: 'ata' } });
+  fireEvent.input(field, { target: { value: 'aur' } });
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual(['Atalaia']);
+  expect(shownSuggestions()).toEqual(['Aurora']);
   fireEvent.keyDown(field, { key: 'ArrowDown' });
   fireEvent.keyDown(field, { key: 'Enter' });
-  expect(onChange).toHaveBeenLastCalledWith('Atalaia');
-  expect(field).toHaveValue('Atalaia');
+  expect(onChange).toHaveBeenLastCalledWith('Aurora');
+  expect(field).toHaveValue('Aurora');
 });
 
 test('offers nothing on a locked field, on an example, or without suggestions', () => {

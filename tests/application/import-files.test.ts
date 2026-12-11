@@ -43,10 +43,10 @@ test('keeps a compressed file for the members of the group and hands it back', a
   }
   const fileId = await keepImportFile(ports, owner, group.id, {
     content: gzip(),
-    fileName: ' lista-se.csv ',
+    fileName: ' lista-to.csv ',
   });
   const file = await importFile(ports, owner, group.id, fileId);
-  expect(file.fileName).toBe('lista-se.csv');
+  expect(file.fileName).toBe('lista-to.csv');
   expect([...file.content]).toEqual(GZIP_HEAD);
   await expect(keptImportFileIds(ports, group.id)).resolves.toEqual([fileId]);
   const stranger = await signIn(ports, 'stranger@example.test');
@@ -112,7 +112,7 @@ test('names the kept file in the import record and drops an unknown one', async 
     listedIdentifiers: [],
     origin: 'a.csv',
     rejectedRowCount: 0,
-    states: ['SE'],
+    states: ['TO'],
     summary: { changed: 0, created: 0, delisted: 0, skipped: 0, unchanged: 0 },
   };
   await finishListImport(ports, owner, group.id, { ...report, fileId });

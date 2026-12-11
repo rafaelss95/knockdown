@@ -41,7 +41,7 @@ const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
 const RANGE_TOP_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 3000;
-const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg';
+const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
 
 async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
   const groupPath = await newGroupPath(apiClient(worker.ports));
@@ -55,11 +55,11 @@ async function newLot(
   const created = await jsonOf<CreatedLot>(
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   return created.opportunity.id;
@@ -87,7 +87,7 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   });
   fireEvent.input(within(manual).getByLabelText(copy.street), { target: { value: 'Rua Nova' } });
   fireEvent.input(within(manual).getByLabelText(copy.addressNumber), { target: { value: '9' } });
-  await chooseOption(within(manual).getByLabelText(copy.state), 'Sergipe');
+  await chooseOption(within(manual).getByLabelText(copy.state), 'Tocantins');
   fireEvent.click(within(manual).getByRole('button', { name: copy.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u }),
@@ -118,7 +118,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
   const row = title.closest('tr') ?? document.body;
-  expect(row).toHaveTextContent('Aracaju · SE');
+  expect(row).toHaveTextContent('Cidade Exemplo · TO');
   expect(row).toHaveTextContent('R$ 90.000,00');
   expect(row).toHaveTextContent('Em aberto · Descoberto');
   const analyze = screen.getByRole('button', { name: 'Analisar Casa · Rua A, 1' });
@@ -258,27 +258,30 @@ test('filters and sorts the lots from the filters sheet', async () => {
 test('filters by state, city, a suggested neighborhood, garage, and floor and clears the search', async () => {
   const worker = serveLocalWorker({
     ...testPorts(),
-    places: { address: async () => null, cities: async () => ['Aracaju', 'Lagarto'] },
+    places: { address: async () => null, cities: async () => ['Cidade Exemplo', 'Cidade Farol'] },
   });
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
-  openApplication(`/groups/${groupId}?city=Lagarto`);
+  openApplication(`/groups/${groupId}?city=Cidade Farol`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros · 1' }));
   const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.filters }));
   fireEvent.input(within(sheet).getByLabelText(copy.neighborhood), { target: { value: 'Centro' } });
-  await chooseOption(within(sheet).getByLabelText(copy.state), 'Sergipe');
+  await chooseOption(within(sheet).getByLabelText(copy.state), 'Tocantins');
   expect(within(sheet).getByLabelText(copy.neighborhood)).toHaveValue('');
-  await chooseOption(await within(sheet).findByRole('combobox', { name: copy.city }), 'Aracaju');
-  fireEvent.input(within(sheet).getByLabelText(copy.neighborhood), { target: { value: 'jabo' } });
-  await chooseSuggestion(within(sheet).getByLabelText(copy.neighborhood), 'Jabotiana');
-  expect(within(sheet).getByLabelText(copy.neighborhood)).toHaveValue('Jabotiana');
+  await chooseOption(
+    await within(sheet).findByRole('combobox', { name: copy.city }),
+    'Cidade Exemplo',
+  );
+  fireEvent.input(within(sheet).getByLabelText(copy.neighborhood), { target: { value: 'jasm' } });
+  await chooseSuggestion(within(sheet).getByLabelText(copy.neighborhood), 'Jasmim');
+  expect(within(sheet).getByLabelText(copy.neighborhood)).toHaveValue('Jasmim');
   await chooseOption(within(sheet).getByLabelText(copy.garage), '1 ou mais');
   fireEvent.input(within(sheet).getByLabelText(copy.floor), { target: { value: '2' } });
   fireEvent.click(within(sheet).getByRole('button', { name: copy.applyFilters }));
   await waitFor(() => {
     expect(window.location.search).toBe(
-      '?state=SE&city=Aracaju&neighborhood=Jabotiana&parking=1&floor=2',
+      '?state=TO&city=Cidade+Exemplo&neighborhood=Jasmim&parking=1&floor=2',
     );
   });
   await waitFor(() => {
@@ -287,12 +290,12 @@ test('filters by state, city, a suggested neighborhood, garage, and floor and cl
   expect(screen.getByRole('button', { name: 'Filtros · 5' })).toBeVisible();
   expect(screen.getByRole('searchbox', { name: copy.searchLots })).toHaveValue('');
   fireEvent.input(screen.getByRole('searchbox', { name: copy.searchLots }), {
-    target: { value: ' 84444 ' },
+    target: { value: ' 10000 ' },
   });
   fireEvent.click(screen.getByRole('button', { name: copy.searchSubmit }));
   await waitFor(() => {
     expect(window.location.search).toBe(
-      '?state=SE&city=Aracaju&neighborhood=Jabotiana&search=84444&parking=1&floor=2',
+      '?state=TO&city=Cidade+Exemplo&neighborhood=Jasmim&search=10000&parking=1&floor=2',
     );
   });
   await waitFor(() => {
@@ -301,7 +304,7 @@ test('filters by state, city, a suggested neighborhood, garage, and floor and cl
   fireEvent.click(screen.getByRole('button', { name: copy.clearSearch }));
   await waitFor(() => {
     expect(window.location.search).toBe(
-      '?state=SE&city=Aracaju&neighborhood=Jabotiana&parking=1&floor=2',
+      '?state=TO&city=Cidade+Exemplo&neighborhood=Jasmim&parking=1&floor=2',
     );
   });
   expect(screen.queryByRole('button', { name: copy.clearSearch })).toBeNull();
@@ -312,8 +315,10 @@ test('says when the search finds no lot and clears only the search', async () =>
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
-  openApplication(`/groups/${groupId}?kind=apartment&search=jardins`);
-  await expect(screen.findByText('Nenhum lote encontrado para "jardins"')).resolves.toBeVisible();
+  openApplication(`/groups/${groupId}?kind=apartment&search=inexistente`);
+  await expect(
+    screen.findByText('Nenhum lote encontrado para "inexistente"'),
+  ).resolves.toBeVisible();
   expect(screen.getByText(copy.emptySearchHelp)).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('link', { name: copy.clearSearch }));
@@ -463,11 +468,11 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
 test('shows on the imports page whether the CAIXA list could be downloaded', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
-  await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ['SE', 'AL'] });
+  await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ['TO', 'PI'] });
   await runDailyJob({
     ...worker.ports,
     listProbe: {
-      check: async (state) => ({ isAvailable: state === 'SE', status: REFUSED_STATUS }),
+      check: async (state) => ({ isAvailable: state === 'TO', status: REFUSED_STATUS }),
     },
   });
   openApplication(importPath(groupId));

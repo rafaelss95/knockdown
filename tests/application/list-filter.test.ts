@@ -50,9 +50,13 @@ async function listedLots(): Promise<OpportunityListItem[]> {
     owner,
     group.id,
     [
-      sampleLot({ city: 'Aracaju', kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
       sampleLot({
-        city: 'Nossa Senhora do Socorro',
+        city: 'Cidade Exemplo',
+        kind: PropertyKind.APARTMENT,
+        sourceIdentifier: 'apartment',
+      }),
+      sampleLot({
+        city: 'Cidade Vizinha',
         kind: PropertyKind.HOUSE,
         sourceIdentifier: 'house',
       }),
@@ -87,10 +91,10 @@ test('filters the list by column, kind, city, and the lots waiting for my vote',
   expect(filtered({ columns: [PipelineColumn.IN_ANALYSIS] })).toEqual(['land']);
   expect(filtered({ kinds: [PropertyKind.HOUSE] })).toEqual(['house']);
   expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toEqual(['house', 'land']);
-  expect(filtered({ city: ' socorro ' })).toEqual(['house']);
-  expect(filtered({ city: 'ARACAJU' })).toEqual(['apartment']);
+  expect(filtered({ city: ' vizinha ' })).toEqual(['house']);
+  expect(filtered({ city: 'CIDADE EXEMPLO' })).toEqual(['apartment']);
   expect(filtered({ isAwaitingMyVote: true })).toEqual(['house', 'land']);
-  expect(filtered({ city: 'socorro', kinds: [PropertyKind.LAND] })).toEqual([]);
+  expect(filtered({ city: 'vizinha', kinds: [PropertyKind.LAND] })).toEqual([]);
   expect(isFiltering({ ...emptyListFilter(), city: '  ' })).toBe(false);
   expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
@@ -102,7 +106,7 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
     return;
   }
   const lots = [
-    withLot(judged(apartment, Verdict.WORTHWHILE), { bathroomCount: 2, neighborhood: 'Jabotiana' }),
+    withLot(judged(apartment, Verdict.WORTHWHILE), { bathroomCount: 2, neighborhood: 'Jasmim' }),
     withLot(dated(judged(house, Verdict.LOSS), LATER_DAY_COUNT), {
       bathroomCount: 1,
       bedroomCount: 3,
@@ -125,11 +129,11 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
     'house',
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(['house']);
-  expect(filtered({ neighborhood: 'jabot' })).toEqual(['apartment']);
-  expect(filtered({ searchText: 'jabot' })).toEqual(['apartment']);
+  expect(filtered({ neighborhood: 'jasm' })).toEqual(['apartment']);
+  expect(filtered({ searchText: 'jasm' })).toEqual(['apartment']);
   expect(filtered({ searchText: 'HOUS' })).toEqual(['house']);
   expect(filtered({ searchText: '12.345' })).toEqual(['land']);
-  expect(filtered({ searchText: 'jardins' })).toEqual([]);
+  expect(filtered({ searchText: 'inexistente' })).toEqual([]);
   expect(filtered({ minimumPriceInCents: HIGH_PRICE })).toEqual(['land']);
   expect(filtered({ maximumPriceInCents: LOW_PRICE })).toEqual(['apartment', 'house']);
   expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toEqual([
@@ -147,7 +151,7 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
   expect(filtered({ auctionDayCount: 1 })).toEqual([]);
   expect(isFiltering({ ...emptyListFilter(), minimumBedroomCount: 2 })).toBe(true);
   expect(isFiltering({ ...emptyListFilter(), isUnknownKept: true })).toBe(false);
-  expect(isFiltering({ ...emptyListFilter(), searchText: 'jabot' })).toBe(true);
+  expect(isFiltering({ ...emptyListFilter(), searchText: 'jasm' })).toBe(true);
 });
 
 test('keeps only lots on the chosen floor or with an elevator when asked', async () => {

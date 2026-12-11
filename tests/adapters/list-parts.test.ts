@@ -34,11 +34,11 @@ async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Pr
           changed: 1,
           created: CREATED_COUNT,
           fileId: 'id-7',
-          listedIdentifiers: ['8444411404840', '8444405066113'],
+          listedIdentifiers: ['1000000000001', '1000000000002'],
           origin: 'list.csv',
           rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
           skipped: 0,
-          states: ['SE'],
+          states: ['TO'],
           unchanged: UNCHANGED_COUNT,
           ...overrides,
         }),
@@ -86,8 +86,8 @@ test('answers a part with its counts, identifiers, states, and rejected rows', (
   const list = {
     lots: [
       sampleLot(),
-      sampleLot({ sourceIdentifier: '8444400000002', state: 'AL' }),
-      sampleLot({ sourceIdentifier: '8444400000003' }),
+      sampleLot({ sourceIdentifier: '2000000000002', state: 'PI' }),
+      sampleLot({ sourceIdentifier: '2000000000003' }),
     ],
     problem: null,
     rejectedRows,
@@ -96,11 +96,11 @@ test('answers a part with its counts, identifiers, states, and rejected rows', (
   expect(partResult(list, summary)).toEqual({
     changed: 0,
     created: CREATED_COUNT,
-    listedIdentifiers: ['8444411404840', '8444400000002', '8444400000003'],
+    listedIdentifiers: ['1000000000001', '2000000000002', '2000000000003'],
     problem: null,
     rejectedRows,
     skipped: 0,
-    states: ['SE', 'AL'],
+    states: ['TO', 'PI'],
     unchanged: 0,
   });
   const foreign = { lots: [], problem: ListProblem.MISSING_HEADER, rejectedRows: [] };
@@ -115,10 +115,10 @@ test('reads the summary the app sends at the end of an import', async () => {
     rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER }],
     report: {
       fileId: 'id-7',
-      listedIdentifiers: ['8444411404840', '8444405066113'],
+      listedIdentifiers: ['1000000000001', '1000000000002'],
       origin: 'list.csv',
       rejectedRowCount: 1,
-      states: ['SE'],
+      states: ['TO'],
       summary: {
         changed: 1,
         created: CREATED_COUNT,
@@ -146,8 +146,8 @@ test('refuses a summary that the app would never send', async () => {
   const overrides = [
     { origin: '' },
     { fileId: 'not an id' },
-    { listedIdentifiers: ['84444a'] },
-    { states: ['Sergipe'] },
+    { listedIdentifiers: ['10000a'] },
+    { states: ['Tocantins'] },
     { rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'unknown' }] },
     { rejectedRows: [{ lineNumber: 0, problem: 'missing-identifier' }] },
     { created: null },

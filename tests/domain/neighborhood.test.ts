@@ -16,10 +16,7 @@ const THIRD_APPRAISAL_IN_CENTS = 15_000_000;
 const HIGH_APPRAISAL_IN_CENTS = 20_000_000;
 const MINIMUM_LOT_COUNT = 3;
 
-function lot(
-  appraisalValueInCents: number,
-  neighborhood = 'Jabotiana',
-): ReturnType<typeof sampleLot> {
+function lot(appraisalValueInCents: number, neighborhood = 'Jasmim'): ReturnType<typeof sampleLot> {
   return sampleLot({
     appraisalValueInCents,
     neighborhood,
@@ -44,8 +41,8 @@ test('compares a lot with the median of its neighborhood and kind', () => {
     lot(FIRST_APPRAISAL_IN_CENTS),
     lot(SECOND_APPRAISAL_IN_CENTS),
     lot(THIRD_APPRAISAL_IN_CENTS),
-    lot(HIGH_APPRAISAL_IN_CENTS, ' jabotiana '),
-    lot(HIGH_APPRAISAL_IN_CENTS, 'Atalaia'),
+    lot(HIGH_APPRAISAL_IN_CENTS, ' jasmim '),
+    lot(HIGH_APPRAISAL_IN_CENTS, 'Aurora'),
     { ...lot(HIGH_APPRAISAL_IN_CENTS), kind: PropertyKind.HOUSE },
   ];
   const comparison = compareWithNeighborhood(
@@ -99,7 +96,7 @@ test('compares nothing without enough neighbors, a neighborhood, or an appraisal
 });
 
 test('suggests each neighborhood of the city once, in its most used spelling', () => {
-  const place = (neighborhood: string, city: string | null = 'Aracaju', state = 'SE') => ({
+  const place = (neighborhood: string, city: string | null = 'Cidade Exemplo', state = 'TO') => ({
     city,
     neighborhood,
     state,
@@ -107,34 +104,34 @@ test('suggests each neighborhood of the city once, in its most used spelling', (
   expect(
     neighborhoodNames(
       [
-        place('FAROLANDIA'),
-        place('Farolândia'),
-        place('Farolandia'),
-        place(' Jabotiana '),
-        place('jabotiana'),
-        place('Jabotiana'),
-        place('Grageru', 'ARACAJU', 'se'),
-        place('Centro', 'Nossa Senhora do Socorro'),
-        place('Centro', 'Aracaju', 'AL'),
-        place('Atalaia', null),
+        place('FENIX'),
+        place('Fênix'),
+        place('Fenix'),
+        place(' Jasmim '),
+        place('jasmim'),
+        place('Jasmim'),
+        place('Girassol', 'CIDADE EXEMPLO', 'to'),
+        place('Centro', 'Cidade Vizinha'),
+        place('Centro', 'Cidade Exemplo', 'PI'),
+        place('Aurora', null),
         place('   '),
       ],
-      'se',
-      'aracaju',
+      'to',
+      'cidade exemplo',
     ),
-  ).toEqual(['Farolândia', 'Grageru', 'Jabotiana']);
+  ).toEqual(['Fênix', 'Girassol', 'Jasmim']);
 });
 
 test('prefers the spelling used most even when it is written in capitals', () => {
   expect(
     neighborhoodNames(
       [
-        { city: 'Aracaju', neighborhood: 'ATALAIA', state: 'SE' },
-        { city: 'Aracaju', neighborhood: 'ATALAIA', state: 'SE' },
-        { city: 'Aracaju', neighborhood: 'Atalaia', state: 'SE' },
+        { city: 'Cidade Exemplo', neighborhood: 'AURORA', state: 'TO' },
+        { city: 'Cidade Exemplo', neighborhood: 'AURORA', state: 'TO' },
+        { city: 'Cidade Exemplo', neighborhood: 'Aurora', state: 'TO' },
       ],
-      'SE',
-      'Aracaju',
+      'TO',
+      'Cidade Exemplo',
     ),
-  ).toEqual(['ATALAIA']);
+  ).toEqual(['AURORA']);
 });

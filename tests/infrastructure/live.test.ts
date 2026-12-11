@@ -87,7 +87,7 @@ test('announces after a change that worked and not after a reading', async () =>
   expect(waited).toHaveLength(0);
   await worker.fetch(
     new Request('http://localhost/api/groups', {
-      body: JSON.stringify({ name: 'Maceió' }),
+      body: JSON.stringify({ name: 'Cidade Fictícia' }),
       headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
       method: 'POST',
     }),

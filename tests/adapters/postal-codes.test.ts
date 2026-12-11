@@ -11,7 +11,12 @@ test('asks the next provider until one returns a whole address', async () => {
       throw new TypeError('offline');
     },
     () =>
-      Response.json({ bairro: 'Centro', localidade: 'Aracaju', logradouro: 'Rua Nova', uf: 'se' }),
+      Response.json({
+        bairro: 'Centro',
+        localidade: 'Cidade Exemplo',
+        logradouro: 'Rua Nova',
+        uf: 'to',
+      }),
   ];
   const address = await lookUpPostalCode('49000000', async (url) => {
     asked.push(new URL(url).host);
@@ -20,9 +25,9 @@ test('asks the next provider until one returns a whole address', async () => {
   });
   expect(asked).toEqual(['viacep.com.br', 'brasilapi.com.br', 'opencep.com']);
   expect(address).toEqual({
-    city: 'Aracaju',
+    city: 'Cidade Exemplo',
     neighborhood: 'Centro',
-    state: 'SE',
+    state: 'TO',
     street: 'Rua Nova',
   });
 });

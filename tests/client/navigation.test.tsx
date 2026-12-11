@@ -24,11 +24,11 @@ async function openLots(): Promise<string> {
   await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   const groupId = groupPath.replace('/api/groups/', '');

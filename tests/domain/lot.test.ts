@@ -26,14 +26,14 @@ const lot: Lot = {
   appraisalValueInCents: APPRAISAL_IN_CENTS,
   bathroomCount: 1,
   bedroomCount: 2,
-  city: 'Aracaju',
+  city: 'Cidade Exemplo',
   description: 'Apartment',
   discountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
   floorNumber: 0,
   hasElevator: false,
   kind: PropertyKind.APARTMENT,
   link: 'https://example.test/lot',
-  neighborhood: 'Jabotiana',
+  neighborhood: 'Jasmim',
   parkingSpaceCount: 1,
   photoLink: null,
   priceInCents: PRICE_IN_CENTS,
@@ -41,8 +41,8 @@ const lot: Lot = {
   recordNumber: '',
   saleType: SaleType.EXTRAJUDICIAL,
   source: LotSource.CAIXA,
-  sourceIdentifier: '8444411404840',
-  state: 'SE',
+  sourceIdentifier: '1000000000001',
+  state: 'TO',
   totalAreaInSquareDecimeters: null,
 };
 const open: SavedSearch = {
@@ -60,7 +60,7 @@ test('normalizes place names without accents or extra spaces', () => {
 
 test('matches a lot against each saved search filter', () => {
   expect({
-    city: matchesSearch(lot, { ...open, cities: ['ARACAJU'] }),
+    city: matchesSearch(lot, { ...open, cities: ['CIDADE EXEMPLO'] }),
     discount: matchesSearch(lot, {
       ...open,
       minimumDiscountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
@@ -69,7 +69,7 @@ test('matches a lot against each saved search filter', () => {
     open: matchesSearch(lot, open),
     price: matchesSearch(lot, { ...open, maximumPriceInCents: PRICE_IN_CENTS }),
     saleType: matchesSearch(lot, { ...open, saleTypes: [SaleType.EXTRAJUDICIAL] }),
-    state: matchesSearch(lot, { ...open, states: ['se'] }),
+    state: matchesSearch(lot, { ...open, states: ['to'] }),
   }).toEqual({
     city: true,
     discount: true,
@@ -91,8 +91,8 @@ test('rejects a lot that misses a filter or lacks the value a filter needs', () 
   };
   expect(
     [
-      matchesSearch(lot, { ...open, cities: ['Lagarto'] }),
-      matchesSearch(unknown, { ...open, cities: ['Aracaju'] }),
+      matchesSearch(lot, { ...open, cities: ['Cidade Farol'] }),
+      matchesSearch(unknown, { ...open, cities: ['Cidade Exemplo'] }),
       matchesSearch(lot, { ...open, states: ['SP'] }),
       matchesSearch(lot, { ...open, kinds: [PropertyKind.HOUSE] }),
       matchesSearch(lot, { ...open, saleTypes: [SaleType.DIRECT_SALE] }),

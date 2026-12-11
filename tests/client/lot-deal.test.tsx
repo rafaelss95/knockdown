@@ -39,11 +39,11 @@ async function openNewLot(): Promise<string> {
   const created = await jsonOf<CreatedLot>(
     client.post(`${await newGroupPath(client)}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   openApplication(`/opportunities/${created.opportunity.id}`);

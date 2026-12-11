@@ -10,7 +10,7 @@ import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleLot } from '#tests/support/ports';
 
-const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F844441140484021.jpg';
+const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
 const PRICE_IN_CENTS = 9_000_000;
 
 test('shows the CAIXA photo of a lot with its origin and opens it larger', async () => {
@@ -44,11 +44,11 @@ test('leaves the photos out of a lot without a photo', async () => {
   const created = await jsonOf<CreatedLot>(
     client.post(`${await newGroupPath(client)}/opportunities`, {
       address: 'Rua A, 1',
-      city: 'Aracaju',
+      city: 'Cidade Exemplo',
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
-      state: 'se',
+      state: 'to',
     }),
   );
   openApplication(`/opportunities/${created.opportunity.id}`);

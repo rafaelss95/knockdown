@@ -20,7 +20,7 @@ test('writes every filter and the page into the query and reads them back', () =
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: 7,
-    city: 'Aracaju',
+    city: 'Cidade Exemplo',
     columns: [PipelineColumn.IN_ANALYSIS, PipelineColumn.DILIGENCE],
     floorNumber: 0,
     hasElevator: true,
@@ -35,25 +35,23 @@ test('writes every filter and the page into the query and reads them back', () =
     minimumDiscountInBasisPoints: 3000,
     minimumParkingSpaceCount: 1,
     minimumPriceInCents: 10_000_000,
-    neighborhood: 'Jabotiana',
+    neighborhood: 'Jasmim',
     order: LotOrder.AUCTION,
     saleTypes: [SaleType.JUDICIAL],
     searchText: '0231',
-    state: 'SE',
+    state: 'TO',
     verdicts: [Verdict.WORTHWHILE],
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=SE&city=Aracaju&neighborhood=Jabotiana&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
+    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=TO&city=Cidade+Exemplo&neighborhood=Jasmim&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
 });
 
 test('trims the search text and leaves a blank one out of the query', () => {
-  expect(listFilterFrom(new URLSearchParams('search=%20Jabotiana%20')).searchText).toBe(
-    'Jabotiana',
-  );
+  expect(listFilterFrom(new URLSearchParams('search=%20Jasmim%20')).searchText).toBe('Jasmim');
   expect(listQuery({ ...emptyListFilter(), searchText: ' 0231 ' }, 1).toString()).toBe(
     'search=0231',
   );
@@ -84,8 +82,8 @@ test('reads the old ground floor check as floor zero', () => {
 test('reads the old district parameter as the neighborhood', () => {
   expect(listFilterFrom(new URLSearchParams('district=Centro')).neighborhood).toBe('Centro');
   expect(
-    listFilterFrom(new URLSearchParams('neighborhood=Atalaia&district=Centro')).neighborhood,
-  ).toBe('Atalaia');
+    listFilterFrom(new URLSearchParams('neighborhood=Aurora&district=Centro')).neighborhood,
+  ).toBe('Aurora');
   expect(listQuery({ ...emptyListFilter(), neighborhood: 'Centro' }, 1).toString()).toBe(
     'neighborhood=Centro',
   );

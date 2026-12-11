@@ -24,10 +24,10 @@ test('keeps each person searches apart and replaces one saved again with the sam
   await saveListSearch(ports, owner, group.id, { name: 'Terrenos', query: 'kind=land' });
   const replaced = await saveListSearch(ports, owner, group.id, {
     name: 'Casas',
-    query: 'kind=house&city=Aracaju',
+    query: 'kind=house&city=Cidade Exemplo',
   });
   expect(replaced.map((stored) => [stored.search.name, stored.search.query])).toEqual([
-    ['Casas', 'kind=house&city=Aracaju'],
+    ['Casas', 'kind=house&city=Cidade Exemplo'],
     ['Terrenos', 'kind=land'],
   ]);
   await expect(listSearchesOf(ports, partner, group.id)).resolves.toEqual([]);

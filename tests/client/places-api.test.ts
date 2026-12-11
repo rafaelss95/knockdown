@@ -7,12 +7,17 @@ test('asks the API for the CEP and the cities and gives up quietly when it fails
   serveLocalWorker({
     ...testPorts(),
     places: {
-      address: async () => ({ city: 'Aracaju', neighborhood: '', state: 'SE', street: 'Rua A' }),
-      cities: async () => ['Aracaju'],
+      address: async () => ({
+        city: 'Cidade Exemplo',
+        neighborhood: '',
+        state: 'TO',
+        street: 'Rua A',
+      }),
+      cities: async () => ['Cidade Exemplo'],
     },
   });
-  await expect(lookUpPostalCode('49000000')).resolves.toMatchObject({ city: 'Aracaju' });
-  await expect(loadCities('SE')).resolves.toEqual(['Aracaju']);
+  await expect(lookUpPostalCode('49000000')).resolves.toMatchObject({ city: 'Cidade Exemplo' });
+  await expect(loadCities('TO')).resolves.toEqual(['Cidade Exemplo']);
   await expect(lookUpPostalCode('4900')).resolves.toBeNull();
   await expect(loadCities('XX')).resolves.toEqual([]);
 });
