@@ -49,6 +49,7 @@ import {
   addGroupMember,
   createGroup,
   groupsOf,
+  renameGroup,
   saveAssumptions,
   saveDecisionRule,
   saveSearch,
@@ -94,6 +95,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.readListing, listingReading),
   route(endpoints.saveListSearch, newListSearch),
   route(endpoints.removeListSearch, listSearchRemoval),
+  route(endpoints.renameGroup, rename),
   route(endpoints.saveRule, rule),
   route(endpoints.saveAssumptions, assumptions),
   route(endpoints.createLot, newLot),
@@ -174,6 +176,12 @@ async function newMember(context: ApiContext): Promise<Response> {
 async function search(context: ApiContext): Promise<Response> {
   const request = parseSearchRequest(await jsonValue(context.request));
   await saveSearch(context.ports, context.actor, parameter(context, 'groupId'), request);
+  return jsonResponse(await settingsView(context));
+}
+
+async function rename(context: ApiContext): Promise<Response> {
+  const request = parseNewGroupRequest(await jsonValue(context.request));
+  await renameGroup(context.ports, context.actor, parameter(context, 'groupId'), request.name);
   return jsonResponse(await settingsView(context));
 }
 
@@ -262,8 +270,10 @@ async function finishImport(context: ApiContext): Promise<Response> {
 
 async function settingsView(context: ApiContext): Promise<SettingsView> {
   const groupId = parameter(context, 'groupId');
+  const details = await showGroup(context.ports, context.actor, groupId);
   return {
-    details: await showGroup(context.ports, context.actor, groupId),
+    details,
+    isAdmin: details.group.adminId === context.actor.id,
     metrics: await groupPilotMetrics(context.ports, context.actor, groupId),
   };
 }

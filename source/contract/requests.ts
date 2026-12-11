@@ -54,7 +54,13 @@ import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/deb
 import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision.ts';
 import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
-import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import {
+  GroupSettingsProblem,
+  isGroupName,
+  MemberRole,
+  PurchaseStructure,
+  ShareMode,
+} from '#source/domain/group.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection.ts';
 import { isFloorNumber, LotField, PropertyKind } from '#source/domain/lot.ts';
@@ -442,8 +448,11 @@ export function parseListSearchRequest(value: unknown): ListSearchRequest {
 }
 
 export function parseNewGroupRequest(value: unknown): NewGroupRequest {
-  const body = bodyOf(value);
-  return { name: bodyText(body, 'name') };
+  const name = bodyText(bodyOf(value), 'name');
+  if (!isGroupName(name)) {
+    throw new ValidationError([GroupSettingsProblem.NAME]);
+  }
+  return { name };
 }
 
 export function parseMemberRequest(value: unknown): MemberRequest {

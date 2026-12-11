@@ -276,6 +276,7 @@ export type SelectionResultView = SelectionResult;
 
 export type SettingsView = {
   details: GroupDetails;
+  isAdmin: boolean;
   metrics: PilotMetrics;
 };
 

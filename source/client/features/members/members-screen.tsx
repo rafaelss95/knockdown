@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
+import type { SettingsView } from '#source/contract/api.ts';
 import { loadSettings } from '#source/client/api/groups.ts';
-import { copy, memberCountText } from '#source/client/copy.ts';
+import { copy, groupSummaryText } from '#source/client/copy.ts';
 import { PageHeader } from '#source/client/design-system/page-header.tsx';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton.tsx';
 import { SplitLayout } from '#source/client/design-system/split-layout.tsx';
 import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel.tsx';
-import { InviteForm, MembersPanel } from '#source/client/features/members/members-panel.tsx';
+import {
+  EditGroupForm,
+  InviteForm,
+  MembersPanel,
+} from '#source/client/features/members/members-panel.tsx';
 import { PilotPanel } from '#source/client/features/members/pilot-panel.tsx';
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
@@ -27,18 +32,25 @@ export function MembersScreen(): ReactNode {
       {(view) => (
         <>
           <PageHeader
-            actions={<InviteForm groupId={groupId} onView={handleView} view={view} />}
+            actions={
+              <>
+                {view.isAdmin ? (
+                  <EditGroupForm groupId={groupId} onView={handleView} view={view} />
+                ) : null}
+                <InviteForm groupId={groupId} onView={handleView} view={view} />
+              </>
+            }
             breadcrumb={{
               current: view.details.group.name,
               steps: [{ href: groupsPath(), label: copy.myGroups }],
             }}
-            subtitle={memberCountText(view.details.members.length)}
+            subtitle={groupSummaryText(view.details.members.length, adminNameOf(view))}
             title={view.details.group.name}
           />
           <SplitLayout
             main={
               <>
-                <MembersPanel members={view.details.members} />
+                <MembersPanel adminId={view.details.group.adminId} members={view.details.members} />
                 <PilotPanel view={view} />
               </>
             }
@@ -49,4 +61,9 @@ export function MembersScreen(): ReactNode {
       )}
     </Loaded>
   );
+}
+
+function adminNameOf(view: SettingsView): string {
+  const admin = view.details.members.find((member) => member.id === view.details.group.adminId);
+  return admin?.displayName ?? '';
 }

@@ -217,6 +217,10 @@ export const endpoints = {
     '/api/groups/:groupId/searches/:searchId/remove',
     parseEmptyRequest,
   ),
+  renameGroup: post<NewGroupRequest, SettingsView>()(
+    '/api/groups/:groupId/name',
+    parseNewGroupRequest,
+  ),
   renameMe: post<DisplayNameRequest, PersonView>()('/api/me/name', parseDisplayNameRequest),
   restoreLot: post<EmptyRequest, ArchivedLotsView>()(
     '/api/opportunities/:opportunityId/restore',

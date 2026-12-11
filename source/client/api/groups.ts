@@ -142,6 +142,10 @@ export async function createLot(groupId: string, request: NewLotRequest): Promis
   return callApi(endpoints.createLot, { body: request, parameters: { groupId } });
 }
 
+export async function renameGroup(groupId: string, name: string): Promise<SettingsView> {
+  return callApi(endpoints.renameGroup, { body: { name }, parameters: { groupId } });
+}
+
 export async function archiveLots(
   groupId: string,
   opportunityIds: readonly string[],

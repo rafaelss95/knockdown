@@ -61,6 +61,12 @@ export function groupRepository(database: Database): GroupRepository {
         .all();
       return results.map((row) => personFrom(row));
     },
+    rename: async (groupId, name) => {
+      await database
+        .prepare('UPDATE purchase_groups SET name = ? WHERE id = ?')
+        .bind(name, groupId)
+        .run();
+    },
     rules: async (groupId) => {
       const { results } = await database
         .prepare('SELECT subject, rule FROM decision_rules WHERE group_id = ? ORDER BY subject')
@@ -96,6 +102,7 @@ export function groupRepository(database: Database): GroupRepository {
 
 function groupFrom(row: Row): PurchaseGroup {
   return {
+    adminId: textColumn(row, 'created_by'),
     assumptions: assumptionsFromJson(textColumn(row, 'assumptions')),
     id: textColumn(row, 'id'),
     name: textColumn(row, 'name'),

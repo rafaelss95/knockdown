@@ -6,6 +6,7 @@ import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/dom
 import { evaluateScenario } from '#source/domain/scenario.ts';
 
 const MINIMUM_MEMBER_COUNT = 2;
+const MAXIMUM_GROUP_NAME_LENGTH = 60;
 const ZERO_WEIGHT = 0n;
 
 export enum BindingLimit {
@@ -19,6 +20,11 @@ export enum GroupProblem {
   MEMBER_COUNT = 'member-count',
   MISSING_CONTRIBUTION = 'missing-contribution',
   TYPED_SHARES_TOTAL = 'typed-shares-total',
+}
+
+export enum GroupSettingsProblem {
+  ADMIN_ONLY = 'admin-only',
+  NAME = 'group-name',
 }
 
 export enum MemberRole {
@@ -36,6 +42,11 @@ export enum ShareMode {
   EQUAL = 'equal',
   PROPORTIONAL = 'proportional',
   TYPED = 'typed',
+}
+
+export function isGroupName(name: string): boolean {
+  const trimmed = name.trim();
+  return trimmed.length > 0 && trimmed.length <= MAXIMUM_GROUP_NAME_LENGTH;
 }
 
 export function groupProblems(members: readonly Member[], mode: ShareMode): GroupProblem[] {

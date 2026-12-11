@@ -31,25 +31,28 @@ test('lists the groups of the person with a link to each one', async () => {
   expect(screen.queryByText(/Crie um grupo/u)).toBeNull();
 });
 
-test('creates a group and opens its lots', async () => {
+test('creates a group and opens its page', async () => {
   const worker = serveLocalWorker();
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
   const dialog = await openDialog(document.body, 'Criar grupo');
   fireEvent.input(within(dialog).getByLabelText('Nome do grupo'), {
-    target: { value: '  Sócios  ' },
+    target: { value: '  Grupo Aracaju  ' },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
-  await expect(screen.findByRole('heading', { name: 'Sócios' })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { level: 1, name: 'Grupo Aracaju' }),
+  ).resolves.toBeVisible();
+  await expect(screen.findByText('Grupo criado com sucesso.')).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
-  expect(window.location.pathname).toBe(`/groups/${group?.id ?? ''}`);
+  expect(window.location.pathname).toBe(`/groups/${group?.id ?? ''}/settings`);
   expect(worker.requests.slice(0, FIRST_REQUEST_COUNT)).toEqual([
     'GET /api/groups',
     'POST /api/groups',
   ]);
   expect(worker.requests.slice(FIRST_REQUEST_COUNT).toSorted()).toEqual(
-    ['GET /api/groups', `GET /api/groups/${group?.id ?? ''}`].toSorted(),
+    ['GET /api/groups', `GET /api/groups/${group?.id ?? ''}/settings`].toSorted(),
   );
 });
 
@@ -61,7 +64,9 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   const field = within(dialog).getByLabelText('Nome do grupo');
   fireEvent.input(field, { target: { value: '   ' } });
   fireEvent.submit(field.closest('form') ?? field);
-  await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent('Digite um nome.');
+  await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
+    'Digite um nome de 1 a 60 caracteres.',
+  );
   expect(within(dialog).getByRole('button', { name: 'Salvar' })).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

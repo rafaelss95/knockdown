@@ -5,6 +5,7 @@ import { BidProblem } from '#source/domain/bid.ts';
 import { ComparableProblem } from '#source/domain/comparable.ts';
 import { DebtProblem } from '#source/domain/debt.ts';
 import { EvidenceProblem } from '#source/domain/evidence.ts';
+import { GroupSettingsProblem } from '#source/domain/group.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { SelectionProblem } from '#source/domain/lot-selection.ts';
 import { ManualMoveProblem } from '#source/domain/pipeline.ts';
@@ -45,6 +46,7 @@ test('explains every problem the domain and the API can report', () => {
     DebtProblem,
     EvidenceProblem,
     FieldProblem,
+    GroupSettingsProblem,
     ManualMoveProblem,
     ReviewProblem,
     SaleTermsProblem,
@@ -55,7 +57,7 @@ test('explains every problem the domain and the API can report', () => {
 
 test('explains every problem code written in the source', () => {
   const codes = writtenCodes();
-  expect(codes).toContain('name');
+  expect(codes).toContain('state');
   expect(codes.filter((code) => problemTexts[code] == null)).toEqual([]);
 });
 

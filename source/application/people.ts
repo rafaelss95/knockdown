@@ -13,10 +13,12 @@ import { groupActivity } from '#source/application/audit.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { decisionSubjects, defaultRule } from '#source/domain/decision.ts';
+import { GroupSettingsProblem, isGroupName } from '#source/domain/group.ts';
 
 export enum SettingsPart {
   ASSUMPTIONS = 'assumptions',
   MEMBER = 'member',
+  NAME = 'name',
   RULE = 'rule',
   SEARCH = 'search',
 }
@@ -70,10 +72,11 @@ export async function createGroup(
   name: string,
 ): Promise<PurchaseGroup> {
   const trimmed = name.trim();
-  if (trimmed.length === 0) {
-    throw new ValidationError(['name']);
+  if (!isGroupName(trimmed)) {
+    throw new ValidationError([GroupSettingsProblem.NAME]);
   }
   const group = {
+    adminId: actor.id,
     assumptions: emptyAssumptions(),
     id: ports.identifiers(),
     name: trimmed,
@@ -83,6 +86,31 @@ export async function createGroup(
   await ports.groups.create(group, actor.id, now);
   await ports.groups.addMember(group.id, actor.id, now);
   return group;
+}
+
+export async function renameGroup(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  name: string,
+): Promise<void> {
+  const group = await requireGroup(ports, actor.id, groupId);
+  if (group.adminId !== actor.id) {
+    throw new ValidationError([GroupSettingsProblem.ADMIN_ONLY]);
+  }
+  const trimmed = name.trim();
+  if (!isGroupName(trimmed)) {
+    throw new ValidationError([GroupSettingsProblem.NAME]);
+  }
+  if (trimmed === group.name) {
+    return;
+  }
+  await ports.groups.rename(group.id, trimmed);
+  await ports.activities.add(
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+      part: SettingsPart.NAME,
+    }),
+  );
 }
 
 export async function addGroupMember(

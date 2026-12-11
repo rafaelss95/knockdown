@@ -172,6 +172,8 @@ An opportunity can have a purchase group with two or more invited members (D-30)
 - Typed percentages that add up to 99.99% are rejected with the missing amount.
 - Exactly one member is the bidder.
 
+The person who creates a group is its admin (D-84). The group page names the admin next to the count of members, and only the admin sees Editar grupo and can rename the group. A group name has from 1 to 60 characters, both when the group is created and when it is renamed. Creating a group opens its page and says it was created.
+
 ### FR-17 Splits
 
 Every amount of the scenario is split by share with the largest remainder method, in cents, so the parts add up to the total (D-20). For each member the group view shows the share of the bid, the cash needed before the sale, the estimated profit, and the shortfall against the maximum contribution.

@@ -46,7 +46,7 @@ test('answers every refused API request with JSON problems', async () => {
     expect(error.problems).toEqual(['request-body']);
   }
   const blank = await client.post('/api/groups', { name: ' ' });
-  await expect(blank.json()).resolves.toEqual({ problems: ['name'] });
+  await expect(blank.json()).resolves.toEqual({ problems: ['group-name'] });
   const groupPath = await newGroupPath(client);
   const stranger = await apiClient(ports, 'stranger@example.test').get(groupPath);
   expect(stranger.status).toBe(HttpStatus.MISSING);

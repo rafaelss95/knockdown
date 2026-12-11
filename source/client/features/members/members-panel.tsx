@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view.tsx';
 import type { SettingsView } from '#source/contract/api.ts';
 import { initialsOf } from '#source/client/account.ts';
-import { addMember } from '#source/client/api/groups.ts';
+import { addMember, renameGroup } from '#source/client/api/groups.ts';
 import { copy } from '#source/client/copy.ts';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar.tsx';
 import { Badge, BadgeTone } from '#source/client/design-system/badge.tsx';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { DataView } from '#source/client/design-system/data-view.tsx';
 import { EmailField } from '#source/client/design-system/fields/email-field.tsx';
+import { TextField } from '#source/client/design-system/fields/text-field.tsx';
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout.tsx';
@@ -21,7 +22,7 @@ export function MembersPanel(props: MembersPanelProps): ReactNode {
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.partners}>
       <DataView
-        columns={memberColumns(props.members[0]?.email ?? null)}
+        columns={memberColumns(props.adminId)}
         name="members"
         rowKey={(member) => member.email}
         rows={props.members}
@@ -30,6 +31,34 @@ export function MembersPanel(props: MembersPanelProps): ReactNode {
         {copy.adminRule} · {copy.exampleShort}
       </Paragraph>
     </Panel>
+  );
+}
+
+export function EditGroupForm(props: SettingsPartProps): ReactNode {
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const submit = async (form: FormData): Promise<boolean> =>
+    action.run(async () => renameGroup(props.groupId, formText(form, 'name')));
+  return (
+    <FormDialog
+      description={copy.editGroupNote}
+      doneText={copy.groupRenamed}
+      isSaving={action.isSaving()}
+      onSubmit={submit}
+      problems={action.problems()}
+      submitLabel={copy.save}
+      title={copy.editGroup}
+      triggerIcon={IconKind.PEN}
+      triggerLabel={copy.editGroup}
+      triggerSize={ButtonSize.SMALL}
+      triggerTone={ButtonTone.SECONDARY}
+    >
+      <TextField
+        defaultValue={props.view.details.group.name}
+        isRequired
+        label={copy.groupNameLabel}
+        name="name"
+      />
+    </FormDialog>
   );
 }
 
@@ -55,7 +84,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   );
 }
 
-function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMember>[] {
+function memberColumns(adminId: string): readonly DataColumn<GroupMember>[] {
   return [
     { label: copy.partners, value: (member) => <MemberName name={member.displayName} /> },
     { label: copy.email, value: (member) => member.email },
@@ -63,14 +92,10 @@ function memberColumns(adminEmail: string | null): readonly DataColumn<GroupMemb
       isCardBadge: true,
       label: copy.role,
       value: (member) =>
-        member.email === adminEmail ? (
-          <Badge isExample tone={BadgeTone.ACCENT}>
-            {copy.adminRole}
-          </Badge>
+        member.id === adminId ? (
+          <Badge tone={BadgeTone.ACCENT}>{copy.adminRole}</Badge>
         ) : (
-          <Badge isExample tone={BadgeTone.OUTLINE}>
-            {copy.partnerRole}
-          </Badge>
+          <Badge tone={BadgeTone.OUTLINE}>{copy.partnerRole}</Badge>
         ),
     },
   ];
@@ -98,5 +123,6 @@ type SettingsPartProps = {
 };
 
 type MembersPanelProps = {
+  adminId: string;
   members: readonly GroupMember[];
 };

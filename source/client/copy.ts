@@ -290,6 +290,8 @@ export const copy = {
   editBid: 'Editar lance',
   editCostLine: 'Editar ou remover esta linha',
   editDealTerms: 'Alterar estrutura e regra de saída',
+  editGroup: 'Editar grupo',
+  editGroupNote: 'Convites, sócios e premissas são gerenciados nas respectivas seções.',
   editLinks: 'Editar links',
   editLot: 'Editar lote',
   editLotNote:
@@ -371,7 +373,10 @@ export const copy = {
   goToLots: 'Ir para lotes',
   gridLayout: 'Ver em grade',
   groundFloor: 'Térreo',
+  groupCreated: 'Grupo criado com sucesso.',
   groupName: 'Nome do grupo',
+  groupNameLabel: 'Nome',
+  groupRenamed: 'Grupo renomeado.',
   groupSettings: 'Membros e premissas',
   groupTarget: 'Alvo do grupo',
   groupValue: 'Valor do grupo',
@@ -774,6 +779,7 @@ export const copy = {
 export const problemTexts: Readonly<Record<string, string>> = {
   'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
   active: 'Este lote não está arquivado.',
+  'admin-only': 'Só o admin do grupo pode fazer isso.',
   amount: 'Um valor está negativo ou não é um número válido.',
   'appraisal-date': 'Digite uma data válida para o laudo.',
   archived: 'Este lote está arquivado. Desarquive antes de mudar a etapa.',
@@ -814,6 +820,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   field: 'Escolha o dado a registrar e como ele é conhecido.',
   file: 'Escolha o arquivo da lista da CAIXA para importar.',
   floor: 'Digite um andar de 0 a 99.',
+  'group-name': 'Digite um nome de 1 a 60 caracteres.',
   'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
   label: 'Digite um nome para a linha de custo.',
   link: 'Cole um link público que comece com http:// ou https://.',
@@ -1354,6 +1361,11 @@ export function editingSinceText(moment: string): string {
   return `Editando um lote já registrado · ${moment}`;
 }
 
+export function groupSummaryText(memberCount: number, adminName: string): string {
+  const members = memberCountText(memberCount);
+  return adminName.length === 0 ? members : `${members} · admin: ${adminName}`;
+}
+
 export function moveReasonQuestion(column: PipelineColumn): string {
   return `Por que mover para ${pipelineColumnLabel(column)}?`;
 }
@@ -1717,7 +1729,7 @@ export function groupsSubtitleText(count: number): string {
   return `Você está em ${groups}.`;
 }
 
-export function memberCountText(count: number): string {
+function memberCountText(count: number): string {
   return count === 1 ? '1 membro' : `${String(count)} membros`;
 }
 
@@ -1885,6 +1897,8 @@ export function settingsPartLabel(part: SettingsPart): string {
       return 'Alterou as premissas do grupo';
     case SettingsPart.MEMBER:
       return 'Adicionou um membro';
+    case SettingsPart.NAME:
+      return 'Renomeou o grupo';
     case SettingsPart.RULE:
       return 'Alterou uma regra de decisão';
     case SettingsPart.SEARCH:

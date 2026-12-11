@@ -15,7 +15,7 @@ import { Loaded } from '#source/client/features/common/loaded.tsx';
 import { GroupList } from '#source/client/features/groups/group-list.tsx';
 import { formText } from '#source/client/forms.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
-import { groupLotsPath } from '#source/client/paths.ts';
+import { membersPath } from '#source/client/paths.ts';
 
 export function GroupsScreen(): ReactNode {
   usePageTitle(copy.myGroups);
@@ -47,7 +47,7 @@ function NewGroupDialog(): ReactNode {
     try {
       const created = await createGroup({ name: formText(form, 'name') });
       account.reload();
-      void navigate(groupLotsPath(created.group.id));
+      void navigate(membersPath(created.group.id));
       return true;
     } catch (error) {
       setProblems(problemsOf(error));
@@ -58,6 +58,7 @@ function NewGroupDialog(): ReactNode {
   };
   return (
     <FormDialog
+      doneText={copy.groupCreated}
       isSaving={isSaving}
       onSubmit={submit}
       problems={problems}

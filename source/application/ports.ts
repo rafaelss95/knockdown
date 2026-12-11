@@ -214,6 +214,7 @@ export type GroupRepository = {
   find: (groupId: string) => Promise<PurchaseGroup | null>;
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
   members: (groupId: string) => Promise<readonly Person[]>;
+  rename: (groupId: string, name: string) => Promise<void>;
   rules: (groupId: string) => Promise<readonly GroupRule[]>;
   saveAssumptions: (groupId: string, assumptions: GroupAssumptions) => Promise<void>;
   saveRule: (groupId: string, rule: GroupRule) => Promise<void>;
@@ -401,6 +402,7 @@ export type Ports = {
 };
 
 export type PurchaseGroup = {
+  adminId: string;
   assumptions: GroupAssumptions;
   id: string;
   name: string;

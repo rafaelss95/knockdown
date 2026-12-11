@@ -6,6 +6,8 @@ import { openApplication, serveLocalWorker } from '#tests/client/local-worker.ts
 import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, newGroupPath } from '#tests/support/api-client.ts';
 
+const PARTNER_EMAIL = 'partner@example.test';
+
 async function openMembers(): Promise<string> {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
@@ -44,8 +46,46 @@ test('adds a member and refuses an invalid e-mail', async () => {
   await waitFor(() => {
     expect(screen.queryByText('Pessoa adicionada ao grupo.')).toBeNull();
   });
-  expect(within(section('Sócios')).getByText('Admin')).toHaveAttribute('data-example', 'true');
-  expect(within(section('Sócios')).getByText('sócio')).toHaveAttribute('data-example', 'true');
+  expect(within(section('Sócios')).getByText('Admin')).not.toHaveAttribute('data-example');
+  expect(within(section('Sócios')).getByText('sócio')).not.toHaveAttribute('data-example');
   expect(section('Métricas do piloto')).toHaveTextContent('Não calculado');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('lets the admin rename the group and shows the admin in the summary', async () => {
+  await openMembers();
+  expect(screen.getByText('1 membro · admin: owner')).toBeVisible();
+  const edit = await openDialog(document.body, 'Editar grupo');
+  expect(
+    within(edit).getByText('Convites, sócios e premissas são gerenciados nas respectivas seções.'),
+  ).toBeVisible();
+  const name = within(edit).getByLabelText('Nome');
+  expect(name).toHaveValue('Partners');
+  fireEvent.input(name, { target: { value: ' ' } });
+  fireEvent.submit(name.closest('form') ?? edit);
+  await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(
+    'Digite um nome de 1 a 60 caracteres.',
+  );
+  fireEvent.input(name, { target: { value: 'Grupo Aracaju' } });
+  fireEvent.click(within(edit).getByRole('button', { name: 'Salvar' }));
+  await dialogClosed();
+  await expect(
+    screen.findByRole('heading', { level: 1, name: 'Grupo Aracaju' }),
+  ).resolves.toBeVisible();
+  await expect(screen.findByText('Grupo renomeado.')).resolves.toBeVisible();
+});
+
+test('shows a partner the group without the way to edit it', async () => {
+  const worker = serveLocalWorker(undefined, PARTNER_EMAIL);
+  const owner = apiClient(worker.ports);
+  const groupPath = await newGroupPath(owner);
+  await owner.post(`${groupPath}/members`, { email: PARTNER_EMAIL });
+  openApplication(`${groupPath.replace('/api', '')}/settings`);
+  await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
+  expect(screen.getByText('2 membros · admin: owner')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Editar grupo' })).toBeNull();
+  const refused = await apiClient(worker.ports, PARTNER_EMAIL).post(`${groupPath}/name`, {
+    name: 'Outro nome',
+  });
+  await expect(refused.json()).resolves.toEqual({ problems: ['admin-only'] });
 });
