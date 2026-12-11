@@ -98,7 +98,7 @@ Why: the query needs personal data of a third party, and that needs a legal basi
 
 ### D-16 A review covers the assumptions of its own profession
 
-A review lists the assumptions it covers. A lawyer covers the checklist items that need a lawyer and the purchase structure. An accountant covers the income tax rate. An engineer covers the renovation cost and the building. Each assumption that needs a review and has none opens a "Get a professional review" task for that profession. The task does not block "Ready to bid", because the group decides when to pay a professional. The dossier lists the reviews still needed.
+A review lists the assumptions it covers. A lawyer covers the checklist items that need a lawyer and the purchase structure. An accountant covers the income tax rate. An engineer covers the renovation cost and the building. Each assumption that needs a review and has none opens a "Get a professional review" task for that profession. The task does not block "Ready to bid", because the group decides when to pay a professional. The dossier lists the reviews still needed. The owner confirmed that no missing review blocks a bid.
 
 Why: the risk table asks for a review per assumption and a task until then.
 
@@ -214,7 +214,7 @@ Why: the group is small and trusted, and the pocket ceiling already shows who li
 
 ### D-34 Default decision rules
 
-Triage needs a majority of people. Entering an auction and setting or changing the ceiling need everyone. Spending over the renovation budget and accepting a purchase offer need a majority of shares. A group can change any rule. A tie leaves the decision open and names who has not voted. (Q20) Confirm.
+Triage needs a majority of people. Entering an auction and setting or changing the ceiling need everyone. Spending over the renovation budget and accepting a purchase offer need a majority of shares. A group can change any rule. A tie leaves the decision open and names who has not voted. (Q20) The owner confirmed these defaults.
 
 Why: money commitments need everyone, while operational choices follow the money.
 
@@ -551,13 +551,9 @@ Why: the numbers are the product.
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).
-2. Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets to the GitHub repository.
-3. Turn on Cloudflare Access for the Worker and add the group's e-mail addresses, then add the `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN` repository variables.
-4. Confirm D-34, the default decision rules.
-5. Share the breakdown of the R$ 33,574.11 when it exists, so it can replace the aggregate line.
-6. Choose the purchase structure with the lawyer and the income tax rate with the accountant.
-7. Confirm D-16, or say which missing professional review should block "Ready to bid".
-8. Import a real CAIXA state list once, to confirm the file format the importer expects.
-9. Fill in the group assumptions on the members page. Until then, every verdict is "incomplete".
-10. To receive the daily summary by e-mail, follow [operations.md](operations.md#daily-summary-by-e-mail).
-11. After the first daily run, read the CAIXA list check in "What changed" and say whether the download worked, so the automatic import can be built or dropped.
+2. Save the group target with "Alvo do grupo" on the lots page. Until then, the verdicts use the system defaults and the cards do not move on their own.
+3. To receive the daily summary by e-mail, follow [operations.md](operations.md#daily-summary-by-e-mail).
+4. After the first daily run, read the CAIXA list check in "What changed" and say whether the download worked, so the automatic import can be built or dropped. The CAIXA firewall refused the download from a data center during development, so a refusal is likely.
+5. Share the saved HTML of a CAIXA listing page with many photos, so the gallery can read them all (D-87).
+
+The purchase structure, the income tax rate, and the breakdown of the R$ 33,574.11 stay open as tasks and lines on each lot, where the group settles them with its lawyer and accountant.
