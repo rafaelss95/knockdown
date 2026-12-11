@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { BrandMark } from '#source/client/design-system/brand-mark.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { Text } from '#source/client/design-system/typography.tsx';
 
@@ -33,7 +32,7 @@ export function AppBar(props: AppBarProps): ReactNode {
 export function BrandLink(props: BrandLinkProps): ReactNode {
   return (
     <a aria-label={props.name} className="brand" href={props.href}>
-      <BrandMark />
+      {props.mark}
       <span className="brand-name">{props.name}</span>
     </a>
   );
@@ -90,6 +89,7 @@ type AppBarProps = {
 
 type BrandLinkProps = {
   href: string;
+  mark: ReactNode;
   name: string;
 };
 

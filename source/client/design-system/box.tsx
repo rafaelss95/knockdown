@@ -4,12 +4,14 @@ export enum BoxLook {
   ACCENT = 'accent',
   CALLOUT = 'callout',
   CENTERED = 'centered',
+  MARK = 'mark',
   STATE = 'state',
   STRIP = 'strip',
   TOOLBAR = 'toolbar',
 }
 
 export enum BoxTone {
+  ACTION = 'action',
   DANGER = 'danger',
   NEUTRAL = 'neutral',
   SUCCESS = 'success',

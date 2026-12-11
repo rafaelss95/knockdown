@@ -45,7 +45,6 @@ const primitiveFiles = [
   'avatar.tsx',
   'badge.tsx',
   'box.tsx',
-  'brand-mark.tsx',
   'button.tsx',
   'cell-meter.tsx',
   'cover-link.tsx',
@@ -65,6 +64,7 @@ const primitiveFiles = [
   'text-link.tsx',
   'thumbnail.tsx',
   'typography.tsx',
+  'vector.tsx',
 ] as const;
 const compositeMigrationFiles = [
   'accordion.tsx',

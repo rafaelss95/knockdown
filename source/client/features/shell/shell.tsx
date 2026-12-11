@@ -23,6 +23,7 @@ import {
 } from '#source/client/design-system/menu.tsx';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
+import { BrandMark } from '#source/client/features/common/brand-mark.tsx';
 import { AccountMenu } from '#source/client/features/shell/account-menu.tsx';
 import {
   bidsPath,
@@ -81,6 +82,7 @@ function ShellBar(): ReactNode {
       start={
         <>
           <BrandLink
+            mark={<BrandMark />}
             href={groupId == null ? homePath() : groupLotsPath(groupId)}
             name={copy.productName}
           />

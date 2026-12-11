@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FillLevel } from '#source/client/design-system/fill-mark.tsx';
 import { FillMark } from '#source/client/design-system/fill-mark.tsx';
-import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import {
   Heading,
   HeadingLevel,
@@ -24,9 +23,7 @@ export function WizardBar(props: WizardBarProps): ReactNode {
   return (
     <header className="wizard-bar">
       <span className="wizard-brand">
-        <span aria-hidden="true" className="brand-mark" data-variant="onboarding">
-          <Icon kind={IconKind.HAMMER} />
-        </span>
+        {props.brandMark}
         <span className="brand-name">{props.brandName}</span>
       </span>
       <span className="wizard-bar-end">{props.end}</span>
@@ -186,6 +183,7 @@ type WizardProps = {
 };
 
 type WizardBarProps = {
+  brandMark: ReactNode;
   brandName: string;
   end: ReactNode;
 };

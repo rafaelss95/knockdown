@@ -25,6 +25,7 @@ import {
   WizardSource,
   WizardWhy,
 } from '#source/client/design-system/wizard.tsx';
+import { BrandMark } from '#source/client/features/common/brand-mark.tsx';
 import { finishOnboarding } from '#source/client/onboarding.ts';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths.ts';
 
@@ -61,6 +62,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
   return current ? (
     <Wizard>
       <WizardBar
+        brandMark={<BrandMark isAction />}
         brandName={copy.productName}
         end={
           <>

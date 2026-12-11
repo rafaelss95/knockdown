@@ -198,7 +198,7 @@
   }
 }
 
-@keyframes brand-strike {
+@keyframes vector-strike {
   0% {
     transform: rotate(34deg);
   }
@@ -216,7 +216,7 @@
   }
 }
 
-@keyframes brand-tap {
+@keyframes vector-swing {
   0% {
     animation-timing-function: ease-out;
     transform: rotate(0deg);
@@ -425,7 +425,7 @@ textarea,
   text-decoration: none;
 }
 
-.brand-mark {
+.box[data-look="mark"] {
   align-items: center;
   background: var(--color-brand);
   border-radius: 0.3125rem;
@@ -435,25 +435,25 @@ textarea,
   width: 1.625rem;
 }
 
-.brand-hammer {
+.vector {
   fill: var(--color-on-brand);
   height: 0.875rem;
   width: 0.875rem;
 }
 
-.brand-strike {
-  animation: brand-strike var(--motion-quick) ease-out var(--motion-strike-delay) 1 backwards;
+.vector [data-motion="strike"] {
+  animation: vector-strike var(--motion-quick) ease-out var(--motion-strike-delay) 1 backwards;
   transform-box: view-box;
   transform-origin: 90% 88%;
 }
 
-.brand-swing {
+.vector [data-motion="swing"] {
   transform-box: view-box;
   transform-origin: 90% 88%;
 }
 
-.brand:hover .brand-swing {
-  animation: brand-tap var(--motion-strike) 1;
+.brand:hover .vector [data-motion="swing"] {
+  animation: vector-swing var(--motion-strike) 1;
 }
 
 .brand-name {
@@ -1895,9 +1895,13 @@ textarea,
   gap: 0.5625rem;
 }
 
-.brand-mark[data-variant="onboarding"] {
+.box[data-look="mark"][data-tone="action"] {
   background: var(--color-button);
   color: var(--color-on-button);
+}
+
+.box[data-look="mark"][data-tone="action"] .vector {
+  fill: var(--color-on-button);
 }
 
 .wizard-bar-end {
@@ -4699,8 +4703,8 @@ textarea.field-control {
     transition: none;
   }
 
-  .brand-strike,
-  .brand:hover .brand-swing,
+  .vector [data-motion="strike"],
+  .brand:hover .vector [data-motion="swing"],
   .empty-state,
   .empty-state > .icon,
   .button-spinner,
