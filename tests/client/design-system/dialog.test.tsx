@@ -5,6 +5,7 @@ import { Dialog, Sheet } from '#source/client/design-system/dialog';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
 import { phoneScreen } from '#tests/client/phone-screen';
 
+const PLAIN_ROUTE = 'plain';
 const MOVE_ROUTE = 'move';
 const NEW_DEBT_ROUTE = 'new-debt';
 
@@ -12,7 +13,7 @@ test('opens a dialog as a bottom sheet on a phone and closes it from inside', as
   phoneScreen();
   const closed = vi.fn<() => void>();
   render(
-    <Dialog onClose={closed} route={null} title={copy.addDebt} triggerLabel={copy.move}>
+    <Dialog onClose={closed} route={PLAIN_ROUTE} title={copy.addDebt} triggerLabel={copy.move}>
       {(close) => (
         <button onClick={close} type="button">
           {copy.save}
@@ -36,10 +37,10 @@ test('shows a controlled dialog and a sheet on a phone', async () => {
   const changed = vi.fn<(isOpen: boolean) => void>();
   render(
     <>
-      <Dialog isOpen onOpenChange={changed} route={null} title={copy.reason}>
+      <Dialog isOpen onOpenChange={changed} route={PLAIN_ROUTE} title={copy.reason}>
         <p>{copy.reason}</p>
       </Dialog>
-      <Sheet isOpen={false} onOpenChange={changed} route={null} title={copy.filters}>
+      <Sheet isOpen={false} onOpenChange={changed} route={PLAIN_ROUTE} title={copy.filters}>
         <p>{copy.filters}</p>
       </Sheet>
     </>,

@@ -11,6 +11,8 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { submittedForm } from '#source/client/forms';
 
+const DISCARD_ROUTE = 'discard-changes';
+
 export function FormDialog(props: FormDialogProps): ReactNode {
   const notify = useNotify();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +91,7 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
       isOpen={props.isOpen}
       onCancel={props.onKeep}
       onConfirm={props.onDiscard}
-      route={null}
+      route={DISCARD_ROUTE}
       text={designText().discardText}
       title={designText().discardTitle}
     />
@@ -112,7 +114,7 @@ type FormDialogProps = {
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;
   problems: readonly string[];
-  route: string | null;
+  route: string;
   secondaryAction?: ReactNode;
   submitLabel: string;
   title: string;

@@ -271,7 +271,7 @@ type DialogProps = {
   onBlockedClose?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  route: string | null;
+  route: string;
   title: string;
   triggerIcon?: IconKind | undefined;
   triggerLabel?: string | undefined;
@@ -304,7 +304,7 @@ type SheetProps = {
   isCloseShown?: boolean | undefined;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  route: string | null;
+  route: string;
   side?: SheetSide | undefined;
   title: string;
 };

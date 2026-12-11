@@ -170,5 +170,5 @@ type PhotoGalleryProps = {
   labels: GalleryLabels;
   originalHref: string;
   photos: readonly GalleryPhoto[];
-  route: string | null;
+  route: string;
 };

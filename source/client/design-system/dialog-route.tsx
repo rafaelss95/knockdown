@@ -71,7 +71,7 @@ type DialogOpen = {
 type DialogOpenOptions = {
   isOpen: boolean | undefined;
   onOpenChange: ((isOpen: boolean) => void) | undefined;
-  route: string | null;
+  route: string;
 };
 
 export type DialogRouter = {

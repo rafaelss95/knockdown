@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Outlet, useMatch, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import type { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import type { LotPageView } from '#source/contract/api';
 import { loadLot } from '#source/client/api/lots';
@@ -38,7 +38,6 @@ import { VerdictPanel } from '#source/client/features/lot/verdict-panel';
 import { useLoadedView } from '#source/client/loaded-view';
 import { lotTitle } from '#source/client/lot-summary';
 import { usePageTitle } from '#source/client/page-title';
-import { editLotPath } from '#source/client/paths';
 
 const SKELETON_ROW_COUNT = 4;
 const SKELETON_COLUMN_COUNT = 3;
@@ -58,8 +57,7 @@ export function LotScreen(): ReactNode {
   const opportunityId = params['opportunityId'] ?? '';
   const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
   const handleView = loaded.show;
-  const isEditing = useMatch(editLotPath(opportunityId)) != null;
-  usePageTitle(pageTitleOf(loaded.view, isEditing));
+  usePageTitle(loaded.view == null ? null : lotTitle(loaded.view.opportunity.lot));
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
     <Loaded
@@ -72,21 +70,9 @@ export function LotScreen(): ReactNode {
       }
       loaded={loaded}
     >
-      {(view) => (
-        <>
-          <LotContent onView={handleView} opportunityId={opportunityId} view={view} />
-          <Outlet context={{ onView: handleView, view } satisfies LotOutlet} />
-        </>
-      )}
+      {(view) => <LotContent onView={handleView} opportunityId={opportunityId} view={view} />}
     </Loaded>
   );
-}
-
-function pageTitleOf(view: LotPageView | null, isEditing: boolean): string | null {
-  if (view == null) {
-    return null;
-  }
-  return isEditing ? copy.editLot : lotTitle(view.opportunity.lot);
 }
 
 function LotContent(props: LotContentProps): ReactNode {
@@ -182,10 +168,5 @@ function LotContent(props: LotContentProps): ReactNode {
 type LotContentProps = {
   onView: (view: LotPageView) => void;
   opportunityId: string;
-  view: LotPageView;
-};
-
-export type LotOutlet = {
-  onView: (view: LotPageView) => void;
   view: LotPageView;
 };

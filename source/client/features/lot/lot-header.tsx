@@ -25,6 +25,7 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { TextSize, TextTone } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
+import { EditLotDialog } from '#source/client/features/lot/edit-lot-dialog';
 import { formatLocalDay } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import {
@@ -34,7 +35,7 @@ import {
   stageLine,
 } from '#source/client/lot-facts-text';
 import { mapLink } from '#source/client/lot-summary';
-import { dossierPath, editLotPath, groupLotsPath, lotPath } from '#source/client/paths';
+import { dossierPath, groupLotsPath, lotPath } from '#source/client/paths';
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
@@ -43,14 +44,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
     <PageHeader
       actions={
         <>
-          <ButtonLink
-            href={editLotPath(props.view.opportunity.id)}
-            icon={IconKind.PEN}
-            size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
-          >
-            {copy.editLot}
-          </ButtonLink>
+          <EditLotDialog onView={props.onView} view={props.view} />
           <ButtonLink
             href={dossierPath(props.view.opportunity.id)}
             icon={IconKind.FILE}

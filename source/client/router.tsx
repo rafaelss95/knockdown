@@ -7,7 +7,7 @@ import { GroupsScreen } from '#source/client/features/groups/groups-screen';
 import { HomeScreen } from '#source/client/features/home/home-screen';
 import { ImportScreen } from '#source/client/features/imports/imports-screen';
 import { DossierScreen } from '#source/client/features/lot/dossier-screen';
-import { EditLotDialog } from '#source/client/features/lot/edit-lot-dialog';
+import { EditLotRedirect } from '#source/client/features/lot/edit-lot-redirect';
 import { GroupSimulationScreen } from '#source/client/features/lot/group-simulation-screen';
 import { LotScreen } from '#source/client/features/lot/lot-screen';
 import { GroupLotsScreen } from '#source/client/features/lots/lots-screen';
@@ -33,9 +33,8 @@ export function ApplicationRoutes(): ReactNode {
       <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
       <Route element={<ImportScreen />} path="/groups/:groupId/import" />
       <Route element={<NewLotScreen />} path="/groups/:groupId/opportunities/new" />
-      <Route element={<LotScreen />} path="/opportunities/:opportunityId">
-        <Route element={<EditLotDialog />} path="edit" />
-      </Route>
+      <Route element={<LotScreen />} path="/opportunities/:opportunityId" />
+      <Route element={<EditLotRedirect />} path="/opportunities/:opportunityId/edit" />
       <Route element={<DossierScreen />} path="/opportunities/:opportunityId/dossier" />
       <Route
         element={<GroupSimulationScreen />}

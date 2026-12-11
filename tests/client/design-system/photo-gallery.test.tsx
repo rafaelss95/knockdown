@@ -18,13 +18,14 @@ const photos = ['sala', 'cozinha', 'quarto'].map((room) => ({
   source: `https://example.test/${room}.jpg`,
 }));
 
+const PLAIN_ROUTE = 'plain';
 test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {
   render(
     <PhotoGallery
       labels={labels}
       originalHref="https://example.test/lote"
       photos={photos}
-      route={null}
+      route={PLAIN_ROUTE}
     />,
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
@@ -72,7 +73,7 @@ test('shows one photo without arrows and nothing when every photo fails', async 
       labels={labels}
       originalHref=""
       photos={first == null ? [] : [first]}
-      route={null}
+      route={PLAIN_ROUTE}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Ver a foto' }));

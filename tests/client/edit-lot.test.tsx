@@ -4,6 +4,8 @@ import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { copy, editLotTitle, pageTitle } from '#source/client/copy';
+import { dialogSearch } from '#source/client/dialog-routing';
+import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
 import { lotTitle } from '#source/client/lot-summary';
 import { editLotPath, lotPath } from '#source/client/paths';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -36,13 +38,15 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   );
   const opportunityId = created.opportunity.id;
   openApplication(`/opportunities/${opportunityId}`);
-  fireEvent.click(await screen.findByRole('link', { name: copy.editLot }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.editLot }));
   const dialog = await screen.findByRole('dialog', {
     name: editLotTitle(created.opportunity.lot.sourceIdentifier),
   });
-  expect(window.location.pathname).toBe(editLotPath(opportunityId));
-  expect(screen.getByRole('link', { hidden: true, name: copy.editLot })).toBeInTheDocument();
-  expect(document.title).toBe(pageTitle(copy.editLot));
+  await waitFor(() => {
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      `${lotPath(opportunityId)}${dialogSearch(EDIT_LOT_ROUTE)}`,
+    );
+  });
   expect(within(dialog).getByText(copy.editLotNote)).toBeVisible();
   expect(screen.getByText(/^Editando um lote já registrado · /u)).toBeVisible();
   expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua A, 1');
@@ -56,12 +60,10 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   fireEvent.click(screen.getByRole('button', { name: copy.saveChanges }));
   await expect(screen.findByText(copy.lotUpdated)).resolves.toBeVisible();
   await waitFor(() => {
-    expect(window.location.pathname).toBe(lotPath(opportunityId));
+    expect(window.location.search).toBe('');
   });
-  await waitFor(() => {
-    expect(document.title).toBe(pageTitle(lotTitle(created.opportunity.lot)));
-  });
-  expect(screen.queryByRole('dialog', { name: copy.editLot })).toBeNull();
+  expect(window.location.pathname).toBe(lotPath(opportunityId));
+  expect(document.title).toBe(pageTitle(lotTitle(created.opportunity.lot)));
   const saved = await worker.ports.opportunities.find(opportunityId);
   expect(saved?.lot).toMatchObject({
     address: 'Rua A, 1',
@@ -89,7 +91,9 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   fireEvent.input(screen.getByLabelText('Banheiros'), { target: { value: '1' } });
   fireEvent.click(screen.getByRole('button', { name: copy.saveChanges }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(lotPath(imported?.id ?? ''));
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      lotPath(imported?.id ?? ''),
+    );
   });
   const saved = await worker.ports.opportunities.find(imported?.id ?? '');
   expect(saved?.lot.bathroomCount).toBe(1);
@@ -105,15 +109,13 @@ test('closes the edit dialog back to the lot page without saving', async () => {
   const opportunityId = imported?.id ?? '';
   openApplication(editLotPath(opportunityId));
   const dialog = await screen.findByRole('dialog');
+  expect(window.location.search).toBe(dialogSearch(EDIT_LOT_ROUTE));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(lotPath(opportunityId));
+    expect(`${window.location.pathname}${window.location.search}`).toBe(lotPath(opportunityId));
   });
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.getByRole('link', { name: copy.editLot })).toHaveAttribute(
-    'href',
-    editLotPath(opportunityId),
-  );
+  expect(screen.getByRole('button', { name: copy.editLot })).toBeVisible();
   const saved = await worker.ports.opportunities.find(opportunityId);
   expect(saved?.lot.bathroomCount).toBeNull();
 });

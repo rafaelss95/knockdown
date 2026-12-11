@@ -85,7 +85,7 @@ type ConfirmBodyProps = {
 type ConfirmDialogProps = {
   isBusy: boolean;
   onConfirm: () => Promise<boolean>;
-  route: string | null;
+  route: string;
   text: string;
   title: string;
   triggerIcon?: IconKind | undefined;
@@ -97,7 +97,7 @@ type ConfirmModalProps = {
   isOpen: boolean;
   onCancel: () => void;
   onConfirm: () => unknown;
-  route: string | null;
+  route: string;
   text: string;
   title: string;
 };
