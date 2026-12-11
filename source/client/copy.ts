@@ -317,6 +317,8 @@ export const copy = {
   emptyOpportunities:
     'Ainda não há lotes. Importe a lista da CAIXA de um estado ou adicione um lote à mão.',
   emptyReviews: 'Nenhuma revisão registrada ainda.',
+  emptySearchHelp:
+    'A busca considera o número do lote, o bairro e a matrícula. Tente outro termo ou limpe a busca para ver todos os lotes.',
   emptyTerms: 'Nenhum termo com esse nome.',
   estimatedSale: 'Venda estimada',
   evidence: 'Evidência',
@@ -1331,6 +1333,10 @@ export function selectedLotsText(count: number): string {
 
 export function applyToSelectedText(count: number): string {
   return count === 1 ? 'Aplicar ao lote selecionado' : `Aplicar aos ${String(count)} selecionados`;
+}
+
+export function emptySearchTitle(searchText: string): string {
+  return `Nenhum lote encontrado para “${searchText}”`;
 }
 
 export function assumedLotText(count: number): string {

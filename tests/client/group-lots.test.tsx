@@ -252,21 +252,47 @@ test('filters by state, city, a suggested neighborhood, garage, and floor and cl
     expect(lotRows()).toHaveLength(1);
   });
   expect(screen.getByRole('button', { name: 'Filtros · 5' })).toBeVisible();
-  const search = screen.getByRole('searchbox', { name: 'Lote, bairro ou matrícula' });
-  expect(search).toHaveValue('Jabotiana');
-  fireEvent.click(screen.getByRole('button', { name: 'Limpar busca' }));
-  await waitFor(() => {
-    expect(window.location.search).toBe('?state=SE&city=Aracaju&parking=1&floor=2');
-  });
-  expect(screen.queryByRole('button', { name: 'Limpar busca' })).toBeNull();
+  expect(screen.getByRole('searchbox', { name: 'Lote, bairro ou matrícula' })).toHaveValue('');
   fireEvent.input(screen.getByRole('searchbox', { name: 'Lote, bairro ou matrícula' }), {
-    target: { value: ' Jabotiana ' },
+    target: { value: ' 84444 ' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
   await waitFor(() => {
     expect(window.location.search).toBe(
+      '?state=SE&city=Aracaju&neighborhood=Jabotiana&search=84444&parking=1&floor=2',
+    );
+  });
+  await waitFor(() => {
+    expect(lotRows()).toHaveLength(1);
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar busca' }));
+  await waitFor(() => {
+    expect(window.location.search).toBe(
       '?state=SE&city=Aracaju&neighborhood=Jabotiana&parking=1&floor=2',
     );
+  });
+  expect(screen.queryByRole('button', { name: 'Limpar busca' })).toBeNull();
+});
+
+test('says when the search finds no lot and clears only the search', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  const owner = await signIn(worker.ports, OWNER_EMAIL);
+  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  openApplication(`/groups/${groupId}?kind=apartment&search=jardins`);
+  await expect(screen.findByText('Nenhum lote encontrado para “jardins”')).resolves.toBeVisible();
+  expect(
+    screen.getByText(
+      'A busca considera o número do lote, o bairro e a matrícula. Tente outro termo ou limpe a busca para ver todos os lotes.',
+    ),
+  ).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  fireEvent.click(screen.getByRole('link', { name: 'Limpar busca' }));
+  await waitFor(() => {
+    expect(window.location.search).toBe('?kind=apartment');
+  });
+  await waitFor(() => {
+    expect(lotRows()).toHaveLength(1);
   });
 });
 

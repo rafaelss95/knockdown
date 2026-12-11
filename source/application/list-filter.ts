@@ -63,6 +63,7 @@ export function emptyListFilter(): ListFilter {
     neighborhood: '',
     order: LotOrder.VERDICT,
     saleTypes: [],
+    searchText: '',
     state: '',
     verdicts: [],
   };
@@ -70,7 +71,7 @@ export function emptyListFilter(): ListFilter {
 
 export function isFiltering(filter: ListFilter): boolean {
   const lists = [filter.columns, filter.kinds, filter.saleTypes, filter.verdicts];
-  const texts = [filter.city, filter.neighborhood, filter.state];
+  const texts = [filter.city, filter.neighborhood, filter.searchText, filter.state];
   const numbers = [
     filter.auctionDayCount,
     filter.floorNumber,
@@ -115,6 +116,9 @@ export function filterOpportunities(
       continue;
     }
     if (filter.state.length > 0 && lot.state.toUpperCase() !== filter.state.toUpperCase()) {
+      continue;
+    }
+    if (!isSearched(lot, filter.searchText)) {
       continue;
     }
     if (filter.isAwaitingMyVote && !isAwaitingVote(item)) {
@@ -199,6 +203,11 @@ function matchesApartment(lot: Lot, filter: ListFilter): boolean {
 
 function isListed<T>(value: T | null, allowed: readonly T[]): boolean {
   return allowed.length === 0 || (value != null && allowed.includes(value));
+}
+
+function isSearched(lot: Lot, searchText: string): boolean {
+  const searched = [lot.sourceIdentifier, lot.neighborhood, lot.recordNumber];
+  return searched.some((text) => contains(text, searchText));
 }
 
 function contains(text: string, part: string): boolean {
@@ -314,6 +323,7 @@ export type ListFilter = {
   neighborhood: string;
   order: LotOrder;
   saleTypes: readonly SaleType[];
+  searchText: string;
   state: string;
   verdicts: readonly Verdict[];
 };

@@ -508,6 +508,12 @@ The group page tells how many active lots take at least one value from the group
 
 Why: the old screens show "affects 41 lots" next to the group assumptions, so an admin knows how far a change goes before saving it.
 
+### D-89 The search of the lots is its own filter
+
+The search box of the lots page writes the `search` parameter, which the API matches, without regard to case or accents, against the lot number, the neighborhood, and the record number. The neighborhood of the filters sheet stays a separate filter. When the search finds nothing, the page names the term and clears only the search, keeping the other filters.
+
+Why: the box promised "lot, neighborhood or record" but filtered only the neighborhood, so searching a lot number found nothing. The old screens show the empty search with the term and a way to clear it.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

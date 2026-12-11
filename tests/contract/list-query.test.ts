@@ -37,15 +37,26 @@ test('writes every filter and the page into the query and reads them back', () =
     neighborhood: 'Jabotiana',
     order: LotOrder.AUCTION,
     saleTypes: [SaleType.JUDICIAL],
+    searchText: '0231',
     state: 'SE',
     verdicts: [Verdict.WORTHWHILE],
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=SE&city=Aracaju&neighborhood=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
+    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=SE&city=Aracaju&neighborhood=Jabotiana&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
+});
+
+test('trims the search text and leaves a blank one out of the query', () => {
+  expect(listFilterFrom(new URLSearchParams('search=%20Jabotiana%20')).searchText).toBe(
+    'Jabotiana',
+  );
+  expect(listQuery({ ...emptyListFilter(), searchText: ' 0231 ' }, 1).toString()).toBe(
+    'search=0231',
+  );
+  expect(listQuery({ ...emptyListFilter(), searchText: '   ' }, 1).toString()).toBe('');
 });
 
 test('ignores a floor outside zero to ninety-nine', () => {

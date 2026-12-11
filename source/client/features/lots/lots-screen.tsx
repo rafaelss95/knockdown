@@ -6,7 +6,12 @@ import type { LotSelection } from '#source/client/features/lots/lot-list.tsx';
 import type { GroupLotsView } from '#source/contract/api.ts';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared.ts';
 import { loadGroupLots } from '#source/client/api/groups.ts';
-import { copy, groupTargetChipText, lotsSummaryText } from '#source/client/copy.ts';
+import {
+  copy,
+  emptySearchTitle,
+  groupTargetChipText,
+  lotsSummaryText,
+} from '#source/client/copy.ts';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button.tsx';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state.tsx';
 import { SearchBox } from '#source/client/design-system/fields/search-box.tsx';
@@ -98,15 +103,16 @@ function LotResults(props: LotResultsProps): ReactNode {
     );
   }
   if (!props.hasItems) {
+    const empty = emptyResults(props.filter, props.listPath);
     return (
       <EmptyState
         icon={IconKind.SEARCH}
-        text={copy.emptyFilteredLots}
-        title={copy.lots}
+        text={empty.text}
+        title={empty.title}
         tone={EmptyTone.QUIET}
       >
-        <ButtonLink href={props.listPath(new URLSearchParams())} tone={ButtonTone.SECONDARY}>
-          {copy.clearAll}
+        <ButtonLink href={empty.clearPath} tone={ButtonTone.SECONDARY}>
+          {empty.clearLabel}
         </ButtonLink>
       </EmptyState>
     );
@@ -222,12 +228,13 @@ function LotsContent(props: LotsContentProps): ReactNode {
             search={
               <SearchField
                 filter={props.view.list.filter}
-                key={props.view.list.filter.neighborhood}
+                key={props.view.list.filter.searchText}
                 listPath={listPath}
               />
             }
           />
           <LotResults
+            filter={props.view.list.filter}
             hasItems={props.view.list.page.items.length > 0}
             isRefreshing={props.isRefreshing}
             list={list}
@@ -271,12 +278,12 @@ function SearchField(props: SearchFieldProps): ReactNode {
   return (
     <SearchBox
       clearLabel={copy.clearSearch}
-      defaultValue={props.filter.neighborhood}
+      defaultValue={props.filter.searchText}
       label={copy.searchLots}
-      name="neighborhood"
-      onSearch={(neighborhood) => {
+      name="search"
+      onSearch={(searchText) => {
         void navigate(
-          props.listPath(listQuery({ ...props.filter, neighborhood }, FIRST_PAGE_NUMBER)),
+          props.listPath(listQuery({ ...props.filter, searchText }, FIRST_PAGE_NUMBER)),
         );
       }}
       submitLabel={copy.searchSubmit}
@@ -284,7 +291,35 @@ function SearchField(props: SearchFieldProps): ReactNode {
   );
 }
 
+function emptyResults(
+  filter: ListFilter,
+  listPath: (query: URLSearchParams) => string,
+): EmptyResults {
+  if (filter.searchText.length === 0) {
+    return {
+      clearLabel: copy.clearAll,
+      clearPath: listPath(new URLSearchParams()),
+      text: copy.emptyFilteredLots,
+      title: copy.lots,
+    };
+  }
+  return {
+    clearLabel: copy.clearSearch,
+    clearPath: listPath(listQuery({ ...filter, searchText: '' }, FIRST_PAGE_NUMBER)),
+    text: copy.emptySearchHelp,
+    title: emptySearchTitle(filter.searchText),
+  };
+}
+
+type EmptyResults = {
+  clearLabel: string;
+  clearPath: string;
+  text: string;
+  title: string;
+};
+
 type LotResultsProps = {
+  filter: ListFilter;
   hasItems: boolean;
   isRefreshing: boolean;
   list: InfiniteList<OpportunityListItem>;

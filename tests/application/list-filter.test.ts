@@ -114,6 +114,7 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
       bedroomCount: null,
       neighborhood: 'Mosqueiro',
       privateAreaInSquareDecimeters: null,
+      recordNumber: '12.345',
       totalAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS,
     }),
   ];
@@ -125,6 +126,10 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(['house']);
   expect(filtered({ neighborhood: 'jabot' })).toEqual(['apartment']);
+  expect(filtered({ searchText: 'jabot' })).toEqual(['apartment']);
+  expect(filtered({ searchText: 'HOUS' })).toEqual(['house']);
+  expect(filtered({ searchText: '12.345' })).toEqual(['land']);
+  expect(filtered({ searchText: 'jardins' })).toEqual([]);
   expect(filtered({ minimumPriceInCents: HIGH_PRICE })).toEqual(['land']);
   expect(filtered({ maximumPriceInCents: LOW_PRICE })).toEqual(['apartment', 'house']);
   expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toEqual([
@@ -142,6 +147,7 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
   expect(filtered({ auctionDayCount: 1 })).toEqual([]);
   expect(isFiltering({ ...emptyListFilter(), minimumBedroomCount: 2 })).toBe(true);
   expect(isFiltering({ ...emptyListFilter(), isUnknownKept: true })).toBe(false);
+  expect(isFiltering({ ...emptyListFilter(), searchText: 'jabot' })).toBe(true);
 });
 
 test('keeps only lots on the chosen floor or with an elevator when asked', async () => {

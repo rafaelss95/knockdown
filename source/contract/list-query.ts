@@ -35,6 +35,7 @@ export enum ListQueryName {
   PAGE = 'page',
   PARKING = 'parking',
   SALE_TYPE = 'saleType',
+  SEARCH = 'search',
   STATE = 'state',
   UNKNOWN_KEPT = 'keepUnknown',
   VERDICT = 'verdict',
@@ -55,6 +56,7 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendText(query, ListQueryName.STATE, filter.state);
   appendText(query, ListQueryName.CITY, filter.city);
   appendText(query, ListQueryName.NEIGHBORHOOD, filter.neighborhood);
+  appendText(query, ListQueryName.SEARCH, filter.searchText.trim());
   appendNumber(query, ListQueryName.MINIMUM_PRICE, filter.minimumPriceInCents, CENTS_PER_REAL);
   appendNumber(query, ListQueryName.MAXIMUM_PRICE, filter.maximumPriceInCents, CENTS_PER_REAL);
   appendNumber(
@@ -126,6 +128,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
       query.get(ListQueryName.NEIGHBORHOOD) ?? query.get(ListQueryName.OLD_NEIGHBORHOOD) ?? '',
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
+    searchText: (query.get(ListQueryName.SEARCH) ?? '').trim(),
     state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
