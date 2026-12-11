@@ -73,6 +73,30 @@ test('lists the identity, the theme, the terms and the sign out in the account m
   fireEvent.click(terms);
 });
 
+test('renames the account from the account menu', async () => {
+  const worker = serveLocalWorker();
+  open('/nowhere');
+  await screen.findByRole('heading', { name: 'Esta página não existe' });
+  const avatar = await within(appBar()).findByText('OW');
+  fireEvent.click(avatar.closest('button') ?? avatar);
+  fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+  const naming = await screen.findByRole('dialog', { name: 'Seu nome' });
+  expect(within(naming).getByLabelText('Nome')).toHaveValue('owner');
+  fireEvent.input(within(naming).getByLabelText('Nome'), { target: { value: '   ' } });
+  fireEvent.click(within(naming).getByRole('button', { name: 'Salvar' }));
+  await expect(within(naming).findByRole('alert')).resolves.toHaveTextContent(
+    'Digite um nome de 1 a 40 caracteres.',
+  );
+  fireEvent.input(within(naming).getByLabelText('Nome'), { target: { value: 'Ana Paula' } });
+  fireEvent.click(within(naming).getByRole('button', { name: 'Salvar' }));
+  await expect(screen.findByText('Nome atualizado.')).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(within(appBar()).getByText('AP')).toBeVisible();
+  });
+  const saved = await worker.ports.people.findByEmail('owner@example.test');
+  expect(saved?.displayName).toBe('Ana Paula');
+});
+
 test('shows the terms and privacy page', async () => {
   serveLocalWorker();
   open('/terms');

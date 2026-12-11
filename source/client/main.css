@@ -5940,6 +5940,7 @@ li:last-child > .row-trigger {
 
 .account-names {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.0625rem;
   min-width: 0;

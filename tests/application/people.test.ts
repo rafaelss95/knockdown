@@ -4,11 +4,14 @@ import {
   addGroupMember,
   createGroup,
   openSearch,
+  renamePerson,
   saveSearch,
   signIn,
 } from '#source/application/people.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { groupWithPeople, testPorts } from '#tests/support/ports.ts';
+
+const TOO_LONG_NAME_LENGTH = 41;
 
 test('creates a person on the first sign-in and finds the same person later', async () => {
   const ports = testPorts();
@@ -17,6 +20,18 @@ test('creates a person on the first sign-in and finds the same person later', as
   expect(first).toEqual({ displayName: 'rafael', email: 'rafael@example.test', id: 'id-1' });
   expect(again).toEqual(first);
   await expect(signIn(ports, 'not an e-mail')).rejects.toThrow(ValidationError);
+});
+
+test('renames a person and keeps the new name for the next sign-in', async () => {
+  const ports = testPorts();
+  const person = await signIn(ports, 'rafael@example.test');
+  const renamed = await renamePerson(ports, person, '  Rafael   S. ');
+  expect(renamed).toEqual({ ...person, displayName: 'Rafael S.' });
+  await expect(signIn(ports, 'rafael@example.test')).resolves.toEqual(renamed);
+  await expect(renamePerson(ports, person, '   ')).rejects.toThrow(ValidationError);
+  await expect(renamePerson(ports, person, 'R'.repeat(TOO_LONG_NAME_LENGTH))).rejects.toThrow(
+    ValidationError,
+  );
 });
 
 test('creates a group with its creator and adds members by e-mail once', async () => {

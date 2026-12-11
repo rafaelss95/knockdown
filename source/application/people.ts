@@ -22,6 +22,7 @@ export enum SettingsPart {
 }
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+const MAXIMUM_DISPLAY_NAME_LENGTH = 40;
 
 export async function signIn(ports: Ports, email: string): Promise<Person> {
   const normalized = email.trim().toLowerCase();
@@ -40,6 +41,16 @@ export async function signIn(ports: Ports, email: string): Promise<Person> {
   };
   await ports.people.save(person, ports.clock());
   return (await ports.people.findByEmail(normalized)) ?? person;
+}
+
+export async function renamePerson(ports: Ports, actor: Person, name: string): Promise<Person> {
+  const displayName = name.trim().replaceAll(/\s+/gu, ' ');
+  if (displayName.length === 0 || displayName.length > MAXIMUM_DISPLAY_NAME_LENGTH) {
+    throw new ValidationError(['display-name']);
+  }
+  const renamed = { ...actor, displayName };
+  await ports.people.save(renamed, ports.clock());
+  return renamed;
 }
 
 export function openSearch(): SavedSearch {

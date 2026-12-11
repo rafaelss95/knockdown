@@ -271,6 +271,10 @@ export const copy = {
     'Os lotes descartados na triagem aparecem aqui. Daqui, você pode trazer qualquer um de volta.',
   discardedLots: 'Descartados',
   discount: 'Desconto',
+  displayName: 'Nome',
+  displayNameHint:
+    'Aparece para os sócios nos votos, nos lances e na lista de membros. Até 40 caracteres.',
+  displayNameSaved: 'Nome atualizado.',
   district: 'Bairro',
   districtAboveWarning:
     'A avaliação da CAIXA deste lote está bem acima da dos vizinhos. A estimativa de venda pela avaliação pode estar alta.',
@@ -745,6 +749,7 @@ export const copy = {
   weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
   whoBinds: 'Quem prende',
   wholeNumberHint: 'Só número inteiro. Vazio mostra todos.',
+  yourName: 'Seu nome',
 } as const;
 
 export const problemTexts: Readonly<Record<string, string>> = {
@@ -779,6 +784,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
     'Digite o valor principal, a multa e os juros. Nenhum pode ser negativo, e o total precisa ser maior que zero.',
   'debt-source': 'Diga onde a dívida foi encontrada.',
   'debt-year': 'Digite um ano válido para a dívida.',
+  'display-name': 'Digite um nome de 1 a 40 caracteres.',
   duplicate: 'Este lote já está no grupo.',
   email: 'Digite um e-mail válido.',
   failed:

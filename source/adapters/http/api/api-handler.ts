@@ -4,6 +4,7 @@ import type { Ports } from '#source/application/ports.ts';
 import type { ApiError } from '#source/contract/api.ts';
 import { groupRoutes } from '#source/adapters/http/api/group-routes.ts';
 import { lotRoutes } from '#source/adapters/http/api/lot-routes.ts';
+import { personRoutes } from '#source/adapters/http/api/person-routes.ts';
 import { placeRoutes } from '#source/adapters/http/api/place-routes.ts';
 import { HttpStatus, jsonResponse } from '#source/adapters/http/responses.ts';
 import { HttpMethod, matchRoute } from '#source/adapters/http/router.ts';
@@ -12,7 +13,12 @@ import { signIn } from '#source/application/people.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { ApiProblem } from '#source/contract/api.ts';
 
-const routes: readonly Route<ApiHandler>[] = [groupRoutes(), lotRoutes(), placeRoutes()].flat();
+const routes: readonly Route<ApiHandler>[] = [
+  groupRoutes(),
+  lotRoutes(),
+  personRoutes(),
+  placeRoutes(),
+].flat();
 
 export async function handleApiRequest(
   request: Request,

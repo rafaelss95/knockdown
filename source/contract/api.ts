@@ -193,6 +193,14 @@ export type MemberRequest = {
   email: string;
 };
 
+export type DisplayNameRequest = {
+  displayName: string;
+};
+
+export type PersonView = {
+  person: Person;
+};
+
 export type MoveRequest = {
   reason: string;
   to: BoardColumn;
