@@ -57,6 +57,25 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
   });
 });
 
+test('keeps the sent file and downloads it from the history of imports', async () => {
+  const worker = await openImport();
+  choose(fixture());
+  await screen.findByRole('heading', { name: 'Resultado da importação' });
+  fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+  const download = await screen.findByRole('link', { name: 'Baixar arquivo' });
+  expect(screen.getByText('Os arquivos enviados ficam guardados por 90 dias.')).toBeVisible();
+  const path = download.getAttribute('href') ?? '';
+  expect(path).toMatch(/^\/api\/groups\/[\w-]+\/import-files\/[\w-]+$/u);
+  const response = await fetch(path);
+  expect(response.headers.get('Content-Disposition')).toContain('filename="list-se.csv"');
+  const sent = new Uint8Array(await fixture().arrayBuffer());
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(sent);
+  expect(
+    worker.requests.some((request) => request.includes('/import-files?name=list-se.csv')),
+  ).toBe(true);
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
 test('closes the CSV upload with Cancelar and no X', async () => {
   await openImport();
   const dialog = screen.getByRole('dialog', { name: 'Enviar a lista da CAIXA (.csv)' });

@@ -71,6 +71,7 @@ export function finishedListFromJson(body: JsonBody): FinishedList {
       skipped: bodyInteger(body, 'skipped'),
       unchanged: bodyInteger(body, 'unchanged'),
     },
+    fileId: bodyText(body, 'fileId'),
     listedIdentifiers: bodyTexts(body, 'listedIdentifiers'),
     origin: originFrom(bodyText(body, 'origin')),
     rejectedRows,
@@ -82,6 +83,7 @@ function checkedList(list: SubmittedList): FinishedList {
   const { changed, created, skipped, unchanged } = list.counts;
   if (
     list.origin == null ||
+    !/^[\w-]{0,64}$/u.test(list.fileId) ||
     !list.listedIdentifiers.every((identifier) => /^\d{1,40}$/u.test(identifier)) ||
     !list.states.every((state) => /^[A-Z]{2}$/u.test(state)) ||
     changed == null ||
@@ -93,6 +95,7 @@ function checkedList(list: SubmittedList): FinishedList {
     throw new ValidationError([REPORT_PROBLEM]);
   }
   const report: ListReport = {
+    fileId: list.fileId,
     listedIdentifiers: list.listedIdentifiers,
     origin: list.origin,
     rejectedRowCount: list.rejectedRows.length,
@@ -151,6 +154,7 @@ type PartCounts = {
 
 type SubmittedList = {
   counts: PartCounts;
+  fileId: string;
   listedIdentifiers: readonly string[];
   origin: string | null;
   rejectedRows: readonly RejectedRow[];

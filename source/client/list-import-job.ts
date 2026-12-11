@@ -1,5 +1,10 @@
 import type { ImportPartView, ImportResultView } from '#source/contract/api.ts';
-import { finishListImport, sendListPart, settleBoard } from '#source/client/api/groups.ts';
+import {
+  finishListImport,
+  keepImportFile,
+  sendListPart,
+  settleBoard,
+} from '#source/client/api/groups.ts';
 import { HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import.ts';
 
 const MAXIMUM_FAILURE_COUNT = 4;
@@ -46,6 +51,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
   }
   const result = await finishListImport(job.groupId, {
     ...totals,
+    fileId: await keptFileId(job),
     origin: job.origin,
     states: [...new Set(totals.states)],
   });
@@ -58,6 +64,18 @@ async function sentPart(job: ListImportJob, part: SentPart): Promise<ImportPartV
     return await sendListPart(job.groupId, { ...part, origin: job.origin });
   } catch {
     return null;
+  }
+}
+
+async function keptFileId(job: ListImportJob): Promise<string> {
+  try {
+    const compressed = await new Response(
+      new Response(job.bytes).body?.pipeThrough(new CompressionStream('gzip')),
+    ).arrayBuffer();
+    const kept = await keepImportFile(job.groupId, job.origin, new Uint8Array(compressed));
+    return kept.fileId;
+  } catch {
+    return '';
   }
 }
 
@@ -108,7 +126,7 @@ type ImportTotals = {
 };
 
 export type ListImportJob = {
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   groupId: string;
   onProgress: (sentLineCount: number, lineCount: number) => void;
   origin: string;

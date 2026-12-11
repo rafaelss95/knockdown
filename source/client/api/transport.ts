@@ -30,6 +30,16 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   );
 }
 
+export async function postBytes<T>(path: string, body: Uint8Array<ArrayBuffer>): Promise<T> {
+  return readResponse<T>(
+    await send(path, {
+      body,
+      headers: { 'Content-Type': 'application/gzip' },
+      method: 'POST',
+    }),
+  );
+}
+
 export function problemsOf(error: unknown): readonly string[] {
   if (error instanceof ApiCallError || error instanceof FormError) {
     return error.problems;

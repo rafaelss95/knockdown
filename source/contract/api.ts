@@ -105,7 +105,12 @@ export type GroupLotsView = {
   digest: Digest;
   feed: readonly FeedEntry[];
   group: PurchaseGroup;
+  importFileIds: readonly string[];
   list: LotListView;
+};
+
+export type KeptImportFileView = {
+  fileId: string;
 };
 
 export type GroupSimulationRequest = {
@@ -124,6 +129,7 @@ export type GroupsView = {
 export type ImportFinishRequest = {
   changed: number;
   created: number;
+  fileId: string;
   listedIdentifiers: readonly string[];
   origin: string;
   rejectedRows: readonly RejectedLine[];

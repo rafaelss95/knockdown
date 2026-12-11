@@ -10,6 +10,7 @@ import type {
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
+  KeptImportFileView,
   ListingReadingRequest,
   ListingReadingView,
   ListSearchesView,
@@ -22,7 +23,7 @@ import type {
   SettingsView,
   SettleView,
 } from '#source/contract/api.ts';
-import { getJson, postJson } from '#source/client/api/transport.ts';
+import { getJson, postBytes, postJson } from '#source/client/api/transport.ts';
 
 const GROUPS_PATH = '/api/groups';
 
@@ -104,6 +105,22 @@ export async function sendListPart(
   request: ImportPartRequest,
 ): Promise<ImportPartView> {
   return postJson<ImportPartView>(`${GROUPS_PATH}/${groupId}/import/parts`, request);
+}
+
+export async function keepImportFile(
+  groupId: string,
+  fileName: string,
+  compressed: Uint8Array<ArrayBuffer>,
+): Promise<KeptImportFileView> {
+  const query = new URLSearchParams({ name: fileName });
+  return postBytes<KeptImportFileView>(
+    `${GROUPS_PATH}/${groupId}/import-files?${query.toString()}`,
+    compressed,
+  );
+}
+
+export function importFilePath(groupId: string, fileId: string): string {
+  return `${GROUPS_PATH}/${groupId}/import-files/${fileId}`;
 }
 
 export async function finishListImport(

@@ -35,6 +35,7 @@ async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Pr
       body: JSON.stringify({
         changed: 1,
         created: CREATED_COUNT,
+        fileId: 'id-7',
         listedIdentifiers: ['8444411404840', '8444405066113'],
         origin: 'list.csv',
         rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
@@ -114,6 +115,7 @@ test('reads the summary the app sends at the end of an import', async () => {
   expect(finishedListFromJson(await finishBody())).toEqual({
     rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER }],
     report: {
+      fileId: 'id-7',
       listedIdentifiers: ['8444411404840', '8444405066113'],
       origin: 'list.csv',
       rejectedRowCount: 1,
@@ -127,8 +129,14 @@ test('reads the summary the app sends at the end of an import', async () => {
       },
     },
   });
-  const empty = await finishBody({ listedIdentifiers: [], rejectedRows: [], states: [] });
+  const empty = await finishBody({
+    fileId: null,
+    listedIdentifiers: [],
+    rejectedRows: [],
+    states: [],
+  });
   expect(finishedListFromJson(empty).report).toMatchObject({
+    fileId: '',
     listedIdentifiers: [],
     rejectedRowCount: 0,
     states: [],
@@ -138,6 +146,7 @@ test('reads the summary the app sends at the end of an import', async () => {
 test('refuses a summary that the app would never send', async () => {
   const overrides = [
     { origin: '' },
+    { fileId: 'not an id' },
     { listedIdentifiers: ['84444a'] },
     { states: ['Sergipe'] },
     { rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'unknown' }] },

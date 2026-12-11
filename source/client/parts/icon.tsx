@@ -16,6 +16,7 @@ export enum IconKind {
   CLOSE = 'close',
   DASHED = 'dashed',
   DISCOUNT = 'discount',
+  DOWNLOAD = 'download',
   FILE = 'file',
   FILE_UP = 'file-up',
   FILTER = 'filter',
@@ -94,6 +95,8 @@ function iconPath(kind: IconKind): string {
       return 'M10.1 2.182a10 10 0 0 1 3.8 0M13.9 21.818a10 10 0 0 1-3.8 0M17.609 3.721a10 10 0 0 1 2.69 2.7M2.182 13.9a10 10 0 0 1 0-3.8M20.279 17.609a10 10 0 0 1-2.7 2.69M21.818 10.1a10 10 0 0 1 0 3.8M3.721 6.391a10 10 0 0 1 2.7-2.69M6.391 20.279a10 10 0 0 1-2.69-2.7';
     case IconKind.DISCOUNT:
       return 'M19 5 5 19M9.5 7a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M19.5 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0';
+    case IconKind.DOWNLOAD:
+      return 'M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4';
     case IconKind.FILE:
       return 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8';
     case IconKind.FILE_UP:

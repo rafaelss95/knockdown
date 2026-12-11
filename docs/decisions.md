@@ -442,6 +442,12 @@ The owner chose React 19 for the screens, with Base UI for the behavior of the c
 
 Why: the owner wants the app polished, fluid, and animated in the colors of the canvas. Base UI brings tested keyboard, focus, touch, and screen reader behavior for selects, dialogs, drawers, and menus, and Motion brings exit and layout animations. Both are maintained by teams and exist for React, while the Solid ports have a single maintainer and little use.
 
+### D-78 Sent lists stay 90 days, compressed in D1
+
+The browser compresses each CAIXA list it sends with gzip and uploads it before it closes the import. The Worker keeps it in D1, encoded as text, for 90 days, and the history of imports offers it for download while it lasts. An upload past 1.4 MB compressed is refused, and the import goes on without the file. Each upload deletes the files past 90 days.
+
+Why: the CAIXA site keeps no old lists, so the file lets the group check a rejected line against the original or read an old list again after a fix in the importer. A state list compressed is a few hundred kilobytes, below the 2 MB limit of a D1 row, so it needs no R2 bucket, which would have to be turned on in the account.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

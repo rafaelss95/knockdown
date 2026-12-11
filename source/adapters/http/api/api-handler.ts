@@ -3,6 +3,7 @@ import type { Route } from '#source/adapters/http/router.ts';
 import type { Ports } from '#source/application/ports.ts';
 import type { ApiError } from '#source/contract/api.ts';
 import { groupRoutes } from '#source/adapters/http/api/group-routes.ts';
+import { importFileRoutes } from '#source/adapters/http/api/import-file-routes.ts';
 import { lotRoutes } from '#source/adapters/http/api/lot-routes.ts';
 import { personRoutes } from '#source/adapters/http/api/person-routes.ts';
 import { placeRoutes } from '#source/adapters/http/api/place-routes.ts';
@@ -15,6 +16,7 @@ import { ApiProblem } from '#source/contract/api.ts';
 
 const routes: readonly Route<ApiHandler>[] = [
   groupRoutes(),
+  importFileRoutes(),
   lotRoutes(),
   personRoutes(),
   placeRoutes(),

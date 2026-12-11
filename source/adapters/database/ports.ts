@@ -16,6 +16,7 @@ import { comparableRepository } from '#source/adapters/database/comparable-repos
 import { dealRepository } from '#source/adapters/database/deal-repository.ts';
 import { debtRepository } from '#source/adapters/database/debt-repository.ts';
 import { groupRepository } from '#source/adapters/database/group-repository.ts';
+import { importFileRepository } from '#source/adapters/database/import-file-repository.ts';
 import { importRepository } from '#source/adapters/database/import-repository.ts';
 import { listSearchRepository } from '#source/adapters/database/list-search-repository.ts';
 import { lotFieldRepository } from '#source/adapters/database/lot-field-repository.ts';
@@ -48,6 +49,7 @@ export function databasePorts(
     debts: debtRepository(database),
     groups: groupRepository(database),
     identifiers,
+    importFiles: importFileRepository(database),
     imports: importRepository(database),
     listProbe,
     listSearches: listSearchRepository(database),

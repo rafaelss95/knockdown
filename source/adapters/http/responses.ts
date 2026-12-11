@@ -20,6 +20,21 @@ export function jsonResponse(value: unknown, status: HttpStatus = HttpStatus.OK)
   return Response.json(value, { headers: securityHeaders, status });
 }
 
+export function fileResponse(body: ReadableStream, fileName: string): Response {
+  return new Response(body, {
+    headers: {
+      ...securityHeaders,
+      'Content-Disposition': `attachment; filename="${asciiFileName(fileName)}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+      'Content-Type': 'text/csv',
+    },
+    status: HttpStatus.OK,
+  });
+}
+
+function asciiFileName(fileName: string): string {
+  return fileName.normalize('NFD').replaceAll(/[^\w .-]/gu, '_');
+}
+
 export function csvResponse(text: string, fileName: string): Response {
   return new Response(text, {
     headers: {

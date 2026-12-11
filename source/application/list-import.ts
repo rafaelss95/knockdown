@@ -12,6 +12,7 @@ import type {
 import type { Lot, LotField } from '#source/domain/lot.ts';
 import { requireGroup } from '#source/application/access.ts';
 import { automaticActivity } from '#source/application/board-automation.ts';
+import { keptImportFileIds } from '#source/application/import-files.ts';
 import { newOpportunity } from '#source/application/opportunities.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { confirmedFields } from '#source/domain/lot-evidence.ts';
@@ -32,7 +33,7 @@ export async function importLots(
   const states = lots.map((lot) => lot.state);
   const listed = new Set(lots.map((lot) => lot.sourceIdentifier));
   delistLots(work, opportunities, new Set(states), listed);
-  work.activities.push(listActivity(work, groupId, rejectedRowCount, states));
+  work.activities.push(listActivity(work, groupId, { fileId: '', rejectedRowCount, states }));
   await ports.imports.save(changesOf(work));
   return work.summary;
 }
@@ -65,7 +66,15 @@ export async function finishListImport(
   const opportunities = await ports.opportunities.forGroup(groupId);
   const work = emptyWork(ports, actor, report.origin, { ...report.summary, delisted: 0 });
   delistLots(work, opportunities, new Set(report.states), new Set(report.listedIdentifiers));
-  work.activities.push(listActivity(work, groupId, report.rejectedRowCount, report.states));
+  const keptIds = report.fileId.length === 0 ? [] : await keptImportFileIds(ports, groupId);
+  const fileId = keptIds.includes(report.fileId) ? report.fileId : '';
+  work.activities.push(
+    listActivity(work, groupId, {
+      fileId,
+      rejectedRowCount: report.rejectedRowCount,
+      states: report.states,
+    }),
+  );
   await ports.imports.save(changesOf(work));
   return work.summary;
 }
@@ -215,20 +224,16 @@ function delistLots(
   }
 }
 
-function listActivity(
-  work: ImportWork,
-  groupId: string,
-  rejectedRowCount: number,
-  states: readonly string[],
-): Activity {
+function listActivity(work: ImportWork, groupId: string, run: ListRun): Activity {
   return {
     createdAt: work.ports.clock(),
     createdBy: work.actor.id,
     detail: {
       ...work.summary,
+      ...(run.fileId.length === 0 ? {} : { fileId: run.fileId }),
       origin: work.origin,
-      rejected: rejectedRowCount,
-      states: [...new Set(states)].toSorted((one, other) => one.localeCompare(other)).join(' '),
+      rejected: run.rejectedRowCount,
+      states: [...new Set(run.states)].toSorted((one, other) => one.localeCompare(other)).join(' '),
     },
     groupId,
     isAutomatic: true,
@@ -292,7 +297,14 @@ type KnownLot = {
   opportunity: Opportunity;
 };
 
+type ListRun = {
+  fileId: string;
+  rejectedRowCount: number;
+  states: readonly string[];
+};
+
 export type ListReport = {
+  fileId: string;
   listedIdentifiers: readonly string[];
   origin: string;
   rejectedRowCount: number;

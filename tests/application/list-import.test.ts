@@ -65,6 +65,7 @@ async function importInParts(
     summary = addedSummaries(summary, await importListPart(ports, owner, group.id, part, origin));
   }
   return finishListImport(ports, owner, group.id, {
+    fileId: '',
     listedIdentifiers: lots.map((lot) => lot.sourceIdentifier),
     origin,
     rejectedRowCount: REJECTED_ROW_COUNT,
@@ -308,6 +309,7 @@ test('refuses a part or the end of an import from a person outside the group', a
   ).rejects.toBeInstanceOf(AbsentResourceError);
   await expect(
     finishListImport(ports, stranger, group.id, {
+      fileId: '',
       listedIdentifiers: [],
       origin: 'list.csv',
       rejectedRowCount: 0,
@@ -328,6 +330,7 @@ test('imports a part and ends a list in the same number of queries however many 
     );
     const finishQueryCount = await queriesOf(counter, async () =>
       finishListImport(ports, owner, group.id, {
+        fileId: '',
         listedIdentifiers: [],
         origin: 'list.csv',
         rejectedRowCount: 0,

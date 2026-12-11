@@ -44,6 +44,7 @@ import { groupBids } from '#source/application/bids.ts';
 import { settleTriage } from '#source/application/board-automation.ts';
 import { activityFeed } from '#source/application/board-moves.ts';
 import { buildDigest } from '#source/application/digest.ts';
+import { keptImportFileIds } from '#source/application/import-files.ts';
 import {
   filterOpportunities,
   listRanges,
@@ -139,6 +140,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
     digest: buildDigest(items, calendarDateOf(context.ports.clock())),
     feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
     group,
+    importFileIds: await keptImportFileIds(context.ports, groupId),
     list: {
       filter,
       matchCount: matches.length,

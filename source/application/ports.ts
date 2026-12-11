@@ -229,6 +229,22 @@ export type ImportChanges = {
   versions: readonly VersionRecord[];
 };
 
+export type ImportFile = {
+  content: Uint8Array<ArrayBuffer>;
+  createdAt: string;
+  createdBy: string;
+  fileName: string;
+  groupId: string;
+  id: string;
+};
+
+export type ImportFileRepository = {
+  find: (groupId: string, fileId: string, since: string) => Promise<ImportFile | null>;
+  idsFor: (groupId: string, since: string) => Promise<readonly string[]>;
+  removeBefore: (cutoff: string) => Promise<void>;
+  save: (file: ImportFile) => Promise<void>;
+};
+
 export type ImportRepository = {
   save: (changes: ImportChanges) => Promise<void>;
 };
@@ -352,6 +368,7 @@ export type Ports = {
   debts: DebtRepository;
   groups: GroupRepository;
   identifiers: IdentifierSource;
+  importFiles: ImportFileRepository;
   imports: ImportRepository;
   listProbe: ListProbe;
   listSearches: ListSearchRepository;
