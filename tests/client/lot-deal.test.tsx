@@ -166,7 +166,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
     'A caução precisa ser um valor de zero ou mais.',
   );
   type(within(bids).getByLabelText('Caução'), '5.000,00');
-  await chooseOption(within(bids).getByLabelText('Situação'), 'Dado');
+  await chooseOption(within(bids).getByLabelText('Situação'), 'Feito');
   fireEvent.click(within(bids).getByRole('button', { name: 'Salvar' }));
   const confirmation = await within(bids).findByRole('group');
   expect(confirmation).toHaveTextContent('R$ 78.556,78');
@@ -174,16 +174,16 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(confirmation).getByRole('button', { name: 'Voltar sem registrar' }));
   await within(bids).findByLabelText('Caução');
-  await chooseOption(within(bids).getByLabelText('Situação'), 'Dado');
+  await chooseOption(within(bids).getByLabelText('Situação'), 'Feito');
   fireEvent.click(within(bids).getByRole('button', { name: 'Salvar' }));
   fireEvent.click(
     within(await within(bids).findByRole('group')).getByRole('button', {
-      name: 'Registrar o lance dado',
+      name: 'Registrar lance feito',
     }),
   );
   await dialogClosed();
   await waitFor(() => {
-    expect(within(section('Lances deste lote')).getByRole('listitem')).toHaveTextContent('Dado');
+    expect(within(section('Lances deste lote')).getByRole('listitem')).toHaveTextContent('Feito');
   });
   fireEvent.click(within(section('Lances deste lote')).getByRole('button', { name: 'Superado' }));
   await waitFor(() => {

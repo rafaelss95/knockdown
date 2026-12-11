@@ -25,6 +25,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       onClose={() => setIsEdited(false)}
       onOpenChange={props.onOpenChange}
       title={props.title}
+      isTriggerIconOnly={props.isTriggerIconOnly}
       triggerContent={props.triggerContent}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
@@ -104,6 +105,7 @@ type FormDialogProps = {
   doneText?: string | undefined;
   isOpen?: boolean | undefined;
   isSaving: boolean;
+  isTriggerIconOnly?: boolean | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;
   problems: readonly string[];

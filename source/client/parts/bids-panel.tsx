@@ -267,7 +267,7 @@ function BidItem(props: BidItemProps): ReactNode {
   );
 }
 
-function bidFrom(form: FormData): RequestedBid {
+export function bidFrom(form: FormData): RequestedBid {
   const amountInCents = parseCents(formText(form, 'amount'));
   const status = enumValue(Object.values(BidStatus), formText(form, 'status'));
   if (amountInCents == null || status == null) {

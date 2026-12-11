@@ -13,6 +13,7 @@ import { caixaListProbe } from '#source/adapters/caixa/caixa-download.ts';
 import { databasePorts } from '#source/adapters/database/ports.ts';
 import { parseObject } from '#source/adapters/database/rows.ts';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier.ts';
+import { listingPageSource } from '#source/adapters/listing/listing-page.ts';
 
 const DEVELOPMENT_MODE = 'development';
 
@@ -25,6 +26,7 @@ export function dependencies(environment: Environment): Dependencies {
       () => crypto.randomUUID(),
       notifier(environment),
       caixaListProbe(fetch),
+      listingPageSource(fetch),
     ),
   };
 }

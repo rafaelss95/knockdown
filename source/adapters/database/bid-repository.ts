@@ -53,6 +53,24 @@ export function bidRepository(database: Database): BidRepository {
     remove: async (bidId) => {
       await database.prepare('DELETE FROM bids WHERE id = ?').bind(bidId).run();
     },
+    update: async (bid) => {
+      await database
+        .prepare(
+          'UPDATE bids SET amount_cents = ?, status = ?, ceiling_cents = ?, profit_cents = ?, updated_at = ?, stage_number = ?, deposit_cents = ?, payment_method = ? WHERE id = ?',
+        )
+        .bind(
+          bid.amountInCents,
+          bid.status,
+          bid.ceilingInCents,
+          bid.profitInCents,
+          bid.updatedAt,
+          bid.stageNumber,
+          bid.depositInCents,
+          bid.paymentMethod,
+          bid.id,
+        )
+        .run();
+    },
     updateStatus: async (bidId, status, updatedAt) => {
       await database
         .prepare('UPDATE bids SET status = ?, updated_at = ? WHERE id = ?')

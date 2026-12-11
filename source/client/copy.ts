@@ -29,6 +29,7 @@ import {
   PurchaseStructure,
   ShareMode,
 } from '#source/domain/group.ts';
+import { ListingField } from '#source/domain/listing-reading.ts';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot.ts';
 import {
   NoticeKind,
@@ -76,6 +77,7 @@ const stateNames: Readonly<Record<string, string>> = {
   TO: 'Tocantins',
 };
 export const copy = {
+  accept: 'Aceitar',
   accessIdentity: 'identidade do Cloudflare Access',
   activeFilters: 'Filtros ativos',
   activityTitle: 'O que mudou',
@@ -109,6 +111,7 @@ export const copy = {
   appraisal: 'Avaliação',
   appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
   appraisalShare: 'Preço de venda estimado (% da avaliação)',
+  areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 44,25',
   assumedBrokerage: 'Corretagem (% da venda)',
   assumedCommission: 'Comissão do leiloeiro (% do lance)',
   assumedCondominiumFee: 'Condomínio por mês (R$)',
@@ -142,6 +145,7 @@ export const copy = {
   bathroomsMinimum: 'Banheiros',
   bedroomsMinimum: 'Quartos',
   bidAboveCeiling: 'Este lance está acima do teto do grupo.',
+  bidActions: 'Ações',
   bidAmount: 'Lance',
   bidLimit: 'Lance limite',
   bidStatus: 'Situação',
@@ -187,7 +191,6 @@ export const copy = {
   checkedAgain: 'Conferido de novo, nada mudou',
   checklist: 'Checklist de diligência',
   chooseOption: 'Selecione',
-  chooseState: 'Escolha o estado',
   chooseStateFirst: 'Escolha o estado primeiro.',
   cities: 'Cidades, separadas por vírgula',
   city: 'Cidade',
@@ -198,7 +201,7 @@ export const copy = {
   close: 'Fechar',
   closeFilters: 'Fechar filtros',
   columnBid: 'Maior lance',
-  columnLot: 'Lote / imóvel',
+  columnLot: 'Lote',
   columnMinimum: 'Lance mínimo',
   columnNotes: 'Obs.',
   columnRuler: 'Régua',
@@ -221,13 +224,14 @@ export const copy = {
     'Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.',
   complement: 'Complemento',
   confirm: 'Confirmar',
-  confirmBid: 'Registrar o lance dado',
+  confirmBid: 'Registrar lance feito',
   confirmedInputs: 'Dados confirmados do cenário nos lotes em que o grupo decidiu dar lance',
   continueStep: 'Continuar',
   contractBalance: 'Saldo do contrato, se for leilão de direitos (R$)',
   costGroup: 'Grupo de custo',
   costRise: 'Custos podem subir',
   costSheet: 'Planilha de custos',
+  countHint: 'Só número inteiro.',
   coveredAssumptions: 'Hipóteses cobertas',
   createGroup: 'Criar grupo',
   createGroupShort: 'Criar grupo',
@@ -280,6 +284,7 @@ export const copy = {
   dropHere: 'Soltar aqui',
   dueOn: 'até',
   editAssumptions: 'Editar premissas',
+  editBid: 'Editar lance',
   editCostLine: 'Editar ou remover esta linha',
   editDealTerms: 'Alterar estrutura e regra de saída',
   editLinks: 'Editar links',
@@ -345,6 +350,7 @@ export const copy = {
   firstGroupText:
     'Um grupo reúne sócios que dividem a compra. Você entra num grupo por convite enviado por um sócio, para o seu e-mail. Não há página pública.',
   firstGroupTitle: 'Você ainda não está em nenhum grupo',
+  firstStagePrice: 'Preço mínimo da 1ª praça',
   floor: 'Andar',
   floorHint: 'Número inteiro de 0 a 99. 0 indica térreo.',
   foreignListHelp:
@@ -391,7 +397,7 @@ export const copy = {
   laneAnalysis: 'Em análise',
   laneAnalysisNote: 'Passou na triagem e está em análise ou diligência',
   laneBid: 'Lance',
-  laneBidNote: 'Lance dado ou lote arrematado',
+  laneBidNote: 'Lance feito ou lote arrematado',
   laneReady: 'Pronto para lance',
   laneTriage: 'A triar',
   lastRun: 'Última execução',
@@ -399,6 +405,7 @@ export const copy = {
   layoutChoice: 'Forma de mostrar os lotes',
   limitingMember: 'Limita o grupo',
   link: 'Link',
+  linkOrigin: 'link de origem',
   linkPending: 'falta o link',
   listAvailable: 'A lista pode ser baixada sem upload',
   listDownload: 'Download diário da lista da CAIXA',
@@ -442,6 +449,7 @@ export const copy = {
   missingPageHelp:
     'O endereço pode estar errado ou a página foi movida. Seus lotes, lances e dados do grupo continuam salvos.',
   missingPageTitle: 'Esta página não existe',
+  moneyHint: 'Apenas números. Ex.: 82.000,00',
   monthsColumn: 'Meses',
   monthsToSale: 'Meses até a venda',
   mortgageCreditorNotified: 'O credor da hipoteca foi intimado?',
@@ -537,6 +545,7 @@ export const copy = {
   pricePerSquareMeter: 'Preço do m² (R$)',
   principal: 'Valor principal',
   principalHint: 'Valor da dívida sem multa e juros.',
+  privateAreaLabel: 'Área privativa (m²)',
   productName: 'knockdown',
   profession: 'Profissão',
   professionalName: 'Nome do profissional',
@@ -552,6 +561,17 @@ export const copy = {
   purchaseStructurePending: 'Pendente até um advogado revisar',
   quickTriage: 'Lotes triados em até dois dias depois da importação',
   rate: 'Taxa',
+  readText: 'Ler o texto',
+  readingDone:
+    'Link lido com sucesso. Confira os valores encontrados e aceite apenas o que estiver correto.',
+  readingEmpty:
+    'O link foi lido, mas não encontramos valores para sugerir. Preencha os campos à mão.',
+  readingFailed:
+    'Não foi possível ler o link. Ele continua salvo. Cole o texto do anúncio ou edital para tentar extrair os dados.',
+  readingNote: 'Campos vazios continuam para preencher à mão.',
+  readingNow: 'Lendo o link…',
+  readingPasteLabel: 'Se o link não abrir, cole aqui o texto do anúncio ou do edital',
+  readingTitle: 'Ler do link ou do texto',
   reason: 'Motivo',
   recordBid: 'Registrar lance',
   recordClear: 'Nenhum alerta com o que foi registrado da matrícula e do edital.',
@@ -669,6 +689,7 @@ export const copy = {
   termsContact: 'privacidade@knockdown.com.br',
   termsContactTitle: 'Contato',
   termsUpdated: 'Atualizado em 12/03. Versão 1.0.',
+  textOrigin: 'texto colado',
   theme: 'Tema',
   themeDark: 'Escuro',
   themeDevice: 'Dispositivo',
@@ -677,6 +698,7 @@ export const copy = {
   todayAuctionsPrefix: 'Praças nos próximos 7 dias:',
   todaySummary: 'Resumo de hoje',
   total: 'Total',
+  totalAreaLabel: 'Área total (m²)',
   totalCost: 'Custo total',
   triage: 'Triagem',
   triageAnalyze: 'Analisar',
@@ -730,7 +752,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'attachment-count': 'Digite a quantidade de penhoras como um número inteiro.',
   bid: 'Digite o valor do lance e escolha a situação.',
   'bid-confirmation':
-    'Confirme o lance dado antes de registrá-lo. Confira o teto e o lucro com esse valor.',
+    'Confirme o lance feito antes de registrá-lo. Confira o teto e o lucro com esse valor.',
   'bid-deposit': 'A caução precisa ser um valor de zero ou mais.',
   'bid-owner': 'Só quem registrou este lance pode desfazê-lo.',
   'bid-stage': 'Escolha uma praça válida.',
@@ -764,6 +786,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   floor: 'Digite um andar de 0 a 99.',
   'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
   label: 'Digite um nome para a linha de custo.',
+  link: 'Cole um link público que comece com http:// ou https://.',
   'list-part':
     'O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
   'list-report':
@@ -819,6 +842,8 @@ export function acceptanceLabel(acceptance: Acceptance): string {
 
 export function activityLabel(kind: ActivityKind): string {
   switch (kind) {
+    case ActivityKind.BID_EDITED:
+      return 'Alterou um lance';
     case ActivityKind.BID_RECORDED:
       return 'Registrou um lance';
     case ActivityKind.BID_UNDONE:
@@ -877,7 +902,7 @@ export function bidStatusLabel(status: BidStatus): string {
     case BidStatus.OUTBID:
       return 'Superado';
     case BidStatus.PLACED:
-      return 'Dado';
+      return 'Feito';
     case BidStatus.PLANNED:
       return 'Planejado';
     case BidStatus.WITHDRAWN:
@@ -901,7 +926,7 @@ export function bindingLabel(limit: BindingLimit): string {
 export function boardColumnLabel(column: BoardColumn): string {
   switch (column) {
     case BoardColumn.BID_PLACED:
-      return 'Lance dado';
+      return 'Lance feito';
     case BoardColumn.DILIGENCE:
       return 'Diligência';
     case BoardColumn.DISCARDED:
@@ -920,7 +945,7 @@ export function boardColumnLabel(column: BoardColumn): string {
 export function boardRuleLabel(column: BoardColumn): string {
   switch (column) {
     case BoardColumn.BID_PLACED:
-      return 'Um lance foi registrado como dado';
+      return 'Um lance foi registrado como feito';
     case BoardColumn.DILIGENCE:
       return 'Os links do edital e da matrícula estão registrados';
     case BoardColumn.DISCARDED:
@@ -1196,7 +1221,7 @@ export function lotFieldLabel(field: LotField): string {
 export function moveReasonLabel(reason: MoveReason): string {
   switch (reason) {
     case MoveReason.BID_PLACED:
-      return 'Um lance foi dado';
+      return 'Um lance foi feito';
     case MoveReason.BID_WON:
       return 'O lance venceu';
     case MoveReason.DOCUMENTS_RECORDED:
@@ -1640,6 +1665,47 @@ export function answerText(isTrue: boolean | null): string {
     return copy.emptyCell;
   }
   return isTrue ? copy.answerFor : copy.answerAgainst;
+}
+
+export function suggestionsTitle(count: number, isFromText: boolean): string {
+  return `${isFromText ? 'Sugestões do texto' : 'Sugestões do link'} (${String(count)})`;
+}
+
+export function suggestionSourceText(origin: string, quote: string): string {
+  return `de onde veio: ${origin}, "${quote}"`;
+}
+
+export function listingFieldLabel(field: ListingField): string {
+  switch (field) {
+    case ListingField.ADDRESS:
+      return 'Logradouro';
+    case ListingField.APPRAISAL:
+      return 'Avaliação';
+    case ListingField.BATHROOMS:
+      return 'Banheiros';
+    case ListingField.BEDROOMS:
+      return 'Quartos';
+    case ListingField.CITY:
+      return 'Cidade';
+    case ListingField.DISTRICT:
+      return 'Bairro';
+    case ListingField.FLOOR:
+      return 'Andar';
+    case ListingField.KIND:
+      return 'Tipo de imóvel';
+    case ListingField.PARKING:
+      return 'Vagas de garagem';
+    case ListingField.PRICE:
+      return 'Preço mínimo da 1ª praça';
+    case ListingField.PRIVATE_AREA:
+      return 'Área privativa';
+    case ListingField.SALE_TYPE:
+      return 'Modalidade de venda';
+    case ListingField.STATE:
+      return 'Estado';
+    case ListingField.TOTAL_AREA:
+      return 'Área total';
+  }
 }
 
 export function discardedCountText(count: number): string {

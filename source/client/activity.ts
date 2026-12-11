@@ -48,6 +48,7 @@ export function activityDetail(activity: Activity): string {
 
 function detailParts(activity: Activity): string[] {
   switch (activity.kind) {
+    case ActivityKind.BID_EDITED:
     case ActivityKind.BID_RECORDED:
     case ActivityKind.BID_UNDONE:
     case ActivityKind.CARD_MOVED:

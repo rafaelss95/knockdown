@@ -34,7 +34,7 @@ export function NewLotScreen(): ReactNode {
     <>
       <PageHeader title={copy.addOpportunity} />
       <form className="panel form-page" onSubmit={submit}>
-        <NewLotFields />
+        <NewLotFields groupId={params['groupId'] ?? ''} />
         <ProblemList problems={problems} />
         <div className="dialog-actions">
           <Button isBusy={isSaving} isDisabled={isSaving} isSubmit>

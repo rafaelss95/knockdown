@@ -11,6 +11,7 @@ import type {
   GroupLotsView,
   GroupsView,
   ImportResultView,
+  ListingReadingView,
   ListSearchesView,
   ListSearchRequest,
   MemberRequest,
@@ -55,6 +56,7 @@ import {
   removeListSearch,
   saveListSearch,
 } from '#source/application/list-searches.ts';
+import { readListing } from '#source/application/listing-readings.ts';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities.ts';
 import {
   addGroupMember,
@@ -84,6 +86,11 @@ const routes: readonly Route<ApiHandler>[] = [
   { handler: newMember, method: HttpMethod.POST, pattern: '/api/groups/:groupId/members' },
   { handler: search, method: HttpMethod.POST, pattern: '/api/groups/:groupId/search' },
   { handler: listSearches, method: HttpMethod.GET, pattern: '/api/groups/:groupId/searches' },
+  {
+    handler: listingReading,
+    method: HttpMethod.POST,
+    pattern: '/api/groups/:groupId/listing-readings',
+  },
   { handler: newListSearch, method: HttpMethod.POST, pattern: '/api/groups/:groupId/searches' },
   {
     handler: listSearchRemoval,
@@ -205,8 +212,8 @@ async function newLot(context: ApiContext): Promise<Response> {
       {
         address: request.address,
         appraisalValueInCents: request.appraisalValueInCents,
-        bathroomCount: null,
-        bedroomCount: null,
+        bathroomCount: request.bathroomCount,
+        bedroomCount: request.bedroomCount,
         city: request.city.length === 0 ? null : request.city,
         description: request.description,
         discountInBasisPoints: null,
@@ -215,15 +222,15 @@ async function newLot(context: ApiContext): Promise<Response> {
         hasElevator: null,
         kind: request.kind ?? PropertyKind.OTHER,
         link: request.link,
-        parkingSpaceCount: null,
+        parkingSpaceCount: request.parkingSpaceCount,
         photoLink: null,
         priceInCents: request.priceInCents,
-        privateAreaInSquareDecimeters: null,
+        privateAreaInSquareDecimeters: request.privateAreaInSquareDecimeters,
         saleType: request.saleType,
         source: LotSource.MANUAL,
         sourceIdentifier: context.ports.identifiers(),
         state: request.state,
-        totalAreaInSquareDecimeters: null,
+        totalAreaInSquareDecimeters: request.totalAreaInSquareDecimeters,
       },
       { noticeLink: '', propertyRecordLink: '' },
     ),
@@ -291,6 +298,17 @@ function assumptionsFrom(body: JsonBody): AssumptionsRequest {
     renovationPerSquareMeterInCents: bodyInteger(body, 'renovationPerSquareMeterInCents'),
     targetReturnInBasisPoints: bodyInteger(body, 'targetReturnInBasisPoints'),
   };
+}
+
+async function listingReading(context: ApiContext): Promise<Response> {
+  const body = await jsonBody(context.request);
+  const view: ListingReadingView = await readListing(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+    { link: bodyText(body, 'link'), text: bodyText(body, 'text') },
+  );
+  return jsonResponse(view);
 }
 
 async function listSearches(context: ApiContext): Promise<Response> {
@@ -367,15 +385,20 @@ function newLotFrom(body: JsonBody): NewLotRequest {
   return {
     address: bodyText(body, 'address'),
     appraisalValueInCents: bodyInteger(body, 'appraisalValueInCents'),
+    bathroomCount: bodyInteger(body, 'bathroomCount'),
+    bedroomCount: bodyInteger(body, 'bedroomCount'),
     city: bodyText(body, 'city'),
     description: bodyText(body, 'description'),
     district: bodyText(body, 'district'),
     floorNumber,
     kind: bodyEnum(body, 'kind', Object.values(PropertyKind)),
     link: bodyText(body, 'link'),
+    parkingSpaceCount: bodyInteger(body, 'parkingSpaceCount'),
     priceInCents: bodyInteger(body, 'priceInCents'),
+    privateAreaInSquareDecimeters: bodyInteger(body, 'privateAreaInSquareDecimeters'),
     saleType: bodyEnum(body, 'saleType', Object.values(SaleType)),
     state,
+    totalAreaInSquareDecimeters: bodyInteger(body, 'totalAreaInSquareDecimeters'),
   };
 }
 

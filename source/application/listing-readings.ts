@@ -1,0 +1,54 @@
+import type { Person, Ports } from '#source/application/ports.ts';
+import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
+import { requireGroup } from '#source/application/access.ts';
+import { ValidationError } from '#source/application/validation-error.ts';
+import { ListingReadingStatus, listingSuggestions } from '#source/domain/listing-reading.ts';
+
+const privateHost =
+  /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|\[?::1\]?$|0\.)/u;
+
+export async function readListing(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  request: ListingRequest,
+): Promise<ListingReading> {
+  await requireGroup(ports, actor.id, groupId);
+  let text = request.text.trim();
+  if (text.length === 0) {
+    const link = publicLink(request.link);
+    if (link == null) {
+      throw new ValidationError(['link']);
+    }
+    const page = await ports.listingPages.text(link);
+    if (page == null) {
+      return { status: ListingReadingStatus.FAILED, suggestions: [] };
+    }
+    text = page;
+  }
+  const suggestions = listingSuggestions(text);
+  return {
+    status: suggestions.length === 0 ? ListingReadingStatus.EMPTY : ListingReadingStatus.READ,
+    suggestions,
+  };
+}
+
+function publicLink(text: string): string | null {
+  try {
+    const url = new URL(text.trim());
+    const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
+    return isWeb && !privateHost.test(url.hostname) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export type ListingReading = {
+  status: ListingReadingStatus;
+  suggestions: readonly ListingSuggestion[];
+};
+
+export type ListingRequest = {
+  link: string;
+  text: string;
+};

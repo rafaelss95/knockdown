@@ -16,6 +16,7 @@ import type { SaleTerms } from '#source/domain/sale-terms.ts';
 import type { Verdict } from '#source/domain/verdict.ts';
 
 export enum ActivityKind {
+  BID_EDITED = 'bid-edited',
   BID_RECORDED = 'bid-recorded',
   BID_UNDONE = 'bid-undone',
   CARD_MOVED = 'card-moved',
@@ -87,6 +88,7 @@ export type BidRepository = {
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly Bid[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
   remove: (bidId: string) => Promise<void>;
+  update: (bid: Bid) => Promise<void>;
   updateStatus: (bidId: string, status: BidStatus, updatedAt: string) => Promise<void>;
 };
 
@@ -246,6 +248,10 @@ export type ListProbe = {
   check: (state: string) => Promise<ListCheck>;
 };
 
+export type ListingPages = {
+  text: (link: string) => Promise<string | null>;
+};
+
 export type ListSearchRepository = {
   forPerson: (groupId: string, personId: string) => Promise<readonly StoredListSearch[]>;
   remove: (groupId: string, personId: string, searchId: string) => Promise<void>;
@@ -343,6 +349,7 @@ export type Ports = {
   imports: ImportRepository;
   listProbe: ListProbe;
   listSearches: ListSearchRepository;
+  listingPages: ListingPages;
   lotFields: LotFieldRepository;
   notifier: Notifier;
   opportunities: OpportunityRepository;

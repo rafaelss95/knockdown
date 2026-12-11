@@ -17,6 +17,7 @@ import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/for
 import { useLoadedView } from '#source/client/loaded-view.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { Badge, BadgeTone } from '#source/client/parts/badge.tsx';
+import { BidRowActions } from '#source/client/parts/bid-row-actions.tsx';
 import { DataTable } from '#source/client/parts/data-table.tsx';
 import { EmptyState, EmptyTone } from '#source/client/parts/empty-state.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
@@ -30,20 +31,30 @@ import { calendarDateOf } from '#source/domain/calendar.ts';
 
 const SKELETON_ROW_COUNT = 5;
 const SKELETON_COLUMN_COUNT = 6;
-const bidColumns: readonly DataColumn<GroupBid>[] = [
-  { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
-  { isNumber: true, label: copy.groupValue, value: (item) => formatMoney(item.bid.amountInCents) },
-  { isNumber: true, label: copy.myShare, value: (item) => myShareText(item) },
-  { label: copy.bidder, value: (item) => item.bidderName ?? copy.bidderPending },
-  { isNumber: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
-  { isNumber: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
-  {
-    label: copy.bidStatus,
-    value: (item) => (
-      <Badge tone={bidTone(item.bid.status)}>{bidStatusLabel(item.bid.status)}</Badge>
-    ),
-  },
-];
+function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
+  return [
+    { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
+    {
+      isNumber: true,
+      label: copy.groupValue,
+      value: (item) => formatMoney(item.bid.amountInCents),
+    },
+    { isNumber: true, label: copy.myShare, value: (item) => myShareText(item) },
+    { label: copy.bidder, value: (item) => item.bidderName ?? copy.bidderPending },
+    { isNumber: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
+    { isNumber: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
+    {
+      label: copy.bidStatus,
+      value: (item) => (
+        <Badge tone={bidTone(item.bid.status)}>{bidStatusLabel(item.bid.status)}</Badge>
+      ),
+    },
+    {
+      label: copy.bidActions,
+      value: (item) => <BidRowActions item={item} onChanged={onChanged} />,
+    },
+  ];
+}
 
 export function BidsScreen(): ReactNode {
   const params = useParams();
@@ -61,7 +72,7 @@ export function BidsScreen(): ReactNode {
       }
       loaded={loaded}
     >
-      {(view) => <BidsContent view={view} />}
+      {(view) => <BidsContent onChanged={() => loaded.reload()} view={view} />}
     </Loaded>
   );
 }
@@ -76,7 +87,12 @@ function BidsContent(props: BidsContentProps): ReactNode {
       <PageHeader subtitle={bidsSummaryText(bids.length, aboveCount)} title={copy.bids} />
       {bids.length > 0 ? (
         <section className="panel">
-          <DataTable columns={bidColumns} name="bids" rowKey={(item) => item.bid.id} rows={bids} />
+          <DataTable
+            columns={bidColumns(props.onChanged)}
+            name="bids"
+            rowKey={(item) => item.bid.id}
+            rows={bids}
+          />
         </section>
       ) : (
         <EmptyState icon={IconKind.HAMMER} title={copy.emptyBids} tone={EmptyTone.QUIET} />
@@ -148,5 +164,6 @@ type BidRowProps = {
 };
 
 type BidsContentProps = {
+  onChanged: () => void;
   view: BidsView;
 };

@@ -196,6 +196,14 @@ export async function changeBidStatus(
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}/status`, request);
 }
 
+export async function editBid(
+  opportunityId: string,
+  bidId: string,
+  request: BidRequest,
+): Promise<LotPageView> {
+  return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}`, request);
+}
+
 export async function undoBid(opportunityId: string, bidId: string): Promise<LotPageView> {
   return postJson<LotPageView>(`${lotApiPath(opportunityId)}/bids/${bidId}/undo`, {});
 }

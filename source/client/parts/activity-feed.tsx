@@ -81,6 +81,7 @@ function FeedItem(props: FeedItemProps): ReactNode {
 
 function activityIcon(kind: ActivityKind): IconKind {
   switch (kind) {
+    case ActivityKind.BID_EDITED:
     case ActivityKind.BID_RECORDED:
     case ActivityKind.BID_UNDONE:
       return IconKind.HAMMER;

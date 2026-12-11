@@ -82,6 +82,59 @@ export async function changeBidStatus(
   await settleOpportunity(ports, opportunity);
 }
 
+export async function editBid(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  bidId: string,
+  change: BidChange,
+): Promise<BidRecord> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const bids = await ports.bids.forOpportunity(opportunity.id);
+  const bid = bids.find((item) => item.id === bidId) ?? null;
+  if (bid == null || bid.createdBy !== actor.id) {
+    throw new ValidationError(['bid-owner']);
+  }
+  if (!Number.isSafeInteger(change.amountInCents) || change.amountInCents <= 0) {
+    throw new ValidationError(['amount']);
+  }
+  if (change.status !== bid.status && !canChangeStatus(bid.status, change.status)) {
+    throw new ValidationError(['status']);
+  }
+  const problems = bidTermsProblems(change.terms);
+  if (problems.length > 0) {
+    throw new ValidationError(problems);
+  }
+  const analysis = await analyzeOpportunity(ports, opportunity, actor.id, change.amountInCents);
+  const now = ports.clock();
+  const edited: Bid = {
+    ...bid,
+    amountInCents: change.amountInCents,
+    ceilingInCents: analysis.ceilingInCents,
+    depositInCents: change.terms.depositInCents,
+    paymentMethod: change.terms.paymentMethod,
+    profitInCents: analysis.evaluation.result?.profitInCents ?? null,
+    stageNumber: change.terms.stageNumber,
+    status: change.status,
+    updatedAt: now,
+  };
+  await ports.bids.update(edited);
+  await ports.activities.add({
+    createdAt: now,
+    createdBy: actor.id,
+    detail: { amountInCents: change.amountInCents, status: change.status },
+    groupId: opportunity.groupId,
+    isAutomatic: false,
+    kind: ActivityKind.BID_EDITED,
+    opportunityId: opportunity.id,
+  });
+  await settleOpportunity(ports, opportunity);
+  return {
+    bid: edited,
+    isAboveCeiling: isAboveCeiling(change.amountInCents, analysis.ceilingInCents),
+  };
+}
+
 export async function undoBid(
   ports: Ports,
   actor: Person,
@@ -145,6 +198,12 @@ function memberShare(
 export type BidRecord = {
   bid: Bid;
   isAboveCeiling: boolean;
+};
+
+export type BidChange = {
+  amountInCents: number;
+  status: BidStatus;
+  terms: BidTerms;
 };
 
 export type GroupBid = {

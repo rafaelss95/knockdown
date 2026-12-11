@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { groupBids, recordBid } from '#source/application/bids.ts';
+import { editBid, groupBids, recordBid } from '#source/application/bids.ts';
 import { signIn } from '#source/application/people.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid.ts';
@@ -61,6 +61,51 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
       depositInCents: -1,
       paymentMethod: null,
       stageNumber: null,
+    }),
+  ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
+});
+
+test('lets the author edit the amount, the status, and the terms of a bid', async () => {
+  const { opportunity, people, ports } = await referenceDeal();
+  const [first, second] = people;
+  if (first == null || second == null) {
+    return;
+  }
+  const { bid } = await recordBid(
+    ports,
+    first,
+    opportunity.id,
+    REFERENCE_BID_IN_CENTS,
+    BidStatus.PLANNED,
+  );
+  const terms = { depositInCents: DEPOSIT_IN_CENTS, paymentMethod: null, stageNumber: 1 };
+  const edited = await editBid(ports, first, opportunity.id, bid.id, {
+    amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS,
+    status: BidStatus.PLACED,
+    terms,
+  });
+  expect(edited.bid).toMatchObject({
+    ...terms,
+    amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS,
+    status: BidStatus.PLACED,
+  });
+  await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toMatchObject([
+    { amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS, status: BidStatus.PLACED },
+  ]);
+  const change = { amountInCents: REFERENCE_BID_IN_CENTS, status: BidStatus.PLACED, terms };
+  await expect(editBid(ports, second, opportunity.id, bid.id, change)).rejects.toThrow(
+    new ValidationError(['bid-owner']),
+  );
+  await expect(
+    editBid(ports, first, opportunity.id, bid.id, { ...change, amountInCents: 0 }),
+  ).rejects.toThrow(new ValidationError(['amount']));
+  await expect(
+    editBid(ports, first, opportunity.id, bid.id, { ...change, status: BidStatus.PLANNED }),
+  ).rejects.toThrow(new ValidationError(['status']));
+  await expect(
+    editBid(ports, first, opportunity.id, bid.id, {
+      ...change,
+      terms: { ...terms, depositInCents: -1 },
     }),
   ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
 });

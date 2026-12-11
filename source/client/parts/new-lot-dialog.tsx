@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import type { ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import type { SelectOption } from '#source/client/parts/select.tsx';
 import type { NewLotRequest } from '#source/contract/api.ts';
+import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
 import { createLot } from '#source/client/api/groups.ts';
 import { loadCities, stateCodes } from '#source/client/api/places.ts';
 import { lookUpPostalCode } from '#source/client/api/postal-codes.ts';
@@ -16,12 +17,16 @@ import {
   stateNameOf,
 } from '#source/client/copy.ts';
 import { enumValue } from '#source/client/enums.ts';
+import { centsToField } from '#source/client/format.ts';
 import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms.ts';
+import { useListingReading } from '#source/client/listing-reading.ts';
 import { SelectField, TextAreaField, TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { IconKind } from '#source/client/parts/icon.tsx';
+import { ListingReadingPanel } from '#source/client/parts/listing-reading-panel.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { SaleType } from '#source/domain/diligence.ts';
+import { ListingField } from '#source/domain/listing-reading.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
@@ -29,6 +34,19 @@ const FLOOR_DIGIT_COUNT = 2;
 const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
 const emptyCities: StateCities = { names: [], state: '' };
 const placeParts = ['address', 'city', 'district', 'state'] as const;
+const COUNT_DIGIT_COUNT = 2;
+const emptyFacts: LotFacts = {
+  [ListingField.APPRAISAL]: '',
+  [ListingField.BATHROOMS]: '',
+  [ListingField.BEDROOMS]: '',
+  [ListingField.FLOOR]: '',
+  [ListingField.KIND]: PropertyKind.APARTMENT,
+  [ListingField.PARKING]: '',
+  [ListingField.PRICE]: '',
+  [ListingField.PRIVATE_AREA]: '',
+  [ListingField.SALE_TYPE]: SaleType.JUDICIAL,
+  [ListingField.TOTAL_AREA]: '',
+};
 const stateOptions: readonly SelectOption[] = stateCodes
   .map((code) => ({ label: stateNameOf(code), value: code }))
   .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR'));
@@ -72,16 +90,50 @@ export function NewLotDialog(props: NewLotDialogProps): ReactNode {
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
     >
-      <NewLotFields />
+      <NewLotFields groupId={props.groupId} />
     </FormDialog>
   );
 }
 
-export function NewLotFields(): ReactNode {
+export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const [place, setPlace] = useState<Place>(emptyPlace);
+  const [facts, setFacts] = useState<LotFacts>(emptyFacts);
+  const reading = useListingReading(props.groupId);
   const [isLooking, setIsLooking] = useState(false);
   const [filledParts, setFilledParts] = useState<readonly PlacePart[]>([]);
-  const [kind, setKind] = useState<string>(PropertyKind.APARTMENT);
+  const accept = (suggestion: ListingSuggestion): void => {
+    reading.settle(suggestion);
+    const { field, value } = suggestion;
+    switch (field) {
+      case ListingField.ADDRESS:
+      case ListingField.CITY:
+      case ListingField.DISTRICT:
+        setPlace((current) => ({ ...current, [placePartOf(field)]: String(value) }));
+        break;
+      case ListingField.STATE:
+        setPlace((current) => ({ ...current, state: String(value) }));
+        break;
+      case ListingField.APPRAISAL:
+      case ListingField.PRICE:
+      case ListingField.PRIVATE_AREA:
+      case ListingField.TOTAL_AREA:
+        setFacts((current) => ({ ...current, [field]: centsToField(Number(value)) }));
+        break;
+      case ListingField.BATHROOMS:
+      case ListingField.BEDROOMS:
+      case ListingField.FLOOR:
+      case ListingField.KIND:
+      case ListingField.PARKING:
+      case ListingField.SALE_TYPE:
+        setFacts((current) => ({ ...current, [field]: String(value) }));
+        break;
+    }
+  };
+  const factOf =
+    (field: ListingField) =>
+    (value: string): void => {
+      setFacts((current) => ({ ...current, [field]: value }));
+    };
   const asked = useRef('');
   const choosePostalCode = (typed: string): void => {
     const digits = typed.replaceAll(/\D/gu, '');
@@ -142,7 +194,14 @@ export function NewLotFields(): ReactNode {
   const cityNames = cities.state === place.state ? cities.names : [];
   return (
     <>
-      <TextField hint={copy.lotLinkHint} kind={TextKind.URL} label={copy.link} name="link" />
+      <TextField
+        hint={copy.lotLinkHint}
+        kind={TextKind.URL}
+        label={copy.link}
+        name="link"
+        onChange={(link) => reading.readLink(link)}
+      />
+      <ListingReadingPanel onAccept={accept} reading={reading} />
       <div className="field-row">
         <TextField
           autoComplete="postal-code"
@@ -184,7 +243,6 @@ export function NewLotFields(): ReactNode {
           name="state"
           onChange={change('state')}
           options={stateOptions}
-          placeholder={copy.chooseState}
           value={place.state}
         />
         {cityNames.length > 0 ? (
@@ -212,33 +270,108 @@ export function NewLotFields(): ReactNode {
         <SelectField
           label={copy.kind}
           name="kind"
-          onChange={setKind}
+          onChange={factOf(ListingField.KIND)}
           options={kindOptions}
-          value={kind}
+          value={facts[ListingField.KIND]}
         />
         <SelectField
-          defaultValue={saleTypeOptions[0]?.value}
           label={copy.saleType}
           name="saleType"
+          onChange={factOf(ListingField.SALE_TYPE)}
           options={saleTypeOptions}
+          value={facts[ListingField.SALE_TYPE]}
         />
       </div>
-      {kind === PropertyKind.APARTMENT ? (
-        <TextField
-          hint={copy.floorHint}
-          kind={TextKind.NUMERIC}
-          label={copy.floor}
-          maximumLength={FLOOR_DIGIT_COUNT}
-          name="floorNumber"
-        />
-      ) : null}
       <div className="field-row">
-        <TextField kind={TextKind.DECIMAL} label={copy.price} name="price" />
-        <TextField kind={TextKind.DECIMAL} label={copy.appraisal} name="appraisal" />
+        <TextField
+          hint={copy.areaHint}
+          kind={TextKind.DECIMAL}
+          label={copy.privateAreaLabel}
+          name="privateArea"
+          onChange={factOf(ListingField.PRIVATE_AREA)}
+          value={facts[ListingField.PRIVATE_AREA]}
+        />
+        <TextField
+          hint={copy.areaHint}
+          kind={TextKind.DECIMAL}
+          label={copy.totalAreaLabel}
+          name="totalArea"
+          onChange={factOf(ListingField.TOTAL_AREA)}
+          value={facts[ListingField.TOTAL_AREA]}
+        />
+      </div>
+      <div className="field-row">
+        <TextField
+          hint={copy.countHint}
+          kind={TextKind.NUMERIC}
+          label={copy.filterBedrooms}
+          maximumLength={COUNT_DIGIT_COUNT}
+          name="bedrooms"
+          onChange={factOf(ListingField.BEDROOMS)}
+          value={facts[ListingField.BEDROOMS]}
+        />
+        <TextField
+          hint={copy.countHint}
+          kind={TextKind.NUMERIC}
+          label={copy.filterBathrooms}
+          maximumLength={COUNT_DIGIT_COUNT}
+          name="bathrooms"
+          onChange={factOf(ListingField.BATHROOMS)}
+          value={facts[ListingField.BATHROOMS]}
+        />
+        <TextField
+          hint={copy.countHint}
+          kind={TextKind.NUMERIC}
+          label={copy.garage}
+          maximumLength={COUNT_DIGIT_COUNT}
+          name="parking"
+          onChange={factOf(ListingField.PARKING)}
+          value={facts[ListingField.PARKING]}
+        />
+        {facts[ListingField.KIND] === PropertyKind.APARTMENT ? (
+          <TextField
+            hint={copy.floorHint}
+            kind={TextKind.NUMERIC}
+            label={copy.floor}
+            maximumLength={FLOOR_DIGIT_COUNT}
+            name="floorNumber"
+            onChange={factOf(ListingField.FLOOR)}
+            value={facts[ListingField.FLOOR]}
+          />
+        ) : null}
+      </div>
+      <div className="field-row">
+        <TextField
+          hint={copy.moneyHint}
+          kind={TextKind.DECIMAL}
+          label={copy.firstStagePrice}
+          name="price"
+          onChange={factOf(ListingField.PRICE)}
+          value={facts[ListingField.PRICE]}
+        />
+        <TextField
+          hint={copy.moneyHint}
+          kind={TextKind.DECIMAL}
+          label={copy.appraisal}
+          name="appraisal"
+          onChange={factOf(ListingField.APPRAISAL)}
+          value={facts[ListingField.APPRAISAL]}
+        />
       </div>
       <TextAreaField label={copy.description} name="description" />
     </>
   );
+}
+
+function placePartOf(field: PlaceField): PlacePart {
+  switch (field) {
+    case ListingField.ADDRESS:
+      return 'address';
+    case ListingField.CITY:
+      return 'city';
+    case ListingField.DISTRICT:
+      return 'district';
+  }
 }
 
 function cityOptions(names: readonly string[], chosen: string): readonly SelectOption[] {
@@ -267,15 +400,20 @@ export function newLotFrom(form: FormData): NewLotRequest {
   return {
     address: postalCode.length === 0 ? address : addressWithPostalCode(address, postalCode),
     appraisalValueInCents: optionalCents(form, 'appraisal'),
+    bathroomCount: optionalWholeNumber(form, 'bathrooms'),
+    bedroomCount: optionalWholeNumber(form, 'bedrooms'),
     city: formText(form, 'city'),
     description: formText(form, 'description'),
     district: formText(form, 'district'),
     floorNumber: optionalWholeNumber(form, 'floorNumber'),
     kind: enumValue(Object.values(PropertyKind), formText(form, 'kind')),
     link: formText(form, 'link'),
+    parkingSpaceCount: optionalWholeNumber(form, 'parking'),
     priceInCents: optionalCents(form, 'price'),
+    privateAreaInSquareDecimeters: optionalCents(form, 'privateArea'),
     saleType: enumValue(Object.values(SaleType), formText(form, 'saleType')),
     state,
+    totalAreaInSquareDecimeters: optionalCents(form, 'totalArea'),
   };
 }
 
@@ -286,6 +424,19 @@ function postalCodeText(typed: string): string {
   }
   return `${digits.slice(0, POSTAL_CODE_PREFIX_LENGTH)}-${digits.slice(POSTAL_CODE_PREFIX_LENGTH)}`;
 }
+
+type LotFacts = Readonly<Record<FactField, string>>;
+
+type FactField = Exclude<
+  ListingField,
+  ListingField.ADDRESS | ListingField.CITY | ListingField.DISTRICT | ListingField.STATE
+>;
+
+type PlaceField = ListingField.ADDRESS | ListingField.CITY | ListingField.DISTRICT;
+
+type NewLotFieldsProps = {
+  groupId: string;
+};
 
 type StateCities = {
   names: readonly string[];

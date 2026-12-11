@@ -1,6 +1,7 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { markupProblems } from '#tests/client/clean-markup.ts';
+import { openDialog } from '#tests/client/controls.ts';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker.tsx';
 import { apiClient } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
@@ -42,8 +43,23 @@ test('lists no bid at first and then the bids of the group with my share', async
   const link = await screen.findByRole('link', { name: /Rua Exemplo/u });
   const row = link.closest('tr');
   expect(row).toHaveTextContent('R$ 120.000,00');
-  expect(row).toHaveTextContent('Dado');
+  expect(row).toHaveTextContent('Feito');
   expect(row).toHaveTextContent('Este lance está acima do teto do grupo.');
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const edit = await openDialog(row ?? document.body, 'Editar lance');
+  fireEvent.input(within(edit).getByLabelText('Lance'), {
+    target: { value: '110.000,00' },
+  });
+  fireEvent.click(within(edit).getByRole('button', { name: 'Salvar' }));
+  await waitFor(() => {
+    expect(screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr')).toHaveTextContent(
+      'R$ 110.000,00',
+    );
+  });
+  const current = screen.getByRole('link', { name: /Rua Exemplo/u }).closest('tr');
+  fireEvent.click(within(current ?? document.body).getByRole('button', { name: 'Remover lance' }));
+  const confirm = await screen.findByRole('dialog', { name: 'Remover lance' });
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Confirmar' }));
+  await expect(screen.findByText('Nenhum lance registrado ainda.')).resolves.toBeVisible();
 });

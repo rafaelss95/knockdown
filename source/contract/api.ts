@@ -5,6 +5,7 @@ import type { DealMemberUpdate, DealTerms } from '#source/application/deal.ts';
 import type { SimulatedGroup } from '#source/application/group-simulation.ts';
 import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter.ts';
 import type { ImportSummary } from '#source/application/list-import.ts';
+import type { ListingReading, ListingRequest } from '#source/application/listing-readings.ts';
 import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities.ts';
 import type { GroupDetails } from '#source/application/people.ts';
 import type {
@@ -161,6 +162,10 @@ type LotListView = {
   totalCount: number;
 };
 
+export type ListingReadingRequest = ListingRequest;
+
+export type ListingReadingView = ListingReading;
+
 export type ListSearchesView = {
   searches: readonly ListSearchView[];
 };
@@ -191,15 +196,20 @@ export type NewGroupRequest = {
 export type NewLotRequest = {
   address: string;
   appraisalValueInCents: number | null;
+  bathroomCount: number | null;
+  bedroomCount: number | null;
   city: string;
   description: string;
   district: string;
   floorNumber: number | null;
   kind: PropertyKind | null;
   link: string;
+  parkingSpaceCount: number | null;
   priceInCents: number | null;
+  privateAreaInSquareDecimeters: number | null;
   saleType: SaleType | null;
   state: string;
+  totalAreaInSquareDecimeters: number | null;
 };
 
 type RejectedLine = {

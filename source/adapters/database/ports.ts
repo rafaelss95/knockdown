@@ -2,6 +2,7 @@ import type { Database } from '#source/adapters/database/database.ts';
 import type {
   Clock,
   IdentifierSource,
+  ListingPages,
   ListProbe,
   Notifier,
   Ports,
@@ -24,6 +25,7 @@ import { saleTermsRepository } from '#source/adapters/database/sale-terms-reposi
 import { scenarioRepository } from '#source/adapters/database/scenario-repository.ts';
 import { voteRepository } from '#source/adapters/database/vote-repository.ts';
 import { silentNotifier } from '#source/adapters/email/notifier.ts';
+import { unreachableListingPages } from '#source/adapters/listing/listing-page.ts';
 
 export function databasePorts(
   database: Database,
@@ -31,6 +33,7 @@ export function databasePorts(
   identifiers: IdentifierSource,
   notifier: Notifier = silentNotifier(),
   listProbe: ListProbe = unreachableListProbe(),
+  listingPages: ListingPages = unreachableListingPages(),
 ): Ports {
   return {
     activities: activityRepository(database),
@@ -45,6 +48,7 @@ export function databasePorts(
     imports: importRepository(database),
     listProbe,
     listSearches: listSearchRepository(database),
+    listingPages,
     lotFields: lotFieldRepository(database),
     notifier,
     opportunities: opportunityRepository(database),

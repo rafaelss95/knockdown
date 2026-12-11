@@ -10,6 +10,8 @@ import type {
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
+  ListingReadingRequest,
+  ListingReadingView,
   ListSearchesView,
   ListSearchRequest,
   MemberRequest,
@@ -47,6 +49,13 @@ export async function loadBoard(groupId: string): Promise<BoardView> {
 
 export async function loadBids(groupId: string): Promise<BidsView> {
   return getJson<BidsView>(`${GROUPS_PATH}/${groupId}/bids`);
+}
+
+export async function readListing(
+  groupId: string,
+  request: ListingReadingRequest,
+): Promise<ListingReadingView> {
+  return postJson<ListingReadingView>(`${GROUPS_PATH}/${groupId}/listing-readings`, request);
 }
 
 export async function loadListSearches(groupId: string): Promise<ListSearchesView> {

@@ -43,7 +43,7 @@ import {
 import { costsCsvResponse } from '#source/adapters/http/costs-csv.ts';
 import { jsonResponse } from '#source/adapters/http/responses.ts';
 import { HttpMethod } from '#source/adapters/http/router.ts';
-import { changeBidStatus, recordBid, undoBid } from '#source/application/bids.ts';
+import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids.ts';
 import {
   moveCard,
   resumeAutomaticMoves,
@@ -139,6 +139,7 @@ const routes: readonly Route<ApiHandler>[] = [
   { handler: bid, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids` },
   { handler: bidStatus, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids/:bidId/status` },
   { handler: bidUndo, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids/:bidId/undo` },
+  { handler: bidEdit, method: HttpMethod.POST, pattern: `${LOT_PATH}/bids/:bidId` },
 ];
 
 export function lotRoutes(): readonly Route<ApiHandler>[] {
@@ -370,6 +371,22 @@ async function bidStatus(context: ApiContext): Promise<Response> {
     opportunityIdOf(context),
     parameter(context, 'bidId'),
     request.status,
+  );
+  return jsonResponse(await lotView(context, null));
+}
+
+async function bidEdit(context: ApiContext): Promise<Response> {
+  const request = bidFrom(await jsonBody(context.request));
+  await editBid(
+    context.ports,
+    context.actor,
+    opportunityIdOf(context),
+    parameter(context, 'bidId'),
+    {
+      amountInCents: request.amountInCents,
+      status: request.status,
+      terms: request.terms,
+    },
   );
   return jsonResponse(await lotView(context, null));
 }
