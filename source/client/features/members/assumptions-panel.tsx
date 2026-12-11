@@ -146,9 +146,9 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         ) : null
       }
       look={PanelStyle.PLAIN}
-      note={assumedLotText(props.view.assumedLotCount)}
       title={copy.assumptions}
     >
+      <Paragraph size={TextSize.SMALL}>{assumedLotText(props.view.assumedLotCount)}</Paragraph>
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
         {copy.assumptionsHelp}
       </Paragraph>
