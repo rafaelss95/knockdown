@@ -39,9 +39,9 @@ import { stateCodes } from '#source/domain/place.ts';
 
 const STATE_CODE_LENGTH = 2;
 const FLOOR_DIGIT_COUNT = 2;
-const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
+const emptyPlace: Place = { address: '', city: '', neighborhood: '', state: '' };
 const emptyCities: StateCities = { names: [], state: '' };
-const placeParts = ['address', 'city', 'district', 'state'] as const;
+const placeParts = ['address', 'city', 'neighborhood', 'state'] as const;
 const COUNT_DIGIT_COUNT = 2;
 const emptySources: ReadingSources = {};
 
@@ -133,7 +133,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
     switch (field) {
       case ListingField.ADDRESS:
       case ListingField.CITY:
-      case ListingField.DISTRICT:
+      case ListingField.NEIGHBORHOOD:
         setPlace((current) => ({ ...current, [placePartOf(field)]: String(value) }));
         break;
       case ListingField.STATE:
@@ -211,10 +211,15 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       const next: Place = {
         address: address.street,
         city: address.city,
-        district: address.district,
+        neighborhood: address.neighborhood,
         state: address.state,
       };
-      forget([ListingField.ADDRESS, ListingField.CITY, ListingField.DISTRICT, ListingField.STATE]);
+      forget([
+        ListingField.ADDRESS,
+        ListingField.CITY,
+        ListingField.NEIGHBORHOOD,
+        ListingField.STATE,
+      ]);
       setPlace(next);
       setFilledParts(placeParts.filter((part) => next[part].length > 0));
     });
@@ -224,12 +229,12 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
     (value: string): void => {
       forget(
         key === 'state'
-          ? [ListingField.STATE, ListingField.CITY, ListingField.DISTRICT]
+          ? [ListingField.STATE, ListingField.CITY, ListingField.NEIGHBORHOOD]
           : [placeFieldOf(key)],
       );
       setPlace((current) =>
         key === 'state'
-          ? { ...current, city: '', district: '', state: value }
+          ? { ...current, city: '', neighborhood: '', state: value }
           : { ...current, [key]: value },
       );
     };
@@ -317,12 +322,12 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <NumberField hint={copy.addressNumberHint} label={copy.addressNumber} name="number" />
         <TextField label={copy.complement} name="complement" />
         <TextField
-          disabledReason={props.disabledReasonOf('district')}
-          hint={props.hintOf(ListingField.DISTRICT)}
-          label={copy.district}
-          name="district"
-          onChange={props.change('district')}
-          value={props.place.district}
+          disabledReason={props.disabledReasonOf('neighborhood')}
+          hint={props.hintOf(ListingField.NEIGHBORHOOD)}
+          label={copy.neighborhood}
+          name="neighborhood"
+          onChange={props.change('neighborhood')}
+          value={props.place.neighborhood}
         />
       </div>
       <div className="field-row">
@@ -469,8 +474,8 @@ function placePartOf(field: PlaceField): PlacePart {
       return 'address';
     case ListingField.CITY:
       return 'city';
-    case ListingField.DISTRICT:
-      return 'district';
+    case ListingField.NEIGHBORHOOD:
+      return 'neighborhood';
   }
 }
 
@@ -480,8 +485,8 @@ function placeFieldOf(part: Exclude<PlacePart, 'state'>): PlaceField {
       return ListingField.ADDRESS;
     case 'city':
       return ListingField.CITY;
-    case 'district':
-      return ListingField.DISTRICT;
+    case 'neighborhood':
+      return ListingField.NEIGHBORHOOD;
   }
 }
 
@@ -515,10 +520,10 @@ export function newLotFrom(form: FormData): NewLotRequest {
     bedroomCount: optionalWholeNumber(form, 'bedrooms'),
     city: formText(form, 'city'),
     description: formText(form, 'description'),
-    district: formText(form, 'district'),
     floorNumber: optionalWholeNumber(form, 'floorNumber'),
     kind: enumValue(Object.values(PropertyKind), formText(form, 'kind')),
     link: formText(form, 'link'),
+    neighborhood: formText(form, 'neighborhood'),
     parkingSpaceCount: optionalWholeNumber(form, 'parking'),
     priceInCents: optionalCents(form, 'price'),
     privateAreaInSquareDecimeters: optionalCents(form, 'privateArea'),
@@ -541,10 +546,10 @@ type LotFacts = Readonly<Record<FactField, string>>;
 
 type FactField = Exclude<
   ListingField,
-  ListingField.ADDRESS | ListingField.CITY | ListingField.DISTRICT | ListingField.STATE
+  ListingField.ADDRESS | ListingField.CITY | ListingField.NEIGHBORHOOD | ListingField.STATE
 >;
 
-type PlaceField = ListingField.ADDRESS | ListingField.CITY | ListingField.DISTRICT;
+type PlaceField = ListingField.ADDRESS | ListingField.CITY | ListingField.NEIGHBORHOOD;
 
 type LotDetailFieldsProps = {
   change: (key: PlacePart) => (value: string) => void;
@@ -573,7 +578,7 @@ type StateCities = {
 type Place = {
   address: string;
   city: string;
-  district: string;
+  neighborhood: string;
   state: string;
 };
 

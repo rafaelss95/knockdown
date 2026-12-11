@@ -249,9 +249,9 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                   name="pricedState"
                 />
                 <TextField
-                  defaultValue={price?.district ?? ''}
-                  label={copy.district}
-                  name="pricedDistrict"
+                  defaultValue={price?.neighborhood ?? ''}
+                  label={copy.neighborhood}
+                  name="pricedNeighborhood"
                 />
                 <MoneyField
                   defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
@@ -278,7 +278,7 @@ function AssumptionsPanel(props: SettingsPartProps): ReactNode {
 
 function typedCityPrices(form: FormData): CityPrice[] {
   const states = formTexts(form, 'pricedState');
-  const districts = formTexts(form, 'pricedDistrict');
+  const neighborhoods = formTexts(form, 'pricedNeighborhood');
   const prices = formTexts(form, 'cityPricePerSquareMeter');
   const cityPrices: CityPrice[] = [];
   for (const [index, city] of formTexts(form, 'pricedCity').entries()) {
@@ -287,7 +287,7 @@ function typedCityPrices(form: FormData): CityPrice[] {
     }
     cityPrices.push({
       city,
-      district: districts[index] ?? '',
+      neighborhood: neighborhoods[index] ?? '',
       pricePerSquareMeterInCents: parseCents(prices[index] ?? '') ?? -1,
       state: states[index] ?? '',
     });

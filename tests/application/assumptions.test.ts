@@ -50,7 +50,7 @@ const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
 const LOSING_SHARE_IN_BASIS_POINTS = 5000;
 const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
 const PRICE_PER_SQUARE_METER_IN_CENTS = 250_000;
-const DISTRICT_PRICE_IN_CENTS = 200_000;
+const NEIGHBORHOOD_PRICE_IN_CENTS = 200_000;
 const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
 const LIST_CHECK_COUNT = 2;
 const OK_STATUS = 200;
@@ -329,7 +329,7 @@ test('estimates the sale price and the renovation from the area of the lot', asy
       cityPrices: [
         {
           city: ' aracaju ',
-          district: '',
+          neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'se',
         },
@@ -352,7 +352,7 @@ test('keeps the appraisal estimate when it is lower or the lot has no area', asy
       cityPrices: [
         {
           city: 'Aracaju',
-          district: '',
+          neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'SE',
         },
@@ -379,7 +379,7 @@ test('refuses a city price without a two-letter state', async () => {
         cityPrices: [
           {
             city: 'Aracaju',
-            district: '',
+            neighborhood: '',
             pricePerSquareMeterInCents: 1,
             state: 'Sergipe',
           },
@@ -461,10 +461,10 @@ test('the daily job checks the CAIXA list of every state in the saved search', a
   ]);
 });
 
-test('prefers the price of the district of the lot over the price of its city', async () => {
+test('prefers the price of the neighborhood of the lot over the price of its city', async () => {
   const cityWide = {
     city: 'Aracaju',
-    district: '',
+    neighborhood: '',
     pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
     state: 'SE',
   };
@@ -472,11 +472,11 @@ test('prefers the price of the district of the lot over the price of its city', 
     groupAssumptions({
       cityPrices: [
         cityWide,
-        { ...cityWide, district: 'Atalaia', pricePerSquareMeterInCents: 1 },
+        { ...cityWide, neighborhood: 'Atalaia', pricePerSquareMeterInCents: 1 },
         {
           ...cityWide,
-          district: ' jabotiana ',
-          pricePerSquareMeterInCents: DISTRICT_PRICE_IN_CENTS,
+          neighborhood: ' jabotiana ',
+          pricePerSquareMeterInCents: NEIGHBORHOOD_PRICE_IN_CENTS,
         },
       ],
     }),
@@ -485,19 +485,19 @@ test('prefers the price of the district of the lot over the price of its city', 
   expect(analysis.scenario).toMatchObject({ salePriceInCents: 8_850_000 });
 });
 
-test('falls back to the price of the city when the district has none', async () => {
+test('falls back to the price of the city when the neighborhood has none', async () => {
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({
       cityPrices: [
         {
           city: 'Aracaju',
-          district: 'Atalaia',
+          neighborhood: 'Atalaia',
           pricePerSquareMeterInCents: 1,
           state: 'SE',
         },
         {
           city: 'Aracaju',
-          district: '',
+          neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'SE',
         },

@@ -170,8 +170,8 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | The lot list opens with the daily summary, and the daily job e-mails it when a binding exists | FR-31, D-66        | Done                                |
 | The daily job checks whether the CAIXA list downloads with a plain request                    | FR-32, D-05        | Done                                |
 | Import the CAIXA list on its own, in parts that fit the Free plan                             | FR-32              | Waits for the list check to succeed |
-| A sale price per square meter for each district, with the city as the fallback                | FR-29              | Done                                |
-| The verdict panel compares the appraisal per square meter of a lot with its district          | FR-33, D-28        | Done                                |
+| A sale price per square meter for each neighborhood, with the city as the fallback            | FR-29              | Done                                |
+| The verdict panel compares the appraisal per square meter of a lot with its neighborhood      | FR-33, D-28        | Done                                |
 | The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35              | Done                                |
 | A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30              | Being tried                         |
 | A lot that pays only at a later stage says which stage and the gap at the next one            | FR-30, D-72        | Done                                |

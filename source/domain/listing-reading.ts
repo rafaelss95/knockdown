@@ -8,9 +8,9 @@ export enum ListingField {
   BEDROOMS = 'bedrooms',
   CITY = 'city',
   DESCRIPTION = 'description',
-  DISTRICT = 'district',
   FLOOR = 'floor',
   KIND = 'kind',
+  NEIGHBORHOOD = 'neighborhood',
   PARKING = 'parking',
   PRICE = 'price',
   PRIVATE_AREA = 'private-area',
@@ -82,7 +82,7 @@ const countPatterns: readonly AmountPattern[] = [
 ];
 const textPatterns: readonly AmountPattern[] = [
   { field: ListingField.ADDRESS, pattern: /\bendere[çc]o\s*:\s*([^\n]+)/iu },
-  { field: ListingField.DISTRICT, pattern: /\bbairro\s*:\s*([^\n,]+)/iu },
+  { field: ListingField.NEIGHBORHOOD, pattern: /\bbairro\s*:\s*([^\n,]+)/iu },
   {
     field: ListingField.RECORD_NUMBER,
     pattern: /\bmatr[íi]cula\s*(?:n[º°o.]*)?\s*:?\s*([\d.]+[^\n]*)/iu,

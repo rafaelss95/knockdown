@@ -8,7 +8,7 @@ export function lotTitle(lot: Lot): string {
 }
 
 export function mapLink(lot: Lot): string {
-  const place = [lot.address, lot.district, lot.city ?? '', lot.state]
+  const place = [lot.address, lot.neighborhood, lot.city ?? '', lot.state]
     .filter((part) => part.length > 0)
     .join(', ');
   return `${MAP_SEARCH_URL}${encodeURIComponent(place)}`;

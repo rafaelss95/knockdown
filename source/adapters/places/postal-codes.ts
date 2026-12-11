@@ -4,19 +4,19 @@ const LOOKUP_TIMEOUT_IN_MILLISECONDS = 4000;
 const STATE_CODE_LENGTH = 2;
 const viaCepKeys: AddressKeys = {
   city: 'localidade',
-  district: 'bairro',
+  neighborhood: 'bairro',
   state: 'uf',
   street: 'logradouro',
 };
 const postalCodeProviders: readonly PostalCodeProvider[] = [
   { keys: viaCepKeys, url: (digits) => `https://viacep.com.br/ws/${digits}/json/` },
   {
-    keys: { city: 'city', district: 'neighborhood', state: 'state', street: 'street' },
+    keys: { city: 'city', neighborhood: 'neighborhood', state: 'state', street: 'street' },
     url: (digits) => `https://brasilapi.com.br/api/cep/v1/${digits}`,
   },
   { keys: viaCepKeys, url: (digits) => `https://opencep.com/v1/${digits}` },
   {
-    keys: { city: 'city', district: 'district', state: 'state', street: 'address' },
+    keys: { city: 'city', neighborhood: 'district', state: 'state', street: 'address' },
     url: (digits) => `https://cep.awesomeapi.com.br/json/${digits}`,
   },
 ];
@@ -56,7 +56,7 @@ async function askProvider(
 function addressFrom(body: unknown, keys: AddressKeys): PostalAddress | null {
   const address: PostalAddress = {
     city: fieldText(body, keys.city),
-    district: fieldText(body, keys.district),
+    neighborhood: fieldText(body, keys.neighborhood),
     state: fieldText(body, keys.state).toUpperCase(),
     street: fieldText(body, keys.street),
   };
@@ -76,7 +76,7 @@ function fieldText(body: unknown, key: string): string {
 
 type AddressKeys = {
   city: string;
-  district: string;
+  neighborhood: string;
   state: string;
   street: string;
 };

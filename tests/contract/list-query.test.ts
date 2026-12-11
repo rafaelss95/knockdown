@@ -21,7 +21,6 @@ test('writes every filter and the page into the query and reads them back', () =
     auctionDayCount: 7,
     city: 'Aracaju',
     columns: [BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE],
-    district: 'Jabotiana',
     floorNumber: 0,
     hasElevator: true,
     isAwaitingMyVote: true,
@@ -35,6 +34,7 @@ test('writes every filter and the page into the query and reads them back', () =
     minimumDiscountInBasisPoints: 3000,
     minimumParkingSpaceCount: 1,
     minimumPriceInCents: 10_000_000,
+    neighborhood: 'Jabotiana',
     order: LotOrder.AUCTION,
     saleTypes: [SaleType.JUDICIAL],
     state: 'SE',
@@ -42,7 +42,7 @@ test('writes every filter and the page into the query and reads them back', () =
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=SE&city=Aracaju&district=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
+    'verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&state=SE&city=Aracaju&neighborhood=Jabotiana&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3',
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
@@ -57,6 +57,16 @@ test('reads the old ground floor check as floor zero', () => {
   expect(listFilterFrom(new URLSearchParams('groundFloor=true')).floorNumber).toBe(0);
   expect(listFilterFrom(new URLSearchParams('floor=4&groundFloor=true')).floorNumber).toBe(
     FOURTH_FLOOR_NUMBER,
+  );
+});
+
+test('reads the old district parameter as the neighborhood', () => {
+  expect(listFilterFrom(new URLSearchParams('district=Centro')).neighborhood).toBe('Centro');
+  expect(
+    listFilterFrom(new URLSearchParams('neighborhood=Atalaia&district=Centro')).neighborhood,
+  ).toBe('Atalaia');
+  expect(listQuery({ ...emptyListFilter(), neighborhood: 'Centro' }, 1).toString()).toBe(
+    'neighborhood=Centro',
   );
 });
 

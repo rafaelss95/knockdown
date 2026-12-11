@@ -12,9 +12,12 @@ import type {
 import type { BreakEvenPoints } from '#source/domain/ceiling.ts';
 import type { CostLine } from '#source/domain/cost-line.ts';
 import type { ChecklistAnswer } from '#source/domain/diligence.ts';
-import type { DistrictBenchmarks, DistrictComparison } from '#source/domain/district.ts';
 import type { GroupPlan, GroupProblem, Member } from '#source/domain/group.ts';
 import type { FieldVersion, FieldView } from '#source/domain/lot-evidence.ts';
+import type {
+  NeighborhoodBenchmarks,
+  NeighborhoodComparison,
+} from '#source/domain/neighborhood.ts';
 import type { AlertEntry, RecordReading } from '#source/domain/record-reading.ts';
 import type { ReviewSubject } from '#source/domain/review.ts';
 import type { UpcomingStage } from '#source/domain/sale-terms.ts';
@@ -40,10 +43,10 @@ import {
   ChecklistStatus,
   concernsOf,
 } from '#source/domain/diligence.ts';
-import { compareWithDistrict, districtBenchmarks } from '#source/domain/district.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { groupPlan, groupProblems, MemberRole } from '#source/domain/group.ts';
 import { conflictingFields, fieldViews } from '#source/domain/lot-evidence.ts';
+import { compareWithNeighborhood, neighborhoodBenchmarks } from '#source/domain/neighborhood.ts';
 import { hasBlockingAlert, recordAlerts, SaleObject } from '#source/domain/record-reading.ts';
 import { neededReviews, professionsToAsk, uncoveredSubjects } from '#source/domain/review.ts';
 import { needsFreshCheck, Occupancy, upcomingStages } from '#source/domain/sale-terms.ts';
@@ -218,9 +221,9 @@ export async function analyzeOpportunity(
   return analyzeRecords(opportunity, records, requestedBidInCents, AnalysisDepth.FULL);
 }
 
-async function groupBenchmarks(ports: Ports, groupId: string): Promise<DistrictBenchmarks> {
+async function groupBenchmarks(ports: Ports, groupId: string): Promise<NeighborhoodBenchmarks> {
   const opportunities = await ports.opportunities.forGroup(groupId);
-  return districtBenchmarks(opportunities.map((opportunity) => opportunity.lot));
+  return neighborhoodBenchmarks(opportunities.map((opportunity) => opportunity.lot));
 }
 
 async function groupAssumptions(ports: Ports, groupId: string): Promise<GroupAssumptions> {
@@ -284,11 +287,11 @@ export function analyzeRecords(
       answers,
       debts,
       depth,
-      districtComparison: compareWithDistrict(opportunity.lot, benchmarks),
       fields,
       hasAuctionDates: stages.length > 0,
       members,
       needsSaleTermsCheck,
+      neighborhoodComparison: compareWithNeighborhood(opportunity.lot, benchmarks),
       now: records.now,
       opportunity,
       reviews,
@@ -353,7 +356,6 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     checklistAnswers: answers,
     debtLine,
     debts,
-    districtComparison: inputs.districtComparison,
     evaluation: evaluateScenario(scenario, bidInCents),
     fields,
     groupPlan: plan,
@@ -362,6 +364,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     members,
     monthsRows: isFull ? monthsSensitivity(scenario, bidInCents) : [],
     neededReviews: needed,
+    neighborhoodComparison: inputs.neighborhoodComparison,
     recordAlerts: alerts,
     returnCeilingInCents: returnLimit,
     reviews,
@@ -478,11 +481,11 @@ type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
   depth: AnalysisDepth;
-  districtComparison: DistrictComparison | null;
   fields: readonly FieldView[];
   hasAuctionDates: boolean;
   members: readonly DealMember[];
   needsSaleTermsCheck: boolean;
+  neighborhoodComparison: NeighborhoodComparison | null;
   now: string;
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
@@ -503,7 +506,6 @@ export type LotAnalysis = {
   checklistAnswers: readonly ChecklistAnswer[];
   debtLine: CostLine | null;
   debts: readonly StoredDebt[];
-  districtComparison: DistrictComparison | null;
   evaluation: ScenarioEvaluation;
   fields: readonly FieldView[];
   groupPlan: GroupPlan | null;
@@ -512,6 +514,7 @@ export type LotAnalysis = {
   members: readonly DealMember[];
   monthsRows: readonly SensitivityRow[];
   neededReviews: readonly ReviewSubject[];
+  neighborhoodComparison: NeighborhoodComparison | null;
   recordAlerts: readonly AlertEntry[];
   returnCeilingInCents: number | null;
   reviews: readonly StoredReview[];
@@ -529,7 +532,7 @@ export type LotAnalysis = {
 type OpportunityRecords = {
   answers: readonly ChecklistAnswer[];
   assumptions: GroupAssumptions;
-  benchmarks: DistrictBenchmarks;
+  benchmarks: NeighborhoodBenchmarks;
   debts: readonly StoredDebt[];
   fieldRecords: readonly FieldVersion[];
   members: readonly DealMember[];

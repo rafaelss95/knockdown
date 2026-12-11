@@ -275,12 +275,6 @@ export const copy = {
   displayNameHint:
     'Aparece para os sócios nos votos, nos lances e na lista de membros. Até 40 caracteres.',
   displayNameSaved: 'Nome atualizado.',
-  district: 'Bairro',
-  districtAboveWarning:
-    'A avaliação da CAIXA deste lote está bem acima da dos vizinhos. A estimativa de venda pela avaliação pode estar alta.',
-  districtAppraisal: 'Avaliação da CAIXA deste lote',
-  districtLots: 'lotes',
-  districtMedian: 'mediana do bairro',
   documentLinkHint: 'Cole o endereço do arquivo ou da página do documento.',
   documents: 'Documentos',
   dossier: 'Dossiê',
@@ -471,6 +465,12 @@ export const copy = {
   navigation: 'Navegação',
   neededReviews: 'Revisões que este lote precisa',
   needsLawyer: 'Precisa de advogado',
+  neighborhood: 'Bairro',
+  neighborhoodAboveWarning:
+    'A avaliação da CAIXA deste lote está bem acima da dos vizinhos. A estimativa de venda pela avaliação pode estar alta.',
+  neighborhoodAppraisal: 'Avaliação da CAIXA deste lote',
+  neighborhoodLots: 'lotes',
+  neighborhoodMedian: 'mediana do bairro',
   nextAuction: 'Próximo leilão',
   nextPage: 'Próxima',
   note: 'Observação',
@@ -1921,7 +1921,7 @@ export function comparableReachLabel(reach: ComparableReach): string {
   switch (reach) {
     case ComparableReach.BUILDING:
       return 'Mesmo condomínio';
-    case ComparableReach.DISTRICT:
+    case ComparableReach.NEIGHBORHOOD:
       return 'Mesmo bairro';
     case ComparableReach.STREET:
       return 'Mesma rua';

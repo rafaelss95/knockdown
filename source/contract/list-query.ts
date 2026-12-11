@@ -20,7 +20,6 @@ export enum ListQueryName {
   BEDROOMS = 'bedrooms',
   CITY = 'city',
   COLUMN = 'column',
-  DISTRICT = 'district',
   ELEVATOR = 'elevator',
   FLOOR = 'floor',
   GROUND_FLOOR = 'groundFloor',
@@ -30,6 +29,8 @@ export enum ListQueryName {
   MINIMUM_AREA = 'minimumArea',
   MINIMUM_DISCOUNT = 'minimumDiscount',
   MINIMUM_PRICE = 'minimumPrice',
+  NEIGHBORHOOD = 'neighborhood',
+  OLD_NEIGHBORHOOD = 'district',
   ORDER = 'order',
   PAGE = 'page',
   PARKING = 'parking',
@@ -53,7 +54,7 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendAll(query, ListQueryName.SALE_TYPE, filter.saleTypes);
   appendText(query, ListQueryName.STATE, filter.state);
   appendText(query, ListQueryName.CITY, filter.city);
-  appendText(query, ListQueryName.DISTRICT, filter.district);
+  appendText(query, ListQueryName.NEIGHBORHOOD, filter.neighborhood);
   appendNumber(query, ListQueryName.MINIMUM_PRICE, filter.minimumPriceInCents, CENTS_PER_REAL);
   appendNumber(query, ListQueryName.MAXIMUM_PRICE, filter.maximumPriceInCents, CENTS_PER_REAL);
   appendNumber(
@@ -96,7 +97,6 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     auctionDayCount: wholeNumber(query, ListQueryName.AUCTION_DAYS, 1),
     city: query.get(ListQueryName.CITY) ?? '',
     columns: membersNamed(Object.values(BoardColumn), query.getAll(ListQueryName.COLUMN)),
-    district: query.get(ListQueryName.DISTRICT) ?? '',
     floorNumber: floorFrom(query),
     hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
     isAwaitingMyVote: query.get(ListQueryName.AWAITING_MY_VOTE) === CHECKED_VALUE,
@@ -122,6 +122,8 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     ),
     minimumParkingSpaceCount: wholeNumber(query, ListQueryName.PARKING, 1),
     minimumPriceInCents: wholeNumber(query, ListQueryName.MINIMUM_PRICE, CENTS_PER_REAL),
+    neighborhood:
+      query.get(ListQueryName.NEIGHBORHOOD) ?? query.get(ListQueryName.OLD_NEIGHBORHOOD) ?? '',
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
     state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),

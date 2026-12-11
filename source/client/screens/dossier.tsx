@@ -115,7 +115,7 @@ function DossierContent(props: DossierContentProps): ReactNode {
             {copy.dossier} · {lotTitle(view.lot.opportunity.lot)}
           </h1>
           <p className="panel-note">
-            {view.lot.opportunity.lot.district},{' '}
+            {view.lot.opportunity.lot.neighborhood},{' '}
             {view.lot.opportunity.lot.city ?? copy.locationPending} -{' '}
             {view.lot.opportunity.lot.state}
           </p>

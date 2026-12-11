@@ -77,7 +77,7 @@ A member creates an opportunity from any source by typing the fields of FR-04 an
 
 ### FR-04 Opportunity fields
 
-An opportunity holds the source and its identifier, the address, district, city, state, property kind, private and total areas, bedrooms, bathrooms, the floor of an apartment, whether it has an elevator, parking spaces, sale type, auctioneer, auction dates and stages, the appraisal value, the minimum price per stage, the discount, the commission rule, payment rules, financing and FGTS acceptance, declared occupancy, declared debts, and the links to the auction notice and the property record.
+An opportunity holds the source and its identifier, the address, neighborhood, city, state, property kind, private and total areas, bedrooms, bathrooms, the floor of an apartment, whether it has an elevator, parking spaces, sale type, auctioneer, auction dates and stages, the appraisal value, the minimum price per stage, the discount, the commission rule, payment rules, financing and FGTS acceptance, declared occupancy, declared debts, and the links to the auction notice and the property record.
 
 - Financing and FGTS acceptance stay "not confirmed" unless a source for that specific lot says otherwise.
 - A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded. The lot page, every row of the lot list, and every board card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
@@ -271,7 +271,7 @@ When another active lot of the group has an auction stage on the same day at the
 
 ### FR-36 Comparable listings
 
-A member records listings near the lot with their link, asking price, area, date of the check, and reach (same building, same street, or same district). The lot shows the count of listings, the median price per square meter and its range, warns when there are fewer than three, and suggests a sale price of the median times the area of the lot less 10% of negotiation (D-76). The member can save that price as the sale price of the scenario, as a hypothesis whose source names the count of listings. Adding or removing a listing enters the feed.
+A member records listings near the lot with their link, asking price, area, date of the check, and reach (same building, same street, or same neighborhood). The lot shows the count of listings, the median price per square meter and its range, warns when there are fewer than three, and suggests a sale price of the median times the area of the lot less 10% of negotiation (D-76). The member can save that price as the sale price of the scenario, as a hypothesis whose source names the count of listings. Adding or removing a listing enters the feed.
 
 ### FR-29 Group assumptions
 
@@ -279,7 +279,7 @@ The group records its assumptions once: the target return on total cost, the sha
 
 - With a share of 100.00% and an appraisal value of R$ 130,930.00, a new lot shows an estimated sale price of R$ 130,930.00 as a hypothesis.
 - With a price of R$ 2,500.00 per square meter for Aracaju, SE, a lot of 44.25 square meters there gets R$ 110,625.00, the lower of that and the share of the appraisal value.
-- A price may name a district. With R$ 2,000.00 per square meter for Jabotiana, the same lot in Jabotiana gets R$ 88,500.00. A lot in a district without a price uses the price of its city.
+- A price may name a neighborhood. With R$ 2,000.00 per square meter for Jabotiana, the same lot in Jabotiana gets R$ 88,500.00. A lot in a neighborhood without a price uses the price of its city.
 - With a renovation of R$ 300.00 per square meter, the same lot gets a renovation of R$ 13,275.00. A lot without an area keeps the fixed renovation.
 - A negative assumption, or a city price without a two-letter state, is refused.
 - Changing an assumption changes every lot that still relies on it, without touching the values members recorded.
@@ -288,7 +288,7 @@ The group records its assumptions once: the target return on total cost, the sha
 
 Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh (D-73). When only a later stage is worthwhile, the lot names that stage and its date and shows how far the minimum bid of the next stage sits above the largest bid for the target (D-72). Lots with the same verdict are listed with those that pay at the next stage first, then by the nearest open auction stage, and lots without a recorded stage come last. A member can instead sort the list by the nearest auction, the highest return, the largest discount, the lowest price, or the newest lot, and the order stays in the address with the filters. Board cards show the verdict too.
 
-The lot list filters by any mix of verdicts, board columns, property kinds, and sale types, chosen in dropdowns that name the choices, by city and district, by a range of price and of area on two-handle sliders, by a minimum discount on a slider, by a minimum count of bedrooms and of bathrooms, by an auction within a number of days, and, once apartments are chosen, by ground floor and by elevator. The price is the cheapest minimum bid still to come, or the price of the lot. A lot that lacks the filtered information is left out unless the member keeps the lots without it. The filters stay in the address.
+The lot list filters by any mix of verdicts, board columns, property kinds, and sale types, chosen in dropdowns that name the choices, by city and neighborhood, by a range of price and of area on two-handle sliders, by a minimum discount on a slider, by a minimum count of bedrooms and of bathrooms, by an auction within a number of days, and, once apartments are chosen, by ground floor and by elevator. The price is the cheapest minimum bid still to come, or the price of the lot. A lot that lacks the filtered information is left out unless the member keeps the lots without it. The filters stay in the address.
 
 A test screen shows the same list with a new look, for the group to compare before choosing one. Each lot is a card with the photo, status tags for the next auction and the sale type, the facts with icons, and a verdict box with the return, the target, the estimated sale, the minimum bid, and the triage votes. The filters sit in a column, in groups that fold, and become a drawer on small screens. The active filters show as tags that each remove one filter. The cards switch between a list and a grid. Both screens keep the filters when the member moves between them.
 
@@ -305,10 +305,10 @@ A lot from the CAIXA list shows the photo that CAIXA publishes for it, on the li
 
 ### FR-33 District comparison
 
-The verdict panel shows the CAIXA appraisal per square meter of the lot and the median of the lots of the same kind in the same district, city, and state, with the difference in percent. The comparison appears once the district has three such lots, and the panel warns when the lot is at least 25.00% above the median, because a sale price estimated from the appraisal may be too high.
+The verdict panel shows the CAIXA appraisal per square meter of the lot and the median of the lots of the same kind in the same neighborhood, city, and state, with the difference in percent. The comparison appears once the neighborhood has three such lots, and the panel warns when the lot is at least 25.00% above the median, because a sale price estimated from the appraisal may be too high.
 
 - Lots appraised at R$ 2,000.00, R$ 2,500.00, R$ 3,000.00, and R$ 4,000.00 per square meter give a median of R$ 2,750.00, and the last one shows +45.45% with the warning.
-- A lot without an appraisal, an area, or a district shows no comparison.
+- A lot without an appraisal, an area, or a neighborhood shows no comparison.
 
 ### FR-31 Daily summary
 

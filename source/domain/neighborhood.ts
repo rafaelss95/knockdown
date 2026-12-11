@@ -8,30 +8,30 @@ const MEDIAN_PAIR_DIVISOR = 2n;
 const MINIMUM_LOT_COUNT = 3;
 const WELL_ABOVE_IN_BASIS_POINTS = 2500;
 
-export function districtBenchmarks(lots: readonly Lot[]): DistrictBenchmarks {
-  const pricesByDistrict = new Map<string, number[]>();
+export function neighborhoodBenchmarks(lots: readonly Lot[]): NeighborhoodBenchmarks {
+  const pricesByNeighborhood = new Map<string, number[]>();
   for (const lot of lots) {
-    const key = districtKey(lot);
+    const key = neighborhoodKey(lot);
     const price = appraisalPerSquareMeterInCents(lot);
     if (key == null || price == null) {
       continue;
     }
-    const prices = pricesByDistrict.get(key) ?? [];
+    const prices = pricesByNeighborhood.get(key) ?? [];
     prices.push(price);
-    pricesByDistrict.set(key, prices);
+    pricesByNeighborhood.set(key, prices);
   }
-  const benchmarks = new Map<string, DistrictBenchmark>();
-  for (const [key, prices] of pricesByDistrict) {
+  const benchmarks = new Map<string, NeighborhoodBenchmark>();
+  for (const [key, prices] of pricesByNeighborhood) {
     benchmarks.set(key, { lotCount: prices.length, medianInCents: median(prices) });
   }
   return benchmarks;
 }
 
-export function compareWithDistrict(
+export function compareWithNeighborhood(
   lot: Lot,
-  benchmarks: DistrictBenchmarks,
-): DistrictComparison | null {
-  const key = districtKey(lot);
+  benchmarks: NeighborhoodBenchmarks,
+): NeighborhoodComparison | null {
+  const key = neighborhoodKey(lot);
   const lotPriceInCents = appraisalPerSquareMeterInCents(lot);
   if (key == null || lotPriceInCents == null) {
     return null;
@@ -51,7 +51,7 @@ export function compareWithDistrict(
   };
 }
 
-export function isWellAboveDistrict(comparison: DistrictComparison): boolean {
+export function isWellAboveNeighborhood(comparison: NeighborhoodComparison): boolean {
   return (comparison.differenceInBasisPoints ?? 0) >= WELL_ABOVE_IN_BASIS_POINTS;
 }
 
@@ -66,13 +66,13 @@ export function appraisalPerSquareMeterInCents(lot: Lot): number | null {
   );
 }
 
-function districtKey(lot: Lot): string | null {
+function neighborhoodKey(lot: Lot): string | null {
   const city = normalizedPlaceName(lot.city ?? '');
-  const district = normalizedPlaceName(lot.district);
-  if (city.length === 0 || district.length === 0) {
+  const neighborhood = normalizedPlaceName(lot.neighborhood);
+  if (city.length === 0 || neighborhood.length === 0) {
     return null;
   }
-  return [lot.state, city, district, lot.kind].join('|');
+  return [lot.state, city, neighborhood, lot.kind].join('|');
 }
 
 function median(prices: readonly number[]): number {
@@ -86,14 +86,14 @@ function median(prices: readonly number[]): number {
   return roundedQuotient(BigInt(lower + upper), MEDIAN_PAIR_DIVISOR);
 }
 
-type DistrictBenchmark = {
+type NeighborhoodBenchmark = {
   lotCount: number;
   medianInCents: number;
 };
 
-export type DistrictBenchmarks = ReadonlyMap<string, DistrictBenchmark>;
+export type NeighborhoodBenchmarks = ReadonlyMap<string, NeighborhoodBenchmark>;
 
-export type DistrictComparison = {
+export type NeighborhoodComparison = {
   differenceInBasisPoints: number | null;
   lotCount: number;
   lotPerSquareMeterInCents: number;

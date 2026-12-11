@@ -12,7 +12,7 @@ export function lotHeadline(lot: Lot): string {
 }
 
 export function lotPlace(lot: Lot): string {
-  const place = [lot.district, lot.city ?? ''].filter((part) => part.length > 0).join(', ');
+  const place = [lot.neighborhood, lot.city ?? ''].filter((part) => part.length > 0).join(', ');
   return place.length === 0 ? lot.state : `${place} · ${lot.state}`;
 }
 

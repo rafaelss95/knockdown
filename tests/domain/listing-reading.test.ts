@@ -60,7 +60,7 @@ test('reads rooms, floor, parking, and private area from an ad', () => {
   expect(byField.get(ListingField.PRIVATE_AREA)).toBe(PRIVATE_AREA_IN_SQUARE_DECIMETERS);
   expect(byField.get(ListingField.PRICE)).toBe(APARTMENT_PRICE_IN_CENTS);
   expect(byField.get(ListingField.SALE_TYPE)).toBe(SaleType.EXTRAJUDICIAL);
-  expect(byField.get(ListingField.DISTRICT)).toBe('Jabotiana');
+  expect(byField.get(ListingField.NEIGHBORHOOD)).toBe('Jabotiana');
   expect(
     listingSuggestions('Cidade: Nossa Senhora do Socorro/SE').map((entry) => entry.value),
   ).toEqual(['Nossa Senhora do Socorro', 'SE']);

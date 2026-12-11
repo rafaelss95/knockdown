@@ -292,7 +292,7 @@ function MySearches(props: MySearchesProps): ReactNode {
 function PlaceFields(props: PlaceFieldsProps): ReactNode {
   const [state, setState] = useState(props.state);
   const [city, setCity] = useState(props.city);
-  const [district, setDistrict] = useState(props.district);
+  const [neighborhood, setNeighborhood] = useState(props.neighborhood);
   const [cities, setCities] = useState<StateCities>({ names: [], state: '' });
   useEffect(() => {
     if (state.length === 0) {
@@ -317,7 +317,7 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
         onChange={(value) => {
           setState(value);
           setCity('');
-          setDistrict('');
+          setNeighborhood('');
         }}
         options={stateOptions}
         value={state}
@@ -334,10 +334,10 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
         <TextField label={copy.city} name={ListQueryName.CITY} onChange={setCity} value={city} />
       )}
       <TextField
-        label={copy.district}
-        name={ListQueryName.DISTRICT}
-        onChange={setDistrict}
-        value={district}
+        label={copy.neighborhood}
+        name={ListQueryName.NEIGHBORHOOD}
+        onChange={setNeighborhood}
+        value={neighborhood}
       />
     </>
   );
@@ -482,7 +482,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
         />
         <PlaceFields
           city={props.filter.city}
-          district={props.filter.district}
+          neighborhood={props.filter.neighborhood}
           state={props.filter.state}
         />
         <MultipleSelectField
@@ -556,7 +556,7 @@ function ceilingOf(value: number, step: number): number {
 
 type PlaceFieldsProps = {
   city: string;
-  district: string;
+  neighborhood: string;
   state: string;
 };
 

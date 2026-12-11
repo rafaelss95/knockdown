@@ -18,7 +18,7 @@ test('locks a field with its reason and still sends its value', () => {
         name="address"
         value="Rua Nova"
       />
-      <TextField disabledReason="Preenchido pelo CEP" label="Bairro" name="district" />
+      <TextField disabledReason="Preenchido pelo CEP" label="Bairro" name="neighborhood" />
       <TextField isExample label="Exemplo" name="example" />
     </form>,
   );
@@ -27,5 +27,5 @@ test('locks a field with its reason and still sends its value', () => {
   const form = container.querySelector('form') ?? document.createElement('form');
   const sent = new FormData(form);
   expect(sent.get('address')).toBe('Rua Nova');
-  expect(sent.get('district')).toBe('');
+  expect(sent.get('neighborhood')).toBe('');
 });

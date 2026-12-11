@@ -23,6 +23,8 @@ import {
   SaleObject,
 } from '#source/domain/record-reading.ts';
 
+const OLD_NEIGHBORHOOD_KEY = 'district';
+
 export function assumptionsFromJson(text: string): GroupAssumptions {
   const record: Row = parseObject(text);
   return {
@@ -70,7 +72,10 @@ function cityPricesOf(value: unknown): CityPrice[] {
     const row: Row = { ...item };
     prices.push({
       city: textColumn(row, 'city'),
-      district: nullableTextColumn(row, 'district') ?? '',
+      neighborhood:
+        nullableTextColumn(row, 'neighborhood') ??
+        nullableTextColumn(row, OLD_NEIGHBORHOOD_KEY) ??
+        '',
       pricePerSquareMeterInCents: integerColumn(row, 'pricePerSquareMeterInCents'),
       state: textColumn(row, 'state'),
     });
@@ -90,11 +95,14 @@ export function lotFromJson(text: string): Lot {
     city: nullableTextColumn(record, 'city'),
     description: textColumn(record, 'description'),
     discountInBasisPoints: nullableIntegerColumn(record, 'discountInBasisPoints'),
-    district: textColumn(record, 'district'),
     floorNumber: nullableIntegerColumn(record, 'floorNumber'),
     hasElevator: typeof record['hasElevator'] === 'boolean' ? record['hasElevator'] : null,
     kind: enumMember(Object.values(PropertyKind), textColumn(record, 'kind')),
     link: textColumn(record, 'link'),
+    neighborhood:
+      typeof record['neighborhood'] === 'string'
+        ? record['neighborhood']
+        : textColumn(record, OLD_NEIGHBORHOOD_KEY),
     parkingSpaceCount: nullableIntegerColumn(record, 'parkingSpaceCount'),
     photoLink: Object.hasOwn(record, 'photoLink')
       ? nullableTextColumn(record, 'photoLink')

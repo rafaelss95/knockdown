@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
+import { PropertyKind } from '#source/domain/lot.ts';
 import {
   appraisalPerSquareMeterInCents,
-  compareWithDistrict,
-  districtBenchmarks,
-  isWellAboveDistrict,
-} from '#source/domain/district.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
+  compareWithNeighborhood,
+  neighborhoodBenchmarks,
+  isWellAboveNeighborhood,
+} from '#source/domain/neighborhood.ts';
 import { sampleLot } from '#tests/support/ports.ts';
 
 const AREA_IN_SQUARE_DECIMETERS = 5000;
@@ -15,10 +15,13 @@ const THIRD_APPRAISAL_IN_CENTS = 15_000_000;
 const HIGH_APPRAISAL_IN_CENTS = 20_000_000;
 const MINIMUM_LOT_COUNT = 3;
 
-function lot(appraisalValueInCents: number, district = 'Jabotiana'): ReturnType<typeof sampleLot> {
+function lot(
+  appraisalValueInCents: number,
+  neighborhood = 'Jabotiana',
+): ReturnType<typeof sampleLot> {
   return sampleLot({
     appraisalValueInCents,
-    district,
+    neighborhood,
     privateAreaInSquareDecimeters: AREA_IN_SQUARE_DECIMETERS,
   });
 }
@@ -35,7 +38,7 @@ test('divides the appraisal value by the area in square meters', () => {
   expect(appraisalPerSquareMeterInCents(sampleLot({ appraisalValueInCents: null }))).toBeNull();
 });
 
-test('compares a lot with the median of its district and kind', () => {
+test('compares a lot with the median of its neighborhood and kind', () => {
   const lots = [
     lot(FIRST_APPRAISAL_IN_CENTS),
     lot(SECOND_APPRAISAL_IN_CENTS),
@@ -44,38 +47,52 @@ test('compares a lot with the median of its district and kind', () => {
     lot(HIGH_APPRAISAL_IN_CENTS, 'Atalaia'),
     { ...lot(HIGH_APPRAISAL_IN_CENTS), kind: PropertyKind.HOUSE },
   ];
-  const comparison = compareWithDistrict(lot(HIGH_APPRAISAL_IN_CENTS), districtBenchmarks(lots));
+  const comparison = compareWithNeighborhood(
+    lot(HIGH_APPRAISAL_IN_CENTS),
+    neighborhoodBenchmarks(lots),
+  );
   expect(comparison).toEqual({
     differenceInBasisPoints: 4545,
     lotCount: 4,
     lotPerSquareMeterInCents: 400_000,
     medianPerSquareMeterInCents: 275_000,
   });
-  expect(comparison == null ? null : isWellAboveDistrict(comparison)).toBe(true);
-  const below = compareWithDistrict(lot(SECOND_APPRAISAL_IN_CENTS), districtBenchmarks(lots));
+  expect(comparison == null ? null : isWellAboveNeighborhood(comparison)).toBe(true);
+  const below = compareWithNeighborhood(
+    lot(SECOND_APPRAISAL_IN_CENTS),
+    neighborhoodBenchmarks(lots),
+  );
   expect(below).toMatchObject({ differenceInBasisPoints: -909 });
-  expect(below == null ? null : isWellAboveDistrict(below)).toBe(false);
-  const odd = compareWithDistrict(
+  expect(below == null ? null : isWellAboveNeighborhood(below)).toBe(false);
+  const odd = compareWithNeighborhood(
     lot(HIGH_APPRAISAL_IN_CENTS),
-    districtBenchmarks(lots.slice(0, MINIMUM_LOT_COUNT)),
+    neighborhoodBenchmarks(lots.slice(0, MINIMUM_LOT_COUNT)),
   );
   expect(odd).toMatchObject({
     differenceInBasisPoints: 6000,
     medianPerSquareMeterInCents: 250_000,
   });
-  expect(odd == null ? null : isWellAboveDistrict(odd)).toBe(true);
+  expect(odd == null ? null : isWellAboveNeighborhood(odd)).toBe(true);
 });
 
-test('compares nothing without enough neighbors, a district, or an appraisal', () => {
+test('compares nothing without enough neighbors, a neighborhood, or an appraisal', () => {
   const lots = [lot(FIRST_APPRAISAL_IN_CENTS), lot(SECOND_APPRAISAL_IN_CENTS)];
-  expect(compareWithDistrict(lot(FIRST_APPRAISAL_IN_CENTS), districtBenchmarks(lots))).toBeNull();
   expect(
-    compareWithDistrict(lot(FIRST_APPRAISAL_IN_CENTS, ''), districtBenchmarks(lots)),
+    compareWithNeighborhood(lot(FIRST_APPRAISAL_IN_CENTS), neighborhoodBenchmarks(lots)),
   ).toBeNull();
   expect(
-    compareWithDistrict(sampleLot({ appraisalValueInCents: null }), districtBenchmarks(lots)),
+    compareWithNeighborhood(lot(FIRST_APPRAISAL_IN_CENTS, ''), neighborhoodBenchmarks(lots)),
   ).toBeNull();
   expect(
-    compareWithDistrict(sampleLot({ city: null }), districtBenchmarks([sampleLot({ city: null })])),
+    compareWithNeighborhood(
+      sampleLot({ appraisalValueInCents: null }),
+      neighborhoodBenchmarks(lots),
+    ),
+  ).toBeNull();
+  expect(
+    compareWithNeighborhood(
+      sampleLot({ city: null }),
+      neighborhoodBenchmarks([sampleLot({ city: null })]),
+    ),
   ).toBeNull();
 });

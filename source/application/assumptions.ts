@@ -86,7 +86,7 @@ export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumpti
   }
   const cleaned = cityPrices.map((price) => ({
     city: price.city.trim(),
-    district: price.district.trim(),
+    neighborhood: price.neighborhood.trim(),
     pricePerSquareMeterInCents: price.pricePerSquareMeterInCents,
     state: price.state.trim().toUpperCase(),
   }));
@@ -156,18 +156,18 @@ function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | nu
   if (city.length === 0) {
     return null;
   }
-  const district = normalizedPlaceName(lot.district);
+  const neighborhood = normalizedPlaceName(lot.neighborhood);
   let cityWide: CityPrice | null = null;
   for (const price of cityPrices) {
     if (price.state !== lot.state || normalizedPlaceName(price.city) !== city) {
       continue;
     }
-    const priceDistrict = normalizedPlaceName(price.district);
-    if (priceDistrict.length === 0) {
+    const priceNeighborhood = normalizedPlaceName(price.neighborhood);
+    if (priceNeighborhood.length === 0) {
       cityWide ??= price;
       continue;
     }
-    if (district.length > 0 && priceDistrict === district) {
+    if (neighborhood.length > 0 && priceNeighborhood === neighborhood) {
       return price;
     }
   }

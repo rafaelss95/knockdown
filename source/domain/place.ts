@@ -42,7 +42,7 @@ export function isPostalCode(text: string): boolean {
 
 export type PostalAddress = {
   city: string;
-  district: string;
+  neighborhood: string;
   state: string;
   street: string;
 };

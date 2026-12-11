@@ -221,7 +221,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
 });
 
-test('filters by state, city, district, garage, and floor and clears the search', async () => {
+test('filters by state, city, neighborhood, garage, and floor and clears the search', async () => {
   const worker = serveLocalWorker({
     ...testPorts(),
     places: { address: async () => null, cities: async () => ['Aracaju', 'Lagarto'] },
@@ -242,7 +242,7 @@ test('filters by state, city, district, garage, and floor and clears the search'
   fireEvent.click(within(sheet).getByRole('button', { name: 'Filtrar' }));
   await waitFor(() => {
     expect(window.location.search).toBe(
-      '?state=SE&city=Aracaju&district=Jabotiana&parking=1&floor=2',
+      '?state=SE&city=Aracaju&neighborhood=Jabotiana&parking=1&floor=2',
     );
   });
   await waitFor(() => {
@@ -262,7 +262,7 @@ test('filters by state, city, district, garage, and floor and clears the search'
   fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
   await waitFor(() => {
     expect(window.location.search).toBe(
-      '?state=SE&city=Aracaju&district=Jabotiana&parking=1&floor=2',
+      '?state=SE&city=Aracaju&neighborhood=Jabotiana&parking=1&floor=2',
     );
   });
 });

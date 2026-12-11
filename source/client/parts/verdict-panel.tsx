@@ -17,7 +17,7 @@ import {
   verdictReason,
   verdictTone,
 } from '#source/client/verdict-summary.ts';
-import { isWellAboveDistrict } from '#source/domain/district.ts';
+import { isWellAboveNeighborhood } from '#source/domain/neighborhood.ts';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
@@ -72,19 +72,19 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
             {copy.verdictMaximumBid}: <strong>{formatMoney(maximumBidInCents)}</strong>
           </p>
         ) : null)(judgment().maximumBidInCents)}
-      {props.analysis.districtComparison ? (
+      {props.analysis.neighborhoodComparison ? (
         <>
           <p className="muted">
-            {copy.districtAppraisal}{' '}
-            {formatMoney(props.analysis.districtComparison.lotPerSquareMeterInCents)}
-            {copy.perSquareMeter} · {copy.districtMedian} (
-            {String(props.analysis.districtComparison.lotCount)} {copy.districtLots}){' '}
-            {formatMoney(props.analysis.districtComparison.medianPerSquareMeterInCents)}
+            {copy.neighborhoodAppraisal}{' '}
+            {formatMoney(props.analysis.neighborhoodComparison.lotPerSquareMeterInCents)}
+            {copy.perSquareMeter} · {copy.neighborhoodMedian} (
+            {String(props.analysis.neighborhoodComparison.lotCount)} {copy.neighborhoodLots}){' '}
+            {formatMoney(props.analysis.neighborhoodComparison.medianPerSquareMeterInCents)}
             {copy.perSquareMeter} (
-            {signedPercent(props.analysis.districtComparison.differenceInBasisPoints)})
+            {signedPercent(props.analysis.neighborhoodComparison.differenceInBasisPoints)})
           </p>
-          {isWellAboveDistrict(props.analysis.districtComparison) ? (
-            <p className="warning">{copy.districtAboveWarning}</p>
+          {isWellAboveNeighborhood(props.analysis.neighborhoodComparison) ? (
+            <p className="warning">{copy.neighborhoodAboveWarning}</p>
           ) : null}
         </>
       ) : null}

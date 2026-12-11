@@ -95,24 +95,24 @@ test('filters the list by column, kind, city, and the lots waiting for my vote',
   expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
 
-test('filters by verdict, sale type, district, price, area, discount, rooms, and auction', async () => {
+test('filters by verdict, sale type, neighborhood, price, area, discount, rooms, and auction', async () => {
   const items = await listedLots();
   const [apartment, house, land] = items;
   if (apartment == null || house == null || land == null) {
     return;
   }
   const lots = [
-    withLot(judged(apartment, Verdict.WORTHWHILE), { bathroomCount: 2, district: 'Jabotiana' }),
+    withLot(judged(apartment, Verdict.WORTHWHILE), { bathroomCount: 2, neighborhood: 'Jabotiana' }),
     withLot(dated(judged(house, Verdict.LOSS), LATER_DAY_COUNT), {
       bathroomCount: 1,
       bedroomCount: 3,
       discountInBasisPoints: LOW_DISCOUNT,
-      district: 'Centro',
+      neighborhood: 'Centro',
       saleType: SaleType.JUDICIAL,
     }),
     withLot(priced(land, HIGH_PRICE), {
       bedroomCount: null,
-      district: 'Mosqueiro',
+      neighborhood: 'Mosqueiro',
       privateAreaInSquareDecimeters: null,
       totalAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS,
     }),
@@ -124,7 +124,7 @@ test('filters by verdict, sale type, district, price, area, discount, rooms, and
     'house',
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(['house']);
-  expect(filtered({ district: 'jabot' })).toEqual(['apartment']);
+  expect(filtered({ neighborhood: 'jabot' })).toEqual(['apartment']);
   expect(filtered({ minimumPriceInCents: HIGH_PRICE })).toEqual(['land']);
   expect(filtered({ maximumPriceInCents: LOW_PRICE })).toEqual(['apartment', 'house']);
   expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toEqual([

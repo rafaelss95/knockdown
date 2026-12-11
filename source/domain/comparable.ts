@@ -9,7 +9,7 @@ const linkPattern = /^https?:\/\/\S+$/u;
 
 export enum ComparableReach {
   BUILDING = 'building',
-  DISTRICT = 'district',
+  NEIGHBORHOOD = 'neighborhood',
   STREET = 'street',
 }
 

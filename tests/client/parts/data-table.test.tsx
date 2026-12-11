@@ -12,7 +12,7 @@ const CARD_COUNT = 2;
 test('shows records as a table or as cards and only as cards on a phone', () => {
   const columns = [
     { label: copy.city, value: (row: string) => row },
-    { isNumber: true, label: copy.district, value: (row: string) => row.length },
+    { isNumber: true, label: copy.neighborhood, value: (row: string) => row.length },
   ];
   const view = render(
     <DataTable

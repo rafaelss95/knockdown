@@ -7,7 +7,7 @@ import { chooseOption, toggleOptions } from '#tests/client/controls.ts';
 
 const options = [
   { label: copy.city, value: 'house' },
-  { label: copy.district, value: 'land' },
+  { label: copy.neighborhood, value: 'land' },
 ] as const;
 
 test('reports the chosen options of a select and a multiple select', async () => {
@@ -34,10 +34,10 @@ test('reports the chosen options of a select and a multiple select', async () =>
   );
   const single = screen.getByRole('combobox', { name: copy.kind });
   expect(single).toHaveTextContent(copy.blankChoice);
-  await chooseOption(single, copy.district);
+  await chooseOption(single, copy.neighborhood);
   expect(chosen).toHaveBeenCalledWith('land');
   const multiple = screen.getByRole('combobox', { name: copy.kinds });
-  await toggleOptions(multiple, [copy.city, copy.district]);
+  await toggleOptions(multiple, [copy.city, copy.neighborhood]);
   expect(toggled).toHaveBeenLastCalledWith(['house', 'land']);
   expect(multiple).toHaveTextContent('house|land');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

@@ -265,7 +265,7 @@ test('saves a sale price per square meter for a city', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('compares the appraisal of a lot with its district', async () => {
+test('compares the appraisal of a lot with its neighborhood', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');

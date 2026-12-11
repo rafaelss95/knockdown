@@ -234,7 +234,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             search={
               <SearchField
                 filter={props.view.list.filter}
-                key={props.view.list.filter.district}
+                key={props.view.list.filter.neighborhood}
                 listPath={listPath}
               />
             }
@@ -356,11 +356,13 @@ function SearchField(props: SearchFieldProps): ReactNode {
   return (
     <SearchBox
       clearLabel={copy.clearSearch}
-      defaultValue={props.filter.district}
+      defaultValue={props.filter.neighborhood}
       label={copy.searchLots}
-      name="district"
-      onSearch={(district) => {
-        void navigate(props.listPath(listQuery({ ...props.filter, district }, FIRST_PAGE_NUMBER)));
+      name="neighborhood"
+      onSearch={(neighborhood) => {
+        void navigate(
+          props.listPath(listQuery({ ...props.filter, neighborhood }, FIRST_PAGE_NUMBER)),
+        );
       }}
       submitLabel={copy.searchSubmit}
     />

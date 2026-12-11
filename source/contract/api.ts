@@ -217,10 +217,10 @@ export type NewLotRequest = {
   bedroomCount: number | null;
   city: string;
   description: string;
-  district: string;
   floorNumber: number | null;
   kind: PropertyKind | null;
   link: string;
+  neighborhood: string;
   parkingSpaceCount: number | null;
   priceInCents: number | null;
   privateAreaInSquareDecimeters: number | null;

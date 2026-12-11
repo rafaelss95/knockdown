@@ -73,7 +73,7 @@ test('fills the address from the CEP and locks what it brought', async () => {
   const worker = serveLocalWorker({
     ...testPorts(),
     places: {
-      address: async () => ({ city: 'Aracaju', district: '', state: 'SE', street: 'Rua Nova' }),
+      address: async () => ({ city: 'Aracaju', neighborhood: '', state: 'SE', street: 'Rua Nova' }),
       cities: async () => ['Aracaju', 'Lagarto'],
     },
   });
@@ -104,17 +104,17 @@ test('fills the address from the CEP and locks what it brought', async () => {
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.lot.address).toBe('Rua Nova, 9, Apto 302 · CEP 49000-000');
   expect(opportunity?.lot.city).toBe('Aracaju');
-  expect(opportunity?.lot.district).toBe('Centro');
+  expect(opportunity?.lot.neighborhood).toBe('Centro');
   expect(opportunity?.lot.floorNumber).toBe(FLOOR_NUMBER);
 });
 
-test('clears the city and the district when the state changes and unlocks on a new CEP', async () => {
+test('clears the city and the neighborhood when the state changes and unlocks on a new CEP', async () => {
   const worker = serveLocalWorker({
     ...testPorts(),
     places: {
       address: async () => ({
         city: 'Aracaju',
-        district: 'Centro',
+        neighborhood: 'Centro',
         state: 'SE',
         street: 'Rua Nova',
       }),

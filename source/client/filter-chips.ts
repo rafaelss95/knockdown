@@ -54,10 +54,10 @@ function textChips(filter: ListFilter): FilterChip[] {
   if (filter.city.length > 0) {
     chips.push({ label: `${copy.city}: ${filter.city}`, remaining: { ...filter, city: '' } });
   }
-  if (filter.district.length > 0) {
+  if (filter.neighborhood.length > 0) {
     chips.push({
-      label: `${copy.district}: ${filter.district}`,
-      remaining: { ...filter, district: '' },
+      label: `${copy.neighborhood}: ${filter.neighborhood}`,
+      remaining: { ...filter, neighborhood: '' },
     });
   }
   if (filter.auctionDayCount != null) {

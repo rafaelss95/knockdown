@@ -47,7 +47,6 @@ export function emptyListFilter(): ListFilter {
     auctionDayCount: null,
     city: '',
     columns: [],
-    district: '',
     floorNumber: null,
     hasElevator: false,
     isAwaitingMyVote: false,
@@ -61,6 +60,7 @@ export function emptyListFilter(): ListFilter {
     minimumDiscountInBasisPoints: null,
     minimumParkingSpaceCount: null,
     minimumPriceInCents: null,
+    neighborhood: '',
     order: LotOrder.VERDICT,
     saleTypes: [],
     state: '',
@@ -70,7 +70,7 @@ export function emptyListFilter(): ListFilter {
 
 export function isFiltering(filter: ListFilter): boolean {
   const lists = [filter.columns, filter.kinds, filter.saleTypes, filter.verdicts];
-  const texts = [filter.city, filter.district, filter.state];
+  const texts = [filter.city, filter.neighborhood, filter.state];
   const numbers = [
     filter.auctionDayCount,
     filter.floorNumber,
@@ -108,7 +108,10 @@ export function filterOpportunities(
     if (!isListed(item.analysis.judgment.verdict, filter.verdicts)) {
       continue;
     }
-    if (!contains(lot.city ?? '', filter.city) || !contains(lot.district, filter.district)) {
+    if (
+      !contains(lot.city ?? '', filter.city) ||
+      !contains(lot.neighborhood, filter.neighborhood)
+    ) {
       continue;
     }
     if (filter.state.length > 0 && lot.state.toUpperCase() !== filter.state.toUpperCase()) {
@@ -295,7 +298,6 @@ export type ListFilter = {
   auctionDayCount: number | null;
   city: string;
   columns: readonly BoardColumn[];
-  district: string;
   floorNumber: number | null;
   hasElevator: boolean;
   isAwaitingMyVote: boolean;
@@ -309,6 +311,7 @@ export type ListFilter = {
   minimumDiscountInBasisPoints: number | null;
   minimumParkingSpaceCount: number | null;
   minimumPriceInCents: number | null;
+  neighborhood: string;
   order: LotOrder;
   saleTypes: readonly SaleType[];
   state: string;

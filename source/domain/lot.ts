@@ -154,11 +154,11 @@ export type Lot = {
   city: string | null;
   description: string;
   discountInBasisPoints: number | null;
-  district: string;
   floorNumber: number | null;
   hasElevator: boolean | null;
   kind: PropertyKind;
   link: string;
+  neighborhood: string;
   parkingSpaceCount: number | null;
   photoLink: string | null;
   priceInCents: number | null;

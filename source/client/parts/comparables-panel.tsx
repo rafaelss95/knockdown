@@ -29,7 +29,7 @@ import { ComparableReach, pricePerSquareMeter } from '#source/domain/comparable.
 const reachOptions = [
   ComparableReach.BUILDING,
   ComparableReach.STREET,
-  ComparableReach.DISTRICT,
+  ComparableReach.NEIGHBORHOOD,
 ].map((reach) => ({ label: comparableReachLabel(reach), value: reach }));
 
 export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
@@ -155,7 +155,7 @@ function comparableFrom(form: FormData): ComparableRequest {
     priceInCents: optionalCents(form, 'price') ?? 0,
     reach:
       enumValue(Object.values(ComparableReach), formText(form, 'reach')) ??
-      ComparableReach.DISTRICT,
+      ComparableReach.NEIGHBORHOOD,
   };
 }
 

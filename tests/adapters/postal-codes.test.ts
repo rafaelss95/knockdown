@@ -19,7 +19,12 @@ test('asks the next provider until one returns a whole address', async () => {
     return answer();
   });
   expect(asked).toEqual(['viacep.com.br', 'brasilapi.com.br', 'opencep.com']);
-  expect(address).toEqual({ city: 'Aracaju', district: 'Centro', state: 'SE', street: 'Rua Nova' });
+  expect(address).toEqual({
+    city: 'Aracaju',
+    neighborhood: 'Centro',
+    state: 'SE',
+    street: 'Rua Nova',
+  });
 });
 
 test('gives up without an error when no provider returns an address', async () => {

@@ -109,14 +109,14 @@ test('saves the group assumptions and refuses a negative one', async () => {
     client.post(`${groupPath}/assumptions`, {
       appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
       cityPrices: [
-        { city: 'Aracaju', district: 'Jabotiana', pricePerSquareMeterInCents: 1, state: 'SE' },
+        { city: 'Aracaju', neighborhood: 'Jabotiana', pricePerSquareMeterInCents: 1, state: 'SE' },
         { city: 'Aracaju', pricePerSquareMeterInCents: 1, state: 'SE' },
       ],
       monthsToSale: ASSUMED_MONTHS_TO_SALE,
       targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
     }),
   );
-  expect(saved.details.group.assumptions.cityPrices.map((price) => price.district)).toEqual([
+  expect(saved.details.group.assumptions.cityPrices.map((price) => price.neighborhood)).toEqual([
     'Jabotiana',
     '',
   ]);

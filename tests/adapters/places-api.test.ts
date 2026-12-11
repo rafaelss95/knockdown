@@ -13,7 +13,7 @@ test('looks up a CEP and the cities of a state through the providers', async () 
   const places = placeLookup(fetcher);
   await expect(places.address('49000000')).resolves.toEqual({
     city: 'Aracaju',
-    district: 'Centro',
+    neighborhood: 'Centro',
     state: 'SE',
     street: 'Rua A',
   });
