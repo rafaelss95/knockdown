@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { RequestedBid } from '#source/client/features/common/bid-form.ts';
 import type { LotPageView } from '#source/contract/api.ts';
 import type { Bid, LotAnalysis } from '#source/contract/shared.ts';
 import type { BidTerms } from '#source/domain/bid.ts';
@@ -25,17 +26,11 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography.tsx';
-import { enumValue } from '#source/client/enums.ts';
+import { bidFrom } from '#source/client/features/common/bid-form.ts';
 import { useViewAction } from '#source/client/features/common/view-action.ts';
-import { centsToField, formatMoney, parseCents, parseWholeNumber } from '#source/client/format.ts';
-import { FormError, formText, submittedForm } from '#source/client/forms.ts';
-import {
-  BidProblem,
-  BidStatus,
-  isAboveCeiling,
-  nextStatuses,
-  PaymentMethod,
-} from '#source/domain/bid.ts';
+import { centsToField, formatMoney } from '#source/client/format.ts';
+import { submittedForm } from '#source/client/forms.ts';
+import { BidStatus, isAboveCeiling, nextStatuses, PaymentMethod } from '#source/domain/bid.ts';
 
 const DEFAULT_STAGE_COUNT = 2;
 const statusOptions = [BidStatus.PLANNED, BidStatus.PLACED].map((status) => ({
@@ -288,33 +283,6 @@ function BidItem(props: BidItemProps): ReactNode {
   );
 }
 
-export function bidFrom(form: FormData): RequestedBid {
-  const amountInCents = parseCents(formText(form, 'amount'));
-  const status = enumValue(Object.values(BidStatus), formText(form, 'status'));
-  if (amountInCents == null || status == null) {
-    throw new FormError(['bid']);
-  }
-  const depositText = formText(form, 'deposit');
-  const stageText = formText(form, 'stage');
-  const depositInCents = depositText.length === 0 ? null : parseCents(depositText);
-  const stageNumber = stageText.length === 0 ? null : parseWholeNumber(stageText);
-  if (depositText.length > 0 && depositInCents == null) {
-    throw new FormError([BidProblem.DEPOSIT]);
-  }
-  if (stageText.length > 0 && stageNumber == null) {
-    throw new FormError([BidProblem.STAGE]);
-  }
-  return {
-    amountInCents,
-    status,
-    terms: {
-      depositInCents,
-      paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, 'paymentMethod')),
-      stageNumber,
-    },
-  };
-}
-
 function bidTermsText(terms: BidTerms): string {
   return [
     terms.stageNumber == null ? '' : stageLabel(terms.stageNumber),
@@ -352,12 +320,6 @@ type BidsPanelProps = {
 };
 
 type PendingBid = RequestedBid & SimulatedBid;
-
-type RequestedBid = {
-  amountInCents: number;
-  status: BidStatus;
-  terms: BidTerms;
-};
 
 type SimulatedBid = {
   analysis: LotAnalysis;

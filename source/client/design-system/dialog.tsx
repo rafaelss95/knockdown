@@ -11,6 +11,7 @@ import { FormEdit } from '#source/client/design-system/form-edit.ts';
 import { Icon, IconKind as Icons } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row.tsx';
+import { Paragraph } from '#source/client/design-system/typography.tsx';
 import { usePhoneScreen } from '#source/client/design-system/view-preference.ts';
 
 export function Dialog(props: DialogProps): ReactNode {
@@ -153,7 +154,11 @@ export function ModalDialog(props: ModalDialogProps): ReactNode {
 function DialogPopup(props: DialogPopupProps): ReactNode {
   const body = (
     <>
-      {props.description == null ? null : <p className="dialog-description">{props.description}</p>}
+      {props.description == null ? null : (
+        <div className="dialog-description">
+          <Paragraph>{props.description}</Paragraph>
+        </div>
+      )}
       <div className="dialog-body">{props.children}</div>
     </>
   );

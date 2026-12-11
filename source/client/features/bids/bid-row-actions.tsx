@@ -13,7 +13,7 @@ import { SelectField } from '#source/client/design-system/fields/select-field.ts
 import { FormDialog } from '#source/client/design-system/form-dialog.tsx';
 import { FieldRow } from '#source/client/design-system/form-section.tsx';
 import { IconKind } from '#source/client/design-system/icon.tsx';
-import { bidFrom } from '#source/client/features/lot/bids-panel.tsx';
+import { bidFrom } from '#source/client/features/common/bid-form.ts';
 import { centsToField } from '#source/client/format.ts';
 import { nextStatuses, PaymentMethod } from '#source/domain/bid.ts';
 

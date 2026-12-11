@@ -109,7 +109,12 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A confirmation asks a question that starts with "Tem certeza que deseja", then says what happens, and offers Cancelar and Confirmar.
 - Every save shows a spinner in its button until the answer comes back.
 - Every behavior asked for gets a test that shows it.
-- Screens compose the components in `source/client/design-system` and render no native tag. Text, TitledPanel, Surface, SplitLayout, and the other parts carry the markup. A table is a DataView.
+- Everything in `source/client/features` composes the components in `source/client/design-system` and nothing else. A feature renders no native tag, passes no `className` or `style`, and imports neither Base UI nor Motion. When a feature needs a look the design system lacks, add an agnostic component or a prop to the design system rather than a class to the feature.
+- The design system builds on its own primitives. Text goes through Paragraph, Text, Heading, Subheading, Status, and Time, links through TextLink and the button components, and layout through Stack, Grid, List, and DefinitionList. Only the primitive files may render text tags such as p, h1 to h6, strong, a, or label. Composite parts keep structural tags such as div, span, section, ul, and li, each with its class.
+- The design system knows nothing of the app. Its files import only React, Base UI, Motion, other design-system files, and the copy, forms, and keys modules.
+- A feature imports only its own folder and `features/common`.
+- Every class in `source/client/main.css` belongs to design-system markup or to `index.html`. A class nothing uses is removed.
+- A table is a DataView. A column describes itself with width, isNumeric, and emphasis, never with a class.
 - Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in `source/client/design-system/fields`, the select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
 - Each kind of value has its own field component, one per file in `source/client/design-system/fields`, such as `MoneyField`, `NumberField`, or `PostalCodeField`. A field does not take a kind prop.
 - A form error shows in the danger color with an alert icon. A warning about the analysis keeps the highlight color.
@@ -175,26 +180,27 @@ These checks complement the prose rules above. They run in `npm run check:source
 
 ## Guardrails
 
-| Rule                                                                                                                                                         | Check                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Custom properties in each style rule are alphabetical                                                                                                        | `source/checks/css-order-rules.ts`      |
-| Properties are alphabetical only where the order does not change the computed style                                                                          | `source/checks/css-order-rules.ts`      |
-| Equality on one value is a switch without default, and exclusive tests use else if                                                                           | `source/checks/control-flow-rules.ts`   |
-| A numeric constant names its concept and, for a duration or size, its unit                                                                                   | `source/checks/quantity-rules.ts`       |
-| A function body has no blank line inside it, and the formatter does not put one back                                                                         | `source/checks/blank-line-rules.ts`     |
-| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                                                                | `source/checks/oxlint-rules.ts`         |
-| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant                                                | `.oxlintrc.json`                        |
-| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                           | `source/checks/css-spacing-rules.ts`    |
-| Absent values are `null`, object types are named, and consecutive `const` declarations stay together                                                         | `source/checks/value-rules.ts`          |
-| Internal hrefs are root-relative                                                                                                                             | `source/checks/href-rules.ts`           |
-| Every form field has a label, sits inside one, or names itself with an aria attribute                                                                        | `source/checks/label-rules.ts`          |
-| An id is the target of a label or aria reference, and scripts use querySelector                                                                              | `source/checks/identifier-rules.ts`     |
-| A state is a data attribute instead of an is- or has- class                                                                                                  | `source/checks/class-rules.ts`          |
-| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                | `source/checks/architecture-rules.ts`   |
-| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints          | `source/checks/endpoint-rules.ts`       |
-| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                 | `source/checks/native-control-rules.ts` |
-| Screens render no native tag and compose design system parts, tables live only in DataView, and a link that looks like a button is a ButtonLink              | `source/checks/markup-rules.ts`         |
-| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label | `tests/client/clean-markup.ts`          |
+| Rule                                                                                                                                                                                                   | Check                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Custom properties in each style rule are alphabetical                                                                                                                                                  | `source/checks/css-order-rules.ts`      |
+| Properties are alphabetical only where the order does not change the computed style                                                                                                                    | `source/checks/css-order-rules.ts`      |
+| Equality on one value is a switch without default, and exclusive tests use else if                                                                                                                     | `source/checks/control-flow-rules.ts`   |
+| A numeric constant names its concept and, for a duration or size, its unit                                                                                                                             | `source/checks/quantity-rules.ts`       |
+| A function body has no blank line inside it, and the formatter does not put one back                                                                                                                   | `source/checks/blank-line-rules.ts`     |
+| Recommended oxlint categories and plugins stay on, and a rule set to off has a written reason                                                                                                          | `source/checks/oxlint-rules.ts`         |
+| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant                                                                                          | `.oxlintrc.json`                        |
+| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                                                                     | `source/checks/css-spacing-rules.ts`    |
+| Absent values are `null`, object types are named, and consecutive `const` declarations stay together                                                                                                   | `source/checks/value-rules.ts`          |
+| Internal hrefs are root-relative                                                                                                                                                                       | `source/checks/href-rules.ts`           |
+| Every form field has a label, sits inside one, or names itself with an aria attribute                                                                                                                  | `source/checks/label-rules.ts`          |
+| An id is the target of a label or aria reference, and scripts use querySelector                                                                                                                        | `source/checks/identifier-rules.ts`     |
+| A state is a data attribute instead of an is- or has- class                                                                                                                                            | `source/checks/class-rules.ts`          |
+| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                                                          | `source/checks/architecture-rules.ts`   |
+| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints                                                    | `source/checks/endpoint-rules.ts`       |
+| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                                                           | `source/checks/native-control-rules.ts` |
+| Tables live only in DataView, and a link that looks like a button is a ButtonLink                                                                                                                      | `source/checks/markup-rules.ts`         |
+| Features compose only design-system parts and their own folder or `features/common`, the design system knows nothing of the app, keeps text tags in its primitives, and every stylesheet class is used | `source/checks/design-system-rules.ts`  |
+| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label                                           | `tests/client/clean-markup.ts`          |
 
 ## Dependencies and commits
 

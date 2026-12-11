@@ -18,6 +18,12 @@ import { cssProblems, missingKeyframeNames } from '#source/checks/css-rules.ts';
 import { cssSpacingProblems, formatterCssProblems } from '#source/checks/css-spacing-rules.ts';
 import { cssVariableProblems } from '#source/checks/css-variable-rules.ts';
 import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules.ts';
+import {
+  designSystemProblems,
+  isClientStylesheet,
+  isDesignSystemMarkup,
+  strayClassProblems,
+} from '#source/checks/design-system-rules.ts';
 import { endpointProblems } from '#source/checks/endpoint-rules.ts';
 import { fileExtensionProblems } from '#source/checks/file-extension-rules.ts';
 import {
@@ -52,6 +58,8 @@ import { workflowProblems } from '#source/checks/workflow-rules.ts';
 export function checkSourceRules(root: string): readonly string[] {
   const problems: string[] = [];
   let css = '';
+  let markup = '';
+  let clientCss = '';
   problems.push(...architectureProblems(root));
   problems.push(...importCycleProblems(root));
   problems.push(...nullComparisonProblems(root));
@@ -64,6 +72,12 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...folderDepthProblems(root));
   for (const filePath of listFiles(root)) {
     const text = readFileSync(filePath, 'utf8');
+    if (isDesignSystemMarkup(filePath)) {
+      markup += text;
+    }
+    if (isClientStylesheet(filePath)) {
+      clientCss += text;
+    }
     if (isModuleImportFile(filePath)) {
       problems.push(...relativeImportProblems(filePath, text));
     }
@@ -81,6 +95,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...nativeControlProblems(filePath, text));
     problems.push(...endpointProblems(filePath, text));
     problems.push(...markupProblems(filePath, text));
+    problems.push(...designSystemProblems(filePath, text));
     problems.push(...valueProblems(filePath, text));
     problems.push(...classProblems(filePath, text));
     problems.push(...languageProblems(filePath, text));
@@ -105,6 +120,7 @@ export function checkSourceRules(root: string): readonly string[] {
       css += text;
     }
   }
+  problems.push(...strayClassProblems(clientCss, markup));
   for (const name of missingKeyframeNames(css)) {
     problems.push(`CSS animation ${name} has no keyframes`);
   }
