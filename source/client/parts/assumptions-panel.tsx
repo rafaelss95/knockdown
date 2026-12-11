@@ -1,0 +1,252 @@
+import type { ReactNode } from 'react';
+import type { AssumptionsRequest, SettingsView } from '#source/contract/api.ts';
+import type { CityPrice } from '#source/contract/shared.ts';
+import { saveAssumptions, settleBoard } from '#source/client/api/groups.ts';
+import { copy, defaultPlaceholder } from '#source/client/copy.ts';
+import { basisPointsToField, centsToField, parseCents } from '#source/client/format.ts';
+import {
+  formTexts,
+  optionalBasisPoints,
+  optionalCents,
+  optionalWholeNumber,
+} from '#source/client/forms.ts';
+import { contentKey } from '#source/client/keys.ts';
+import { ButtonSize } from '#source/client/parts/button.tsx';
+import { DecimalField } from '#source/client/parts/fields/decimal-field.tsx';
+import { MoneyField } from '#source/client/parts/fields/money-field.tsx';
+import { NumberField } from '#source/client/parts/fields/number-field.tsx';
+import { TextField } from '#source/client/parts/fields/text-field.tsx';
+import { FigureList } from '#source/client/parts/figure-list.tsx';
+import { FormDialog } from '#source/client/parts/form-dialog.tsx';
+import { IconKind } from '#source/client/parts/icon.tsx';
+import { useViewAction } from '#source/client/parts/view-action.ts';
+import { defaultAssumptions } from '#source/contract/shared.ts';
+
+enum AssumptionUnit {
+  MONEY = 'money',
+  MONTHS = 'months',
+  PERCENT = 'percent',
+}
+
+const assumptionFields: readonly AssumptionField[] = [
+  { label: copy.targetReturn, name: 'targetReturnInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.appraisalShare, name: 'appraisalShareInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.monthsToSale, name: 'monthsToSale', unit: AssumptionUnit.MONTHS },
+  {
+    label: copy.assumedCommission,
+    name: 'auctioneerCommissionInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
+  {
+    label: copy.assumedTransferTax,
+    name: 'propertyTransferTaxInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
+  { label: copy.assumedDeed, name: 'deedAndRegistrationInCents', unit: AssumptionUnit.MONEY },
+  {
+    label: copy.assumedLegalAdvisory,
+    name: 'legalAdvisoryInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
+  { label: copy.assumedDocuments, name: 'documentsInCents', unit: AssumptionUnit.MONEY },
+  {
+    label: copy.assumedRenovationPerSquareMeter,
+    name: 'renovationPerSquareMeterInCents',
+    unit: AssumptionUnit.MONEY,
+  },
+  { label: copy.assumedRenovation, name: 'renovationInCents', unit: AssumptionUnit.MONEY },
+  {
+    label: copy.assumedCondominiumFee,
+    name: 'condominiumFeePerMonthInCents',
+    unit: AssumptionUnit.MONEY,
+  },
+  {
+    label: copy.assumedPropertyTax,
+    name: 'municipalPropertyTaxPerMonthInCents',
+    unit: AssumptionUnit.MONEY,
+  },
+  { label: copy.assumedEviction, name: 'evictionInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumedEvictionFees, name: 'evictionFeesInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumedBrokerage, name: 'brokerageInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.assumedIncomeTax, name: 'incomeTaxInBasisPoints', unit: AssumptionUnit.PERCENT },
+];
+
+export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
+  const saved = props.view.details.group.assumptions;
+  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const submit = async (form: FormData): Promise<boolean> => {
+    const request: AssumptionsRequest = { ...saved };
+    for (const field of assumptionFields) {
+      request[field.name] = typedAssumption(form, field);
+    }
+    request.cityPrices = typedCityPrices(form);
+    const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
+    if (isSaved) {
+      await settleBoard(props.groupId);
+    }
+    return isSaved;
+  };
+  return (
+    <section aria-labelledby="assumptions-title" className="panel">
+      <div className="panel-head">
+        <h2 id="assumptions-title">{copy.assumptions}</h2>
+        <FormDialog
+          doneText={copy.assumptionsSaved}
+          isSaving={action.isSaving()}
+          onSubmit={submit}
+          problems={action.problems()}
+          submitLabel={copy.save}
+          title={copy.editAssumptions}
+          triggerIcon={IconKind.PEN}
+          triggerLabel={copy.editAssumptions}
+          triggerSize={ButtonSize.SMALL}
+        >
+          <div className="field-row">
+            {assumptionFields.map((field) => (
+              <AssumptionInput
+                defaultValue={assumptionText(saved[field.name], field.unit)}
+                key={field.name}
+                label={field.label}
+                name={field.name}
+                placeholder={defaultText(field) ?? undefined}
+                unit={field.unit}
+              />
+            ))}
+          </div>
+          <fieldset className="field-group">
+            <legend className="field-label">{copy.assumptionsCityPrices}</legend>
+            {[...saved.cityPrices, null].map((price) => (
+              <div className="field-row" key={contentKey(price)}>
+                <TextField defaultValue={price?.city ?? ''} label={copy.city} name="pricedCity" />
+                <TextField
+                  defaultValue={price?.state ?? ''}
+                  label={copy.state}
+                  name="pricedState"
+                />
+                <TextField
+                  defaultValue={price?.neighborhood ?? ''}
+                  label={copy.neighborhood}
+                  name="pricedNeighborhood"
+                />
+                <MoneyField
+                  defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
+                  label={copy.pricePerSquareMeter}
+                  name="cityPricePerSquareMeter"
+                />
+              </div>
+            ))}
+          </fieldset>
+        </FormDialog>
+      </div>
+      <p className="panel-note">{copy.assumptionsHelp}</p>
+      <FigureList
+        figures={assumptionFields
+          .filter((field) => saved[field.name] != null)
+          .map((field) => ({
+            label: field.label,
+            value: assumptionText(saved[field.name], field.unit),
+          }))}
+      />
+    </section>
+  );
+}
+
+function typedCityPrices(form: FormData): CityPrice[] {
+  const states = formTexts(form, 'pricedState');
+  const neighborhoods = formTexts(form, 'pricedNeighborhood');
+  const prices = formTexts(form, 'cityPricePerSquareMeter');
+  const cityPrices: CityPrice[] = [];
+  for (const [index, city] of formTexts(form, 'pricedCity').entries()) {
+    if (city.trim().length === 0) {
+      continue;
+    }
+    cityPrices.push({
+      city,
+      neighborhood: neighborhoods[index] ?? '',
+      pricePerSquareMeterInCents: parseCents(prices[index] ?? '') ?? -1,
+      state: states[index] ?? '',
+    });
+  }
+  return cityPrices;
+}
+
+function typedAssumption(form: FormData, field: AssumptionField): number | null {
+  switch (field.unit) {
+    case AssumptionUnit.MONEY:
+      return optionalCents(form, field.name);
+    case AssumptionUnit.MONTHS:
+      return optionalWholeNumber(form, field.name);
+    case AssumptionUnit.PERCENT:
+      return optionalBasisPoints(form, field.name);
+  }
+}
+
+function defaultText(field: AssumptionField): string | null {
+  const value = defaultAssumptions()[field.name];
+  return value == null ? null : defaultPlaceholder(assumptionText(value, field.unit));
+}
+
+function assumptionText(value: number | null, unit: AssumptionUnit): string {
+  switch (unit) {
+    case AssumptionUnit.MONEY:
+      return centsToField(value);
+    case AssumptionUnit.MONTHS:
+      return value == null ? '' : String(value);
+    case AssumptionUnit.PERCENT:
+      return basisPointsToField(value);
+  }
+}
+
+function AssumptionInput(props: AssumptionInputProps): ReactNode {
+  switch (props.unit) {
+    case AssumptionUnit.MONEY:
+      return (
+        <MoneyField
+          defaultValue={props.defaultValue}
+          label={props.label}
+          name={props.name}
+          placeholder={props.placeholder}
+        />
+      );
+    case AssumptionUnit.MONTHS:
+      return (
+        <NumberField
+          defaultValue={props.defaultValue}
+          label={props.label}
+          name={props.name}
+          placeholder={props.placeholder}
+        />
+      );
+    case AssumptionUnit.PERCENT:
+      return (
+        <DecimalField
+          defaultValue={props.defaultValue}
+          label={props.label}
+          name={props.name}
+          placeholder={props.placeholder}
+        />
+      );
+  }
+}
+
+type AssumptionInputProps = {
+  defaultValue: string;
+  label: string;
+  name: string;
+  placeholder: string | undefined;
+  unit: AssumptionUnit;
+};
+
+type AssumptionField = {
+  label: string;
+  name: NumericAssumption;
+  unit: AssumptionUnit;
+};
+
+type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
+
+type SettingsPartProps = {
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  view: SettingsView;
+};
