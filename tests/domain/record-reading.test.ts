@@ -114,6 +114,7 @@ test('refuses a broken count, date, or balance', () => {
 test('turns a profitable verdict into a risk to weigh and leaves the others', () => {
   const judgment = {
     bidInCents: FAIR_BID_IN_CENTS,
+    isPessimisticLoss: false,
     maximumBidInCents: null,
     missingInputs: [],
     pessimisticProfitInCents: null,

@@ -17,6 +17,7 @@ test('calls the reference example worthwhile at a target of 20%', () => {
     judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, TWENTY_PERCENT_IN_BASIS_POINTS),
   ).toEqual({
     bidInCents: REFERENCE_BID_IN_CENTS,
+    isPessimisticLoss: false,
     maximumBidInCents: 7_893_057,
     missingInputs: [],
     pessimisticProfitInCents: 936_911,

@@ -30,7 +30,6 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   'source/client/features/lot/tasks-panel.tsx': ['taskEffects'],
   'source/client/features/lot/verdict-panel.tsx': ['isWellAboveNeighborhood'],
   'source/client/features/pipeline/pipeline-moves.ts': ['manualMoveProblem'],
-  'source/client/verdict-summary.ts': ['losesInPessimisticCase'],
 };
 
 export function clientDomainProblems(

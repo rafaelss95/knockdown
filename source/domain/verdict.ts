@@ -52,6 +52,7 @@ export function quickJudgment(
 ): Judgment {
   const judgment: Judgment = {
     bidInCents,
+    isPessimisticLoss: false,
     maximumBidInCents: null,
     missingInputs: [],
     pessimisticProfitInCents: null,
@@ -82,18 +83,13 @@ export function quickJudgment(
       break;
   }
   const pessimisticProfitInCents = pessimisticProfit(scenario, bidInCents);
+  const isPessimisticLoss = pessimisticProfitInCents != null && pessimisticProfitInCents < 0;
   return {
     ...returned,
+    isPessimisticLoss,
     pessimisticProfitInCents,
-    verdict:
-      pessimisticProfitInCents != null && pessimisticProfitInCents < 0
-        ? Verdict.AT_RISK
-        : Verdict.WORTHWHILE,
+    verdict: isPessimisticLoss ? Verdict.AT_RISK : Verdict.WORTHWHILE,
   };
-}
-
-export function losesInPessimisticCase(judgment: Judgment): boolean {
-  return judgment.pessimisticProfitInCents != null && judgment.pessimisticProfitInCents < 0;
 }
 
 function verdictOf(result: ScenarioResult, targetReturnInBasisPoints: number | null): Verdict {
@@ -131,6 +127,7 @@ function returnAt(scenario: Scenario, bidInCents: number): number {
 
 export type Judgment = {
   bidInCents: number | null;
+  isPessimisticLoss: boolean;
   maximumBidInCents: number | null;
   missingInputs: readonly MissingInput[];
   pessimisticProfitInCents: number | null;

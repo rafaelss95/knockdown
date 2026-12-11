@@ -7,7 +7,7 @@ import {
   ScenarioCase,
   scenarioCases,
 } from '#source/domain/scenario-cases';
-import { judgeLot, losesInPessimisticCase, Verdict } from '#source/domain/verdict';
+import { judgeLot, Verdict } from '#source/domain/verdict';
 import { REFERENCE_BID_IN_CENTS, referenceScenario } from '#tests/support/reference-example';
 
 const YEAR = 12;
@@ -83,8 +83,6 @@ test('calls a worthwhile lot that loses money in the pessimistic case a risk to 
     pessimisticProfitInCents: PESSIMISTIC_LOSS_IN_CENTS,
     verdict: Verdict.AT_RISK,
   });
-  expect(losesInPessimisticCase(judgment)).toBe(true);
-  expect(losesInPessimisticCase(judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, 0))).toBe(
-    false,
-  );
+  expect(judgment.isPessimisticLoss).toBe(true);
+  expect(judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, 0).isPessimisticLoss).toBe(false);
 });

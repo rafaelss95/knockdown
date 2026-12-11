@@ -10,12 +10,12 @@ import {
 } from '#source/client/copy';
 import { formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
 import { caseSettings } from '#source/domain/scenario-cases';
-import { losesInPessimisticCase, Verdict } from '#source/domain/verdict';
+import { Verdict } from '#source/domain/verdict';
 
 export function verdictReason(judgment: Judgment, isTargetShown = true): string {
   switch (judgment.verdict) {
     case Verdict.AT_RISK:
-      return losesInPessimisticCase(judgment)
+      return judgment.isPessimisticLoss
         ? pessimisticLossText(formatMoney(-(judgment.pessimisticProfitInCents ?? 0)), caseSettings)
         : copy.verdictRiskReason;
     case Verdict.BELOW_TARGET:
