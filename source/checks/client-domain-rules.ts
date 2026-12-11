@@ -26,7 +26,6 @@ const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
   ],
   'source/client/features/lot/sale-terms-panel.tsx': ['emptySaleTerms', 'saleTermsChanges'],
   'source/client/features/lot/tasks-panel.tsx': ['taskEffects'],
-  'source/client/features/pipeline/pipeline-moves.ts': ['manualMoveProblem'],
 };
 
 export function clientDomainProblems(

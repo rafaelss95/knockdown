@@ -1305,7 +1305,14 @@ export function selectLotText(title: string): string {
 }
 
 export function selectedLotsText(count: number): string {
-  return count === 1 ? '1 lote selecionado' : `${String(count)} lotes selecionados`;
+  switch (count) {
+    case 0:
+      return 'Nenhum lote selecionado';
+    case 1:
+      return '1 lote selecionado';
+    default:
+      return `${String(count)} lotes selecionados`;
+  }
 }
 
 export function applyToSelectedText(count: number): string {
@@ -1389,10 +1396,6 @@ export function notificationTitle(actorName: string | null, label: string): stri
 
 export function groupNamedText(name: string): string {
   return `Grupo ${name}`;
-}
-
-export function moveToColumnText(column: string): string {
-  return `Mover para ${column}`;
 }
 
 export function classifiedText(column: PipelineColumn, changedCount: number): string {

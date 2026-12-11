@@ -8,12 +8,13 @@ import {
   copy,
   lotStandingLabel,
   moveReasonQuestion,
-  moveToColumnText,
   pipelineColumnLabel,
+  problemText,
   restoredDoneText,
   selectedLotsText,
   selectLotText,
 } from '#source/client/copy';
+import { SelectionProblem } from '#source/domain/lot-selection';
 import { LotStanding } from '#source/domain/lot-standing';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -21,7 +22,7 @@ import { loadedDialog, toggleOptions } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
-import { fakeAddresses } from '#tests/support/fake';
+import { fakeAddresses, fakeSource } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
@@ -40,7 +41,7 @@ async function groupWithThreeLots(): Promise<GroupSetup> {
     sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
   );
   await importLots(worker.ports, owner, groupId, lots, 'list.csv');
-  return { groupId, ports: worker.ports };
+  return { groupId, ports: worker.ports, requests: worker.requests };
 }
 
 async function startSelecting(): Promise<void> {
@@ -62,8 +63,8 @@ function selectionBar(): HTMLElement {
   return screen.getByText(/selecionados?$/u).closest('[data-look="floating"]') ?? document.body;
 }
 
-test('moves the chosen lots to a column and asks why when the move goes back', async () => {
-  const { groupId, ports } = await groupWithThreeLots();
+test('moves the chosen lots to a column and asks why before a move that goes back', async () => {
+  const { groupId, ports, requests } = await groupWithThreeLots();
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
   await startSelecting();
@@ -91,10 +92,13 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(lotCheck(third));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   fireEvent.click(
-    within(selectionBar()).getByRole('button', {
-      name: moveToColumnText(pipelineColumnLabel(PipelineColumn.DILIGENCE)),
-    }),
+    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
+  );
+  expect(within(selectionBar()).getByRole('button', { name: copy.archive })).not.toHaveAttribute(
+    'aria-busy',
+    'true',
   );
   await expect(
     screen.findByText(classifiedText(PipelineColumn.DILIGENCE, 1)),
@@ -106,6 +110,7 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   );
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
+  const classifyCount = requests.filter((request) => request.includes('/classify')).length;
   fireEvent.click(
     screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
   );
@@ -114,7 +119,8 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
       name: moveReasonQuestion(PipelineColumn.DISCOVERED),
     }),
   );
-  fireEvent.input(within(dialog).getByLabelText(copy.reason), { target: { value: 'Edital novo' } });
+  expect(requests.filter((request) => request.includes('/classify'))).toHaveLength(classifyCount);
+  fireEvent.input(within(dialog).getByLabelText(copy.reason), { target: { value: fakeSource() } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
@@ -129,7 +135,7 @@ test('archives the chosen lots, shows them with the standing filter, and restore
   expect(screen.getByText('3 lotes selecionados')).toBeVisible();
   fireEvent.click(lotCheck(third));
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.clearSelection }));
-  expect(screen.queryByText(/selecionados?$/u)).toBeNull();
+  expect(screen.getByText(selectedLotsText(0))).toBeVisible();
   fireEvent.click(lotCheck(first));
   fireEvent.click(lotCheck(second));
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.archive }));
@@ -171,6 +177,23 @@ test('archives the chosen lots, shows them with the standing filter, and restore
   expect(opportunities.map((opportunity) => opportunity.archive)).toEqual([null, null, null]);
 });
 
+test('opens the selection bar at once and lets an empty choice be pressed', async () => {
+  const { groupId } = await groupWithThreeLots();
+  openApplication(`/groups/${groupId}`);
+  await startSelecting();
+  expect(screen.getByText(selectedLotsText(0))).toBeVisible();
+  expect(screen.getByRole('button', { name: copy.cancel })).toHaveAttribute('aria-pressed', 'true');
+  expect(within(selectionBar()).queryByRole('button', { name: copy.clearSelection })).toBeNull();
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.archive }));
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
+    problemText(SelectionProblem.SELECTION),
+  );
+  fireEvent.click(screen.getByRole('button', { name: copy.cancel }));
+  await waitFor(() => {
+    expect(screen.queryByText(selectedLotsText(0))).toBeNull();
+  });
+});
+
 test('opens the old address of the archived lots as the list with the archived filter', async () => {
   const { groupId } = await groupWithThreeLots();
   openApplication(`/groups/${groupId}/archived`);
@@ -197,7 +220,7 @@ test('chooses lots on the cards of a small screen', async () => {
   expect(screen.getByText('1 lote selecionado')).toBeVisible();
   expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
-  expect(screen.queryByText(/selecionados?$/u)).toBeNull();
+  expect(screen.getByText(selectedLotsText(0))).toBeVisible();
 });
 
 test('shows the problem when the lots cannot be archived', async () => {
@@ -260,6 +283,7 @@ test('shows the checks only while selecting and leaves no link or triage behind 
 type GroupSetup = {
   groupId: string;
   ports: Ports;
+  requests: readonly string[];
 };
 
 test('marks an archived lot on its page and restores it from there', async () => {

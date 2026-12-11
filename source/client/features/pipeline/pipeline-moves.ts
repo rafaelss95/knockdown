@@ -6,7 +6,7 @@ import { problemsOf } from '#source/client/api/transport';
 import { pipelineRuleLabel, copy, movedText } from '#source/client/copy';
 import { useCardDrag } from '#source/client/features/pipeline/card-drag';
 import { lotTitle } from '#source/client/lot-summary';
-import { PipelineColumn, manualMoveProblem } from '#source/domain/pipeline';
+import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
 
 export const pipelineLanes: readonly PipelineLane[] = [
   {
@@ -77,21 +77,20 @@ export function usePipelineMoves(
     reason: string,
   ): Promise<void> => {
     const opportunityId = item.opportunity.id;
-    const problem = manualMoveProblem(columnOf(item), to, reason);
-    if (problem != null) {
-      setProblems({ opportunityId, problems: [problem] });
-      return;
-    }
+    const isAsked = pending?.opportunityId === opportunityId;
     const previous = placedColumns.get(opportunityId) ?? null;
     setProblems(null);
-    setPending(null);
     setChooserId(null);
     setBusyId(opportunityId);
-    place(opportunityId, to);
-    setArrivedId(opportunityId);
+    if (!isAsked) {
+      place(opportunityId, to);
+      setArrivedId(opportunityId);
+    }
     try {
       const view = await moveCard(opportunityId, { reason, to });
       const column = view.opportunity.pipelineColumn;
+      setPending(null);
+      setArrivedId(opportunityId);
       place(opportunityId, column);
       setAnnouncement(movedText(lotTitle(item.opportunity.lot), column));
       onMoved();
@@ -104,8 +103,8 @@ export function usePipelineMoves(
     }
   };
   const request = (item: OpportunityListItem, to: PipelineColumn): void => {
-    const problem = manualMoveProblem(columnOf(item), to, '');
-    if (problem == null) {
+    const isAsking = movesAskingReason[columnOf(item)].some((column) => column === to);
+    if (!isAsking) {
       void move(item, to, '');
       return;
     }

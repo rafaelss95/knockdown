@@ -206,7 +206,10 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         </ChipButton>
         <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
       </Stack>
-      <LotSort filter={props.filter} listPath={props.listPath} />
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
+        <LotSort filter={props.filter} listPath={props.listPath} />
+        {props.selectToggle}
+      </Stack>
       <Sheet
         hasFooter
         isCloseShown={false}
@@ -617,6 +620,7 @@ type FilterBarProps = {
   listPath: (query: URLSearchParams) => string;
   ranges: ListRanges;
   search: ReactNode;
+  selectToggle?: ReactNode;
 };
 
 type FilterFormProps = {

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { FormSubmit } from '#source/client/forms';
+import type { SelectionResultView } from '#source/contract/api';
+import type { OpportunityListItem } from '#source/contract/shared';
 import { archiveLots, classifyLots, restoreLots } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
 import {
@@ -9,27 +11,25 @@ import {
   classifiedText,
   copy,
   moveReasonQuestion,
-  moveToColumnText,
   pipelineColumnLabel,
   restoredDoneText,
   selectedLotsText,
 } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
-import {
-  Menu,
-  MenuAction,
-  MenuNote,
-  MenuTriggerLook,
-  SplitMenu,
-} from '#source/client/design-system/menu';
+import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { TextField } from '#source/client/design-system/text-field';
 import { useNotify } from '#source/client/design-system/toast';
-import { saveLastColumn, storedLastColumn } from '#source/client/features/lots/last-column';
 import { formText, submittedForm } from '#source/client/forms';
-import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
+import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
+
+enum BatchAction {
+  ARCHIVE = 'archive',
+  CLASSIFY = 'classify',
+  RESTORE = 'restore',
+}
 
 const classifyColumns = [
   PipelineColumn.DISCOVERED,
@@ -42,55 +42,46 @@ const classifyColumns = [
 export function SelectionActions(props: SelectionActionsProps): ReactNode {
   const notify = useNotify();
   const [problems, setProblems] = useState<readonly string[]>([]);
-  const [isBusy, setIsBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<BatchAction | null>(null);
   const [askedColumn, setAskedColumn] = useState<PipelineColumn | null>(null);
-  const [lastColumn, setLastColumn] = useState(storedLastColumn);
-  const opportunityIds = [...props.chosenIds];
-  const finish = (text: string): void => {
-    setProblems([]);
-    setAskedColumn(null);
-    notify(text);
-    props.onDone();
+  const opportunityIds = props.chosenItems.map((item) => item.opportunity.id);
+  const hasArchived = props.chosenItems.some((item) => item.archive != null);
+  const isArchiveShown =
+    props.chosenItems.length === 0 || props.chosenItems.some((item) => item.archive == null);
+  const run = async (
+    action: BatchAction,
+    send: () => Promise<SelectionResultView>,
+    doneText: (count: number) => string,
+  ): Promise<boolean> => {
+    setBusyAction(action);
+    try {
+      const result = await send();
+      setProblems([]);
+      setAskedColumn(null);
+      notify(doneText(result.changedCount));
+      props.onDone();
+      return true;
+    } catch (error) {
+      setProblems(problemsOf(error));
+      return false;
+    } finally {
+      setBusyAction(null);
+    }
   };
   const classify = async (to: PipelineColumn, reason: string): Promise<void> => {
-    setIsBusy(true);
-    try {
-      const result = await classifyLots(props.groupId, { opportunityIds, reason, to });
-      saveLastColumn(to);
-      setLastColumn(to);
-      finish(classifiedText(to, result.changedCount));
-    } catch (error) {
-      const found = problemsOf(error);
-      const isAsking = found.includes(ManualMoveProblem.REASON_REQUIRED) && askedColumn == null;
-      setAskedColumn(isAsking ? to : askedColumn);
-      setProblems(isAsking ? [] : found);
-    } finally {
-      setIsBusy(false);
-    }
+    await run(
+      BatchAction.CLASSIFY,
+      async () => classifyLots(props.groupId, { opportunityIds, reason, to }),
+      (count) => classifiedText(to, count),
+    );
   };
-  const hasArchived = opportunityIds.some((opportunityId) => props.archivedIds.has(opportunityId));
-  const hasActive = opportunityIds.some((opportunityId) => !props.archivedIds.has(opportunityId));
-  const restore = async (): Promise<void> => {
-    setIsBusy(true);
-    try {
-      const result = await restoreLots(props.groupId, opportunityIds);
-      finish(restoredDoneText(result.changedCount));
-    } catch (error) {
-      setProblems(problemsOf(error));
-    } finally {
-      setIsBusy(false);
+  const choose = (to: PipelineColumn): void => {
+    if (isAskingReason(props.chosenItems, to)) {
+      setProblems([]);
+      setAskedColumn(to);
+      return;
     }
-  };
-  const archive = async (): Promise<void> => {
-    setIsBusy(true);
-    try {
-      const result = await archiveLots(props.groupId, opportunityIds);
-      finish(archivedDoneText(result.changedCount));
-    } catch (error) {
-      setProblems(problemsOf(error));
-    } finally {
-      setIsBusy(false);
-    }
+    void classify(to, '');
   };
   const submitReason = (event: FormSubmit): void => {
     const form = submittedForm(event);
@@ -98,32 +89,29 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
       void classify(askedColumn, formText(form, 'reason'));
     }
   };
-  const columnActions = (
-    <>
-      <MenuNote>{applyToSelectedText(opportunityIds.length)}</MenuNote>
-      {classifyColumns.map((column) => (
-        <MenuAction key={column} onClick={() => void classify(column, '')}>
-          {pipelineColumnLabel(column)}
-        </MenuAction>
-      ))}
-    </>
-  );
   return (
     <>
       <SelectionBar count={selectedLotsText(opportunityIds.length)} isShown={props.isShown}>
         {hasArchived ? null : (
-          <ClassifyAction
-            isBusy={isBusy}
-            lastColumn={lastColumn}
-            onClassify={(column) => void classify(column, '')}
-          >
-            {columnActions}
-          </ClassifyAction>
+          <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
+            <MenuNote>{applyToSelectedText(opportunityIds.length)}</MenuNote>
+            {classifyColumns.map((column) => (
+              <MenuAction key={column} onClick={() => choose(column)}>
+                {pipelineColumnLabel(column)}
+              </MenuAction>
+            ))}
+          </Menu>
         )}
-        {hasActive ? (
+        {isArchiveShown ? (
           <Button
-            isBusy={isBusy}
-            onClick={() => void archive()}
+            isBusy={busyAction === BatchAction.ARCHIVE}
+            onClick={() =>
+              void run(
+                BatchAction.ARCHIVE,
+                async () => archiveLots(props.groupId, opportunityIds),
+                archivedDoneText,
+              )
+            }
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
@@ -132,17 +120,29 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         ) : null}
         {hasArchived ? (
           <Button
-            isBusy={isBusy}
-            onClick={() => void restore()}
+            isBusy={busyAction === BatchAction.RESTORE}
+            onClick={() =>
+              void run(
+                BatchAction.RESTORE,
+                async () => restoreLots(props.groupId, opportunityIds),
+                restoredDoneText,
+              )
+            }
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
             {copy.restore}
           </Button>
         ) : null}
-        <Button onClick={() => props.onClear()} size={ButtonSize.SMALL} tone={ButtonTone.SECONDARY}>
-          {copy.clearSelection}
-        </Button>
+        {opportunityIds.length === 0 ? null : (
+          <Button
+            onClick={() => props.onClear()}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.clearSelection}
+          </Button>
+        )}
       </SelectionBar>
       {askedColumn == null ? <ProblemList problems={problems} /> : null}
       <Dialog
@@ -162,7 +162,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
               <Button onClick={() => setAskedColumn(null)} tone={ButtonTone.SECONDARY}>
                 {copy.cancel}
               </Button>
-              <Button isBusy={isBusy} isSubmit>
+              <Button isBusy={busyAction === BatchAction.CLASSIFY} isSubmit>
                 {copy.move}
               </Button>
             </>
@@ -177,36 +177,14 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   );
 }
 
-function ClassifyAction(props: ClassifyActionProps): ReactNode {
-  const { lastColumn } = props;
-  return lastColumn == null ? (
-    <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
-      {props.children}
-    </Menu>
-  ) : (
-    <SplitMenu
-      isBusy={props.isBusy}
-      label={moveToColumnText(pipelineColumnLabel(lastColumn))}
-      menuLabel={copy.classify}
-      onClick={async () => {
-        props.onClassify(lastColumn);
-      }}
-    >
-      {props.children}
-    </SplitMenu>
+function isAskingReason(items: readonly OpportunityListItem[], to: PipelineColumn): boolean {
+  return items.some((item) =>
+    movesAskingReason[item.opportunity.pipelineColumn].some((column) => column === to),
   );
 }
 
-type ClassifyActionProps = {
-  children: ReactNode;
-  isBusy: boolean;
-  lastColumn: PipelineColumn | null;
-  onClassify: (column: PipelineColumn) => void;
-};
-
 type SelectionActionsProps = {
-  archivedIds: ReadonlySet<string>;
-  chosenIds: ReadonlySet<string>;
+  chosenItems: readonly OpportunityListItem[];
   groupId: string;
   isShown: boolean;
   onClear: () => void;

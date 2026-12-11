@@ -4,13 +4,14 @@ import { BidStatus } from '#source/domain/bid';
 import { DecisionOutcome } from '#source/domain/decision';
 import {
   automaticMove,
+  isHoldingMove,
+  manualMoveProblem,
+  ManualMoveProblem,
+  MoveReason,
+  movesAskingReason,
   PipelineColumn,
   pipelineColumnNamed,
   pipelineColumns,
-  isHoldingMove,
-  ManualMoveProblem,
-  manualMoveProblem,
-  MoveReason,
   settleColumn,
 } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
@@ -198,4 +199,13 @@ test('holds a card after a move back or out and reads a column from its name', (
     PipelineColumn.WON,
     null,
   ]);
+});
+
+test('lists exactly the manual moves that ask for a reason', () => {
+  for (const from of pipelineColumns) {
+    const asking = pipelineColumns.filter(
+      (to) => manualMoveProblem(from, to, '') === ManualMoveProblem.REASON_REQUIRED,
+    );
+    expect(movesAskingReason[from].toSorted()).toEqual(asking.toSorted());
+  }
 });

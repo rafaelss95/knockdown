@@ -208,27 +208,14 @@ function LotsContent(props: LotsContentProps): ReactNode {
     },
     pageCount: props.view.list.page.pageCount,
   });
-  const shownIds = new Set(list.items.map((item) => item.opportunity.id));
-  const archivedIds: ReadonlySet<string> = new Set(
-    list.items.filter((item) => item.archive != null).map((item) => item.opportunity.id),
-  );
-  const shownChoice: ReadonlySet<string> = new Set(
-    [...chosenIds].filter((opportunityId) => shownIds.has(opportunityId)),
-  );
+  const chosenItems = list.items.filter((item) => chosenIds.has(item.opportunity.id));
+  const shownChoice: ReadonlySet<string> = new Set(chosenItems.map((item) => item.opportunity.id));
+  const hasLots = props.view.list.totalCount > 0 || props.view.archivedCount > 0;
   return (
     <>
       <PageHeader
         actions={
           <>
-            {props.view.list.totalCount === 0 ? null : (
-              <Button
-                onClick={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
-                size={ButtonSize.SMALL}
-                tone={ButtonTone.SECONDARY}
-              >
-                {isSelecting ? copy.cancel : copy.select}
-              </Button>
-            )}
             {isSmallScreen ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             {props.view.list.totalCount === 0 ? null : (
               <NewLotForm
@@ -263,7 +250,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
         )}
         title={copy.lots}
       />
-      {props.view.list.totalCount > 0 ? (
+      {hasLots ? (
         <>
           <TodaySummary digest={props.view.digest} />
           {isPaused ? <PauseStrip /> : null}
@@ -279,12 +266,21 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 listPath={listPath}
               />
             }
+            selectToggle={
+              <Button
+                isPressed={isSelecting}
+                onClick={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
+                size={ButtonSize.SMALL}
+                tone={ButtonTone.SECONDARY}
+              >
+                {isSelecting ? copy.cancel : copy.select}
+              </Button>
+            }
           />
           <SelectionActions
-            archivedIds={archivedIds}
-            chosenIds={shownChoice}
+            chosenItems={chosenItems}
             groupId={props.groupId}
-            isShown={shownChoice.size > 0}
+            isShown={isSelecting}
             onClear={() => setChosenIds(new Set())}
             onDone={() => {
               stopSelecting();

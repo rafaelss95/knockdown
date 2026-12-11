@@ -40,6 +40,45 @@ export const pipelineColumns = [
   PipelineColumn.DISCARDED,
 ] as const;
 
+export const movesAskingReason: Readonly<Record<PipelineColumn, readonly PipelineColumn[]>> = {
+  [PipelineColumn.BID_PLACED]: [
+    PipelineColumn.DILIGENCE,
+    PipelineColumn.DISCARDED,
+    PipelineColumn.DISCOVERED,
+    PipelineColumn.IN_ANALYSIS,
+    PipelineColumn.READY_TO_BID,
+  ],
+  [PipelineColumn.DILIGENCE]: [
+    PipelineColumn.DISCARDED,
+    PipelineColumn.DISCOVERED,
+    PipelineColumn.IN_ANALYSIS,
+  ],
+  [PipelineColumn.DISCARDED]: [
+    PipelineColumn.BID_PLACED,
+    PipelineColumn.DILIGENCE,
+    PipelineColumn.DISCOVERED,
+    PipelineColumn.IN_ANALYSIS,
+    PipelineColumn.READY_TO_BID,
+    PipelineColumn.WON,
+  ],
+  [PipelineColumn.DISCOVERED]: [PipelineColumn.DISCARDED],
+  [PipelineColumn.IN_ANALYSIS]: [PipelineColumn.DISCARDED, PipelineColumn.DISCOVERED],
+  [PipelineColumn.READY_TO_BID]: [
+    PipelineColumn.DILIGENCE,
+    PipelineColumn.DISCARDED,
+    PipelineColumn.DISCOVERED,
+    PipelineColumn.IN_ANALYSIS,
+  ],
+  [PipelineColumn.WON]: [
+    PipelineColumn.BID_PLACED,
+    PipelineColumn.DILIGENCE,
+    PipelineColumn.DISCARDED,
+    PipelineColumn.DISCOVERED,
+    PipelineColumn.IN_ANALYSIS,
+    PipelineColumn.READY_TO_BID,
+  ],
+};
+
 export function isActiveColumn(column: PipelineColumn): boolean {
   return column !== PipelineColumn.DISCARDED && column !== PipelineColumn.WON;
 }
