@@ -516,6 +516,24 @@ The search box of the lots page writes the `search` parameter, which the API mat
 
 Why: the box promised "lot, neighborhood or record" but filtered only the neighborhood, so searching a lot number found nothing. The old screens show the empty search with the term and a way to clear it.
 
+### D-90 The group page shows only what belongs to the group
+
+The group page shows the group itself: its name and members, the invitations, the assumptions and how many lots they reach, the latest decisions, and the pilot metrics. The ceiling of a lot, the pocket that limits it, the effect of a new target on that ceiling, and the reviews a lot still needs stay on the page of each lot.
+
+Why: the old screens show those panels on the group page with the numbers of one lot, but a group follows hundreds of lots and no single lot speaks for all of them. The owner agreed to keep them on the lot page.
+
+### D-91 Reading a link fills the form at once
+
+When the reader finds values in a link or a pasted text, it fills the fields of the new lot directly and names the source of each value next to the field. The member reviews the form and saves it, and can change any filled value before saving.
+
+Why: the old screens show one "Accept" button per value. The owner chose to keep the direct fill, which asks for one review of the whole form instead of a click per field.
+
+### D-92 An expired session keeps no draft
+
+When the session expires, the page asks the person to sign in again and does not keep what was being typed. The old screens promise a draft saved on the device, and the page leaves that promise out until a draft exists.
+
+Why: the sign-in through Cloudflare Access lasts long and registering a lot takes a few minutes, so a lost form is rare. The owner agreed to leave the draft for later.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here
