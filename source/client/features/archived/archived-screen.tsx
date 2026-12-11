@@ -109,8 +109,8 @@ function ArchivedRow(props: ArchivedRowProps): ReactNode {
       align={Alignment.CENTER}
       direction={Direction.ROW}
       gap={Space.MEDIUM}
-      phoneLayout={PhoneLayout.COLUMN}
       justify={Justification.BETWEEN}
+      phoneLayout={PhoneLayout.COLUMN}
     >
       <Stack gap={Space.XXSMALL}>
         <TextLink href={lotPath(archived.id)} size={TextSize.MEDIUM}>

@@ -128,8 +128,8 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
       align={Alignment.CENTER}
       direction={Direction.ROW}
       gap={Space.MEDIUM}
-      phoneLayout={PhoneLayout.COLUMN}
       justify={Justification.BETWEEN}
+      phoneLayout={PhoneLayout.COLUMN}
     >
       <Stack gap={Space.XXSMALL}>
         <Text weight={TextWeight.SEMIBOLD}>{invitation.groupName}</Text>

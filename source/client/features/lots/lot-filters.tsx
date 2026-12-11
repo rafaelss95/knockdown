@@ -136,9 +136,9 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       align={Alignment.CENTER}
       direction={Direction.ROW}
       gap={Space.MEDIUM}
-      phoneLayout={PhoneLayout.COLUMN}
       isWrapped
       justify={Justification.BETWEEN}
+      phoneLayout={PhoneLayout.COLUMN}
     >
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
         {props.search}

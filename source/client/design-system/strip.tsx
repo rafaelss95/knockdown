@@ -16,8 +16,8 @@ export function Strip(props: StripProps): ReactNode {
         align={Alignment.CENTER}
         direction={Direction.ROW}
         gap={Space.XLARGE}
-        phoneLayout={PhoneLayout.COLUMN}
         justify={Justification.BETWEEN}
+        phoneLayout={PhoneLayout.COLUMN}
       >
         {props.children}
       </Stack>

@@ -23,11 +23,11 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
         direction={Direction.ROW}
         element={StackElement.ASIDE}
         gap={Space.LARGE}
-        phoneLayout={PhoneLayout.COLUMN}
         isGrowing
         isWrapped
         justify={Justification.BETWEEN}
         label={copy.filters}
+        phoneLayout={PhoneLayout.COLUMN}
       >
         <Paragraph>{copy.reason}</Paragraph>
       </Stack>

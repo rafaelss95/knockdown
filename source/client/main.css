@@ -4569,7 +4569,7 @@ textarea.field-control {
     width: 100%;
   }
 
-  .stack[data-phone="fill"] > * {
+  .stack[data-phone="fill"] > .button {
     flex: 1 1 0;
     justify-content: center;
     min-width: 0;
