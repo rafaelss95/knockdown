@@ -522,7 +522,8 @@ export const copy = {
   price: 'Preço',
   pricePending: 'Preço pendente',
   pricePerSquareMeter: 'Preço do m² (R$)',
-  principal: 'Principal',
+  principal: 'Valor principal',
+  principalHint: 'Valor da dívida sem multa e juros.',
   productName: 'knockdown',
   profession: 'Profissão',
   professionalName: 'Nome do profissional',
@@ -532,7 +533,7 @@ export const copy = {
   propertyNumber: 'Número do imóvel',
   propertyRecordLink: 'Link da matrícula',
   propertyTaxSteps:
-    'Ainda não há conexão com a prefeitura. Consulte o imóvel no portal da prefeitura e registre cada ano com o principal, a multa e os juros.',
+    'Ainda não há conexão com a prefeitura. Consulte o imóvel no portal da prefeitura e registre cada ano com o valor principal, a multa e os juros.',
   purchaseStructure: 'Estrutura da compra',
   purchaseStructurePending: 'Pendente até um advogado revisar',
   quickTriage: 'Lotes triados em até dois dias depois da importação',
@@ -737,7 +738,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'cross-origin': 'Pedidos de outro site não podem alterar dados.',
   debt: 'Escolha o tipo da dívida, a situação e quem paga.',
   'debt-amounts':
-    'Digite o principal, a multa e os juros. Nenhum pode ser negativo, e o total precisa ser maior que zero.',
+    'Digite o valor principal, a multa e os juros. Nenhum pode ser negativo, e o total precisa ser maior que zero.',
   'debt-source': 'Diga onde a dívida foi encontrada.',
   'debt-year': 'Digite um ano válido para a dívida.',
   duplicate: 'Este lote já está no grupo.',

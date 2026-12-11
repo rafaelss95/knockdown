@@ -12,7 +12,8 @@ import {
 export function DataTable<T>(props: DataTableProps<T>): ReactNode {
   const isPhone = usePhoneScreen();
   const [view, setView] = useState(() => storedListView(props.name));
-  const shown = isPhone ? ListView.CARDS : view;
+  const isCardsOnly = isPhone || props.isCardsOnly === true;
+  const shown = isCardsOnly ? ListView.CARDS : view;
   const choose = (chosen: ListView): void => {
     setView(chosen);
     saveListView(props.name, chosen);
@@ -23,7 +24,7 @@ export function DataTable<T>(props: DataTableProps<T>): ReactNode {
   }
   return (
     <div className="data-table">
-      {isPhone ? null : (
+      {isCardsOnly ? null : (
         <div className="data-table-head">
           <ViewToggle onChoose={choose} view={view} />
         </div>
@@ -110,6 +111,7 @@ export type DataColumn<T> = {
 
 type DataTableProps<T> = {
   columns: readonly DataColumn<T>[];
+  isCardsOnly?: boolean | undefined;
   name: string;
   rowKey: (row: T) => string;
   rowTone?: ((row: T) => string | null) | undefined;

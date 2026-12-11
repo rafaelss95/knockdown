@@ -129,6 +129,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
       <h2 id="cases-title">{copy.scenarioCases}</h2>
       <DataTable
         columns={shortCaseColumns}
+        isCardsOnly
         name="cases"
         rowKey={(line) => line.scenarioCase}
         rowTone={caseTone}
@@ -159,6 +160,7 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
       <h3>{copy.scenarioCases}</h3>
       <DataTable
         columns={caseColumns}
+        isCardsOnly
         name="cases"
         rowKey={(line) => line.scenarioCase}
         rowTone={caseTone}

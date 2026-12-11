@@ -158,7 +158,8 @@ test('saves the sale terms and lists their versions', async () => {
 
 test('saves the links of the documents and answers the checklist', async () => {
   await openNewLot();
-  const documents = await openDialog(section('Documentos'), 'Editar links');
+  fireEvent.click(within(section('Documentos')).getByRole('button', { name: /^Link do edital/u }));
+  const documents = await screen.findByRole('dialog', { name: 'Editar links' });
   type(within(documents).getByLabelText('Link do edital'), 'https://example.test/edital.pdf');
   fireEvent.click(within(documents).getByRole('button', { name: 'Salvar' }));
   await waitFor(() => {
@@ -190,7 +191,7 @@ test('records a debt the buyer pays and removes it', async () => {
   type(within(dialog).getByLabelText('Ano do exercício'), 'dois mil');
   expect(within(dialog).getByLabelText('Ano do exercício')).toHaveValue('');
   type(within(dialog).getByLabelText('Ano do exercício'), '20250');
-  type(within(dialog).getByLabelText('Principal'), '1.000,00');
+  type(within(dialog).getByLabelText('Valor principal'), '1.000,00');
   type(within(dialog).getByLabelText('Data da consulta'), '2026-12-01');
   type(within(dialog).getByLabelText('Link'), 'https://prefeitura.example.test/iptu');
   await chooseOption(within(dialog).getByLabelText(/^Quem paga/u), 'O comprador');

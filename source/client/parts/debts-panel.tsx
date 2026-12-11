@@ -111,7 +111,13 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
           />
         </div>
         <div className="field-row">
-          <TextField isRequired kind={TextKind.DECIMAL} label={copy.principal} name="principal" />
+          <TextField
+            hint={copy.principalHint}
+            isRequired
+            kind={TextKind.DECIMAL}
+            label={copy.principal}
+            name="principal"
+          />
           <TextField kind={TextKind.DECIMAL} label={copy.fine} name="fine" />
           <TextField kind={TextKind.DECIMAL} label={copy.interest} name="interest" />
         </div>

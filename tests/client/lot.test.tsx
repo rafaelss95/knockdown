@@ -63,8 +63,10 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   expect(ruler.querySelectorAll('rect.tick')).toHaveLength(TICK_COUNT);
   expect(within(ruler).getByRole('slider', { name: 'Lance' })).toHaveValue('78556.78');
   const sideCases = section('Cenários');
+  expect(within(sideCases).queryByRole('table')).toBeNull();
+  expect(within(sideCases).queryByRole('button', { name: 'Tabela' })).toBeNull();
   for (const name of ['Otimista', 'Provável', 'Pessimista']) {
-    expect(within(sideCases).getByRole('rowheader', { name })).toBeInTheDocument();
+    expect(within(sideCases).getByText(name)).toBeInTheDocument();
   }
   fireEvent.click(screen.getByRole('tab', { name: 'Conferir' }));
   const breakEven = await screen.findByText('Pontos de equilíbrio');
@@ -75,8 +77,9 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   expect(results.length).toBeGreaterThan(0);
   const cases = screen.getByRole('heading', { level: 3, name: 'Cenários' }).nextElementSibling;
   expect(cases).not.toBeNull();
+  expect(within(cases as HTMLElement).queryByRole('table')).toBeNull();
   for (const name of ['Otimista', 'Provável', 'Pessimista']) {
-    expect(within(cases as HTMLElement).getByRole('rowheader', { name })).toBeInTheDocument();
+    expect(within(cases as HTMLElement).getByText(name)).toBeInTheDocument();
   }
   expect(screen.getAllByText('Retorno ao ano').length).toBeGreaterThan(0);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

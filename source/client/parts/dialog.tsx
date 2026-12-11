@@ -46,21 +46,42 @@ export function Dialog(props: DialogProps): ReactNode {
       {props.children(close)}
     </DialogPopup>
   );
+  const iconKind = props.isTriggerIconOnly === true ? (props.triggerIcon ?? null) : null;
   if (isPhone) {
-    return (
-      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
+    const trigger =
+      iconKind == null ? (
         <Drawer.Trigger className={look.className} data-size={look.size}>
           {label}
         </Drawer.Trigger>
+      ) : (
+        <Tooltip label={props.triggerLabel}>
+          <Drawer.Trigger aria-label={props.triggerLabel} className="icon-action">
+            <Icon kind={iconKind} />
+          </Drawer.Trigger>
+        </Tooltip>
+      );
+    return (
+      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
+        {trigger}
         {popup}
       </Drawer.Root>
     );
   }
-  return (
-    <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
+  const trigger =
+    iconKind == null ? (
       <BaseDialog.Trigger className={look.className} data-size={look.size}>
         {label}
       </BaseDialog.Trigger>
+    ) : (
+      <Tooltip label={props.triggerLabel}>
+        <BaseDialog.Trigger aria-label={props.triggerLabel} className="icon-action">
+          <Icon kind={iconKind} />
+        </BaseDialog.Trigger>
+      </Tooltip>
+    );
+  return (
+    <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
+      {trigger}
       {popup}
     </BaseDialog.Root>
   );
@@ -225,6 +246,7 @@ type DialogProps = {
   isCloseBlocked?: boolean | undefined;
   isCloseShown?: boolean | undefined;
   isOpen?: boolean | undefined;
+  isTriggerIconOnly?: boolean | undefined;
   onBlockedClose?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;

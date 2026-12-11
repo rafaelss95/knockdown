@@ -259,6 +259,7 @@ function BidItem(props: BidItemProps): ReactNode {
           onConfirm={props.onUndo}
           text={copy.removeBidText}
           title={copy.removeBid}
+          triggerIcon={IconKind.TRASH}
           triggerLabel={copy.removeBid}
         />
       </div>

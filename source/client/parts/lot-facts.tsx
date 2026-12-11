@@ -49,7 +49,7 @@ export function LotFacts(props: LotFactsProps): ReactNode {
   return (
     <section aria-labelledby="facts-title" className="panel">
       <h2 id="facts-title">{copy.lotFacts}</h2>
-      <ul className="stack">
+      <ul className="row-list">
         {props.view.fields.map((entry) => (
           <FactItem
             key={contentKey(entry)}

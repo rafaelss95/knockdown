@@ -64,6 +64,14 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
   );
 }
 
+export function RowButton(props: RowButtonProps): ReactNode {
+  return (
+    <button className="row-button" onClick={() => props.onClick()} type="button">
+      {props.children}
+    </button>
+  );
+}
+
 export function HandleButton(props: HandleButtonProps): ReactNode {
   return (
     <Tooltip label={props.tooltip}>
@@ -168,6 +176,11 @@ type ChipButtonProps = {
   children: ReactNode;
   isActive: boolean;
   isExpanded: boolean;
+  onClick: () => void;
+};
+
+type RowButtonProps = {
+  children: ReactNode;
   onClick: () => void;
 };
 

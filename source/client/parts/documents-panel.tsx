@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { LotPageView } from '#source/contract/api.ts';
 import { saveDocuments } from '#source/client/api/lots.ts';
 import { copy } from '#source/client/copy.ts';
 import { formText } from '#source/client/forms.ts';
-import { ButtonSize } from '#source/client/parts/button.tsx';
+import { ButtonSize, RowButton } from '#source/client/parts/button.tsx';
 import { TextField, TextKind } from '#source/client/parts/fields.tsx';
 import { FormDialog } from '#source/client/parts/form-dialog.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
@@ -11,6 +12,7 @@ import { useViewAction } from '#source/client/parts/view-action.ts';
 
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const [isEditing, setIsEditing] = useState(false);
   const { opportunity } = props.view;
   const documents = [
     { label: copy.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
@@ -34,11 +36,11 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
                 <Icon kind={IconKind.ARROW_UP_RIGHT} />
               </a>
             ) : (
-              <>
+              <RowButton onClick={() => setIsEditing(true)}>
                 <Icon kind={IconKind.FILE} />
                 <span className="document-name">{document.label}</span>
                 <span className="document-pending">{copy.linkPending}</span>
-              </>
+              </RowButton>
             )}
           </li>
         ))}
@@ -54,6 +56,8 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
             }),
           )
         }
+        isOpen={isEditing}
+        onOpenChange={setIsEditing}
         problems={action.problems()}
         submitLabel={copy.save}
         title={copy.editLinks}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { IconKind } from '#source/client/parts/icon.tsx';
 import { copy } from '#source/client/copy.ts';
 import { Button, ButtonSize, ButtonTone } from '#source/client/parts/button.tsx';
 import { Dialog, ModalDialog } from '#source/client/parts/dialog.tsx';
@@ -7,7 +8,9 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactNode {
   return (
     <Dialog
       isCloseShown={false}
+      isTriggerIconOnly={props.triggerIcon != null}
       title={props.title}
+      triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.TEXT}
@@ -78,6 +81,7 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<boolean>;
   text: string;
   title: string;
+  triggerIcon?: IconKind | undefined;
   triggerLabel: string;
 };
 
