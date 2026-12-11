@@ -164,7 +164,7 @@ export const copy = {
   bidsHowNever:
     'O Knockdown não envia, não paga e não dá lance: quem registra no site do leiloeiro é o titular do lance.',
   bidsHowOutbid:
-    '“Superado” é relatado por um sócio com hora e autor. Não há monitoramento do site do leiloeiro (A3).',
+    '"Superado" é relatado por um sócio com hora e autor. Não há monitoramento do site do leiloeiro (A3).',
   bidsHowSnapshot:
     'Cada lance guarda o cenário e o teto aprovado do momento em que foi registrado, o histórico não muda depois.',
   bidsHowTitle: 'Como isto funciona',
@@ -524,7 +524,7 @@ export const copy = {
   onboardingAccess:
     'Seu acesso é a sua conta Google, não há senha para criar. Você vê só os lotes deste grupo: o Knockdown não tem página pública e ninguém de fora vê estes números.',
   onboardingClassAbsent: 'Ausente',
-  onboardingClassAbsentNote: 'vira “não calculado”',
+  onboardingClassAbsentNote: 'vira "não calculado"',
   onboardingClassConfirmed: 'Confirmado',
   onboardingClassConfirmedNote: 'tem fonte, autor e data',
   onboardingClassFooter:
@@ -558,7 +558,7 @@ export const copy = {
   onboardingStepView: 'O que você vê',
   onboardingWhy: 'por que o passo 4 importa',
   onboardingWhyText:
-    'Com as premissas vazias, os 293 lotes apareceram como “incompleto” e nenhum card se move.',
+    'Com as premissas vazias, os 293 lotes apareceram como "incompleto" e nenhum card se move.',
   openAssumptions: 'Ajustar as premissas',
   openGroup: 'Ver detalhes',
   openListing: 'Ver anúncio',
@@ -1369,7 +1369,7 @@ export function listDownloadPendingText(states: readonly string[]): string {
 }
 
 export function emptySearchTitle(searchText: string): string {
-  return `Nenhum lote encontrado para “${searchText}”`;
+  return `Nenhum lote encontrado para "${searchText}"`;
 }
 
 export function assumedLotText(count: number): string {

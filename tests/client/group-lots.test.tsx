@@ -298,7 +298,7 @@ test('says when the search finds no lot and clears only the search', async () =>
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}?kind=apartment&search=jardins`);
-  await expect(screen.findByText('Nenhum lote encontrado para “jardins”')).resolves.toBeVisible();
+  await expect(screen.findByText('Nenhum lote encontrado para "jardins"')).resolves.toBeVisible();
   expect(
     screen.getByText(
       'A busca considera o número do lote, o bairro e a matrícula. Tente outro termo ou limpe a busca para ver todos os lotes.',

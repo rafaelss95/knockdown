@@ -47,6 +47,7 @@ import { nullComparisonProblems } from '#source/checks/null-comparison-rules.ts'
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules.ts';
 import { polarityProblems } from '#source/checks/polarity-rules.ts';
 import { quantityNameProblems } from '#source/checks/quantity-rules.ts';
+import { quoteProblems } from '#source/checks/quote-rules.ts';
 import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
@@ -96,6 +97,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...labelProblems(filePath, text));
     problems.push(...nativeControlProblems(filePath, text));
     problems.push(...submitButtonProblems(filePath, text));
+    problems.push(...quoteProblems(filePath, text));
     problems.push(...endpointProblems(filePath, text));
     problems.push(...markupProblems(filePath, text));
     problems.push(...designSystemProblems(filePath, text));
