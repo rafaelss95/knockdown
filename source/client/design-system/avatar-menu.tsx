@@ -30,9 +30,12 @@ export function IdentityCard(props: IdentityCardProps): ReactNode {
     <div className="account-identity">
       <Avatar size={AvatarSize.LARGE} text={props.avatarText} />
       <div className="account-names">
-        <Paragraph size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
-          {props.name}
-        </Paragraph>
+        <div className="account-name">
+          <Paragraph size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
+            {props.name}
+          </Paragraph>
+          {props.action}
+        </div>
         <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
           {props.detail}
         </Paragraph>
@@ -40,7 +43,6 @@ export function IdentityCard(props: IdentityCardProps): ReactNode {
           {props.note}
         </Paragraph>
       </div>
-      {props.action}
     </div>
   );
 }

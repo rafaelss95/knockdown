@@ -80,7 +80,18 @@ test('renames the account from the account menu', async () => {
   open('/nowhere');
   await screen.findByRole('heading', { name: copy.missingPageTitle });
   const avatar = await within(appBar()).findByText('OW');
-  fireEvent.click(avatar.closest('button') ?? avatar);
+  const menuButton = avatar.closest('button') ?? avatar;
+  fireEvent.click(menuButton);
+  const edit = await screen.findByRole('button', { name: copy.edit });
+  expect(edit.parentElement).toHaveTextContent(/^owner/u);
+  expect(edit.parentElement).not.toHaveTextContent('owner@example.test');
+  fireEvent.click(edit);
+  const cancelled = await loadedDialog(await screen.findByRole('dialog', { name: copy.yourName }));
+  fireEvent.click(within(cancelled).getByRole('button', { name: copy.cancel }));
+  await waitFor(() => {
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  });
+  fireEvent.click(menuButton);
   fireEvent.click(await screen.findByRole('button', { name: copy.edit }));
   const naming = await loadedDialog(await screen.findByRole('dialog', { name: copy.yourName }));
   expect(within(naming).getByLabelText(copy.displayName)).toHaveValue('owner');
@@ -97,6 +108,10 @@ test('renames the account from the account menu', async () => {
   await waitFor(() => {
     expect(within(appBar()).getByText('AP')).toBeVisible();
   });
+  expect(within(appBar()).getByText('AP').closest('button')).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
   const saved = await worker.ports.people.findByEmail('owner@example.test');
   expect(saved?.displayName).toBe('Ana Paula');
 });

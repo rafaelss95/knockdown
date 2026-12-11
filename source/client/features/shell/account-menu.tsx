@@ -52,6 +52,7 @@ export function AccountMenu(): ReactNode {
           action={
             <NameDialog
               displayName={person.displayName}
+              onClosed={close}
               onRenamed={(renamed) => {
                 if (account.view != null) {
                   account.show({ ...account.view, person: renamed });
@@ -107,6 +108,7 @@ function NameDialog(props: NameDialogProps): ReactNode {
       doneText={copy.displayNameSaved}
       isSaving={isSaving}
       isTriggerIconOnly
+      onClose={props.onClosed}
       onSubmit={async (form) => {
         setIsSaving(true);
         try {
@@ -142,5 +144,6 @@ function NameDialog(props: NameDialogProps): ReactNode {
 
 type NameDialogProps = {
   displayName: string;
+  onClosed: () => void;
   onRenamed: (person: GroupsView['person']) => void;
 };

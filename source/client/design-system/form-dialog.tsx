@@ -25,7 +25,10 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       isOpen={props.isOpen}
       isTriggerIconOnly={props.isTriggerIconOnly}
       onBlockedClose={() => setIsAsking(true)}
-      onClose={() => setIsEdited(false)}
+      onClose={() => {
+        setIsEdited(false);
+        props.onClose?.();
+      }}
       onOpenChange={props.onOpenChange}
       route={props.route}
       title={props.title}
@@ -112,6 +115,7 @@ type FormDialogProps = {
   isOpen?: boolean | undefined;
   isSaving: boolean;
   isTriggerIconOnly?: boolean | undefined;
+  onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;
   problems: readonly string[];

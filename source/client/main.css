@@ -4910,6 +4910,13 @@ textarea.field-control {
   padding: 0.25rem 0.5rem;
 }
 
+.account-name {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
 .account-names {
   display: flex;
   flex: 1;
