@@ -87,8 +87,9 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   const navigate = useNavigate();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [isReady, setIsReady] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
+    setIsRevealed(true);
     setIsSaving(true);
     try {
       const created = await createLot(props.groupId, newLotFrom(form));
@@ -105,10 +106,10 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
     <FormDialog
       description={copy.addOpportunityHelp}
       isSaving={isSaving}
-      isSubmitDisabled={!isReady}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
-          setIsReady(false);
+          setIsRevealed(false);
+          setProblems([]);
         }
       }}
       onSubmit={submit}
@@ -120,7 +121,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
     >
-      <NewLotFields groupId={props.groupId} onReadyChange={setIsReady} />
+      <NewLotFields groupId={props.groupId} isRevealed={isRevealed} />
     </FormDialog>
   );
 }
@@ -134,10 +135,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const lockedFields = saved == null ? [] : lockedLotFields(saved);
   const lockOf = (field: ListingField): string | null =>
     lockedFields.includes(field) ? copy.lockedByImport : null;
-  const chooseEntry = (next: LotEntry): void => {
-    setEntry(next);
-    props.onReadyChange(next !== LotEntry.LINK);
-  };
+  const shownEntry = props.isRevealed === true && entry === LotEntry.LINK ? LotEntry.READ : entry;
   const fillOne = (suggestion: ListingSuggestion): void => {
     const { field, value } = suggestion;
     if (lockedFields.includes(field)) {
@@ -181,7 +179,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       fillOne(suggestion);
     }
     setSources((current) => ({ ...current, ...quotes }));
-    chooseEntry(LotEntry.READ);
+    setEntry(LotEntry.READ);
   };
   const reading = useListingReading(props.groupId, fill);
   const [isLooking, setIsLooking] = useState(false);
@@ -262,7 +260,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const neighborhoodNames = useNeighborhoodNames(props.groupId, place.state, place.city);
   return (
     <>
-      {entry === LotEntry.MANUAL ? null : (
+      {shownEntry === LotEntry.MANUAL ? null : (
         <>
           <LinkField
             defaultValue={saved?.link}
@@ -275,10 +273,10 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
           <ListingReadingPanel reading={reading} />
         </>
       )}
-      {entry === LotEntry.LINK ? (
+      {shownEntry === LotEntry.LINK ? (
         <Stack align={Alignment.START}>
           <Button
-            onClick={() => chooseEntry(LotEntry.MANUAL)}
+            onClick={() => setEntry(LotEntry.MANUAL)}
             size={ButtonSize.SMALL}
             tone={ButtonTone.TEXT}
             trailingIcon={IconKind.ARROW_RIGHT}
@@ -621,7 +619,7 @@ type ReadingSources = Partial<Record<ListingField, string>>;
 
 type NewLotFieldsProps = {
   groupId: string;
-  onReadyChange: (isReady: boolean) => void;
+  isRevealed?: boolean | undefined;
   saved?: Lot | null | undefined;
 };
 

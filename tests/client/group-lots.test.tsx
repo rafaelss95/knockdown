@@ -67,7 +67,7 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const manual = await openDialog(document.body, 'Registrar lote');
   expect(within(manual).getByText(/^Use quando o lote não vem da lista da CAIXA\./u)).toBeVisible();
-  expect(within(manual).getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  expect(within(manual).getByRole('button', { name: 'Salvar' })).toBeEnabled();
   fireEvent.click(within(manual).getByRole('button', { name: 'Registrar manualmente' }));
   fireEvent.input(within(manual).getByLabelText('CEP'), { target: { value: '49000000' } });
   fireEvent.input(within(manual).getByLabelText('Logradouro'), { target: { value: 'Rua Nova' } });
@@ -78,6 +78,21 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
     screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u }),
   ).resolves.toBeVisible();
   expect(screen.getByRole('link', { name: /CEP 49000-000/u })).toBeVisible();
+});
+
+test('shows the fields and the problem when Salvar of the lot dialog is pressed early', async () => {
+  const worker = serveLocalWorker();
+  const groupId = await newGroup(worker);
+  openApplication(`/groups/${groupId}`);
+  await screen.findByRole('heading', { level: 1, name: 'Lotes' });
+  const manual = await openDialog(document.body, 'Registrar lote');
+  expect(within(manual).queryByLabelText('Logradouro')).toBeNull();
+  fireEvent.click(within(manual).getByRole('button', { name: 'Salvar' }));
+  await expect(within(manual).findByRole('alert')).resolves.toHaveTextContent(
+    'Digite o estado com duas letras, como SE.',
+  );
+  expect(within(manual).getByLabelText('Logradouro')).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('lists each lot with its facts, its ruler, and the triage votes', async () => {

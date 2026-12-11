@@ -49,12 +49,11 @@ test('adds a lot by hand and opens it', async () => {
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   expect(screen.queryByLabelText('Logradouro')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   type('Link', 'https://example.test/lote/1');
   fireEvent.click(screen.getByRole('button', { name: 'Registrar manualmente' }));
   expect(screen.queryByLabelText('Link')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Registrar manualmente' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   type('Logradouro', 'Rua Nova');
   type('Número', '9');
   fireEvent.submit(screen.getByLabelText('Logradouro').closest('form') ?? document.body);
@@ -75,6 +74,25 @@ test('adds a lot by hand and opens it', async () => {
   });
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
   expect(opportunity?.lot.link).toBe('');
+});
+
+test('lets Salvar be pressed before the form is filled and shows the fields with the problem', async () => {
+  const worker = serveLocalWorker();
+  const groupPath = await newGroupPath(apiClient(worker.ports));
+  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
+  await screen.findByRole('heading', { name: 'Registrar lote' });
+  expect(screen.queryByLabelText('Logradouro')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
+    'Digite o estado com duas letras, como SE.',
+  );
+  expect(screen.getByLabelText('Logradouro')).toBeVisible();
+  expect(screen.getByLabelText('Link')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  await expect(
+    worker.ports.opportunities.forGroup(groupPath.replace('/api/groups/', '')),
+  ).resolves.toEqual([]);
 });
 
 test('registers a parking space and a lot whose kind is not identified', async () => {
@@ -242,7 +260,7 @@ test('reads the link, fills the form, and shows where each value came from', asy
   type('Link', 'https://example.test/falha');
   await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
   expect(screen.queryByLabelText('Quartos')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   type('Se o link não abrir, cole aqui o texto do anúncio ou do edital', 'Página sem nada');
   fireEvent.click(screen.getByRole('button', { name: 'Ler o texto' }));
   await expect(screen.findByText(/não encontramos valores/u)).resolves.toBeVisible();

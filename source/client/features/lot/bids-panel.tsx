@@ -99,7 +99,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
                     <Button onClick={close} tone={ButtonTone.SECONDARY}>
                       {copy.cancel}
                     </Button>
-                    <Button isBusy={action.isSaving()} isDisabled={action.isSaving()} isSubmit>
+                    <Button isBusy={action.isSaving()} isSubmit>
                       {copy.save}
                     </Button>
                   </>

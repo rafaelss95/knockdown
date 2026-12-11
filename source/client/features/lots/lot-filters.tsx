@@ -268,7 +268,7 @@ function MySearches(props: MySearchesProps): ReactNode {
               <Button onClick={() => setIsSaving(false)} tone={ButtonTone.SECONDARY}>
                 {copy.cancel}
               </Button>
-              <Button isBusy={isBusy} isDisabled={isBusy} isSubmit>
+              <Button isBusy={isBusy} isSubmit>
                 {copy.save}
               </Button>
             </>

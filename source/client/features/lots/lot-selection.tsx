@@ -119,7 +119,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
               <Button onClick={() => setAskedColumn(null)} tone={ButtonTone.SECONDARY}>
                 {copy.cancel}
               </Button>
-              <Button isDisabled={isBusy} isSubmit>
+              <Button isBusy={isBusy} isSubmit>
                 {copy.move}
               </Button>
             </>

@@ -51,6 +51,7 @@ import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
 } from '#source/checks/script-conventions-pass.ts';
+import { submitButtonProblems } from '#source/checks/submit-button-rules.ts';
 import { typeScaleProblems } from '#source/checks/type-scale-rules.ts';
 import { typescriptProblems } from '#source/checks/typescript-rules.ts';
 import { valueProblems } from '#source/checks/value-rules.ts';
@@ -94,6 +95,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...hrefProblems(filePath, text));
     problems.push(...labelProblems(filePath, text));
     problems.push(...nativeControlProblems(filePath, text));
+    problems.push(...submitButtonProblems(filePath, text));
     problems.push(...endpointProblems(filePath, text));
     problems.push(...markupProblems(filePath, text));
     problems.push(...designSystemProblems(filePath, text));

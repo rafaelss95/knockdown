@@ -116,7 +116,6 @@ export function DealRuler(props: DealRulerProps): ReactNode {
         />
         <Button
           isBusy={action.isSaving()}
-          isDisabled={action.isSaving()}
           isSubmit
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}

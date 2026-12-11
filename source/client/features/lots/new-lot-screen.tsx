@@ -19,10 +19,11 @@ export function NewLotScreen(): ReactNode {
   const navigate = useNavigate();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [isReady, setIsReady] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
   usePageTitle(copy.addOpportunity);
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
+    setIsRevealed(true);
     setIsSaving(true);
     try {
       const created = await createLot(params['groupId'] ?? '', newLotFrom(form));
@@ -37,13 +38,13 @@ export function NewLotScreen(): ReactNode {
       <PageHeader subtitle={copy.addOpportunityHelp} title={copy.addOpportunity} />
       <PageForm
         actions={
-          <Button isBusy={isSaving} isDisabled={isSaving || !isReady} isSubmit>
+          <Button isBusy={isSaving} isSubmit>
             {copy.save}
           </Button>
         }
         onSubmit={submit}
       >
-        <NewLotFields groupId={params['groupId'] ?? ''} onReadyChange={setIsReady} />
+        <NewLotFields groupId={params['groupId'] ?? ''} isRevealed={isRevealed} />
         <ProblemList problems={problems} />
       </PageForm>
     </>

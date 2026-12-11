@@ -270,7 +270,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
             <Button onClick={() => props.moves.closeReason()} tone={ButtonTone.SECONDARY}>
               {copy.cancel}
             </Button>
-            <Button isDisabled={props.moves.busyId() != null} isSubmit>
+            <Button isBusy={props.moves.busyId() != null} isSubmit>
               {copy.move}
             </Button>
           </>

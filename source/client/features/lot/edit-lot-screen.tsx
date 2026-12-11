@@ -81,18 +81,14 @@ function EditLotContent(props: EditLotContentProps): ReactNode {
             <ButtonLink href={lotPath(opportunity.id)} tone={ButtonTone.SECONDARY}>
               {copy.cancel}
             </ButtonLink>
-            <Button isBusy={isSaving} isDisabled={isSaving} isSubmit>
+            <Button isBusy={isSaving} isSubmit>
               {copy.saveChanges}
             </Button>
           </>
         }
         onSubmit={submit}
       >
-        <NewLotFields
-          groupId={opportunity.groupId}
-          onReadyChange={keepReady}
-          saved={opportunity.lot}
-        />
+        <NewLotFields groupId={opportunity.groupId} saved={opportunity.lot} />
         <ProblemList problems={problems} />
         <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
           {editingSinceText(formatShortMoment(opportunity.updatedAt))}
@@ -100,10 +96,6 @@ function EditLotContent(props: EditLotContentProps): ReactNode {
       </PageForm>
     </>
   );
-}
-
-function keepReady(): null {
-  return null;
 }
 
 type EditLotContentProps = {
