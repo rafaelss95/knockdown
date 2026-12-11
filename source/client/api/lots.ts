@@ -21,6 +21,7 @@ import type {
   ShareModeRequest,
   SimulationView,
   VoteRequest,
+  NewLotRequest,
 } from '#source/contract/api.ts';
 import { callApi, linkOf } from '#source/client/api/transport.ts';
 import { endpoints } from '#source/contract/endpoints.ts';
@@ -31,6 +32,10 @@ export async function castVote(opportunityId: string, request: VoteRequest): Pro
 
 export async function undoMove(opportunityId: string): Promise<LotPageView> {
   return callApi(endpoints.undoMove, { body: {}, parameters: { opportunityId } });
+}
+
+export async function editLot(opportunityId: string, request: NewLotRequest): Promise<LotPageView> {
+  return callApi(endpoints.editLot, { body: request, parameters: { opportunityId } });
 }
 
 export async function loadLot(opportunityId: string): Promise<LotPageView> {

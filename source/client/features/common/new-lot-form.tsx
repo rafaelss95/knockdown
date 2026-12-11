@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import type { SelectOption } from '#source/client/design-system/select.tsx';
 import type { NewLotRequest } from '#source/contract/api.ts';
 import type { ListingSuggestion } from '#source/domain/listing-reading.ts';
+import type { Lot } from '#source/domain/lot.ts';
 import { createLot } from '#source/client/api/groups.ts';
 import { lookUpPostalCode } from '#source/client/api/places.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
@@ -38,6 +39,7 @@ import { useListingReading } from '#source/client/listing-reading.ts';
 import { lotPath } from '#source/client/paths.ts';
 import { SaleType } from '#source/domain/diligence.ts';
 import { ListingField } from '#source/domain/listing-reading.ts';
+import { isLinkLocked, lockedLotFields } from '#source/domain/lot-edit.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 import { stateCodes } from '#source/domain/place.ts';
 
@@ -123,16 +125,23 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
 }
 
 export function NewLotFields(props: NewLotFieldsProps): ReactNode {
-  const [place, setPlace] = useState<Place>(emptyPlace);
-  const [facts, setFacts] = useState<LotFacts>(emptyFacts);
+  const saved = props.saved ?? null;
+  const [place, setPlace] = useState<Place>(saved == null ? emptyPlace : placeOf(saved));
+  const [facts, setFacts] = useState<LotFacts>(saved == null ? emptyFacts : factsOf(saved));
   const [sources, setSources] = useState<ReadingSources>(emptySources);
-  const [entry, setEntry] = useState(LotEntry.LINK);
+  const [entry, setEntry] = useState(saved == null ? LotEntry.LINK : LotEntry.READ);
+  const lockedFields = saved == null ? [] : lockedLotFields(saved);
+  const lockOf = (field: ListingField): string | null =>
+    lockedFields.includes(field) ? copy.lockedByImport : null;
   const chooseEntry = (next: LotEntry): void => {
     setEntry(next);
     props.onReadyChange(next !== LotEntry.LINK);
   };
   const fillOne = (suggestion: ListingSuggestion): void => {
     const { field, value } = suggestion;
+    if (lockedFields.includes(field)) {
+      return;
+    }
     switch (field) {
       case ListingField.ADDRESS:
       case ListingField.CITY:
@@ -241,8 +250,13 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
           : { ...current, [key]: value },
       );
     };
-  const disabledReasonOf = (part: PlacePart): string | null =>
-    filledParts.includes(part) ? copy.filledByPostalCode : null;
+  const disabledReasonOf = (part: PlacePart): string | null => {
+    const lock = lockOf(part === 'state' ? ListingField.STATE : placeFieldOf(part));
+    if (lock != null) {
+      return lock;
+    }
+    return filledParts.includes(part) ? copy.filledByPostalCode : null;
+  };
   const cityNames = useCityNames(place.state);
   const neighborhoodNames = useNeighborhoodNames(props.groupId, place.state, place.city);
   return (
@@ -250,6 +264,8 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       {entry === LotEntry.MANUAL ? null : (
         <>
           <LinkField
+            defaultValue={saved?.link}
+            disabledReason={saved != null && isLinkLocked(saved) ? copy.lockedByImport : null}
             hint={copy.lotLinkHint}
             label={copy.link}
             name="link"
@@ -280,6 +296,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
           facts={facts}
           hintOf={hintOf}
           isLooking={isLooking}
+          lockOf={lockOf}
           place={place}
         />
       )}
@@ -360,6 +377,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <SelectField
           hint={props.hintOf(ListingField.KIND)}
           label={copy.kind}
+          disabledReason={props.lockOf(ListingField.KIND)}
           name="kind"
           onChange={props.factOf(ListingField.KIND)}
           options={kindOptions}
@@ -368,6 +386,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <SelectField
           hint={props.hintOf(ListingField.SALE_TYPE)}
           label={copy.saleType}
+          disabledReason={props.lockOf(ListingField.SALE_TYPE)}
           name="saleType"
           onChange={props.factOf(ListingField.SALE_TYPE)}
           options={saleTypeOptions}
@@ -378,6 +397,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <DecimalField
           hint={props.hintOf(ListingField.PRIVATE_AREA, copy.areaHint)}
           label={copy.privateAreaLabel}
+          disabledReason={props.lockOf(ListingField.PRIVATE_AREA)}
           name="privateArea"
           onChange={props.factOf(ListingField.PRIVATE_AREA)}
           value={props.facts[ListingField.PRIVATE_AREA]}
@@ -385,6 +405,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <DecimalField
           hint={props.hintOf(ListingField.TOTAL_AREA, copy.areaHint)}
           label={copy.totalAreaLabel}
+          disabledReason={props.lockOf(ListingField.TOTAL_AREA)}
           name="totalArea"
           onChange={props.factOf(ListingField.TOTAL_AREA)}
           value={props.facts[ListingField.TOTAL_AREA]}
@@ -395,6 +416,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           hint={props.hintOf(ListingField.BEDROOMS, copy.countHint)}
           label={copy.filterBedrooms}
           maximumLength={COUNT_DIGIT_COUNT}
+          disabledReason={props.lockOf(ListingField.BEDROOMS)}
           name="bedrooms"
           onChange={props.factOf(ListingField.BEDROOMS)}
           value={props.facts[ListingField.BEDROOMS]}
@@ -403,6 +425,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           hint={props.hintOf(ListingField.BATHROOMS, copy.countHint)}
           label={copy.filterBathrooms}
           maximumLength={COUNT_DIGIT_COUNT}
+          disabledReason={props.lockOf(ListingField.BATHROOMS)}
           name="bathrooms"
           onChange={props.factOf(ListingField.BATHROOMS)}
           value={props.facts[ListingField.BATHROOMS]}
@@ -411,6 +434,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           hint={props.hintOf(ListingField.PARKING, copy.countHint)}
           label={copy.garage}
           maximumLength={COUNT_DIGIT_COUNT}
+          disabledReason={props.lockOf(ListingField.PARKING)}
           name="parking"
           onChange={props.factOf(ListingField.PARKING)}
           value={props.facts[ListingField.PARKING]}
@@ -420,6 +444,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
             hint={props.hintOf(ListingField.FLOOR, copy.floorHint)}
             label={copy.floor}
             maximumLength={FLOOR_DIGIT_COUNT}
+            disabledReason={props.lockOf(ListingField.FLOOR)}
             name="floorNumber"
             onChange={props.factOf(ListingField.FLOOR)}
             value={props.facts[ListingField.FLOOR]}
@@ -430,6 +455,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <MoneyField
           hint={props.hintOf(ListingField.PRICE, copy.moneyHint)}
           label={copy.firstStagePrice}
+          disabledReason={props.lockOf(ListingField.PRICE)}
           name="price"
           onChange={props.factOf(ListingField.PRICE)}
           value={props.facts[ListingField.PRICE]}
@@ -437,6 +463,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         <MoneyField
           hint={props.hintOf(ListingField.APPRAISAL, copy.moneyHint)}
           label={copy.appraisal}
+          disabledReason={props.lockOf(ListingField.APPRAISAL)}
           name="appraisal"
           onChange={props.factOf(ListingField.APPRAISAL)}
           value={props.facts[ListingField.APPRAISAL]}
@@ -445,6 +472,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       <TextField
         hint={props.hintOf(ListingField.RECORD_NUMBER)}
         label={copy.recordNumberLabel}
+        disabledReason={props.lockOf(ListingField.RECORD_NUMBER)}
         name="recordNumber"
         onChange={props.factOf(ListingField.RECORD_NUMBER)}
         value={props.facts[ListingField.RECORD_NUMBER]}
@@ -452,12 +480,47 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       <TextAreaField
         hint={props.hintOf(ListingField.DESCRIPTION)}
         label={copy.description}
+        disabledReason={props.lockOf(ListingField.DESCRIPTION)}
         name="description"
         onChange={props.factOf(ListingField.DESCRIPTION)}
         value={props.facts[ListingField.DESCRIPTION]}
       />
     </>
   );
+}
+
+function placeOf(lot: Lot): Place {
+  return {
+    address: lot.address,
+    city: lot.city ?? '',
+    neighborhood: lot.neighborhood,
+    state: lot.state,
+  };
+}
+
+function factsOf(lot: Lot): LotFacts {
+  return {
+    [ListingField.APPRAISAL]: optionalField(lot.appraisalValueInCents),
+    [ListingField.BATHROOMS]: countField(lot.bathroomCount),
+    [ListingField.BEDROOMS]: countField(lot.bedroomCount),
+    [ListingField.DESCRIPTION]: lot.description,
+    [ListingField.FLOOR]: countField(lot.floorNumber),
+    [ListingField.KIND]: lot.kind,
+    [ListingField.PARKING]: countField(lot.parkingSpaceCount),
+    [ListingField.PRICE]: optionalField(lot.priceInCents),
+    [ListingField.PRIVATE_AREA]: optionalField(lot.privateAreaInSquareDecimeters),
+    [ListingField.RECORD_NUMBER]: lot.recordNumber,
+    [ListingField.SALE_TYPE]: lot.saleType ?? '',
+    [ListingField.TOTAL_AREA]: optionalField(lot.totalAreaInSquareDecimeters),
+  };
+}
+
+function optionalField(hundredths: number | null): string {
+  return hundredths == null ? '' : centsToField(hundredths);
+}
+
+function countField(count: number | null): string {
+  return count == null ? '' : String(count);
 }
 
 function placePartOf(field: PlaceField): PlacePart {
@@ -548,6 +611,7 @@ type LotDetailFieldsProps = {
   facts: LotFacts;
   hintOf: (field: ListingField, hint?: string) => string | undefined;
   isLooking: boolean;
+  lockOf: (field: ListingField) => string | null;
   neighborhoodNames: readonly string[];
   place: Place;
 };
@@ -557,6 +621,7 @@ type ReadingSources = Partial<Record<ListingField, string>>;
 type NewLotFieldsProps = {
   groupId: string;
   onReadyChange: (isReady: boolean) => void;
+  saved?: Lot | null | undefined;
 };
 
 type Place = {

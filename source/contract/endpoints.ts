@@ -149,6 +149,10 @@ export const endpoints = {
     '/api/opportunities/:opportunityId/cost-lines/:lineId',
     parseCostLineRequest,
   ),
+  editLot: post<NewLotRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/lot',
+    parseNewLotRequest,
+  ),
   finishImport: post<ImportFinishRequest, ImportResultView>()(
     '/api/groups/:groupId/import/finish',
     null,

@@ -34,7 +34,7 @@ import {
   stageLine,
 } from '#source/client/lot-facts-text.ts';
 import { mapLink } from '#source/client/lot-summary.ts';
-import { dossierPath, groupLotsPath, lotPath } from '#source/client/paths.ts';
+import { dossierPath, editLotPath, groupLotsPath, lotPath } from '#source/client/paths.ts';
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
@@ -43,6 +43,14 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
     <PageHeader
       actions={
         <>
+          <ButtonLink
+            href={editLotPath(props.view.opportunity.id)}
+            icon={IconKind.PEN}
+            size={ButtonSize.SMALL}
+            tone={ButtonTone.SECONDARY}
+          >
+            {copy.editLot}
+          </ButtonLink>
           <ButtonLink
             href={dossierPath(props.view.opportunity.id)}
             icon={IconKind.FILE}

@@ -19,6 +19,12 @@ test('locks a field with its reason and still sends its value', () => {
         value="Rua Nova"
       />
       <TextField disabledReason="Preenchido pelo CEP" label="Bairro" name="neighborhood" />
+      <TextField
+        defaultValue="Aracaju"
+        disabledReason="Preenchido pelo CEP"
+        label="Cidade"
+        name="city"
+      />
       <TextField isExample label="Exemplo" name="example" />
     </form>,
   );
@@ -28,4 +34,5 @@ test('locks a field with its reason and still sends its value', () => {
   const sent = new FormData(form);
   expect(sent.get('address')).toBe('Rua Nova');
   expect(sent.get('neighborhood')).toBe('');
+  expect(sent.get('city')).toBe('Aracaju');
 });

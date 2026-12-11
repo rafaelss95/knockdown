@@ -15,17 +15,23 @@ export function TextAreaField(props: TextAreaFieldProps): ReactNode {
         name={props.name}
         onChange={(event) => props.onChange?.(event.currentTarget.value)}
         placeholder={props.placeholder}
+        readOnly={props.disabledReason != null}
         required={props.isRequired}
         rows={props.rowCount}
         value={props.value ?? undefined}
       />
-      {props.hint == null ? null : <p className="field-hint">{props.hint}</p>}
+      {hintOf(props) == null ? null : <p className="field-hint">{hintOf(props)}</p>}
     </div>
   );
 }
 
+function hintOf(props: TextAreaFieldProps): string | undefined {
+  return props.disabledReason ?? props.hint;
+}
+
 type TextAreaFieldProps = {
   defaultValue?: string | null | undefined;
+  disabledReason?: string | null | undefined;
   hint?: string | undefined;
   isRequired?: boolean | undefined;
   label: string;

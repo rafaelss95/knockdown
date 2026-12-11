@@ -46,7 +46,7 @@ export function TextInput(props: TextInputProps): ReactNode {
           <Tooltip label={disabledReason}>
             <div className="disabled-control">{input}</div>
           </Tooltip>
-          <input name={field.name} type="hidden" value={field.value ?? ''} />
+          <input name={field.name} type="hidden" value={field.value ?? field.defaultValue ?? ''} />
         </>
       )}
       {field.hint == null ? null : (

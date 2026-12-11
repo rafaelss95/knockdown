@@ -28,6 +28,7 @@ import {
   PurchaseStructure,
   ShareMode,
 } from '#source/domain/group.ts';
+import { ListingField } from '#source/domain/listing-reading.ts';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot.ts';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline.ts';
 import {
@@ -290,6 +291,9 @@ export const copy = {
   editCostLine: 'Editar ou remover esta linha',
   editDealTerms: 'Alterar estrutura e regra de saída',
   editLinks: 'Editar links',
+  editLot: 'Editar lote',
+  editLotNote:
+    'Alterações ficam registradas com autor e data, e o veredito é recalculado. O que veio da importação aparece bloqueado.',
   editSavedSearch: 'Editar busca salva',
   editScenario: 'Ajustar cenário',
   elevatorChip: 'Com elevador',
@@ -418,6 +422,7 @@ export const copy = {
   loadingMoreLots: 'Carregando mais lotes…',
   loadingMoreLotsFailed: 'Não deu para carregar mais lotes.',
   locationPending: 'Localização pendente',
+  lockedByImport: 'Veio da importação da CAIXA e fica bloqueado.',
   lotActivity: 'Tudo o que foi registrado neste lote',
   lotBids: 'Lances deste lote',
   lotFacts: 'Dados do lote e suas evidências',
@@ -645,6 +650,7 @@ export const copy = {
   saleType: 'Modalidade de venda',
   saleTypes: 'Modalidades de venda',
   save: 'Salvar',
+  saveChanges: 'Salvar alterações',
   saveThisSearch: 'Nova busca',
   savedSearch: 'Busca salva',
   scenario: 'Cenário',
@@ -815,6 +821,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
     'O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
   'list-report':
     'O navegador enviou o resumo da importação num formato que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
+  locked: 'Este dado veio da importação e não pode ser editado aqui.',
   member: 'Escolha um membro deste negócio e digite um aporte válido.',
   missing: 'Esta página não existe ou é de outro grupo.',
   'months-to-sale': 'Digite os meses até a venda como um número inteiro de zero ou mais.',
@@ -1300,6 +1307,51 @@ export function classifiedText(column: PipelineColumn, changedCount: number): st
 
 export function archivedLineText(date: string, name: string): string {
   return name.length === 0 ? `arquivado em ${date}` : `arquivado em ${date} por ${name}`;
+}
+
+export function listingFieldLabel(field: ListingField): string {
+  switch (field) {
+    case ListingField.ADDRESS:
+      return copy.street;
+    case ListingField.APPRAISAL:
+      return copy.appraisal;
+    case ListingField.BATHROOMS:
+      return copy.filterBathrooms;
+    case ListingField.BEDROOMS:
+      return copy.filterBedrooms;
+    case ListingField.CITY:
+      return copy.city;
+    case ListingField.DESCRIPTION:
+      return copy.description;
+    case ListingField.FLOOR:
+      return copy.floor;
+    case ListingField.KIND:
+      return copy.kind;
+    case ListingField.NEIGHBORHOOD:
+      return copy.neighborhood;
+    case ListingField.PARKING:
+      return copy.garage;
+    case ListingField.PRICE:
+      return copy.firstStagePrice;
+    case ListingField.PRIVATE_AREA:
+      return copy.privateAreaLabel;
+    case ListingField.RECORD_NUMBER:
+      return copy.recordNumberLabel;
+    case ListingField.SALE_TYPE:
+      return copy.saleType;
+    case ListingField.STATE:
+      return copy.state;
+    case ListingField.TOTAL_AREA:
+      return copy.totalAreaLabel;
+  }
+}
+
+export function editLotTitle(identifier: string): string {
+  return `Editar lote ${identifier}`;
+}
+
+export function editingSinceText(moment: string): string {
+  return `Editando um lote já registrado · ${moment}`;
 }
 
 export function moveReasonQuestion(column: PipelineColumn): string {

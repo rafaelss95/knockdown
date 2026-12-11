@@ -29,7 +29,7 @@ import { answerChecklistItem, recordReview } from '#source/application/diligence
 import { simulateGroup } from '#source/application/group-simulation.ts';
 import { restoreLot } from '#source/application/lot-archive.ts';
 import { recordLotField } from '#source/application/lot-fields.ts';
-import { updateDocuments } from '#source/application/opportunities.ts';
+import { editLot, updateDocuments } from '#source/application/opportunities.ts';
 import {
   moveCard,
   resumeAutomaticMoves,
@@ -59,6 +59,7 @@ import {
   parseFieldRequest,
   parseGroupSimulationRequest,
   parseMoveRequest,
+  parseNewLotRequest,
   parseRecordReadingRequest,
   parseReviewRequest,
   parseSaleTermsRequest,
@@ -89,6 +90,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.saveRecordReading, recordReading),
   route(endpoints.recordReview, review),
   route(endpoints.castVote, vote),
+  route(endpoints.editLot, edit),
   route(endpoints.moveCard, move),
   route(endpoints.restoreLot, restore),
   route(endpoints.undoMove, undoMove),
@@ -260,6 +262,12 @@ async function vote(context: ApiContext): Promise<Response> {
     request.subject,
     request.choice,
   );
+  return jsonResponse(await lotView(context, null));
+}
+
+async function edit(context: ApiContext): Promise<Response> {
+  const request = parseNewLotRequest(await jsonValue(context.request));
+  await editLot(context.ports, context.actor, opportunityIdOf(context), request);
   return jsonResponse(await lotView(context, null));
 }
 

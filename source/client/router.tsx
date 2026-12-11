@@ -7,6 +7,7 @@ import { GroupsScreen } from '#source/client/features/groups/groups-screen.tsx';
 import { HomeScreen } from '#source/client/features/home/home-screen.tsx';
 import { ImportScreen } from '#source/client/features/imports/imports-screen.tsx';
 import { DossierScreen } from '#source/client/features/lot/dossier-screen.tsx';
+import { EditLotScreen } from '#source/client/features/lot/edit-lot-screen.tsx';
 import { GroupSimulationScreen } from '#source/client/features/lot/group-simulation-screen.tsx';
 import { LotScreen } from '#source/client/features/lot/lot-screen.tsx';
 import { GroupLotsScreen } from '#source/client/features/lots/lots-screen.tsx';
@@ -34,6 +35,7 @@ export function ApplicationRoutes(): ReactNode {
       <Route element={<NewLotScreen />} path="/groups/:groupId/opportunities/new" />
       <Route element={<LotScreen />} path="/opportunities/:opportunityId" />
       <Route element={<DossierScreen />} path="/opportunities/:opportunityId/dossier" />
+      <Route element={<EditLotScreen />} path="/opportunities/:opportunityId/edit" />
       <Route
         element={<GroupSimulationScreen />}
         path="/opportunities/:opportunityId/group-simulation"

@@ -12,6 +12,7 @@ import {
   decisionSubjectLabel,
   evidenceLabel,
   linkKindLabel,
+  listingFieldLabel,
   lotFieldLabel,
   moveReasonLabel,
   professionLabel,
@@ -35,6 +36,7 @@ import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
 import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence.ts';
 import { EvidenceClass } from '#source/domain/evidence.ts';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group.ts';
+import { ListingField } from '#source/domain/listing-reading.ts';
 import { LotField } from '#source/domain/lot.ts';
 import { pipelineColumnNamed, MoveReason } from '#source/domain/pipeline.ts';
 import { Profession } from '#source/domain/review.ts';
@@ -167,6 +169,7 @@ function changeParts(activity: Activity): string[] {
     reason == null ? reasonText : moveReasonLabel(reason),
     labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
     listedLabels(textOf(activity, 'fields'), Object.values(LotField), lotFieldLabel),
+    listedLabels(textOf(activity, 'edited'), Object.values(ListingField), listingFieldLabel),
     listedLabels(textOf(activity, 'parts'), Object.values(SaleTermsPart), saleTermsPartLabel),
     listedLabels(textOf(activity, 'documents'), Object.values(LinkKind), linkKindLabel),
   ];

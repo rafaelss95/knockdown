@@ -49,6 +49,10 @@ export function membersPath(groupId: string): string {
   return `${APPLICATION_BASE}/groups/${groupId}/settings`;
 }
 
+export function editLotPath(opportunityId: string): string {
+  return `${APPLICATION_BASE}/opportunities/${opportunityId}/edit`;
+}
+
 export function dossierPath(opportunityId: string): string {
   return `${APPLICATION_BASE}/opportunities/${opportunityId}/dossier`;
 }

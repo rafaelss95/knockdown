@@ -472,6 +472,12 @@ An archived lot keeps its column, its scenario, its votes, and its history. The 
 
 Why: the old screens ask to clear a long list without losing what the group learned. Keeping the column means restoring a lot puts it back where the group left it, and refusing the whole request keeps a bulk action from moving only part of the selection.
 
+### D-83 The list owns what it filled
+
+`POST /api/opportunities/:opportunityId/lot` takes the fields of a new lot and saves the lot with them. A lot registered by hand accepts any change. On a lot from the CAIXA list, every part the list filled and the link are locked, so the request fails with the problem `locked` when it changes one of them, and the parts the list left empty can be filled. A member who disagrees with a value of the list records the field with its evidence on the lot page instead (FR-05).
+
+Why: the next import compares the lot with the list again, so a hand edit of a value the list owns would be overwritten or would hide a change of the list. Recording a field keeps who said it and why, and the import respects a confirmed field.
+
 ## Process
 
 ### D-70 The atelier guardrails apply here

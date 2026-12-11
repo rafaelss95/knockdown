@@ -74,6 +74,7 @@ A member uploads the CAIXA state list file (D-05). Knockdown reads it, validates
 A member creates an opportunity from any source by typing the fields of FR-04 and the source link. Each typed value starts as "reported" with the member as author (D-06).
 
 - A manual opportunity without a source link is saved and shows a task to add the link.
+- A member edits a registered lot from its page with the same form, filled with what the lot holds (D-83). Every part of a lot registered by hand can change. On a lot from the CAIXA list, what the list filled and the link stay locked, and the member fills only what the list left empty. The API refuses a change to a locked part. Saving records a version with the author, the date, and the changed parts, enters the feed, and recalculates the verdict. Saving without a change records nothing.
 
 ### FR-04 Opportunity fields
 

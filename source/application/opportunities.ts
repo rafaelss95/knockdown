@@ -1,15 +1,25 @@
 import type { LotAnalysis } from '#source/application/analysis.ts';
 import type { Opportunity, Person, Ports } from '#source/application/ports.ts';
 import type { Tally, VoteChoice } from '#source/domain/decision.ts';
+import type { LotEdit } from '#source/domain/lot-edit.ts';
 import type { Lot } from '#source/domain/lot.ts';
 import { requireGroup, requireOpportunity } from '#source/application/access.ts';
 import { AnalysisDepth, analyzeRecords, groupRecords } from '#source/application/analysis.ts';
+import { memberActivity } from '#source/application/audit.ts';
 import { ruleFor } from '#source/application/people.ts';
 import { automaticActivity, settleOpportunity } from '#source/application/pipeline-automation.ts';
 import { ActivityKind } from '#source/application/ports.ts';
 import { ValidationError } from '#source/application/validation-error.ts';
 import { DecisionSubject, tallyVotes } from '#source/domain/decision.ts';
 import { ShareMode } from '#source/domain/group.ts';
+import {
+  changedLotFields,
+  editedLot,
+  isLinkLocked,
+  lockedLotFields,
+  LotEditProblem,
+  recordedFieldsOf,
+} from '#source/domain/lot-edit.ts';
 import { PipelineColumn } from '#source/domain/pipeline.ts';
 import { emptyRecordReading } from '#source/domain/record-reading.ts';
 
@@ -20,6 +30,7 @@ export enum LinkKind {
 }
 
 const MANUAL_ORIGIN = 'manual';
+const EDIT_ORIGIN = 'edit';
 
 export async function createOpportunity(
   ports: Ports,
@@ -54,6 +65,46 @@ export async function createOpportunity(
     isAutomatic: false,
   });
   return opportunity;
+}
+
+export async function editLot(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  edit: LotEdit,
+): Promise<Opportunity> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const edited = editedLot(opportunity.lot, edit);
+  const changed = changedLotFields(opportunity.lot, edited);
+  const locked = lockedLotFields(opportunity.lot);
+  const isLinkChanged = edited.link !== opportunity.lot.link;
+  const isLockedChange =
+    changed.some((field) => locked.includes(field)) ||
+    (isLinkChanged && isLinkLocked(opportunity.lot));
+  if (isLockedChange) {
+    throw new ValidationError([LotEditProblem.LOCKED]);
+  }
+  if (changed.length === 0 && !isLinkChanged) {
+    return opportunity;
+  }
+  const now = ports.clock();
+  const updated = { ...opportunity, lot: edited, updatedAt: now };
+  await ports.opportunities.update(updated);
+  await ports.opportunities.addVersion(opportunity.id, {
+    authorName: actor.displayName,
+    changedFields: recordedFieldsOf(changed),
+    createdAt: now,
+    createdBy: actor.id,
+    lot: edited,
+    origin: EDIT_ORIGIN,
+  });
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.LOT_CHANGED, now, {
+      edited: changed.join(' '),
+      origin: EDIT_ORIGIN,
+    }),
+  );
+  return settleOpportunity(ports, updated);
 }
 
 export async function updateDocuments(
