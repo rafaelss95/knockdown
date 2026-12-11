@@ -3,6 +3,7 @@ import { SaleType } from '#source/domain/diligence.ts';
 import { ListingField, listingSuggestions } from '#source/domain/listing-reading.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 
+const QUOTE_LENGTH = 60;
 const LANCESE_PRICE_IN_CENTS = 72_000_000;
 const LANCESE_AREA_IN_SQUARE_DECIMETERS = 109_000;
 const PRIVATE_AREA_IN_SQUARE_DECIMETERS = 4425;
@@ -42,6 +43,8 @@ test('reads the values of an auctioneer page with the passage each came from', (
     '16.357 do 5º Ofício da Comarca de Aracaju',
   );
   expect(String(byField.get(ListingField.DESCRIPTION)?.value)).toMatch(/^lote no 14, da Quadra A/u);
+  expect(byField.get(ListingField.DESCRIPTION)?.quote).toMatch(/^Descrição: lote no 14.{20,}…$/u);
+  expect(byField.get(ListingField.DESCRIPTION)?.quote.length).toBeLessThanOrEqual(QUOTE_LENGTH);
   expect(byField.has(ListingField.BEDROOMS)).toBe(false);
 });
 

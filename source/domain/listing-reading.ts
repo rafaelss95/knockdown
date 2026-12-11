@@ -29,7 +29,7 @@ export enum ListingReadingStatus {
 const CENTS_PER_REAL = 100;
 const SHORT_WORD_LENGTH = 2;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
-const MAXIMUM_QUOTE_LENGTH = 120;
+const MAXIMUM_QUOTE_LENGTH = 60;
 const MAXIMUM_TEXT_LENGTH = 200;
 const MAXIMUM_DESCRIPTION_LENGTH = 2000;
 const money = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
@@ -198,7 +198,10 @@ function decimalOf(text: string): number | null {
 }
 
 function quoteOf(text: string): string {
-  return text.replaceAll(/\s+/gu, ' ').trim().slice(0, MAXIMUM_QUOTE_LENGTH);
+  const quote = text.replaceAll(/\s+/gu, ' ').trim();
+  return quote.length <= MAXIMUM_QUOTE_LENGTH
+    ? quote
+    : `${quote.slice(0, MAXIMUM_QUOTE_LENGTH - 1).trimEnd()}…`;
 }
 
 function titleCase(text: string): string {
