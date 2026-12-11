@@ -38,7 +38,7 @@ async function columnOf(ports: Ports, groupId: string, street: string): Promise<
 }
 
 function selectionBar(): HTMLElement {
-  return screen.getByText(/selecionados?$/u).closest('.selection-bar') ?? document.body;
+  return screen.getByText(/selecionados?$/u).closest('[data-look="toolbar"]') ?? document.body;
 }
 
 test('moves the chosen lots to a column and asks why when the move goes back', async () => {
@@ -50,6 +50,11 @@ test('moves the chosen lots to a column and asks why when the move goes back', a
   );
   fireEvent.click(lotCheck(second));
   expect(screen.getByText('2 lotes selecionados')).toBeVisible();
+  expect(lotCheck(second).closest('tr')).toHaveAttribute('data-selected', 'true');
+  expect(lotCheck(third).closest('tr')).not.toHaveAttribute('data-selected');
+  expect(selectionBar().compareDocumentPosition(lotCheck(third))).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(selectionBar()).getByRole('button', { name: 'Classificar' }));
   await expect(screen.findByText('Aplicar aos 2 selecionados')).resolves.toBeVisible();
@@ -126,6 +131,7 @@ test('chooses lots on the cards of a phone', async () => {
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
   expect(screen.getByText('1 lote selecionado')).toBeVisible();
+  expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
   expect(screen.queryByText(/selecionados?$/u)).toBeNull();
 });

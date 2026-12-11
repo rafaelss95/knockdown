@@ -233,16 +233,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
               />
             }
           />
-          <LotResults
-            filter={props.view.list.filter}
-            hasItems={props.view.list.page.items.length > 0}
-            isRefreshing={props.isRefreshing}
-            list={list}
-            listPath={listPath}
-            onChanged={props.onChanged}
-            selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
-            view={shownView}
-          />
           {shownChoice.size === 0 ? null : (
             <SelectionActions
               chosenIds={shownChoice}
@@ -254,6 +244,16 @@ function LotsContent(props: LotsContentProps): ReactNode {
               }}
             />
           )}
+          <LotResults
+            filter={props.view.list.filter}
+            hasItems={props.view.list.page.items.length > 0}
+            isRefreshing={props.isRefreshing}
+            list={list}
+            listPath={listPath}
+            onChanged={props.onChanged}
+            selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
+            view={shownView}
+          />
           <TextLink href={archivedPath(props.groupId)} size={TextSize.SMALL}>
             {copy.archivedLots}
           </TextLink>

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import type { IconKind } from '#source/client/design-system/icon.tsx';
+import { Box, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
 import { Icon } from '#source/client/design-system/icon.tsx';
-import { Text, TextWeight } from '#source/client/design-system/typography.tsx';
+import { Space, Stack } from '#source/client/design-system/layout.tsx';
+import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography.tsx';
 
 export enum CalloutTone {
   DANGER = 'danger',
@@ -9,23 +11,34 @@ export enum CalloutTone {
 }
 
 export function Callout(props: CalloutProps): ReactNode {
+  const title =
+    props.title == null ? null : (
+      <>
+        <Text weight={TextWeight.SEMIBOLD}>{props.title}</Text>{' '}
+      </>
+    );
   return (
-    <div
-      className="callout"
-      data-tone={props.tone === CalloutTone.DANGER ? CalloutTone.DANGER : undefined}
-      role={props.isAlert === true ? 'alert' : undefined}
+    <Box
+      isAlert={props.isAlert}
+      look={BoxLook.CALLOUT}
+      tone={props.tone === CalloutTone.DANGER ? BoxTone.DANGER : BoxTone.WARNING}
     >
       {props.icon == null ? null : <Icon kind={props.icon} />}
-      <div className="callout-body">
-        {props.title == null ? null : (
+      <Stack gap={Space.XSMALL} isGrowing>
+        {typeof props.children === 'string' ? (
+          <Paragraph>
+            {title}
+            {props.children}
+          </Paragraph>
+        ) : (
           <>
-            <Text weight={TextWeight.SEMIBOLD}>{props.title}</Text>{' '}
+            {title}
+            {props.children}
           </>
         )}
-        {props.children}
-      </div>
+      </Stack>
       {props.action}
-    </div>
+    </Box>
   );
 }
 

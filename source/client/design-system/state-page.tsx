@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { Box, BoxLook } from '#source/client/design-system/box.tsx';
 
 export function StatePage(props: StatePageProps): ReactNode {
   return (
-    <div className="state-page" role={props.isAlert === true ? 'alert' : undefined}>
+    <Box isAlert={props.isAlert} look={BoxLook.STATE}>
       {props.children}
-    </div>
+    </Box>
   );
 }
 

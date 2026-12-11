@@ -213,6 +213,7 @@ function LotCard(props: LotCardProps): ReactNode {
     <MediaCard
       chip={analysis.upcomingStage == null ? null : stageLabel(analysis.upcomingStage.stageNumber)}
       href={lotPath(opportunity.id)}
+      isSelected={props.selection.chosenIds.has(opportunity.id)}
       label={lotHeadline(lot)}
       photo={{
         alt: `${copy.lotPhoto} ${lotTitle(lot)}`,

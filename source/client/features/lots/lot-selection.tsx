@@ -82,7 +82,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   return (
     <>
       <SelectionBar count={selectedLotsText(opportunityIds.length)}>
-        <Menu align={MenuAlignment.END} label={copy.classify} look={MenuTriggerLook.BUTTON}>
+        <Menu align={MenuAlignment.START} label={copy.classify} look={MenuTriggerLook.PRIMARY}>
           <MenuNote>{applyToSelectedText(opportunityIds.length)}</MenuNote>
           {classifyColumns.map((column) => (
             <MenuAction key={column} onClick={() => void classify(column, '')}>

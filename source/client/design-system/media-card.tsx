@@ -12,7 +12,7 @@ export function MediaCard(props: MediaCardProps): ReactNode {
   const [isBroken, setIsBroken] = useState(false);
   const source = isBroken ? null : props.photo.source;
   return (
-    <li className="media-card">
+    <li className="media-card" data-selected={props.isSelected === true ? 'true' : undefined}>
       <CoverLink href={props.href} label={props.label} />
       <div className="media-card-photo">
         {source == null || source.length === 0 ? (
@@ -51,6 +51,7 @@ type MediaCardProps = {
   children: ReactNode;
   chip?: string | null | undefined;
   href: string;
+  isSelected?: boolean | undefined;
   label: string;
   photo: MediaCardPhoto;
 };

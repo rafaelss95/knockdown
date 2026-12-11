@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Box, BoxLook, BoxTone } from '#source/client/design-system/box.tsx';
 
 export enum AccentTone {
   DANGER = 'danger',
@@ -9,10 +10,23 @@ export enum AccentTone {
 
 export function AccentBlock(props: AccentBlockProps): ReactNode {
   return (
-    <div className="accent-block" data-tone={props.tone}>
+    <Box look={BoxLook.ACCENT} tone={boxToneOf(props.tone)}>
       {props.children}
-    </div>
+    </Box>
   );
+}
+
+function boxToneOf(tone: AccentTone): BoxTone {
+  switch (tone) {
+    case AccentTone.DANGER:
+      return BoxTone.DANGER;
+    case AccentTone.NEUTRAL:
+      return BoxTone.NEUTRAL;
+    case AccentTone.SUCCESS:
+      return BoxTone.SUCCESS;
+    case AccentTone.WARNING:
+      return BoxTone.WARNING;
+  }
 }
 
 type AccentBlockProps = {

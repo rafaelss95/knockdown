@@ -1,6 +1,11 @@
 import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { ButtonContent, ButtonSize, buttonLook } from '#source/client/design-system/button.tsx';
+import {
+  ButtonContent,
+  buttonLook,
+  ButtonSize,
+  ButtonTone,
+} from '#source/client/design-system/button.tsx';
 import { Icon, IconKind } from '#source/client/design-system/icon.tsx';
 import { Tooltip } from '#source/client/design-system/tooltip.tsx';
 import {
@@ -21,6 +26,7 @@ export enum MenuAlignment {
 export enum MenuTriggerLook {
   BUTTON = 'button',
   CHIP = 'chip',
+  PRIMARY = 'primary',
   SELECTOR = 'selector',
 }
 
@@ -155,8 +161,10 @@ function eventTarget(event: Event | undefined): Node | null {
 
 function MenuTrigger(props: MenuTriggerProps): ReactNode {
   switch (props.look) {
-    case MenuTriggerLook.BUTTON: {
-      const look = buttonLook(undefined, ButtonSize.SMALL);
+    case MenuTriggerLook.BUTTON:
+    case MenuTriggerLook.PRIMARY: {
+      const tone = props.look === MenuTriggerLook.PRIMARY ? ButtonTone.PRIMARY : undefined;
+      const look = buttonLook(tone, ButtonSize.SMALL);
       return (
         <BaseMenu.Trigger className={look.className} data-size={look.size}>
           <ButtonContent icon={props.icon} trailingIcon={IconKind.CHEVRON_DOWN}>
