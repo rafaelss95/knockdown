@@ -2,19 +2,17 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { editLot } from '#source/client/api/lots';
-import { copy, editingSinceText, editLotTitle } from '#source/client/copy';
+import { copy, editLotTitle } from '#source/client/copy';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon } from '#source/client/design-system/icon';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { newLotFrom } from '#source/client/features/common/new-lot-request';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { formatShortMoment } from '#source/client/format';
 
 export const EDIT_LOT_ROUTE = 'edit-lot';
-const NewLotFields = lazy(async () =>
-  import('#source/client/features/common/new-lot-fields').then((module) => ({
-    default: module.NewLotFields,
+const EditLotBody = lazy(async () =>
+  import('#source/client/features/lot/edit-lot-body').then((module) => ({
+    default: module.EditLotBody,
   })),
 );
 
@@ -36,10 +34,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
-      <NewLotFields groupId={opportunity.groupId} saved={opportunity.lot} />
-      <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
-        {editingSinceText(formatShortMoment(opportunity.updatedAt))}
-      </Paragraph>
+      <EditLotBody opportunity={opportunity} />
     </FormDialog>
   );
 }

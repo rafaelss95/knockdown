@@ -43,6 +43,7 @@ import {
 } from '#source/checks/import-rules';
 import { labelProblems } from '#source/checks/label-rules';
 import { languageProblems } from '#source/checks/language-rules';
+import { lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
 import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
 import { nativeControlProblems } from '#source/checks/native-control-rules';
@@ -68,6 +69,7 @@ export function checkSourceRules(root: string): readonly string[] {
   let clientCss = '';
   problems.push(...architectureProblems(root));
   problems.push(...clientDomainProblems(root));
+  problems.push(...lazyDialogProblems(root));
   problems.push(...importCycleProblems(root));
   problems.push(...nullComparisonProblems(root));
   problems.push(...fileExtensionProblems(root));
