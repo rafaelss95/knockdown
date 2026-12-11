@@ -13,6 +13,7 @@ import { Verdict } from '#source/domain/verdict.ts';
 
 const THIRD_PAGE_NUMBER = 3;
 const FOURTH_FLOOR_NUMBER = 4;
+const MAXIMUM_FLOOR_NUMBER = 99;
 
 test('writes every filter and the page into the query and reads them back', () => {
   const filter = {
@@ -45,6 +46,11 @@ test('writes every filter and the page into the query and reads them back', () =
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
+});
+
+test('ignores a floor outside zero to ninety-nine', () => {
+  expect(listFilterFrom(new URLSearchParams('floor=100')).floorNumber).toBeNull();
+  expect(listFilterFrom(new URLSearchParams('floor=99')).floorNumber).toBe(MAXIMUM_FLOOR_NUMBER);
 });
 
 test('reads the old ground floor check as floor zero', () => {

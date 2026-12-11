@@ -7,7 +7,6 @@ import type { FormSubmit } from '#source/client/forms.ts';
 import type { CardDrag } from '#source/client/parts/card-drag.ts';
 import type { BoardView } from '#source/contract/api.ts';
 import type { OpportunityListItem } from '#source/contract/shared.ts';
-import type { BoardColumn } from '#source/domain/board.ts';
 import { loadBoard } from '#source/client/api/groups.ts';
 import { moveCard } from '#source/client/api/lots.ts';
 import { problemsOf } from '#source/client/api/transport.ts';
@@ -16,6 +15,7 @@ import {
   boardRuleLabel,
   boardSummaryText,
   copy,
+  discardedCountText,
   movedText,
   moveCardLabel,
   moveReasonQuestion,
@@ -28,7 +28,7 @@ import { lotTitle } from '#source/client/lot-summary.ts';
 import { usePageTitle } from '#source/client/page-title.ts';
 import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/parts/button.tsx';
 import { useCardDrag } from '#source/client/parts/card-drag.ts';
-import { ModalDialog } from '#source/client/parts/dialog.tsx';
+import { ModalDialog, Sheet } from '#source/client/parts/dialog.tsx';
 import { TextField } from '#source/client/parts/fields.tsx';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { Loaded } from '#source/client/parts/loaded.tsx';
@@ -42,10 +42,42 @@ import { TriageRules } from '#source/client/parts/triage-rules.tsx';
 import { verdictIcon } from '#source/client/parts/verdict-badge.tsx';
 import { lotPath } from '#source/client/paths.ts';
 import { verdictTone } from '#source/client/verdict-summary.ts';
-import { boardColumns, manualMoveProblem } from '#source/domain/board.ts';
+import { BoardColumn, boardColumns, manualMoveProblem } from '#source/domain/board.ts';
 
 const MENU_OFFSET_IN_PIXELS = 6;
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
+const boardLanes: readonly BoardLane[] = [
+  {
+    columns: [BoardColumn.DISCOVERED],
+    label: copy.laneTriage,
+    note: boardRuleLabel(BoardColumn.DISCOVERED),
+    target: BoardColumn.DISCOVERED,
+  },
+  {
+    columns: [BoardColumn.IN_ANALYSIS, BoardColumn.DILIGENCE],
+    label: copy.laneAnalysis,
+    note: copy.laneAnalysisNote,
+    target: BoardColumn.IN_ANALYSIS,
+  },
+  {
+    columns: [BoardColumn.READY_TO_BID],
+    label: copy.laneReady,
+    note: boardRuleLabel(BoardColumn.READY_TO_BID),
+    target: BoardColumn.READY_TO_BID,
+  },
+  {
+    columns: [BoardColumn.BID_PLACED, BoardColumn.WON],
+    label: copy.laneBid,
+    note: copy.laneBidNote,
+    target: BoardColumn.BID_PLACED,
+  },
+];
+const discardedLane: BoardLane = {
+  columns: [BoardColumn.DISCARDED],
+  label: copy.discardedLots,
+  note: boardRuleLabel(BoardColumn.DISCARDED),
+  target: BoardColumn.DISCARDED,
+};
 
 export function BoardScreen(): ReactNode {
   const params = useParams();
@@ -72,6 +104,7 @@ function BoardContent(props: BoardContentProps): ReactNode {
       <PageHeader
         actions={
           <>
+            <DiscardedLots moves={moves} />
             <NewLotDialog
               groupId={props.groupId}
               triggerSize={ButtonSize.SMALL}
@@ -80,7 +113,7 @@ function BoardContent(props: BoardContentProps): ReactNode {
             <TriageRules groupId={props.groupId} />
           </>
         }
-        subtitle={boardSummaryText(view.items.length, boardColumns().length)}
+        subtitle={boardSummaryText(view.items.length, boardLanes.length)}
         title={copy.triage}
       />
       {isPaused ? (
@@ -99,8 +132,8 @@ function BoardContent(props: BoardContentProps): ReactNode {
         {moves.announcement()}
       </p>
       <div className="board" data-dragging={moves.drag.draggedId() == null ? undefined : 'true'}>
-        {boardColumns().map((column) => (
-          <BoardColumnSection key={column} column={column} moves={moves} />
+        {boardLanes.map((lane) => (
+          <BoardLaneSection key={lane.target} lane={lane} moves={moves} />
         ))}
       </div>
       <ReasonDialog items={view.items} moves={moves} />
@@ -108,26 +141,33 @@ function BoardContent(props: BoardContentProps): ReactNode {
   );
 }
 
-function BoardColumnSection(props: BoardColumnProps): ReactNode {
-  const items = props.moves.itemsIn(props.column);
-  const isTarget = props.moves.isDropTarget(props.column);
+function BoardLaneSection(props: BoardLaneProps): ReactNode {
+  const { lane } = props;
+  const items = lane.columns.flatMap((column) => props.moves.itemsIn(column));
+  const isTarget = props.moves.isDropTarget(lane.target, lane.columns);
   return (
     <section
       className="board-column"
-      data-column={props.column}
+      data-column={lane.target}
       data-drop-target={isTarget ? 'true' : undefined}
+      data-empty={items.length === 0 ? 'true' : undefined}
     >
       <header className="board-column-head">
         <div className="board-column-line">
-          <h2 className="board-column-name">{boardColumnLabel(props.column)}</h2>
+          <h2 className="board-column-name">{lane.label}</h2>
           <span className="board-column-count">{items.length}</span>
         </div>
-        <p className="board-column-rule">{boardRuleLabel(props.column)}</p>
+        <p className="board-column-rule">{lane.note}</p>
       </header>
       <ul className="cards">
         <AnimatePresence initial={false}>
           {items.map((item) => (
-            <BoardCard key={item.opportunity.id} item={item} moves={props.moves} />
+            <BoardCard
+              key={item.opportunity.id}
+              item={item}
+              moves={props.moves}
+              showsColumn={lane.columns.length > 1}
+            />
           ))}
           {isTarget ? (
             <motion.li
@@ -145,6 +185,40 @@ function BoardColumnSection(props: BoardColumnProps): ReactNode {
         </AnimatePresence>
       </ul>
     </section>
+  );
+}
+
+function DiscardedLots(props: DiscardedLotsProps): ReactNode {
+  const [isOpen, setIsOpen] = useState(false);
+  const items = props.moves.itemsIn(BoardColumn.DISCARDED);
+  return (
+    <>
+      <Button
+        icon={IconKind.STOP}
+        isExpanded={isOpen}
+        onClick={() => setIsOpen(true)}
+        size={ButtonSize.SMALL}
+        tone={ButtonTone.SECONDARY}
+      >
+        {discardedCountText(items.length)}
+      </Button>
+      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} title={copy.discardedLots}>
+        {items.length === 0 ? (
+          <p className="muted">{copy.discardedEmpty}</p>
+        ) : (
+          <ul className="cards">
+            {items.map((item) => (
+              <BoardCard
+                key={item.opportunity.id}
+                item={item}
+                moves={props.moves}
+                showsColumn={false}
+              />
+            ))}
+          </ul>
+        )}
+      </Sheet>
+    </>
   );
 }
 
@@ -184,6 +258,7 @@ function BoardCard(props: BoardCardProps): ReactNode {
         </span>
         <span className="card-title">{title}</span>
         <span className="card-price">{moneyOrDash(lot.priceInCents)}</span>
+        {props.showsColumn ? <span className="card-stage">{boardColumnLabel(current)}</span> : null}
       </a>
       <StageDeadline
         showsMissing={false}
@@ -280,6 +355,10 @@ function eventTarget(event: Event | undefined): Node | null {
   return target instanceof Node ? target : null;
 }
 
+function laneOf(column: BoardColumn): BoardLane {
+  return boardLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
+}
+
 function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves {
   const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, BoardColumn>>(new Map());
   const [pending, setPending] = useState<PendingMove | null>(null);
@@ -344,7 +423,7 @@ function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves {
   };
   const drag = useCardDrag((opportunityId, column) => {
     const item = items.find((each) => each.opportunity.id === opportunityId);
-    if (item == null || columnOf(item) === column) {
+    if (item == null || laneOf(columnOf(item)).target === column) {
       return;
     }
     request(item, column);
@@ -363,10 +442,10 @@ function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves {
     },
     columnOf,
     drag,
-    isDropTarget: (column) => {
+    isDropTarget: (column, laneColumns) => {
       const opportunityId = drag.draggedId();
       const item = items.find((each) => each.opportunity.id === opportunityId);
-      return item != null && drag.target() === column && columnOf(item) !== column;
+      return item != null && drag.target() === column && !laneColumns.includes(columnOf(item));
     },
     itemsIn: (column) => items.filter((item) => columnOf(item) === column),
     move,
@@ -384,8 +463,19 @@ function useBoardMoves(items: readonly OpportunityListItem[]): BoardMoves {
   };
 }
 
-type BoardColumnProps = {
-  column: BoardColumn;
+type BoardLane = {
+  columns: readonly BoardColumn[];
+  label: string;
+  note: string;
+  target: BoardColumn;
+};
+
+type BoardLaneProps = {
+  lane: BoardLane;
+  moves: BoardMoves;
+};
+
+type DiscardedLotsProps = {
   moves: BoardMoves;
 };
 
@@ -398,6 +488,7 @@ type BoardContentProps = {
 type BoardCardProps = {
   item: OpportunityListItem;
   moves: BoardMoves;
+  showsColumn: boolean;
 };
 
 type BoardMoves = {
@@ -409,7 +500,7 @@ type BoardMoves = {
   closeReason: () => void;
   columnOf: (item: OpportunityListItem) => BoardColumn;
   drag: CardDrag;
-  isDropTarget: (column: BoardColumn) => boolean;
+  isDropTarget: (column: BoardColumn, laneColumns: readonly BoardColumn[]) => boolean;
   itemsIn: (column: BoardColumn) => readonly OpportunityListItem[];
   move: (item: OpportunityListItem, to: BoardColumn, reason: string) => Promise<void>;
   pending: () => PendingMove | null;

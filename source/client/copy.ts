@@ -185,6 +185,7 @@ export const copy = {
   checkThisPart: 'Confira esta parte do formulário:',
   checkedAgain: 'Conferido de novo, nada mudou',
   checklist: 'Checklist de diligência',
+  chooseOption: 'Selecione',
   chooseState: 'Escolha o estado',
   cities: 'Cidades, separadas por vírgula',
   city: 'Cidade',
@@ -261,6 +262,8 @@ export const copy = {
   discardText:
     'Tem certeza que deseja descartar o que preencheu? O formulário fecha e os dados digitados se perdem.',
   discardTitle: 'Descartar alterações?',
+  discardedEmpty: 'Nenhum lote descartado.',
+  discardedLots: 'Descartados',
   discount: 'Desconto',
   district: 'Bairro',
   districtAboveWarning:
@@ -341,7 +344,7 @@ export const copy = {
     'Um grupo reúne sócios que dividem a compra. Você entra num grupo por convite enviado por um sócio, para o seu e-mail. Não há página pública.',
   firstGroupTitle: 'Você ainda não está em nenhum grupo',
   floor: 'Andar',
-  floorHint: 'Só número inteiro. 0 indica térreo.',
+  floorHint: 'Número inteiro de 0 a 99. 0 indica térreo.',
   foreignListHelp:
     'O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:',
   foreignListTitle: 'Este arquivo não é uma lista da CAIXA',
@@ -383,6 +386,12 @@ export const copy = {
   kind: 'Tipo de imóvel',
   kinds: 'Tipos de imóvel',
   label: 'Nome',
+  laneAnalysis: 'Em análise',
+  laneAnalysisNote: 'Passou na triagem e está em análise ou diligência',
+  laneBid: 'Lance',
+  laneBidNote: 'Lance dado ou lote arrematado',
+  laneReady: 'Pronto para lance',
+  laneTriage: 'A triar',
   lastRun: 'Última execução',
   latestListMissing: 'Fora da última lista',
   layoutChoice: 'Forma de mostrar os lotes',
@@ -448,6 +457,7 @@ export const copy = {
   nextPage: 'Próxima',
   note: 'Observação',
   notesPrefix: 'Obs.:',
+  nothingPending: 'Nada pendente para conferir.',
   noticeKind: 'Tipo de edital',
   noticeLink: 'Link do edital',
   occupancy: 'Ocupação declarada',
@@ -509,6 +519,7 @@ export const copy = {
   pausedTitle: 'Automação pausada',
   paymentMethod: 'Forma de pagamento',
   paymentRules: 'Regras de pagamento',
+  pendingTitle: 'Pendências',
   perSquareMeter: '/m²',
   perYear: 'ao ano',
   photoMissing: 'Foto indisponível',
@@ -532,6 +543,7 @@ export const copy = {
   profitShare: 'Parte do lucro',
   propertyNumber: 'Número do imóvel',
   propertyRecordLink: 'Link da matrícula',
+  propertySummary: 'Resumo do imóvel',
   propertyTaxSteps:
     'Ainda não há conexão com a prefeitura. Consulte o imóvel no portal da prefeitura e registre cada ano com o valor principal, a multa e os juros.',
   purchaseStructure: 'Estrutura da compra',
@@ -747,6 +759,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
     'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',
   field: 'Escolha o dado a registrar e como ele é conhecido.',
   file: 'Escolha o arquivo da lista da CAIXA para importar.',
+  floor: 'Digite um andar de 0 a 99.',
   'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
   label: 'Digite um nome para a linha de custo.',
   'list-part':
@@ -1612,6 +1625,25 @@ export function stateNameOf(code: string): string {
   return stateNames[code] ?? code;
 }
 
+export function missingDataText(count: number): string {
+  return count === 1 ? '1 dado faltando' : `${String(count)} dados faltando`;
+}
+
+export function missingLinksText(count: number): string {
+  return count === 1 ? '1 link faltando' : `${String(count)} links faltando`;
+}
+
+export function answerText(isTrue: boolean | null): string {
+  if (isTrue == null) {
+    return copy.emptyCell;
+  }
+  return isTrue ? copy.answerFor : copy.answerAgainst;
+}
+
+export function discardedCountText(count: number): string {
+  return `${copy.discardedLots} (${String(count)})`;
+}
+
 export function removeSearchText(name: string): string {
   return `Tem certeza que deseja remover a busca ${name}? Ela sai de Minhas buscas em todos os aparelhos.`;
 }
@@ -1897,7 +1929,7 @@ export function auctionWithinText(dayCount: number): string {
 }
 
 export function boardSummaryText(lotCount: number, columnCount: number): string {
-  return `${lotCountText(lotCount)} · ${String(columnCount)} colunas · cada coluna mostra a sua regra de entrada`;
+  return `${lotCountText(lotCount)} · ${String(columnCount)} etapas · cada etapa mostra a sua regra de entrada`;
 }
 
 export function bidsSummaryText(bidCount: number, aboveCeilingCount: number): string {

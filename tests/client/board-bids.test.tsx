@@ -6,10 +6,10 @@ import { apiClient } from '#tests/support/api-client.ts';
 import { referenceDeal } from '#tests/support/deal-setup.ts';
 
 const FIRST_EMAIL = 'first@example.test';
-const COLUMN_COUNT = 7;
+const COLUMN_COUNT = 4;
 const HIGH_BID_IN_CENTS = 12_000_000;
 
-test('shows every column of the board with the lot in its own', async () => {
+test('shows every lane of the triage with the lot in its own', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/board`);
@@ -17,7 +17,7 @@ test('shows every column of the board with the lot in its own', async () => {
   expect(card).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = card.closest('section') ?? document.body;
-  expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent('Descoberto');
+  expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent('A triar');
   expect(card).toHaveTextContent('R$ 78.556,78');
   expect(within(appBar()).getByRole('link', { name: 'Triagem' })).toHaveAttribute(
     'href',

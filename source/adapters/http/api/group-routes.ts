@@ -71,7 +71,7 @@ import { listFilterFrom, listQuery, pageNumberFrom } from '#source/contract/list
 import { calendarDateOf } from '#source/domain/calendar.ts';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision.ts';
 import { SaleType } from '#source/domain/diligence.ts';
-import { LotSource, PropertyKind } from '#source/domain/lot.ts';
+import { isFloorNumber, LotSource, PropertyKind } from '#source/domain/lot.ts';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
@@ -360,13 +360,17 @@ function newLotFrom(body: JsonBody): NewLotRequest {
   if (!/^[A-Z]{2}$/u.test(state)) {
     throw new ValidationError(['state']);
   }
+  const floorNumber = bodyInteger(body, 'floorNumber');
+  if (floorNumber != null && !isFloorNumber(floorNumber)) {
+    throw new ValidationError(['floor']);
+  }
   return {
     address: bodyText(body, 'address'),
     appraisalValueInCents: bodyInteger(body, 'appraisalValueInCents'),
     city: bodyText(body, 'city'),
     description: bodyText(body, 'description'),
     district: bodyText(body, 'district'),
-    floorNumber: bodyInteger(body, 'floorNumber'),
+    floorNumber,
     kind: bodyEnum(body, 'kind', Object.values(PropertyKind)),
     link: bodyText(body, 'link'),
     priceInCents: bodyInteger(body, 'priceInCents'),

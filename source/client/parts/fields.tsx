@@ -5,7 +5,7 @@ import { Input } from '@base-ui/react/input';
 import { Slider } from '@base-ui/react/slider';
 import { useId, useState } from 'react';
 import type { SelectOption } from '#source/client/parts/select.tsx';
-import { rangeText } from '#source/client/copy.ts';
+import { copy, rangeText } from '#source/client/copy.ts';
 import { Icon, IconKind } from '#source/client/parts/icon.tsx';
 import { MultipleSelect, Select } from '#source/client/parts/select.tsx';
 import { Tooltip } from '#source/client/parts/tooltip.tsx';
@@ -35,12 +35,14 @@ export function TextField(props: TextFieldProps): ReactNode {
       inputMode={inputModeOf(props.kind)}
       onInput={(event) => {
         const field = event.currentTarget;
-        const cleaned = cleanedText(props.kind, field.value);
+        const cleaned = cleanedText(props.kind, field.value).slice(0, props.maximumLength);
         if (cleaned !== field.value) {
           field.value = cleaned;
         }
       }}
-      onValueChange={(next) => props.onChange?.(cleanedText(props.kind, next))}
+      onValueChange={(next) =>
+        props.onChange?.(cleanedText(props.kind, next).slice(0, props.maximumLength))
+      }
       placeholder={props.placeholder}
       required={props.isRequired}
       type={inputTypeOf(props.kind)}
@@ -156,7 +158,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
           name={props.name}
           onChange={props.onChange}
           options={props.options}
-          placeholder={props.placeholder}
+          placeholder={props.placeholder ?? copy.chooseOption}
           value={props.value}
         />
       ) : (
@@ -167,7 +169,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
                 id={id}
                 isDisabled
                 options={props.options}
-                placeholder={props.placeholder}
+                placeholder={props.placeholder ?? copy.chooseOption}
                 value={props.value}
               />
             </div>
@@ -522,6 +524,7 @@ type TextFieldProps = {
   isRequired?: boolean | undefined;
   kind?: TextKind | undefined;
   label: string;
+  maximumLength?: number | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;

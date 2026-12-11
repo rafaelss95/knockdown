@@ -1,5 +1,7 @@
 import type { SaleType } from '#source/domain/diligence.ts';
 
+const MAXIMUM_FLOOR_NUMBER = 99;
+
 export enum LotField {
   APPRAISAL_VALUE = 'appraisal-value',
   BATHROOMS = 'bathrooms',
@@ -23,6 +25,10 @@ export enum PropertyKind {
   HOUSE = 'house',
   LAND = 'land',
   OTHER = 'other',
+}
+
+export function isFloorNumber(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0 && value <= MAXIMUM_FLOOR_NUMBER;
 }
 
 export function normalizedPlaceName(text: string): string {

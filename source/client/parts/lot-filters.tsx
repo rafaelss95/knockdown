@@ -89,6 +89,7 @@ const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
   value: saleType,
 }));
 const COUNT_CHOICE_COUNT = 4;
+const FLOOR_DIGIT_COUNT = 2;
 const stateOptions: readonly SelectOption[] = [
   { label: copy.anyCount, value: ANY_VALUE },
   ...stateCodes
@@ -426,6 +427,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
               hint={copy.floorHint}
               kind={TextKind.NUMERIC}
               label={copy.floor}
+              maximumLength={FLOOR_DIGIT_COUNT}
               name={ListQueryName.FLOOR}
               placeholder={copy.anyCount}
             />

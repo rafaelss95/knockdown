@@ -136,6 +136,8 @@ test('keeps only digits in number fields and shapes the CEP as it is typed', asy
   await screen.findByRole('heading', { name: 'Registrar lote' });
   type('Andar', '1a2º');
   expect(screen.getByLabelText('Andar')).toHaveValue('12');
+  type('Andar', '123');
+  expect(screen.getByLabelText('Andar')).toHaveValue('12');
   type('Número', 'S/N');
   expect(screen.getByLabelText('Número')).toHaveValue('');
   type('Preço', 'R$ 1.200,50x');

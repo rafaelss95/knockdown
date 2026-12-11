@@ -25,6 +25,7 @@ import { SaleType } from '#source/domain/diligence.ts';
 import { PropertyKind } from '#source/domain/lot.ts';
 
 const STATE_CODE_LENGTH = 2;
+const FLOOR_DIGIT_COUNT = 2;
 const emptyPlace: Place = { address: '', city: '', district: '', state: '' };
 const emptyCities: StateCities = { names: [], state: '' };
 const placeParts = ['address', 'city', 'district', 'state'] as const;
@@ -225,6 +226,7 @@ export function NewLotFields(): ReactNode {
           hint={copy.floorHint}
           kind={TextKind.NUMERIC}
           label={copy.floor}
+          maximumLength={FLOOR_DIGIT_COUNT}
           name="floorNumber"
         />
       ) : null}

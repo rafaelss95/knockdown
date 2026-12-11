@@ -29,6 +29,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   );
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${opportunity?.id ?? ''}`);
+  fireEvent.click(await screen.findByRole('tab', { name: 'Conferir' }));
   const heading = await screen.findByRole('heading', {
     level: 2,
     name: 'Comparáveis de mercado',

@@ -25,6 +25,7 @@ import { LotFacts } from '#source/client/parts/lot-facts.tsx';
 import { LotHeader } from '#source/client/parts/lot-header.tsx';
 import { HistoryPanel, LotActivityPanel } from '#source/client/parts/lot-records.tsx';
 import { MovePanel } from '#source/client/parts/move-panel.tsx';
+import { PendingPanel, PropertySummary } from '#source/client/parts/property-summary.tsx';
 import { RecordReadingPanel } from '#source/client/parts/record-reading-panel.tsx';
 import { ResultsPanel, ScenarioCasesPanel } from '#source/client/parts/results-panel.tsx';
 import { ReviewsPanel } from '#source/client/parts/reviews-panel.tsx';
@@ -78,6 +79,14 @@ function LotContent(props: LotContentProps): ReactNode {
     setTab(LotTab.DECIDE);
     setIsRecordingBid(true);
   };
+  const check = (headingId: string): void => {
+    setTab(LotTab.CHECK);
+    requestAnimationFrame(() => {
+      document
+        .querySelector(`#${headingId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
   return (
     <>
       <LotHeader onRegisterBid={registerBid} onView={props.onView} view={props.view} />
@@ -93,6 +102,7 @@ function LotContent(props: LotContentProps): ReactNode {
             />
             <CeilingPanel view={props.view} />
             <DecisionPanel onView={props.onView} view={props.view} />
+            <DealPanel onView={props.onView} view={props.view} />
             <TasksPanel view={props.view} />
             <BidsPanel
               isRecording={isRecordingBid}
@@ -102,33 +112,34 @@ function LotContent(props: LotContentProps): ReactNode {
             />
           </div>
           <aside aria-label={copy.tabDecide} className="lot-side">
-            <LotFacts onView={props.onView} view={props.view} />
-            <DocumentsPanel onView={props.onView} view={props.view} />
+            <PropertySummary view={props.view} />
+            <PendingPanel onCheck={check} view={props.view} />
             <ScenarioCasesPanel analysis={props.view.analysis} />
             <ScenarioForm
               onView={props.onView}
               opportunityId={props.opportunityId}
               scenario={props.view.analysis.scenario}
             />
-            <DebtsPanel onView={props.onView} view={props.view} />
-            <ComparablesPanel onView={props.onView} view={props.view} />
-            <RecordReadingPanel onView={props.onView} view={props.view} />
             <AfterAuctionPanel view={props.view} />
-            <ChecklistPanel onView={props.onView} view={props.view} />
-            <ReviewsPanel onView={props.onView} view={props.view} />
-            <DealPanel onView={props.onView} view={props.view} />
           </aside>
         </div>
       ) : (
         <div className="lot-columns">
           <div className="lot-main">
+            <LotFacts onView={props.onView} view={props.view} />
+            <DocumentsPanel onView={props.onView} view={props.view} />
+            <RecordReadingPanel onView={props.onView} view={props.view} />
+            <SaleTermsPanel onView={props.onView} view={props.view} />
+            <DebtsPanel onView={props.onView} view={props.view} />
+            <ChecklistPanel onView={props.onView} view={props.view} />
+            <ReviewsPanel onView={props.onView} view={props.view} />
+            <ComparablesPanel onView={props.onView} view={props.view} />
             <ResultsPanel analysis={props.view.analysis} />
             <CostSheet
               analysis={props.view.analysis}
               onView={props.onView}
               opportunityId={props.opportunityId}
             />
-            <SaleTermsPanel onView={props.onView} view={props.view} />
             <DealTermsPanel onView={props.onView} view={props.view} />
             <MovePanel onView={props.onView} view={props.view} />
           </div>

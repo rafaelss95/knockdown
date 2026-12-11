@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { CreatedLot } from '#source/contract/api.ts';
 import { markupProblems } from '#tests/client/clean-markup.ts';
 import { chooseOption, dialogClosed, openDialog } from '#tests/client/controls.ts';
@@ -8,6 +8,7 @@ import { panelSection } from '#tests/client/sections.ts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 
 const PRICE_IN_CENTS = 9_000_000;
+const PENDING_ITEM_COUNT = 2;
 const READING_TITLE = 'Registrar o que a matrícula e o edital dizem';
 
 async function openNewLot(): Promise<string> {
@@ -288,4 +289,33 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Confira o que vai a leilão',
   );
+});
+
+test('sums up the property and sends each pending item to Conferir', async () => {
+  const scroll = vi.fn<() => void>();
+  Element.prototype.scrollIntoView = scroll;
+  await openNewLot();
+  const summary = section('Resumo do imóvel');
+  expect(within(summary).getByText('Lance mínimo').nextElementSibling).toHaveTextContent(
+    'R$ 90.000,00',
+  );
+  expect(within(summary).getByText('Quartos').nextElementSibling).toHaveTextContent('-');
+  expect(within(summary).getByText('Elevador').nextElementSibling).toHaveTextContent('-');
+  const pending = section('Pendências');
+  expect(pending).toHaveTextContent('links faltando');
+  expect(screen.queryByRole('heading', { level: 2, name: 'Documentos' })).toBeNull();
+  fireEvent.click(within(pending).getByRole('button', { name: /links faltando/u }));
+  await expect(
+    screen.findByRole('heading', { level: 2, name: 'Documentos' }),
+  ).resolves.toBeVisible();
+  expect(screen.getByRole('tab', { name: 'Conferir' })).toHaveAttribute('aria-selected', 'true');
+  fireEvent.click(screen.getByRole('tab', { name: 'Decidir' }));
+  fireEvent.click(within(section('Pendências')).getByRole('button', { name: /dados faltando/u }));
+  await expect(
+    screen.findByRole('heading', { level: 2, name: 'Dados do lote e suas evidências' }),
+  ).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(scroll).toHaveBeenCalledTimes(PENDING_ITEM_COUNT);
+  });
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

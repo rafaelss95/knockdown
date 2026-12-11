@@ -1,7 +1,7 @@
 import type { Evidence } from '#source/domain/evidence.ts';
 import type { Lot, LotFieldValue } from '#source/domain/lot.ts';
 import { EvidenceClass, evidenceProblem } from '#source/domain/evidence.ts';
-import { LotField, lotFieldValue } from '#source/domain/lot.ts';
+import { isFloorNumber, LotField, lotFieldValue } from '#source/domain/lot.ts';
 
 export enum FieldProblem {
   CLASS_WITHOUT_VALUE = 'class-without-value',
@@ -123,6 +123,9 @@ function isOutOfRange(field: LotField, value: number): boolean {
   }
   if (field === LotField.ELEVATOR) {
     return value > 1;
+  }
+  if (field === LotField.FLOOR) {
+    return !isFloorNumber(value);
   }
   return isDiscountAboveWhole(field, value);
 }

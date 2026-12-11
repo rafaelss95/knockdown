@@ -32,6 +32,7 @@ import { EvidenceClass } from '#source/domain/evidence.ts';
 import { FieldProblem } from '#source/domain/lot-evidence.ts';
 import { LotField } from '#source/domain/lot.ts';
 
+const FLOOR_DIGIT_COUNT = 2;
 const elevatorOptions = [
   { label: '-', value: '' },
   { label: copy.answerFor, value: '1' },
@@ -143,8 +144,10 @@ function FieldInput(props: FieldInputProps): ReactNode {
     return (
       <TextField
         defaultValue={typeof props.value === 'number' ? String(props.value) : ''}
+        hint={props.field === LotField.FLOOR ? copy.floorHint : undefined}
         kind={TextKind.NUMERIC}
         label={copy.value}
+        maximumLength={props.field === LotField.FLOOR ? FLOOR_DIGIT_COUNT : undefined}
         name="value"
       />
     );

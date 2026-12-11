@@ -29,9 +29,7 @@ test('drags a card forward to the column under the pointer', async () => {
   fireEvent.click(handle);
   expect(screen.queryByRole('menu')).toBeNull();
   await waitFor(() => {
-    expect(
-      within(columnNamed('Descoberto')).queryByRole('link', { name: /Rua Exemplo/u }),
-    ).toBeNull();
+    expect(within(columnNamed('A triar')).queryByRole('link', { name: /Rua Exemplo/u })).toBeNull();
   });
   await expect(
     screen.findByText('Apartamento · Rua Exemplo, 100, Apto 201 foi para Em análise.'),
@@ -42,17 +40,19 @@ test('drags a card forward to the column under the pointer', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('asks why before a card is dropped on the discarded column', async () => {
+test('asks why before a card is discarded and lists it under Descartados', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/board`);
   const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
-  pointAt('discarded');
+  expect(screen.queryByRole('heading', { name: 'Descartado' })).toBeNull();
+  pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: NEAR_IN_PIXELS, clientY: 0 });
   expect(screen.queryByText('Soltar aqui')).toBeNull();
-  fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
   fireEvent.pointerUp(window);
+  fireEvent.click(handle);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Descartado' }));
   const dialog = await screen.findByRole('dialog', { name: 'Por que mover para Descartado?' });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Mover' }));
   await expect(
@@ -64,11 +64,33 @@ test('asks why before a card is dropped on the discarded column', async () => {
   });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Mover' }));
   await dialogClosed();
+  const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
+  fireEvent.click(discarded);
+  const sheet = await screen.findByRole('dialog', { name: 'Descartados' });
+  expect(within(sheet).getByRole('link', { name: /Rua Exemplo/u })).toBeVisible();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});
+
+test('groups analysis and diligence in one lane and names the stage of each card', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/board`);
+  const handle = await screen.findByRole('button', { name: /^Mover .*Rua Exemplo/u });
+  expect(
+    screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+  ).toEqual(['A triar', 'Em análise', 'Pronto para lance', 'Lance']);
+  expect(columnNamed('Em análise')).toHaveAttribute('data-empty', 'true');
+  fireEvent.click(handle);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Em análise' }));
   await waitFor(() => {
     expect(
-      within(columnNamed('Descartado')).getByRole('link', { name: /Rua Exemplo/u }),
+      within(columnNamed('Em análise')).getByText('Em análise', { selector: '.card-stage' }),
     ).toBeVisible();
   });
+  expect(columnNamed('Em análise')).not.toHaveAttribute('data-empty');
+  expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
+  await expect(screen.findByText('Nenhum lote descartado.')).resolves.toBeVisible();
 });
 
 test('moves a card without dragging and puts it back when the move fails', async () => {
@@ -100,7 +122,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Em análise' }));
   await waitFor(() => {
     expect(
-      within(columnNamed('Descoberto')).getByRole('link', { name: /Rua Exemplo/u }),
+      within(columnNamed('A triar')).getByRole('link', { name: /Rua Exemplo/u }),
     ).toBeVisible();
   });
   await expect(screen.findByRole('alert')).resolves.toBeVisible();

@@ -21,6 +21,7 @@ import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client.ts';
 import { testPorts } from '#tests/support/ports.ts';
 
 const PRICE_IN_CENTS = 9_000_000;
+const OUT_OF_RANGE_FLOOR_NUMBER = 100;
 const SIMULATED_BID_IN_CENTS = 5_000_000;
 const PLANNED_BID_IN_CENTS = 7_855_678;
 const SALE_PRICE_IN_CENTS = 13_500_000;
@@ -88,6 +89,15 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   await expect(
     problemsOf(client.post(`${groupPath}/opportunities`, { address: 'x', state: 'Sergipe' })),
   ).resolves.toEqual(['state']);
+  await expect(
+    problemsOf(
+      client.post(`${groupPath}/opportunities`, {
+        address: 'x',
+        floorNumber: OUT_OF_RANGE_FLOOR_NUMBER,
+        state: 'SE',
+      }),
+    ),
+  ).resolves.toEqual(['floor']);
   const stranger = await apiClient(ports, 'stranger@example.test').get(lotPath);
   expect(stranger.status).toBe(HttpStatus.MISSING);
 });

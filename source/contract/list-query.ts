@@ -2,7 +2,7 @@ import type { ListFilter } from '#source/application/list-filter.ts';
 import { LotOrder } from '#source/application/list-filter.ts';
 import { BoardColumn } from '#source/domain/board.ts';
 import { SaleType } from '#source/domain/diligence.ts';
-import { PropertyKind } from '#source/domain/lot.ts';
+import { isFloorNumber, PropertyKind } from '#source/domain/lot.ts';
 import { Verdict } from '#source/domain/verdict.ts';
 
 export {
@@ -97,9 +97,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     city: query.get(ListQueryName.CITY) ?? '',
     columns: membersNamed(Object.values(BoardColumn), query.getAll(ListQueryName.COLUMN)),
     district: query.get(ListQueryName.DISTRICT) ?? '',
-    floorNumber:
-      wholeNumber(query, ListQueryName.FLOOR, 1) ??
-      (query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE ? 0 : null),
+    floorNumber: floorFrom(query),
     hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
     isAwaitingMyVote: query.get(ListQueryName.AWAITING_MY_VOTE) === CHECKED_VALUE,
     isUnknownKept: query.get(ListQueryName.UNKNOWN_KEPT) === CHECKED_VALUE,
@@ -162,6 +160,14 @@ function appendCheck(query: URLSearchParams, name: ListQueryName, isChecked: boo
   if (isChecked) {
     query.set(name, CHECKED_VALUE);
   }
+}
+
+function floorFrom(query: URLSearchParams): number | null {
+  const floor = wholeNumber(query, ListQueryName.FLOOR, 1);
+  if (floor != null) {
+    return isFloorNumber(floor) ? floor : null;
+  }
+  return query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE ? 0 : null;
 }
 
 function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {
