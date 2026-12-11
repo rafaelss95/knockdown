@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import {
@@ -29,9 +29,51 @@ export function checkSorted(root: string): readonly string[] {
       problems.push(...literalCollectionProblems(filePath, readFileSync(filePath, 'utf8')));
     }
   }
+  const packagePath = join(root, 'package.json');
+  if (existsSync(packagePath)) {
+    problems.push(...checkScriptProblems(readFileSync(packagePath, 'utf8')));
+  }
+  problems.push(...stepProblems(join(root, '.github', 'workflows')));
   problems.push(...pathTextProblems(join(root, '.gitignore'), gitignoreProblems));
   problems.push(...pathTextProblems(join(root, 'README.md'), readmeListProblems));
   return problems;
+}
+
+export function checkScriptProblems(text: string): readonly string[] {
+  const check = /"check": "(?<steps>[^"]+)"/u.exec(text)?.groups?.['steps'] ?? '';
+  const steps = check.split(' && ');
+  return isInOrder(steps) ? [] : [`package.json check runs ${steps.join(', ')} out of order`];
+}
+
+export function workflowStepProblems(filePath: string, text: string): readonly string[] {
+  const problems: string[] = [];
+  for (const block of text.split(/^ {6}- run: npm ci$/mu).slice(1)) {
+    const steps: string[] = [];
+    for (const line of block.split('\n').slice(1)) {
+      const step = /^ {6}- run: (?<step>npm .+)$/u.exec(line)?.groups?.['step'];
+      if (step == null) {
+        break;
+      }
+      steps.push(step);
+    }
+    if (!isInOrder(steps)) {
+      problems.push(`${filePath} runs ${steps.join(', ')} out of order`);
+    }
+  }
+  return problems;
+}
+
+function stepProblems(folder: string): readonly string[] {
+  if (!existsSync(folder)) {
+    return [];
+  }
+  return readdirSync(folder).flatMap((name) =>
+    workflowStepProblems(join(folder, name), readFileSync(join(folder, name), 'utf8')),
+  );
+}
+
+function isInOrder(steps: readonly string[]): boolean {
+  return steps.every((step, index) => index === 0 || (steps[index - 1] ?? '') <= step);
 }
 
 function pathTextProblems(

@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { listFiles } from '#source/checks/files';
-import { checkSorted } from '#source/checks/sorted';
+import { checkScriptProblems, checkSorted, workflowStepProblems } from '#source/checks/sorted';
 import { repositoryRoot } from '#tests/repository-root';
 import { writeTree } from '#tests/temporary-files';
 
@@ -193,4 +193,22 @@ describe('sorted files', () => {
     expect(problems.some((problem) => problem.includes('Dictionary'))).toBe(false);
     expect(problems.some((problem) => problem.includes('Action'))).toBe(false);
   });
+});
+
+test('keeps the steps of the check script and of each workflow in order', () => {
+  expect(checkScriptProblems('{ "check": "npm run lint && npm run check:source" }')).toEqual([
+    'package.json check runs npm run lint, npm run check:source out of order',
+  ]);
+  expect(checkScriptProblems('{ "check": "npm run check:source && npm run lint" }')).toEqual([]);
+  const workflow = [
+    '    steps:',
+    '      - run: npm ci',
+    '      - run: npm test',
+    '      - run: npm run lint',
+    '  other:',
+  ].join('\n');
+  expect(workflowStepProblems('ci.yml', workflow)).toEqual([
+    'ci.yml runs npm test, npm run lint out of order',
+  ]);
+  expect(workflowStepProblems('ci.yml', workflow.replace('npm test', 'npm run check'))).toEqual([]);
 });

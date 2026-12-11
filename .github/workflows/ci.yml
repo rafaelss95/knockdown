@@ -28,15 +28,15 @@ jobs:
           cache: npm
           node-version-file: .node-version
       - run: npm ci
-      - run: npm run lint
-      - run: npm run check:dead-code
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm run check:sorted
-      - run: npm run check:line-endings
-      - run: npm run check:source
-      - run: npm test
       - run: npm run check:bundle
+      - run: npm run check:dead-code
+      - run: npm run check:line-endings
+      - run: npm run check:sorted
+      - run: npm run check:source
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
 
   pull-request-title:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
