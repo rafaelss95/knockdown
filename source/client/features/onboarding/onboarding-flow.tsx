@@ -6,7 +6,7 @@ import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/but
 import { Callout } from '#source/client/design-system/callout';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { FillLevel } from '#source/client/design-system/fill-mark';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArrowRightIcon, UsersIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Tone } from '#source/client/design-system/tone';
@@ -112,7 +112,7 @@ function StepCard(props: StepCardProps): ReactNode {
           <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
             {copy.onboardingSkip}
           </Button>
-          <Button onClick={advance} trailingIcon={IconKind.ARROW_RIGHT}>
+          <Button onClick={advance} trailingIcon={ArrowRightIcon}>
             {props.stepNumber === STEP_COUNT ? copy.openAssumptions : copy.continueStep}
           </Button>
         </>
@@ -173,7 +173,7 @@ function FirstGroup(): ReactNode {
   return (
     <StatePage>
       <EmptyState
-        icon={IconKind.USERS}
+        icon={UsersIcon}
         text={copy.firstGroupText}
         title={copy.firstGroupTitle}
         tone={EmptyTone.QUIET}

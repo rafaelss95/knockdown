@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
-import { Icon } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import { Paragraph, TextSize, TextTone, Time } from '#source/client/design-system/typography';
 
 export function Timeline(props: TimelineProps): ReactNode {
@@ -14,7 +13,7 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
         className="timeline-icon"
         data-highlighted={props.isHighlighted === true ? 'true' : undefined}
       >
-        <Icon kind={props.icon} />
+        <props.icon />
       </span>
       <div className="timeline-text">
         <div className="timeline-title">{props.title}</div>
@@ -48,7 +47,7 @@ type TimelineItemProps = {
   actions?: ReactNode;
   dateTime: string;
   detail?: string | null | undefined;
-  icon: IconKind;
+  icon: IconComponent;
   isHighlighted?: boolean | undefined;
   momentText: string;
   title: ReactNode;

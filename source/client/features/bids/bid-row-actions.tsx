@@ -11,7 +11,7 @@ import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon, TrashIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { SelectField } from '#source/client/design-system/select-field';
 import { bidFrom } from '#source/client/features/common/bid-form';
@@ -70,7 +70,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         route={dialogRoute('edit-bid', bid.id)}
         submitLabel={copy.save}
         title={copy.editBid}
-        triggerIcon={IconKind.PEN}
+        triggerIcon={PenIcon}
         triggerLabel={copy.edit}
       >
         <MoneyField
@@ -112,7 +112,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         onConfirm={async () => run(async () => undoBid(opportunity.id, bid.id))}
         text={copy.removeBidText}
         title={copy.removeBid}
-        triggerIcon={IconKind.TRASH}
+        triggerIcon={TrashIcon}
         triggerLabel={copy.remove}
       />
     </RowActions>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ButtonTone } from '#source/client/design-system/button';
-import type { IconKind } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
 import { copy, defaultPlaceholder } from '#source/client/copy';
@@ -59,7 +59,7 @@ type TargetFormProps = {
   assumptions: AssumptionsRequest;
   groupId: string;
   onView: (view: SettingsView) => void;
-  triggerIcon?: IconKind | undefined;
+  triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
   triggerTone?: ButtonTone | undefined;
 };

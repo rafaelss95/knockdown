@@ -17,7 +17,7 @@ import { DecimalField } from '#source/client/design-system/decimal-field';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PlusIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
@@ -168,7 +168,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       }
       submitLabel={copy.save}
       title={line?.label ?? copy.addCostLine}
-      triggerIcon={IconKind.PLUS}
+      triggerIcon={PlusIcon}
       triggerLabel={copy.addCostLine}
       triggerRow={props.row}
     >

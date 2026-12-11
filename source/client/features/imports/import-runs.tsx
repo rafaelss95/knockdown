@@ -3,7 +3,12 @@ import type { DataColumn } from '#source/client/design-system/data-view';
 import type { FeedEntry } from '#source/contract/shared';
 import { importFilePath } from '#source/client/api/groups';
 import { caixaHeadings, copy } from '#source/client/copy';
-import { IconKind } from '#source/client/design-system/icon';
+import {
+  DownloadIcon,
+  FileUpIcon,
+  ListChecksIcon,
+  UploadIcon,
+} from '#source/client/design-system/icon';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import {
   Menu,
@@ -21,16 +26,16 @@ export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
   return (
     <Menu
       align={MenuAlignment.END}
-      icon={IconKind.FILE_UP}
+      icon={FileUpIcon}
       label={copy.manualImport}
       look={MenuTriggerLook.BUTTON}
     >
-      <MenuAction description={copy.sendCsvNote} icon={IconKind.UPLOAD} onClick={props.onSend}>
+      <MenuAction description={copy.sendCsvNote} icon={UploadIcon} onClick={props.onSend}>
         {copy.sendCsv}
       </MenuAction>
       <MenuAction
         description={copy.expectedFormatNote}
-        icon={IconKind.LIST_CHECKS}
+        icon={ListChecksIcon}
         onClick={props.onFormat}
       >
         {copy.expectedFormat}
@@ -58,7 +63,7 @@ export function runColumns(
         return keptIds.includes(fileId) ? (
           <TextLink
             href={importFilePath(groupId, fileId)}
-            icon={IconKind.DOWNLOAD}
+            icon={DownloadIcon}
             size={TextSize.SMALL}
             tone={TextTone.SOFT}
           >

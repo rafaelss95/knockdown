@@ -7,7 +7,7 @@ import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
@@ -44,7 +44,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         route="scenario"
         submitLabel={copy.save}
         title={copy.editScenario}
-        triggerIcon={IconKind.PEN}
+        triggerIcon={PenIcon}
         triggerLabel={copy.editScenario}
         triggerSize={ButtonSize.SMALL}
       >

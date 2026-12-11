@@ -9,7 +9,7 @@ import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
@@ -106,7 +106,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
             route={AdminAction.ASSUMPTIONS}
             submitLabel={copy.save}
             title={copy.editAssumptions}
-            triggerIcon={IconKind.PEN}
+            triggerIcon={PenIcon}
             triggerLabel={copy.editAssumptions}
             triggerSize={ButtonSize.SMALL}
           >

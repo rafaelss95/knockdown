@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
+import type { IconComponent } from '#source/client/design-system/icon';
 import { verdictLabel } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { IconKind } from '#source/client/design-system/icon';
+import {
+  DashedIcon,
+  HammerIcon,
+  StopIcon,
+  TrendingDownIcon,
+  TriangleIcon,
+} from '#source/client/design-system/icon';
 import { TextTone } from '#source/client/design-system/typography';
 import { Verdict } from '#source/domain/verdict';
 
@@ -13,18 +20,18 @@ export function VerdictBadge(props: VerdictBadgeProps): ReactNode {
   );
 }
 
-export function verdictIcon(verdict: Verdict): IconKind {
+export function verdictIcon(verdict: Verdict): IconComponent {
   switch (verdict) {
     case Verdict.AT_RISK:
-      return IconKind.TRIANGLE;
+      return TriangleIcon;
     case Verdict.BELOW_TARGET:
-      return IconKind.TRENDING_DOWN;
+      return TrendingDownIcon;
     case Verdict.INCOMPLETE:
-      return IconKind.DASHED;
+      return DashedIcon;
     case Verdict.LOSS:
-      return IconKind.STOP;
+      return StopIcon;
     case Verdict.WORTHWHILE:
-      return IconKind.HAMMER;
+      return HammerIcon;
   }
 }
 

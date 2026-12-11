@@ -7,7 +7,7 @@ import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/but
 import { Count } from '#source/client/design-system/count';
 import { Sheet } from '#source/client/design-system/dialog';
 import { Dot, DotTone } from '#source/client/design-system/dot';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArrowRightIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -60,7 +60,7 @@ export function ChangesStrip(props: ChangesStripProps): ReactNode {
           onClick={() => setIsOpen(true)}
           size={ButtonSize.SMALL}
           tone={ButtonTone.TEXT}
-          trailingIcon={IconKind.ARROW_RIGHT}
+          trailingIcon={ArrowRightIcon}
         >
           {copy.activityTitle}
         </Button>

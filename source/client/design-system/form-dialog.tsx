@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { ButtonSize } from '#source/client/design-system/button';
-import type { IconKind } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { Button, ButtonTone } from '#source/client/design-system/button';
 import { ConfirmModal } from '#source/client/design-system/confirm-dialog';
@@ -115,7 +115,7 @@ type FormDialogProps = {
   secondaryAction?: ReactNode;
   submitLabel: string;
   title: string;
-  triggerIcon?: IconKind | undefined;
+  triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;

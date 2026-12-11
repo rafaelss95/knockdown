@@ -20,7 +20,7 @@ import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/but
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArrowRightIcon, PlusIcon } from '#source/client/design-system/icon';
 import { Alignment, Stack } from '#source/client/design-system/layout';
 import { LinkField } from '#source/client/design-system/link-field';
 import { MoneyField } from '#source/client/design-system/money-field';
@@ -123,7 +123,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       route="new-lot"
       submitLabel={copy.save}
       title={copy.addOpportunity}
-      triggerIcon={IconKind.PLUS}
+      triggerIcon={PlusIcon}
       triggerLabel={copy.addOpportunity}
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
@@ -317,7 +317,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
             onClick={() => chooseEntry(LotEntry.MANUAL)}
             size={ButtonSize.SMALL}
             tone={ButtonTone.TEXT}
-            trailingIcon={IconKind.ARROW_RIGHT}
+            trailingIcon={ArrowRightIcon}
           >
             {copy.manualEntry}
           </Button>

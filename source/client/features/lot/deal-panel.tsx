@@ -19,7 +19,7 @@ import { Dialog } from '#source/client/design-system/dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon, UsersIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
@@ -122,7 +122,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
       <Dialog
         route="simulate-group"
         title={copy.simulateGroup}
-        triggerIcon={IconKind.USERS}
+        triggerIcon={UsersIcon}
         triggerLabel={copy.simulateGroup}
         triggerSize={ButtonSize.SMALL}
         triggerTone={ButtonTone.SECONDARY}
@@ -182,7 +182,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
           route={dialogRoute('deal-member', props.member.personId)}
           submitLabel={copy.save}
           title={editMemberText(props.member.displayName)}
-          triggerIcon={IconKind.PEN}
+          triggerIcon={PenIcon}
           triggerLabel={editMemberText(props.member.displayName)}
           triggerSize={ButtonSize.SMALL}
         >

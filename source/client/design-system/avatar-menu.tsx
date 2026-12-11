@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import type { IconKind } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
-import { Icon } from '#source/client/design-system/icon';
 import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
@@ -49,7 +48,7 @@ export function IdentityCard(props: IdentityCardProps): ReactNode {
 export function PopoverLink(props: PopoverLinkProps): ReactNode {
   return (
     <a className="menu-item" href={props.href} onClick={() => props.onFollow?.()}>
-      <Icon kind={props.icon} />
+      <props.icon />
       {props.children}
     </a>
   );
@@ -78,6 +77,6 @@ type IdentityCardProps = {
 type PopoverLinkProps = {
   children: ReactNode;
   href: string;
-  icon: IconKind;
+  icon: IconComponent;
   onFollow?: (() => void) | undefined;
 };

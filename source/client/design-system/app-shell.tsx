@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { WifiOffIcon } from '#source/client/design-system/icon';
 import { Text } from '#source/client/design-system/typography';
 
 export function AppShell(props: AppShellProps): ReactNode {
@@ -41,7 +41,7 @@ export function BrandLink(props: BrandLinkProps): ReactNode {
 export function OfflineBanner(props: OfflineBannerProps): ReactNode {
   return (
     <output className="offline-strip">
-      <Icon kind={IconKind.WIFI_OFF} />
+      <WifiOffIcon />
       <Text>{props.children}</Text>
     </output>
   );

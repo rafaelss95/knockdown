@@ -17,7 +17,7 @@ import {
 } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { IconKind } from '#source/client/design-system/icon';
+import { AlertIcon, FileIcon, MapIcon, PenIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { Pill, PillTone } from '#source/client/design-system/pill';
@@ -48,13 +48,13 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
           <EditLotDialog onView={props.onView} view={props.view} />
           <ButtonLink
             href={dossierPath(props.view.opportunity.id)}
-            icon={IconKind.FILE}
+            icon={FileIcon}
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
             {copy.dossier}
           </ButtonLink>
-          <Button icon={IconKind.PEN} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
+          <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
             {copy.registerBid}
           </Button>
         </>
@@ -97,7 +97,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             </Pill>
           </Stack>
           <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XLARGE} isWrapped>
-            <TextLink href={mapLink(lot())} icon={IconKind.MAP} isExternal size={TextSize.SMALL}>
+            <TextLink href={mapLink(lot())} icon={MapIcon} isExternal size={TextSize.SMALL}>
               {lot().address}
             </TextLink>
             <TextLink
@@ -155,7 +155,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
           )}
           {props.view.clashingLots.length > 0 ? (
             <Callout
-              icon={IconKind.ALERT}
+              icon={AlertIcon}
               title={clashingAuctionTitle(props.view.clashingLots.length)}
               tone={Tone.WARNING}
             >

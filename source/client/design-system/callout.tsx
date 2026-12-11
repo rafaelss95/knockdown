@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import type { Tone } from '#source/client/design-system/tone';
 import { AlertRegion } from '#source/client/design-system/alert-region';
-import { Icon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
 import { Paragraph, Text, TextWeight } from '#source/client/design-system/typography';
@@ -17,7 +16,7 @@ export function Callout(props: CalloutProps): ReactNode {
   const notice = (
     <Surface element={SurfaceElement.DIV} look={SurfaceLook.NOTICE} tone={props.tone}>
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-        {props.icon == null ? null : <Icon kind={props.icon} />}
+        {props.icon == null ? null : <props.icon />}
         <Stack gap={Space.XSMALL} isGrowing>
           {typeof props.children === 'string' ? (
             <Paragraph>
@@ -41,7 +40,7 @@ export function Callout(props: CalloutProps): ReactNode {
 type CalloutProps = {
   action?: ReactNode;
   children: ReactNode;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   isAlert?: boolean | undefined;
   title?: string | undefined;
   tone: Tone.DANGER | Tone.WARNING;

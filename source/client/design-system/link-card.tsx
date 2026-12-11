@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
-import { Icon, IconKind as Icons } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
+import { ChevronRightIcon } from '#source/client/design-system/icon';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function LinkCardList(props: LinkCardListProps): ReactNode {
@@ -15,7 +15,7 @@ export function LinkCard(props: LinkCardProps): ReactNode {
         data-current={props.isCurrent ? 'true' : undefined}
         href={props.href}
       >
-        <Icon kind={props.icon} />
+        <props.icon />
         <span className="group-name">
           <Text size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
             {props.label}
@@ -25,7 +25,7 @@ export function LinkCard(props: LinkCardProps): ReactNode {
         <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT} weight={TextWeight.SEMIBOLD}>
           {props.actionText}
         </Text>
-        <Icon kind={Icons.CHEVRON_RIGHT} />
+        <ChevronRightIcon />
       </a>
     </li>
   );
@@ -39,7 +39,7 @@ type LinkCardProps = {
   actionText: string;
   badge?: ReactNode;
   href: string;
-  icon: IconKind;
+  icon: IconComponent;
   isCurrent: boolean;
   label: string;
 };

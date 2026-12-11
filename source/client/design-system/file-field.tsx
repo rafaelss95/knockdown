@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { FileUpIcon } from '#source/client/design-system/icon';
 
 export function FileField(props: FileFieldProps): ReactNode {
   const id = useId();
@@ -8,7 +8,7 @@ export function FileField(props: FileFieldProps): ReactNode {
   return (
     <div className="field">
       <label className="file-drop" htmlFor={id}>
-        <Icon kind={IconKind.FILE_UP} />
+        <FileUpIcon />
         <span className="file-drop-title">{fileName ?? props.label}</span>
         {props.hint == null ? null : <span className="field-hint">{props.hint}</span>}
       </label>

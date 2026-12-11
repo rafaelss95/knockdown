@@ -4,7 +4,7 @@ import { copy, vocabularyTerms } from '#source/client/copy';
 import { CenteredColumn } from '#source/client/design-system/centered-column';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { Glossary } from '#source/client/design-system/glossary';
-import { IconKind } from '#source/client/design-system/icon';
+import { BookIcon } from '#source/client/design-system/icon';
 import { LiveSearchField } from '#source/client/design-system/live-search-field';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { usePageTitle } from '#source/client/page-title';
@@ -29,7 +29,7 @@ export function VocabularyScreen(): ReactNode {
       {shown.length > 0 ? (
         <Glossary entries={shown} />
       ) : (
-        <EmptyState icon={IconKind.BOOK} title={copy.emptyTerms} tone={EmptyTone.QUIET} />
+        <EmptyState icon={BookIcon} title={copy.emptyTerms} tone={EmptyTone.QUIET} />
       )}
     </CenteredColumn>
   );

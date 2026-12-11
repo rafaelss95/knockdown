@@ -1,15 +1,35 @@
 import { render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { ArrowLeftIcon, CloseIcon, IconTone } from '#source/client/design-system/icon';
 
-test('draws every icon of the set with its own path', () => {
-  const paths = new Set<string>();
-  for (const kind of Object.values(IconKind)) {
-    const { container, unmount } = render(<Icon kind={kind} />);
-    const path = container.querySelector('path')?.getAttribute('d') ?? '';
-    expect(path.length).toBeGreaterThan(0);
-    paths.add(path);
-    unmount();
-  }
-  expect(paths.size).toBe(Object.values(IconKind).length);
+const ICON_MODULE = join(process.cwd(), 'source', 'client', 'design-system', 'icon.tsx');
+
+test('gives every icon of the set a path of its own', () => {
+  const text = readFileSync(ICON_MODULE, 'utf8');
+  const names = [...text.matchAll(/export function (?<name>\w+Icon)\(/gu)].map(
+    (match) => match.groups?.['name'] ?? '',
+  );
+  const paths = [...text.matchAll(/<Glyph\s+path="(?<path>[^"]+)"/gu)].map(
+    (match) => match.groups?.['path'] ?? '',
+  );
+  expect(names.length).toBeGreaterThan(0);
+  expect(paths).toHaveLength(names.length);
+  expect(new Set(paths).size).toBe(paths.length);
+});
+
+test('draws an icon hidden from screen readers with its tone', () => {
+  const { container } = render(
+    <>
+      <ArrowLeftIcon />
+      <CloseIcon tone={IconTone.SOFT} />
+    </>,
+  );
+  const [arrow, close] = container.querySelectorAll('svg');
+  expect(arrow).toHaveAttribute('aria-hidden', 'true');
+  expect(arrow?.querySelector('path')?.getAttribute('d')).not.toBe(
+    close?.querySelector('path')?.getAttribute('d'),
+  );
+  expect(close).toHaveAttribute('data-tone', IconTone.SOFT);
 });

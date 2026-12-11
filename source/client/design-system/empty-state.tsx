@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
-import { Icon } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import {
   Heading,
   HeadingLevel,
@@ -18,7 +17,7 @@ export enum EmptyTone {
 export function EmptyState(props: EmptyStateProps): ReactNode {
   return (
     <section className="empty-state" data-tone={props.tone}>
-      <Icon kind={props.icon} />
+      <props.icon />
       <Heading level={HeadingLevel.TWO} size={TextSize.TITLE} weight={TextWeight.BOLD}>
         {props.title}
       </Heading>
@@ -34,7 +33,7 @@ export function EmptyState(props: EmptyStateProps): ReactNode {
 
 type EmptyStateProps = {
   children?: ReactNode;
-  icon: IconKind;
+  icon: IconComponent;
   text?: string;
   title: string;
   tone: EmptyTone;

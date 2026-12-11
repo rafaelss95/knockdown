@@ -4,7 +4,7 @@ import { moveCard } from '#source/client/api/lots';
 import { pipelineColumnLabel, copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArrowRightIcon } from '#source/client/design-system/icon';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
@@ -43,7 +43,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         route="move"
         submitLabel={copy.move}
         title={copy.move}
-        triggerIcon={IconKind.ARROW_RIGHT}
+        triggerIcon={ArrowRightIcon}
         triggerLabel={copy.move}
         triggerSize={ButtonSize.SMALL}
       >

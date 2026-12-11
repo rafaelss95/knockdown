@@ -10,7 +10,7 @@ import { Badge } from '#source/client/design-system/badge';
 import { DataView, DataViewLook } from '#source/client/design-system/data-view';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { HowPanel } from '#source/client/design-system/how-panel';
-import { IconKind } from '#source/client/design-system/icon';
+import { HammerIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import {
@@ -82,7 +82,7 @@ export function BidsScreen(): ReactNode {
 
 function BidList(props: BidListProps): ReactNode {
   if (props.bids.length === 0) {
-    return <EmptyState icon={IconKind.HAMMER} title={copy.emptyBids} tone={EmptyTone.QUIET} />;
+    return <EmptyState icon={HammerIcon} title={copy.emptyBids} tone={EmptyTone.QUIET} />;
   }
   switch (props.view) {
     case ListView.CARDS:

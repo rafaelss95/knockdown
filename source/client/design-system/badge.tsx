@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
-import { Icon } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 
 export enum BadgeTone {
   ACCENT = 'accent',
@@ -19,7 +18,7 @@ export function Badge(props: BadgeProps): ReactNode {
       data-tone={props.tone}
       data-weight={props.isStrong === true ? 'strong' : undefined}
     >
-      {props.icon ? <Icon kind={props.icon} /> : null}
+      {props.icon ? <props.icon /> : null}
       {props.children}
     </span>
   );
@@ -27,7 +26,7 @@ export function Badge(props: BadgeProps): ReactNode {
 
 type BadgeProps = {
   children: ReactNode;
-  icon?: IconKind;
+  icon?: IconComponent;
   isExample?: boolean;
   isStrong?: boolean;
   tone: BadgeTone;

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Button, IconButton, IconButtonShape } from '#source/client/design-system/button';
-import { IconKind } from '#source/client/design-system/icon';
+import { CloseIcon } from '#source/client/design-system/icon';
 
 test('shows a button as busy while the work its click started is running', async () => {
   const { promise, resolve } = Promise.withResolvers<boolean>();
@@ -30,7 +30,7 @@ test('shows an icon button as busy while its click is running', async () => {
   const { promise, resolve } = Promise.withResolvers<boolean>();
   render(
     <IconButton
-      icon={IconKind.CLOSE}
+      icon={CloseIcon}
       label={copy.remove}
       onClick={async () => promise}
       shape={IconButtonShape.SQUARE}

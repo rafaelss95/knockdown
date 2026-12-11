@@ -5,7 +5,7 @@ import { saveDocuments } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { ButtonSize, RowButton, RowLink } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { FileIcon, PenIcon } from '#source/client/design-system/icon';
 import { LinkField } from '#source/client/design-system/link-field';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
@@ -32,10 +32,10 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         {documents.map((document) => (
           <ListItem key={document.name}>
             {document.link.length > 0 ? (
-              <RowLink href={document.link} icon={IconKind.FILE} label={document.label} />
+              <RowLink href={document.link} icon={FileIcon} label={document.label} />
             ) : (
               <RowButton
-                icon={IconKind.FILE}
+                icon={FileIcon}
                 label={document.label}
                 note={copy.linkPending}
                 onClick={() => setIsEditing(true)}
@@ -62,7 +62,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         route="links"
         submitLabel={copy.save}
         title={copy.editLinks}
-        triggerIcon={IconKind.PEN}
+        triggerIcon={PenIcon}
         triggerLabel={copy.editLinks}
         triggerSize={ButtonSize.SMALL}
       >

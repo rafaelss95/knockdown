@@ -5,7 +5,7 @@ import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DocumentHeader } from '#source/client/design-system/document-sheet';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { FileIcon } from '#source/client/design-system/icon';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { formatDateTime } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
@@ -45,7 +45,7 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
             route="export-dossier"
             submitLabel={copy.generatePdf}
             title={copy.exportDossier}
-            triggerIcon={IconKind.FILE}
+            triggerIcon={FileIcon}
             triggerLabel={copy.exportDossier}
             triggerSize={ButtonSize.SMALL}
             triggerTone={ButtonTone.SECONDARY}

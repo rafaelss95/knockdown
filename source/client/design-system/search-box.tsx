@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { CloseIcon, SearchIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function SearchBox(props: SearchBoxProps): ReactNode {
@@ -33,13 +33,13 @@ export function SearchBox(props: SearchBoxProps): ReactNode {
               }}
               type="button"
             >
-              <Icon kind={IconKind.CLOSE} />
+              <CloseIcon />
             </button>
           </Tooltip>
         )}
         <Tooltip label={props.submitLabel}>
           <button aria-label={props.submitLabel} className="search-submit" type="submit">
-            <Icon kind={IconKind.SEARCH} />
+            <SearchIcon />
           </button>
         </Tooltip>
       </form>

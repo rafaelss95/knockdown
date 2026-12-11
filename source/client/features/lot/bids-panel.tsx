@@ -12,7 +12,7 @@ import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
@@ -100,7 +100,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
           onOpenChange={props.onRecordingChange}
           route="new-bid"
           title={copy.recordBid}
-          triggerIcon={IconKind.PLUS}
+          triggerIcon={PlusIcon}
           triggerLabel={copy.recordBid}
           triggerSize={ButtonSize.SMALL}
           triggerTone={ButtonTone.PRIMARY}
@@ -288,7 +288,7 @@ function BidItem(props: BidItemProps): ReactNode {
             onConfirm={props.onUndo}
             text={copy.removeBidText}
             title={copy.removeBid}
-            triggerIcon={IconKind.TRASH}
+            triggerIcon={TrashIcon}
             triggerLabel={copy.remove}
           />
         </Stack>

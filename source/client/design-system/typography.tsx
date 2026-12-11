@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
-import { Icon } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 
 export enum TextSize {
   BODY = 'body',
@@ -96,7 +95,7 @@ function TextElement(props: TextElementProps): ReactNode {
       dateTime: props.dateTime,
       id: props.id,
     },
-    look.icon == null ? null : <Icon kind={look.icon} />,
+    look.icon == null ? null : <look.icon />,
     look.children,
   );
 }
@@ -124,7 +123,7 @@ function headingElement(level: HeadingLevel): string {
 type TextProps = {
   children: ReactNode;
   hasLineBreaks?: boolean | undefined;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   isExample?: boolean | undefined;
   isLabel?: boolean | undefined;
   isNumeric?: boolean | undefined;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { CheckIcon } from '#source/client/design-system/icon';
 
 export function SelectCheck(props: SelectCheckProps): ReactNode {
   return (
@@ -12,7 +12,7 @@ export function SelectCheck(props: SelectCheckProps): ReactNode {
         onCheckedChange={(isChecked) => props.onChange(isChecked)}
       >
         <Checkbox.Indicator className="checkbox-mark">
-          <Icon kind={IconKind.CHECK} />
+          <CheckIcon />
         </Checkbox.Indicator>
       </Checkbox.Root>
     </span>

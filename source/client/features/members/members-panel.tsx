@@ -29,7 +29,13 @@ import { ConfirmDialog } from '#source/client/design-system/confirm-dialog';
 import { DataView } from '#source/client/design-system/data-view';
 import { EmailField } from '#source/client/design-system/email-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import {
+  AlertIcon,
+  CloseIcon,
+  MailPlusIcon,
+  PenIcon,
+  TrashIcon,
+} from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -107,7 +113,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       route={AdminAction.EDIT}
       submitLabel={copy.save}
       title={copy.editGroup}
-      triggerIcon={IconKind.PEN}
+      triggerIcon={PenIcon}
       triggerLabel={copy.editGroup}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
@@ -140,7 +146,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       route={AdminAction.INVITE}
       submitLabel={copy.sendInvitation}
       title={copy.inviteByEmail}
-      triggerIcon={IconKind.MAIL_PLUS}
+      triggerIcon={MailPlusIcon}
       triggerLabel={copy.inviteByEmail}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
@@ -200,7 +206,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
         {invitations.map((invitation) => (
           <ListItem key={invitation.id}>
             {hasBounced(invitation.delivery) ? (
-              <Callout icon={IconKind.ALERT} tone={Tone.WARNING}>
+              <Callout icon={AlertIcon} tone={Tone.WARNING}>
                 {bouncedInvitationText(invitation.email)}
               </Callout>
             ) : null}
@@ -219,7 +225,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
               {props.view.isAdmin ? (
                 <RowActions>
                   <Button
-                    icon={IconKind.MAIL_PLUS}
+                    icon={MailPlusIcon}
                     isDisabled={action.isSaving()}
                     onClick={async () =>
                       action.run(async () => resendInvitation(props.groupId, invitation.id))
@@ -236,7 +242,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                     }
                     text={cancelInvitationText(invitation.email)}
                     title={copy.cancelInvitation}
-                    triggerIcon={IconKind.CLOSE}
+                    triggerIcon={CloseIcon}
                     triggerLabel={copy.cancelInvitation}
                   />
                 </RowActions>
@@ -290,7 +296,7 @@ function MemberActions(props: MemberActionsProps): ReactNode {
         onConfirm={async () => handlers.remove(member)}
         text={removeMemberText(member.displayName)}
         title={copy.removeMember}
-        triggerIcon={IconKind.TRASH}
+        triggerIcon={TrashIcon}
         triggerLabel={copy.remove}
       />
     </RowActions>

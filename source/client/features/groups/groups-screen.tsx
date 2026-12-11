@@ -7,7 +7,7 @@ import { problemsOf } from '#source/client/api/transport';
 import { copy, groupsSubtitleText } from '#source/client/copy';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { PlusIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { TextField } from '#source/client/design-system/text-field';
@@ -72,7 +72,7 @@ function NewGroupDialog(): ReactNode {
       route="new-group"
       submitLabel={copy.save}
       title={copy.createGroup}
-      triggerIcon={IconKind.PLUS}
+      triggerIcon={PlusIcon}
       triggerLabel={copy.createGroup}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}

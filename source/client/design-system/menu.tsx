@@ -1,12 +1,13 @@
 import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import type { IconComponent } from '#source/client/design-system/icon';
 import {
   ButtonContent,
   buttonLook,
   ButtonSize,
   ButtonTone,
 } from '#source/client/design-system/button';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import {
   Paragraph,
@@ -90,8 +91,8 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
       href={props.href}
     >
       {props.children}
-      {props.isCurrent === true ? <Icon kind={IconKind.CHECK} /> : null}
-      {props.trailingIcon == null ? null : <Icon kind={props.trailingIcon} />}
+      {props.isCurrent === true ? <CheckIcon /> : null}
+      {props.trailingIcon == null ? null : <props.trailingIcon />}
     </BaseMenu.LinkItem>
   );
   const { secondaryAction } = props;
@@ -106,7 +107,7 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
           className="menu-row-action"
           onClick={() => secondaryAction.onClick()}
         >
-          <Icon kind={secondaryAction.icon} />
+          <secondaryAction.icon />
         </BaseMenu.Item>
       </Tooltip>
     </div>
@@ -116,7 +117,7 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
 export function MenuAction(props: MenuActionProps): ReactNode {
   return (
     <BaseMenu.Item className="menu-choice" data-tone={actionTone(props)} onClick={props.onClick}>
-      {props.icon == null ? null : <Icon kind={props.icon} />}
+      {props.icon == null ? null : <props.icon />}
       {props.description == null ? (
         props.children
       ) : (
@@ -163,7 +164,7 @@ function ButtonTrigger(props: ButtonTriggerProps): ReactNode {
   const look = buttonLook(props.tone, ButtonSize.SMALL);
   return (
     <BaseMenu.Trigger className={look.className} data-size={look.size}>
-      <ButtonContent icon={props.icon} trailingIcon={IconKind.CHEVRON_DOWN}>
+      <ButtonContent icon={props.icon} trailingIcon={ChevronDownIcon}>
         {props.label}
       </ButtonContent>
     </BaseMenu.Trigger>
@@ -182,14 +183,14 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
       return (
         <BaseMenu.Trigger className="menu-selector">
           <span className="menu-selector-name">{props.label}</span>
-          <Icon kind={IconKind.CHEVRON_DOWN} />
+          <ChevronDownIcon />
         </BaseMenu.Trigger>
       );
   }
 }
 
 type ButtonTriggerProps = {
-  icon: IconKind | undefined;
+  icon: IconComponent | undefined;
   label: string;
   tone: ButtonTone | undefined;
 };
@@ -197,7 +198,7 @@ type ButtonTriggerProps = {
 type MenuProps = {
   align?: MenuAlignment | undefined;
   children: ReactNode;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   label: string;
   look: MenuTriggerLook;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
@@ -212,7 +213,7 @@ type AnchoredMenuProps = {
 };
 
 type MenuTriggerProps = {
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   label: string;
   look: MenuTriggerLook;
 };
@@ -223,11 +224,11 @@ type MenuLinkProps = {
   isCurrent?: boolean | undefined;
   isQuiet?: boolean | undefined;
   secondaryAction?: MenuSecondaryAction | undefined;
-  trailingIcon?: IconKind | undefined;
+  trailingIcon?: IconComponent | undefined;
 };
 
 type MenuSecondaryAction = {
-  icon: IconKind;
+  icon: IconComponent;
   label: string;
   onClick: () => void;
 };
@@ -235,7 +236,7 @@ type MenuSecondaryAction = {
 type MenuActionProps = {
   children: ReactNode;
   description?: string | undefined;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   onClick: () => void;
 };
 

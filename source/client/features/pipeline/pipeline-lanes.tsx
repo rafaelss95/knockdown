@@ -22,7 +22,7 @@ import { Callout } from '#source/client/design-system/callout';
 import { CoverLink } from '#source/client/design-system/cover-link';
 import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
-import { IconKind } from '#source/client/design-system/icon';
+import { PauseIcon, StopIcon } from '#source/client/design-system/icon';
 import {
   Kanban,
   KanbanCard,
@@ -94,7 +94,7 @@ export function PipelinePause(props: PipelinePauseProps): ReactNode {
           />
         ) : null
       }
-      icon={IconKind.PAUSE}
+      icon={PauseIcon}
       tone={Tone.WARNING}
     >
       {copy.pipelinePaused}
@@ -137,7 +137,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
   return (
     <>
       <Button
-        icon={IconKind.STOP}
+        icon={StopIcon}
         isExpanded={isOpen}
         onClick={() => setIsOpen(true)}
         size={ButtonSize.SMALL}
@@ -148,7 +148,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       <Sheet isOpen={isOpen} onOpenChange={setIsOpen} route="discarded" title={copy.discardedLots}>
         {items.length === 0 ? (
           <EmptyState
-            icon={IconKind.STOP}
+            icon={StopIcon}
             text={copy.discardedEmptyText}
             title={copy.discardedEmpty}
             tone={EmptyTone.QUIET}

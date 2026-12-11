@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import type { TextSize, TextTone } from '#source/client/design-system/typography';
 import { Text } from '#source/client/design-system/typography';
 
@@ -21,7 +21,7 @@ export function TextLink(props: TextLinkProps): ReactNode {
 type TextLinkProps = {
   children: ReactNode;
   href: string;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   isExternal?: boolean | undefined;
   size?: TextSize | undefined;
   tone?: TextTone | undefined;

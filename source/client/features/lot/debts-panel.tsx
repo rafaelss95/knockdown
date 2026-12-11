@@ -18,7 +18,7 @@ import { Button, ButtonTone } from '#source/client/design-system/button';
 import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PlusIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
 import { LinkField } from '#source/client/design-system/link-field';
 import { List, ListItem } from '#source/client/design-system/list';
@@ -95,7 +95,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         route="new-debt"
         submitLabel={copy.save}
         title={copy.addDebt}
-        triggerIcon={IconKind.PLUS}
+        triggerIcon={PlusIcon}
         triggerLabel={copy.addDebt}
       >
         <LinkField hint={copy.debtLinkHint} isRequired label={copy.debtLink} name="source" />

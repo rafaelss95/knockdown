@@ -8,7 +8,7 @@ import { problemsOf } from '#source/client/api/transport';
 import { archivedLineText, copy, lotNumberText } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
-import { IconKind } from '#source/client/design-system/icon';
+import { ListIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -75,7 +75,7 @@ function ArchivedContent(props: ArchivedContentProps): ReactNode {
       <ProblemList problems={problems} />
       {lots.length === 0 ? (
         <EmptyState
-          icon={IconKind.LIST}
+          icon={ListIcon}
           text={copy.emptyArchivedLots}
           title={copy.archivedLots}
           tone={EmptyTone.QUIET}

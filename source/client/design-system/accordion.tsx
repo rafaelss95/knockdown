@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { ChevronRightIcon } from '#source/client/design-system/icon';
 
 export function Accordion(props: AccordionProps): ReactNode {
   return (
@@ -9,7 +9,7 @@ export function Accordion(props: AccordionProps): ReactNode {
         <BaseAccordion.Item className="accordion-item" key={entry.value} value={entry.value}>
           <BaseAccordion.Header className="accordion-header">
             <BaseAccordion.Trigger className="accordion-trigger">
-              <Icon kind={IconKind.CHEVRON_RIGHT} />
+              <ChevronRightIcon />
               {entry.label}
             </BaseAccordion.Trigger>
           </BaseAccordion.Header>

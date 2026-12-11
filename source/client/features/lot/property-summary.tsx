@@ -9,7 +9,7 @@ import {
   answerText,
 } from '#source/client/copy';
 import { RowButton } from '#source/client/design-system/button';
-import { IconKind } from '#source/client/design-system/icon';
+import { AlertIcon, LinkIcon } from '#source/client/design-system/icon';
 import {
   Definition,
   DefinitionList,
@@ -101,7 +101,7 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
           {missingDataCount === 0 ? null : (
             <ListItem>
               <RowButton
-                icon={IconKind.ALERT}
+                icon={AlertIcon}
                 label={missingDataText(missingDataCount)}
                 onClick={() => props.onCheck(LotAnchor.FACTS)}
               />
@@ -110,7 +110,7 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
           {missingLinkCount === 0 ? null : (
             <ListItem>
               <RowButton
-                icon={IconKind.LINK}
+                icon={LinkIcon}
                 label={missingLinksText(missingLinkCount)}
                 onClick={() => props.onCheck(LotAnchor.DOCUMENTS)}
               />

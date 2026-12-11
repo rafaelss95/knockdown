@@ -1,6 +1,12 @@
 import type { PointerEvent, ReactNode, RefObject } from 'react';
 import { useState } from 'react';
-import { Icon, IconKind, IconTone } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  GripIcon,
+  IconTone,
+} from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
@@ -72,7 +78,7 @@ export function RowButton(props: RowButtonProps): ReactNode {
         icon={props.icon}
         label={props.label}
         note={props.note}
-        trailingIcon={IconKind.ARROW_RIGHT}
+        trailingIcon={ArrowRightIcon}
       />
     </button>
   );
@@ -81,7 +87,7 @@ export function RowButton(props: RowButtonProps): ReactNode {
 export function RowLink(props: RowLinkProps): ReactNode {
   return (
     <a className="row-button" href={props.href} rel="noreferrer" target="_blank">
-      <RowContent icon={props.icon} label={props.label} trailingIcon={IconKind.ARROW_UP_RIGHT} />
+      <RowContent icon={props.icon} label={props.label} trailingIcon={ArrowUpRightIcon} />
     </a>
   );
 }
@@ -101,14 +107,14 @@ function usePendingClick(onClick: (() => unknown) | undefined): PendingClick {
 function RowContent(props: RowContentProps): ReactNode {
   return (
     <>
-      <Icon kind={props.icon} />
+      <props.icon />
       <span className="row-button-label">
         <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
           {props.label}
         </Text>
       </span>
       {props.note == null ? (
-        <Icon kind={props.trailingIcon} tone={IconTone.SOFT} />
+        <props.trailingIcon tone={IconTone.SOFT} />
       ) : (
         <Text size={TextSize.TINY} tone={TextTone.HIGHLIGHT}>
           {props.note}
@@ -130,7 +136,7 @@ export function HandleButton(props: HandleButtonProps): ReactNode {
         ref={props.ref}
         type="button"
       >
-        <Icon kind={IconKind.GRIP} />
+        <GripIcon />
       </button>
     </Tooltip>
   );
@@ -170,11 +176,7 @@ export function IconButton(props: IconButtonProps): ReactNode {
         onClick={() => pending.click()}
         type="button"
       >
-        {isBusy ? (
-          <span aria-hidden="true" className="button-spinner" />
-        ) : (
-          <Icon kind={props.icon} />
-        )}
+        {isBusy ? <span aria-hidden="true" className="button-spinner" /> : <props.icon />}
       </button>
     </Tooltip>
   );
@@ -193,7 +195,7 @@ export function IconLink(props: IconLinkProps): ReactNode {
   return (
     <Tooltip label={props.label}>
       <a aria-label={props.label} className="icon-action" href={props.href}>
-        <Icon kind={props.icon} />
+        <props.icon />
       </a>
     </Tooltip>
   );
@@ -202,9 +204,9 @@ export function IconLink(props: IconLinkProps): ReactNode {
 export function ButtonContent(props: ButtonContentProps): ReactNode {
   return (
     <>
-      {props.icon ? <Icon kind={props.icon} /> : null}
+      {props.icon ? <props.icon /> : null}
       {props.children}
-      {props.trailingIcon ? <Icon kind={props.trailingIcon} /> : null}
+      {props.trailingIcon ? <props.trailingIcon /> : null}
     </>
   );
 }
@@ -267,7 +269,7 @@ type PendingClick = {
 };
 
 type RowButtonProps = {
-  icon: IconKind;
+  icon: IconComponent;
   label: string;
   note?: string | undefined;
   onClick: () => void;
@@ -275,15 +277,15 @@ type RowButtonProps = {
 
 type RowLinkProps = {
   href: string;
-  icon: IconKind;
+  icon: IconComponent;
   label: string;
 };
 
 type RowContentProps = {
-  icon: IconKind;
+  icon: IconComponent;
   label: string;
   note?: string | undefined;
-  trailingIcon: IconKind;
+  trailingIcon: IconComponent;
 };
 
 type HandleButtonProps = {
@@ -297,13 +299,13 @@ type HandleButtonProps = {
 
 type ButtonContentProps = {
   children: ReactNode;
-  icon?: IconKind | undefined;
-  trailingIcon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
+  trailingIcon?: IconComponent | undefined;
 };
 
 type ButtonProps = {
   children: ReactNode;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   isBusy?: boolean | undefined;
   isDisabled?: boolean | undefined;
   isExample?: boolean | undefined;
@@ -314,17 +316,17 @@ type ButtonProps = {
   onClick?: (() => unknown) | undefined;
   size?: ButtonSize | undefined;
   tone?: ButtonTone | undefined;
-  trailingIcon?: IconKind | undefined;
+  trailingIcon?: IconComponent | undefined;
 };
 
 type IconLinkProps = {
   href: string;
-  icon: IconKind;
+  icon: IconComponent;
   label: string;
 };
 
 type IconButtonProps = {
-  icon: IconKind;
+  icon: IconComponent;
   isBusy?: boolean | undefined;
   isDanger?: boolean | undefined;
   isExample?: boolean | undefined;
@@ -338,12 +340,12 @@ type IconButtonProps = {
 type ButtonLinkProps = {
   children: ReactNode;
   href: string;
-  icon?: IconKind | undefined;
+  icon?: IconComponent | undefined;
   label?: string | undefined;
   onClick?: (() => unknown) | undefined;
   size?: ButtonSize | undefined;
   tone?: ButtonTone | undefined;
-  trailingIcon?: IconKind | undefined;
+  trailingIcon?: IconComponent | undefined;
 };
 
 type ToggleButtonProps = {

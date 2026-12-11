@@ -8,7 +8,7 @@ import {
   IconButtonShape,
 } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArrowLeftIcon, ArrowRightIcon, GridIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -78,7 +78,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
         onOpenChange={setIsOpen}
         route={props.route}
         title={props.labels.title}
-        triggerIcon={IconKind.GRID}
+        triggerIcon={GridIcon}
         triggerLabel={props.labels.open(photos.length)}
         triggerSize={ButtonSize.SMALL}
         triggerTone={ButtonTone.SECONDARY}
@@ -99,7 +99,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
           >
             {photos.length < BROWSABLE_COUNT ? null : (
               <IconButton
-                icon={IconKind.ARROW_LEFT}
+                icon={ArrowLeftIcon}
                 label={props.labels.previous}
                 onClick={() => step(-1)}
                 shape={IconButtonShape.PILL}
@@ -113,7 +113,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
             </Stack>
             {photos.length < BROWSABLE_COUNT ? null : (
               <IconButton
-                icon={IconKind.ARROW_RIGHT}
+                icon={ArrowRightIcon}
                 label={props.labels.next}
                 onClick={() => step(1)}
                 shape={IconButtonShape.PILL}

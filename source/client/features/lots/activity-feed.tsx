@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { IconComponent } from '#source/client/design-system/icon';
 import type { FeedEntry } from '#source/contract/shared';
 import { activityDetail } from '#source/client/activity';
 import { undoMove } from '#source/client/api/lots';
@@ -7,7 +8,24 @@ import { problemsOf } from '#source/client/api/transport';
 import { activityLabel, copy } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { IconKind } from '#source/client/design-system/icon';
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  DiscountIcon,
+  DownloadIcon,
+  FileIcon,
+  FileUpIcon,
+  HammerIcon,
+  HistoryIcon,
+  ListChecksIcon,
+  MapIcon,
+  NumberIcon,
+  PenIcon,
+  PlusIcon,
+  ResetIcon,
+  UsersIcon,
+} from '#source/client/design-system/icon';
 import { Stack } from '#source/client/design-system/layout';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
@@ -84,51 +102,51 @@ function FeedItem(props: FeedItemProps): ReactNode {
   );
 }
 
-function activityIcon(kind: ActivityKind): IconKind {
+function activityIcon(kind: ActivityKind): IconComponent {
   switch (kind) {
     case ActivityKind.BID_EDITED:
     case ActivityKind.BID_RECORDED:
     case ActivityKind.BID_UNDONE:
-      return IconKind.HAMMER;
+      return HammerIcon;
     case ActivityKind.CARD_MOVED:
-      return IconKind.ARROW_RIGHT;
+      return ArrowRightIcon;
     case ActivityKind.CHECKLIST_ANSWERED:
-      return IconKind.LIST_CHECKS;
+      return ListChecksIcon;
     case ActivityKind.COMPARABLE_ADDED:
     case ActivityKind.COMPARABLE_REMOVED:
-      return IconKind.MAP;
+      return MapIcon;
     case ActivityKind.COST_LINE_REMOVED:
     case ActivityKind.COST_LINE_SAVED:
-      return IconKind.NUMBER;
+      return NumberIcon;
     case ActivityKind.DAILY_RUN:
     case ActivityKind.LIST_CHECKED:
     case ActivityKind.LIST_IMPORTED:
-      return IconKind.FILE_UP;
+      return FileUpIcon;
     case ActivityKind.DEAL_CHANGED:
     case ActivityKind.SETTINGS_CHANGED:
-      return IconKind.USERS;
+      return UsersIcon;
     case ActivityKind.DEBT_RECORDED:
     case ActivityKind.DEBT_REMOVED:
-      return IconKind.ALERT;
+      return AlertIcon;
     case ActivityKind.DOCUMENTS_CHANGED:
     case ActivityKind.RECORD_READ:
-      return IconKind.FILE;
+      return FileIcon;
     case ActivityKind.LOT_ARCHIVED:
-      return IconKind.DOWNLOAD;
+      return DownloadIcon;
     case ActivityKind.LOT_CHANGED:
-      return IconKind.PEN;
+      return PenIcon;
     case ActivityKind.LOT_CREATED:
-      return IconKind.PLUS;
+      return PlusIcon;
     case ActivityKind.LOT_RESTORED:
-      return IconKind.RESET;
+      return ResetIcon;
     case ActivityKind.REVIEW_RECORDED:
     case ActivityKind.VOTE_CAST:
-      return IconKind.CHECK;
+      return CheckIcon;
     case ActivityKind.SALE_TERMS_CHANGED:
     case ActivityKind.SALE_TERMS_CHECKED:
-      return IconKind.HISTORY;
+      return HistoryIcon;
     case ActivityKind.SCENARIO_CHANGED:
-      return IconKind.DISCOUNT;
+      return DiscountIcon;
   }
 }
 

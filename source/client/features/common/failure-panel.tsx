@@ -4,7 +4,7 @@ import { copy } from '#source/client/copy';
 import { useCurrentGroupId } from '#source/client/current-group';
 import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
-import { IconKind } from '#source/client/design-system/icon';
+import { LogOutIcon, StopIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
 import { MissingScreen } from '#source/client/features/common/missing-screen';
 import { groupLotsPath, groupsPath } from '#source/client/paths';
@@ -25,7 +25,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
     return (
       <StatePage isAlert>
         <EmptyState
-          icon={IconKind.LOG_OUT}
+          icon={LogOutIcon}
           text={copy.signInHelp}
           title={copy.signInTitle}
           tone={EmptyTone.QUIET}
@@ -36,7 +36,7 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
   return (
     <StatePage isAlert>
       <EmptyState
-        icon={IconKind.STOP}
+        icon={StopIcon}
         text={copy.failedHelp}
         title={copy.failedTitle}
         tone={EmptyTone.ERROR}
@@ -57,7 +57,7 @@ export function SessionExpiredPage(): ReactNode {
   return (
     <StatePage isAlert>
       <EmptyState
-        icon={IconKind.LOG_OUT}
+        icon={LogOutIcon}
         text={copy.sessionExpiredHelp}
         title={copy.sessionExpiredTitle}
         tone={EmptyTone.QUIET}

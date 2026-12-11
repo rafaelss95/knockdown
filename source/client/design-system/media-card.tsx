@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { CoverLink } from '#source/client/design-system/cover-link';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { ImageOffIcon } from '#source/client/design-system/icon';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 
 export function CardGrid(props: CardGridProps): ReactNode {
@@ -17,7 +17,7 @@ export function MediaCard(props: MediaCardProps): ReactNode {
       <div className="media-card-photo">
         {source == null || source.length === 0 ? (
           <span className="media-card-missing">
-            <Icon kind={IconKind.IMAGE_OFF} />
+            <ImageOffIcon />
             <Text size={TextSize.SMALL} tone={TextTone.SOFT} weight={TextWeight.MEDIUM}>
               {props.photo.missingText}
             </Text>

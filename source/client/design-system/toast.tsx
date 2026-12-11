@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
 import { designText } from '#source/client/design-system/design-text';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { AlertIcon, CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 
 export const TOAST_TIMEOUT_IN_MILLISECONDS = 5000;
@@ -35,7 +35,7 @@ export function useNotify(): (text: string, tone?: ToastTone) => void {
 function ToneIcon(props: ToneIconProps): ReactNode {
   switch (props.type) {
     case ToastTone.DANGER:
-      return <Icon kind={IconKind.ALERT} />;
+      return <AlertIcon />;
   }
   return null;
 }
@@ -52,7 +52,7 @@ function ToastList(): ReactNode {
             <svg aria-hidden="true" className="toast-timer" viewBox="0 0 28 28">
               <circle cx="14" cy="14" pathLength="1" r="13" />
             </svg>
-            <Icon kind={IconKind.CLOSE} />
+            <CloseIcon />
           </Toast.Close>
         </Tooltip>
       </Toast.Content>

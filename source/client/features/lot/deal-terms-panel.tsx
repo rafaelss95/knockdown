@@ -5,7 +5,7 @@ import { copy, purchaseStructureLabel } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon } from '#source/client/design-system/icon';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
@@ -68,7 +68,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
         route="deal-terms"
         submitLabel={copy.save}
         title={copy.editDealTerms}
-        triggerIcon={IconKind.PEN}
+        triggerIcon={PenIcon}
         triggerLabel={copy.editDealTerms}
         triggerSize={ButtonSize.SMALL}
       >

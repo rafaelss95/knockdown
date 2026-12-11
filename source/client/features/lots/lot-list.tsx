@@ -24,7 +24,7 @@ import {
   toggled,
 } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { IconKind } from '#source/client/design-system/icon';
+import { CheckIcon, CloseIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -291,7 +291,7 @@ function TriageButtons(props: LotItemProps): ReactNode {
   return (
     <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
       <IconButton
-        icon={IconKind.CLOSE}
+        icon={CloseIcon}
         isBusy={triage.sending() === VoteChoice.AGAINST}
         isDanger
         isPressed={triage.shownChoice() === VoteChoice.AGAINST}
@@ -301,7 +301,7 @@ function TriageButtons(props: LotItemProps): ReactNode {
         tooltip={copy.triageDiscard}
       />
       <IconButton
-        icon={IconKind.CHECK}
+        icon={CheckIcon}
         isBusy={triage.sending() === VoteChoice.FOR}
         isPressed={triage.shownChoice() === VoteChoice.FOR}
         label={`${copy.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}

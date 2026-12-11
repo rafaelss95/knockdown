@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { useDialogOpen } from '#source/client/design-system/dialog-route';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
 import { Paragraph } from '#source/client/design-system/typography';
@@ -55,7 +56,10 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       {typeof props.children === 'function' ? props.children(close) : props.children}
     </DialogPopup>
   );
-  const iconKind = props.isTriggerIconOnly === true ? (props.triggerIcon ?? null) : null;
+  const triggerIcon =
+    props.isTriggerIconOnly === true && props.triggerIcon != null
+      ? { icon: props.triggerIcon }
+      : null;
   const { triggerLabel } = props;
   if (triggerLabel == null) {
     return isPhone ? (
@@ -70,14 +74,14 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
   }
   if (isPhone) {
     const trigger =
-      iconKind == null ? (
+      triggerIcon == null ? (
         <Drawer.Trigger className={look.className} data-size={look.size}>
           {label}
         </Drawer.Trigger>
       ) : (
         <Tooltip label={triggerLabel}>
           <Drawer.Trigger aria-label={triggerLabel} className="icon-action">
-            <Icon kind={iconKind} />
+            <triggerIcon.icon />
           </Drawer.Trigger>
         </Tooltip>
       );
@@ -89,14 +93,14 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     );
   }
   const trigger =
-    iconKind == null ? (
+    triggerIcon == null ? (
       <BaseDialog.Trigger className={look.className} data-size={look.size}>
         {label}
       </BaseDialog.Trigger>
     ) : (
       <Tooltip label={triggerLabel}>
         <BaseDialog.Trigger aria-label={triggerLabel} className="icon-action">
-          <Icon kind={iconKind} />
+          <triggerIcon.icon />
         </BaseDialog.Trigger>
       </Tooltip>
     );
@@ -131,7 +135,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
               {props.isCloseShown ? (
                 <Tooltip label={designText().close}>
                   <Drawer.Close aria-label={designText().close} className="dialog-close">
-                    <Icon kind={IconKind.CLOSE} />
+                    <CloseIcon />
                   </Drawer.Close>
                 </Tooltip>
               ) : null}
@@ -153,7 +157,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
             {props.isCloseShown ? (
               <Tooltip label={designText().close}>
                 <BaseDialog.Close aria-label={designText().close} className="dialog-close">
-                  <Icon kind={IconKind.CLOSE} />
+                  <CloseIcon />
                 </BaseDialog.Close>
               </Tooltip>
             ) : null}
@@ -185,7 +189,7 @@ export type DialogFrameProps = {
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   route: string | null;
   title: string;
-  triggerIcon?: IconKind | undefined;
+  triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;

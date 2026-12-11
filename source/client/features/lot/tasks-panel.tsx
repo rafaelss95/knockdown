@@ -8,7 +8,7 @@ import {
   taskReasonText,
   taskText,
 } from '#source/client/copy';
-import { Icon, IconKind, IconTone } from '#source/client/design-system/icon';
+import { AlertIcon, IconTone } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
@@ -25,10 +25,7 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
         {props.view.analysis.tasks.map((task) => (
           <ListItem key={contentKey(task)}>
             <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.MEDIUM}>
-              <Icon
-                kind={IconKind.ALERT}
-                tone={task.isCritical ? IconTone.HIGHLIGHT : IconTone.SOFT}
-              />
+              <AlertIcon tone={task.isCritical ? IconTone.HIGHLIGHT : IconTone.SOFT} />
               <Stack gap={Space.XXSMALL}>
                 <Paragraph size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
                   {taskText(task)}

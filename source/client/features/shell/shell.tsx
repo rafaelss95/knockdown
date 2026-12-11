@@ -16,7 +16,7 @@ import {
   TabBar,
 } from '#source/client/design-system/app-shell';
 import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArrowRightIcon, BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
 import { Menu, MenuLink, MenuSeparator, MenuTriggerLook } from '#source/client/design-system/menu';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header';
 import { usePhoneScreen } from '#source/client/design-system/view-preference';
@@ -84,7 +84,7 @@ function ShellBar(): ReactNode {
         <>
           <ThemeToggle />
           {isPhone ? null : (
-            <IconLink href={vocabularyPath()} icon={IconKind.BOOK} label={copy.vocabulary} />
+            <IconLink href={vocabularyPath()} icon={BookIcon} label={copy.vocabulary} />
           )}
           <AccountMenu />
         </>
@@ -187,7 +187,7 @@ function GroupSelector(): ReactNode {
         </MenuLink>
       ))}
       <MenuSeparator />
-      <MenuLink href={groupsPath()} isQuiet trailingIcon={IconKind.ARROW_RIGHT}>
+      <MenuLink href={groupsPath()} isQuiet trailingIcon={ArrowRightIcon}>
         {copy.seeAllGroups}
       </MenuLink>
     </Menu>
@@ -207,7 +207,7 @@ function ThemeToggle(): ReactNode {
   const theme = useCurrentTheme();
   return (
     <IconButton
-      icon={isDarkShown(theme) ? IconKind.SUN : IconKind.MOON}
+      icon={isDarkShown(theme) ? SunIcon : MoonIcon}
       label={copy.theme}
       onClick={() => chooseTheme(toggledTheme(theme))}
       shape={IconButtonShape.SQUARE}

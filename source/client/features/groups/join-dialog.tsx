@@ -14,7 +14,7 @@ import {
 } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { CheckIcon, CloseIcon, MailPlusIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -46,7 +46,7 @@ export function JoinDialog(): ReactNode {
       description={copy.joinWithInvitationNote}
       route={JOIN_GROUP_ROUTE}
       title={copy.joinWithInvitation}
-      triggerIcon={IconKind.MAIL_PLUS}
+      triggerIcon={MailPlusIcon}
       triggerLabel={copy.joinWithInvitation}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
@@ -142,7 +142,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
       </Stack>
       <Stack direction={Direction.ROW} gap={Space.SMALL}>
         <Button
-          icon={IconKind.CLOSE}
+          icon={CloseIcon}
           isDisabled={props.isBusy}
           onClick={() => props.onAnswer(false)}
           size={ButtonSize.SMALL}
@@ -151,7 +151,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
           {copy.declineInvitation}
         </Button>
         <Button
-          icon={IconKind.CHECK}
+          icon={CheckIcon}
           isBusy={props.isBusy}
           onClick={() => props.onAnswer(true)}
           size={ButtonSize.SMALL}

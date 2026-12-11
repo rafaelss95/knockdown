@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { Group, GroupLook } from '#source/client/design-system/form';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { GridIcon, ListIcon } from '#source/client/design-system/icon';
 import { ListView } from '#source/client/design-system/view-preference';
 
 export function ViewToggle(props: ViewToggleProps): ReactNode {
@@ -13,7 +13,7 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
         look={ToggleLook.VIEW}
         onClick={() => props.onChoose(ListView.TABLE)}
       >
-        <Icon kind={IconKind.LIST} />
+        <ListIcon />
         {designText().viewTable}
       </ToggleButton>
       <ToggleButton
@@ -21,7 +21,7 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
         look={ToggleLook.VIEW}
         onClick={() => props.onChoose(ListView.CARDS)}
       >
-        <Icon kind={IconKind.GRID} />
+        <GridIcon />
         {designText().viewCards}
       </ToggleButton>
     </Group>

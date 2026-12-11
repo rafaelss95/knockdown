@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IconKind } from '#source/client/design-system/icon';
+import type { IconComponent } from '#source/client/design-system/icon';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { DialogActions } from '#source/client/design-system/dialog';
@@ -88,7 +88,7 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<boolean>;
   text: string;
   title: string;
-  triggerIcon?: IconKind | undefined;
+  triggerIcon?: IconComponent | undefined;
   triggerLabel: string;
 };
 

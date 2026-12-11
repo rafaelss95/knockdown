@@ -6,7 +6,7 @@ import { DialogFrame } from '#source/client/design-system/dialog-frame';
 import { useDialogOpen } from '#source/client/design-system/dialog-route';
 import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
-import { Icon, IconKind as Icons } from '#source/client/design-system/icon';
+import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { usePhoneScreen } from '#source/client/design-system/view-preference';
 
@@ -98,7 +98,7 @@ export function Sheet(props: SheetProps): ReactNode {
               {props.isCloseShown === false ? null : (
                 <Tooltip label={designText().close}>
                   <Drawer.Close aria-label={designText().close} className="dialog-close">
-                    <Icon kind={Icons.CLOSE} />
+                    <CloseIcon />
                   </Drawer.Close>
                 </Tooltip>
               )}

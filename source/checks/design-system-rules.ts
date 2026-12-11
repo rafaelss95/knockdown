@@ -16,6 +16,7 @@ const FEATURE_IMPORT_PREFIX = '#source/client/features/';
 const DESIGN_SYSTEM_IMPORT_PREFIX = '#source/client/design-system/';
 const CLIENT_IMPORT_PREFIX = '#source/client/';
 const designSystemClientImports = ['#source/client/forms', '#source/client/keys'] as const;
+const PROPS_PREFIX = 'props.';
 const internalParts = [
   '#source/client/design-system/dialog-frame',
   '#source/client/design-system/surface',
@@ -152,7 +153,7 @@ function featureProblems(filePath: string, text: string): readonly string[] {
     }
   }
   visitJsx(source, (name, attributes) => {
-    if (/^[a-z]/u.test(name)) {
+    if (isNativeTag(name)) {
       problems.add(`${filePath} renders a native <${name}>; compose design-system components`);
     }
     for (const attribute of attributes) {
@@ -191,7 +192,7 @@ function partProblems(filePath: string, text: string): readonly string[] {
   );
   let hasNativeElement = false;
   visitJsx(source, (name) => {
-    if (!/^[a-z]/u.test(name)) {
+    if (!isNativeTag(name)) {
       return;
     }
     hasNativeElement = true;
@@ -208,6 +209,10 @@ function partProblems(filePath: string, text: string): readonly string[] {
     problems.add(`${filePath} renders no native element; take it off the composite migration list`);
   }
   return [...problems];
+}
+
+function isNativeTag(name: string): boolean {
+  return /^[a-z]/u.test(name) && !name.startsWith(PROPS_PREFIX);
 }
 
 export function isClientStylesheet(filePath: string): boolean {

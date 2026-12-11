@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { ChevronRightIcon } from '#source/client/design-system/icon';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Text } from '#source/client/design-system/typography';
 
@@ -10,7 +10,7 @@ export function Breadcrumb(props: BreadcrumbProps): ReactNode {
       {props.trail.steps.map((step) => (
         <Fragment key={step.href}>
           <TextLink href={step.href}>{step.label}</TextLink>
-          <Icon kind={IconKind.CHEVRON_RIGHT} />
+          <ChevronRightIcon />
         </Fragment>
       ))}
       <Text>{props.trail.current}</Text>

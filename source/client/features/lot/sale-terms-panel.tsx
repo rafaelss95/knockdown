@@ -17,7 +17,7 @@ import { DateField } from '#source/client/design-system/date-field';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
@@ -72,7 +72,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         route="sale-terms"
         submitLabel={copy.save}
         title={copy.changeSaleTerms}
-        triggerIcon={IconKind.PEN}
+        triggerIcon={PenIcon}
         triggerLabel={copy.changeSaleTerms}
         triggerSize={ButtonSize.SMALL}
       >

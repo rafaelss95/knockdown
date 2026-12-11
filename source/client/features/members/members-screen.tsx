@@ -4,7 +4,7 @@ import type { SettingsView } from '#source/contract/api';
 import { loadSettings } from '#source/client/api/groups';
 import { adminLinkText, copy, groupSummaryText } from '#source/client/copy';
 import { Callout } from '#source/client/design-system/callout';
-import { IconKind } from '#source/client/design-system/icon';
+import { AlertIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { SplitLayout } from '#source/client/design-system/split-layout';
@@ -59,7 +59,7 @@ export function MembersScreen(): ReactNode {
             title={view.details.group.name}
           />
           {asked != null && !view.isAdmin ? (
-            <Callout icon={IconKind.ALERT} title={copy.adminLinkTitle} tone={Tone.WARNING}>
+            <Callout icon={AlertIcon} title={copy.adminLinkTitle} tone={Tone.WARNING}>
               {adminLinkText(adminNameOf(view))}
             </Callout>
           ) : null}

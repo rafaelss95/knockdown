@@ -20,7 +20,7 @@ import { DecimalField } from '#source/client/design-system/decimal-field';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, FormSection } from '#source/client/design-system/form-section';
-import { IconKind } from '#source/client/design-system/icon';
+import { ListChecksIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
@@ -69,7 +69,7 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
       onClose={() => setIsEdited(false)}
       route="triage-rules"
       title={copy.rulesAndAutomation}
-      triggerIcon={IconKind.LIST_CHECKS}
+      triggerIcon={ListChecksIcon}
       triggerLabel={copy.rulesAndAutomation}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}

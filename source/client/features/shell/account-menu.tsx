@@ -12,7 +12,13 @@ import {
   PopoverLink,
 } from '#source/client/design-system/avatar-menu';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import {
+  BookIcon,
+  FileIcon,
+  LogOutIcon,
+  PenIcon,
+  ResetIcon,
+} from '#source/client/design-system/icon';
 import { SegmentedControl } from '#source/client/design-system/segmented-control';
 import { TextField } from '#source/client/design-system/text-field';
 import { usePhoneScreen } from '#source/client/design-system/view-preference';
@@ -68,13 +74,13 @@ export function AccountMenu(): ReactNode {
       />
       <PopoverDivider />
       {isPhone ? (
-        <PopoverLink href={vocabularyPath()} icon={IconKind.BOOK} onFollow={close}>
+        <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={close}>
           {copy.vocabulary}
         </PopoverLink>
       ) : null}
       <PopoverLink
         href={onboardingPath()}
-        icon={IconKind.RESET}
+        icon={ResetIcon}
         onFollow={() => {
           restartOnboarding();
           close();
@@ -82,11 +88,11 @@ export function AccountMenu(): ReactNode {
       >
         {copy.restartOnboarding}
       </PopoverLink>
-      <PopoverLink href={termsPath()} icon={IconKind.FILE} onFollow={close}>
+      <PopoverLink href={termsPath()} icon={FileIcon} onFollow={close}>
         {copy.terms}
       </PopoverLink>
       <PopoverDivider />
-      <PopoverLink href={signOutPath()} icon={IconKind.LOG_OUT}>
+      <PopoverLink href={signOutPath()} icon={LogOutIcon}>
         {copy.signOut}
       </PopoverLink>
     </AvatarMenu>
@@ -119,7 +125,7 @@ function NameDialog(props: NameDialogProps): ReactNode {
       route="display-name"
       submitLabel={copy.save}
       title={copy.yourName}
-      triggerIcon={IconKind.PEN}
+      triggerIcon={PenIcon}
       triggerLabel={copy.edit}
     >
       <TextField

@@ -31,7 +31,7 @@ import {
   SheetForm,
   SheetSide,
 } from '#source/client/design-system/dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -248,7 +248,7 @@ function MySearches(props: MySearchesProps): ReactNode {
               href={props.listPath(new URLSearchParams(search.query))}
               key={search.id}
               secondaryAction={{
-                icon: IconKind.TRASH,
+                icon: TrashIcon,
                 label: copy.remove,
                 onClick: () => setRemoving(search),
               }}
@@ -258,7 +258,7 @@ function MySearches(props: MySearchesProps): ReactNode {
           ))
         )}
         <MenuSeparator />
-        <MenuAction icon={IconKind.PLUS} onClick={() => setIsSaving(true)}>
+        <MenuAction icon={PlusIcon} onClick={() => setIsSaving(true)}>
           {copy.saveThisSearch}
         </MenuAction>
       </Menu>

@@ -15,7 +15,7 @@ import {
 } from '#source/client/copy';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
-import { IconKind } from '#source/client/design-system/icon';
+import { ArchiveIcon, FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { PageHeader } from '#source/client/design-system/page-header';
@@ -105,12 +105,7 @@ function LotResults(props: LotResultsProps): ReactNode {
   if (!props.hasItems) {
     const empty = emptyResults(props.filter, props.listPath);
     return (
-      <EmptyState
-        icon={IconKind.SEARCH}
-        text={empty.text}
-        title={empty.title}
-        tone={EmptyTone.QUIET}
-      >
+      <EmptyState icon={SearchIcon} text={empty.text} title={empty.title} tone={EmptyTone.QUIET}>
         <ButtonLink href={empty.clearPath} tone={ButtonTone.SECONDARY}>
           {empty.clearLabel}
         </ButtonLink>
@@ -196,7 +191,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             {isPhone ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             <ButtonLink
               href={archivedPath(props.groupId)}
-              icon={IconKind.ARCHIVE}
+              icon={ArchiveIcon}
               size={ButtonSize.SMALL}
               tone={ButtonTone.SECONDARY}
             >
@@ -214,7 +209,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 assumptions={props.view.group.assumptions}
                 groupId={props.groupId}
                 onView={() => props.onChanged()}
-                triggerIcon={isPaused ? undefined : IconKind.PEN}
+                triggerIcon={isPaused ? undefined : PenIcon}
                 triggerLabel={
                   isPaused
                     ? undefined
@@ -280,7 +275,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
         </>
       ) : (
         <EmptyState
-          icon={IconKind.FILE_UP}
+          icon={FileUpIcon}
           text={copy.emptyOpportunities}
           title={props.view.group.name}
           tone={EmptyTone.QUIET}

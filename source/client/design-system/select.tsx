@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { useFormEdit } from '#source/client/design-system/form-edit';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
 
 const LIST_OFFSET_IN_PIXELS = 6;
 
@@ -75,7 +75,7 @@ function SelectTrigger(props: SelectTriggerProps): ReactNode {
     >
       {props.children}
       <BaseSelect.Icon className="select-icon">
-        <Icon kind={IconKind.CHEVRON_DOWN} />
+        <ChevronDownIcon />
       </BaseSelect.Icon>
     </BaseSelect.Trigger>
   );
@@ -100,14 +100,14 @@ function SelectList(props: SelectListProps): ReactNode {
               {props.isMultiple === true ? (
                 <span className="select-box">
                   <BaseSelect.ItemIndicator className="select-box-mark">
-                    <Icon kind={IconKind.CHECK} />
+                    <CheckIcon />
                   </BaseSelect.ItemIndicator>
                 </span>
               ) : null}
               <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
               {props.isMultiple === true ? null : (
                 <BaseSelect.ItemIndicator className="select-check">
-                  <Icon kind={IconKind.CHECK} />
+                  <CheckIcon />
                 </BaseSelect.ItemIndicator>
               )}
             </BaseSelect.Item>

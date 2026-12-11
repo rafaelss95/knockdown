@@ -4,7 +4,7 @@ import { editLot } from '#source/client/api/lots';
 import { copy, editingSinceText, editLotTitle } from '#source/client/copy';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { IconKind } from '#source/client/design-system/icon';
+import { PenIcon } from '#source/client/design-system/icon';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { NewLotFields, newLotFrom } from '#source/client/features/common/new-lot-form';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -25,7 +25,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       route={EDIT_LOT_ROUTE}
       submitLabel={copy.saveChanges}
       title={editLotTitle(opportunity.lot.sourceIdentifier)}
-      triggerIcon={IconKind.PEN}
+      triggerIcon={PenIcon}
       triggerLabel={copy.editLot}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}

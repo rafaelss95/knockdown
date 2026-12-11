@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { useId } from 'react';
-import { Icon, IconKind } from '#source/client/design-system/icon';
+import { CheckIcon } from '#source/client/design-system/icon';
 
 export function CheckboxField(props: CheckboxFieldProps): ReactNode {
   const id = useId();
@@ -17,7 +17,7 @@ export function CheckboxField(props: CheckboxFieldProps): ReactNode {
         value={props.value ?? 'true'}
       >
         <Checkbox.Indicator className="checkbox-mark">
-          <Icon kind={IconKind.CHECK} />
+          <CheckIcon />
         </Checkbox.Indicator>
       </Checkbox.Root>
       <label className="check-label" htmlFor={id}>
