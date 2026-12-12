@@ -60,6 +60,8 @@
   --font-size-tiny: 0.5625rem;
   --font-size-title: 1.25rem;
   --font-text: "Archivo", system-ui, sans-serif;
+  --height-app-bar: 3.75rem;
+  --inset-sheet-top: var(--height-app-bar);
   --motion-busy-delay: 300ms;
   --motion-press: 160ms;
   --motion-quick: 150ms;
@@ -105,6 +107,8 @@
 
 @media (--small-screen) {
   :root {
+    --height-app-bar: 3.25rem;
+    --inset-sheet-top: 0rem;
     --space-gutter: 1.25rem;
   }
 }

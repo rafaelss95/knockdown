@@ -3,7 +3,6 @@
 .dialog-backdrop,
 .sheet-backdrop {
   background: var(--color-scrim);
-  inset: 0;
   position: fixed;
   transition: opacity 200ms ease-out;
   z-index: 50;
@@ -19,9 +18,18 @@
 .dialog-viewport,
 .sheet-viewport {
   display: flex;
-  inset: 0;
   position: fixed;
   z-index: 51;
+}
+
+.dialog-backdrop,
+.dialog-viewport {
+  inset: 0;
+}
+
+.sheet-backdrop,
+.sheet-viewport {
+  inset: var(--inset-sheet-top) 0 0;
 }
 
 .dialog-viewport {

@@ -38,7 +38,7 @@
   border-bottom: 0.0625rem solid var(--color-line);
   display: flex;
   flex: none;
-  height: 3.75rem;
+  height: var(--height-app-bar);
   justify-content: space-between;
   padding: 0 var(--space-gutter);
   position: sticky;
@@ -190,10 +190,6 @@
 }
 
 @media (--small-screen) {
-  .app-bar {
-    height: 3.25rem;
-  }
-
   .app-navigation {
     display: none;
   }
