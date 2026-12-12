@@ -6,6 +6,7 @@ import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { markupProblems } from '#tests/client/clean-markup';
 import { fakeLabel } from '#tests/support/fake';
 
+const FIELD_LENGTH = 60;
 const LOCK_REASON = fakeLabel();
 const FIELD_HINT = fakeLabel();
 const EMPTY_HINT = fakeLabel();
@@ -30,6 +31,7 @@ function NeighborhoodField(props: NeighborhoodFieldProps): ReactNode {
       <SuggestionField
         hint={FIELD_HINT}
         label={NEIGHBORHOOD_LABEL}
+        maximumLength={FIELD_LENGTH}
         name="neighborhood"
         onChange={(next) => {
           setValue(next);
@@ -100,6 +102,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
       <SuggestionField
         disabledReason={LOCK_REASON}
         label="Bairro do CEP"
+        maximumLength={FIELD_LENGTH}
         name="locked"
         onChange={keep}
         suggestions={suggestions}
@@ -109,6 +112,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
       <SuggestionField
         isExample
         label="Exemplo"
+        maximumLength={FIELD_LENGTH}
         name="example"
         onChange={keep}
         suggestions={suggestions}
@@ -117,6 +121,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
       />
       <SuggestionField
         label={EMPTY_HINT}
+        maximumLength={FIELD_LENGTH}
         name="empty"
         onChange={keep}
         suggestions={[]}

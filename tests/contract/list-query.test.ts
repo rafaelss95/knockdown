@@ -10,6 +10,7 @@ import {
   withActiveDefault,
 } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
+import { MAXIMUM_LIST_LENGTH, textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
@@ -143,3 +144,15 @@ test('leaves the empty filter and the first page out of the query', () => {
 function encoded(text: string): string {
   return new URLSearchParams({ text }).toString().slice('text='.length);
 }
+
+test('keeps the texts and lists of the address within their limits', () => {
+  const lineLength = textLimits[TextKind.LINE].maximumLength;
+  const query = new URLSearchParams({ search: 'a'.repeat(lineLength + 1), state: 'TOO' });
+  for (let index = 0; index <= MAXIMUM_LIST_LENGTH; index += 1) {
+    query.append('city', `${sampleCity} ${String(index)}`);
+  }
+  const filter = listFilterFrom(query);
+  expect(filter.searchText).toHaveLength(lineLength);
+  expect(filter.state).toBe('TO');
+  expect(filter.cities).toHaveLength(MAXIMUM_LIST_LENGTH);
+});

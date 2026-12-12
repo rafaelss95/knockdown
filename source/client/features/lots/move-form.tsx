@@ -9,6 +9,7 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { LotNames } from '#source/client/features/common/moved-lots';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 export function MoveForm(props: MoveFormProps): ReactNode {
   return (
@@ -32,7 +33,12 @@ export function MoveForm(props: MoveFormProps): ReactNode {
           value: column,
         }))}
       />
-      <TextField hint={copy.funnel.reasonHint} label={copy.common.reason} name="reason" />
+      <TextField
+        hint={copy.funnel.reasonHint}
+        label={copy.common.reason}
+        maximumLength={textLimits[TextKind.LINE].maximumLength}
+        name="reason"
+      />
       <ProblemList problems={props.problems} />
     </DialogForm>
   );

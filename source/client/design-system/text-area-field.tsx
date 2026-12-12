@@ -13,6 +13,7 @@ export function TextAreaField(props: TextAreaFieldProps): ReactNode {
       defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
       disabled={disabledReason != null}
       id={id}
+      maxLength={props.maximumLength}
       name={disabledReason == null ? props.name : undefined}
       onChange={(event) => props.onChange?.(event.currentTarget.value)}
       placeholder={props.placeholder}
@@ -47,6 +48,7 @@ type TextAreaFieldProps = {
   hint?: string | undefined;
   isRequired?: boolean | undefined;
   label: string;
+  maximumLength: number;
   name: string;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;

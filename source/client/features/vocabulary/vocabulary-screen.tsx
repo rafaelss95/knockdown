@@ -8,6 +8,7 @@ import { BookIcon } from '#source/client/design-system/icon';
 import { LiveSearchField } from '#source/client/design-system/live-search-field';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { usePageTitle } from '#source/client/page-title';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 export function VocabularyScreen(): ReactNode {
   const [search, setSearch] = useState('');
@@ -22,6 +23,7 @@ export function VocabularyScreen(): ReactNode {
       <LiveSearchField
         isLabelHidden
         label={copy.vocabulary.search}
+        maximumLength={textLimits[TextKind.LINE].maximumLength}
         onChange={setSearch}
         placeholder={copy.vocabulary.search}
         value={search}

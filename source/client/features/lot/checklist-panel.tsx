@@ -15,6 +15,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { ChecklistAnswerStatus } from '#source/domain/diligence';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const answerStatusOptions = Object.values(ChecklistAnswerStatus).map((answerStatus) => ({
   label: checklistAnswerStatusLabel(answerStatus),
@@ -75,10 +76,16 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
           name="answerStatus"
           options={answerStatusOptions}
         />
-        <TextField defaultValue={props.answer?.note ?? ''} label={copy.common.note} name="note" />
+        <TextField
+          defaultValue={props.answer?.note ?? ''}
+          label={copy.common.note}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+          name="note"
+        />
         <TextField
           defaultValue={props.answer?.source ?? ''}
           label={copy.lot.source}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="source"
         />
       </FormDialog>

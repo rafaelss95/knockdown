@@ -76,6 +76,7 @@ import {
   ListQueryName,
   lotOrderList,
 } from '#source/contract/list-query';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { funnelColumns } from '#source/domain/funnel';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { Verdict } from '#source/domain/verdict';
@@ -319,6 +320,7 @@ function MySearches(props: MySearchesProps): ReactNode {
             hint={copy.search.hint}
             isRequired
             label={copy.search.name}
+            maximumLength={textLimits[TextKind.NAME].maximumLength}
             name="searchName"
           />
         </DialogForm>

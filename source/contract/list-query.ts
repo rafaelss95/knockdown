@@ -2,6 +2,7 @@ import type { ListFilter } from '#source/application/list-filter';
 import { isActiveOnly } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
 import { memberNamed } from '#source/domain/enum-member';
+import { MAXIMUM_LIST_LENGTH, textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { isFloorNumber, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
@@ -141,8 +142,8 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     neighborhoods: neighborhoodsFrom(query),
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
-    searchText: (query.get(ListQueryName.SEARCH) ?? '').trim(),
-    state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),
+    searchText: limitedText(query.get(ListQueryName.SEARCH) ?? '', TextKind.LINE),
+    state: limitedText(query.get(ListQueryName.STATE) ?? '', TextKind.STATE).toUpperCase(),
     statuses: statusesFrom(query),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
@@ -218,8 +219,8 @@ function neighborhoodsFrom(query: URLSearchParams): readonly string[] {
 
 function placeNames(texts: readonly string[]): readonly string[] {
   const names: string[] = [];
-  for (const text of texts) {
-    const name = text.trim().replaceAll(/\s+/gu, ' ');
+  for (const text of texts.slice(0, MAXIMUM_LIST_LENGTH)) {
+    const name = limitedText(text.replaceAll(/\s+/gu, ' '), TextKind.LINE);
     const normalized = normalizedPlaceName(name);
     if (normalized.length === 0 || names.some((one) => normalizedPlaceName(one) === normalized)) {
       continue;
@@ -227,6 +228,10 @@ function placeNames(texts: readonly string[]): readonly string[] {
     names.push(name);
   }
   return names;
+}
+
+function limitedText(text: string, kind: TextKind): string {
+  return text.trim().slice(0, textLimits[kind].maximumLength).trim();
 }
 
 function statusesFrom(query: URLSearchParams): readonly LotStatus[] {

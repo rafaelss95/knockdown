@@ -7,6 +7,7 @@ import { Alignment, Stack } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { ReadingState } from '#source/client/listing-reading';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 
 const PASTE_ROW_COUNT = 3;
@@ -24,6 +25,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
         <>
           <TextAreaField
             label={copy.reading.pasteLabel}
+            maximumLength={textLimits[TextKind.PAGE].maximumLength}
             name="listingText"
             onChange={(text) => {
               reading.setText(text);

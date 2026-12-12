@@ -36,6 +36,7 @@ import { centsToField } from '#source/client/format';
 import { FormError, formText, formTexts, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { readRecordText } from '#source/client/record-text';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import {
   AlertWeight,
   NoticeKind,
@@ -98,6 +99,7 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
       <TextAreaField
         hint={copy.reading.recordTextHelp}
         label={copy.reading.recordText}
+        maximumLength={textLimits[TextKind.PAGE].maximumLength}
         name="recordText"
         onChange={setRecordText}
         value={recordText}
@@ -172,7 +174,12 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
           label={copy.lot.appraisalDate}
           name="appraisalDate"
         />
-        <TextField defaultValue={props.reading.source} label={copy.lot.source} name="source" />
+        <TextField
+          defaultValue={props.reading.source}
+          label={copy.lot.source}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+          name="source"
+        />
       </FieldRow>
     </>
   );

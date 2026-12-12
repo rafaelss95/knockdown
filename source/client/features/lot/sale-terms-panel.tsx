@@ -39,6 +39,7 @@ import {
 } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Acceptance, Occupancy, SaleTermsProblem } from '#source/domain/sale-terms';
 
 const stageNames = ['first', 'second', 'third'] as const;
@@ -73,6 +74,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         <TextField
           defaultValue={terms.auctioneer}
           label={copy.auction.auctioneer}
+          maximumLength={textLimits[TextKind.NAME].maximumLength}
           name="auctioneer"
         />
         {stageNames.map((stageName, index) => (
@@ -81,11 +83,13 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         <TextField
           defaultValue={terms.commissionRule}
           label={copy.deal.commissionRule}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="commissionRule"
         />
         <TextAreaField
           defaultValue={terms.paymentRules}
           label={copy.saleTerms.paymentRules}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="paymentRules"
         />
         <FieldRow>
@@ -111,9 +115,15 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         <TextAreaField
           defaultValue={terms.declaredDebts}
           label={copy.debt.declaredTitle}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="declaredDebts"
         />
-        <TextField defaultValue={terms.source} label={copy.lot.source} name="source" />
+        <TextField
+          defaultValue={terms.source}
+          label={copy.lot.source}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+          name="source"
+        />
       </FormDialog>
       {props.view.saleTermsHistory.length > 0 ? (
         <SaleTermsHistory history={props.view.saleTermsHistory} />

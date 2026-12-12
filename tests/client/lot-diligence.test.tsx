@@ -1,9 +1,15 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy, lotFieldLabel, recordFlagLabel, saleTypeLabel } from '#source/client/copy';
+import {
+  copy,
+  lotFieldLabel,
+  problemTexts,
+  recordFlagLabel,
+  saleTypeLabel,
+} from '#source/client/copy';
 import { SaleType } from '#source/domain/diligence';
 import { LotField } from '#source/domain/lot';
-import { RecordFlag } from '#source/domain/record-reading';
+import { RecordFlag, RecordProblem } from '#source/domain/record-reading';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
@@ -334,7 +340,7 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   typeInto(within(again).getByLabelText(copy.reading.attachmentCount), '99999999999999999999');
   fireEvent.click(within(again).getByRole('button', { name: copy.action.save }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
-    'Confira o que vai a leilão',
+    problemTexts[RecordProblem.ATTACHMENT_COUNT] ?? '',
   );
 });
 

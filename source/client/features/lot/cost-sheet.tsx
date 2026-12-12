@@ -34,6 +34,7 @@ import { formText, optionalBasisPoints, optionalCents } from '#source/client/for
 import { contentKey } from '#source/client/keys';
 import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const groupOptions = Object.values(CostGroup).map((group) => ({
   label: costGroupLabel(group),
@@ -170,6 +171,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         defaultValue={line?.label ?? ''}
         isRequired
         label={copy.common.label}
+        maximumLength={textLimits[TextKind.LINE].maximumLength}
         name="label"
       />
       <FieldRow>

@@ -52,6 +52,7 @@ import { moneyOrDash } from '#source/client/format';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
 
@@ -352,7 +353,11 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
             lots={[{ id: item.opportunity.id, title: lotTitle(item.opportunity.lot) }]}
           />
         )}
-        <TextField label={copy.common.reason} name="reason" />
+        <TextField
+          label={copy.common.reason}
+          maximumLength={textLimits[TextKind.LINE].maximumLength}
+          name="reason"
+        />
         <ProblemList
           problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}
         />

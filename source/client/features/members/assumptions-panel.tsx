@@ -27,6 +27,7 @@ import {
 } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { defaultAssumptions } from '#source/contract/shared';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 enum AssumptionUnit {
   MONEY = 'money',
@@ -144,16 +145,19 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                   <TextField
                     defaultValue={price?.city ?? ''}
                     label={copy.address.city}
+                    maximumLength={textLimits[TextKind.LINE].maximumLength}
                     name="pricedCity"
                   />
                   <TextField
                     defaultValue={price?.state ?? ''}
                     label={copy.address.state}
+                    maximumLength={textLimits[TextKind.STATE].maximumLength}
                     name="pricedState"
                   />
                   <TextField
                     defaultValue={price?.neighborhood ?? ''}
                     label={copy.address.neighborhood}
+                    maximumLength={textLimits[TextKind.LINE].maximumLength}
                     name="pricedNeighborhood"
                   />
                   <MoneyField

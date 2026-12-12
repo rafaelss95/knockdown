@@ -46,6 +46,7 @@ import {
   DebtProblem,
   DebtPaymentStatus,
 } from '#source/domain/debt';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const debtKindOptions = Object.values(DebtKind).map((kind) => ({
   label: debtKindLabel(kind),
@@ -86,7 +87,13 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         triggerIcon={PlusIcon}
         triggerLabel={copy.debt.add}
       >
-        <LinkField hint={copy.debt.linkHint} isRequired label={copy.debt.link} name="source" />
+        <LinkField
+          hint={copy.debt.linkHint}
+          isRequired
+          label={copy.debt.link}
+          maximumLength={textLimits[TextKind.LINK].maximumLength}
+          name="source"
+        />
         <SelectField
           label={copy.debt.kind}
           name="kind"
@@ -251,7 +258,14 @@ function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
     case DebtKind.MUNICIPAL_PROPERTY_TAX:
       return null;
     case DebtKind.OTHER:
-      return <TextField isRequired label={copy.debt.otherWhat} name="description" />;
+      return (
+        <TextField
+          isRequired
+          label={copy.debt.otherWhat}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+          name="description"
+        />
+      );
     case null:
       return null;
   }

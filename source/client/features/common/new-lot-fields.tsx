@@ -30,6 +30,7 @@ import {
 import { centsToField } from '#source/client/format';
 import { useListingReading } from '#source/client/listing-reading';
 import { SaleType } from '#source/domain/diligence';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingField } from '#source/domain/listing-reading';
 import { PropertyKind } from '#source/domain/lot';
 import { stateCodes } from '#source/domain/place';
@@ -230,6 +231,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
             disabledReason={props.lock?.isLinkLocked === true ? copy.lot.lockedByImport : null}
             hint={copy.lot.linkHint}
             label={copy.lot.link}
+            maximumLength={textLimits[TextKind.LINK].maximumLength}
             name="link"
             onChange={(link) => {
               reading.readLink(link);
@@ -288,6 +290,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           hint={props.hintOf(ListingField.ADDRESS)}
           isRequired
           label={copy.address.street}
+          maximumLength={textLimits[TextKind.LINE].maximumLength}
           name="address"
           onChange={props.change('address')}
           value={props.place.address}
@@ -295,11 +298,16 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
       </FieldRow>
       <FieldRow>
         <NumberField hint={copy.address.numberHint} label={copy.address.number} name="number" />
-        <TextField label={copy.address.complement} name="complement" />
+        <TextField
+          label={copy.address.complement}
+          maximumLength={textLimits[TextKind.LINE].maximumLength}
+          name="complement"
+        />
         <SuggestionField
           disabledReason={props.disabledReasonOf('neighborhood')}
           hint={props.hintOf(ListingField.NEIGHBORHOOD)}
           label={copy.address.neighborhood}
+          maximumLength={textLimits[TextKind.LINE].maximumLength}
           name="neighborhood"
           onChange={props.change('neighborhood')}
           suggestions={props.neighborhoodNames}
@@ -335,6 +343,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
                 : props.disabledReasonOf('city')
             }
             label={copy.address.city}
+            maximumLength={textLimits[TextKind.LINE].maximumLength}
             name="city"
             onChange={props.change('city')}
             value={props.place.city}
@@ -441,6 +450,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         disabledReason={props.lockOf(ListingField.RECORD_NUMBER)}
         hint={props.hintOf(ListingField.RECORD_NUMBER)}
         label={copy.reading.recordNumberLabel}
+        maximumLength={textLimits[TextKind.CODE].maximumLength}
         name="recordNumber"
         onChange={props.factOf(ListingField.RECORD_NUMBER)}
         value={props.facts[ListingField.RECORD_NUMBER]}
@@ -449,6 +459,7 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
         disabledReason={props.lockOf(ListingField.DESCRIPTION)}
         hint={props.hintOf(ListingField.DESCRIPTION)}
         label={copy.common.description}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
         name="description"
         onChange={props.factOf(ListingField.DESCRIPTION)}
         value={props.facts[ListingField.DESCRIPTION]}

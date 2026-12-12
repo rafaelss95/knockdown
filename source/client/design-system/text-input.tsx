@@ -7,7 +7,8 @@ import '#source/client/design-system/typography.css';
 
 export function TextInput(props: TextInputProps): ReactNode {
   const { field, format } = props;
-  const clean = (text: string): string => format.clean(text).slice(0, field.maximumLength);
+  const maximumLength = field.maximumLength ?? format.maximumLength ?? undefined;
+  const clean = (text: string): string => format.clean(text).slice(0, maximumLength);
   const disabledReason = field.disabledReason ?? null;
   const hint = disabledReason ?? field.hint;
   const input = (
@@ -81,8 +82,13 @@ export type InputFormat = {
   clean: (text: string) => string;
   inputMode: InputMode;
   label: (label: string) => string;
+  maximumLength: number | null;
   type: string;
 };
+
+export type LimitedFieldProps = FieldProps & LengthLimit;
+
+type LengthLimit = { maximumLength: number };
 
 type InputMode = Exclude<HTMLAttributes<HTMLInputElement>['inputMode'], undefined>;
 

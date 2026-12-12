@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy';
 import { LinkField } from '#source/client/design-system/link-field';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 export function DocumentsFields(props: DocumentsFieldsProps): ReactNode {
   return (
@@ -11,6 +12,7 @@ export function DocumentsFields(props: DocumentsFieldsProps): ReactNode {
           hint={copy.common.documentLinkHint}
           key={document.name}
           label={document.label}
+          maximumLength={textLimits[TextKind.LINK].maximumLength}
           name={document.name}
         />
       ))}

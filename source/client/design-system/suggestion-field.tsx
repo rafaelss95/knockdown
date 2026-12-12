@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Field } from '@base-ui/react/field';
-import type { FieldProps, InputFormat } from '#source/client/design-system/text-input';
+import type { InputFormat, LimitedFieldProps } from '#source/client/design-system/text-input';
 import { keptText } from '#source/client/design-system/masks';
 import { sameLabel, TextInput } from '#source/client/design-system/text-input';
 import '#source/client/design-system/field.css';
@@ -14,6 +14,7 @@ const suggestionFormat: InputFormat = {
   clean: keptText,
   inputMode: 'text',
   label: sameLabel,
+  maximumLength: null,
   type: 'text',
 };
 
@@ -81,4 +82,4 @@ type SuggestionChoice = {
   value: string;
 };
 
-type SuggestionFieldProps = FieldProps & SuggestionChoice;
+type SuggestionFieldProps = LimitedFieldProps & SuggestionChoice;

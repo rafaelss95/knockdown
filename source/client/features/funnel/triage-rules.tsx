@@ -42,6 +42,7 @@ import {
 import { useLoadedView } from '#source/client/loaded-view';
 import { DecisionRule } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 
@@ -240,11 +241,13 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
         <TextField
           defaultValue={search.states.join(', ')}
           label={copy.address.states}
+          maximumLength={textLimits[TextKind.LINE].maximumLength}
           name="states"
         />
         <TextField
           defaultValue={search.cities.join(', ')}
           label={copy.address.cities}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="cities"
         />
       </FieldRow>

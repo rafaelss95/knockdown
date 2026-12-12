@@ -51,7 +51,7 @@ export function formFields(form: FormSchema): readonly FormField[] {
       kind: checks.some((check) => check.type === CheckType.EMAIL)
         ? FieldKind.EMAIL
         : FieldKind.TEXT,
-      maximumLength: maximumLengthIn(checks),
+      maximumLength: maximumLengthIn(name, checks),
       name,
     };
   });
@@ -86,19 +86,19 @@ function checksOf(entry: object): readonly Check[] {
   return checks;
 }
 
-function maximumLengthIn(checks: readonly Check[]): number | null {
+function maximumLengthIn(name: string, checks: readonly Check[]): number {
   for (const check of checks) {
     if (check.type === CheckType.MAXIMUM_LENGTH && typeof check.requirement === 'number') {
       return check.requirement;
     }
   }
-  return null;
+  throw new Error(`The form field ${name} has no maximum length`);
 }
 
 export type FormField = {
   isRequired: boolean;
   kind: FieldKind;
-  maximumLength: number | null;
+  maximumLength: number;
   name: string;
 };
 

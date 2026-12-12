@@ -8,6 +8,7 @@ import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/
 import { TextField } from '#source/client/design-system/text-field';
 import { smallScreen } from '#tests/client/small-screen';
 
+const FIELD_LENGTH = 60;
 const PLAIN_ROUTE = 'plain';
 const MOVE_ROUTE = 'move';
 const NEW_DEBT_ROUTE = 'new-debt';
@@ -155,7 +156,7 @@ test('locks a dialog form while it saves', async () => {
           }
           onSubmit={saved}
         >
-          <TextField label={copy.common.reason} name="reason" />
+          <TextField label={copy.common.reason} maximumLength={FIELD_LENGTH} name="reason" />
         </DialogForm>
       )}
     </Dialog>,

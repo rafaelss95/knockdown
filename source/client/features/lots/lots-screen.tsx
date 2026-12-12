@@ -45,6 +45,7 @@ import {
   listQuery,
   withActiveDefault,
 } from '#source/contract/list-query';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const listQueryNames = Object.values(ListQueryName);
 const FIRST_PAGE_NUMBER = 1;
@@ -320,6 +321,7 @@ function SearchField(props: SearchFieldProps): ReactNode {
       clearLabel={copy.filter.clearSearch}
       defaultValue={props.filter.searchText}
       label={copy.filter.search}
+      maximumLength={textLimits[TextKind.LINE].maximumLength}
       name="search"
       onSearch={(searchText) => {
         void navigate(

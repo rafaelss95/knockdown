@@ -76,7 +76,7 @@ export const parseDebtRequest: RequestReader<DebtRequest> = requestReader(
     paymentStatus: enumField(DebtPaymentStatus, DEBT_PROBLEM),
     principalInCents: numberField(NumberKind.AMOUNT, DebtProblem.AMOUNTS, DebtProblem.AMOUNTS),
     referenceDate: textField(TextKind.DATE, DebtProblem.REFERENCE_DATE),
-    source: textField(TextKind.DESCRIPTION),
+    source: textField(TextKind.LINK),
     year: optionalNumberField(NumberKind.YEAR, DebtProblem.YEAR),
   }),
   (fields) => fields,

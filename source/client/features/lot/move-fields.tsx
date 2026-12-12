@@ -3,6 +3,7 @@ import type { FunnelColumn } from '#source/domain/funnel';
 import { copy, funnelColumnLabel } from '#source/client/copy';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { funnelColumns } from '#source/domain/funnel';
 
 const columnOptions = funnelColumns.map((column) => ({
@@ -19,7 +20,11 @@ export function MoveFields(props: MoveFieldsProps): ReactNode {
         name="to"
         options={columnOptions}
       />
-      <TextField label={copy.common.reason} name="reason" />
+      <TextField
+        label={copy.common.reason}
+        maximumLength={textLimits[TextKind.LINE].maximumLength}
+        name="reason"
+      />
     </>
   );
 }

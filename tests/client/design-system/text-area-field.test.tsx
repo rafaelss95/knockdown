@@ -4,6 +4,7 @@ import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { shownTooltip } from '#tests/client/controls';
 import { fakeDescription, fakeLabel } from '#tests/support/fake';
 
+const FIELD_LENGTH = 60;
 const NOTES_HINT = fakeLabel();
 const DESCRIPTION = fakeDescription();
 const LOCK_REASON = fakeLabel();
@@ -11,7 +12,14 @@ const NOTES_LABEL = fakeLabel();
 const DESCRIPTION_LABEL = fakeLabel();
 
 test('takes several lines with its hint', () => {
-  render(<TextAreaField hint={NOTES_HINT} label={NOTES_LABEL} name="notes" />);
+  render(
+    <TextAreaField
+      hint={NOTES_HINT}
+      label={NOTES_LABEL}
+      maximumLength={FIELD_LENGTH}
+      name="notes"
+    />,
+  );
   expect(screen.getByLabelText(NOTES_LABEL)).toBeEnabled();
   expect(screen.getByText(NOTES_HINT)).toHaveClass('field-hint');
 });
@@ -24,6 +32,7 @@ test('locks a text area with its reason as the hint and the tooltip and still se
         disabledReason={LOCK_REASON}
         hint={NOTES_HINT}
         label={DESCRIPTION_LABEL}
+        maximumLength={FIELD_LENGTH}
         name="description"
       />
     </form>,

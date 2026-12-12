@@ -4,6 +4,7 @@ import { FieldRow } from '#source/client/design-system/form-section';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { EvidenceClass } from '#source/domain/evidence';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const evidenceOptions = Object.values(EvidenceClass).map((evidenceClass) => ({
   label: evidenceLabel(evidenceClass),
@@ -19,7 +20,12 @@ export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
         name="evidence"
         options={evidenceOptions}
       />
-      <TextField defaultValue={props.source} label={copy.lot.source} name="source" />
+      <TextField
+        defaultValue={props.source}
+        label={copy.lot.source}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+        name="source"
+      />
     </FieldRow>
   );
 }

@@ -18,6 +18,7 @@ export function SearchBox(props: SearchBoxProps): ReactNode {
         <input
           aria-label={props.label}
           className="search-input"
+          maxLength={props.maximumLength}
           name={props.name}
           onChange={(event) => {
             setText(event.currentTarget.value);
@@ -55,6 +56,7 @@ type SearchBoxProps = {
   clearLabel: string;
   defaultValue: string;
   label: string;
+  maximumLength: number;
   name: string;
   onSearch: (text: string) => void;
   submitLabel: string;

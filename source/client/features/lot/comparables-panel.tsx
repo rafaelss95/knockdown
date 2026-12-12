@@ -27,6 +27,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
 import { formText, optionalCents } from '#source/client/forms';
 import { ComparableReach } from '#source/domain/comparable';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const reachOptions = [
   ComparableReach.BUILDING,
@@ -133,6 +134,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           hint={copy.comparable.linkHint}
           isRequired
           label={copy.comparable.link}
+          maximumLength={textLimits[TextKind.LINK].maximumLength}
           name="link"
         />
         <FieldRow>

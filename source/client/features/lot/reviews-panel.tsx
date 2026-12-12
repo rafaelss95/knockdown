@@ -27,6 +27,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Profession, ReviewProblem } from '#source/domain/review';
 
 const professionOptions = Object.values(Profession).map((profession) => ({
@@ -62,11 +63,26 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
           options={professionOptions}
         />
         <FieldRow>
-          <TextField isRequired label={copy.review.professionalName} name="professionalName" />
-          <TextField isRequired label={copy.reading.registrationNumber} name="registrationNumber" />
+          <TextField
+            isRequired
+            label={copy.review.professionalName}
+            maximumLength={textLimits[TextKind.NAME].maximumLength}
+            name="professionalName"
+          />
+          <TextField
+            isRequired
+            label={copy.reading.registrationNumber}
+            maximumLength={textLimits[TextKind.CODE].maximumLength}
+            name="registrationNumber"
+          />
         </FieldRow>
         <DateField isRequired label={copy.review.reviewedOn} name="reviewedOn" />
-        <TextAreaField isRequired label={copy.review.scope} name="scope" />
+        <TextAreaField
+          isRequired
+          label={copy.review.scope}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+          name="scope"
+        />
         <CheckboxGroupField
           label={copy.assumption.covered}
           name="subjects"
