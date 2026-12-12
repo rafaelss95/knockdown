@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { copy, purchaseStructureLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { purchaseStructureLabel } from '#source/client/texts/group-labels';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { PurchaseStructure } from '#source/domain/group';
 

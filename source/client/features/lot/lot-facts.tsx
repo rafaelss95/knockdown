@@ -3,7 +3,7 @@ import type { FieldRequest, LotPageView } from '#source/contract/api';
 import type { LotFieldValue } from '#source/domain/lot';
 import type { FieldView } from '#source/domain/lot-evidence';
 import { recordField } from '#source/client/api/lots';
-import { copy, evidenceLabel, floorText, lotFieldLabel, saleTypeLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -31,6 +31,8 @@ import {
 } from '#source/client/format';
 import { FormError, formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { evidenceLabel, lotFieldLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
+import { floorText } from '#source/client/texts/sentences';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';

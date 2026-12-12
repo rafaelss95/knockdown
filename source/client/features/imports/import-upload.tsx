@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { FormSubmit } from '#source/client/forms';
 import type { ImportOutcome } from '#source/client/list-import-job';
 import type { ImportResultView } from '#source/contract/api';
-import { caixaHeadings, copy, rowProblemLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { DialogForm } from '#source/client/design-system/dialog';
@@ -18,6 +18,8 @@ import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { contentKey } from '#source/client/keys';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job';
+import { caixaHeadings } from '#source/client/texts/content';
+import { rowProblemLabel } from '#source/client/texts/group-labels';
 import { ListProblem, RowProblem } from '#source/contract/list-import';
 
 export function UploadForm(props: UploadFormProps): ReactNode {

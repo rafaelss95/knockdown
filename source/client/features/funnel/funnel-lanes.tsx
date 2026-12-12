@@ -4,17 +4,7 @@ import type { FunnelLane, FunnelMoves } from '#source/client/features/funnel/fun
 import type { FormSubmit } from '#source/client/forms';
 import type { FunnelView } from '#source/contract/api';
 import type { OpportunityListItem } from '#source/contract/shared';
-import {
-  copy,
-  discardedByText,
-  discardedCountText,
-  lotNumberText,
-  moveCardLabel,
-  moveReasonLabel,
-  moveLotsTitle,
-  funnelColumnLabel,
-  verdictLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook, HandleButton } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
@@ -52,6 +42,18 @@ import { moneyOrDash } from '#source/client/format';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
+import {
+  moveCardLabel,
+  moveReasonLabel,
+  funnelColumnLabel,
+  verdictLabel,
+} from '#source/client/texts/group-labels';
+import {
+  discardedByText,
+  discardedCountText,
+  lotNumberText,
+  moveLotsTitle,
+} from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';

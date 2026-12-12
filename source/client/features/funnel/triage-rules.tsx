@@ -4,13 +4,7 @@ import type { FormSubmit } from '#source/client/forms';
 import type { SettingsView } from '#source/contract/api';
 import type { SavedSearch } from '#source/domain/lot';
 import { loadSettings, saveRule, saveSearch } from '#source/client/api/groups';
-import {
-  funnelColumnLabel,
-  funnelRuleLabel,
-  copy,
-  decisionRuleLabel,
-  decisionSubjectLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
@@ -40,6 +34,12 @@ import {
   submittedForm,
 } from '#source/client/forms';
 import { useLoadedView } from '#source/client/loaded-view';
+import {
+  funnelColumnLabel,
+  funnelRuleLabel,
+  decisionRuleLabel,
+  decisionSubjectLabel,
+} from '#source/client/texts/group-labels';
 import { DecisionRule } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';

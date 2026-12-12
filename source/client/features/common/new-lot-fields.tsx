@@ -5,7 +5,7 @@ import type { ListingSuggestion } from '#source/domain/listing-reading';
 import type { Lot } from '#source/domain/lot';
 import type { LotLock } from '#source/domain/lot-edit';
 import { lookUpPostalCode } from '#source/client/api/places';
-import { copy, stateNameOf, suggestionSourceText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FieldRow } from '#source/client/design-system/form-section';
@@ -29,6 +29,7 @@ import {
 } from '#source/client/features/common/select-options';
 import { centsToField } from '#source/client/format';
 import { useListingReading } from '#source/client/listing-reading';
+import { stateNameOf, suggestionSourceText } from '#source/client/texts/sentences';
 import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingField } from '#source/domain/listing-reading';

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import type { LotActions } from '#source/client/features/lots/lot-actions';
 import type { OpportunityListItem } from '#source/contract/shared';
-import { copy, selectedLotsText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { KanbanIcon } from '#source/client/design-system/icon';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { LotAction, useLotActions } from '#source/client/features/lots/lot-actions';
+import { selectedLotsText } from '#source/client/texts/sentences';
 import { LotStatus } from '#source/domain/lot-status';
 
 export function SelectionActions(props: SelectionActionsProps): ReactNode {

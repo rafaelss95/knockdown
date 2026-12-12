@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { GroupBid } from '#source/contract/shared';
-import { bidProgressStatusLabel, copy, registeredText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
@@ -13,6 +13,8 @@ import { LotCardHead } from '#source/client/features/common/lot-card-head';
 import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
+import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
+import { registeredText } from '#source/client/texts/sentences';
 
 export function BidCards(props: BidCardsProps): ReactNode {
   return (

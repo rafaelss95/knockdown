@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router';
 import type { SettingsView } from '#source/contract/api';
 import { loadSettings } from '#source/client/api/groups';
-import { adminLinkText, copy, groupSummaryText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Callout } from '#source/client/design-system/callout';
 import { AlertIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
@@ -22,6 +22,7 @@ import { PilotPanel } from '#source/client/features/members/pilot-panel';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { groupsPath } from '#source/client/paths';
+import { adminLinkText, groupSummaryText } from '#source/client/texts/sentences';
 import { GroupRole } from '#source/domain/group';
 
 export function MembersScreen(): ReactNode {

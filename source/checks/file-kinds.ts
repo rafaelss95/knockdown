@@ -80,6 +80,13 @@ export function isJavaScriptFile(filePath: string): boolean {
   return hasExtension(filePath, JAVA_SCRIPT_EXTENSION);
 }
 
+export function isCopyFile(filePath: string): boolean {
+  const normalized = filePath.replaceAll('\\', '/');
+  return (
+    normalized.endsWith('/source/client/copy.ts') || normalized.includes('/source/client/texts/')
+  );
+}
+
 export function isFontFile(filePath: string): boolean {
   return hasExtension(filePath, WOFF2_EXTENSION);
 }

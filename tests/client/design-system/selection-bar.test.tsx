@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, selectedLotsText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { SmallScreenLayout } from '#source/client/design-system/layout';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
+import { selectedLotsText } from '#source/client/texts/sentences';
 import { markupProblems } from '#tests/client/clean-markup';
 
 const CHOSEN_COUNT = 2;

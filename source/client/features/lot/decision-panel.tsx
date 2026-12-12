@@ -3,16 +3,7 @@ import type { LotPageView } from '#source/contract/api';
 import type { DecisionView } from '#source/contract/shared';
 import { initialsOf } from '#source/client/account';
 import { castVote } from '#source/client/api/lots';
-import {
-  approvedCeilingText,
-  ceilingProposalText,
-  ceilingVoteText,
-  copy,
-  decisionRuleLabel,
-  decisionRuleText,
-  decisionSubjectLabel,
-  outcomeLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ActionGroup } from '#source/client/design-system/action-group';
 import { AvatarChip, ChipList } from '#source/client/design-system/avatar-chip';
 import { Badge } from '#source/client/design-system/badge';
@@ -32,6 +23,17 @@ import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-sys
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
+import {
+  decisionRuleLabel,
+  decisionSubjectLabel,
+  outcomeLabel,
+} from '#source/client/texts/group-labels';
+import {
+  approvedCeilingText,
+  ceilingProposalText,
+  ceilingVoteText,
+  decisionRuleText,
+} from '#source/client/texts/sentences';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 
 export function DecisionPanel(props: DecisionPanelProps): ReactNode {

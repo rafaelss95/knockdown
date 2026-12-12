@@ -1,15 +1,14 @@
 import { expect, test } from 'vitest';
+import { copy, rangeText } from '#source/client/copy';
+import { filterChips } from '#source/client/filter-chips';
+import { lotSourceLabel } from '#source/client/texts/group-labels';
 import {
   bathroomCountText,
   bedroomCountText,
-  copy,
   floorWithElevatorText,
   lotCountText,
-  lotSourceLabel,
   parkingCountText,
-  rangeText,
-} from '#source/client/copy';
-import { filterChips } from '#source/client/filter-chips';
+} from '#source/client/texts/sentences';
 import { emptyListFilter } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';

@@ -3,14 +3,7 @@ import type { LotPageView } from '#source/contract/api';
 import type { DealMember } from '#source/contract/shared';
 import { initialsOf } from '#source/client/account';
 import { chooseShareMode, joinDeal, updateDealMember } from '#source/client/api/lots';
-import {
-  copy,
-  editMemberText,
-  groupProblemLabel,
-  memberTermsText,
-  roleLabel,
-  shareModeLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
@@ -38,6 +31,8 @@ import {
   formatPercent,
 } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
+import { groupProblemLabel, roleLabel, shareModeLabel } from '#source/client/texts/group-labels';
+import { editMemberText, memberTermsText } from '#source/client/texts/sentences';
 import { GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 
 const shareModeOptions = Object.values(ShareMode).map((mode) => ({

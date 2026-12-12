@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { lotNumberText } from '#source/client/copy';
 import {
   Alignment,
   Direction,
@@ -9,6 +8,7 @@ import {
 } from '#source/client/design-system/layout';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize } from '#source/client/design-system/typography';
+import { lotNumberText } from '#source/client/texts/sentences';
 
 export function LotCardHead(props: LotCardHeadProps): ReactNode {
   return (

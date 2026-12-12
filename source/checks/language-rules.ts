@@ -2,6 +2,7 @@ import {
   WORKFLOW_YML_EXTENSION,
   hasExtension,
   isAstroFile,
+  isCopyFile,
   isCssFile,
   isHtmlFile,
   isJavaScriptFile,
@@ -120,7 +121,7 @@ function isExempt(filePath: string): boolean {
     normalized.endsWith('/source/adapters/caixa/caixa-format.ts') ||
     normalized.endsWith('/source/adapters/email/digest-email.ts') ||
     normalized.endsWith('/source/application/cost-template.ts') ||
-    normalized.endsWith('/source/client/copy.ts') ||
+    isCopyFile(normalized) ||
     normalized.includes('/tests/client/') ||
     normalized.includes('/tests/fixtures/')
   );

@@ -1,5 +1,5 @@
 import type { SelectOption } from '#source/client/design-system/select';
-import { propertyKindLabel, saleTypeLabel } from '#source/client/copy';
+import { propertyKindLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 

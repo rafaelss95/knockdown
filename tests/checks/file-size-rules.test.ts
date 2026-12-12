@@ -21,9 +21,9 @@ test('refuses any file past 1000 lines', () => {
   expect(fileSizeProblems(notes, linesOf(OVER_LINE_COUNT).trimEnd())).toHaveLength(1);
 });
 
-test('leaves the copy and the generated lock file whole', () => {
+test('leaves only the generated lock file whole and holds the copy to the same size', () => {
   expect(
     fileSizeProblems(join(root, 'source', 'client', 'copy.ts'), linesOf(LARGE_LINE_COUNT)),
-  ).toEqual([]);
+  ).toHaveLength(1);
   expect(fileSizeProblems(join(root, 'package-lock.json'), linesOf(LARGE_LINE_COUNT))).toEqual([]);
 });

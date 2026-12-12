@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { comparableReachLabel, copy } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { comparableReachLabel } from '#source/client/texts/lot-labels';
 import { ComparableReach } from '#source/domain/comparable';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog, typeInto } from '#tests/client/controls';

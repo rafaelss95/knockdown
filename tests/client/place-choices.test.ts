@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
 import type { SelectOption } from '#source/client/design-system/select';
-import { stateNameOf } from '#source/client/copy';
 import {
   cityChoices,
   keptNeighborhoods,
   neighborhoodChoices,
   stateChoices,
 } from '#source/client/features/lots/place-choices';
+import { stateNameOf } from '#source/client/texts/sentences';
 import {
   coastCity,
   nearbyCity,

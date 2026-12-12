@@ -1,18 +1,15 @@
 import type { ListFilter } from '#source/contract/shared';
+import { copy, rangeText } from '#source/client/copy';
+import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format';
+import { funnelColumnLabel, verdictLabel } from '#source/client/texts/group-labels';
+import { propertyKindLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
 import {
   auctionWithinText,
-  copy,
   countAtLeastText,
   floorText,
   lotStatusesText,
-  funnelColumnLabel,
-  propertyKindLabel,
-  rangeText,
-  saleTypeLabel,
   stateNameOf,
-  verdictLabel,
-} from '#source/client/copy';
-import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format';
+} from '#source/client/texts/sentences';
 import { LotStatus } from '#source/domain/lot-status';
 
 export function filterChips(filter: ListFilter): FilterChip[] {

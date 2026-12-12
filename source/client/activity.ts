@@ -1,29 +1,31 @@
 import type { Activity } from '#source/contract/shared';
+import { copy } from '#source/client/copy';
+import { enumValue } from '#source/client/enums';
+import { formatArea, formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
 import {
   funnelColumnLabel,
+  dealChangeLabel,
+  decisionRuleLabel,
+  decisionSubjectLabel,
+  moveReasonLabel,
+  purchaseStructureLabel,
+  roleLabel,
+  settingsPartLabel,
+  shareModeLabel,
+} from '#source/client/texts/group-labels';
+import {
   comparableReachLabel,
   checklistLabel,
   checklistAnswerStatusLabel,
-  copy,
-  dealChangeLabel,
   debtKindLabel,
   debtPayerLabel,
-  decisionRuleLabel,
-  decisionSubjectLabel,
   evidenceLabel,
   linkKindLabel,
   listingFieldLabel,
   lotFieldLabel,
-  moveReasonLabel,
   professionLabel,
-  purchaseStructureLabel,
-  roleLabel,
   saleTermsPartLabel,
-  settingsPartLabel,
-  shareModeLabel,
-} from '#source/client/copy';
-import { enumValue } from '#source/client/enums';
-import { formatArea, formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
+} from '#source/client/texts/lot-labels';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
 import { ComparableReach } from '#source/domain/comparable';
 import { DebtKind, DebtPayer } from '#source/domain/debt';

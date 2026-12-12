@@ -5,7 +5,7 @@ import { writeTree } from '#tests/temporary-files';
 const BYTES_PER_KILOBYTE = 1024;
 const LARGE_IN_BYTES = 307_200;
 const OVER_BUDGET_COUNT = 5;
-const ENTRY_NEAR_BUDGET_CHARACTER_COUNT = 177_400;
+const ENTRY_NEAR_BUDGET_CHARACTER_COUNT = 164_000;
 const FONT_NEAR_BUDGET_CHARACTER_COUNT = 23_600;
 const STYLESHEET_NEAR_BUDGET_CHARACTER_COUNT = 8280;
 const RANDOM_BLOCK_IN_BYTES = 65_536;
@@ -60,7 +60,7 @@ test('adds the first script, the stylesheet, and the fonts into one first load b
   });
   const problems = await bundleProblems(root);
   expect(problems).toHaveLength(1);
-  expect(problems[0]).toMatch(/^the first load is \d+\.\d kB, over its 280 kB budget/u);
+  expect(problems[0]).toMatch(/^the first load is \d+\.\d kB, over its 265 kB budget/u);
 });
 
 test('needs the page to load its first script', async () => {

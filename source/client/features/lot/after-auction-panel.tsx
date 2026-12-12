@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import {
-  afterAuctionStepLabel,
-  afterAuctionStepText,
-  copy,
-  resaleDocumentLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
@@ -19,6 +14,8 @@ import {
 } from '#source/client/design-system/typography';
 import { formatCalendarDate } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
+import { afterAuctionStepLabel, resaleDocumentLabel } from '#source/client/texts/lot-labels';
+import { afterAuctionStepText } from '#source/client/texts/sentences';
 import { resaleChecklist } from '#source/domain/after-auction';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {

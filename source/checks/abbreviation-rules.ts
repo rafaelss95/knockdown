@@ -1,4 +1,4 @@
-import { isAbbreviationCheckedFile } from '#source/checks/file-kinds';
+import { isAbbreviationCheckedFile, isCopyFile } from '#source/checks/file-kinds';
 
 const forbiddenWords = [
   'act',
@@ -50,7 +50,7 @@ export function abbreviationProblems(filePath: string, text: string): readonly s
   if (
     !isAbbreviationCheckedFile(filePath) ||
     filePath.endsWith('abbreviation-rules.ts') ||
-    filePath.endsWith('copy.ts')
+    isCopyFile(filePath)
   ) {
     return [];
   }

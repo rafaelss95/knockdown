@@ -2,7 +2,9 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { lotViewSchema } from '#source/application/scenario-editing';
-import { bidProgressStatusLabel, copy, lotNumberText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
+import { lotNumberText } from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';

@@ -3,22 +3,23 @@ import { expect, test, vi } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
+import { copy, problemTexts } from '#source/client/copy';
+import { importPath } from '#source/client/paths';
 import {
   activityLabel,
+  lotActionsLabel,
+  lotOrderLabel,
+  funnelColumnLabel,
+} from '#source/client/texts/group-labels';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import {
   archivedDoneText,
   archiveText,
   archiveTitle,
   moveLotsTitle,
   movedLotsText,
-  copy,
-  lotActionsLabel,
-  lotOrderLabel,
   notificationTitle,
-  funnelColumnLabel,
-  problemTexts,
-  propertyKindLabel,
-} from '#source/client/copy';
-import { importPath } from '#source/client/paths';
+} from '#source/client/texts/sentences';
 import { ActivityKind } from '#source/contract/shared';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';

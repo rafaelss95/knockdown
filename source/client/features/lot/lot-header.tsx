@@ -4,18 +4,7 @@ import type { LotPageView } from '#source/contract/api';
 import type { SaleType } from '#source/domain/diligence';
 import { restoreLots } from '#source/client/api/groups';
 import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots';
-import {
-  archivedLotText,
-  clashingAuctionText,
-  clashingAuctionTitle,
-  confirmedFieldsText,
-  copy,
-  lotNumberText,
-  lotSourceLabel,
-  funnelColumnLabel,
-  saleTypeLabel,
-  sourceText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { AlertIcon, FileIcon, MapIcon, PenIcon } from '#source/client/design-system/icon';
@@ -38,6 +27,16 @@ import {
 } from '#source/client/lot-facts-text';
 import { mapLink } from '#source/client/lot-summary';
 import { dossierPath, groupLotsPath, lotPath } from '#source/client/paths';
+import { lotSourceLabel, funnelColumnLabel } from '#source/client/texts/group-labels';
+import { saleTypeLabel } from '#source/client/texts/lot-labels';
+import {
+  archivedLotText,
+  clashingAuctionText,
+  clashingAuctionTitle,
+  confirmedFieldsText,
+  lotNumberText,
+  sourceText,
+} from '#source/client/texts/sentences';
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);

@@ -10,7 +10,7 @@ import type {
 import type { GroupPlan } from '#source/domain/group';
 import { simulateGroup } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import { bindingLabel, copy, groupProblemLabel, shareModeLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { DataView } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
@@ -35,6 +35,7 @@ import {
   parseCents,
 } from '#source/client/format';
 import { FormError, formText, formTexts, submittedForm } from '#source/client/forms';
+import { bindingLabel, groupProblemLabel, shareModeLabel } from '#source/client/texts/group-labels';
 import { ShareMode } from '#source/domain/group';
 
 const EXTRA_ROW_COUNT = 2;

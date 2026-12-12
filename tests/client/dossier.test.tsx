@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy, costKindLabel, shareModeLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { shareModeLabel } from '#source/client/texts/group-labels';
+import { costKindLabel } from '#source/client/texts/lot-labels';
 import { CostLineKind } from '#source/domain/cost-line';
 import { ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';

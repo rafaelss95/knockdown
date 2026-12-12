@@ -4,15 +4,7 @@ import type { TextColor } from '#source/client/design-system/tone';
 import type { DebtRequest, LotPageView } from '#source/contract/api';
 import type { DebtView } from '#source/contract/shared';
 import { recordDebt, removeDebt } from '#source/client/api/lots';
-import {
-  copy,
-  debtKindLabel,
-  debtLikelihoodLabel,
-  debtPayerLabel,
-  debtPeriodLabel,
-  debtPaymentStatusLabel,
-  likelihoodReasonText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -39,6 +31,14 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format';
 import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import {
+  debtKindLabel,
+  debtLikelihoodLabel,
+  debtPayerLabel,
+  debtPeriodLabel,
+  debtPaymentStatusLabel,
+} from '#source/client/texts/lot-labels';
+import { likelihoodReasonText } from '#source/client/texts/sentences';
 import {
   DebtKind,
   DebtLikelihood,

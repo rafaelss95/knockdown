@@ -5,7 +5,7 @@ import type { LotPageView } from '#source/contract/api';
 import type { BidView, LotAnalysis } from '#source/contract/shared';
 import type { BidTerms } from '#source/domain/bid';
 import { changeBidProgressStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
-import { bidProgressStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
@@ -31,6 +31,11 @@ import { paymentOptions } from '#source/client/features/common/payment-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField, formatMoney } from '#source/client/format';
 import { submittedForm } from '#source/client/forms';
+import {
+  bidProgressStatusLabel,
+  paymentMethodLabel,
+  stageLabel,
+} from '#source/client/texts/group-labels';
 import { BidProgressStatus } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;

@@ -1,7 +1,7 @@
 import type { NewLotRequest } from '#source/contract/api';
-import { addressWithPostalCode } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
 import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
+import { addressWithPostalCode } from '#source/client/texts/sentences';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 

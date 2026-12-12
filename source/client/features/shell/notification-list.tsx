@@ -6,7 +6,7 @@ import { activityDetail } from '#source/client/activity';
 import { undoMove } from '#source/client/api/lots';
 import { loadNotifications, readNotification, unreadNotification } from '#source/client/api/people';
 import { problemsOf } from '#source/client/api/transport';
-import { activityLabel, copy, groupNamedText, notificationTitle } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import {
   Button,
   ButtonSize,
@@ -27,6 +27,8 @@ import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { reloadEveryView } from '#source/client/loaded-view';
 import { lotPath } from '#source/client/paths';
+import { activityLabel } from '#source/client/texts/group-labels';
+import { groupNamedText, notificationTitle } from '#source/client/texts/sentences';
 
 export function NotificationList(props: NotificationListProps): ReactNode {
   const [problems, setProblems] = useState<readonly string[]>([]);

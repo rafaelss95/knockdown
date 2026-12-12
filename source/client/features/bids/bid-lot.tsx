@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
 import type { GroupBid } from '#source/contract/shared';
-import {
-  copy,
-  lotNumberText,
-  paymentMethodLabel,
-  registeredText,
-  stageLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
@@ -15,6 +9,8 @@ import { Text, TextSize, TextWeight } from '#source/client/design-system/typogra
 import { formatCalendarDate, formatMoney } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
+import { paymentMethodLabel, stageLabel } from '#source/client/texts/group-labels';
+import { lotNumberText, registeredText } from '#source/client/texts/sentences';
 
 export function bidTermsText(bid: GroupBid['bid']): string {
   return [

@@ -5,16 +5,7 @@ import type { SelectionResultView } from '#source/contract/api';
 import type { OpportunityListItem } from '#source/contract/shared';
 import { archiveLots, moveLots, restoreLots } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
-import {
-  archivedDoneText,
-  archiveText,
-  archiveTitle,
-  moveLotsTitle,
-  movedLotsText,
-  copy,
-  lotActionsLabel,
-  restoredDoneText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Dialog } from '#source/client/design-system/dialog';
 import { ArchiveIcon, ArchiveRestoreIcon, KanbanIcon } from '#source/client/design-system/icon';
@@ -31,6 +22,15 @@ import { enumValue } from '#source/client/enums';
 import { LotNames } from '#source/client/features/common/moved-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
+import { lotActionsLabel } from '#source/client/texts/group-labels';
+import {
+  archivedDoneText,
+  archiveText,
+  archiveTitle,
+  moveLotsTitle,
+  movedLotsText,
+  restoredDoneText,
+} from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
 import { MAXIMUM_SELECTED_COUNT, SelectionProblem } from '#source/domain/lot-selection';
 

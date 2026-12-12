@@ -1,7 +1,5 @@
-import { join } from 'node:path';
-
 const MAXIMUM_LINE_COUNT = 1000;
-const exemptFiles = [join('source', 'client', 'copy.ts'), 'package-lock.json'] as const;
+const exemptFiles = ['package-lock.json'] as const;
 
 export function fileSizeProblems(filePath: string, text: string): readonly string[] {
   if (exemptFiles.some((name) => filePath.endsWith(name))) {

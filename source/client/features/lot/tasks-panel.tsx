@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import type { AnalyzedTask } from '#source/domain/tasks';
-import {
-  copy,
-  taskEffectLabel,
-  taskEvidenceText,
-  taskReasonText,
-  taskText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { AlertIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
@@ -15,6 +9,8 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { contentKey } from '#source/client/keys';
+import { taskEffectLabel } from '#source/client/texts/group-labels';
+import { taskEvidenceText, taskReasonText, taskText } from '#source/client/texts/sentences';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>

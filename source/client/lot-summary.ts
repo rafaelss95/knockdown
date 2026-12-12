@@ -1,5 +1,5 @@
 import type { Lot } from '#source/domain/lot';
-import { propertyKindLabel } from '#source/client/copy';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
 
 const MAP_SEARCH_URL = 'https://www.google.com/maps/search/?api=1&query=';
 

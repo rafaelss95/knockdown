@@ -1,15 +1,15 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { castVote } from '#source/application/votes';
+import { copy } from '#source/client/copy';
 import {
   bidProgressStatusLabel,
-  moveLotsTitle,
-  copy,
   decisionSubjectLabel,
   outcomeLabel,
   purchaseStructureLabel,
   shareModeLabel,
-} from '#source/client/copy';
+} from '#source/client/texts/group-labels';
+import { moveLotsTitle } from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';

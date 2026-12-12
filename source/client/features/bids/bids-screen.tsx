@@ -5,7 +5,7 @@ import type { DataColumn } from '#source/client/design-system/data-view';
 import type { BidsView } from '#source/contract/api';
 import type { GroupBid } from '#source/contract/shared';
 import { loadBids } from '#source/client/api/groups';
-import { bidProgressStatusLabel, bidsSummaryText, copy } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { DataView, DataViewLook } from '#source/client/design-system/data-view';
 import { EmptyState } from '#source/client/design-system/empty-state';
@@ -28,6 +28,8 @@ import { LoadedScreen } from '#source/client/features/common/loaded';
 import { formatMoney, moneyOrDash } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
+import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
+import { bidsSummaryText } from '#source/client/texts/sentences';
 
 function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
   return [

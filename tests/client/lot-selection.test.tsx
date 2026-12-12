@@ -3,19 +3,20 @@ import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
+import { copy, problemText } from '#source/client/copy';
 import {
-  archiveTitle,
   lotActionsLabel,
-  moveLotsTitle,
-  movedLotsText,
-  copy,
   lotStatusLabel,
   funnelColumnLabel,
-  problemText,
+} from '#source/client/texts/group-labels';
+import {
+  archiveTitle,
+  moveLotsTitle,
+  movedLotsText,
   restoredDoneText,
   selectedLotsText,
   selectLotText,
-} from '#source/client/copy';
+} from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotStatus } from '#source/domain/lot-status';
 import { markupProblems } from '#tests/client/clean-markup';

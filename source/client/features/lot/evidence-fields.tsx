@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { copy, evidenceLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { evidenceLabel } from '#source/client/texts/lot-labels';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 

@@ -5,7 +5,7 @@ import type { GroupBid } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
 import { editBid, undoBid } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import { bidProgressStatusLabel, copy, lastModifiedText, stageLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
@@ -17,6 +17,8 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { bidFrom } from '#source/client/features/common/bid-form';
 import { paymentOptions } from '#source/client/features/common/payment-options';
 import { centsToField, formatShortMoment } from '#source/client/format';
+import { bidProgressStatusLabel, stageLabel } from '#source/client/texts/group-labels';
+import { lastModifiedText } from '#source/client/texts/sentences';
 
 const STAGE_CHOICE_COUNT = 2;
 const stageOptions = [

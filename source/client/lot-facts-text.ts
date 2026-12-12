@@ -1,8 +1,10 @@
 import type { LotAnalysis } from '#source/contract/shared';
 import type { Lot } from '#source/domain/lot';
 import type { UpcomingStage } from '#source/domain/sale-terms';
-import { dayCountText, propertyKindLabel, stageLabel } from '#source/client/copy';
 import { formatArea, formatShortDate } from '#source/client/format';
+import { stageLabel } from '#source/client/texts/group-labels';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { dayCountText } from '#source/client/texts/sentences';
 import { EvidenceClass } from '#source/domain/evidence';
 
 export function lotHeadline(lot: Lot): string {

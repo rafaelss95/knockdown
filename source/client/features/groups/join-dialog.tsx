@@ -6,12 +6,7 @@ import type { ReceivedInvitation } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
 import { acceptInvitation, declineInvitation, loadInvitations } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
-import {
-  copy,
-  joinedToastText,
-  pendingInvitationsText,
-  receivedInvitationText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
 import { CheckIcon, CloseIcon, MailPlusIcon } from '#source/client/design-system/icon';
@@ -32,6 +27,11 @@ import { Loaded } from '#source/client/features/common/loaded';
 import { formatLocalDay } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { membersPath } from '#source/client/paths';
+import {
+  joinedToastText,
+  pendingInvitationsText,
+  receivedInvitationText,
+} from '#source/client/texts/sentences';
 import { JOIN_GROUP_ROUTE } from '#source/contract/app-addresses';
 
 const INVITATIONS_KEY = 'invitations';

@@ -1,5 +1,10 @@
 import ts from 'typescript';
-import { isPolarityStyleFile, isScriptFile, parsedScript } from '#source/checks/file-kinds';
+import {
+  isCopyFile,
+  isPolarityStyleFile,
+  isScriptFile,
+  parsedScript,
+} from '#source/checks/file-kinds';
 
 const negativeWords = ['cannot', 'hasno', 'isnot', 'isun', 'no', 'non', 'nor', 'not'];
 const negativePrefixes = [
@@ -82,7 +87,7 @@ export function polarityScriptProblemsFromSource(
   source: ts.SourceFile,
   filePath: string,
 ): readonly string[] {
-  if (filePath.endsWith('copy.ts')) {
+  if (isCopyFile(filePath)) {
     return [];
   }
   const problems: string[] = [];
@@ -104,7 +109,7 @@ export function polarityScriptProblemsFromSource(
 }
 
 function scriptProblems(filePath: string, text: string): readonly string[] {
-  if (filePath.endsWith('copy.ts')) {
+  if (isCopyFile(filePath)) {
     return [];
   }
   const source = parsedScript(filePath, text);

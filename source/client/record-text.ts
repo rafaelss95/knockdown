@@ -1,5 +1,5 @@
 import type { RecordFlag } from '#source/domain/record-reading';
-import { attachmentPatterns, recordFlagPatterns } from '#source/client/copy';
+import { attachmentPatterns, recordFlagPatterns } from '#source/client/texts/sentences';
 
 export function readRecordText(text: string): RecordTextReading {
   const normalized = text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();

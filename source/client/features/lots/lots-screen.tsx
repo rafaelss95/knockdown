@@ -7,7 +7,7 @@ import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
 import { loadGroupLots } from '#source/client/api/groups';
-import { copy, emptySearchTitle, groupTargetChipText, lotsSummaryText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { EmptyState } from '#source/client/design-system/empty-state';
 import { FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
@@ -38,6 +38,11 @@ import { formatPercent } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { groupLotsPath, importPath } from '#source/client/paths';
+import {
+  emptySearchTitle,
+  groupTargetChipText,
+  lotsSummaryText,
+} from '#source/client/texts/sentences';
 import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
 import {
   ListQueryName,

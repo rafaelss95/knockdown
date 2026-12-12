@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DossierView } from '#source/contract/api';
-import { copy, lotNumberText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DocumentHeader } from '#source/client/design-system/document-sheet';
@@ -11,6 +11,7 @@ import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { formatDateTime } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { groupLotsPath, lotPath } from '#source/client/paths';
+import { lotNumberText } from '#source/client/texts/sentences';
 
 export enum PrintedPart {
   COST_SHEET = 'costSheet',

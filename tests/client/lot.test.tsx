@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { copy, funnelColumnLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { funnelColumnLabel } from '#source/client/texts/group-labels';
 import { FunnelColumn } from '#source/domain/funnel';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';

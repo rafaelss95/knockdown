@@ -1,4 +1,5 @@
-import { copy, paymentMethodLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { paymentMethodLabel } from '#source/client/texts/group-labels';
 import { PaymentMethod } from '#source/domain/bid';
 
 export const paymentOptions = [

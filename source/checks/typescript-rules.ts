@@ -1,12 +1,7 @@
-import { join } from 'node:path';
 import ts from 'typescript';
-import { parsedScript } from '#source/checks/file-kinds';
+import { isCopyFile, parsedScript } from '#source/checks/file-kinds';
 
 const visibleAttributeNames = new Set(['alt', 'aria-label', 'placeholder', 'title']);
-
-function isCopyFile(filePath: string): boolean {
-  return filePath.endsWith(join('source', 'client', 'copy.ts'));
-}
 
 export function typescriptProblems(filePath: string, text: string): readonly string[] {
   const sourceFile = parsedScript(filePath, text);
@@ -29,7 +24,9 @@ export function typescriptProblems(filePath: string, text: string): readonly str
       problems.push(`${filePath} uses a literal union where an enum is required`);
     }
     if (!isCopyFile(filePath) && ts.isJsxText(node) && hasLetters(node.getText())) {
-      problems.push(`${filePath} has visible text outside source/client/copy.ts`);
+      problems.push(
+        `${filePath} has visible text outside source/client/copy.ts and source/client/texts`,
+      );
     }
     if (ts.isJsxAttribute(node)) {
       problems.push(...jsxAttributeProblems(filePath, node));
@@ -53,7 +50,9 @@ function jsxAttributeProblems(filePath: string, node: ts.JsxAttribute): readonly
     ts.isStringLiteral(node.initializer) &&
     hasLetters(node.initializer.text)
   ) {
-    problems.push(`${filePath} has visible text outside source/client/copy.ts`);
+    problems.push(
+      `${filePath} has visible text outside source/client/copy.ts and source/client/texts`,
+    );
   }
   return problems;
 }

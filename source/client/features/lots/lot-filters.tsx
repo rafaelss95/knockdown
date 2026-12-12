@@ -6,19 +6,7 @@ import type { FormSubmit } from '#source/client/forms';
 import type { ListSearchView } from '#source/contract/api';
 import type { ListFilter, ListRanges } from '#source/contract/shared';
 import type { KnownPlace } from '#source/domain/neighborhood';
-import {
-  atLeastText,
-  auctionSoonText,
-  choiceSummary,
-  copy,
-  filterCountText,
-  lotOrderLabel,
-  lotStatusLabel,
-  funnelColumnLabel,
-  removeSearchText,
-  sortText,
-  verdictLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Button, ButtonLook, ChipButton } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
@@ -69,6 +57,20 @@ import { filterChips } from '#source/client/filter-chips';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format';
 import { formQuery, formText, submittedForm } from '#source/client/forms';
 import { useListSearches } from '#source/client/saved-searches';
+import {
+  lotOrderLabel,
+  lotStatusLabel,
+  funnelColumnLabel,
+  verdictLabel,
+} from '#source/client/texts/group-labels';
+import {
+  atLeastText,
+  auctionSoonText,
+  choiceSummary,
+  filterCountText,
+  removeSearchText,
+  sortText,
+} from '#source/client/texts/sentences';
 import {
   floorKindList,
   listFilterFrom,

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChecklistRequest, LotPageView } from '#source/contract/api';
 import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
 import { answerChecklist } from '#source/client/api/lots';
-import { checklistLabel, checklistAnswerStatusLabel, copy } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space } from '#source/client/design-system/layout';
@@ -14,6 +14,7 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { checklistLabel, checklistAnswerStatusLabel } from '#source/client/texts/lot-labels';
 import { ChecklistAnswerStatus } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 

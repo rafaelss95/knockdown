@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { copy, defaultPlaceholder } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { PercentField } from '#source/client/design-system/percent-field';
 import { basisPointsToField } from '#source/client/format';
+import { defaultPlaceholder } from '#source/client/texts/sentences';
 
 const TARGET_FIELD = 'targetReturnInBasisPoints';
 

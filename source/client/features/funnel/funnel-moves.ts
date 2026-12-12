@@ -3,9 +3,11 @@ import type { CardDrag } from '#source/client/features/funnel/card-drag';
 import type { OpportunityListItem } from '#source/contract/shared';
 import { moveCard } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import { funnelRuleLabel, copy, movedText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { useCardDrag } from '#source/client/features/funnel/card-drag';
 import { lotTitle } from '#source/client/lot-summary';
+import { funnelRuleLabel } from '#source/client/texts/group-labels';
+import { movedText } from '#source/client/texts/sentences';
 import { movesAskingReason, FunnelColumn } from '#source/domain/funnel';
 
 export const funnelLanes: readonly FunnelLane[] = [

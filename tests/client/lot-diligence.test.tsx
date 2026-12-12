@@ -1,12 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import {
-  copy,
-  lotFieldLabel,
-  problemTexts,
-  recordFlagLabel,
-  saleTypeLabel,
-} from '#source/client/copy';
+import { copy, problemTexts } from '#source/client/copy';
+import { lotFieldLabel, recordFlagLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
 import { SaleType } from '#source/domain/diligence';
 import { LotField } from '#source/domain/lot';
 import { RecordFlag, RecordProblem } from '#source/domain/record-reading';

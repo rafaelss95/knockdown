@@ -354,7 +354,7 @@ Why: the owner rejected direction 2, the auction floor look, as childish.
 
 ### D-61 Interface text in Brazilian Portuguese, kept in one module
 
-Every visible text lives in `source/client/copy.ts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and `copy.ts` is the only place to change a text. Code, docs, tests, commits, and logs stay in English.
+Every visible text lives in `source/client/copy.ts` and `source/client/texts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and the copy modules are the only place to change a text. Code, docs, tests, commits, and logs stay in English.
 
 Why: the partners read Portuguese, and the owner asked for the code and the docs in English. One module keeps the two apart.
 
@@ -384,7 +384,7 @@ Why: the owner found the clicks unresponsive, because nothing on the screen chan
 
 ### D-66 A daily summary on the list and by e-mail
 
-The lot list opens with the lots worth buying, the count below the target, and the auction stages of the next seven days. The daily job builds the same summary. When the Worker has a `send_email` binding named `DIGEST_EMAIL` and a `DIGEST_SENDER` address, it e-mails the summary to every member on a day with a worthwhile lot or an auction coming. The e-mail text lives in `source/adapters/email/digest-email.ts`, the only interface text outside `copy.ts`, because the Worker cannot import the client.
+The lot list opens with the lots worth buying, the count below the target, and the auction stages of the next seven days. The daily job builds the same summary. When the Worker has a `send_email` binding named `DIGEST_EMAIL` and a `DIGEST_SENDER` address, it e-mails the summary to every member on a day with a worthwhile lot or an auction coming. The e-mail text lives in `source/adapters/email/digest-email.ts`, the only interface text outside the copy modules, because the Worker cannot import the client.
 
 Why: the owner wanted to hear about good lots without opening the app. Cloudflare sends to addresses verified in Email Routing at no cost on the Free plan, but it needs a domain on Cloudflare, so the e-mail stays off until the owner sets it up.
 
@@ -614,11 +614,11 @@ Why: a member can share a link to a list with filters or to an open dialog, and 
 
 `npm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
 
-- The first script: 205 kB.
+- The first script: 190 kB.
 - The first stylesheet: 10 kB.
 - Each chunk loaded on demand: 45 kB.
 - Each font file: 35 kB.
-- The first load, the first script and the stylesheets plus every font: 280 kB.
+- The first load, the first script and the stylesheets plus every font: 265 kB.
 
 Each budget sits at the size it guards rounded up to the next 5 kB, so growth shows up at once. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, and the answer schemas. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. Lowering a budget needs no decision. Raising one needs the owner.
 

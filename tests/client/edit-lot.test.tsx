@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, editLotTitle, lastModifiedText, pageTitle } from '#source/client/copy';
+import { copy, pageTitle } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
 import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { editLotPath, lotPath } from '#source/client/paths';
+import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';

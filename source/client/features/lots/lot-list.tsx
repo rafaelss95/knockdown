@@ -2,17 +2,7 @@ import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
 import type { ArchiveNote, OpportunityListItem } from '#source/contract/shared';
-import {
-  archivedLineText,
-  confirmedCountText,
-  copy,
-  lotNumberText,
-  outcomeLabel,
-  funnelColumnLabel,
-  selectLotText,
-  stageLabel,
-  verdictLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { CellMeter } from '#source/client/design-system/cell-meter';
 import {
@@ -52,6 +42,18 @@ import {
 } from '#source/client/lot-facts-text';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
+import {
+  outcomeLabel,
+  funnelColumnLabel,
+  stageLabel,
+  verdictLabel,
+} from '#source/client/texts/group-labels';
+import {
+  archivedLineText,
+  confirmedCountText,
+  lotNumberText,
+  selectLotText,
+} from '#source/client/texts/sentences';
 import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
 
 export function LotTable(props: LotListProps): ReactNode {

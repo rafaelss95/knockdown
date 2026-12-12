@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import type { ListingReading } from '#source/client/listing-reading';
-import { copy, filledFromReadingText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { FormSection } from '#source/client/design-system/form-section';
 import { Alignment, Stack } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { ReadingState } from '#source/client/listing-reading';
+import { filledFromReadingText } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 

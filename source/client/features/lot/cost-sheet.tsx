@@ -4,13 +4,7 @@ import type { CostLineRequest, LotPageView } from '#source/contract/api';
 import type { LotAnalysis, StoredCostLine } from '#source/contract/shared';
 import type { CostLine } from '#source/domain/cost-line';
 import { removeCostLine, saveCostLine } from '#source/client/api/lots';
-import {
-  copy,
-  costGroupLabel,
-  costKindLabel,
-  evidenceLabel,
-  timingLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DecimalField } from '#source/client/design-system/decimal-field';
@@ -32,6 +26,12 @@ import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import {
+  costGroupLabel,
+  costKindLabel,
+  evidenceLabel,
+  timingLabel,
+} from '#source/client/texts/lot-labels';
 import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';

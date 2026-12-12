@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import type { UpcomingStage } from '#source/domain/sale-terms';
-import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, Time } from '#source/client/design-system/typography';
 import { formatCalendarDate } from '#source/client/format';
+import { stageLabel } from '#source/client/texts/group-labels';
+import { dayCountText, momentText } from '#source/client/texts/sentences';
 
 const SOON_DAY_COUNT = 2;
 

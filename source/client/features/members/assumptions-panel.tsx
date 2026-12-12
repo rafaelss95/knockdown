@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import type { CityPrice } from '#source/contract/shared';
 import { saveAssumptions, settleFunnel } from '#source/client/api/groups';
-import { assumedLotText, copy, defaultPlaceholder } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -26,6 +26,7 @@ import {
   optionalWholeNumber,
 } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { assumedLotText, defaultPlaceholder } from '#source/client/texts/sentences';
 import { defaultAssumptions } from '#source/contract/shared';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 

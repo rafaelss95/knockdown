@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import type { GalleryPhoto } from '#source/client/design-system/photo-gallery';
 import type { LotPageView } from '#source/contract/api';
-import { copy, openPhotosText, photoCaptionText, photoCounterText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { formatLocalDay } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
+import { openPhotosText, photoCaptionText, photoCounterText } from '#source/client/texts/sentences';
 
 export const galleryLabels = {
   counter: photoCounterText,

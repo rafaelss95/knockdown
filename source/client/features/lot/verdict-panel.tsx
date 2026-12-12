@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotAnalysis } from '#source/contract/shared';
-import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Callout } from '#source/client/design-system/callout';
 import { Divider } from '#source/client/design-system/divider';
 import { FigureList } from '#source/client/design-system/figure-list';
@@ -33,6 +33,8 @@ import {
   formatShortDate,
 } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
+import { stageLabel, verdictLabel } from '#source/client/texts/group-labels';
+import { calculatedAtText } from '#source/client/texts/sentences';
 import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {

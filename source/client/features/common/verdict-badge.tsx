@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TextColor } from '#source/client/design-system/tone';
-import { verdictLabel } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import {
   DashedIcon,
@@ -11,6 +10,7 @@ import {
   TriangleIcon,
 } from '#source/client/design-system/icon';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { verdictLabel } from '#source/client/texts/group-labels';
 import { Verdict } from '#source/domain/verdict';
 
 export function VerdictBadge(props: VerdictBadgeProps): ReactNode {

@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import { bindingLabel, copy, pocketBindingText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { formatMoney } from '#source/client/format';
+import { bindingLabel } from '#source/client/texts/group-labels';
+import { pocketBindingText } from '#source/client/texts/sentences';
 
 export function CeilingPanel(props: CeilingPanelProps): ReactNode {
   const { analysis } = props.view;

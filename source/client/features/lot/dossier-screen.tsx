@@ -7,7 +7,7 @@ import type { DossierView, LotPageView } from '#source/contract/api';
 import type { CostLineKind } from '#source/domain/cost-line';
 import type { FieldView } from '#source/domain/lot-evidence';
 import { loadDossier } from '#source/client/api/lots';
-import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
 import { DataView } from '#source/client/design-system/data-view';
 import { DocumentSheet, PrintSection } from '#source/client/design-system/document-sheet';
@@ -26,6 +26,7 @@ import { VerdictPanel } from '#source/client/features/lot/verdict-panel';
 import { formatMoney } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
+import { costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/texts/lot-labels';
 import { EvidenceClass } from '#source/domain/evidence';
 
 const costColumns: readonly DataColumn<CostRow>[] = [

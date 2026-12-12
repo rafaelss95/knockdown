@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { FeedEntry } from '#source/contract/shared';
 import { importFilePath } from '#source/client/api/groups';
-import { caixaHeadings, copy } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import {
   DownloadIcon,
   FileUpIcon,
@@ -22,6 +22,7 @@ import { TextLink } from '#source/client/design-system/text-link';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { formatShortMoment } from '#source/client/format';
+import { caixaHeadings } from '#source/client/texts/content';
 
 export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
   return (

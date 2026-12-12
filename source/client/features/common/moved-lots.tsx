@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import type { FunnelColumn } from '#source/domain/funnel';
-import { destinationText, moreLotsText } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListMarker } from '#source/client/design-system/list';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
+import { destinationText, moreLotsText } from '#source/client/texts/sentences';
 
 const SHOWN_LOT_COUNT = 3;
 

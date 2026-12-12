@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { saveDealTerms } from '#source/client/api/lots';
-import { copy, purchaseStructureLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -13,6 +13,7 @@ import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
+import { purchaseStructureLabel } from '#source/client/texts/group-labels';
 import { PurchaseStructure } from '#source/domain/group';
 import { DealAssumption } from '#source/domain/review';
 

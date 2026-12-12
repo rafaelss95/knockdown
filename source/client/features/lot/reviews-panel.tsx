@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { LotPageView, ReviewRequest } from '#source/contract/api';
 import type { ReviewOption, ReviewSubject } from '#source/domain/review';
 import { recordReview } from '#source/client/api/lots';
-import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
 import { DateField } from '#source/client/design-system/date-field';
@@ -27,6 +27,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { professionLabel, reviewSubjectLabel } from '#source/client/texts/lot-labels';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Profession, ReviewProblem } from '#source/domain/review';
 

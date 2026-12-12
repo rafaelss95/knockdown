@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, openPhotosText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { openPhotosText } from '#source/client/texts/sentences';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';

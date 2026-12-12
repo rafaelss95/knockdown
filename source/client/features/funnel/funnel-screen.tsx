@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import type { FunnelView } from '#source/contract/api';
 import { loadFunnel } from '#source/client/api/groups';
-import { funnelSummaryText, copy } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { LoadedScreen } from '#source/client/features/common/loaded';
@@ -16,6 +16,7 @@ import { funnelLanes, useFunnelMoves } from '#source/client/features/funnel/funn
 import { TriageRules } from '#source/client/features/funnel/triage-rules';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
+import { funnelSummaryText } from '#source/client/texts/sentences';
 
 export function FunnelScreen(): ReactNode {
   const params = useParams();

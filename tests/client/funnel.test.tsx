@@ -1,15 +1,14 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { ReferenceDeal } from '#tests/support/deal-setup';
+import { copy } from '#source/client/copy';
 import {
-  copy,
   decisionRuleLabel,
-  discardedByText,
-  moveLotsTitle,
   funnelColumnLabel,
   funnelRuleLabel,
-  propertyKindLabel,
-} from '#source/client/copy';
+} from '#source/client/texts/group-labels';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { discardedByText, moveLotsTitle } from '#source/client/texts/sentences';
 import { DecisionRule } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';

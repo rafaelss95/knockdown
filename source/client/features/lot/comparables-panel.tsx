@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ComparableRequest, LotPageView } from '#source/contract/api';
 import { adoptComparablePrice, recordComparable, removeComparable } from '#source/client/api/lots';
-import {
-  comparableReachLabel,
-  comparableSummaryText,
-  copy,
-  suggestedSaleNote,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { DateField } from '#source/client/design-system/date-field';
 import { DecimalField } from '#source/client/design-system/decimal-field';
@@ -26,6 +21,8 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
 import { formText, optionalCents } from '#source/client/forms';
+import { comparableReachLabel } from '#source/client/texts/lot-labels';
+import { comparableSummaryText, suggestedSaleNote } from '#source/client/texts/sentences';
 import { ComparableReach } from '#source/domain/comparable';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 

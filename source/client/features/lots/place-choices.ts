@@ -1,6 +1,6 @@
 import type { SelectOption } from '#source/client/design-system/select';
 import type { KnownPlace } from '#source/domain/neighborhood';
-import { stateNameOf } from '#source/client/copy';
+import { stateNameOf } from '#source/client/texts/sentences';
 
 export function stateChoices(
   places: readonly KnownPlace[],

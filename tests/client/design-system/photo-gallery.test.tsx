@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, openPhotosText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { galleryLabels } from '#source/client/features/lot/lot-photos';
+import { openPhotosText } from '#source/client/texts/sentences';
 import { markupProblems } from '#tests/client/clean-markup';
 
 const labels = galleryLabels;

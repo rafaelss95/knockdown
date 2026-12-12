@@ -1,19 +1,15 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { LotAnalysis } from '#source/contract/shared';
-import {
-  copy,
-  missingInputLabel,
-  saleInMonthsText,
-  scenarioCaseLabel,
-  scenarioCasesNote,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Subheading, TextSize } from '#source/client/design-system/typography';
 import { formatMoney, formatPercent } from '#source/client/format';
+import { missingInputLabel, scenarioCaseLabel } from '#source/client/texts/lot-labels';
+import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
 import { caseSettings } from '#source/domain/scenario-cases';
 
 const resultColumns: readonly DataColumn<ResultLine>[] = [

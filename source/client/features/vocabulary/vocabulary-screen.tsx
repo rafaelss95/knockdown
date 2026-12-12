@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { copy, vocabularyTerms } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { CenteredColumn } from '#source/client/design-system/centered-column';
 import { EmptyState } from '#source/client/design-system/empty-state';
 import { Glossary } from '#source/client/design-system/glossary';
@@ -8,6 +8,7 @@ import { BookIcon } from '#source/client/design-system/icon';
 import { LiveSearchField } from '#source/client/design-system/live-search-field';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { usePageTitle } from '#source/client/page-title';
+import { vocabularyTerms } from '#source/client/texts/content';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
 export function VocabularyScreen(): ReactNode {

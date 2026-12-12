@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { moveCard } from '#source/client/api/lots';
-import { moveLotsTitle, copy, funnelColumnLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { ArrowRightIcon } from '#source/client/design-system/icon';
@@ -12,6 +12,8 @@ import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
+import { funnelColumnLabel } from '#source/client/texts/group-labels';
+import { moveLotsTitle } from '#source/client/texts/sentences';
 import { funnelColumns } from '#source/domain/funnel';
 
 const MoveFields = lazy(async () =>

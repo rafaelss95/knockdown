@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { GroupsView } from '#source/contract/api';
-import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLink, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { EmptyState } from '#source/client/design-system/empty-state';
@@ -26,6 +26,8 @@ import { Wizard, WizardBar, WizardColumns } from '#source/client/design-system/w
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { finishOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
+import { onboardingStepLabel } from '#source/client/texts/group-labels';
+import { joinedGroupText, numberedText } from '#source/client/texts/sentences';
 
 const STEP_COUNT = 4;
 const FIRST_NEXT_STEP_NUMBER = 2;

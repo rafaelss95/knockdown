@@ -5,15 +5,7 @@ import type { TextColor } from '#source/client/design-system/tone';
 import type { LotPageView, RecordReadingRequest } from '#source/contract/api';
 import type { AlertEntry } from '#source/domain/record-reading';
 import { saveRecordReading } from '#source/client/api/lots';
-import {
-  copy,
-  noticeKindLabel,
-  recordAlertText,
-  recordFlagLabel,
-  riskLevelLabel,
-  riskLevelReason,
-  saleObjectLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DateField } from '#source/client/design-system/date-field';
@@ -36,6 +28,13 @@ import { centsToField } from '#source/client/format';
 import { FormError, formText, formTexts, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { readRecordText } from '#source/client/record-text';
+import {
+  noticeKindLabel,
+  recordFlagLabel,
+  riskLevelLabel,
+  saleObjectLabel,
+} from '#source/client/texts/lot-labels';
+import { recordAlertText, riskLevelReason } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import {
   AlertWeight,

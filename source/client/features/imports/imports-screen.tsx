@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { GroupLotsView } from '#source/contract/api';
 import { loadGroupLots } from '#source/client/api/groups';
-import { copy, listDownloadPendingText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { Dialog } from '#source/client/design-system/dialog';
 import { PageHeader } from '#source/client/design-system/page-header';
@@ -24,6 +24,7 @@ import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
+import { listDownloadPendingText } from '#source/client/texts/sentences';
 import { ActivityKind } from '#source/contract/shared';
 
 export function ImportScreen(): ReactNode {

@@ -3,14 +3,7 @@ import type { LotPageView, SaleTermsRequest } from '#source/contract/api';
 import type { SaleTermsChange } from '#source/contract/shared';
 import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms';
 import { saveSaleTerms } from '#source/client/api/lots';
-import {
-  acceptanceLabel,
-  copy,
-  momentText,
-  occupancyLabel,
-  saleTermsPartLabel,
-  stageLabel,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { Collapsible } from '#source/client/design-system/collapsible';
 import { DateField } from '#source/client/design-system/date-field';
@@ -39,6 +32,13 @@ import {
 } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { stageLabel } from '#source/client/texts/group-labels';
+import {
+  acceptanceLabel,
+  occupancyLabel,
+  saleTermsPartLabel,
+} from '#source/client/texts/lot-labels';
+import { momentText } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Acceptance, Occupancy, SaleTermsProblem } from '#source/domain/sale-terms';
 

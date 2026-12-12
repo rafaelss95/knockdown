@@ -1,13 +1,6 @@
 import type { ReactNode } from 'react';
 import type { SettingsView } from '#source/contract/api';
-import {
-  copy,
-  decisionOutcomeText,
-  decisionRuleLabel,
-  decisionRuleText,
-  groupDecisionTitle,
-  voteNamesText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
@@ -16,6 +9,13 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { lotPath } from '#source/client/paths';
+import { decisionRuleLabel } from '#source/client/texts/group-labels';
+import {
+  decisionOutcomeText,
+  decisionRuleText,
+  groupDecisionTitle,
+  voteNamesText,
+} from '#source/client/texts/sentences';
 
 export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   const { decisions } = props.view;

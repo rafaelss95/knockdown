@@ -1,7 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { AssumptionsRequest } from '#source/contract/api';
-import { copy, propertyKindLabel, verdictLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { verdictLabel } from '#source/client/texts/group-labels';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { createdLotSchema } from '#source/contract/api';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';

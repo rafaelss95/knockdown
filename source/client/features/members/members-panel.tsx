@@ -11,15 +11,7 @@ import {
   renameGroup,
   resendInvitation,
 } from '#source/client/api/groups';
-import {
-  bouncedInvitationText,
-  cancelInvitationText,
-  copy,
-  invitationSentText,
-  inviteDescription,
-  pendingInvitationsTitle,
-  removeMemberText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
@@ -53,6 +45,14 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatLocalDay } from '#source/client/format';
 import { formRequest } from '#source/client/forms';
+import {
+  bouncedInvitationText,
+  cancelInvitationText,
+  invitationSentText,
+  inviteDescription,
+  pendingInvitationsTitle,
+  removeMemberText,
+} from '#source/client/texts/sentences';
 import { ApiProblem } from '#source/contract/api';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';

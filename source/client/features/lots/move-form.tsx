@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 import type { NamedLot } from '#source/client/features/common/moved-lots';
 import type { FormSubmit } from '#source/client/forms';
 import type { FunnelColumn } from '#source/domain/funnel';
-import { copy, funnelColumnLabel } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { LotNames } from '#source/client/features/common/moved-lots';
+import { funnelColumnLabel } from '#source/client/texts/group-labels';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
 export function MoveForm(props: MoveFormProps): ReactNode {

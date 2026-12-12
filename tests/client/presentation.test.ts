@@ -1,30 +1,5 @@
 import { expect, test } from 'vitest';
 import {
-  activityLabel,
-  bidProgressStatusLabel,
-  bindingLabel,
-  funnelColumnLabel,
-  funnelRuleLabel,
-  checklistLabel,
-  costGroupLabel,
-  costKindLabel,
-  dealChangeLabel,
-  decisionSubjectLabel,
-  evidenceLabel,
-  groupProblemLabel,
-  moveReasonLabel,
-  outcomeLabel,
-  paymentMethodLabel,
-  propertyKindLabel,
-  roleLabel,
-  rowProblemLabel,
-  saleTypeLabel,
-  settingsPartLabel,
-  shareModeLabel,
-  taskLabel,
-  timingLabel,
-} from '#source/client/copy';
-import {
   basisPointsToField,
   formatArea,
   formatDateTime,
@@ -34,6 +9,33 @@ import {
   parseCents,
   parseWholeNumber,
 } from '#source/client/format';
+import {
+  activityLabel,
+  bidProgressStatusLabel,
+  bindingLabel,
+  funnelColumnLabel,
+  funnelRuleLabel,
+  dealChangeLabel,
+  decisionSubjectLabel,
+  groupProblemLabel,
+  moveReasonLabel,
+  outcomeLabel,
+  paymentMethodLabel,
+  roleLabel,
+  rowProblemLabel,
+  settingsPartLabel,
+  shareModeLabel,
+  taskLabel,
+} from '#source/client/texts/group-labels';
+import {
+  checklistLabel,
+  costGroupLabel,
+  costKindLabel,
+  evidenceLabel,
+  propertyKindLabel,
+  saleTypeLabel,
+  timingLabel,
+} from '#source/client/texts/lot-labels';
 import { RowProblem } from '#source/contract/list-import';
 import { centsToInput } from '#source/contract/money-text';
 import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared';

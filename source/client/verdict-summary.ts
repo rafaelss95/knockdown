@@ -1,14 +1,10 @@
 import type { LotAnalysis } from '#source/contract/shared';
 import type { Judgment } from '#source/domain/verdict';
-import {
-  copy,
-  missingInputLabel,
-  momentText,
-  pessimisticLossText,
-  stageLabel,
-  stageWaitText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
+import { stageLabel } from '#source/client/texts/group-labels';
+import { missingInputLabel } from '#source/client/texts/lot-labels';
+import { momentText, pessimisticLossText, stageWaitText } from '#source/client/texts/sentences';
 import { caseSettings } from '#source/domain/scenario-cases';
 import { Verdict } from '#source/domain/verdict';
 

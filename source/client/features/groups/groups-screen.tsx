@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { useAccount } from '#source/client/account';
 import { createGroup } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
-import { copy, groupsSubtitleText } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PlusIcon } from '#source/client/design-system/icon';
@@ -16,6 +16,7 @@ import { JoinDialog } from '#source/client/features/groups/join-dialog';
 import { formRequest } from '#source/client/forms';
 import { usePageTitle } from '#source/client/page-title';
 import { membersPath } from '#source/client/paths';
+import { groupsSubtitleText } from '#source/client/texts/sentences';
 import { groupNameForm } from '#source/contract/forms';
 
 export function GroupsScreen(): ReactNode {

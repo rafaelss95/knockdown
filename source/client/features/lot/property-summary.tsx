@@ -1,13 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import {
-  copy,
-  floorText,
-  lotFieldLabel,
-  missingDataText,
-  missingLinksText,
-  answerText,
-} from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { RowButton } from '#source/client/design-system/button';
 import { AlertIcon, LinkIcon } from '#source/client/design-system/icon';
 import {
@@ -24,6 +17,13 @@ import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-sys
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { LotPhotos } from '#source/client/features/lot/lot-photos';
 import { formatArea, formatPercent, moneyOrDash } from '#source/client/format';
+import { lotFieldLabel } from '#source/client/texts/lot-labels';
+import {
+  floorText,
+  missingDataText,
+  missingLinksText,
+  answerText,
+} from '#source/client/texts/sentences';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
 
