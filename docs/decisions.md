@@ -600,7 +600,7 @@ Why: the app and the Worker share the contract, but during a release an open tab
 
 ### D-101 Data types come from their Valibot schemas
 
-Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/ports.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script of the app may reach 220 kB compressed, since the domain modules it loads for their enums now carry the schemas.
+Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/ports.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script carries the schemas of the domain modules it loads for their enums, within the budget of D-103.
 
 Why: a type and its schema written apart said the same thing twice and could drift. With the schema as the source, the check of an answer and the type the code uses cannot differ.
 
@@ -609,6 +609,20 @@ Why: a type and its schema written apart said the same thing twice and could dri
 Every state of a screen that a person could want to send lives in the address: the route, the group, the filters, the order, and the dialog that is open (D-96). The screen reads that state from the address, and every change that matters goes through a navigation. A component keeps local state only for what is not worth a link, such as the choices of a dropdown before it closes or the text being typed, and a dropdown of filters applies its choices once it closes.
 
 Why: a member can share a link to a list with filters or to an open dialog, and whoever opens it, or reloads the page, sees the same thing. One place holds the state, so the screen and the address never disagree.
+
+### D-103 The first load has a budget for each part
+
+`npm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
+
+- The first script: 205 kB.
+- The first stylesheet: 10 kB.
+- Each chunk loaded on demand: 45 kB.
+- Each font file: 35 kB.
+- The first load, the first script and the stylesheets plus every font: 280 kB.
+
+Each budget sits at the size it guards rounded up to the next 5 kB, so growth shows up at once. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, and the answer schemas. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. Lowering a budget needs no decision. Raising one needs the owner.
+
+Why: the first script had grown to 218.8 kB against a 220 kB budget, and nothing watched the stylesheet total, the fonts, or the sum. A budget per part names the part that grew.
 
 ## Inputs needed from the owner
 

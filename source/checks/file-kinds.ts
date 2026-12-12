@@ -12,6 +12,7 @@ const MJS_EXTENSION = '.mjs';
 const TS_EXTENSION = '.ts';
 const TSX_EXTENSION = '.tsx';
 const WORKFLOW_YAML_EXTENSION = '.yaml';
+const WOFF2_EXTENSION = '.woff2';
 export const WORKFLOW_YML_EXTENSION = '.yml';
 const SCRIPT_EXTENSIONS = [
   JAVA_SCRIPT_EXTENSION,
@@ -77,6 +78,10 @@ export function isHtmlFile(filePath: string): boolean {
 
 export function isJavaScriptFile(filePath: string): boolean {
   return hasExtension(filePath, JAVA_SCRIPT_EXTENSION);
+}
+
+export function isFontFile(filePath: string): boolean {
+  return hasExtension(filePath, WOFF2_EXTENSION);
 }
 
 export function isJsonFile(filePath: string): boolean {
