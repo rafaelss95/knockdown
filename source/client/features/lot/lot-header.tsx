@@ -113,7 +113,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               <Callout
                 action={
                   <Button
-                    isDisabled={action.isSaving()}
+                    disabledReason={action.isSaving() ? copy.action.wait : undefined}
                     onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
                     size={ButtonSize.SMALL}
                     tone={ButtonTone.SECONDARY}
@@ -133,7 +133,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               <Callout
                 action={
                   <Button
-                    isDisabled={action.isSaving()}
+                    disabledReason={action.isSaving() ? copy.action.wait : undefined}
                     onClick={() =>
                       action.run(async () => {
                         await restoreLots(props.view.opportunity.groupId, [

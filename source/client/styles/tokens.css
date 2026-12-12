@@ -13,7 +13,7 @@
   --color-control: light-dark(#8a918f, #8b938e);
   --color-control-border: var(--color-muted);
   --color-danger: light-dark(#a8431a, #e08c7c);
-  --color-danger-background: light-dark(#f9e6dc, #2a1917);
+  --color-danger-background: light-dark(#faeae2, #2a1917);
   --color-dialog: light-dark(var(--color-background), #23292c);
   --color-divider: light-dark(#c8cdc4, #535d61);
   --color-emphasis: light-dark(#8f600d, #d8a44e);
@@ -40,10 +40,10 @@
   --color-surface: light-dark(#ffffff, #1f2427);
   --color-text: light-dark(#14171a, #c8ccc5);
   --color-text-faint: light-dark(#5f6762, #8b938e);
-  --color-text-soft: light-dark(#68706f, #9aa29e);
+  --color-text-soft: light-dark(#646c6b, #9aa29e);
   --color-tint-amber: light-dark(#8f600d1f, #d8a44e1f);
   --color-tint-danger: light-dark(#a8431a1f, #e08c7c1f);
-  --color-tint-neutral: light-dark(#68706f1f, #9aa29e1f);
+  --color-tint-neutral: light-dark(#646c6b1f, #9aa29e1f);
   --color-tint-success: light-dark(#2e6b4c1f, #6fbf951f);
   --color-tooltip: #2a2f31;
   --color-warning-background: light-dark(#fbf3e4, #2a2118);

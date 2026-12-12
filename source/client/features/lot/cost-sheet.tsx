@@ -158,7 +158,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       secondaryAction={
         line == null ? null : (
           <Button
-            isDisabled={action.isSaving()}
+            disabledReason={action.isSaving() ? copy.action.wait : undefined}
             onClick={() => action.run(async () => removeCostLine(props.opportunityId, line.id))}
             tone={ButtonTone.SECONDARY}
           >

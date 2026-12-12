@@ -247,7 +247,7 @@ People sign in through Cloudflare Access with Google or a one-time code by e-mai
 
 ### FR-25 Themes
 
-Light and dark themes follow the device on the first visit and keep a manual choice (D-63). Both keep a contrast of at least 4.5 to 1 for text, and of at least 3 to 1 for the focus ring, the outline of the chosen vote, and the border of form fields. Both show states by shape as well as color.
+Light and dark themes follow the device on the first visit and keep a manual choice (D-63). Both keep a contrast of at least 4.5 to 1 for text, and of at least 3 to 1 for the focus ring, the outline of the chosen vote, and the border of form fields. A test checks every style rule that sets both a text color and a background, in both themes, at 4.5 to 1 for text and 3 to 1 for icons, and the text of the toasts on their tone backgrounds. Both show states by shape as well as color.
 
 ### FR-26 Responsive layout
 

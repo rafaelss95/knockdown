@@ -116,6 +116,7 @@ export const copy = {
     select: 'Selecionar',
     tryAgain: 'Tentar de novo',
     undo: 'Desfazer',
+    wait: 'Aguarde terminar o que está em andamento',
   },
   address: {
     chooseStateFirst: 'Escolha o estado primeiro.',
@@ -646,9 +647,8 @@ export const copy = {
     resumeMoves: 'Retomar os movimentos automáticos',
     rulesAndAutomation: 'Regras e automação',
     rulesSaved: 'Regras salvas.',
+    stage: 'Etapa',
     title: 'Quadro',
-    triage: 'Triagem',
-    triageColumn: 'Triagem',
     weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
   },
   property: {

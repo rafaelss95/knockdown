@@ -8,7 +8,7 @@ const depthChanges = new Map([
   ['}', -1],
 ]);
 const submitPattern = /\bisSubmit\b/u;
-const disabledPattern = /\bisDisabled\b/u;
+const disabledPattern = /\bdisabledReason\b/u;
 const submitSwitchPattern = /\bisSubmitDisabled\b/u;
 
 export function submitButtonProblems(filePath: string, text: string): readonly string[] {

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { useId } from 'react';
 import { CheckIcon } from '#source/client/design-system/icon';
-import '#source/client/design-system/check-box.css';
+import '#source/client/design-system/check-square.css';
 import '#source/client/design-system/checkbox-field.css';
 
 export function CheckboxField(props: CheckboxFieldProps): ReactNode {
@@ -11,7 +11,7 @@ export function CheckboxField(props: CheckboxFieldProps): ReactNode {
     <div className="check-field">
       <Checkbox.Root
         checked={props.isChecked}
-        className="check-box checkbox"
+        className="check-square checkbox"
         defaultChecked={props.isDefaultChecked}
         id={id}
         name={props.name}

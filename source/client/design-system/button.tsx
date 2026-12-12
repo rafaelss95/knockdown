@@ -40,21 +40,21 @@ export function Button(props: ButtonProps): ReactNode {
   const isFormBusy = useIsFormBusy();
   const isBusy =
     props.isBusy === true || pending.isPending || (props.isSubmit === true && isFormBusy);
-  const isBlocked = props.blockedReason != null;
+  const isDisabled = props.disabledReason != null;
   const button = (
     <button
       aria-busy={isBusy}
-      aria-disabled={props.isExample === true || isBlocked ? 'true' : undefined}
+      aria-disabled={props.isExample === true || isDisabled ? 'true' : undefined}
       aria-expanded={props.isExpanded}
       aria-label={props.label}
       aria-pressed={props.isPressed}
       className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
-      data-blocked={isBlocked ? 'true' : undefined}
+      data-disabled={isDisabled ? 'true' : undefined}
       data-example={props.isExample === true ? 'true' : undefined}
       data-size={sizeOf(props.size)}
-      disabled={props.isDisabled === true || isBusy}
+      disabled={isBusy}
       onClick={() => {
-        if (!isBlocked) {
+        if (!isDisabled) {
           pending.click();
         }
       }}
@@ -66,10 +66,10 @@ export function Button(props: ButtonProps): ReactNode {
       </ButtonContent>
     </button>
   );
-  return props.blockedReason == null ? (
+  return props.disabledReason == null ? (
     button
   ) : (
-    <Tooltip label={props.blockedReason}>{button}</Tooltip>
+    <Tooltip label={props.disabledReason}>{button}</Tooltip>
   );
 }
 
@@ -328,11 +328,10 @@ type ButtonContentProps = {
 };
 
 type ButtonProps = {
-  blockedReason?: string | undefined;
   children: ReactNode;
+  disabledReason?: string | undefined;
   icon?: IconComponent | undefined;
   isBusy?: boolean | undefined;
-  isDisabled?: boolean | undefined;
   isExample?: boolean | undefined;
   isExpanded?: boolean | undefined;
   isPressed?: boolean | undefined;

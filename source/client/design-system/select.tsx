@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { useFormEdit } from '#source/client/design-system/form-edit';
 import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
-import '#source/client/design-system/check-box.css';
+import '#source/client/design-system/check-square.css';
 import '#source/client/design-system/select.css';
 import '#source/client/design-system/select-check.css';
 
@@ -102,7 +102,7 @@ function SelectList(props: SelectListProps): ReactNode {
               value={option.value}
             >
               {props.isMultiple === true ? (
-                <span className="check-box select-box">
+                <span className="check-square select-box">
                   <BaseSelect.ItemIndicator className="select-box-mark">
                     <CheckIcon />
                   </BaseSelect.ItemIndicator>

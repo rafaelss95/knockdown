@@ -4,7 +4,7 @@
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-chip);
   box-sizing: border-box;
-  color: var(--color-control);
+  color: var(--color-text-soft);
   display: inline-flex;
   flex: none;
   height: 2rem;

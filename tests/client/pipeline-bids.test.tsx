@@ -36,7 +36,7 @@ test('shows every lane of the triage with the lot in its own', async () => {
     copy.pipeline.laneTriage,
   );
   expect(card.closest('li')).toHaveTextContent('R$ 78.556,78');
-  expect(within(appBar()).getByRole('link', { name: copy.pipeline.triage })).toHaveAttribute(
+  expect(within(appBar()).getByRole('link', { name: copy.pipeline.title })).toHaveAttribute(
     'href',
     `/groups/${opportunity.groupId}/pipeline`,
   );

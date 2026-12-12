@@ -234,7 +234,7 @@ test('records a planned bid and moves the card by hand', async () => {
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
     'O card já está nessa coluna.',
   );
-  await chooseOption(within(move).getByLabelText(copy.pipeline.title), copy.pipeline.laneAnalysis);
+  await chooseOption(within(move).getByLabelText(copy.pipeline.stage), copy.pipeline.laneAnalysis);
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {

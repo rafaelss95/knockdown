@@ -1,4 +1,4 @@
-.check-box {
+.check-square {
   align-items: center;
   border: 0.0625rem solid var(--color-control);
   border-radius: 0.1875rem;
@@ -12,7 +12,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .check-box {
+  .check-square {
     transition: none;
   }
 }

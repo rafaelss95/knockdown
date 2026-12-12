@@ -15,7 +15,7 @@ export function MoveFields(props: MoveFieldsProps): ReactNode {
     <>
       <SelectField
         defaultValue={props.current}
-        label={copy.pipeline.title}
+        label={copy.pipeline.stage}
         name="to"
         options={columnOptions}
       />

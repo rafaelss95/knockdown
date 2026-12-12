@@ -148,7 +148,7 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
       isCurrent: isOnList || isOnLot || isOnNewLot,
       label: copy.lot.title,
     },
-    { href: pathFor(pipelinePath), isCurrent: isOnBoard, label: copy.pipeline.triage },
+    { href: pathFor(pipelinePath), isCurrent: isOnBoard, label: copy.pipeline.title },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bid.title },
   ];
   const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.group.title };

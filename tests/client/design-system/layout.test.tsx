@@ -92,7 +92,7 @@ test('names every alignment and element a stack can take', () => {
         <Paragraph>{copy.app.loading}</Paragraph>
       </Stack>
       <Stack gap={Space.XXLARGE}>
-        <Paragraph>{copy.pipeline.triage}</Paragraph>
+        <Paragraph>{copy.pipeline.title}</Paragraph>
       </Stack>
     </>,
   );

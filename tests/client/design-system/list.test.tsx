@@ -49,7 +49,7 @@ test('pairs terms with their values on a grid or as a divided list', () => {
         <Definition term={copy.filter.title}>{copy.action.move}</Definition>
       </DefinitionList>
       <DefinitionList look={DefinitionLook.ROWS}>
-        <Definition term={copy.app.loading}>{copy.pipeline.triage}</Definition>
+        <Definition term={copy.app.loading}>{copy.pipeline.title}</Definition>
       </DefinitionList>
       <DefinitionList look={DefinitionLook.STACKED}>
         <Definition term={copy.action.remove}>{copy.action.save}</Definition>

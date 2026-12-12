@@ -1,3 +1,5 @@
+import type { Rule } from 'postcss';
+import { parse } from 'postcss';
 import { expect, test } from 'vitest';
 import { clientStyleText } from '#source/checks/client-styles';
 import { repositoryRoot } from '#tests/repository-root';
@@ -18,6 +20,9 @@ const HEX_RADIX = 16;
 const CHANNEL_DIGIT_COUNT = 2;
 const CHANNEL_COUNT = 3;
 const RATIO_DIGIT_COUNT = 2;
+const OPAQUE_HEX_LENGTH = 7;
+const ALPHA_DIGIT_POSITION = 7;
+const colorTokenPattern = /^var\((--color-[a-z0-9-]+)\)$/u;
 const textTokens = [
   '--color-danger',
   '--color-emphasis',
@@ -36,32 +41,70 @@ function themeBlocks(): Map<string, Map<string, string>> {
   const style = clientStyleText(repositoryRoot());
   const start = style.indexOf(':root {');
   const body = style.slice(start, style.indexOf('}', start));
-  const light = new Map<string, string>();
-  const dark = new Map<string, string>();
-  for (const [, token, value] of body.matchAll(/(--color-[a-z0-9-]+): (#[0-9a-f]{6});/gu)) {
-    light.set(token ?? '', value ?? '');
-    dark.set(token ?? '', value ?? '');
+  const raw = new Map<string, readonly [string, string]>();
+  for (const [, token = '', value = ''] of body.matchAll(/(--color-[a-z0-9-]+): ([^;]+);/gu)) {
+    const [, lightValue, darkValue] = /^light-dark\((.+), (.+)\)$/u.exec(value) ?? [];
+    raw.set(token, [lightValue ?? value, darkValue ?? value]);
   }
-  for (const [, token, lightValue, darkValue] of body.matchAll(
-    /(--color-[a-z0-9-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/gu,
-  )) {
-    light.set(token ?? '', lightValue ?? '');
-    dark.set(token ?? '', darkValue ?? '');
-  }
-  for (const [, token, reference] of body.matchAll(
-    /(--color-[a-z0-9-]+): var\((--color-[a-z0-9-]+)\);/gu,
-  )) {
-    for (const tokens of [light, dark]) {
-      const value = tokens.get(reference ?? '');
+  const resolved = (theme: number, value: string): string | null => {
+    const [, reference] = /^var\((--color-[a-z0-9-]+)\)$/u.exec(value) ?? [];
+    if (reference == null) {
+      return /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/u.test(value) ? value : null;
+    }
+    const referenced = raw.get(reference)?.[theme];
+    return referenced == null ? null : resolved(theme, referenced);
+  };
+  const blocks = new Map<string, Map<string, string>>();
+  for (const [theme, name] of ['light', 'dark'].entries()) {
+    const tokens = new Map<string, string>();
+    for (const [token, values] of raw) {
+      const value = resolved(theme, values[theme] ?? '');
       if (value != null) {
-        tokens.set(token ?? '', value);
+        tokens.set(token, value);
       }
     }
+    blocks.set(name, tokens);
   }
-  return new Map([
-    ['dark', dark],
-    ['light', light],
-  ]);
+  return blocks;
+}
+
+function channelsOf(hex: string): number[] {
+  return Array.from({ length: CHANNEL_COUNT }, (_, index) =>
+    Number.parseInt(
+      hex.slice(1 + index * CHANNEL_DIGIT_COUNT, 1 + (index + 1) * CHANNEL_DIGIT_COUNT),
+      HEX_RADIX,
+    ),
+  );
+}
+
+function opaque(hex: string, ground: string): string {
+  if (hex.length === OPAQUE_HEX_LENGTH) {
+    return hex;
+  }
+  const alpha =
+    Number.parseInt(
+      hex.slice(ALPHA_DIGIT_POSITION, ALPHA_DIGIT_POSITION + CHANNEL_DIGIT_COUNT),
+      HEX_RADIX,
+    ) / CHANNEL_MAXIMUM;
+  const groundChannels = channelsOf(ground);
+  const mixed = channelsOf(hex).map((channel, index) =>
+    Math.round(channel * alpha + (groundChannels[index] ?? 0) * (1 - alpha))
+      .toString(HEX_RADIX)
+      .padStart(CHANNEL_DIGIT_COUNT, '0'),
+  );
+  return `#${mixed.join('')}`;
+}
+
+function colorTokenOf(rule: Rule, properties: readonly string[]): string | null {
+  let token: string | null = null;
+  rule.each((node) => {
+    if (node.type !== 'decl' || !properties.includes(node.prop)) {
+      return;
+    }
+    const [, name] = colorTokenPattern.exec(node.value) ?? [];
+    token = name ?? null;
+  });
+  return token;
 }
 
 function luminance(hex: string): number {
@@ -116,6 +159,41 @@ test('keeps every text color, the focus ring, the chosen vote, and field borders
     check('--color-on-brand', '--color-brand', TEXT_CONTRAST);
     check('--color-warning-text', '--color-warning-background', TEXT_CONTRAST);
     check('--color-danger', '--color-danger-background', TEXT_CONTRAST);
+    check('--color-success', '--color-success-background', TEXT_CONTRAST);
+    for (const toastGround of ['--color-danger-background', '--color-success-background']) {
+      check('--color-text', toastGround, TEXT_CONTRAST);
+      check('--color-text-soft', toastGround, TEXT_CONTRAST);
+    }
   }
+  expect(failures).toEqual([]);
+});
+
+test('keeps the text of every style rule readable on the background it sets, in both themes', () => {
+  const failures: string[] = [];
+  const themes = themeBlocks();
+  parse(clientStyleText(repositoryRoot())).walkRules((rule) => {
+    const color = colorTokenOf(rule, ['color']);
+    const background = colorTokenOf(rule, ['background', 'background-color']);
+    if (color == null || background == null) {
+      return;
+    }
+    for (const [theme, tokens] of themes) {
+      const foreground = tokens.get(color);
+      const backdrop = tokens.get(background);
+      const surface = tokens.get('--color-surface');
+      if (foreground == null || backdrop == null || surface == null) {
+        failures.push(`${theme} ${rule.selector} has no color for ${color} or ${background}`);
+        continue;
+      }
+      const ground = opaque(backdrop, surface);
+      const ratio = contrast(opaque(foreground, ground), ground);
+      const minimum = /\.icon\b/u.test(rule.selector) ? GRAPHIC_CONTRAST : TEXT_CONTRAST;
+      if (ratio < minimum) {
+        failures.push(
+          `${theme} ${rule.selector}: ${color} on ${background} ${ratio.toFixed(RATIO_DIGIT_COUNT)}`,
+        );
+      }
+    }
+  });
   expect(failures).toEqual([]);
 });

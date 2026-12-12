@@ -157,14 +157,14 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         />
         <Select
           isActive={props.filter.columns.length > 0}
-          label={copy.pipeline.triage}
+          label={copy.pipeline.stage}
           look={SelectLook.CHIP}
           onChange={(value) => {
             go({ ...props.filter, columns: chosenOf(pipelineColumns, value) });
           }}
           options={withAny(columnOptions)}
           summary={(values) =>
-            filterChipText(copy.pipeline.triage, firstLabel(columnOptions, values))
+            filterChipText(copy.pipeline.stage, firstLabel(columnOptions, values))
           }
           value={props.filter.columns[0] ?? ANY_VALUE}
         />
@@ -411,7 +411,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <MultipleSelectField
         defaultValues={props.filter.columns}
-        label={copy.pipeline.triageColumn}
+        label={copy.pipeline.stage}
         name={ListQueryName.COLUMN}
         options={columnOptions}
         summary={(values) => choiceSummary(labelsOf(columnOptions, values))}

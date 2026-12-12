@@ -17,4 +17,5 @@ export const applicationDesignText: DesignText = {
   viewCards: copy.view.cards,
   viewLabel: copy.view.label,
   viewTable: copy.view.table,
+  wait: copy.action.wait,
 };

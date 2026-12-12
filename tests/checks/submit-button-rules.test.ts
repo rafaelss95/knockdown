@@ -11,11 +11,14 @@ test('lets a submit button be busy while saving and a plain button be disabled',
   expect(
     submitButtonProblems(
       screen,
-      '<Button isDisabled={count === 0} onClick={() => go()}>Ir</Button>',
+      '<Button disabledReason={reason} onClick={() => go()}>Ir</Button>',
     ),
   ).toEqual([]);
   expect(
-    submitButtonProblems(join('/repo', 'tests', 'page.tsx'), '<Button isDisabled isSubmit />'),
+    submitButtonProblems(
+      join('/repo', 'tests', 'page.tsx'),
+      '<Button disabledReason={reason} isSubmit />',
+    ),
   ).toEqual([]);
   expect(submitButtonProblems(screen.replace('.tsx', '.ts'), 'isSubmitDisabled')).toEqual([]);
 });
@@ -24,12 +27,12 @@ test('reports a submit button that cannot be pressed', () => {
   expect(
     submitButtonProblems(
       screen,
-      '<Button\n  isDisabled={isSaving || !isReady}\n  onClick={() => (isOpen ? close() : open())}\n  isSubmit\n>',
+      '<Button\n  disabledReason={isReady ? undefined : reason}\n  onClick={() => (isOpen ? close() : open())}\n  isSubmit\n>',
     ),
   ).toEqual([
     `${screen} disables a submit button: keep it pressable, show the problems, and use isBusy while saving`,
   ]);
-  expect(submitButtonProblems(screen, '<Button isSubmit isDisabled')).toEqual([
+  expect(submitButtonProblems(screen, '<Button isSubmit disabledReason')).toEqual([
     `${screen} disables a submit button: keep it pressable, show the problems, and use isBusy while saving`,
   ]);
 });

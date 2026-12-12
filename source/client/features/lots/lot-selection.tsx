@@ -35,7 +35,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
       >
         {classifyBlockedReason == null ? null : (
           <Button
-            blockedReason={classifyBlockedReason}
+            disabledReason={classifyBlockedReason}
             size={ButtonSize.SMALL}
             trailingIcon={ChevronDownIcon}
           >
@@ -54,7 +54,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         )}
         {isArchiveShown ? (
           <Button
-            blockedReason={chosenCount === 0 ? copy.lot.chooseFirst : undefined}
+            disabledReason={chosenCount === 0 ? copy.lot.chooseFirst : undefined}
             onClick={actions.handleArchive}
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}

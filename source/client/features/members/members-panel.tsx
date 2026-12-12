@@ -225,8 +225,8 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
               {props.view.isAdmin ? (
                 <RowActions>
                   <Button
+                    disabledReason={action.isSaving() ? copy.action.wait : undefined}
                     icon={MailPlusIcon}
-                    isDisabled={action.isSaving()}
                     onClick={async () =>
                       action.run(async () => resendInvitation(props.groupId, invitation.id))
                     }
@@ -283,7 +283,7 @@ function MemberActions(props: MemberActionsProps): ReactNode {
   return (
     <RowActions>
       <Button
-        isDisabled={handlers.isBusy}
+        disabledReason={handlers.isBusy ? copy.action.wait : undefined}
         onClick={() => handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN)}
         size={ButtonSize.SMALL}
         tone={ButtonTone.SECONDARY}

@@ -16,7 +16,6 @@
   --stacked-height: var(--toast-frontmost-height, var(--toast-height));
   border-radius: 1.125rem;
   bottom: 0;
-  box-shadow: 0 0 0 0.03125rem var(--color-control-border), 0 0.375rem 1.25rem var(--color-shadow);
   box-sizing: border-box;
   height: var(--stacked-height);
   position: absolute;
@@ -144,14 +143,18 @@
   animation-play-state: paused;
 }
 
-.toast[data-tone="danger"],
-.toast[data-tone="danger"] .toast-close::before {
+.toast[data-tone="danger"] {
   background: var(--color-danger-background);
+  box-shadow: 0 0 0 0.0625rem var(--color-tint-danger), 0 0.375rem 1.25rem var(--color-shadow);
 }
 
-.toast[data-tone="success"],
-.toast[data-tone="success"] .toast-close::before {
+.toast[data-tone="success"] {
   background: var(--color-success-background);
+  box-shadow: 0 0 0 0.0625rem var(--color-tint-success), 0 0.375rem 1.25rem var(--color-shadow);
+}
+
+.toast[data-tone] .toast-close::before {
+  background: var(--color-surface);
 }
 
 .toast[data-tone="danger"] .toast-content > .icon {

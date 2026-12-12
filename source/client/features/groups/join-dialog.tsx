@@ -143,8 +143,8 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
       </Stack>
       <Stack direction={Direction.ROW} gap={Space.SMALL}>
         <Button
+          disabledReason={props.isBusy ? copy.action.wait : undefined}
           icon={CloseIcon}
-          isDisabled={props.isBusy}
           onClick={() => props.onAnswer(false)}
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}

@@ -27,6 +27,7 @@ export type DesignText = {
   viewCards: string;
   viewLabel: string;
   viewTable: string;
+  wait: string;
 };
 
 type DesignTextStore = { text: DesignText | null };

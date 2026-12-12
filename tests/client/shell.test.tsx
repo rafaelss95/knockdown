@@ -171,7 +171,7 @@ test('restarts the onboarding from the account menu', async () => {
 test('marks the link of the screen the page shows', async () => {
   open('/groups/group-one/pipeline');
   const navigation = within(appBar()).getByRole('navigation');
-  const pipeline = within(navigation).getByRole('link', { name: copy.pipeline.triage });
+  const pipeline = within(navigation).getByRole('link', { name: copy.pipeline.title });
   await waitFor(() => {
     expect(pipeline).toHaveAttribute('aria-current', 'page');
   });
@@ -189,7 +189,7 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
       'page',
     );
   });
-  expect(within(navigation).getByRole('link', { name: copy.pipeline.triage })).not.toHaveAttribute(
+  expect(within(navigation).getByRole('link', { name: copy.pipeline.title })).not.toHaveAttribute(
     'aria-current',
   );
 });
@@ -200,7 +200,7 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
   const tabs = within(tabBar as HTMLElement).getAllByRole('link');
   expect(tabs.map((tab) => tab.textContent)).toEqual([
     copy.lot.title,
-    copy.pipeline.triage,
+    copy.pipeline.title,
     copy.bid.title,
     copy.group.title,
     copy.import.title,

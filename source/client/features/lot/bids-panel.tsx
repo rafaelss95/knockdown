@@ -238,8 +238,8 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
           {copy.bid.cancel}
         </Button>
         <Button
+          disabledReason={props.isSaving ? copy.action.wait : undefined}
           isBusy={props.isSaving}
-          isDisabled={props.isSaving}
           onClick={() => props.onConfirm()}
         >
           {copy.bid.confirm}

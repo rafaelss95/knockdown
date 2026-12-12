@@ -169,7 +169,10 @@ test('locks a dialog form while it saves', async () => {
   await waitFor(() => {
     expect(form).toHaveAttribute('aria-busy', 'true');
   });
-  expect(within(dialog).getByRole('button', { name: copy.action.cancel })).toBeDisabled();
+  expect(within(dialog).getByRole('button', { name: copy.action.cancel })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
   expect(within(dialog).getByRole('button', { name: copy.action.save })).toHaveAttribute(
     'aria-busy',
     'true',

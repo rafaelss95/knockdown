@@ -74,7 +74,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                 </Paragraph>
               </Stack>
               <Button
-                isDisabled={action.isSaving()}
+                disabledReason={action.isSaving() ? copy.action.wait : undefined}
                 onClick={() => action.run(async () => adoptComparablePrice(opportunityId))}
                 tone={ButtonTone.SECONDARY}
               >

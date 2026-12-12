@@ -96,7 +96,7 @@ function VoteButtons(props: VoteButtonsProps): ReactNode {
       )}
       <ActionGroup label={props.label}>
         <Button
-          isDisabled={props.isBusy}
+          disabledReason={props.isBusy ? copy.action.wait : undefined}
           onClick={() => props.onVote(VoteChoice.AGAINST)}
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
@@ -104,7 +104,7 @@ function VoteButtons(props: VoteButtonsProps): ReactNode {
           {copy.decision.voteAgainst}
         </Button>
         <Button
-          isDisabled={props.isBusy}
+          disabledReason={props.isBusy ? copy.action.wait : undefined}
           onClick={() => props.onVote(VoteChoice.FOR)}
           size={ButtonSize.SMALL}
         >

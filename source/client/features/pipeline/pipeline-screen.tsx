@@ -22,7 +22,7 @@ export function PipelineScreen(): ReactNode {
   const groupId = params.groupId ?? '';
   const loaded = useLoadedView(async () => loadPipeline(groupId), groupId);
   const handleChanged = loaded.reload;
-  usePageTitle(copy.pipeline.triage);
+  usePageTitle(copy.pipeline.title);
   return (
     <LoadedScreen loaded={loaded}>
       {(view) => <PipelineContent groupId={groupId} onChanged={handleChanged} view={view} />}
@@ -49,7 +49,7 @@ function PipelineContent(props: PipelineContentProps): ReactNode {
           </>
         }
         subtitle={pipelineSummaryText(view.items.length, pipelineLanes.length)}
-        title={copy.pipeline.triage}
+        title={copy.pipeline.title}
       />
       {isPaused ? (
         <PipelinePause

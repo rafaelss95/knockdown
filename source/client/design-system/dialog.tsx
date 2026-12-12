@@ -75,7 +75,11 @@ export function DialogForm(props: DialogFormProps): ReactNode {
 export function DialogCancel(props: DialogCancelProps): ReactNode {
   const isBusy = useIsFormBusy();
   return (
-    <Button isDisabled={isBusy} onClick={props.onClick} tone={ButtonTone.SECONDARY}>
+    <Button
+      disabledReason={isBusy ? designText().wait : undefined}
+      onClick={props.onClick}
+      tone={ButtonTone.SECONDARY}
+    >
       {designText().cancel}
     </Button>
   );
