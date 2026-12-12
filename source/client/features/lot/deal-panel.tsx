@@ -32,6 +32,7 @@ import {
 } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
 import { groupProblemLabel, roleLabel, shareModeLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { editMemberText, memberTermsText } from '#source/client/texts/sentences';
 import { GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 
@@ -61,14 +62,14 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           onClick={async () => action.run(async () => joinDeal(opportunityId))}
           size={ButtonSize.SMALL}
         >
-          {copy.deal.join}
+          {screenCopy.deal.join}
         </Button>
       }
       look={PanelLook.PLAIN}
-      title={copy.deal.title}
+      title={screenCopy.deal.title}
     >
       <SelectField
-        label={copy.deal.shareMode}
+        label={screenCopy.deal.shareMode}
         onChange={chooseMode}
         options={shareModeOptions}
         value={props.view.opportunity.shareMode}
@@ -91,10 +92,10 @@ export function DealPanel(props: DealPanelProps): ReactNode {
               <Avatar size={AvatarSize.SMALL} text={initialsOf(person.displayName)} />
               <Stack gap={Space.XXSMALL} isGrowing>
                 <Text size={TextSize.SMALL} tone={Emphasis.SOFT} weight={TextWeight.SEMIBOLD}>
-                  {person.displayName} · {copy.deal.outsideDeal}
+                  {person.displayName} · {screenCopy.deal.outsideDeal}
                 </Text>
                 <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-                  {copy.deal.outsideDealNote}
+                  {screenCopy.deal.outsideDealNote}
                 </Paragraph>
               </Stack>
             </Stack>
@@ -102,7 +103,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         ))}
       </List.Root>
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-        {copy.deal.note}
+        {screenCopy.deal.note}
       </Paragraph>
       {props.view.analysis.groupProblems.map((problem) => (
         <Paragraph key={problem} size={TextSize.BODY} tone={Tone.WARNING}>
@@ -111,9 +112,9 @@ export function DealPanel(props: DealPanelProps): ReactNode {
       ))}
       <Dialog
         route="simulate-group"
-        title={copy.scenario.simulateGroup}
+        title={screenCopy.scenario.simulateGroup}
         triggerIcon={UsersIcon}
-        triggerLabel={copy.scenario.simulateGroup}
+        triggerLabel={screenCopy.scenario.simulateGroup}
         triggerLook={ButtonLook.SECONDARY}
         triggerSize={ButtonSize.SMALL}
       >
@@ -145,7 +146,9 @@ function MemberItem(props: MemberItemProps): ReactNode {
             <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
               {props.member.displayName} · {roleLabel(props.member.role)}
             </Text>
-            {isLimiting ? <Badge tone={Tone.WARNING}>{copy.deal.limitingMember}</Badge> : null}
+            {isLimiting ? (
+              <Badge tone={Tone.WARNING}>{screenCopy.deal.limitingMember}</Badge>
+            ) : null}
           </Stack>
           <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {memberTermsText(
@@ -158,9 +161,9 @@ function MemberItem(props: MemberItemProps): ReactNode {
           {memberPlan == null ? null : (
             <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
               {copy.bid.amount} {formatMoney(memberPlan.bidShareInCents)} ·{' '}
-              {copy.scenario.cashBeforeSale} {formatMoney(memberPlan.cashBeforeSaleInCents)} ·{' '}
-              {copy.deal.profitShare} {formatMoney(memberPlan.profitShareInCents)} ·{' '}
-              {copy.verdict.shortfall} {formatMoney(memberPlan.shortfallInCents)}
+              {screenCopy.scenario.cashBeforeSale} {formatMoney(memberPlan.cashBeforeSaleInCents)} ·{' '}
+              {screenCopy.deal.profitShare} {formatMoney(memberPlan.profitShareInCents)} ·{' '}
+              {screenCopy.verdict.shortfall} {formatMoney(memberPlan.shortfallInCents)}
             </Paragraph>
           )}
         </Stack>
@@ -178,18 +181,18 @@ function MemberItem(props: MemberItemProps): ReactNode {
           <FieldRow>
             <MoneyField
               defaultValue={centsToField(props.member.maximumContributionInCents)}
-              label={copy.deal.maximumContribution}
+              label={screenCopy.deal.maximumContribution}
               name="maximumContribution"
             />
             <PercentField
               defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
-              label={copy.deal.typedShare}
+              label={screenCopy.deal.typedShare}
               name="typedShare"
             />
           </FieldRow>
           <SelectField
             defaultValue={props.member.role}
-            label={copy.member.role}
+            label={screenCopy.member.role}
             name="role"
             options={roleOptions}
           />
@@ -207,7 +210,8 @@ function groupProblemText(problem: GroupProblem, gapInBasisPoints: number): stri
     case GroupProblem.MISSING_CONTRIBUTION:
       return label;
     case GroupProblem.TYPED_SHARES_TOTAL: {
-      const gapLabel = gapInBasisPoints > 0 ? copy.deal.sharesMissing : copy.deal.sharesOver;
+      const gapLabel =
+        gapInBasisPoints > 0 ? screenCopy.deal.sharesMissing : screenCopy.deal.sharesOver;
       return `${label}. ${gapLabel} ${formatPercent(Math.abs(gapInBasisPoints))}`;
     }
   }

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { copy } from '#source/client/copy';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { purchaseStructureLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { PurchaseStructure } from '#source/domain/group';
 
@@ -19,13 +19,13 @@ export function DealTermsFields(props: DealTermsFieldsProps): ReactNode {
     <>
       <SelectField
         defaultValue={props.purchaseStructure ?? ''}
-        label={copy.deal.purchaseStructure}
+        label={screenCopy.deal.purchaseStructure}
         name="purchaseStructure"
         options={structureOptions}
       />
       <TextAreaField
         defaultValue={props.exitRule}
-        label={copy.deal.exitRule}
+        label={screenCopy.deal.exitRule}
         maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
         name="exitRule"
       />

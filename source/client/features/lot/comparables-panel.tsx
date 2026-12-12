@@ -22,6 +22,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
 import { formText, optionalCents } from '#source/client/forms';
 import { comparableReachLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { comparableSummaryText, suggestedSaleNote } from '#source/client/texts/sentences';
 import { ComparableReach } from '#source/domain/comparable';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -37,7 +38,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
   const formAction = useViewAction<LotPageView>(props.onView);
   const opportunityId: string = props.view.opportunity.id;
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.comparable.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.comparable.title}>
       {props.view.comparableSummary ? (
         <>
           <Paragraph size={TextSize.BODY}>
@@ -50,7 +51,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           </Paragraph>
           {!props.view.comparableSummary.isStrong ? (
             <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
-              {copy.comparable.weak}
+              {screenCopy.comparable.weak}
             </Paragraph>
           ) : null}
           {props.view.comparableSummary.suggestedSalePriceInCents != null &&
@@ -58,7 +59,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
             <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
               <Stack gap={Space.XXSMALL}>
                 <Paragraph size={TextSize.BODY}>
-                  {copy.scenario.suggestedSale}:{' '}
+                  {screenCopy.scenario.suggestedSale}:{' '}
                   <Text weight={TextWeight.SEMIBOLD}>
                     {formatMoney(props.view.comparableSummary.suggestedSalePriceInCents)}
                   </Text>
@@ -72,18 +73,18 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                 look={ButtonLook.SECONDARY}
                 onClick={() => action.run(async () => adoptComparablePrice(opportunityId))}
               >
-                {copy.comparable.adoptPrice}
+                {screenCopy.comparable.adoptPrice}
               </Button>
             </Stack>
           ) : (
             <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-              {copy.comparable.needArea}
+              {screenCopy.comparable.needArea}
             </Paragraph>
           )}
         </>
       ) : (
         <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {copy.comparable.empty}
+          {screenCopy.comparable.empty}
         </Paragraph>
       )}
       {props.view.comparables.length > 0 ? (
@@ -102,7 +103,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
               <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
                 {formatCalendarDate(entry.comparable.observedOn)} ·{' '}
                 <TextLink href={entry.comparable.link} isExternal>
-                  {copy.comparable.open}
+                  {screenCopy.comparable.open}
                 </TextLink>
               </Paragraph>
               <Button
@@ -117,38 +118,38 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
       ) : null}
       <ProblemList problems={action.problems()} />
       <FormDialog
-        doneText={copy.comparable.added}
+        doneText={screenCopy.comparable.added}
         isSaving={formAction.isSaving()}
         onSubmit={async (form) =>
           formAction.run(async () => recordComparable(opportunityId, comparableFrom(form)))
         }
         problems={formAction.problems()}
         route="new-comparable"
-        title={copy.comparable.add}
-        triggerLabel={copy.comparable.add}
+        title={screenCopy.comparable.add}
+        triggerLabel={screenCopy.comparable.add}
       >
         <LinkField
-          hint={copy.comparable.linkHint}
+          hint={screenCopy.comparable.linkHint}
           isRequired
-          label={copy.comparable.link}
+          label={screenCopy.comparable.link}
           maximumLength={textLimits[TextKind.LINK].maximumLength}
           name="link"
         />
         <FieldRow>
-          <MoneyField isRequired label={copy.comparable.price} name="price" />
-          <DecimalField isRequired label={copy.comparable.area} name="area" />
+          <MoneyField isRequired label={screenCopy.comparable.price} name="price" />
+          <DecimalField isRequired label={screenCopy.comparable.area} name="area" />
         </FieldRow>
         <FieldRow>
           <SelectField
             defaultValue={ComparableReach.BUILDING}
-            label={copy.comparable.reach}
+            label={screenCopy.comparable.reach}
             name="reach"
             options={reachOptions}
           />
           <DateField
             defaultValue={props.view.today}
             isRequired
-            label={copy.comparable.observedOn}
+            label={screenCopy.comparable.observedOn}
             name="observedOn"
           />
         </FieldRow>

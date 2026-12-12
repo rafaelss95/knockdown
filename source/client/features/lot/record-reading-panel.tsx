@@ -34,6 +34,7 @@ import {
   riskLevelLabel,
   saleObjectLabel,
 } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { recordAlertText, riskLevelReason } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import {
@@ -56,27 +57,27 @@ const noticeKindOptions = [
   ...Object.values(NoticeKind).map((kind) => ({ label: noticeKindLabel(kind), value: kind })),
 ];
 const answerOptions = [
-  { label: copy.decision.unknownAnswer, value: '' },
-  { label: copy.decision.answerFor, value: NOTIFIED },
-  { label: copy.decision.answerAgainst, value: UNNOTIFIED },
+  { label: screenCopy.decision.unknownAnswer, value: '' },
+  { label: screenCopy.decision.answerFor, value: NOTIFIED },
+  { label: screenCopy.decision.answerAgainst, value: UNNOTIFIED },
 ] as const;
 
 export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.reading.recordTitle}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.reading.recordTitle}>
       <RiskSummary level={props.view.analysis.recordRiskLevel} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <FormDialog
-        doneText={copy.reading.saved}
+        doneText={screenCopy.reading.saved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveRecordReading(props.view.opportunity.id, readingFrom(form)))
         }
         problems={action.problems()}
         route="record-reading"
-        title={copy.reading.change}
-        triggerLabel={copy.reading.change}
+        title={screenCopy.reading.change}
+        triggerLabel={screenCopy.reading.change}
       >
         <ReadingFields reading={props.view.opportunity.recordReading} />
       </FormDialog>
@@ -96,8 +97,8 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
   return (
     <>
       <TextAreaField
-        hint={copy.reading.recordTextHelp}
-        label={copy.reading.recordText}
+        hint={screenCopy.reading.recordTextHelp}
+        label={screenCopy.reading.recordText}
         maximumLength={textLimits[TextKind.PAGE].maximumLength}
         name="recordText"
         onChange={setRecordText}
@@ -105,23 +106,23 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
       />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
         <Button look={ButtonLook.SECONDARY} onClick={markFromText}>
-          {copy.reading.markFromText}
+          {screenCopy.reading.markFromText}
         </Button>
       </Stack>
       <SelectField
         defaultValue={props.reading.saleObject}
-        label={copy.reading.saleObject}
+        label={screenCopy.reading.saleObject}
         name="saleObject"
         options={saleObjectOptions}
       />
       <FieldRow>
         <MoneyField
           defaultValue={centsToField(props.reading.contractBalanceInCents)}
-          label={copy.debt.contractBalance}
+          label={screenCopy.debt.contractBalance}
           name="contractBalance"
         />
         <NumberField
-          label={copy.reading.attachmentCount}
+          label={screenCopy.reading.attachmentCount}
           name="attachmentCount"
           onChange={setAttachmentText}
           value={attachmentText}
@@ -129,11 +130,11 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
       </FieldRow>
       <SelectField
         defaultValue={props.reading.noticeKind ?? ''}
-        label={copy.reading.noticeKind}
+        label={screenCopy.reading.noticeKind}
         name="noticeKind"
         options={noticeKindOptions}
       />
-      <Fieldset legend={copy.reading.recordFlags}>
+      <Fieldset legend={screenCopy.reading.recordFlags}>
         {recordFlags.map((flag) => (
           <CheckboxField
             isChecked={flags.includes(flag)}
@@ -151,19 +152,19 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
       </Fieldset>
       <SelectField
         defaultValue={answerText(props.reading.isDebtorNotified)}
-        label={copy.checklist.debtorNotified}
+        label={screenCopy.checklist.debtorNotified}
         name="record-debtor-notified"
         options={answerOptions}
       />
       <SelectField
         defaultValue={answerText(props.reading.isDebtorToldOfDates)}
-        label={copy.checklist.debtorToldOfDates}
+        label={screenCopy.checklist.debtorToldOfDates}
         name="record-dates-notified"
         options={answerOptions}
       />
       <SelectField
         defaultValue={answerText(props.reading.isMortgageCreditorNotified)}
-        label={copy.checklist.mortgageCreditorNotified}
+        label={screenCopy.checklist.mortgageCreditorNotified}
         name="notified"
         options={answerOptions}
       />
@@ -196,7 +197,7 @@ function RiskSummary(props: RiskSummaryProps): ReactNode {
     <Note tone={riskTone(props.level)}>
       <Paragraph size={TextSize.BODY}>
         <Text weight={TextWeight.SEMIBOLD}>
-          {copy.reading.recordRisk}: {riskLevelLabel(props.level)}.
+          {screenCopy.reading.recordRisk}: {riskLevelLabel(props.level)}.
         </Text>{' '}
         {riskLevelReason(props.level)}
       </Paragraph>
@@ -239,7 +240,7 @@ function AlertList(props: AlertListProps): ReactNode {
     </List.Root>
   ) : (
     <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-      {copy.reading.recordClear}
+      {screenCopy.reading.recordClear}
     </Paragraph>
   );
 }

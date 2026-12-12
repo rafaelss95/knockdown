@@ -23,6 +23,7 @@ import {
   tickPositions,
   tickWidth,
 } from '#source/client/ruler-geometry';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 const SIMULATION_DELAY_IN_MILLISECONDS = 120;
 const CENTS_PER_REAL = 100;
@@ -90,10 +91,14 @@ export function DealRuler(props: DealRulerProps): ReactNode {
     [],
   );
   return props.analysis.evaluation.result ? (
-    <Panel look={PanelLook.PLAIN} note={copy.verdict.rulerHelp} title={copy.verdict.ruler}>
+    <Panel
+      look={PanelLook.PLAIN}
+      note={screenCopy.verdict.rulerHelp}
+      title={screenCopy.verdict.ruler}
+    >
       <RulerDrawing analysis={shown} />
       <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
-        {copy.verdict.pocketBidLimit}{' '}
+        {screenCopy.verdict.pocketBidLimit}{' '}
         {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
         {formatMoney(props.analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
         {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} · {copy.lot.salePrice}{' '}
@@ -128,7 +133,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
     </Panel>
   ) : (
     <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-      {copy.verdict.calculationPending}
+      {screenCopy.verdict.calculationPending}
     </Paragraph>
   );
 }
@@ -160,16 +165,19 @@ function RulerFigures(props: RulerPartProps): ReactNode {
       figures={[
         { label: copy.bid.amount, value: formatMoney(result.bidInCents) },
         {
-          label: copy.verdict.profit,
+          label: screenCopy.verdict.profit,
           tone: result.profitInCents < 0 ? Tone.DANGER : Tone.SUCCESS,
           value: formatMoney(result.profitInCents),
         },
         {
-          label: copy.verdict.returnOnTotalCost,
+          label: screenCopy.verdict.returnOnTotalCost,
           value: formatPercent(result.returnOnTotalCostInBasisPoints),
         },
-        { label: copy.verdict.returnOnBid, value: formatPercent(result.returnOnBidInBasisPoints) },
-        { label: copy.verdict.ceiling, value: formatMoney(props.analysis.ceilingInCents) },
+        {
+          label: screenCopy.verdict.returnOnBid,
+          value: formatPercent(result.returnOnBidInBasisPoints),
+        },
+        { label: screenCopy.verdict.ceiling, value: formatMoney(props.analysis.ceilingInCents) },
       ]}
     />
   ) : null;

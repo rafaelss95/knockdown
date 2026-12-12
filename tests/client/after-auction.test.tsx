@@ -3,8 +3,8 @@ import { expect, test } from 'vitest';
 import { changeBidProgressStatus, recordBid } from '#source/application/bids';
 import { importLots } from '#source/application/list-import';
 import { saveSaleTerms } from '#source/application/sale-terms';
-import { copy } from '#source/client/copy';
 import { afterAuctionStepLabel, resaleDocumentLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
 import { BidProgressStatus } from '#source/domain/bid';
 import { emptySaleTerms } from '#source/domain/sale-terms';
@@ -36,7 +36,7 @@ test('lists the steps after winning and the documents for the resale', async () 
   );
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
-  const panel = await screen.findByRole('region', { name: copy.checklist.afterAuction });
+  const panel = await screen.findByRole('region', { name: screenCopy.checklist.afterAuction });
   expect(
     within(panel).getByText(afterAuctionStepLabel(AfterAuctionStep.PAY_BID)),
   ).toBeInTheDocument();
@@ -69,7 +69,7 @@ test('links the lots auctioned at the same time', async () => {
       /O grupo não consegue acompanhar dois lances ao mesmo tempo\. Escolha qual dos dois o grupo quer:/u,
     ),
   ).toBeVisible();
-  expect(screen.queryByRole('region', { name: copy.checklist.afterAuction })).toBeNull();
+  expect(screen.queryByRole('region', { name: screenCopy.checklist.afterAuction })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

@@ -22,6 +22,7 @@ import { PilotPanel } from '#source/client/features/members/pilot-panel';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { groupsPath } from '#source/client/paths';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { adminLinkText, groupSummaryText } from '#source/client/texts/sentences';
 import { GroupRole } from '#source/domain/group';
 
@@ -32,7 +33,7 @@ export function MembersScreen(): ReactNode {
   const asked = askedAdminAction(location.search);
   const loaded = useLoadedView(async () => loadSettings(groupId), groupId);
   const handleView = loaded.show;
-  usePageTitle(copy.member.listTitle);
+  usePageTitle(screenCopy.member.listTitle);
   return (
     <LoadedScreen loaded={loaded}>
       {(view) => (
@@ -56,7 +57,7 @@ export function MembersScreen(): ReactNode {
             title={view.details.group.name}
           />
           {asked != null && !view.isAdmin ? (
-            <Callout icon={AlertIcon} title={copy.member.adminLinkTitle} tone={Tone.WARNING}>
+            <Callout icon={AlertIcon} title={screenCopy.member.adminLinkTitle} tone={Tone.WARNING}>
               {adminLinkText(adminNameOf(view))}
             </Callout>
           ) : null}
@@ -70,7 +71,7 @@ export function MembersScreen(): ReactNode {
               </>
             }
             side={<AssumptionsPanel groupId={groupId} onView={handleView} view={view} />}
-            sideLabel={copy.assumption.title}
+            sideLabel={screenCopy.assumption.title}
           />
         </>
       )}

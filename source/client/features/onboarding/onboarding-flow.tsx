@@ -17,34 +17,39 @@ import { BrandMark } from '#source/client/features/common/brand-mark';
 import { finishOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
 import { onboardingStepLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { joinedGroupText, numberedText } from '#source/client/texts/sentences';
 
 const STEP_COUNT = 4;
 const FIRST_NEXT_STEP_NUMBER = 2;
 const stepNames = [
-  copy.onboarding.stepGroup,
-  copy.onboarding.stepView,
-  copy.onboarding.stepNumbers,
-  copy.onboarding.stepFirst,
+  screenCopy.onboarding.stepGroup,
+  screenCopy.onboarding.stepView,
+  screenCopy.onboarding.stepNumbers,
+  screenCopy.onboarding.stepFirst,
 ] as const;
 const limits = [
-  [copy.onboarding.limitBid, copy.onboarding.limitBidText],
-  [copy.onboarding.limitMoney, copy.onboarding.limitMoneyText],
-  [copy.onboarding.limitAdvice, copy.onboarding.limitAdviceText],
+  [screenCopy.onboarding.limitBid, screenCopy.onboarding.limitBidText],
+  [screenCopy.onboarding.limitMoney, screenCopy.onboarding.limitMoneyText],
+  [screenCopy.onboarding.limitAdvice, screenCopy.onboarding.limitAdviceText],
 ] as const;
 const evidenceClasses = [
-  [FillLevel.FULL, copy.onboarding.classConfirmed, copy.onboarding.classConfirmedNote],
-  [FillLevel.HALF, copy.onboarding.classUnconfirmed, copy.onboarding.classUnconfirmedNote],
-  [FillLevel.EMPTY, copy.onboarding.classAbsent, copy.onboarding.classAbsentNote],
+  [FillLevel.FULL, screenCopy.onboarding.classConfirmed, screenCopy.onboarding.classConfirmedNote],
+  [
+    FillLevel.HALF,
+    screenCopy.onboarding.classUnconfirmed,
+    screenCopy.onboarding.classUnconfirmedNote,
+  ],
+  [FillLevel.EMPTY, screenCopy.onboarding.classAbsent, screenCopy.onboarding.classAbsentNote],
 ] as const;
 const nextSteps = [
-  [copy.onboarding.nextGroups, copy.onboarding.nextGroupsNote],
-  [copy.onboarding.nextClasses, copy.onboarding.nextClassesNote],
-  [copy.onboarding.nextFirstStep, copy.onboarding.nextFirstStepNote],
+  [screenCopy.onboarding.nextGroups, screenCopy.onboarding.nextGroupsNote],
+  [screenCopy.onboarding.nextClasses, screenCopy.onboarding.nextClassesNote],
+  [screenCopy.onboarding.nextFirstStep, screenCopy.onboarding.nextFirstStepNote],
 ] as const;
 
 export function onboardingStepName(stepNumber: number): string {
-  return stepNames[stepNumber - 1] ?? copy.onboarding.stepGroup;
+  return stepNames[stepNumber - 1] ?? screenCopy.onboarding.stepGroup;
 }
 
 export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
@@ -104,22 +109,24 @@ function StepCard(props: StepCardProps): ReactNode {
               leave(groupLotsPath(props.group.id));
             }}
           >
-            {copy.onboarding.skip}
+            {screenCopy.onboarding.skip}
           </Button>
           <Button onClick={advance} trailingIcon={ArrowRightIcon}>
-            {props.stepNumber === STEP_COUNT ? copy.assumption.open : copy.action.continueStep}
+            {props.stepNumber === STEP_COUNT
+              ? screenCopy.assumption.open
+              : copy.action.continueStep}
           </Button>
         </>
       }
       eyebrow={onboardingStepLabel(
         props.stepNumber,
         STEP_COUNT,
-        isFirst ? copy.onboarding.identity : (stepNames[props.stepNumber - 1] ?? ''),
+        isFirst ? screenCopy.onboarding.identity : (stepNames[props.stepNumber - 1] ?? ''),
       )}
       text={
         isFirst ? (
           <>
-            <Text isExample>{copy.onboarding.invitation}</Text> {copy.onboarding.access}
+            <Text isExample>{screenCopy.onboarding.invitation}</Text> {screenCopy.onboarding.access}
           </>
         ) : (
           (next?.[1] ?? '')
@@ -134,8 +141,8 @@ function StepCard(props: StepCardProps): ReactNode {
         </>
       ) : null}
       {props.stepNumber === STEP_COUNT ? (
-        <Callout title={copy.onboarding.why} tone={Tone.WARNING}>
-          {copy.onboarding.whyText}
+        <Callout title={screenCopy.onboarding.why} tone={Tone.WARNING}>
+          {screenCopy.onboarding.whyText}
         </Callout>
       ) : null}
     </Wizard.Card>
@@ -144,21 +151,24 @@ function StepCard(props: StepCardProps): ReactNode {
 
 function EvidenceClasses(): ReactNode {
   return (
-    <Wizard.Aside eyebrow={copy.onboarding.classLabel} title={copy.onboarding.classTitle}>
+    <Wizard.Aside
+      eyebrow={screenCopy.onboarding.classLabel}
+      title={screenCopy.onboarding.classTitle}
+    >
       <LegendList entries={evidenceClasses.map(([fill, name, note]) => ({ fill, name, note }))} />
-      <Wizard.Footnote>{copy.onboarding.classFooter}</Wizard.Footnote>
+      <Wizard.Footnote>{screenCopy.onboarding.classFooter}</Wizard.Footnote>
     </Wizard.Aside>
   );
 }
 
 function NextSteps(): ReactNode {
   return (
-    <Wizard.Aside title={copy.onboarding.nextLabel}>
+    <Wizard.Aside title={screenCopy.onboarding.nextLabel}>
       <NumberedSteps
         firstNumber={FIRST_NEXT_STEP_NUMBER}
         steps={nextSteps.map(([name, note]) => ({ name, note }))}
       />
-      <Wizard.Why title={copy.onboarding.why}>{copy.onboarding.whyText}</Wizard.Why>
+      <Wizard.Why title={screenCopy.onboarding.why}>{screenCopy.onboarding.whyText}</Wizard.Why>
     </Wizard.Aside>
   );
 }
@@ -173,7 +183,7 @@ function FirstGroup(): ReactNode {
       >
         <ButtonLink href={groupsPath()}>{copy.group.createShort}</ButtonLink>
         <Button isExample look={ButtonLook.SECONDARY}>
-          {copy.invitation.joinShort}
+          {screenCopy.invitation.joinShort}
         </Button>
       </EmptyState>
     </StatePage>

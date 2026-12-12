@@ -28,6 +28,7 @@ import {
   decisionSubjectLabel,
   outcomeLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   approvedCeilingText,
   ceilingProposalText,
@@ -67,7 +68,7 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
     }
   };
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.decision.voting}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.decision.voting}>
       <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.decisions.map((decision) => (
           <DecisionItem
@@ -98,14 +99,14 @@ function VoteButtons(props: VoteButtonsProps): ReactNode {
           onClick={() => props.onVote(VoteChoice.AGAINST)}
           size={ButtonSize.SMALL}
         >
-          {copy.decision.voteAgainst}
+          {screenCopy.decision.voteAgainst}
         </Button>
         <Button
           disabledReason={props.isBusy ? copy.action.wait : undefined}
           onClick={() => props.onVote(VoteChoice.FOR)}
           size={ButtonSize.SMALL}
         >
-          {copy.decision.voteFor}
+          {screenCopy.decision.voteFor}
         </Button>
       </ActionGroup>
     </Stack>
@@ -186,11 +187,11 @@ function choiceTone(choice: VoteChoice | null): Tone {
 function choiceText(choice: VoteChoice | null): string {
   switch (choice) {
     case VoteChoice.AGAINST:
-      return copy.decision.voteAgainstShort;
+      return screenCopy.decision.voteAgainstShort;
     case VoteChoice.FOR:
-      return copy.decision.voteForShort;
+      return screenCopy.decision.voteForShort;
     case null:
-      return copy.decision.voteWaiting;
+      return screenCopy.decision.voteWaiting;
   }
 }
 

@@ -55,6 +55,7 @@ import {
   funnelColumnLabel,
   verdictLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   atLeastText,
   auctionSoonText,
@@ -105,7 +106,7 @@ const standingOptions = lotStatuses.map((status: LotStatus) => ({
 const COUNT_CHOICE_COUNT = 4;
 const FLOOR_DIGIT_COUNT = 2;
 const countOptions: readonly SelectOption[] = [
-  { label: copy.filter.anyCount, value: ANY_VALUE },
+  { label: screenCopy.filter.anyCount, value: ANY_VALUE },
   ...Array.from({ length: COUNT_CHOICE_COUNT }, (_, index) => ({
     label: atLeastText(index + 1),
     value: String(index + 1),
@@ -133,14 +134,14 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         <MultipleSelect
           badge={countBadge}
           isActive={props.filter.verdicts.length > 0}
-          label={copy.verdict.title}
+          label={screenCopy.verdict.title}
           look={SelectLook.CHIP}
           name={ListQueryName.VERDICT}
           onChange={(values) => {
             go({ ...props.filter, verdicts: chosenAll(verdicts, values) });
           }}
           options={verdictOptions}
-          summary={() => copy.verdict.title}
+          summary={() => screenCopy.verdict.title}
           values={props.filter.verdicts}
         />
         <MultipleSelect
@@ -171,13 +172,13 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         />
         <Select
           isActive={props.filter.auctionDayCount != null}
-          label={copy.filter.auctionDays}
+          label={screenCopy.filter.auctionDays}
           look={SelectLook.CHIP}
           onChange={(value) => {
             go({ ...props.filter, auctionDayCount: value === ANY_VALUE ? null : SOON_DAY_COUNT });
           }}
           options={[
-            { label: copy.filter.anyChoice, value: ANY_VALUE },
+            { label: screenCopy.filter.anyChoice, value: ANY_VALUE },
             { label: auctionSoonText(SOON_DAY_COUNT), value: String(SOON_DAY_COUNT) },
           ]}
           summary={() => auctionSoonText(SOON_DAY_COUNT)}
@@ -192,7 +193,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
             setIsOpen(true);
           }}
         >
-          {copy.filter.title}
+          {screenCopy.filter.title}
         </ChipButton>
         <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
       </Stack>
@@ -207,7 +208,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         onOpenChange={setIsOpen}
         route="filters"
         side={SheetSide.LEFT}
-        title={copy.filter.title}
+        title={screenCopy.filter.title}
       >
         <FilterForm
           filter={props.filter}
@@ -240,27 +241,27 @@ function MySearches(props: MySearchesProps): ReactNode {
     setIsBusy(false);
     if (isSaved) {
       setIsSaving(false);
-      notify(copy.search.saved);
+      notify(screenCopy.search.saved);
       return;
     }
-    notify(copy.search.saveFailed, Tone.DANGER);
+    notify(screenCopy.search.saveFailed, Tone.DANGER);
   };
   const remove = async (search: ListSearchView): Promise<boolean> => {
     setIsBusy(true);
     const isRemoved = await listSearches.remove(search.id);
     setIsBusy(false);
     if (isRemoved) {
-      notify(copy.search.removed);
+      notify(screenCopy.search.removed);
       return true;
     }
-    notify(copy.search.removeFailed, Tone.DANGER);
+    notify(screenCopy.search.removeFailed, Tone.DANGER);
     return false;
   };
   return (
     <>
-      <Menu.Root label={copy.search.title} look={MenuTriggerLook.CHIP}>
+      <Menu.Root label={screenCopy.search.title} look={MenuTriggerLook.CHIP}>
         {listSearches.searches.length === 0 ? (
-          <Menu.Note>{copy.search.empty}</Menu.Note>
+          <Menu.Note>{screenCopy.search.empty}</Menu.Note>
         ) : (
           listSearches.searches.map((search) => (
             <Menu.Link
@@ -285,7 +286,7 @@ function MySearches(props: MySearchesProps): ReactNode {
             setIsSaving(true);
           }}
         >
-          {copy.search.add}
+          {screenCopy.search.add}
         </Menu.Action>
       </Menu.Root>
       <Dialog
@@ -293,7 +294,7 @@ function MySearches(props: MySearchesProps): ReactNode {
         isOpen={isSaving}
         onOpenChange={setIsSaving}
         route="save-search"
-        title={copy.search.add}
+        title={screenCopy.search.add}
       >
         <DialogForm.Root
           actions={
@@ -311,9 +312,9 @@ function MySearches(props: MySearchesProps): ReactNode {
           onSubmit={submit}
         >
           <TextField
-            hint={copy.search.hint}
+            hint={screenCopy.search.hint}
             isRequired
-            label={copy.search.name}
+            label={screenCopy.search.name}
             maximumLength={textLimits[TextKind.NAME].maximumLength}
             name="searchName"
           />
@@ -333,7 +334,7 @@ function MySearches(props: MySearchesProps): ReactNode {
           return false;
         }}
         text={removeSearchText(removing?.name ?? '')}
-        title={copy.search.remove}
+        title={screenCopy.search.remove}
       />
     </>
   );
@@ -346,7 +347,7 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
   return (
     <>
       <SelectField
-        label={copy.address.state}
+        label={screenCopy.address.state}
         name={ListQueryName.STATE}
         onChange={(value) => {
           setState(value);
@@ -354,13 +355,13 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
           setNeighborhoods([]);
         }}
         options={[
-          { label: copy.filter.anyCount, value: ANY_VALUE },
+          { label: screenCopy.filter.anyCount, value: ANY_VALUE },
           ...stateChoices(props.places, state),
         ]}
         value={state}
       />
       <MultipleSelectField
-        label={copy.address.city}
+        label={screenCopy.address.city}
         name={ListQueryName.CITY}
         onChange={(values) => {
           setCities(values);
@@ -371,7 +372,7 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
         values={cities}
       />
       <MultipleSelectField
-        label={copy.address.neighborhood}
+        label={screenCopy.address.neighborhood}
         name={ListQueryName.NEIGHBORHOOD}
         onChange={setNeighborhoods}
         options={neighborhoodChoices(props.places, state, cities, neighborhoods)}
@@ -406,14 +407,14 @@ function FilterForm(props: FilterFormProps): ReactNode {
           <Button look={ButtonLook.SECONDARY} onClick={props.onDone}>
             {copy.action.cancel}
           </Button>
-          <Button isSubmit>{copy.filter.apply}</Button>
+          <Button isSubmit>{screenCopy.filter.apply}</Button>
         </>
       }
       onSubmit={submit}
     >
       <MultipleSelectField
         defaultValues={props.filter.verdicts}
-        label={copy.verdict.title}
+        label={screenCopy.verdict.title}
         name={ListQueryName.VERDICT}
         options={verdictOptions}
         summary={(values) => choiceSummary(labelsOf(verdictOptions, values))}
@@ -434,18 +435,18 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <NumberField
         defaultValue={countText(props.filter.auctionDayCount)}
-        label={copy.filter.auctionDays}
+        label={screenCopy.filter.auctionDays}
         name={ListQueryName.AUCTION_DAYS}
       />
       <CheckboxField
         isDefaultChecked={props.filter.isAwaitingMyVote}
-        label={copy.filter.awaitingMyVote}
+        label={screenCopy.filter.awaitingMyVote}
         name={ListQueryName.AWAITING_MY_VOTE}
         value={CHECKED_VALUE}
       />
       <MultipleSelectField
         defaultValues={props.filter.kinds}
-        label={copy.property.kind}
+        label={screenCopy.property.kind}
         name={ListQueryName.KIND}
         onChange={setKinds}
         options={kindOptions}
@@ -453,19 +454,19 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <SelectField
         defaultValue={countText(props.filter.minimumBedroomCount)}
-        label={copy.filter.bedroomsMinimum}
+        label={screenCopy.filter.bedroomsMinimum}
         name={ListQueryName.BEDROOMS}
         options={countOptions}
       />
       <SelectField
         defaultValue={countText(props.filter.minimumBathroomCount)}
-        label={copy.filter.bathroomsMinimum}
+        label={screenCopy.filter.bathroomsMinimum}
         name={ListQueryName.BATHROOMS}
         options={countOptions}
       />
       <SelectField
         defaultValue={countText(props.filter.minimumParkingSpaceCount)}
-        label={copy.property.garage}
+        label={screenCopy.property.garage}
         name={ListQueryName.PARKING}
         options={countOptions}
       />
@@ -473,15 +474,15 @@ function FilterForm(props: FilterFormProps): ReactNode {
         <>
           <NumberField
             defaultValue={countText(props.filter.floorNumber)}
-            hint={copy.property.floorHint}
-            label={copy.property.floor}
+            hint={screenCopy.property.floorHint}
+            label={screenCopy.property.floor}
             maximumLength={FLOOR_DIGIT_COUNT}
             name={ListQueryName.FLOOR}
-            placeholder={copy.filter.anyCount}
+            placeholder={screenCopy.filter.anyCount}
           />
           <CheckboxField
             isDefaultChecked={props.filter.hasElevator}
-            label={copy.filter.elevatorChip}
+            label={screenCopy.filter.elevatorChip}
             name={ListQueryName.ELEVATOR}
             value={CHECKED_VALUE}
           />
@@ -493,14 +494,14 @@ function FilterForm(props: FilterFormProps): ReactNode {
           props.filter.maximumAreaInSquareDecimeters ??
           ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)
         }
-        highLabel={copy.filter.maximumArea}
+        highLabel={screenCopy.filter.maximumArea}
         highName={ListQueryName.MAXIMUM_AREA}
-        label={copy.filter.area}
+        label={screenCopy.filter.area}
         low={
           props.filter.minimumAreaInSquareDecimeters ??
           floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)
         }
-        lowLabel={copy.filter.minimumArea}
+        lowLabel={screenCopy.filter.minimumArea}
         lowName={ListQueryName.MINIMUM_AREA}
         maximum={ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)}
         minimum={floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)}
@@ -510,11 +511,11 @@ function FilterForm(props: FilterFormProps): ReactNode {
       <RangeSliderField
         format={formatWholeMoney}
         high={props.filter.maximumPriceInCents ?? ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
-        highLabel={copy.filter.maximumPrice}
+        highLabel={screenCopy.filter.maximumPrice}
         highName={ListQueryName.MAXIMUM_PRICE}
-        label={copy.filter.price}
+        label={screenCopy.filter.price}
         low={props.filter.minimumPriceInCents ?? floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
-        lowLabel={copy.filter.minimumPrice}
+        lowLabel={screenCopy.filter.minimumPrice}
         lowName={ListQueryName.MINIMUM_PRICE}
         maximum={ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
         minimum={floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
@@ -524,7 +525,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
       <SliderField
         defaultValue={props.filter.minimumDiscountInBasisPoints ?? 0}
         format={formatWholePercent}
-        label={copy.filter.minimumDiscount}
+        label={screenCopy.filter.minimumDiscount}
         maximum={ceilingOf(props.ranges.discountInBasisPoints.maximum, BASIS_POINTS_PER_PERCENT)}
         minimum={0}
         name={ListQueryName.MINIMUM_DISCOUNT}
@@ -539,19 +540,19 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <MultipleSelectField
         defaultValues={props.filter.saleTypes}
-        label={copy.saleTerms.type}
+        label={screenCopy.saleTerms.type}
         name={ListQueryName.SALE_TYPE}
         options={saleTypeOptions}
         summary={(values) => choiceSummary(labelsOf(saleTypeOptions, values))}
       />
       <CheckboxField
         isDefaultChecked={props.filter.isUnknownKept}
-        label={copy.filter.keepUnknown}
+        label={screenCopy.filter.keepUnknown}
         name={ListQueryName.UNKNOWN_KEPT}
         value={CHECKED_VALUE}
       />
       <Paragraph size={TextSize.CAPTION} tone={Emphasis.FAINT}>
-        {copy.filter.keepUnknownHelp}
+        {screenCopy.filter.keepUnknownHelp}
       </Paragraph>
     </SheetForm>
   );
@@ -562,7 +563,7 @@ function LotSort(props: LotSortProps): ReactNode {
   const options = lotOrderList().map((order) => ({ label: lotOrderLabel(order), value: order }));
   return (
     <Select
-      label={copy.filter.sort}
+      label={screenCopy.filter.sort}
       look={SelectLook.INLINE}
       onChange={(value) => {
         const order = enumValue(lotOrderList(), value) ?? props.filter.order;

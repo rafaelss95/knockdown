@@ -9,42 +9,43 @@ import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Subheading, TextSize } from '#source/client/design-system/typography';
 import { formatMoney, formatPercent } from '#source/client/format';
 import { missingInputLabel, scenarioCaseLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
 import { caseSettings } from '#source/domain/scenario-cases';
 
 const resultColumns: readonly DataColumn<ResultLine>[] = [
-  { label: copy.scenario.metric, value: (line) => line.metric },
-  { label: copy.scenario.formula, value: (line) => line.formula },
+  { label: screenCopy.scenario.metric, value: (line) => line.metric },
+  { label: screenCopy.scenario.formula, value: (line) => line.formula },
   { isNumeric: true, label: copy.common.result, value: (line) => line.value },
 ];
 const caseNameColumn: DataColumn<CaseLine> = {
-  label: copy.scenario.case,
+  label: screenCopy.scenario.case,
   value: (line) => scenarioCaseLabel(line.scenarioCase),
 };
 const profitColumn: DataColumn<ProfitLine> = {
   isNumeric: true,
-  label: copy.verdict.profit,
+  label: screenCopy.verdict.profit,
   value: (line) => formatMoney(line.profitInCents),
 };
 const caseColumns: readonly DataColumn<CaseLine>[] = [
   caseNameColumn,
   {
     isNumeric: true,
-    label: copy.scenario.monthsColumn,
+    label: screenCopy.scenario.monthsColumn,
     value: (line) => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
   },
   ...caseFigureColumns({
-    returnLabel: copy.verdict.returnOnTotalCost,
+    returnLabel: screenCopy.verdict.returnOnTotalCost,
     saleLabel: copy.lot.salePrice,
-    yearLabel: copy.verdict.annualizedReturn,
+    yearLabel: screenCopy.verdict.annualizedReturn,
   }),
 ];
 const shortCaseColumns: readonly DataColumn<CaseLine>[] = [
   caseNameColumn,
   ...caseFigureColumns({
-    returnLabel: copy.scenario.caseReturn,
-    saleLabel: copy.scenario.caseSale,
-    yearLabel: copy.scenario.caseYear,
+    returnLabel: screenCopy.scenario.caseReturn,
+    saleLabel: screenCopy.scenario.caseSale,
+    yearLabel: screenCopy.scenario.caseYear,
   }),
 ];
 const sensitivityColumns: readonly DataColumn<SensitivityLine>[] = [
@@ -52,7 +53,7 @@ const sensitivityColumns: readonly DataColumn<SensitivityLine>[] = [
   profitColumn,
   {
     isNumeric: true,
-    label: copy.verdict.returnOnTotalCost,
+    label: screenCopy.verdict.returnOnTotalCost,
     value: (line) => formatPercent(line.returnInBasisPoints),
   },
 ];
@@ -65,22 +66,22 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
   const lines: readonly ResultLine[] = [
     {
       formula: `${formatMoney(result.bidInCents)} + ${formatMoney(result.totalCostInCents - result.bidInCents)}`,
-      metric: copy.cost.total,
+      metric: screenCopy.cost.total,
       value: formatMoney(result.totalCostInCents),
     },
     {
       formula: `${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}`,
-      metric: copy.verdict.profit,
+      metric: screenCopy.verdict.profit,
       value: formatMoney(result.profitInCents),
     },
     {
       formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}`,
-      metric: copy.verdict.returnOnTotalCost,
+      metric: screenCopy.verdict.returnOnTotalCost,
       value: formatPercent(result.returnOnTotalCostInBasisPoints),
     },
     {
       formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}`,
-      metric: copy.verdict.returnOnBid,
+      metric: screenCopy.verdict.returnOnBid,
       value: formatPercent(result.returnOnBidInBasisPoints),
     },
     {
@@ -88,12 +89,12 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
         result.returnOnTotalCostInBasisPoints,
         props.analysis.scenario.monthsToSale,
       ),
-      metric: copy.verdict.annualizedReturn,
+      metric: screenCopy.verdict.annualizedReturn,
       value: formatPercent(props.analysis.annualizedReturnInBasisPoints),
     },
   ];
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.scenario.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.title}>
       <DataView
         columns={resultColumns}
         name="results"
@@ -102,7 +103,7 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
       />
       {result.incomeTaxInCents > 0 ? (
         <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-          {copy.assumption.incomeTaxNote}
+          {screenCopy.assumption.incomeTaxNote}
         </Paragraph>
       ) : null}
       <ScenarioCases analysis={props.analysis} />
@@ -117,7 +118,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
     return <MissingResults analysis={props.analysis} />;
   }
   return props.analysis.scenarioCases.length > 0 ? (
-    <Panel look={PanelLook.PLAIN} title={copy.scenario.cases}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.cases}>
       <CasesTable analysis={props.analysis} columns={shortCaseColumns} />
     </Panel>
   ) : null;
@@ -164,9 +165,9 @@ function caseFigureColumns(labels: CaseFigureLabels): readonly DataColumn<CaseLi
 
 function MissingResults(props: ResultsPanelProps): ReactNode {
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.scenario.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.title}>
       <Paragraph size={TextSize.BODY}>
-        {copy.scenario.missingInput}:{' '}
+        {screenCopy.scenario.missingInput}:{' '}
         {props.analysis.evaluation.missingInputs
           .map((missing) => missingInputLabel(missing))
           .join(', ')}
@@ -178,7 +179,7 @@ function MissingResults(props: ResultsPanelProps): ReactNode {
 function ScenarioCases(props: ResultsPanelProps): ReactNode {
   return props.analysis.scenarioCases.length > 0 ? (
     <>
-      <Subheading>{copy.scenario.cases}</Subheading>
+      <Subheading>{screenCopy.scenario.cases}</Subheading>
       <CasesTable analysis={props.analysis} columns={caseColumns} />
     </>
   ) : null;
@@ -187,15 +188,15 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
 function BreakEven(props: ResultsPanelProps): ReactNode {
   return (
     <>
-      <Subheading>{copy.scenario.breakEvenTitle}</Subheading>
+      <Subheading>{screenCopy.scenario.breakEvenTitle}</Subheading>
       <FigureList
         figures={[
           {
-            label: copy.scenario.saleDrop,
+            label: screenCopy.scenario.saleDrop,
             value: formatPercent(props.analysis.breakEven?.saleDropInBasisPoints ?? null),
           },
           {
-            label: copy.scenario.costRise,
+            label: screenCopy.scenario.costRise,
             value: formatPercent(props.analysis.breakEven?.costRiseInBasisPoints ?? null),
           },
           {
@@ -203,13 +204,13 @@ function BreakEven(props: ResultsPanelProps): ReactNode {
             value: formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null),
           },
           {
-            label: copy.verdict.returnCeiling,
+            label: screenCopy.verdict.returnCeiling,
             value: formatMoney(props.analysis.returnCeilingInCents),
           },
         ]}
       />
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-        {copy.scenario.breakEvenNote}
+        {screenCopy.scenario.breakEvenNote}
       </Paragraph>
     </>
   );
@@ -233,7 +234,7 @@ function Sensitivity(props: ResultsPanelProps): ReactNode {
   }
   return (
     <>
-      <Subheading>{copy.scenario.sensitivity}</Subheading>
+      <Subheading>{screenCopy.scenario.sensitivity}</Subheading>
       <DataView
         columns={sensitivityColumns}
         name="sensitivity"

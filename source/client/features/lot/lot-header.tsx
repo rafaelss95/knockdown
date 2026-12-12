@@ -29,6 +29,7 @@ import { mapLink } from '#source/client/lot-summary';
 import { dossierPath, groupLotsPath, lotPath } from '#source/client/paths';
 import { lotSourceLabel, funnelColumnLabel } from '#source/client/texts/group-labels';
 import { saleTypeLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   archivedLotText,
   clashingAuctionText,
@@ -52,7 +53,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             look={ButtonLook.SECONDARY}
             size={ButtonSize.SMALL}
           >
-            {copy.dossier.title}
+            {screenCopy.dossier.title}
           </ButtonLink>
           <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
             {copy.bid.register}
@@ -69,7 +70,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             {props.view.analysis.upcomingStage ? (
               <Pill tone={Tone.WARNING}>{stageLine(props.view.analysis.upcomingStage)}</Pill>
             ) : (
-              <Pill>{copy.auction.datesPending}</Pill>
+              <Pill>{screenCopy.auction.datesPending}</Pill>
             )}
             <Pill>{funnelColumnLabel(props.view.opportunity.funnelColumn)}</Pill>
             <Pill look={PillLook.QUIET}>
@@ -100,7 +101,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               size={TextSize.SMALL}
               tone={Emphasis.FAINT}
             >
-              {copy.cost.download}
+              {screenCopy.cost.download}
             </TextLink>
           </Stack>
           {props.view.opportunity.isHeld ? (

@@ -15,6 +15,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { checklistLabel, checklistAnswerStatusLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { ChecklistAnswerStatus } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -27,7 +28,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
     props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
   return props.view.opportunity.lot.saleType != null ? (
-    <Panel look={PanelLook.PLAIN} title={copy.checklist.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.checklist.title}>
       <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.analysis.checklist.map((entry) => (
           <ChecklistItemView
@@ -56,7 +57,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
   return (
     <List.Item>
       <FormDialog
-        doneText={copy.checklist.answerSaved}
+        doneText={screenCopy.checklist.answerSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => answerChecklist(props.opportunityId, answer(form)))
@@ -66,7 +67,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         title={checklistLabel(props.entry.item)}
         triggerLabel={checklistLabel(props.entry.item)}
         triggerRow={{
-          badge: props.entry.needsLawyer ? copy.review.needsLawyer : null,
+          badge: props.entry.needsLawyer ? screenCopy.review.needsLawyer : null,
           note: answerText(props.answer),
           title: checklistLabel(props.entry.item),
         }}

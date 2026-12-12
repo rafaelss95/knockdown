@@ -3,6 +3,7 @@ import { copy, rangeText } from '#source/client/copy';
 import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format';
 import { funnelColumnLabel, verdictLabel } from '#source/client/texts/group-labels';
 import { propertyKindLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   auctionWithinText,
   countAtLeastText,
@@ -60,19 +61,19 @@ function textChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filter.state.length > 0) {
     chips.push({
-      label: `${copy.address.state}: ${stateNameOf(filter.state)}`,
+      label: `${screenCopy.address.state}: ${stateNameOf(filter.state)}`,
       remaining: { ...filter, state: '' },
     });
   }
   for (const city of filter.cities) {
     chips.push({
-      label: `${copy.address.city}: ${city}`,
+      label: `${screenCopy.address.city}: ${city}`,
       remaining: { ...filter, cities: filter.cities.filter((one) => one !== city) },
     });
   }
   for (const neighborhood of filter.neighborhoods) {
     chips.push({
-      label: `${copy.address.neighborhood}: ${neighborhood}`,
+      label: `${screenCopy.address.neighborhood}: ${neighborhood}`,
       remaining: {
         ...filter,
         neighborhoods: filter.neighborhoods.filter((one) => one !== neighborhood),
@@ -92,7 +93,7 @@ function rangeChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filter.minimumPriceInCents != null || filter.maximumPriceInCents != null) {
     chips.push({
-      label: `${copy.filter.price}: ${rangeText(formatted(filter.minimumPriceInCents, formatWholeMoney), formatted(filter.maximumPriceInCents, formatWholeMoney))}`,
+      label: `${screenCopy.filter.price}: ${rangeText(formatted(filter.minimumPriceInCents, formatWholeMoney), formatted(filter.maximumPriceInCents, formatWholeMoney))}`,
       remaining: { ...filter, maximumPriceInCents: null, minimumPriceInCents: null },
     });
   }
@@ -101,7 +102,7 @@ function rangeChips(filter: ListFilter): FilterChip[] {
     filter.maximumAreaInSquareDecimeters != null
   ) {
     chips.push({
-      label: `${copy.filter.area}: ${rangeText(formatted(filter.minimumAreaInSquareDecimeters, formatArea), formatted(filter.maximumAreaInSquareDecimeters, formatArea))}`,
+      label: `${screenCopy.filter.area}: ${rangeText(formatted(filter.minimumAreaInSquareDecimeters, formatArea), formatted(filter.maximumAreaInSquareDecimeters, formatArea))}`,
       remaining: {
         ...filter,
         maximumAreaInSquareDecimeters: null,
@@ -111,25 +112,25 @@ function rangeChips(filter: ListFilter): FilterChip[] {
   }
   if (filter.minimumDiscountInBasisPoints != null) {
     chips.push({
-      label: `${copy.verdict.discount}: ${rangeText(formatPercent(filter.minimumDiscountInBasisPoints), null)}`,
+      label: `${screenCopy.verdict.discount}: ${rangeText(formatPercent(filter.minimumDiscountInBasisPoints), null)}`,
       remaining: { ...filter, minimumDiscountInBasisPoints: null },
     });
   }
   if (filter.minimumBedroomCount != null) {
     chips.push({
-      label: `${copy.filter.bedrooms}: ${countAtLeastText(filter.minimumBedroomCount)}`,
+      label: `${screenCopy.filter.bedrooms}: ${countAtLeastText(filter.minimumBedroomCount)}`,
       remaining: { ...filter, minimumBedroomCount: null },
     });
   }
   if (filter.minimumBathroomCount != null) {
     chips.push({
-      label: `${copy.filter.bathrooms}: ${countAtLeastText(filter.minimumBathroomCount)}`,
+      label: `${screenCopy.filter.bathrooms}: ${countAtLeastText(filter.minimumBathroomCount)}`,
       remaining: { ...filter, minimumBathroomCount: null },
     });
   }
   if (filter.minimumParkingSpaceCount != null) {
     chips.push({
-      label: `${copy.property.garage}: ${countAtLeastText(filter.minimumParkingSpaceCount)}`,
+      label: `${screenCopy.property.garage}: ${countAtLeastText(filter.minimumParkingSpaceCount)}`,
       remaining: { ...filter, minimumParkingSpaceCount: null },
     });
   }
@@ -145,17 +146,20 @@ function rangeChips(filter: ListFilter): FilterChip[] {
 function switchChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filter.hasElevator) {
-    chips.push({ label: copy.filter.elevatorChip, remaining: { ...filter, hasElevator: false } });
+    chips.push({
+      label: screenCopy.filter.elevatorChip,
+      remaining: { ...filter, hasElevator: false },
+    });
   }
   if (filter.isAwaitingMyVote) {
     chips.push({
-      label: copy.filter.awaitingMyVoteChip,
+      label: screenCopy.filter.awaitingMyVoteChip,
       remaining: { ...filter, isAwaitingMyVote: false },
     });
   }
   if (filter.isUnknownKept) {
     chips.push({
-      label: copy.filter.unknownKeptChip,
+      label: screenCopy.filter.unknownKeptChip,
       remaining: { ...filter, isUnknownKept: false },
     });
   }

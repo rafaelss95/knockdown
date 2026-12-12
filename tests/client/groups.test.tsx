@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
 import { copy } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { createdGroupSchema } from '#source/contract/api';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -111,13 +112,13 @@ test('asks before discarding a typed form and shows the save in progress', async
   await dialogClosed();
   const again = await openDialog(document.body, copy.group.create);
   fireEvent.input(within(again).getByLabelText(copy.group.name), {
-    target: { value: copy.member.partners },
+    target: { value: screenCopy.member.partners },
   });
   fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await keepEditing(ask);
-  expect(within(again).getByLabelText(copy.group.name)).toHaveValue(copy.member.partners);
+  expect(within(again).getByLabelText(copy.group.name)).toHaveValue(screenCopy.member.partners);
   fireEvent.keyDown(within(again).getByLabelText(copy.group.name), { key: 'Escape' });
   const escaped = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   fireEvent.click(within(escaped).getByRole('button', { name: copy.action.cancel }));
@@ -149,7 +150,7 @@ test('discards a typed form after confirming', async () => {
   serveLocalWorker();
   const dialog = await openedGroupCreation();
   fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
-    target: { value: copy.member.partners },
+    target: { value: screenCopy.member.partners },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
@@ -169,7 +170,7 @@ test('joins a group with an invitation and declines another', async () => {
   const created = await jsonOf(createdGroupSchema, owner.post('/api/groups', { name: coastCity }));
   await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
   openApplication('/groups');
-  const join = await openDialog(document.body, copy.invitation.join);
+  const join = await openDialog(document.body, screenCopy.invitation.join);
   await expect(
     within(join).findByText(
       'Você tem 2 convites pendentes. Ao aceitar, terá acesso aos lotes e decisões do grupo.',
@@ -180,12 +181,12 @@ test('joins a group with an invitation and declines another', async () => {
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const lagarto = within(join).getByText(coastCity).closest('li') ?? join;
-  fireEvent.click(within(lagarto).getByRole('button', { name: copy.invitation.decline }));
-  await expect(screen.findByText(copy.invitation.declined)).resolves.toBeVisible();
+  fireEvent.click(within(lagarto).getByRole('button', { name: screenCopy.invitation.decline }));
+  await expect(screen.findByText(screenCopy.invitation.declined)).resolves.toBeVisible();
   await waitFor(() => {
     expect(within(join).queryByText(coastCity)).toBeNull();
   });
-  fireEvent.click(within(join).getByRole('button', { name: copy.invitation.accept }));
+  fireEvent.click(within(join).getByRole('button', { name: screenCopy.invitation.accept }));
   await expect(screen.findByText(`Você entrou no ${sampleGroupName}.`)).resolves.toBeVisible();
   await expect(
     screen.findByRole('heading', { level: 1, name: sampleGroupName }),
@@ -198,14 +199,16 @@ test('opens the pending invitations as soon as the invited person enters', async
   const owner = apiClient(worker.ports);
   await owner.post(`${await newGroupPath(owner)}/invitations`, { email: INVITEE_EMAIL });
   openApplication(homePath());
-  await expect(screen.findByRole('dialog', { name: copy.invitation.join })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('dialog', { name: screenCopy.invitation.join }),
+  ).resolves.toBeVisible();
   expect(`${window.location.pathname}${window.location.search}`).toBe(invitationsAddress());
 });
 
 test('says when the account has no invitation', async () => {
   serveLocalWorker();
   openApplication('/groups');
-  const join = await openDialog(document.body, copy.invitation.join);
+  const join = await openDialog(document.body, screenCopy.invitation.join);
   await expect(
     within(join).findByText(/^Nenhum convite encontrado nesta conta/u),
   ).resolves.toBeVisible();

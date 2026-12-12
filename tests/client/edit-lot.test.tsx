@@ -6,6 +6,7 @@ import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
 import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { editLotPath, lotPath } from '#source/client/paths';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -59,16 +60,16 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(
     within(dialog).getByText(lastModifiedText(formatShortMoment(created.opportunity.updatedAt))),
   ).toBeVisible();
-  expect(screen.getByLabelText(copy.address.street)).toHaveValue(sampleStreetAddress);
-  expect(screen.getByLabelText(copy.address.street)).toBeEnabled();
+  expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(sampleStreetAddress);
+  expect(screen.getByLabelText(screenCopy.address.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText(copy.address.neighborhood), {
+  fireEvent.input(screen.getByLabelText(screenCopy.address.neighborhood), {
     target: { value: sampleNeighborhood },
   });
   fireEvent.input(screen.getByLabelText('Preço mínimo da 1ª praça (R$)'), {
     target: { value: '82.000,00' },
   });
-  fireEvent.input(screen.getByLabelText(copy.property.floor), {
+  fireEvent.input(screen.getByLabelText(screenCopy.property.floor), {
     target: { value: String(FLOOR_NUMBER) },
   });
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
@@ -94,15 +95,15 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   );
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}/edit`);
-  await expect(screen.findByLabelText(copy.address.street)).resolves.toBeDisabled();
+  await expect(screen.findByLabelText(screenCopy.address.street)).resolves.toBeDisabled();
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toBeDisabled();
   expect(screen.getByLabelText(copy.lot.link)).toBeDisabled();
   expect(screen.getByLabelText(copy.lot.link)).toHaveAccessibleDescription(copy.lot.lockedByImport);
   expect(screen.queryByText(copy.lot.linkHint)).toBeNull();
   expect(screen.getByLabelText(copy.common.description)).toBeDisabled();
   expect(screen.getAllByText(copy.lot.lockedByImport).length).toBeGreaterThan(0);
-  expect(screen.getByLabelText(copy.filter.bathrooms)).toBeEnabled();
-  fireEvent.input(screen.getByLabelText(copy.filter.bathrooms), { target: { value: '1' } });
+  expect(screen.getByLabelText(screenCopy.filter.bathrooms)).toBeEnabled();
+  fireEvent.input(screen.getByLabelText(screenCopy.filter.bathrooms), { target: { value: '1' } });
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(

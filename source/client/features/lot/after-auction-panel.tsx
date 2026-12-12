@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Space } from '#source/client/design-system/layout';
 import { List } from '#source/client/design-system/list';
@@ -15,12 +14,13 @@ import {
 import { formatCalendarDate } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { afterAuctionStepLabel, resaleDocumentLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { afterAuctionStepText } from '#source/client/texts/sentences';
 import { resaleChecklist } from '#source/domain/after-auction';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
   return props.view.afterAuction ? (
-    <Panel look={PanelLook.PLAIN} title={copy.checklist.afterAuction}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.checklist.afterAuction}>
       <List.Root gap={Space.LARGE}>
         {props.view.afterAuction.map((entry) => (
           <List.Item key={contentKey(entry)}>
@@ -30,7 +30,7 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
                 <>
                   {' '}
                   <Badge tone={Tone.NEUTRAL}>
-                    {copy.debt.dueOn} {formatCalendarDate(entry.dueOn)}
+                    {screenCopy.debt.dueOn} {formatCalendarDate(entry.dueOn)}
                   </Badge>
                 </>
               ) : null}
@@ -41,14 +41,14 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
           </List.Item>
         ))}
       </List.Root>
-      <Subheading>{copy.checklist.resale}</Subheading>
+      <Subheading>{screenCopy.checklist.resale}</Subheading>
       <List.Root gap={Space.LARGE}>
         {resaleChecklist.map((document) => (
           <List.Item key={document}>{resaleDocumentLabel(document)}</List.Item>
         ))}
       </List.Root>
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-        {copy.checklist.afterAuctionNote}
+        {screenCopy.checklist.afterAuctionNote}
       </Paragraph>
     </Panel>
   ) : null;

@@ -3,11 +3,12 @@ import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Button, IconButton, IconButtonShape } from '#source/client/design-system/button';
 import { CloseIcon } from '#source/client/design-system/icon';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 test('shows a button as busy while the work its click started is running', async () => {
   const { promise, resolve } = Promise.withResolvers<boolean>();
-  render(<Button onClick={async () => promise}>{copy.deal.join}</Button>);
-  const button = screen.getByRole('button', { name: copy.deal.join });
+  render(<Button onClick={async () => promise}>{screenCopy.deal.join}</Button>);
+  const button = screen.getByRole('button', { name: screenCopy.deal.join });
   expect(button).not.toHaveAttribute('aria-busy', 'true');
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-busy', 'true');
@@ -20,8 +21,8 @@ test('shows a button as busy while the work its click started is running', async
 });
 
 test('leaves a button idle when its click does no waiting', () => {
-  render(<Button onClick={() => true}>{copy.deal.join}</Button>);
-  const button = screen.getByRole('button', { name: copy.deal.join });
+  render(<Button onClick={() => true}>{screenCopy.deal.join}</Button>);
+  const button = screen.getByRole('button', { name: screenCopy.deal.join });
   fireEvent.click(button);
   expect(button).toBeEnabled();
 });

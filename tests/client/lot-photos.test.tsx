@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText } from '#source/client/texts/sentences';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -20,7 +20,9 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
   const open = await screen.findByRole('button', { name: openPhotosText(1) });
   expect(screen.getByText('1 / 1')).toBeVisible();
   fireEvent.click(open);
-  const viewer = await loadedDialog(await screen.findByRole('dialog', { name: copy.photo.title }));
+  const viewer = await loadedDialog(
+    await screen.findByRole('dialog', { name: screenCopy.photo.title }),
+  );
   expect(within(viewer).getByText(/^foto da CAIXA · lida em \d{2}\/\d{2}$/u)).toBeVisible();
   expect(within(viewer).getByRole('img')).toHaveAttribute('src', PHOTO_LINK);
 });

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import type { AnalyzedTask } from '#source/domain/tasks';
-import { copy } from '#source/client/copy';
 import { AlertIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
@@ -10,13 +9,14 @@ import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { contentKey } from '#source/client/keys';
 import { taskEffectLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { taskEvidenceText, taskReasonText, taskText } from '#source/client/texts/sentences';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>
     props.view.people.find((person) => person.id === personId)?.displayName ?? '';
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.task.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.task.title}>
       <List.Root gap={Space.MEDIUM} look={ListLook.BOXED}>
         {props.view.analysis.tasks.map((task) => (
           <List.Item key={contentKey(task)}>
@@ -27,8 +27,8 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
                   {taskText(task)}
                 </Paragraph>
                 <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
-                  {copy.task.reason}: {taskReasonText(task.kind)} {copy.task.needs}:{' '}
-                  {taskEvidenceText(task.kind)} {copy.review.suggestedPerson}:{' '}
+                  {screenCopy.task.reason}: {taskReasonText(task.kind)} {screenCopy.task.needs}:{' '}
+                  {taskEvidenceText(task.kind)} {screenCopy.review.suggestedPerson}:{' '}
                   {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}
                 </Paragraph>
               </Stack>
@@ -44,7 +44,7 @@ function taskEffectsText(task: AnalyzedTask): string {
   if (task.effects.length === 0) {
     return '';
   }
-  return `${copy.task.affects}: ${task.effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
+  return `${screenCopy.task.affects}: ${task.effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
 }
 
 type TasksPanelProps = { view: LotPageView };

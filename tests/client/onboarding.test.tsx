@@ -5,6 +5,7 @@ import { initialsOf } from '#source/client/account';
 import { copy } from '#source/client/copy';
 import { loadFonts } from '#source/client/fonts';
 import { finishOnboarding, hasFinishedOnboarding } from '#source/client/onboarding';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 
@@ -26,7 +27,10 @@ test('opens the onboarding from the start page on the first visit', async () => 
   ).resolves.toBeVisible();
   expect(window.location.pathname).toBe('/onboarding');
   expect(screen.getByText('Passo 1 de 4 · Identidade')).toBeVisible();
-  expect(screen.getByText(copy.onboarding.invitation)).toHaveAttribute('data-example', 'true');
+  expect(screen.getByText(screenCopy.onboarding.invitation)).toHaveAttribute(
+    'data-example',
+    'true',
+  );
   expect(screen.getByRole('link', { name: copy.account.signOut })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
@@ -41,14 +45,14 @@ test('walks the four steps and ends on the assumptions of the group', async () =
   await screen.findByRole('heading', { name: 'Você entrou no grupo Exemplo' });
   fireEvent.click(screen.getByRole('button', { name: copy.action.continueStep }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: copy.onboarding.nextGroups }),
+    screen.findByRole('heading', { level: 1, name: screenCopy.onboarding.nextGroups }),
   ).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: copy.action.continueStep }));
-  await screen.findByRole('heading', { level: 1, name: copy.onboarding.nextClasses });
+  await screen.findByRole('heading', { level: 1, name: screenCopy.onboarding.nextClasses });
   fireEvent.click(screen.getByRole('button', { name: copy.action.continueStep }));
-  await screen.findByRole('heading', { level: 1, name: copy.onboarding.nextFirstStep });
+  await screen.findByRole('heading', { level: 1, name: screenCopy.onboarding.nextFirstStep });
   expect(screen.getByText('Passo 4 de 4 · O primeiro passo')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: copy.assumption.open }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.assumption.open }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   });
@@ -58,7 +62,7 @@ test('walks the four steps and ends on the assumptions of the group', async () =
 test('skips to the lots of the group and does not open the onboarding again', async () => {
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
-  fireEvent.click(await screen.findByRole('button', { name: copy.onboarding.skip }));
+  fireEvent.click(await screen.findByRole('button', { name: screenCopy.onboarding.skip }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}`);
   });
@@ -75,7 +79,7 @@ test('offers to create a group when the person is in none', async () => {
     'href',
     '/groups',
   );
-  expect(screen.getByRole('button', { name: copy.invitation.joinShort })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: screenCopy.invitation.joinShort })).toHaveAttribute(
     'aria-disabled',
     'true',
   );

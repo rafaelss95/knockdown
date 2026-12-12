@@ -22,6 +22,7 @@ import { formatCalendarDate } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { professionLabel, reviewSubjectLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Profession, ReviewProblem } from '#source/domain/review';
 
@@ -33,10 +34,10 @@ const professionOptions = Object.values(Profession).map((profession) => ({
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.review.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.review.title}>
       <ReviewsSummary view={props.view} />
       <FormDialog
-        doneText={copy.review.added}
+        doneText={screenCopy.review.added}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () =>
@@ -48,38 +49,38 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
         }
         problems={action.problems()}
         route="new-review"
-        title={copy.review.add}
-        triggerLabel={copy.review.add}
+        title={screenCopy.review.add}
+        triggerLabel={screenCopy.review.add}
       >
         <SelectField
           defaultValue={Profession.LAWYER}
-          label={copy.review.profession}
+          label={screenCopy.review.profession}
           name="profession"
           options={professionOptions}
         />
         <FieldRow>
           <TextField
             isRequired
-            label={copy.review.professionalName}
+            label={screenCopy.review.professionalName}
             maximumLength={textLimits[TextKind.NAME].maximumLength}
             name="professionalName"
           />
           <TextField
             isRequired
-            label={copy.reading.registrationNumber}
+            label={screenCopy.reading.registrationNumber}
             maximumLength={textLimits[TextKind.CODE].maximumLength}
             name="registrationNumber"
           />
         </FieldRow>
-        <DateField isRequired label={copy.review.reviewedOn} name="reviewedOn" />
+        <DateField isRequired label={screenCopy.review.reviewedOn} name="reviewedOn" />
         <TextAreaField
           isRequired
-          label={copy.review.scope}
+          label={screenCopy.review.scope}
           maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="scope"
         />
         <CheckboxGroupField
-          label={copy.assumption.covered}
+          label={screenCopy.assumption.covered}
           name="subjects"
           options={props.view.analysis.reviewOptions.map((option) => ({
             label: `${reviewSubjectLabel(option.subject)} (${professionLabel(option.profession)})`,
@@ -94,7 +95,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
 export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   return (
     <>
-      <Subheading>{copy.review.needed}</Subheading>
+      <Subheading>{screenCopy.review.needed}</Subheading>
       <DefinitionList.Root look={DefinitionLook.ROWS}>
         {props.view.analysis.neededReviews.map((subject) => (
           <DefinitionList.Item
@@ -109,16 +110,16 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
             }
           >
             {props.view.analysis.uncoveredReviews.includes(subject) ? (
-              <Badge tone={Tone.WARNING}>{copy.review.waiting}</Badge>
+              <Badge tone={Tone.WARNING}>{screenCopy.review.waiting}</Badge>
             ) : (
-              <Badge tone={Tone.SUCCESS}>{copy.review.reviewed}</Badge>
+              <Badge tone={Tone.SUCCESS}>{screenCopy.review.reviewed}</Badge>
             )}
           </DefinitionList.Item>
         ))}
       </DefinitionList.Root>
       {props.view.analysis.reviews.length === 0 ? (
         <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {copy.review.empty}
+          {screenCopy.review.empty}
         </Paragraph>
       ) : null}
       <List.Root gap={Space.SMALL}>

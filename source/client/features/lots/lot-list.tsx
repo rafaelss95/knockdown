@@ -48,6 +48,7 @@ import {
   stageLabel,
   verdictLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   archivedLineText,
   confirmedCountText,
@@ -91,7 +92,7 @@ function lotColumns(
       width: ColumnWidth.XLARGE,
     },
     {
-      label: copy.verdict.column,
+      label: screenCopy.verdict.column,
       value: (item) => <LotVerdict item={item} />,
       width: ColumnWidth.LARGE,
     },
@@ -110,17 +111,17 @@ function lotColumns(
     },
     {
       isNumeric: true,
-      label: copy.auction.minimumColumn,
+      label: screenCopy.auction.minimumColumn,
       value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
       width: ColumnWidth.MEDIUM,
     },
     {
-      label: copy.auction.stageColumn,
+      label: screenCopy.auction.stageColumn,
       value: (item) => <StageCell item={item} />,
       width: ColumnWidth.SMALL,
     },
     {
-      label: copy.verdict.rulerColumn,
+      label: screenCopy.verdict.rulerColumn,
       value: (item) => <MiniRuler analysis={item.analysis} />,
       width: ColumnWidth.MEDIUM,
     },
@@ -155,7 +156,7 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
         <StretchedLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
       )}
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-        <Thumbnail alt={`${copy.photo.caption} ${lotTitle(lot)}`} source={lot.photoLink} />
+        <Thumbnail alt={`${screenCopy.photo.caption} ${lotTitle(lot)}`} source={lot.photoLink} />
         <Stack gap={Space.XXSMALL}>
           <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL}>
             <Text isSingleLine size={TextSize.TINY} tone={Emphasis.SOFT}>
@@ -206,7 +207,7 @@ function StageCell(props: LotItemViewProps): ReactNode {
   const stage = props.item.analysis.upcomingStage;
   return stage == null ? (
     <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
-      {copy.auction.datesPending}
+      {screenCopy.auction.datesPending}
     </Text>
   ) : (
     <Text size={TextSize.SMALL}>{stageLine(stage)}</Text>
@@ -238,8 +239,8 @@ function LotCard(props: LotCardProps): ReactNode {
       href={lotPath(opportunity.id)}
       label={lotHeadline(lot)}
       photo={{
-        alt: `${copy.photo.caption} ${lotTitle(lot)}`,
-        missingText: copy.photo.missing,
+        alt: `${screenCopy.photo.caption} ${lotTitle(lot)}`,
+        missingText: screenCopy.photo.missing,
         source: lot.photoLink,
       }}
       selection={
@@ -268,7 +269,7 @@ function LotCard(props: LotCardProps): ReactNode {
       <FigureList
         figures={[
           { label: copy.bid.highest, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
-          { label: copy.auction.minimumColumn, value: moneyOrDash(lot.priceInCents) },
+          { label: screenCopy.auction.minimumColumn, value: moneyOrDash(lot.priceInCents) },
         ]}
       />
       {analysis.upcomingStage == null ? null : (

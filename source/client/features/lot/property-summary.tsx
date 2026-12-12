@@ -11,6 +11,7 @@ import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { LotPhotos } from '#source/client/features/lot/lot-photos';
 import { formatArea, formatPercent, moneyOrDash } from '#source/client/format';
 import { lotFieldLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   floorText,
   missingDataText,
@@ -25,22 +26,22 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
   const area = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
   const facts = [
     { label: lotFieldLabel(LotField.PRIVATE_AREA), value: area == null ? null : formatArea(area) },
-    { label: copy.filter.bedrooms, value: countText(lot.bedroomCount) },
-    { label: copy.filter.bathrooms, value: countText(lot.bathroomCount) },
-    { label: copy.property.garage, value: countText(lot.parkingSpaceCount) },
+    { label: screenCopy.filter.bedrooms, value: countText(lot.bedroomCount) },
+    { label: screenCopy.filter.bathrooms, value: countText(lot.bathroomCount) },
+    { label: screenCopy.property.garage, value: countText(lot.parkingSpaceCount) },
     {
-      label: copy.property.floor,
+      label: screenCopy.property.floor,
       value: lot.floorNumber == null ? null : floorText(lot.floorNumber),
     },
     { label: lotFieldLabel(LotField.ELEVATOR), value: answerText(lot.hasElevator) },
-    { label: copy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
+    { label: screenCopy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
     { label: copy.lot.appraisal, value: moneyOrDash(lot.appraisalValueInCents) },
     {
-      label: copy.verdict.discount,
+      label: screenCopy.verdict.discount,
       value: lot.discountInBasisPoints == null ? null : formatPercent(lot.discountInBasisPoints),
     },
     {
-      label: copy.reading.recordNumberLabel,
+      label: screenCopy.reading.recordNumberLabel,
       value: lot.recordNumber.length === 0 ? null : lot.recordNumber,
     },
   ];
@@ -87,10 +88,10 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
     opportunity.propertyRecordLink,
   ].filter((link) => link.trim().length === 0).length;
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.task.pendingTitle}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.task.pendingTitle}>
       {missingDataCount === 0 && missingLinkCount === 0 ? (
         <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {copy.task.nothingPending}
+          {screenCopy.task.nothingPending}
         </Paragraph>
       ) : (
         <List.Root look={ListLook.DIVIDED}>

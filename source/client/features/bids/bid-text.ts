@@ -1,7 +1,7 @@
 import type { GroupBid } from '#source/contract/shared';
-import { copy } from '#source/client/copy';
 import { Tone } from '#source/client/design-system/tone';
 import { formatMoney } from '#source/client/format';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { BidProgressStatus } from '#source/domain/bid';
 
 export function bidTone(progressStatus: BidProgressStatus): Tone {
@@ -20,9 +20,9 @@ export function bidTone(progressStatus: BidProgressStatus): Tone {
 
 export function myShareText(item: GroupBid): string {
   if (!item.isInDeal) {
-    return copy.deal.outsideDeal;
+    return screenCopy.deal.outsideDeal;
   }
   return item.myShareInCents == null
-    ? copy.verdict.calculationPending
+    ? screenCopy.verdict.calculationPending
     : formatMoney(item.myShareInCents);
 }

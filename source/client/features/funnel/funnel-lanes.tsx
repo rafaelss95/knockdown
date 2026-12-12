@@ -48,6 +48,7 @@ import {
   funnelColumnLabel,
   verdictLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   discardedByText,
   discardedCountText,
@@ -263,7 +264,7 @@ function CardBody(props: CardBodyProps): ReactNode {
       return (
         <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
           <Thumbnail
-            alt={`${copy.photo.caption} ${lotTitle(props.item.opportunity.lot)}`}
+            alt={`${screenCopy.photo.caption} ${lotTitle(props.item.opportunity.lot)}`}
             source={props.item.opportunity.lot.photoLink}
           />
           <Stack gap={Space.XXSMALL} isGrowing>

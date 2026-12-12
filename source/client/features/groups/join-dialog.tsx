@@ -27,6 +27,7 @@ import { Loaded } from '#source/client/features/common/loaded';
 import { formatLocalDay } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { membersPath } from '#source/client/paths';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   joinedToastText,
   pendingInvitationsText,
@@ -39,11 +40,11 @@ const INVITATIONS_KEY = 'invitations';
 export function JoinDialog(): ReactNode {
   return (
     <Dialog
-      description={copy.invitation.joinNote}
+      description={screenCopy.invitation.joinNote}
       route={JOIN_GROUP_ROUTE}
-      title={copy.invitation.join}
+      title={screenCopy.invitation.join}
       triggerIcon={MailPlusIcon}
-      triggerLabel={copy.invitation.join}
+      triggerLabel={screenCopy.invitation.join}
       triggerLook={ButtonLook.SECONDARY}
       triggerSize={ButtonSize.SMALL}
     >
@@ -81,7 +82,7 @@ function InvitationList(props: InvitationListProps): ReactNode {
       }
       const view = await declineInvitation(invitationId);
       setInvitations(view.invitations);
-      notify(copy.invitation.declined);
+      notify(screenCopy.invitation.declined);
       setProblems([]);
     } catch (error) {
       setProblems(problemsOf(error));
@@ -93,7 +94,7 @@ function InvitationList(props: InvitationListProps): ReactNode {
     return (
       <>
         <ProblemList problems={problems} />
-        <Paragraph tone={Emphasis.SOFT}>{copy.invitation.empty}</Paragraph>
+        <Paragraph tone={Emphasis.SOFT}>{screenCopy.invitation.empty}</Paragraph>
       </>
     );
   }
@@ -146,7 +147,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
           }}
           size={ButtonSize.SMALL}
         >
-          {copy.invitation.decline}
+          {screenCopy.invitation.decline}
         </Button>
         <Button
           icon={CheckIcon}
@@ -156,7 +157,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
           }}
           size={ButtonSize.SMALL}
         >
-          {copy.invitation.accept}
+          {screenCopy.invitation.accept}
         </Button>
       </Stack>
     </Stack>

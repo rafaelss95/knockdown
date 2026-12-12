@@ -12,6 +12,7 @@ import {
   funnelColumnLabel,
 } from '#source/client/texts/group-labels';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   archivedDoneText,
   archiveText,
@@ -110,14 +111,16 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   expect(within(manual).getByText(/^Use quando o lote não vem da lista da CAIXA\./u)).toBeVisible();
   expect(within(manual).getByRole('button', { name: copy.action.save })).toBeEnabled();
   fireEvent.click(within(manual).getByRole('button', { name: copy.import.manualEntry }));
-  fireEvent.input(within(manual).getByLabelText(copy.address.postalCode), {
+  fireEvent.input(within(manual).getByLabelText(screenCopy.address.postalCode), {
     target: { value: '49000000' },
   });
-  fireEvent.input(within(manual).getByLabelText(copy.address.street), {
+  fireEvent.input(within(manual).getByLabelText(screenCopy.address.street), {
     target: { value: 'Rua Nova' },
   });
-  fireEvent.input(within(manual).getByLabelText(copy.address.number), { target: { value: '9' } });
-  await chooseOption(within(manual).getByLabelText(copy.address.state), 'Tocantins');
+  fireEvent.input(within(manual).getByLabelText(screenCopy.address.number), {
+    target: { value: '9' },
+  });
+  await chooseOption(within(manual).getByLabelText(screenCopy.address.state), 'Tocantins');
   fireEvent.click(within(manual).getByRole('button', { name: copy.action.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u }),
@@ -131,12 +134,12 @@ test('asks for the link when Salvar of the lot dialog is pressed early', async (
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   const manual = await openDialog(document.body, copy.lot.add);
-  expect(within(manual).queryByLabelText(copy.address.street)).toBeNull();
+  expect(within(manual).queryByLabelText(screenCopy.address.street)).toBeNull();
   fireEvent.click(within(manual).getByRole('button', { name: copy.action.save }));
   await expect(within(manual).findByRole('alert')).resolves.toHaveTextContent(
     'Cole o link do lote ou escolha Registrar manualmente.',
   );
-  expect(within(manual).queryByLabelText(copy.address.street)).toBeNull();
+  expect(within(manual).queryByLabelText(screenCopy.address.street)).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -247,23 +250,23 @@ test(
 test('filters and sorts the lots from the filters sheet', async () => {
   const { groupId } = await workerGroupWithLots([sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: copy.filter.title }));
-  const kinds = await screen.findByLabelText(copy.property.kind);
-  expect(screen.getByRole('checkbox', { name: copy.filter.elevatorChip })).not.toBeChecked();
+  fireEvent.click(await screen.findByRole('button', { name: screenCopy.filter.title }));
+  const kinds = await screen.findByLabelText(screenCopy.property.kind);
+  expect(screen.getByRole('checkbox', { name: screenCopy.filter.elevatorChip })).not.toBeChecked();
   await toggleOptions(kinds, ['Terreno']);
-  expect(screen.queryByRole('checkbox', { name: copy.filter.elevatorChip })).toBeNull();
-  expect(screen.queryByLabelText(copy.property.floor)).toBeNull();
+  expect(screen.queryByRole('checkbox', { name: screenCopy.filter.elevatorChip })).toBeNull();
+  expect(screen.queryByLabelText(screenCopy.property.floor)).toBeNull();
   await toggleOptions(kinds, ['Terreno', 'Apartamento']);
-  expect(screen.getByRole('checkbox', { name: copy.filter.elevatorChip })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: screenCopy.filter.elevatorChip })).not.toBeChecked();
   await toggleOptions(kinds, ['Casa', 'Terreno']);
   expect(kinds).toHaveTextContent('Apartamento, Casa, Terreno');
   await toggleOptions(kinds, ['Comercial']);
   expect(kinds).toHaveTextContent('Apartamento e mais 3');
   await toggleOptions(kinds, ['Casa', 'Terreno', 'Comercial']);
-  slide(copy.filter.minimumDiscount, DISCOUNT_IN_BASIS_POINTS);
+  slide(screenCopy.filter.minimumDiscount, DISCOUNT_IN_BASIS_POINTS);
   expect(screen.getByText('30%')).toBeInTheDocument();
-  await chooseOption(screen.getByLabelText(copy.filter.bedroomsMinimum), '2 ou mais');
-  fireEvent.click(screen.getByRole('button', { name: copy.filter.apply }));
+  await chooseOption(screen.getByLabelText(screenCopy.filter.bedroomsMinimum), '2 ou mais');
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
   });
@@ -272,7 +275,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await chooseOption(
-    screen.getByRole('combobox', { name: copy.filter.sort }),
+    screen.getByRole('combobox', { name: screenCopy.filter.sort }),
     lotOrderLabel(LotOrder.DISCOUNT),
   );
   await waitFor(() => {
@@ -280,14 +283,14 @@ test('filters and sorts the lots from the filters sheet', async () => {
       '?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount',
     );
   });
-  expect(screen.getByRole('combobox', { name: copy.filter.sort })).toHaveTextContent(
+  expect(screen.getByRole('combobox', { name: screenCopy.filter.sort })).toHaveTextContent(
     'Ordenar por: maior desconto',
   );
   fireEvent.click(screen.getByRole('button', { name: 'Filtros · 3' }));
-  const kindChoice = await screen.findByLabelText(copy.property.kind);
+  const kindChoice = await screen.findByLabelText(screenCopy.property.kind);
   expect(kindChoice).toHaveTextContent(propertyKindLabel(PropertyKind.APARTMENT));
   await toggleOptions(kindChoice, ['Apartamento', 'Casa']);
-  fireEvent.click(screen.getByRole('button', { name: copy.filter.apply }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));
   await expect(screen.findByText(/Nenhum lote atende/u)).resolves.toBeVisible();
   expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
 });
@@ -299,20 +302,26 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}?city=${encoded(coastCity)}`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros · 1' }));
-  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.filter.title }));
-  expect(within(sheet).getByLabelText(copy.address.city)).toHaveTextContent(coastCity);
-  await chooseOption(within(sheet).getByLabelText(copy.address.state), 'Tocantins');
-  expect(within(sheet).getByLabelText(copy.address.city)).toHaveTextContent(copy.filter.anyChoice);
-  await toggleOptions(within(sheet).getByLabelText(copy.address.city), [sampleCity]);
-  await toggleOptions(within(sheet).getByLabelText(copy.address.neighborhood), [
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: screenCopy.filter.title }),
+  );
+  expect(within(sheet).getByLabelText(screenCopy.address.city)).toHaveTextContent(coastCity);
+  await chooseOption(within(sheet).getByLabelText(screenCopy.address.state), 'Tocantins');
+  expect(within(sheet).getByLabelText(screenCopy.address.city)).toHaveTextContent(
+    screenCopy.filter.anyChoice,
+  );
+  await toggleOptions(within(sheet).getByLabelText(screenCopy.address.city), [sampleCity]);
+  await toggleOptions(within(sheet).getByLabelText(screenCopy.address.neighborhood), [
     sampleNeighborhood,
   ]);
-  expect(within(sheet).getByLabelText(copy.address.neighborhood)).toHaveTextContent(
+  expect(within(sheet).getByLabelText(screenCopy.address.neighborhood)).toHaveTextContent(
     sampleNeighborhood,
   );
-  await chooseOption(within(sheet).getByLabelText(copy.property.garage), '1 ou mais');
-  fireEvent.input(within(sheet).getByLabelText(copy.property.floor), { target: { value: '2' } });
-  fireEvent.click(within(sheet).getByRole('button', { name: copy.filter.apply }));
+  await chooseOption(within(sheet).getByLabelText(screenCopy.property.garage), '1 ou mais');
+  fireEvent.input(within(sheet).getByLabelText(screenCopy.property.floor), {
+    target: { value: '2' },
+  });
+  fireEvent.click(within(sheet).getByRole('button', { name: screenCopy.filter.apply }));
   await waitFor(() => {
     expect(window.location.search).toBe(
       `?state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&parking=1&floor=2`,
@@ -322,11 +331,11 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
     expect(lotRows()).toHaveLength(1);
   });
   expect(screen.getByRole('button', { name: 'Filtros · 5' })).toBeVisible();
-  expect(screen.getByRole('searchbox', { name: copy.filter.search })).toHaveValue('');
-  fireEvent.input(screen.getByRole('searchbox', { name: copy.filter.search }), {
+  expect(screen.getByRole('searchbox', { name: screenCopy.filter.search })).toHaveValue('');
+  fireEvent.input(screen.getByRole('searchbox', { name: screenCopy.filter.search }), {
     target: { value: ' 10000 ' },
   });
-  fireEvent.click(screen.getByRole('button', { name: copy.filter.submit }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
   await waitFor(() => {
     expect(window.location.search).toBe(
       `?state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&search=10000&parking=1&floor=2`,
@@ -335,13 +344,13 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   await waitFor(() => {
     expect(lotRows()).toHaveLength(1);
   });
-  fireEvent.click(screen.getByRole('button', { name: copy.filter.clearSearch }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.clearSearch }));
   await waitFor(() => {
     expect(window.location.search).toBe(
       `?state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&parking=1&floor=2`,
     );
   });
-  expect(screen.queryByRole('button', { name: copy.filter.clearSearch })).toBeNull();
+  expect(screen.queryByRole('button', { name: screenCopy.filter.clearSearch })).toBeNull();
 });
 
 test('says when the search finds no lot and clears only the search', async () => {
@@ -350,9 +359,9 @@ test('says when the search finds no lot and clears only the search', async () =>
   await expect(
     screen.findByText('Nenhum lote encontrado para "inexistente"'),
   ).resolves.toBeVisible();
-  expect(screen.getByText(copy.filter.emptySearchHelp)).toBeVisible();
+  expect(screen.getByText(screenCopy.filter.emptySearchHelp)).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('link', { name: copy.filter.clearSearch }));
+  fireEvent.click(screen.getByRole('link', { name: screenCopy.filter.clearSearch }));
   await waitFor(() => {
     expect(window.location.search).toBe('?kind=apartment');
   });
@@ -401,25 +410,29 @@ test('saves a search for the person on this device and removes it', async () => 
   const groupId = await newGroup(worker);
   await newLot(worker, groupId);
   openApplication(`/groups/${groupId}?kind=house`);
-  fireEvent.click(await screen.findByRole('button', { name: copy.search.title }));
-  await expect(screen.findByText(copy.search.empty)).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('menuitem', { name: copy.search.add }));
-  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.search.add }));
-  fireEvent.input(within(dialog).getByLabelText(copy.search.name), { target: { value: 'Casas' } });
+  fireEvent.click(await screen.findByRole('button', { name: screenCopy.search.title }));
+  await expect(screen.findByText(screenCopy.search.empty)).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('menuitem', { name: screenCopy.search.add }));
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: screenCopy.search.add }),
+  );
+  fireEvent.input(within(dialog).getByLabelText(screenCopy.search.name), {
+    target: { value: 'Casas' },
+  });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  await expect(screen.findByText(copy.search.saved)).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: copy.search.title }));
+  await expect(screen.findByText(screenCopy.search.saved)).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.search.title }));
   await expect(screen.findByRole('menuitem', { name: 'Casas' })).resolves.toHaveAttribute(
     'href',
     `/groups/${groupId}?kind=house`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('menuitem', { name: copy.action.remove }));
-  const confirm = await screen.findByRole('alertdialog', { name: copy.search.remove });
+  const confirm = await screen.findByRole('alertdialog', { name: screenCopy.search.remove });
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
-  await expect(screen.findByText(copy.search.removed)).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: copy.search.title }));
-  await expect(screen.findByText(copy.search.empty)).resolves.toBeVisible();
+  await expect(screen.findByText(screenCopy.search.removed)).resolves.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.search.title }));
+  await expect(screen.findByText(screenCopy.search.empty)).resolves.toBeVisible();
 });
 
 test('tells when a search could not be saved or removed and lets the removal be dropped', async () => {
@@ -436,29 +449,31 @@ test('tells when a search could not be saved or removed and lets the removal be 
     return workerFetch(input, options);
   });
   openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: copy.search.title }));
+  fireEvent.click(await screen.findByRole('button', { name: screenCopy.search.title }));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.remove }));
-  const confirm = await screen.findByRole('alertdialog', { name: copy.search.remove });
+  const confirm = await screen.findByRole('alertdialog', { name: screenCopy.search.remove });
   expect(confirm).toHaveTextContent('Tem certeza que deseja remover a busca Casas?');
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
-  fireEvent.click(screen.getByRole('button', { name: copy.search.title }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.search.title }));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.remove }));
-  const again = await screen.findByRole('alertdialog', { name: copy.search.remove });
+  const again = await screen.findByRole('alertdialog', { name: screenCopy.search.remove });
   fireEvent.click(within(again).getByRole('button', { name: copy.action.confirm }));
-  await expect(screen.findByText(copy.search.removeFailed)).resolves.toBeVisible();
+  await expect(screen.findByText(screenCopy.search.removeFailed)).resolves.toBeVisible();
   fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
-  fireEvent.click(screen.getByRole('button', { name: copy.search.title }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.search.add }));
-  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.search.add }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.search.title }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: screenCopy.search.add }));
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: screenCopy.search.add }),
+  );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  fireEvent.input(within(dialog).getByLabelText(copy.search.name), {
+  fireEvent.input(within(dialog).getByLabelText(screenCopy.search.name), {
     target: { value: 'Terrenos' },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  await expect(screen.findByText(copy.search.saveFailed)).resolves.toBeVisible();
-  expect(within(dialog).getByLabelText(copy.search.name)).toHaveValue('Terrenos');
+  await expect(screen.findByText(screenCopy.search.saveFailed)).resolves.toBeVisible();
+  expect(within(dialog).getByLabelText(screenCopy.search.name)).toHaveValue('Terrenos');
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
 });
@@ -517,12 +532,12 @@ test('filters the lots by a price range and shows the chosen values', async () =
     'range.csv',
   );
   openApplication(`/groups/${groupId}`);
-  fireEvent.click(await screen.findByRole('button', { name: copy.filter.title }));
-  const highest = await screen.findByRole('slider', { name: copy.filter.maximumPrice });
+  fireEvent.click(await screen.findByRole('button', { name: screenCopy.filter.title }));
+  const highest = await screen.findByRole('slider', { name: screenCopy.filter.maximumPrice });
   expect(highest).toHaveValue(String(DEAR_PRICE_IN_CENTS));
-  slide(copy.filter.maximumPrice, RANGE_TOP_IN_CENTS);
+  slide(screenCopy.filter.maximumPrice, RANGE_TOP_IN_CENTS);
   expect(screen.getByText(/R\$\s50\.000 a R\$\s100\.000/u)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: copy.filter.apply }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));
   await waitFor(() => {
     expect(window.location.search).toBe('?maximumPrice=100000');
   });

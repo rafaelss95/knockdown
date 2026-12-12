@@ -2,19 +2,20 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Accordion } from '#source/client/design-system/accordion';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 
 test('opens several sections of an accordion at once under their headings', async () => {
   render(
     <Accordion
       entries={[
-        { content: <p>{copy.common.reason}</p>, label: copy.filter.title, value: 'first' },
-        { content: <p>{copy.action.move}</p>, label: copy.address.city, value: 'second' },
+        { content: <p>{copy.common.reason}</p>, label: screenCopy.filter.title, value: 'first' },
+        { content: <p>{copy.action.move}</p>, label: screenCopy.address.city, value: 'second' },
       ]}
     />,
   );
-  const first = screen.getByRole('button', { name: copy.filter.title });
-  const second = screen.getByRole('button', { name: copy.address.city });
+  const first = screen.getByRole('button', { name: screenCopy.filter.title });
+  const second = screen.getByRole('button', { name: screenCopy.address.city });
   expect(first.closest('h3')).not.toBeNull();
   fireEvent.click(first);
   fireEvent.click(second);

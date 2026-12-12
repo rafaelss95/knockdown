@@ -8,6 +8,7 @@ import {
   funnelRuleLabel,
 } from '#source/client/texts/group-labels';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { discardedByText, moveLotsTitle } from '#source/client/texts/sentences';
 import { DecisionRule } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
@@ -226,8 +227,8 @@ test('shows the rules of each column and edits the saved search and the group vo
   fireEvent.click(
     within(rules).getByRole('button', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   );
-  const search = await openDialog(rules, /^Busca salva/u, copy.search.edit);
-  fireEvent.input(within(search).getByLabelText(copy.address.states), {
+  const search = await openDialog(rules, /^Busca salva/u, screenCopy.search.edit);
+  fireEvent.input(within(search).getByLabelText(screenCopy.address.states), {
     target: { value: 'to, pi' },
   });
   fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
@@ -241,7 +242,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   });
   fireEvent.click(within(search).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.search.edit })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: screenCopy.search.edit })).toBeNull();
   });
   await waitFor(() => {
     expect(within(rules).getByRole('button', { name: /^Busca salva/u })).toHaveTextContent(
@@ -257,7 +258,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   const reopened = await openDialog(document.body, copy.funnel.rulesAndAutomation);
   const [savedVote] = await within(reopened).findAllByRole('combobox');
   expect(savedVote).toHaveTextContent(decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
-  await chooseOption(savedVote ?? reopened, copy.filter.anyChoice);
+  await chooseOption(savedVote ?? reopened, screenCopy.filter.anyChoice);
   fireEvent.click(within(reopened).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   await keepEditing(ask);

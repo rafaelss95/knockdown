@@ -31,6 +31,7 @@ import {
   paymentMethodLabel,
   stageLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { BidProgressStatus } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;
@@ -190,7 +191,7 @@ function BidFields(props: BidFieldsProps): ReactNode {
         />
         <SelectField
           defaultValue={upcomingStageNumber == null ? '' : String(upcomingStageNumber)}
-          label={copy.auction.stage}
+          label={screenCopy.auction.stage}
           name="stage"
           options={stageOptions}
         />
@@ -216,14 +217,17 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
         figures={[
           { label: copy.bid.amount, value: formatMoney(props.bid.amountInCents) },
           {
-            label: copy.verdict.profit,
+            label: screenCopy.verdict.profit,
             value: formatMoney(props.bid.analysis.evaluation.result?.profitInCents ?? null),
           },
           {
-            label: copy.verdict.pocketBidLimit,
+            label: screenCopy.verdict.pocketBidLimit,
             value: formatMoney(props.bid.analysis.groupPlan?.pocketBidLimitInCents ?? null),
           },
-          { label: copy.verdict.ceiling, value: formatMoney(props.bid.analysis.ceilingInCents) },
+          {
+            label: screenCopy.verdict.ceiling,
+            value: formatMoney(props.bid.analysis.ceilingInCents),
+          },
         ]}
       />
       {terms.length > 0 ? (
@@ -269,7 +273,7 @@ function BidItem(props: BidItemProps): ReactNode {
             ) : null}
           </Stack>
           <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-            {copy.verdict.ceiling} {formatMoney(props.bid.ceilingInCents)}
+            {screenCopy.verdict.ceiling} {formatMoney(props.bid.ceilingInCents)}
             {terms.length === 0 ? '' : ` · ${terms}`}
           </Paragraph>
         </Stack>

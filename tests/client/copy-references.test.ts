@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { repositoryRoot } from '#tests/repository-root';
 
 function clientText(): string {
@@ -18,14 +19,30 @@ function clientText(): string {
 }
 
 function copyTexts(): readonly CopyText[] {
-  return Object.entries(copy).flatMap(([group, texts]) =>
-    Object.entries(texts).map(([name, text]) => ({ path: `${group}.${name}`, text })),
+  const objects: readonly CopyObject[] = [
+    { name: 'copy', sections: copy },
+    { name: 'screenCopy', sections: screenCopy },
+  ];
+  return objects.flatMap((object) =>
+    Object.entries(object.sections).flatMap(([group, texts]) =>
+      Object.entries(texts).map(([name, text]) => ({
+        path: `${object.name}.${group}.${name}`,
+        text,
+      })),
+    ),
   );
 }
 
 test('groups every text of the copy under its subject', () => {
-  const flat = Object.entries(copy).filter(([, texts]) => typeof texts !== 'object');
+  const flat = [Object.entries(copy), Object.entries(screenCopy)]
+    .flat()
+    .filter(([, texts]) => typeof texts !== 'object');
   expect(flat).toEqual([]);
+});
+
+test('keeps each subject in one of the two copy objects', () => {
+  const shared = Object.keys(copy).filter((group) => Object.keys(screenCopy).includes(group));
+  expect(shared).toEqual([]);
 });
 
 test('names an operation in every title and leaves the question to the text', () => {
@@ -38,7 +55,7 @@ test('names an operation in every title and leaves the question to the text', ()
 test('uses every text of the copy somewhere in the app', () => {
   const text = clientText();
   const idle = copyTexts().filter(
-    (entry) => !new RegExp(`\\bcopy\\.${entry.path.replace('.', '\\.')}\\b`, 'u').test(text),
+    (entry) => !new RegExp(`\\b${entry.path.replaceAll('.', '\\.')}\\b`, 'u').test(text),
   );
   expect(idle).toEqual([]);
 });
@@ -81,5 +98,9 @@ function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : callee.getText();
   return name.endsWith('ByRole') || name.endsWith('AllByRole');
 }
+
+type CopyObject = { name: string; sections: CopySections };
+
+type CopySections = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
 type CopyText = { path: string; text: string };

@@ -11,6 +11,7 @@ import {
   useNotify,
 } from '#source/client/design-system/toast';
 import { Tone } from '#source/client/design-system/tone';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -40,11 +41,11 @@ test('shows a done notice with the success tone and closes it from the named cor
 test('marks a failure with the danger tone and a warning icon', async () => {
   render(
     <ToastProvider>
-      <Notifier text={copy.search.saveFailed} tone={Tone.DANGER} />
+      <Notifier text={screenCopy.search.saveFailed} tone={Tone.DANGER} />
     </ToastProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
-  const notice = await screen.findByText(copy.search.saveFailed);
+  const notice = await screen.findByText(screenCopy.search.saveFailed);
   const toast = notice.closest('.toast');
   expect(toast).toHaveAttribute('data-type', Tone.DANGER);
   expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();

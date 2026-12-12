@@ -4,6 +4,7 @@ import { castVote } from '#source/application/votes';
 import { copy } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { AdminAction } from '#source/client/features/members/admin-action';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { cancelInvitationText, removeMemberText } from '#source/client/texts/sentences';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
@@ -28,17 +29,17 @@ async function openMembers(): Promise<string> {
 
 test('invites a person, shows the invitation as pending, and cancels it', async () => {
   const groupId = await openMembers();
-  const members = panelSection(copy.member.partners);
+  const members = panelSection(screenCopy.member.partners);
   expect(members).toHaveTextContent('owner@example.test');
   expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
-  const invite = await openDialog(document.body, copy.invitation.byEmail);
+  const invite = await openDialog(document.body, screenCopy.invitation.byEmail);
   expect(
     within(invite).getByText(
       `Envie um convite para participar do grupo ${sampleGroupName}. A pessoa só terá acesso depois de aceitar.`,
     ),
   ).toBeVisible();
-  expect(within(invite).getByText(copy.invitation.hint)).toBeVisible();
+  expect(within(invite).getByText(screenCopy.invitation.hint)).toBeVisible();
   const email = within(invite).getByLabelText(copy.account.email);
   expect(email).toHaveAttribute('placeholder', copy.account.emailPlaceholder);
   fireEvent.input(email, { target: { value: 'nobody' } });
@@ -48,24 +49,26 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(email, { target: { value: 'partner@example.test' } });
-  fireEvent.click(within(invite).getByRole('button', { name: copy.invitation.send }));
+  fireEvent.click(within(invite).getByRole('button', { name: screenCopy.invitation.send }));
   await dialogClosed();
-  const toast = await screen.findByText(copy.invitation.sent);
+  const toast = await screen.findByText(screenCopy.invitation.sent);
   fireEvent.click(toast.closest('.toast')?.querySelector('.toast-close') ?? toast);
   const pending = panelSection('Convites pendentes · 1');
   expect(pending).toHaveTextContent('partner@example.test');
   expect(pending).toHaveTextContent(/convite enviado em \d{2}\/\d{2} · ainda não aceitou/u);
-  expect(panelSection(copy.member.partners)).not.toHaveTextContent('partner@example.test');
+  expect(panelSection(screenCopy.member.partners)).not.toHaveTextContent('partner@example.test');
   expect(
-    within(panelSection(copy.member.partners)).getByText(copy.member.adminRole),
+    within(panelSection(screenCopy.member.partners)).getByText(screenCopy.member.adminRole),
   ).not.toHaveAttribute('data-example');
-  expect(panelSection(copy.funnel.pilotMetrics)).toHaveTextContent(copy.verdict.calculationPending);
+  expect(panelSection(copy.funnel.pilotMetrics)).toHaveTextContent(
+    screenCopy.verdict.calculationPending,
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const again = await openDialog(document.body, copy.invitation.byEmail);
+  const again = await openDialog(document.body, screenCopy.invitation.byEmail);
   fireEvent.input(within(again).getByLabelText(copy.account.email), {
     target: { value: 'partner@example.test' },
   });
-  fireEvent.click(within(again).getByRole('button', { name: copy.invitation.send }));
+  fireEvent.click(within(again).getByRole('button', { name: screenCopy.invitation.send }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Essa pessoa já tem um convite pendente para este grupo.',
   );
@@ -73,7 +76,11 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   const discard = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   fireEvent.click(within(discard).getByRole('button', { name: copy.action.confirm }));
   await dialogClosed();
-  const confirm = await openAlertDialog(pending, copy.invitation.cancel, copy.invitation.cancel);
+  const confirm = await openAlertDialog(
+    pending,
+    screenCopy.invitation.cancel,
+    screenCopy.invitation.cancel,
+  );
   expect(within(confirm).getByText(cancelInvitationText('partner@example.test'))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await waitFor(() => {
@@ -89,11 +96,11 @@ test('says no invitation went out when the request to invite fails', async () =>
       ? Promise.reject(new TypeError('offline'))
       : served(input, options),
   );
-  const invite = await openDialog(document.body, copy.invitation.byEmail);
+  const invite = await openDialog(document.body, screenCopy.invitation.byEmail);
   fireEvent.input(within(invite).getByLabelText(copy.account.email), {
     target: { value: 'partner@example.test' },
   });
-  fireEvent.click(within(invite).getByRole('button', { name: copy.invitation.send }));
+  fireEvent.click(within(invite).getByRole('button', { name: screenCopy.invitation.send }));
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
     'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
   );
@@ -148,31 +155,31 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   await joinGroup(worker.ports, groupPath, 'third@example.test');
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(screen.findByText('3 membros · admin: owner')).resolves.toBeVisible();
-  const members = panelSection(copy.member.partners);
+  const members = panelSection(screenCopy.member.partners);
   const partnerRow = within(members).getByText(PARTNER_EMAIL).closest('tr') ?? members;
-  fireEvent.click(within(partnerRow).getByRole('button', { name: copy.member.makeAdmin }));
+  fireEvent.click(within(partnerRow).getByRole('button', { name: screenCopy.member.makeAdmin }));
   await expect(screen.findByText('3 membros · admin: owner, partner')).resolves.toBeVisible();
-  const thirdRow = within(panelSection(copy.member.partners))
+  const thirdRow = within(panelSection(screenCopy.member.partners))
     .getByText('third@example.test')
     .closest('tr');
   const confirm = await openAlertDialog(
     thirdRow ?? document.body,
     copy.action.remove,
-    copy.member.remove,
+    screenCopy.member.remove,
   );
   expect(within(confirm).getByText(removeMemberText('third'))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText('2 membros · admin: owner, partner')).resolves.toBeVisible();
-  const ownerRow = within(panelSection(copy.member.partners))
+  const ownerRow = within(panelSection(screenCopy.member.partners))
     .getByText('owner@example.test')
     .closest('tr');
   fireEvent.click(
-    within(ownerRow ?? document.body).getByRole('button', { name: copy.member.makePartner }),
+    within(ownerRow ?? document.body).getByRole('button', { name: screenCopy.member.makePartner }),
   );
-  await expect(screen.findByText(copy.member.roleNowPartner)).resolves.toBeVisible();
+  await expect(screen.findByText(screenCopy.member.roleNowPartner)).resolves.toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.edit })).toBeNull();
-  expect(screen.queryByRole('button', { name: copy.invitation.byEmail })).toBeNull();
-  expect(screen.queryByRole('button', { name: copy.member.makePartner })).toBeNull();
+  expect(screen.queryByRole('button', { name: screenCopy.invitation.byEmail })).toBeNull();
+  expect(screen.queryByRole('button', { name: screenCopy.member.makePartner })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -182,9 +189,9 @@ test('opens the admin action of a link and tells a partner the link is for admin
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   const settingsPath = `${groupPath.replace('/api', '')}/settings`;
   openApplication(`${settingsPath}${dialogSearch(AdminAction.ASSUMPTIONS)}`);
-  await expect(screen.findByText(copy.member.adminLinkTitle)).resolves.toBeVisible();
+  await expect(screen.findByText(screenCopy.member.adminLinkTitle)).resolves.toBeVisible();
   expect(screen.getByText(/Seu acesso aqui é de sócio: peça a owner/u)).toBeVisible();
-  expect(screen.queryByRole('button', { name: copy.assumption.edit })).toBeNull();
+  expect(screen.queryByRole('button', { name: screenCopy.assumption.edit })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
@@ -192,9 +199,9 @@ test('opens the invitation form for an admin who follows an invite link', async 
   const { groupPath } = await workerGroup();
   openApplication(`${groupPath.replace('/api', '')}/settings${dialogSearch(AdminAction.INVITE)}`);
   await expect(
-    screen.findByRole('dialog', { name: copy.invitation.byEmail }),
+    screen.findByRole('dialog', { name: screenCopy.invitation.byEmail }),
   ).resolves.toBeVisible();
-  expect(screen.queryByText(copy.member.adminLinkTitle)).toBeNull();
+  expect(screen.queryByText(screenCopy.member.adminLinkTitle)).toBeNull();
 });
 
 test('warns when the invitation e-mail came back and sends it again', async () => {
@@ -214,7 +221,7 @@ test('warns when the invitation e-mail came back and sends it again', async () =
     ),
   ).resolves.toBeVisible();
   delivery = InvitationDeliveryStatus.DELIVERED;
-  fireEvent.click(screen.getByRole('button', { name: copy.invitation.resend }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.invitation.resend }));
   await waitFor(() => {
     expect(screen.queryByText(/voltou\. Confira o endereço/u)).toBeNull();
   });
@@ -228,7 +235,7 @@ test('lists the decisions of the group with their rule, votes, and outcome', asy
   }
   serveLocalWorker(ports, 'first@example.test');
   openApplication(`/groups/${opportunity.groupId}/settings`);
-  const decisions = await screen.findByText(copy.decision.note);
+  const decisions = await screen.findByText(screenCopy.decision.note);
   const panel = decisions.closest('section') ?? document.body;
   expect(
     within(panel).getByRole('link', { name: /^Teto de lance de R\$\s56\.425,89 · lote /u }),
@@ -240,5 +247,5 @@ test('lists the decisions of the group with their rule, votes, and outcome', asy
 
 test('says when the group has not voted on anything yet', async () => {
   await openMembers();
-  expect(screen.getByText(copy.decision.empty)).toBeVisible();
+  expect(screen.getByText(screenCopy.decision.empty)).toBeVisible();
 });

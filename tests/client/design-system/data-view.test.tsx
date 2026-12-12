@@ -6,6 +6,7 @@ import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { noop } from '#source/client/design-system/noop';
 import { Tone } from '#source/client/design-system/tone';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { smallScreen } from '#tests/client/small-screen';
 import { coastCity, fakeLabel, sampleCity } from '#tests/support/fake';
@@ -17,8 +18,8 @@ const CARD_COUNT = 2;
 
 test('shows records as a table or as cards and only as cards on a small screen', () => {
   const columns = [
-    { label: copy.address.city, value: (row: string) => row },
-    { isNumeric: true, label: copy.address.neighborhood, value: (row: string) => row.length },
+    { label: screenCopy.address.city, value: (row: string) => row },
+    { isNumeric: true, label: screenCopy.address.neighborhood, value: (row: string) => row.length },
   ];
   const view = render(
     <DataView
@@ -48,7 +49,7 @@ function ChoosableTable(props: ChoosableTableProps): ReactNode {
   const [chosenKeys, setChosenKeys] = useState<ReadonlySet<string>>(new Set());
   return (
     <DataView
-      columns={[{ label: copy.address.city, value: (row: string) => row }]}
+      columns={[{ label: screenCopy.address.city, value: (row: string) => row }]}
       isTableOnly
       name="choosable"
       rowKey={(row) => row}

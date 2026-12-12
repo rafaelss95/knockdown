@@ -11,12 +11,13 @@ import { SimulationTool } from '#source/client/features/lot/simulation-tool';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { lotPath } from '#source/client/paths';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function GroupSimulationScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params.opportunityId ?? '';
   const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
-  usePageTitle(copy.scenario.simulateGroup);
+  usePageTitle(screenCopy.scenario.simulateGroup);
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
     <LoadedScreen loaded={loaded}>
@@ -32,10 +33,10 @@ export function GroupSimulationScreen(): ReactNode {
                 {copy.lot.name}
               </ButtonLink>
             }
-            subtitle={`${lot.opportunity.lot.address} · ${copy.scenario.simulationNote}`}
-            title={copy.scenario.simulateGroup}
+            subtitle={`${lot.opportunity.lot.address} · ${screenCopy.scenario.simulationNote}`}
+            title={screenCopy.scenario.simulateGroup}
           />
-          <Panel isTitleHidden look={PanelLook.PLAIN} title={copy.scenario.simulateGroup}>
+          <Panel isTitleHidden look={PanelLook.PLAIN} title={screenCopy.scenario.simulateGroup}>
             <SimulationTool lot={lot} opportunityId={opportunityId} />
           </Panel>
         </>

@@ -26,6 +26,7 @@ import {
   professionLabel,
   saleTermsPartLabel,
 } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
 import { ComparableReach } from '#source/domain/comparable';
 import { DebtKind, DebtPayer } from '#source/domain/debt';
@@ -92,8 +93,8 @@ function detailParts(activity: Activity): string[] {
       return [
         `${copy.import.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
         `${copy.funnel.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
-        `${copy.task.criticalOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
-        `${copy.today.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
+        `${screenCopy.task.criticalOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
+        `${screenCopy.today.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
         `${copy.notification.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
       ];
     case ActivityKind.DEAL_CHANGED:
@@ -101,7 +102,7 @@ function detailParts(activity: Activity): string[] {
         labelOf(activity, 'change', Object.values(DealChange), dealChangeLabel),
         textOf(activity, 'person'),
         labelOf(activity, 'role', Object.values(MemberRole), roleLabel),
-        labeledMoney(activity, 'maximumContributionInCents', copy.deal.maximumContribution),
+        labeledMoney(activity, 'maximumContributionInCents', screenCopy.deal.maximumContribution),
         labelOf(activity, 'shareMode', Object.values(ShareMode), shareModeLabel),
         labelOf(
           activity,
@@ -149,7 +150,7 @@ function detailParts(activity: Activity): string[] {
         labeledMoney(activity, 'salePriceInCents', copy.lot.salePrice),
         labelOf(activity, 'salePriceEvidence', Object.values(EvidenceClass), evidenceLabel),
         textOf(activity, 'salePriceSource'),
-        labeledCount(activity, 'monthsToSale', copy.scenario.monthsToSale),
+        labeledCount(activity, 'monthsToSale', screenCopy.scenario.monthsToSale),
         labeledMoney(activity, 'plannedBidInCents', copy.bid.planned),
       ];
     case ActivityKind.SETTINGS_CHANGED:

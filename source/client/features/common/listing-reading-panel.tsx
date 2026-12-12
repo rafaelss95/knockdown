@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import type { ListingReading } from '#source/client/listing-reading';
-import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { FormSection } from '#source/client/design-system/form-section';
 import { Alignment, Stack } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { ReadingState } from '#source/client/listing-reading';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { filledFromReadingText } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingReadingResultStatus } from '#source/domain/listing-reading';
@@ -20,12 +20,12 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
     return null;
   }
   return (
-    <FormSection isTitleHidden title={copy.reading.title}>
+    <FormSection isTitleHidden title={screenCopy.reading.title}>
       <LiveRegion isVisible>{note}</LiveRegion>
       {isPasteShown(reading.resultStatus()) ? (
         <>
           <TextAreaField
-            label={copy.reading.pasteLabel}
+            label={screenCopy.reading.pasteLabel}
             maximumLength={textLimits[TextKind.PAGE].maximumLength}
             name="listingText"
             onChange={(text) => {
@@ -43,7 +43,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
               }}
               size={ButtonSize.SMALL}
             >
-              {copy.reading.readText}
+              {screenCopy.reading.readText}
             </Button>
           </Stack>
         </>
@@ -74,17 +74,19 @@ function isReading(state: ReadingState): boolean {
 
 function readingText(reading: ListingReading): string | null {
   if (isReading(reading.state())) {
-    return copy.reading.now;
+    return screenCopy.reading.now;
   }
   switch (reading.resultStatus()) {
     case ListingReadingResultStatus.EMPTY:
-      return copy.reading.empty;
+      return screenCopy.reading.empty;
     case ListingReadingResultStatus.FAILED:
-      return copy.reading.failed;
+      return screenCopy.reading.failed;
     case ListingReadingResultStatus.READ:
       return filledFromReadingText(
         reading.suggestions().length,
-        reading.isFromText() ? copy.reading.textSourceName : copy.reading.linkSourceName,
+        reading.isFromText()
+          ? screenCopy.reading.textSourceName
+          : screenCopy.reading.linkSourceName,
       );
     case null:
       return null;

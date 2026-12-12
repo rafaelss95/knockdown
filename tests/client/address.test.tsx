@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { GroupWithHouse } from '#tests/support/api-client';
 import { copy } from '#source/client/copy';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { groupWithHouse } from '#tests/support/api-client';
 
@@ -42,7 +43,9 @@ test('keeps a dialog route on the page that has the dialog', async () => {
 test('writes the lot filters back in their canonical form', async () => {
   const { groupId } = await groupWithLot();
   openApplication(`/groups/${groupId}?page=abc&bedrooms=-3&district=Centro&dialog=filters`);
-  await expect(screen.findByRole('dialog', { name: copy.filter.title })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('dialog', { name: screenCopy.filter.title }),
+  ).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe('?neighborhood=Centro&dialog=filters');
   });

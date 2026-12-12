@@ -38,6 +38,7 @@ import {
   debtPeriodLabel,
   debtPaymentStatusLabel,
 } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { likelihoodReasonText } from '#source/client/texts/sentences';
 import {
   DebtKind,
@@ -65,9 +66,9 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const [kind, setKind] = useState<DebtKind | null>(DebtKind.MUNICIPAL_PROPERTY_TAX);
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.debt.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.debt.title}>
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-        {copy.debt.propertyTaxSteps}
+        {screenCopy.debt.propertyTaxSteps}
       </Paragraph>
       <DebtsSummary
         onRemove={async (debtId) =>
@@ -76,26 +77,26 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         view={props.view}
       />
       <FormDialog
-        doneText={copy.debt.added}
+        doneText={screenCopy.debt.added}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => recordDebt(props.view.opportunity.id, debtFrom(form)))
         }
         problems={action.problems()}
         route="new-debt"
-        title={copy.debt.add}
+        title={screenCopy.debt.add}
         triggerIcon={PlusIcon}
-        triggerLabel={copy.debt.add}
+        triggerLabel={screenCopy.debt.add}
       >
         <LinkField
-          hint={copy.debt.linkHint}
+          hint={screenCopy.debt.linkHint}
           isRequired
-          label={copy.debt.link}
+          label={screenCopy.debt.link}
           maximumLength={textLimits[TextKind.LINK].maximumLength}
           name="source"
         />
         <SelectField
-          label={copy.debt.kind}
+          label={screenCopy.debt.kind}
           name="kind"
           onChange={(value) => {
             setKind(enumValue(Object.values(DebtKind), value));
@@ -105,7 +106,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         />
         <OtherDebtField kind={kind} />
         <FieldRow>
-          <NumberField hint={copy.debt.yearHint} label={copy.debt.year} name="year" />
+          <NumberField hint={screenCopy.debt.yearHint} label={screenCopy.debt.year} name="year" />
           <DateField
             hint={copy.common.referenceDateHint}
             isRequired
@@ -115,25 +116,25 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         </FieldRow>
         <FieldRow>
           <MoneyField
-            hint={copy.debt.principalHint}
+            hint={screenCopy.debt.principalHint}
             isRequired
-            label={copy.debt.principal}
+            label={screenCopy.debt.principal}
             name="principal"
           />
-          <MoneyField label={copy.debt.fine} name="fine" />
-          <MoneyField label={copy.debt.interest} name="interest" />
+          <MoneyField label={screenCopy.debt.fine} name="fine" />
+          <MoneyField label={screenCopy.debt.interest} name="interest" />
         </FieldRow>
         <FieldRow>
           <SelectField
             defaultValue={DebtPaymentStatus.OPEN}
-            label={copy.debt.paymentStatus}
+            label={screenCopy.debt.paymentStatus}
             name="paymentStatus"
             options={debtPaymentStatusOptions}
           />
           <SelectField
             defaultValue={DebtPayer.BUYER}
-            hint={copy.debt.payerHint}
-            label={copy.debt.payer}
+            hint={screenCopy.debt.payerHint}
+            label={screenCopy.debt.payer}
             name="payer"
             options={debtPayerOptions}
           />
@@ -157,12 +158,13 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
         </Fragment>
       ))}
       <Paragraph size={TextSize.BODY}>
-        {copy.debt.buyerTitle}: {formatMoney(props.view.analysis.debtLine?.amountInCents ?? 0)}
+        {screenCopy.debt.buyerTitle}:{' '}
+        {formatMoney(props.view.analysis.debtLine?.amountInCents ?? 0)}
       </Paragraph>
     </>
   ) : (
     <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-      {copy.debt.empty}
+      {screenCopy.debt.empty}
     </Paragraph>
   );
 }
@@ -181,16 +183,16 @@ function DebtItem(props: DebtItemProps): ReactNode {
         <Text isNumeric>{formatMoney(props.entry.totalInCents)}</Text>
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-        {copy.debt.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.debt.fine}{' '}
-        {formatMoney(props.entry.debt.fineInCents)} · {copy.debt.interest}{' '}
-        {formatMoney(props.entry.debt.interestInCents)} ·{' '}
-        {debtPaymentStatusLabel(props.entry.debt.paymentStatus)} · {copy.debt.payer}:{' '}
+        {screenCopy.debt.principal} {formatMoney(props.entry.debt.principalInCents)} ·{' '}
+        {screenCopy.debt.fine} {formatMoney(props.entry.debt.fineInCents)} ·{' '}
+        {screenCopy.debt.interest} {formatMoney(props.entry.debt.interestInCents)} ·{' '}
+        {debtPaymentStatusLabel(props.entry.debt.paymentStatus)} · {screenCopy.debt.payer}:{' '}
         {debtPayerLabel(props.entry.debt.payer)} · {copy.common.referenceDate}{' '}
         {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.lot.source}:{' '}
         {props.entry.debt.source}
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={likelihoodTone(likelihood.likelihood)}>
-        {copy.debt.likelihood}:{' '}
+        {screenCopy.debt.likelihood}:{' '}
         <Text weight={TextWeight.SEMIBOLD}>{debtLikelihoodLabel(likelihood.likelihood)}</Text>,{' '}
         {likelihoodReasonText(likelihood.reason)}.
       </Paragraph>
@@ -261,7 +263,7 @@ function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
       return (
         <TextField
           isRequired
-          label={copy.debt.otherWhat}
+          label={screenCopy.debt.otherWhat}
           maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="description"
         />

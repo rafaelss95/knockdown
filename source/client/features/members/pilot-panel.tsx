@@ -6,6 +6,7 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { formatCalendarDate, formatPercent } from '#source/client/format';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { hoursText } from '#source/client/texts/sentences';
 
 export function PilotPanel(props: PilotPanelProps): ReactNode {
@@ -18,7 +19,7 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
       },
       { label: copy.funnel.medianDecision, value: hoursText(metrics.medianDecisionHours) },
       {
-        label: copy.scenario.confirmedInputs,
+        label: screenCopy.scenario.confirmedInputs,
         value: formatPercent(metrics.confirmedInputShareInBasisPoints),
       },
       { label: copy.bid.aboveCeilingTitle, value: String(metrics.bidsAboveCeilingCount) },
@@ -29,7 +30,7 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
       <FigureList
         figures={figures().map((figure) => ({
           label: figure.label,
-          value: figure.value.length === 0 ? copy.verdict.calculationPending : figure.value,
+          value: figure.value.length === 0 ? screenCopy.verdict.calculationPending : figure.value,
         }))}
       />
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>

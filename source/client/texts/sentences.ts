@@ -12,6 +12,7 @@ import {
   taskLabel,
 } from '#source/client/texts/group-labels';
 import { checklistLabel, lotFieldLabel, professionLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { AfterAuctionStep } from '#source/domain/after-auction';
 import { LikelihoodReason } from '#source/domain/debt';
 import { DecisionOutcome, DecisionSubject } from '#source/domain/decision';
@@ -424,7 +425,7 @@ export function answerText(isTrue: boolean | null): string {
   if (isTrue == null) {
     return copy.common.emptyCell;
   }
-  return isTrue ? copy.decision.answerFor : copy.decision.answerAgainst;
+  return isTrue ? screenCopy.decision.answerFor : screenCopy.decision.answerAgainst;
 }
 
 export function suggestionSourceText(origin: string, quote: string): string {
@@ -478,7 +479,7 @@ export function defaultPlaceholder(text: string): string {
 export function choiceSummary(labels: readonly string[]): string {
   const [first] = labels;
   if (first == null) {
-    return copy.filter.anyChoice;
+    return screenCopy.filter.anyChoice;
   }
   const joined = labels.join(', ');
   if (joined.length <= CHOICE_SUMMARY_LENGTH) {
@@ -554,7 +555,7 @@ export function suggestedSaleNote(discountInBasisPoints: number): string {
 }
 
 export function filterCountText(count: number): string {
-  return count === 0 ? copy.filter.title : `${copy.filter.title} · ${String(count)}`;
+  return count === 0 ? screenCopy.filter.title : `${screenCopy.filter.title} · ${String(count)}`;
 }
 
 export function auctionSoonText(dayCount: number): string {
@@ -562,7 +563,7 @@ export function auctionSoonText(dayCount: number): string {
 }
 
 export function sortText(orderLabel: string): string {
-  return `${copy.filter.sort}: ${orderLabel}`;
+  return `${screenCopy.filter.sort}: ${orderLabel}`;
 }
 
 export function auctionWithinText(dayCount: number): string {
@@ -611,7 +612,7 @@ export function countAtLeastText(count: number): string {
 }
 
 export function floorText(floorNumber: number): string {
-  return floorNumber === 0 ? copy.property.groundFloor : `${String(floorNumber)}º andar`;
+  return floorNumber === 0 ? screenCopy.property.groundFloor : `${String(floorNumber)}º andar`;
 }
 
 export function recordAlertText(alert: RecordAlert): string {

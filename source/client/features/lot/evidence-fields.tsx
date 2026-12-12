@@ -4,6 +4,7 @@ import { FieldRow } from '#source/client/design-system/form-section';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { evidenceLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -17,7 +18,7 @@ export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
     <FieldRow>
       <SelectField
         defaultValue={props.evidenceClass}
-        label={copy.review.evidence}
+        label={screenCopy.review.evidence}
         name="evidence"
         options={evidenceOptions}
       />

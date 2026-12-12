@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
-import { copy, rangeText } from '#source/client/copy';
+import { rangeText } from '#source/client/copy';
 import { filterChips } from '#source/client/filter-chips';
 import { lotSourceLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   bathroomCountText,
   bedroomCountText,
@@ -54,9 +55,9 @@ test('turns every active filter into a chip that removes only itself', () => {
     'Apartamento',
     expect.any(String),
     'Estado: Tocantins',
-    `${copy.address.city}: ${sampleCity}`,
-    `${copy.address.city}: ${otherCity}`,
-    `${copy.address.neighborhood}: ${otherNeighborhood}`,
+    `${screenCopy.address.city}: ${sampleCity}`,
+    `${screenCopy.address.city}: ${otherCity}`,
+    `${screenCopy.address.neighborhood}: ${otherNeighborhood}`,
     'Leilão em até 7 dias',
     expect.stringMatching(/^Preço: até R\$\s300\.000$/u),
     'Área: a partir de 50,00 m²',
@@ -64,10 +65,10 @@ test('turns every active filter into a chip that removes only itself', () => {
     'Quartos: 2 ou mais',
     'Banheiros: 2 ou mais',
     'Vagas de garagem: 1 ou mais',
-    copy.property.groundFloor,
-    copy.filter.elevatorChip,
-    copy.filter.awaitingMyVoteChip,
-    copy.filter.unknownKeptChip,
+    screenCopy.property.groundFloor,
+    screenCopy.filter.elevatorChip,
+    screenCopy.filter.awaitingMyVoteChip,
+    screenCopy.filter.unknownKeptChip,
   ]);
   expect(chips[0]?.remaining.verdicts).toEqual([Verdict.LOSS]);
   expect(chips[6]?.remaining.cities).toEqual([otherCity]);

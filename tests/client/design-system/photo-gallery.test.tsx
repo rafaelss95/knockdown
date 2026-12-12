@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { galleryLabels } from '#source/client/features/lot/lot-photos';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText } from '#source/client/texts/sentences';
 import { markupProblems } from '#tests/client/clean-markup';
 
@@ -26,10 +26,10 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
   expect(screen.getByText('1 / 3').closest('[data-side]')).toHaveAttribute('data-side', 'end');
-  expect(screen.getByText(copy.photo.zoom)).toBeVisible();
+  expect(screen.getByText(screenCopy.photo.zoom)).toBeVisible();
   const trigger = screen.getByRole('button', { name: openPhotosText(photos.length) });
   fireEvent.click(trigger);
-  const viewer = await screen.findByRole('dialog', { name: copy.photo.title });
+  const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
   expect(within(viewer).getByText('legenda sala')).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.keyDown(document, { key: 'ArrowRight' });
@@ -41,9 +41,9 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   fireEvent.keyDown(document, { key: 'ArrowLeft' });
   fireEvent.keyDown(document, { key: 'ArrowLeft' });
   expect(within(viewer).getByText('legenda quarto')).toBeVisible();
-  fireEvent.click(within(viewer).getByRole('button', { name: copy.photo.next }));
+  fireEvent.click(within(viewer).getByRole('button', { name: screenCopy.photo.next }));
   expect(within(viewer).getByText('legenda sala')).toBeVisible();
-  fireEvent.click(within(viewer).getByRole('button', { name: copy.photo.previous }));
+  fireEvent.click(within(viewer).getByRole('button', { name: screenCopy.photo.previous }));
   fireEvent.click(within(viewer).getByRole('button', { name: '2 / 3' }));
   expect(within(viewer).getByText('legenda cozinha')).toBeVisible();
   fireEvent.keyDown(document, { key: 'Enter' });
@@ -76,8 +76,8 @@ test('shows one photo without arrows and nothing when every photo fails', async 
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: openPhotosText(1) }));
-  const viewer = await screen.findByRole('dialog', { name: copy.photo.title });
-  expect(within(viewer).queryByRole('button', { name: copy.photo.next })).toBeNull();
+  const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
+  expect(within(viewer).queryByRole('button', { name: screenCopy.photo.next })).toBeNull();
   expect(within(viewer).queryByRole('link')).toBeNull();
   fireEvent.error(within(viewer).getByAltText('Foto sala'));
   await waitFor(() => {

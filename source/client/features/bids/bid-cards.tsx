@@ -14,6 +14,7 @@ import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/for
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { registeredText } from '#source/client/texts/sentences';
 
 export function BidCards(props: BidCardsProps): ReactNode {
@@ -34,8 +35,8 @@ function BidCard(props: BidCardProps): ReactNode {
       href={lotPath(opportunity.id)}
       label={opportunity.lot.address}
       photo={{
-        alt: `${copy.photo.caption} ${lotTitle(opportunity.lot)}`,
-        missingText: copy.photo.missing,
+        alt: `${screenCopy.photo.caption} ${lotTitle(opportunity.lot)}`,
+        missingText: screenCopy.photo.missing,
         source: opportunity.lot.photoLink,
       }}
     >
@@ -58,9 +59,9 @@ function BidCard(props: BidCardProps): ReactNode {
       <FigureList
         figures={[
           { label: copy.group.value, value: formatMoney(bid.amountInCents) },
-          { label: copy.deal.myShare, value: myShareText(props.item) },
-          { label: copy.verdict.ceiling, value: moneyOrDash(bid.ceilingInCents) },
-          { label: copy.verdict.profit, value: moneyOrDash(bid.profitInCents) },
+          { label: screenCopy.deal.myShare, value: myShareText(props.item) },
+          { label: screenCopy.verdict.ceiling, value: moneyOrDash(bid.ceilingInCents) },
+          { label: screenCopy.verdict.profit, value: moneyOrDash(bid.profitInCents) },
           { label: copy.bid.bidder, value: props.item.bidderName ?? copy.bid.bidderPending },
         ]}
       />

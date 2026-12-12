@@ -9,6 +9,7 @@ import {
   purchaseStructureLabel,
   shareModeLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { moveLotsTitle } from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
@@ -51,7 +52,7 @@ function appHeader(): HTMLElement {
 
 async function auctionVoteShown(tone: string): Promise<void> {
   await waitFor(() => {
-    const auction = within(panelSection(copy.decision.voting))
+    const auction = within(panelSection(screenCopy.decision.voting))
       .getByText(decisionSubjectLabel(DecisionSubject.ENTER_AUCTION), { selector: '.text' })
       .closest('li');
     expect(
@@ -63,22 +64,26 @@ async function auctionVoteShown(tone: string): Promise<void> {
 }
 test('shows the deal of the group with the pocket limits, tasks, and records', async () => {
   await openReferenceLot();
-  const deal = panelSection(copy.deal.title);
+  const deal = panelSection(screenCopy.deal.title);
   expect(within(deal).getAllByRole('listitem')).toHaveLength(DEAL_MEMBER_COUNT);
-  expect(deal).toHaveTextContent(copy.deal.limitingMember);
-  expect(panelSection(copy.verdict.ceiling)).toHaveTextContent(copy.verdict.pocketBidLimit);
-  const simulation = await openDialog(deal, copy.scenario.simulateGroup);
+  expect(deal).toHaveTextContent(screenCopy.deal.limitingMember);
+  expect(panelSection(screenCopy.verdict.ceiling)).toHaveTextContent(
+    screenCopy.verdict.pocketBidLimit,
+  );
+  const simulation = await openDialog(deal, screenCopy.scenario.simulateGroup);
   expect(within(simulation).getByLabelText('Membro 1 · Aporte máximo (R$)')).toHaveValue(
     '40.000,00',
   );
-  fireEvent.click(within(simulation).getByRole('button', { name: copy.scenario.runSimulation }));
+  fireEvent.click(
+    within(simulation).getByRole('button', { name: screenCopy.scenario.runSimulation }),
+  );
   await expect(
-    within(simulation).findByRole('heading', { name: copy.scenario.simulationResult }),
+    within(simulation).findByRole('heading', { name: screenCopy.scenario.simulationResult }),
   ).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.keyDown(simulation, { key: 'Escape' });
   await dialogClosed();
-  expect(panelSection(copy.task.title)).toHaveTextContent(copy.task.reason);
+  expect(panelSection(screenCopy.task.title)).toHaveTextContent(screenCopy.task.reason);
   expect(panelSection(copy.common.history)).toHaveTextContent('list.csv');
   expect(panelSection(copy.lot.activity)).toHaveTextContent('Mostrar os');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -87,37 +92,37 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
 test('joins the deal, sets the shares, and changes a member', async () => {
   await openNewLot();
   fireEvent.click(
-    within(panelSection(copy.deal.title)).getByRole('button', { name: copy.deal.join }),
+    within(panelSection(screenCopy.deal.title)).getByRole('button', { name: screenCopy.deal.join }),
   );
-  const edit = await within(panelSection(copy.deal.title)).findByRole('button', {
+  const edit = await within(panelSection(screenCopy.deal.title)).findByRole('button', {
     name: 'Alterar owner',
   });
   const form = await openDialog(edit.closest('li') ?? document.body, 'Alterar owner');
   typeInto(within(form).getByLabelText('Aporte máximo (R$)'), '40.000,00');
-  await chooseOption(within(form).getByLabelText(copy.member.role), copy.bid.bidder);
+  await chooseOption(within(form).getByLabelText(screenCopy.member.role), copy.bid.bidder);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(within(panelSection(copy.deal.title)).getByRole('listitem')).toHaveTextContent(
+    expect(within(panelSection(screenCopy.deal.title)).getByRole('listitem')).toHaveTextContent(
       'owner · Titular do lance',
     );
   });
   await chooseOption(
-    within(panelSection(copy.deal.title)).getByLabelText(copy.deal.shareMode),
+    within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
     'Proporcional ao aporte máximo',
   );
   await waitFor(() => {
     expect(
-      within(panelSection(copy.deal.title)).getByLabelText(copy.deal.shareMode),
+      within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
     ).toHaveTextContent(shareModeLabel(ShareMode.PROPORTIONAL));
   });
   await chooseOption(
-    within(panelSection(copy.deal.title)).getByLabelText(copy.deal.shareMode),
+    within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
     'Percentuais digitados',
   );
   await waitFor(() => {
-    expect(panelSection(copy.deal.title)).toHaveTextContent(
+    expect(panelSection(screenCopy.deal.title)).toHaveTextContent(
       'As cotas digitadas precisam somar 100,00%. Faltam:',
     );
   });
@@ -126,34 +131,34 @@ test('joins the deal, sets the shares, and changes a member', async () => {
 
 test('records the purchase structure and a vote to enter the auction', async () => {
   await openNewLot();
-  const terms = await openDialog(panelSection(copy.deal.terms), copy.deal.editTerms);
+  const terms = await openDialog(panelSection(screenCopy.deal.terms), screenCopy.deal.editTerms);
   await chooseOption(
-    within(terms).getByLabelText(copy.deal.purchaseStructure),
+    within(terms).getByLabelText(screenCopy.deal.purchaseStructure),
     'Uma empresa dos membros',
   );
-  typeInto(within(terms).getByLabelText(copy.deal.exitRule), 'Vende ao grupo');
+  typeInto(within(terms).getByLabelText(screenCopy.deal.exitRule), 'Vende ao grupo');
   fireEvent.click(within(terms).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(panelSection(copy.deal.terms)).toHaveTextContent('Vende ao grupo');
+    expect(panelSection(screenCopy.deal.terms)).toHaveTextContent('Vende ao grupo');
   });
-  expect(panelSection(copy.deal.terms)).toHaveTextContent(
+  expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(
     purchaseStructureLabel(PurchaseStructure.COMPANY),
   );
-  const auctionVote = within(panelSection(copy.decision.voting)).getByRole('group', {
+  const auctionVote = within(panelSection(screenCopy.decision.voting)).getByRole('group', {
     name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
   });
-  fireEvent.click(within(auctionVote).getByRole('button', { name: copy.decision.voteFor }));
+  fireEvent.click(within(auctionVote).getByRole('button', { name: screenCopy.decision.voteFor }));
   await auctionVoteShown('success');
   fireEvent.click(
     within(
-      within(panelSection(copy.decision.voting)).getByRole('group', {
+      within(panelSection(screenCopy.decision.voting)).getByRole('group', {
         name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
       }),
-    ).getByRole('button', { name: copy.decision.voteAgainst }),
+    ).getByRole('button', { name: screenCopy.decision.voteAgainst }),
   );
   await auctionVoteShown('danger');
-  expect(panelSection(copy.decision.voting)).toHaveTextContent(
+  expect(panelSection(screenCopy.decision.voting)).toHaveTextContent(
     outcomeLabel(DecisionOutcome.REJECTED),
   );
 });
@@ -258,10 +263,12 @@ test('votes on the group ceiling and shows it frozen once everyone approves', as
     { name: /^Votar no teto de R\$\s56\.425,89$/u },
     { timeout: PAGE_TIMEOUT_IN_MILLISECONDS },
   );
-  expect(panelSection(copy.decision.voting)).toHaveTextContent('Teto de lance de R$ 56.425,89');
-  fireEvent.click(within(ceilingVote).getByRole('button', { name: copy.decision.voteFor }));
+  expect(panelSection(screenCopy.decision.voting)).toHaveTextContent(
+    'Teto de lance de R$ 56.425,89',
+  );
+  fireEvent.click(within(ceilingVote).getByRole('button', { name: screenCopy.decision.voteFor }));
   await expect(
-    within(panelSection(copy.decision.voting)).findByText(
+    within(panelSection(screenCopy.decision.voting)).findByText(
       /^Teto de R\$\s56\.425,89 aprovado em \d{2}\/\d{2} · número congelado$/u,
     ),
   ).resolves.toBeVisible();

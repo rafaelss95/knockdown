@@ -10,6 +10,7 @@ import {
   TextSize,
   TextWeight,
 } from '#source/client/design-system/typography';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 
 test('writes paragraphs and inline text on the type scale', () => {
@@ -73,8 +74,8 @@ test('paints text in every tone of the palette', () => {
 
 test('ranks headings from the page title down and gives them a semibold default', () => {
   const levels = [
-    [HeadingLevel.ONE, copy.filter.title, TextSize.DISPLAY],
-    [HeadingLevel.TWO, copy.address.city, TextSize.TITLE],
+    [HeadingLevel.ONE, screenCopy.filter.title, TextSize.DISPLAY],
+    [HeadingLevel.TWO, screenCopy.address.city, TextSize.TITLE],
     [HeadingLevel.THREE, copy.common.reason, TextSize.MEDIUM],
     [HeadingLevel.FOUR, copy.action.move, TextSize.SMALL],
   ] as const;

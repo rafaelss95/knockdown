@@ -11,6 +11,7 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { formText } from '#source/client/forms';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 const DocumentsFields = lazy(async () =>
   import('#source/client/features/lot/documents-fields').then((module) => ({
@@ -23,9 +24,9 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const { opportunity } = props.view;
   const documents = [
     { label: copy.lot.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
-    { label: copy.reading.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },
+    { label: screenCopy.reading.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },
     {
-      label: copy.reading.recordLink,
+      label: screenCopy.reading.recordLink,
       link: opportunity.propertyRecordLink,
       name: 'propertyRecordLink',
     },

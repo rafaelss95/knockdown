@@ -614,13 +614,13 @@ Why: a member can share a link to a list with filters or to an open dialog, and 
 
 `npm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
 
-- The first script: 185 kB.
+- The first script: 180 kB.
 - The first stylesheet: 10 kB.
 - Each chunk loaded on demand: 45 kB.
 - Each font file: 35 kB.
-- The first load, the first script and the stylesheets plus every font: 255 kB.
+- The first load, the first script and the stylesheets plus every font: 250 kB.
 
-Each budget sits at the size it guards rounded up to the next 5 kB, so growth shows up at once. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts, and the toasts, which load with the first one. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. Lowering a budget needs no decision. Raising one needs the owner.
+Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, and the toasts, which load with the first one. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. Lowering a budget needs no decision. Raising one needs the owner.
 
 Why: the first script had grown to 218.8 kB against a 220 kB budget, and nothing watched the stylesheet total, the fonts, or the sum. A budget per part names the part that grew.
 

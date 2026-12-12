@@ -29,6 +29,7 @@ import { formatMoney, moneyOrDash } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { bidsSummaryText } from '#source/client/texts/sentences';
 
 function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
@@ -39,16 +40,16 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
       label: copy.group.value,
       value: (item) => formatMoney(item.bid.amountInCents),
     },
-    { isNumeric: true, label: copy.deal.myShare, value: (item) => myShareText(item) },
+    { isNumeric: true, label: screenCopy.deal.myShare, value: (item) => myShareText(item) },
     { label: copy.bid.bidder, value: (item) => item.bidderName ?? copy.bid.bidderPending },
     {
       isNumeric: true,
-      label: copy.verdict.ceiling,
+      label: screenCopy.verdict.ceiling,
       value: (item) => moneyOrDash(item.bid.ceilingInCents),
     },
     {
       isNumeric: true,
-      label: copy.verdict.profit,
+      label: screenCopy.verdict.profit,
       value: (item) => moneyOrDash(item.bid.profitInCents),
     },
     {

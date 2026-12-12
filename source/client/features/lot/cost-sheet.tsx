@@ -32,6 +32,7 @@ import {
   evidenceLabel,
   timingLabel,
 } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -53,7 +54,7 @@ export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>
     props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.cost.sheet}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.cost.sheet}>
       <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
         {props.analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
@@ -80,7 +81,7 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
         onView={props.onView}
         opportunityId={props.opportunityId}
         row={{
-          badge: props.line.isItemized ? copy.cost.partOfAggregate : null,
+          badge: props.line.isItemized ? screenCopy.cost.partOfAggregate : null,
           fill: evidenceFill(props.line.evidence.evidenceClass),
           note: [
             costGroupLabel(props.line.group),
@@ -91,7 +92,7 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
           title: props.line.label,
           value:
             props.amountInCents == null
-              ? copy.verdict.calculationPending
+              ? screenCopy.verdict.calculationPending
               : formatMoney(props.amountInCents),
         }}
       />
@@ -108,7 +109,7 @@ function DebtCostLine(props: DebtCostLineProps): ReactNode {
   return (
     <List.Item>
       <Paragraph size={TextSize.SMALL}>
-        <Text weight={TextWeight.SEMIBOLD}>{copy.debt.buyerTitle}</Text>{' '}
+        <Text weight={TextWeight.SEMIBOLD}>{screenCopy.debt.buyerTitle}</Text>{' '}
         <Text tone={Emphasis.SOFT}>
           {costGroupLabel(props.line.group)} · {evidenceLabel(props.line.evidence.evidenceClass)}
         </Text>{' '}
@@ -123,9 +124,9 @@ function AggregateNote(props: AggregateNoteProps): ReactNode {
     case CostLineKind.AGGREGATE:
       return (
         <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {copy.cost.aggregateTotal} {formatMoney(props.line.amountInCents)} ·{' '}
-          {copy.cost.aggregateItemized} {formatMoney(props.itemizedInCents)} ·{' '}
-          {copy.cost.aggregateLeft} {formatMoney(props.amountInCents)}
+          {screenCopy.cost.aggregateTotal} {formatMoney(props.line.amountInCents)} ·{' '}
+          {screenCopy.cost.aggregateItemized} {formatMoney(props.itemizedInCents)} ·{' '}
+          {screenCopy.cost.aggregateLeft} {formatMoney(props.amountInCents)}
         </Paragraph>
       );
     case CostLineKind.FIXED:
@@ -142,7 +143,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
   const { line } = props;
   return (
     <FormDialog
-      doneText={copy.cost.lineSaved}
+      doneText={screenCopy.cost.lineSaved}
       isSaving={action.isSaving()}
       onSubmit={async (form) =>
         action.run(async () =>
@@ -162,9 +163,9 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
           </Button>
         )
       }
-      title={line?.label ?? copy.cost.addLine}
+      title={line?.label ?? screenCopy.cost.addLine}
       triggerIcon={PlusIcon}
-      triggerLabel={copy.cost.addLine}
+      triggerLabel={screenCopy.cost.addLine}
       triggerRow={props.row}
     >
       <TextField
@@ -177,13 +178,13 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       <FieldRow>
         <SelectField
           defaultValue={line?.group ?? CostGroup.ACQUISITION}
-          label={copy.cost.group}
+          label={screenCopy.cost.group}
           name="group"
           options={groupOptions}
         />
         <SelectField
           defaultValue={line?.kind ?? CostLineKind.FIXED}
-          label={copy.scenario.formula}
+          label={screenCopy.scenario.formula}
           name="kind"
           options={kindOptions}
         />
@@ -196,7 +197,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         />
         <SelectField
           defaultValue={line?.timing ?? CostTiming.BEFORE_SALE}
-          label={copy.cost.timing}
+          label={screenCopy.cost.timing}
           name="timing"
           options={timingOptions}
         />
@@ -207,7 +208,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       />
       <CheckboxField
         isDefaultChecked={line?.isItemized === true}
-        label={copy.cost.partOfAggregate}
+        label={screenCopy.cost.partOfAggregate}
         name="itemized"
         value="yes"
       />

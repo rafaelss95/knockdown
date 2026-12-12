@@ -32,6 +32,7 @@ import {
 import { FormError, formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { evidenceLabel, lotFieldLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { floorText } from '#source/client/texts/sentences';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
@@ -41,8 +42,8 @@ import { FieldProblem } from '#source/domain/lot-evidence';
 const FLOOR_DIGIT_COUNT = 2;
 const elevatorOptions = [
   { label: '-', value: '' },
-  { label: copy.decision.answerFor, value: '1' },
-  { label: copy.decision.answerAgainst, value: '0' },
+  { label: screenCopy.decision.answerFor, value: '1' },
+  { label: screenCopy.decision.answerAgainst, value: '0' },
 ] as const;
 const saleTypeOptions = [
   { label: '-', value: '' },
@@ -158,7 +159,7 @@ function FieldInput(props: FieldInputProps): ReactNode {
       return (
         <NumberField
           defaultValue={count}
-          hint={copy.property.floorHint}
+          hint={screenCopy.property.floorHint}
           label={copy.common.value}
           maximumLength={FLOOR_DIGIT_COUNT}
           name="value"
@@ -239,7 +240,7 @@ export function fieldValueText(field: LotField, value: LotFieldValue): string {
     case LotField.DISCOUNT:
       return formatPercent(value);
     case LotField.ELEVATOR:
-      return value > 0 ? copy.decision.answerFor : copy.decision.answerAgainst;
+      return value > 0 ? screenCopy.decision.answerFor : screenCopy.decision.answerAgainst;
     case LotField.FLOOR:
       return floorText(value);
     case LotField.PRIVATE_AREA:

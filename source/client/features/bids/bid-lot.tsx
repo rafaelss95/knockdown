@@ -10,6 +10,7 @@ import { formatCalendarDate, formatMoney } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import { paymentMethodLabel, stageLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { lotNumberText, registeredText } from '#source/client/texts/sentences';
 
 export function bidTermsText(bid: GroupBid['bid']): string {
@@ -30,7 +31,7 @@ export function BidLot(props: BidRowProps): ReactNode {
       <StretchedLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Thumbnail
-          alt={`${copy.photo.caption} ${lotTitle(opportunity.lot)}`}
+          alt={`${screenCopy.photo.caption} ${lotTitle(opportunity.lot)}`}
           source={opportunity.lot.photoLink}
         />
         <Stack gap={Space.XXSMALL}>

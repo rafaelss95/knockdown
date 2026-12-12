@@ -6,6 +6,7 @@ import { Button } from '#source/client/design-system/button';
 import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
 import { TextField } from '#source/client/design-system/text-field';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { smallScreen } from '#tests/client/small-screen';
 
 const FIELD_LENGTH = 60;
@@ -20,7 +21,7 @@ test('opens a dialog as a bottom sheet on a small screen and closes it from insi
     <Dialog
       onClose={closed}
       route={PLAIN_ROUTE}
-      title={copy.debt.add}
+      title={screenCopy.debt.add}
       triggerLabel={copy.action.move}
     >
       {(close) => (
@@ -31,7 +32,7 @@ test('opens a dialog as a bottom sheet on a small screen and closes it from insi
     </Dialog>,
   );
   fireEvent.click(screen.getByRole('button', { name: copy.action.move }));
-  const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
+  const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -49,8 +50,13 @@ test('shows a controlled dialog and a sheet on a small screen', async () => {
       <Dialog isOpen onOpenChange={changed} route={PLAIN_ROUTE} title={copy.common.reason}>
         <p>{copy.common.reason}</p>
       </Dialog>
-      <Sheet isOpen={false} onOpenChange={changed} route={PLAIN_ROUTE} title={copy.filter.title}>
-        <p>{copy.filter.title}</p>
+      <Sheet
+        isOpen={false}
+        onOpenChange={changed}
+        route={PLAIN_ROUTE}
+        title={screenCopy.filter.title}
+      >
+        <p>{screenCopy.filter.title}</p>
       </Sheet>
     </>,
   );
@@ -82,18 +88,18 @@ test('writes an open dialog into the route and closes it from there', async () =
   };
   const routed = (): ReactNode => (
     <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
-      <Dialog route={NEW_DEBT_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
+      <Dialog route={NEW_DEBT_ROUTE} title={screenCopy.debt.add} triggerLabel={screenCopy.debt.add}>
         <p>{copy.common.reason}</p>
       </Dialog>
     </DialogRouterProvider>
   );
   const { rerender } = render(routed());
-  fireEvent.click(screen.getByRole('button', { name: copy.debt.add }));
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
   expect(routes).toEqual([NEW_DEBT_ROUTE]);
   expect(registered).toEqual([NEW_DEBT_ROUTE]);
-  await expect(screen.findByRole('dialog', { name: copy.debt.add })).resolves.toBeVisible();
+  await expect(screen.findByRole('dialog', { name: screenCopy.debt.add })).resolves.toBeVisible();
   rerender(routed());
-  const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
+  const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
   expect(routes).toEqual([]);
   await waitFor(() => {
@@ -115,8 +121,13 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   };
   const { rerender } = render(
     <DialogRouterProvider value={router}>
-      <Sheet isOpen={false} onOpenChange={changed} route={MOVE_ROUTE} title={copy.filter.title}>
-        <p>{copy.filter.title}</p>
+      <Sheet
+        isOpen={false}
+        onOpenChange={changed}
+        route={MOVE_ROUTE}
+        title={screenCopy.filter.title}
+      >
+        <p>{screenCopy.filter.title}</p>
       </Sheet>
     </DialogRouterProvider>,
   );
@@ -126,12 +137,14 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   expect(router.close).not.toHaveBeenCalled();
   rerender(
     <DialogRouterProvider value={router}>
-      <Sheet isOpen onOpenChange={changed} route={MOVE_ROUTE} title={copy.filter.title}>
-        <p>{copy.filter.title}</p>
+      <Sheet isOpen onOpenChange={changed} route={MOVE_ROUTE} title={screenCopy.filter.title}>
+        <p>{screenCopy.filter.title}</p>
       </Sheet>
     </DialogRouterProvider>,
   );
-  await expect(screen.findByRole('dialog', { name: copy.filter.title })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('dialog', { name: screenCopy.filter.title }),
+  ).resolves.toBeVisible();
   expect(opened).toEqual([MOVE_ROUTE]);
   expect(dialogRoute('field', 'floor')).toBe('field.floor');
 });
@@ -145,7 +158,7 @@ test('locks a dialog form while it saves', async () => {
       }),
   );
   render(
-    <Dialog route={PLAIN_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
+    <Dialog route={PLAIN_ROUTE} title={screenCopy.debt.add} triggerLabel={screenCopy.debt.add}>
       {(close) => (
         <DialogForm.Root
           actions={
@@ -161,8 +174,8 @@ test('locks a dialog form while it saves', async () => {
       )}
     </Dialog>,
   );
-  fireEvent.click(screen.getByRole('button', { name: copy.debt.add }));
-  const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
+  fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
+  const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
   const form = dialog.querySelector('form') ?? dialog;
   fireEvent.submit(form);
   fireEvent.submit(form);
@@ -179,7 +192,7 @@ test('locks a dialog form while it saves', async () => {
     'true',
   );
   fireEvent.keyDown(dialog, { key: 'Escape' });
-  expect(screen.getByRole('dialog', { name: copy.debt.add })).toBeVisible();
+  expect(screen.getByRole('dialog', { name: screenCopy.debt.add })).toBeVisible();
   finish();
   await waitFor(() => {
     expect(form).not.toHaveAttribute('aria-busy');

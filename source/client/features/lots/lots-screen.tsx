@@ -38,6 +38,7 @@ import { formatPercent } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { groupLotsPath, importPath } from '#source/client/paths';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   emptySearchTitle,
   groupTargetChipText,
@@ -323,9 +324,9 @@ function SearchField(props: SearchFieldProps): ReactNode {
   const navigate = useNavigate();
   return (
     <SearchBox
-      clearLabel={copy.filter.clearSearch}
+      clearLabel={screenCopy.filter.clearSearch}
       defaultValue={props.filter.searchText}
-      label={copy.filter.search}
+      label={screenCopy.filter.search}
       maximumLength={textLimits[TextKind.LINE].maximumLength}
       name="search"
       onSearch={(searchText) => {
@@ -333,7 +334,7 @@ function SearchField(props: SearchFieldProps): ReactNode {
           props.listPath(listQuery({ ...props.filter, searchText }, FIRST_PAGE_NUMBER)),
         );
       }}
-      submitLabel={copy.filter.submit}
+      submitLabel={screenCopy.filter.submit}
     />
   );
 }
@@ -346,14 +347,14 @@ function emptyResults(
     return {
       clearLabel: copy.action.clearAll,
       clearPath: listPath(new URLSearchParams()),
-      text: copy.filter.empty,
+      text: screenCopy.filter.empty,
       title: copy.lot.title,
     };
   }
   return {
-    clearLabel: copy.filter.clearSearch,
+    clearLabel: screenCopy.filter.clearSearch,
     clearPath: listPath(listQuery({ ...filter, searchText: '' }, FIRST_PAGE_NUMBER)),
-    text: copy.filter.emptySearchHelp,
+    text: screenCopy.filter.emptySearchHelp,
     title: emptySearchTitle(filter.searchText),
   };
 }

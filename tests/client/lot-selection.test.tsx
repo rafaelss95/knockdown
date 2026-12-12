@@ -9,6 +9,7 @@ import {
   lotStatusLabel,
   funnelColumnLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   archiveTitle,
   moveLotsTitle,
@@ -247,7 +248,7 @@ test('opens the old address of the archived lots as the list with the archived f
     expect(window.location.pathname).toBe(`/groups/${groupId}`);
   });
   expect(window.location.search).toBe('?status=archived');
-  await expect(screen.findByText(copy.filter.empty)).resolves.toBeVisible();
+  await expect(screen.findByText(screenCopy.filter.empty)).resolves.toBeVisible();
 });
 
 function statusChip(): HTMLElement {

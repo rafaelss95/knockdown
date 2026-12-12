@@ -2,6 +2,7 @@ import type { ReviewSubject } from '#source/domain/review';
 import type { MissingInput } from '#source/domain/scenario';
 import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { LinkKind } from '#source/contract/shared';
 import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
 import { ComparableReach } from '#source/domain/comparable';
@@ -232,37 +233,37 @@ export function lotFieldLabel(field: LotField): string {
 export function listingFieldLabel(field: ListingField): string {
   switch (field) {
     case ListingField.ADDRESS:
-      return copy.address.street;
+      return screenCopy.address.street;
     case ListingField.APPRAISAL:
       return copy.lot.appraisal;
     case ListingField.BATHROOMS:
-      return copy.filter.bathrooms;
+      return screenCopy.filter.bathrooms;
     case ListingField.BEDROOMS:
-      return copy.filter.bedrooms;
+      return screenCopy.filter.bedrooms;
     case ListingField.CITY:
-      return copy.address.city;
+      return screenCopy.address.city;
     case ListingField.DESCRIPTION:
       return copy.common.description;
     case ListingField.FLOOR:
-      return copy.property.floor;
+      return screenCopy.property.floor;
     case ListingField.KIND:
-      return copy.property.kind;
+      return screenCopy.property.kind;
     case ListingField.NEIGHBORHOOD:
-      return copy.address.neighborhood;
+      return screenCopy.address.neighborhood;
     case ListingField.PARKING:
-      return copy.property.garage;
+      return screenCopy.property.garage;
     case ListingField.PRICE:
-      return copy.auction.firstStagePrice;
+      return screenCopy.auction.firstStagePrice;
     case ListingField.PRIVATE_AREA:
-      return copy.property.privateArea;
+      return screenCopy.property.privateArea;
     case ListingField.RECORD_NUMBER:
-      return copy.reading.recordNumberLabel;
+      return screenCopy.reading.recordNumberLabel;
     case ListingField.SALE_TYPE:
-      return copy.saleTerms.type;
+      return screenCopy.saleTerms.type;
     case ListingField.STATE:
-      return copy.address.state;
+      return screenCopy.address.state;
     case ListingField.TOTAL_AREA:
-      return copy.property.totalArea;
+      return screenCopy.property.totalArea;
   }
 }
 
@@ -271,7 +272,7 @@ export function missingInputLabel(missing: MissingInput): string {
     case ScenarioInput.COST_LINE:
       return missing.label;
     case ScenarioInput.MONTHS_TO_SALE:
-      return copy.scenario.monthsToSale;
+      return screenCopy.scenario.monthsToSale;
     case ScenarioInput.SALE_PRICE:
       return copy.lot.salePrice;
   }

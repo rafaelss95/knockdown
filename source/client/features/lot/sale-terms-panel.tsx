@@ -38,6 +38,7 @@ import {
   occupancyLabel,
   saleTermsPartLabel,
 } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { momentText } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Acceptance, Occupancy, SaleTermsProblem } from '#source/domain/sale-terms';
@@ -56,24 +57,24 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const terms = props.view.saleTerms;
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.saleTerms.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.saleTerms.title}>
       {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms} /> : null}
       <FormDialog
-        doneText={copy.saleTerms.saved}
+        doneText={screenCopy.saleTerms.saved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
         }
         problems={action.problems()}
         route="sale-terms"
-        title={copy.saleTerms.change}
+        title={screenCopy.saleTerms.change}
         triggerIcon={PenIcon}
-        triggerLabel={copy.saleTerms.change}
+        triggerLabel={screenCopy.saleTerms.change}
         triggerSize={ButtonSize.SMALL}
       >
         <TextField
           defaultValue={terms.auctioneer}
-          label={copy.auction.auctioneer}
+          label={screenCopy.auction.auctioneer}
           maximumLength={textLimits[TextKind.NAME].maximumLength}
           name="auctioneer"
         />
@@ -82,39 +83,39 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         ))}
         <TextField
           defaultValue={terms.commissionRule}
-          label={copy.deal.commissionRule}
+          label={screenCopy.deal.commissionRule}
           maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="commissionRule"
         />
         <TextAreaField
           defaultValue={terms.paymentRules}
-          label={copy.saleTerms.paymentRules}
+          label={screenCopy.saleTerms.paymentRules}
           maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="paymentRules"
         />
         <FieldRow>
           <SelectField
             defaultValue={terms.financingAcceptance}
-            label={copy.saleTerms.financingAcceptance}
+            label={screenCopy.saleTerms.financingAcceptance}
             name="financing"
             options={acceptanceOptions}
           />
           <SelectField
             defaultValue={terms.fgtsAcceptance}
-            label={copy.saleTerms.fgtsAcceptance}
+            label={screenCopy.saleTerms.fgtsAcceptance}
             name="fgts"
             options={acceptanceOptions}
           />
         </FieldRow>
         <SelectField
           defaultValue={terms.occupancy}
-          label={copy.saleTerms.occupancy}
+          label={screenCopy.saleTerms.occupancy}
           name="occupancy"
           options={occupancyOptions}
         />
         <TextAreaField
           defaultValue={terms.declaredDebts}
-          label={copy.debt.declaredTitle}
+          label={screenCopy.debt.declaredTitle}
           maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="declaredDebts"
         />
@@ -137,17 +138,17 @@ function StageFields(props: StageFieldsProps): ReactNode {
     <FieldRow>
       <DateField
         defaultValue={props.stage?.startsOn ?? ''}
-        label={`${copy.auction.stageDate} ${String(props.number)}`}
+        label={`${screenCopy.auction.stageDate} ${String(props.number)}`}
         name="stageDate"
       />
       <TimeField
         defaultValue={props.stage?.startsAt ?? ''}
-        label={copy.auction.stageTime}
+        label={screenCopy.auction.stageTime}
         name="stageTime"
       />
       <MoneyField
         defaultValue={centsToField(props.stage?.minimumPriceInCents ?? null)}
-        label={copy.auction.stagePrice}
+        label={screenCopy.auction.stagePrice}
         name="stagePrice"
       />
     </FieldRow>
@@ -158,23 +159,23 @@ export function SaleTermsFigures(props: SaleTermsFiguresProps): ReactNode {
   return (
     <FigureList
       figures={[
-        { label: copy.auction.auctioneer, value: filledText(props.terms.auctioneer) },
+        { label: screenCopy.auction.auctioneer, value: filledText(props.terms.auctioneer) },
         ...props.terms.stages.map((stage, index) => ({
-          label: `${copy.auction.stageDate} ${String(index + 1)}`,
+          label: `${screenCopy.auction.stageDate} ${String(index + 1)}`,
           value: `${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)} · ${formatMoney(stage.minimumPriceInCents)}`,
         })),
-        { label: copy.deal.commissionRule, value: filledText(props.terms.commissionRule) },
-        { label: copy.saleTerms.paymentRules, value: filledText(props.terms.paymentRules) },
+        { label: screenCopy.deal.commissionRule, value: filledText(props.terms.commissionRule) },
+        { label: screenCopy.saleTerms.paymentRules, value: filledText(props.terms.paymentRules) },
         {
-          label: copy.saleTerms.financingAcceptance,
+          label: screenCopy.saleTerms.financingAcceptance,
           value: acceptanceLabel(props.terms.financingAcceptance),
         },
         {
-          label: copy.saleTerms.fgtsAcceptance,
+          label: screenCopy.saleTerms.fgtsAcceptance,
           value: acceptanceLabel(props.terms.fgtsAcceptance),
         },
-        { label: copy.saleTerms.occupancy, value: occupancyLabel(props.terms.occupancy) },
-        { label: copy.debt.declaredTitle, value: filledText(props.terms.declaredDebts) },
+        { label: screenCopy.saleTerms.occupancy, value: occupancyLabel(props.terms.occupancy) },
+        { label: screenCopy.debt.declaredTitle, value: filledText(props.terms.declaredDebts) },
         { label: copy.lot.source, value: filledText(props.terms.source) },
       ]}
     />
@@ -184,7 +185,7 @@ export function SaleTermsFigures(props: SaleTermsFiguresProps): ReactNode {
 function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
   const entries = props.history.toReversed();
   return (
-    <Collapsible label={copy.saleTerms.history}>
+    <Collapsible label={screenCopy.saleTerms.history}>
       <List.Root gap={Space.LARGE}>
         {entries.map((entry) => (
           <List.Item key={contentKey(entry)}>
@@ -209,7 +210,7 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
 
 function stagesText(terms: SaleTerms): string {
   if (terms.stages.length === 0) {
-    return copy.auction.stagesPending;
+    return screenCopy.auction.stagesPending;
   }
   return terms.stages
     .map((stage, index) => {

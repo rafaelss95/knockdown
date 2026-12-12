@@ -27,12 +27,13 @@ import { formatMoney } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/texts/lot-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 
 const costColumns: readonly DataColumn<CostRow>[] = [
-  { label: copy.scenario.metric, value: (line) => line.label },
-  { label: copy.scenario.formula, value: (line) => costKindLabel(line.kind) },
-  { label: copy.review.evidence, value: (line) => evidenceLabel(line.evidence) },
+  { label: screenCopy.scenario.metric, value: (line) => line.label },
+  { label: screenCopy.scenario.formula, value: (line) => costKindLabel(line.kind) },
+  { label: screenCopy.review.evidence, value: (line) => evidenceLabel(line.evidence) },
   { isNumeric: true, label: copy.common.result, value: (line) => formatMoney(line.amountInCents) },
 ];
 const factColumns: readonly DataColumn<FieldView>[] = [
@@ -42,7 +43,7 @@ const factColumns: readonly DataColumn<FieldView>[] = [
     value: (entry) => fieldValueText(entry.field, entry.current?.value ?? null),
   },
   {
-    label: copy.review.evidence,
+    label: screenCopy.review.evidence,
     value: (entry) => evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING),
   },
   { label: copy.lot.source, value: (entry) => entry.current?.evidence.source ?? '' },
@@ -54,7 +55,7 @@ export function DossierScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params.opportunityId ?? '';
   const loaded = useLoadedView(async () => loadDossier(opportunityId), opportunityId);
-  usePageTitle(copy.dossier.title);
+  usePageTitle(screenCopy.dossier.title);
   useCurrentGroup(loaded.view?.lot.opportunity.groupId ?? null);
   return (
     <LoadedScreen loaded={loaded}>
@@ -90,16 +91,16 @@ function DossierContent(props: DossierContentProps): ReactNode {
       <PrintSection isHidden={!printed.isCostSheetPrinted}>
         <CostTable view={view.lot} />
       </PrintSection>
-      <Panel look={PanelLook.PLAIN} title={copy.saleTerms.title}>
+      <Panel look={PanelLook.PLAIN} title={screenCopy.saleTerms.title}>
         <SaleTermsFigures terms={view.lot.saleTerms} />
       </Panel>
       <FactsTable view={view.lot} />
       <TasksPanel view={view.lot} />
       <ChecklistPanel onView={props.onLot} view={view.lot} />
-      <Panel look={PanelLook.PLAIN} title={copy.debt.title}>
+      <Panel look={PanelLook.PLAIN} title={screenCopy.debt.title}>
         <DebtsSummary onRemove={null} view={view.lot} />
       </Panel>
-      <Panel look={PanelLook.PLAIN} title={copy.review.title}>
+      <Panel look={PanelLook.PLAIN} title={screenCopy.review.title}>
         <ReviewsSummary view={view.lot} />
       </Panel>
       <PrintSection isHidden={!printed.isHistoryPrinted}>
@@ -122,11 +123,11 @@ function CostTable(props: DossierPartProps): ReactNode {
       amountInCents: analysis.debtLine.amountInCents,
       evidence: analysis.debtLine.evidence.evidenceClass,
       kind: analysis.debtLine.kind,
-      label: copy.debt.buyerTitle,
+      label: screenCopy.debt.buyerTitle,
     });
   }
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.cost.sheet}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.cost.sheet}>
       <DataView
         columns={costColumns}
         name="dossier-costs"

@@ -2,12 +2,13 @@ import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { MultipleSelect, Select, SelectLook } from '#source/client/design-system/select';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, toggleOptions } from '#tests/client/controls';
 
 const options = [
-  { label: copy.address.city, value: 'house' },
-  { label: copy.address.neighborhood, value: 'land' },
+  { label: screenCopy.address.city, value: 'house' },
+  { label: screenCopy.address.neighborhood, value: 'land' },
 ] as const;
 
 test('reports the chosen options of a select and a multiple select', async () => {
@@ -16,7 +17,7 @@ test('reports the chosen options of a select and a multiple select', async () =>
   render(
     <>
       <Select
-        label={copy.property.kind}
+        label={screenCopy.property.kind}
         look={SelectLook.CHIP}
         onChange={chosen}
         options={options}
@@ -24,7 +25,7 @@ test('reports the chosen options of a select and a multiple select', async () =>
       />
       <MultipleSelect
         defaultValues={[]}
-        label={copy.property.kinds}
+        label={screenCopy.property.kinds}
         name="kinds"
         onChange={toggled}
         options={options}
@@ -32,12 +33,12 @@ test('reports the chosen options of a select and a multiple select', async () =>
       />
     </>,
   );
-  const single = screen.getByRole('combobox', { name: copy.property.kind });
+  const single = screen.getByRole('combobox', { name: screenCopy.property.kind });
   expect(single).toHaveTextContent(copy.common.blankChoice);
-  await chooseOption(single, copy.address.neighborhood);
+  await chooseOption(single, screenCopy.address.neighborhood);
   expect(chosen).toHaveBeenCalledWith('land');
-  const multiple = screen.getByRole('combobox', { name: copy.property.kinds });
-  await toggleOptions(multiple, [copy.address.city, copy.address.neighborhood]);
+  const multiple = screen.getByRole('combobox', { name: screenCopy.property.kinds });
+  await toggleOptions(multiple, [screenCopy.address.city, screenCopy.address.neighborhood]);
   expect(toggled).toHaveBeenLastCalledWith(['house', 'land']);
   expect(multiple).toHaveTextContent('house|land');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

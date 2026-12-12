@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { SettingsView } from '#source/contract/api';
-import { copy } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
@@ -10,6 +9,7 @@ import { Paragraph, Text, TextSize } from '#source/client/design-system/typograp
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { lotPath } from '#source/client/paths';
 import { decisionRuleLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   decisionOutcomeText,
   decisionRuleText,
@@ -20,10 +20,10 @@ import {
 export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   const { decisions } = props.view;
   return (
-    <Panel look={PanelLook.PLAIN} note={copy.decision.note} title={copy.decision.title}>
+    <Panel look={PanelLook.PLAIN} note={screenCopy.decision.note} title={screenCopy.decision.title}>
       {decisions.length === 0 ? (
         <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
-          {copy.decision.empty}
+          {screenCopy.decision.empty}
         </Paragraph>
       ) : (
         <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>

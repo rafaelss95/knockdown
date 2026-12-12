@@ -36,6 +36,7 @@ import {
 } from '#source/client/format';
 import { FormError, formText, formTexts, submittedForm } from '#source/client/forms';
 import { bindingLabel, groupProblemLabel, shareModeLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { ShareMode } from '#source/domain/group';
 
 const EXTRA_ROW_COUNT = 2;
@@ -72,13 +73,13 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
   return (
     <Stack gap={Space.XLARGE}>
       <PageForm
-        actions={<Button isSubmit>{copy.scenario.runSimulation}</Button>}
+        actions={<Button isSubmit>{screenCopy.scenario.runSimulation}</Button>}
         isPlain
         onSubmit={submit}
       >
         <SelectField
           defaultValue={lot.opportunity.shareMode}
-          label={copy.deal.shareMode}
+          label={screenCopy.deal.shareMode}
           name="shareMode"
           options={shareModeOptions}
         />
@@ -86,12 +87,12 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
           <FieldRow key={row.key}>
             <MoneyField
               defaultValue={row.contribution}
-              label={`${copy.member.title} ${String(index + 1)} · ${copy.deal.maximumContribution}`}
+              label={`${screenCopy.member.title} ${String(index + 1)} · ${screenCopy.deal.maximumContribution}`}
               name="contribution"
             />
             <PercentField
               defaultValue={row.share}
-              label={`${copy.member.title} ${String(index + 1)} · ${copy.deal.typedShare}`}
+              label={`${screenCopy.member.title} ${String(index + 1)} · ${screenCopy.deal.typedShare}`}
               name="share"
             />
           </FieldRow>
@@ -106,7 +107,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
 function SimulationResult(props: SimulationResultProps): ReactNode {
   const { plan } = props.simulated;
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.scenario.simulationResult}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.simulationResult}>
       {props.simulated.problems.length > 0 ? (
         <List.Root gap={Space.LARGE}>
           {props.simulated.problems.map((problem) => (
@@ -123,12 +124,18 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
           <FigureList
             figures={[
               { label: copy.bid.amount, value: formatMoney(props.simulated.bidInCents) },
-              { label: copy.verdict.pocketCeiling, value: formatMoney(plan.pocketCeilingInCents) },
               {
-                label: copy.verdict.pocketBidLimit,
+                label: screenCopy.verdict.pocketCeiling,
+                value: formatMoney(plan.pocketCeilingInCents),
+              },
+              {
+                label: screenCopy.verdict.pocketBidLimit,
                 value: formatMoney(plan.pocketBidLimitInCents),
               },
-              { label: copy.verdict.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
+              {
+                label: screenCopy.verdict.ceiling,
+                value: formatMoney(plan.groupBidCeilingInCents),
+              },
             ]}
           />
           <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
@@ -143,7 +150,7 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
         </>
       ) : (
         <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {copy.verdict.calculationPending}
+          {screenCopy.verdict.calculationPending}
         </Paragraph>
       )}
     </Panel>
@@ -183,10 +190,13 @@ function memberLines(plan: GroupPlan): readonly MemberLine[] {
 
 function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLine>[] {
   return [
-    { label: copy.member.title, value: (line) => `${copy.member.title} ${String(line.number)}` },
+    {
+      label: screenCopy.member.title,
+      value: (line) => `${screenCopy.member.title} ${String(line.number)}`,
+    },
     {
       isNumeric: true,
-      label: copy.deal.shareMode,
+      label: screenCopy.deal.shareMode,
       value: (line) => formatPercent(shares[line.number - 1] ?? null),
     },
     {
@@ -196,17 +206,17 @@ function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLin
     },
     {
       isNumeric: true,
-      label: copy.scenario.cashBeforeSale,
+      label: screenCopy.scenario.cashBeforeSale,
       value: (line) => formatMoney(line.member.cashBeforeSaleInCents),
     },
     {
       isNumeric: true,
-      label: copy.deal.profitShare,
+      label: screenCopy.deal.profitShare,
       value: (line) => formatMoney(line.member.profitShareInCents),
     },
     {
       isNumeric: true,
-      label: copy.verdict.shortfall,
+      label: screenCopy.verdict.shortfall,
       value: (line) => formatMoney(line.member.shortfallInCents),
     },
   ];

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { saveDealTerms } from '#source/client/api/lots';
-import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -14,6 +13,7 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { purchaseStructureLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { PurchaseStructure } from '#source/domain/group';
 import { DealAssumption } from '#source/domain/review';
 
@@ -40,34 +40,34 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
       }),
     );
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.deal.terms}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.deal.terms}>
       <FigureList
         figures={[
           {
-            label: copy.deal.purchaseStructure,
+            label: screenCopy.deal.purchaseStructure,
             value:
               opportunity.purchaseStructure == null
                 ? '-'
                 : purchaseStructureLabel(opportunity.purchaseStructure),
           },
           {
-            label: copy.deal.exitRule,
+            label: screenCopy.deal.exitRule,
             value: opportunity.exitRule.length === 0 ? '-' : opportunity.exitRule,
           },
         ]}
       />
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-        {isReviewed ? copy.review.reviewedByLawyer : copy.deal.purchaseStructurePending}
+        {isReviewed ? screenCopy.review.reviewedByLawyer : screenCopy.deal.purchaseStructurePending}
       </Paragraph>
       <FormDialog
-        doneText={copy.deal.termsSaved}
+        doneText={screenCopy.deal.termsSaved}
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
         route="deal-terms"
-        title={copy.deal.editTerms}
+        title={screenCopy.deal.editTerms}
         triggerIcon={PenIcon}
-        triggerLabel={copy.deal.editTerms}
+        triggerLabel={screenCopy.deal.editTerms}
         triggerSize={ButtonSize.SMALL}
       >
         <DealTermsFields

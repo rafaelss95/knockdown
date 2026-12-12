@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import type { LotAnalysis } from '#source/contract/shared';
-import { copy } from '#source/client/copy';
 import { SegmentBar, SegmentBarSize } from '#source/client/design-system/segment-bar';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { hammerMark, rulerSegments } from '#source/client/features/common/ruler-parts';
 import { rulerGeometry, rulerHeight, rulerWidth } from '#source/client/ruler-geometry';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function MiniRuler(props: MiniRulerProps): ReactNode {
   const geometry = rulerGeometry(props.analysis);
@@ -19,7 +19,7 @@ export function MiniRuler(props: MiniRulerProps): ReactNode {
     />
   ) : (
     <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
-      {copy.verdict.calculationPending}
+      {screenCopy.verdict.calculationPending}
     </Paragraph>
   );
 }

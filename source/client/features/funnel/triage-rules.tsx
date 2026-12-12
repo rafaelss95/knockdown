@@ -40,6 +40,7 @@ import {
   decisionRuleLabel,
   decisionSubjectLabel,
 } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { DecisionRule } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -173,7 +174,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
           }))}
         />
       </FormSection>
-      <FormSection title={copy.decision.groupVote}>
+      <FormSection title={screenCopy.decision.groupVote}>
         {props.view.details.rules.map((item) => (
           <SelectField
             defaultValue={item.rule}
@@ -224,54 +225,54 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
     );
   return (
     <FormDialog
-      doneText={copy.search.updated}
+      doneText={screenCopy.search.updated}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
       route="saved-search"
-      title={copy.search.edit}
-      triggerLabel={copy.search.edit}
+      title={screenCopy.search.edit}
+      triggerLabel={screenCopy.search.edit}
       triggerRow={{
         note: funnelRuleLabel(FunnelColumn.DISCOVERED),
-        title: copy.search.label,
+        title: screenCopy.search.label,
         value: places.length === 0 ? '-' : places.join(', '),
       }}
     >
       <FieldRow>
         <TextField
           defaultValue={search.states.join(', ')}
-          label={copy.address.states}
+          label={screenCopy.address.states}
           maximumLength={textLimits[TextKind.LINE].maximumLength}
           name="states"
         />
         <TextField
           defaultValue={search.cities.join(', ')}
-          label={copy.address.cities}
+          label={screenCopy.address.cities}
           maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
           name="cities"
         />
       </FieldRow>
       <CheckboxGroupField
         defaultValues={search.kinds}
-        label={copy.property.kinds}
+        label={screenCopy.property.kinds}
         name="kinds"
         options={kindOptions}
       />
       <CheckboxGroupField
         defaultValues={search.saleTypes}
-        label={copy.saleTerms.types}
+        label={screenCopy.saleTerms.types}
         name="saleTypes"
         options={saleTypeOptions}
       />
       <FieldRow>
         <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          label={copy.filter.maximumPriceShort}
+          label={screenCopy.filter.maximumPriceShort}
           name="maximumPrice"
         />
         <PercentField
           defaultValue={basisPointsToField(search.minimumDiscountInBasisPoints)}
-          label={copy.filter.minimumDiscount}
+          label={screenCopy.filter.minimumDiscount}
           name="minimumDiscount"
         />
       </FieldRow>

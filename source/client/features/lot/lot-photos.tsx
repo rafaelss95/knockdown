@@ -5,16 +5,17 @@ import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { formatLocalDay } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText, photoCaptionText, photoCounterText } from '#source/client/texts/sentences';
 
 export const galleryLabels = {
   counter: photoCounterText,
-  next: copy.photo.next,
+  next: screenCopy.photo.next,
   open: openPhotosText,
   original: copy.lot.openOriginal,
-  previous: copy.photo.previous,
-  title: copy.photo.title,
-  zoom: copy.photo.zoom,
+  previous: screenCopy.photo.previous,
+  title: screenCopy.photo.title,
+  zoom: screenCopy.photo.zoom,
 };
 
 export function LotPhotos(props: LotPhotosProps): ReactNode {
@@ -23,7 +24,7 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
     return null;
   }
   const galleryPhoto = (photo: LotPhoto): GalleryPhoto => ({
-    alt: `${copy.photo.caption} ${lotTitle(lot)}`,
+    alt: `${screenCopy.photo.caption} ${lotTitle(lot)}`,
     caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),
     source: photo.link,
   });

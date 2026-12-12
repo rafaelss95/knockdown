@@ -45,6 +45,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatLocalDay } from '#source/client/format';
 import { formRequest } from '#source/client/forms';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   bouncedInvitationText,
   cancelInvitationText,
@@ -65,12 +66,12 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
   const notify = useNotify();
   const action = useViewAction<SettingsView>((view) => {
     if (props.view.isAdmin && !view.isAdmin) {
-      notify(copy.member.roleNowPartner);
+      notify(screenCopy.member.roleNowPartner);
     }
     props.onView(view);
   });
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.member.partners}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.member.partners}>
       <ProblemList problems={action.problems()} />
       <DataView
         columns={memberColumns(props.view.isAdmin, {
@@ -129,17 +130,17 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   return (
     <FormDialog
       description={inviteDescription(props.view.details.group.name)}
-      doneText={copy.invitation.sent}
+      doneText={screenCopy.invitation.sent}
       isOpen={isOpen}
       isSaving={action.isSaving()}
       onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
       route={AdminAction.INVITE}
-      submitLabel={copy.invitation.send}
-      title={copy.invitation.byEmail}
+      submitLabel={screenCopy.invitation.send}
+      title={screenCopy.invitation.byEmail}
       triggerIcon={MailPlusIcon}
-      triggerLabel={copy.invitation.byEmail}
+      triggerLabel={screenCopy.invitation.byEmail}
       triggerLook={ButtonLook.PRIMARY}
       triggerSize={ButtonSize.SMALL}
     >
@@ -147,7 +148,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
         form={memberForm}
         texts={{
           email: {
-            hint: copy.invitation.hint,
+            hint: screenCopy.invitation.hint,
             label: copy.account.email,
             placeholder: copy.account.emailPlaceholder,
           },
@@ -178,9 +179,9 @@ function hasBounced(delivery: InvitationDeliveryStatus): boolean {
 function RoleBadge(props: RoleBadgeProps): ReactNode {
   switch (props.role) {
     case GroupRole.ADMIN:
-      return <Badge tone={Tone.ACCENT}>{copy.member.adminRole}</Badge>;
+      return <Badge tone={Tone.ACCENT}>{screenCopy.member.adminRole}</Badge>;
     case GroupRole.PARTNER:
-      return <Badge look={BadgeLook.OUTLINE}>{copy.member.partnerRole}</Badge>;
+      return <Badge look={BadgeLook.OUTLINE}>{screenCopy.member.partnerRole}</Badge>;
   }
 }
 
@@ -224,7 +225,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                     }
                     size={ButtonSize.SMALL}
                   >
-                    {copy.invitation.resend}
+                    {screenCopy.invitation.resend}
                   </Button>
                   <AlertDialog
                     isBusy={action.isSaving()}
@@ -232,8 +233,8 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                       action.run(async () => cancelInvitation(props.groupId, invitation.id))
                     }
                     text={cancelInvitationText(invitation.email)}
-                    title={copy.invitation.cancel}
-                    trigger={{ icon: CloseIcon, label: copy.invitation.cancel }}
+                    title={screenCopy.invitation.cancel}
+                    trigger={{ icon: CloseIcon, label: screenCopy.invitation.cancel }}
                   />
                 </RowActions>
               ) : null}
@@ -250,18 +251,21 @@ function memberColumns(
   handlers: MemberHandlers,
 ): readonly DataColumn<GroupMember>[] {
   const columns: DataColumn<GroupMember>[] = [
-    { label: copy.member.partners, value: (member) => <MemberName name={member.displayName} /> },
+    {
+      label: screenCopy.member.partners,
+      value: (member) => <MemberName name={member.displayName} />,
+    },
     { label: copy.account.email, value: (member) => member.email },
     {
       isCardBadge: true,
-      label: copy.member.role,
+      label: screenCopy.member.role,
       value: (member) => <RoleBadge role={member.role} />,
     },
   ];
   if (isAdmin) {
     columns.push({
       isAction: true,
-      label: copy.member.actions,
+      label: screenCopy.member.actions,
       value: (member) => <MemberActions handlers={handlers} member={member} />,
     });
   }
@@ -281,13 +285,13 @@ function MemberActions(props: MemberActionsProps): ReactNode {
         }}
         size={ButtonSize.SMALL}
       >
-        {isAdmin ? copy.member.makePartner : copy.member.makeAdmin}
+        {isAdmin ? screenCopy.member.makePartner : screenCopy.member.makeAdmin}
       </Button>
       <AlertDialog
         isBusy={handlers.isBusy}
         onConfirm={async () => handlers.remove(member)}
         text={removeMemberText(member.displayName)}
-        title={copy.member.remove}
+        title={screenCopy.member.remove}
         trigger={{ icon: TrashIcon, label: copy.action.remove }}
       />
     </RowActions>

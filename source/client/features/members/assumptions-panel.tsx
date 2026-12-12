@@ -26,6 +26,7 @@ import {
   optionalWholeNumber,
 } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { assumedLotText, defaultPlaceholder } from '#source/client/texts/sentences';
 import { defaultAssumptions } from '#source/contract/shared';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -38,7 +39,7 @@ enum AssumptionUnit {
 
 const assumptionFields: readonly AssumptionField[] = [
   {
-    label: copy.verdict.targetReturn,
+    label: screenCopy.verdict.targetReturn,
     name: 'targetReturnInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
@@ -47,49 +48,61 @@ const assumptionFields: readonly AssumptionField[] = [
     name: 'appraisalShareInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.scenario.monthsToSale, name: 'monthsToSale', unit: AssumptionUnit.MONTHS },
+  { label: screenCopy.scenario.monthsToSale, name: 'monthsToSale', unit: AssumptionUnit.MONTHS },
   {
-    label: copy.assumption.commission,
+    label: screenCopy.assumption.commission,
     name: 'auctioneerCommissionInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
   {
-    label: copy.assumption.transferTax,
+    label: screenCopy.assumption.transferTax,
     name: 'propertyTransferTaxInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.assumption.deed, name: 'deedAndRegistrationInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumption.legalAdvisory,
+    label: screenCopy.assumption.deed,
+    name: 'deedAndRegistrationInCents',
+    unit: AssumptionUnit.MONEY,
+  },
+  {
+    label: screenCopy.assumption.legalAdvisory,
     name: 'legalAdvisoryInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.assumption.documents, name: 'documentsInCents', unit: AssumptionUnit.MONEY },
+  { label: screenCopy.assumption.documents, name: 'documentsInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumption.renovationPerSquareMeter,
+    label: screenCopy.assumption.renovationPerSquareMeter,
     name: 'renovationPerSquareMeterInCents',
     unit: AssumptionUnit.MONEY,
   },
-  { label: copy.assumption.renovation, name: 'renovationInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumption.condominiumFee,
+    label: screenCopy.assumption.renovation,
+    name: 'renovationInCents',
+    unit: AssumptionUnit.MONEY,
+  },
+  {
+    label: screenCopy.assumption.condominiumFee,
     name: 'condominiumFeePerMonthInCents',
     unit: AssumptionUnit.MONEY,
   },
   {
-    label: copy.assumption.propertyTax,
+    label: screenCopy.assumption.propertyTax,
     name: 'municipalPropertyTaxPerMonthInCents',
     unit: AssumptionUnit.MONEY,
   },
-  { label: copy.assumption.eviction, name: 'evictionInCents', unit: AssumptionUnit.MONEY },
-  { label: copy.assumption.evictionFees, name: 'evictionFeesInCents', unit: AssumptionUnit.MONEY },
+  { label: screenCopy.assumption.eviction, name: 'evictionInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumption.brokerage,
+    label: screenCopy.assumption.evictionFees,
+    name: 'evictionFeesInCents',
+    unit: AssumptionUnit.MONEY,
+  },
+  {
+    label: screenCopy.assumption.brokerage,
     name: 'brokerageInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
   {
-    label: copy.assumption.incomeTax,
+    label: screenCopy.assumption.incomeTax,
     name: 'incomeTaxInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
@@ -116,16 +129,16 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
       action={
         props.view.isAdmin ? (
           <FormDialog
-            doneText={copy.assumption.saved}
+            doneText={screenCopy.assumption.saved}
             isOpen={isOpen}
             isSaving={action.isSaving()}
             onOpenChange={setIsOpen}
             onSubmit={submit}
             problems={action.problems()}
             route={AdminAction.ASSUMPTIONS}
-            title={copy.assumption.edit}
+            title={screenCopy.assumption.edit}
             triggerIcon={PenIcon}
-            triggerLabel={copy.assumption.edit}
+            triggerLabel={screenCopy.assumption.edit}
             triggerSize={ButtonSize.SMALL}
           >
             <FieldRow>
@@ -140,24 +153,24 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                 />
               ))}
             </FieldRow>
-            <Fieldset legend={copy.assumption.cityPrices}>
+            <Fieldset legend={screenCopy.assumption.cityPrices}>
               {[...saved.cityPrices, null].map((price) => (
                 <FieldRow key={contentKey(price)}>
                   <TextField
                     defaultValue={price?.city ?? ''}
-                    label={copy.address.city}
+                    label={screenCopy.address.city}
                     maximumLength={textLimits[TextKind.LINE].maximumLength}
                     name="pricedCity"
                   />
                   <TextField
                     defaultValue={price?.state ?? ''}
-                    label={copy.address.state}
+                    label={screenCopy.address.state}
                     maximumLength={textLimits[TextKind.STATE].maximumLength}
                     name="pricedState"
                   />
                   <TextField
                     defaultValue={price?.neighborhood ?? ''}
-                    label={copy.address.neighborhood}
+                    label={screenCopy.address.neighborhood}
                     maximumLength={textLimits[TextKind.LINE].maximumLength}
                     name="pricedNeighborhood"
                   />
@@ -173,11 +186,11 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         ) : null
       }
       look={PanelLook.PLAIN}
-      title={copy.assumption.title}
+      title={screenCopy.assumption.title}
     >
       <Paragraph size={TextSize.SMALL}>{assumedLotText(props.view.assumedLotCount)}</Paragraph>
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-        {copy.assumption.help}
+        {screenCopy.assumption.help}
       </Paragraph>
       <FigureList
         figures={assumptionFields

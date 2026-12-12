@@ -16,35 +16,39 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
 import { centsToField, moneyOrDash } from '#source/client/format';
 import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const { scenario } = props;
   return (
-    <Panel look={PanelLook.PLAIN} title={copy.scenario.title}>
+    <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.title}>
       <FigureList
         figures={[
           { label: copy.lot.salePrice, value: moneyOrDash(scenario.salePriceInCents) },
           {
-            label: copy.scenario.monthsToSale,
+            label: screenCopy.scenario.monthsToSale,
             value: scenario.monthsToSale == null ? '-' : String(scenario.monthsToSale),
           },
           { label: copy.bid.planned, value: moneyOrDash(scenario.plannedBidInCents) },
-          { label: copy.verdict.targetProfit, value: moneyOrDash(scenario.targetProfitInCents) },
+          {
+            label: screenCopy.verdict.targetProfit,
+            value: moneyOrDash(scenario.targetProfitInCents),
+          },
         ]}
       />
       <FormDialog
-        doneText={copy.scenario.saved}
+        doneText={screenCopy.scenario.saved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveScenario(props.opportunityId, scenarioFrom(form)))
         }
         problems={action.problems()}
         route="scenario"
-        title={copy.scenario.edit}
+        title={screenCopy.scenario.edit}
         triggerIcon={PenIcon}
-        triggerLabel={copy.scenario.edit}
+        triggerLabel={screenCopy.scenario.edit}
         triggerSize={ButtonSize.SMALL}
       >
         <MoneyField
@@ -59,7 +63,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         <FieldRow>
           <NumberField
             defaultValue={scenario.monthsToSale == null ? '' : String(scenario.monthsToSale)}
-            label={copy.scenario.monthsToSale}
+            label={screenCopy.scenario.monthsToSale}
             name="monthsToSale"
           />
           <MoneyField
@@ -70,7 +74,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         </FieldRow>
         <MoneyField
           defaultValue={centsToField(scenario.targetProfitInCents)}
-          label={copy.verdict.targetProfit}
+          label={screenCopy.verdict.targetProfit}
           name="targetProfit"
         />
       </FormDialog>

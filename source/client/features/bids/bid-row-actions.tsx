@@ -18,6 +18,7 @@ import { bidFrom } from '#source/client/features/common/bid-form';
 import { paymentOptions } from '#source/client/features/common/payment-options';
 import { centsToField, formatShortMoment } from '#source/client/format';
 import { bidProgressStatusLabel, stageLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { lastModifiedText } from '#source/client/texts/sentences';
 
 const STAGE_CHOICE_COUNT = 2;
@@ -86,7 +87,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
           />
           <SelectField
             defaultValue={bid.stageNumber == null ? '' : String(bid.stageNumber)}
-            label={copy.auction.stage}
+            label={screenCopy.auction.stage}
             name="stage"
             options={stageOptions}
           />

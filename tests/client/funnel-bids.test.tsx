@@ -4,6 +4,7 @@ import type { Ports } from '#source/application/ports';
 import { lotViewSchema } from '#source/application/scenario-editing';
 import { copy } from '#source/client/copy';
 import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { lotNumberText } from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -128,7 +129,7 @@ test('shows each bid as a lot card with its status beside the lot number', async
   fireEvent.click(await screen.findByRole('button', { name: copy.view.cards }));
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });
   const card = link.closest('li') ?? document.body;
-  expect(within(card).getByText(copy.photo.missing)).toBeVisible();
+  expect(within(card).getByText(screenCopy.photo.missing)).toBeVisible();
   const progressStatus = within(card).getByText(bidProgressStatusLabel(BidProgressStatus.PLACED));
   const number = within(card).getByText(lotNumberText(opportunity.lot.sourceIdentifier));
   expect(progressStatus.closest('.stack')).toBe(number.closest('.stack'));

@@ -9,6 +9,7 @@ import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { optionalBasisPoints } from '#source/client/forms';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { defaultAssumptions } from '#source/contract/shared';
 
 const TargetFields = lazy(async () =>
@@ -35,7 +36,7 @@ export function TargetForm(props: TargetFormProps): ReactNode {
   return (
     <FormDialog
       description={copy.funnel.pausedRule}
-      doneText={copy.verdict.targetSaved}
+      doneText={screenCopy.verdict.targetSaved}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
