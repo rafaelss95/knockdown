@@ -5,16 +5,16 @@ import type { ImportPartView } from '#source/contract/api';
 import type { ApiClient } from '#tests/support/api-client';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { runDailyJob } from '#source/application/funnel-automation';
+import { simulatedGroupSchema } from '#source/application/group-simulation';
+import { lotViewSchema } from '#source/application/scenario-editing';
 import {
   apiErrorSchema,
   createdLotSchema,
   dossierViewSchema,
   importPartViewSchema,
   importResultViewSchema,
-  lotViewSchema,
-  simulatedGroupSchema,
   simulationViewSchema,
-} from '#source/contract/answer-schemas';
+} from '#source/contract/api';
 import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';

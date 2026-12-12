@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { nullable, number, object } from 'valibot';
 import type { Lot } from '#source/domain/lot';
 import { normalizedPlaceName } from '#source/domain/lot';
 import { ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
@@ -150,17 +152,19 @@ function median(prices: readonly number[]): number {
   return roundedQuotient(BigInt(lower + upper), MEDIAN_PAIR_DIVISOR);
 }
 
+export const neighborhoodComparisonSchema = object({
+  differenceInBasisPoints: nullable(number()),
+  lotCount: number(),
+  lotPerSquareMeterInCents: number(),
+  medianPerSquareMeterInCents: number(),
+});
+
 type CountedSpelling = readonly [string, number];
 
 type NeighborhoodBenchmark = { lotCount: number; medianInCents: number };
 
 export type NeighborhoodBenchmarks = ReadonlyMap<string, NeighborhoodBenchmark>;
 
-export type NeighborhoodComparison = {
-  differenceInBasisPoints: number | null;
-  lotCount: number;
-  lotPerSquareMeterInCents: number;
-  medianPerSquareMeterInCents: number;
-};
-
 export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };
+
+export type NeighborhoodComparison = InferOutput<typeof neighborhoodComparisonSchema>;

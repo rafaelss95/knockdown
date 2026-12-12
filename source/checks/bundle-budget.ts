@@ -5,7 +5,7 @@ import { isJavaScriptFile } from '#source/checks/file-kinds';
 const ASSETS_FOLDER = 'assets';
 const BYTES_PER_KILOBYTE = 1024;
 const CHUNK_BUDGET_IN_KILOBYTES = 45;
-const ENTRY_SCRIPT_BUDGET_IN_KILOBYTES = 215;
+const ENTRY_SCRIPT_BUDGET_IN_KILOBYTES = 220;
 const STYLESHEET_BUDGET_IN_KILOBYTES = 15;
 const entryScriptPattern = /<script[^>]+src="\/assets\/(?<name>[^"]+\.js)"/u;
 const stylesheetPattern = /<link[^>]+href="\/assets\/(?<name>[^"]+\.css)"/gu;

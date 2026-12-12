@@ -29,7 +29,7 @@ const allowedLayersByLayer: LayerRules = {
 };
 const allowedPackagesByLayer: PackageRules = {
   [Layer.ADAPTERS]: [],
-  [Layer.APPLICATION]: [],
+  [Layer.APPLICATION]: ['valibot'],
   [Layer.CHECKS]: [],
   [Layer.CLIENT]: [
     '@base-ui/react/accordion',
@@ -56,7 +56,7 @@ const allowedPackagesByLayer: PackageRules = {
     'react-router',
   ],
   [Layer.CONTRACT]: ['valibot'],
-  [Layer.DOMAIN]: [],
+  [Layer.DOMAIN]: ['valibot'],
   [Layer.INFRASTRUCTURE]: [],
 };
 

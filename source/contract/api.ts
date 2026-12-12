@@ -1,32 +1,24 @@
 import type { InferOutput } from 'valibot';
-import type { LotAnalysis } from '#source/application/analysis';
-import type { GroupBid } from '#source/application/bids';
+import {
+  array,
+  boolean,
+  intersect,
+  nullable,
+  number,
+  object,
+  pipe,
+  readonly,
+  string,
+} from 'valibot';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
-import type { DiscardNote } from '#source/application/discard-notes';
-import type { FeedEntry } from '#source/application/funnel-moves';
 import type { SimulatedGroup } from '#source/application/group-simulation';
-import type {
-  AcceptedInvitation,
-  PendingInvitation,
-  ReceivedInvitation,
-} from '#source/application/invitations';
-import type { ListFilter, ListPage, ListRanges } from '#source/application/list-filter';
-import type { ImportSummary } from '#source/application/list-import';
+import type { AcceptedInvitation } from '#source/application/invitations';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings';
 import type { SelectionResult } from '#source/application/lot-archive';
 import type { NotificationList } from '#source/application/notifications';
-import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities';
-import type { GroupDetails } from '#source/application/people';
-import type {
-  Digest,
-  GroupAssumptions,
-  GroupRule,
-  Opportunity,
-  Person,
-  PurchaseGroup,
-} from '#source/application/ports';
+import type { LinkUpdate } from '#source/application/opportunities';
+import type { GroupAssumptions, GroupRule } from '#source/application/ports';
 import type { LotView, ScenarioInputs } from '#source/application/scenario-editing';
-import type { GroupDecision } from '#source/application/votes';
 import type { groupNameForm, memberForm } from '#source/contract/forms';
 import type { BidProgressStatus, BidTerms } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
@@ -40,11 +32,28 @@ import type { GroupRole, ShareMode } from '#source/domain/group';
 import type { ListSearch } from '#source/domain/list-search';
 import type { LotField, LotFieldValue, SavedSearch } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
-import type { PilotMetrics } from '#source/domain/pilot-metrics';
-import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
 import type { ProfessionalReview } from '#source/domain/review';
 import type { SaleTerms } from '#source/domain/sale-terms';
+import { lotAnalysisSchema } from '#source/application/analysis';
+import { groupBidSchema } from '#source/application/bids';
+import { discardNoteSchema } from '#source/application/discard-notes';
+import { feedEntrySchema } from '#source/application/funnel-moves';
+import { pendingInvitationSchema, receivedInvitationSchema } from '#source/application/invitations';
+import { listFilterSchema, listRangesSchema } from '#source/application/list-filter';
+import { importSummarySchema } from '#source/application/list-import';
+import { opportunityListItemSchema } from '#source/application/opportunities';
+import { groupDetailsSchema } from '#source/application/people';
+import {
+  digestSchema,
+  opportunitySchema,
+  personSchema,
+  purchaseGroupSchema,
+} from '#source/application/ports';
+import { lotViewSchema } from '#source/application/scenario-editing';
+import { decisionViewSchema, groupDecisionPlaceSchema } from '#source/application/votes';
+import { pilotMetricsSchema } from '#source/domain/pilot-metrics';
+import { postalAddressSchema } from '#source/domain/place';
 
 export enum ApiProblem {
   CROSS_ORIGIN = 'cross-origin',
@@ -54,7 +63,85 @@ export enum ApiProblem {
   SIGNED_OUT = 'signed-out',
 }
 
-export type ApiError = { problems: readonly string[] };
+export const apiErrorSchema = object({ problems: pipe(array(string()), readonly()) });
+export const bidsViewSchema = object({ bids: pipe(array(groupBidSchema), readonly()) });
+export const settingsViewSchema = object({
+  assumedLotCount: number(),
+  decisions: pipe(array(intersect([decisionViewSchema, groupDecisionPlaceSchema])), readonly()),
+  details: groupDetailsSchema,
+  invitations: pipe(array(pendingInvitationSchema), readonly()),
+  isAdmin: boolean(),
+  metrics: pilotMetricsSchema,
+});
+export const citiesViewSchema = object({ cities: pipe(array(string()), readonly()) });
+export const createdGroupSchema = object({ group: purchaseGroupSchema });
+export const createdLotSchema = object({ opportunity: opportunitySchema });
+export const invitationsViewSchema = object({
+  invitations: pipe(array(receivedInvitationSchema), readonly()),
+});
+export const dossierViewSchema = object({
+  generatedAt: string(),
+  generatedBy: string(),
+  lot: lotViewSchema,
+});
+const rejectedLineSchema = object({ lineNumber: number(), problem: string() });
+export const importResultViewSchema = object({
+  rejectedRows: pipe(array(rejectedLineSchema), readonly()),
+  summary: importSummarySchema,
+});
+export const funnelViewSchema = object({
+  discards: pipe(array(discardNoteSchema), readonly()),
+  group: purchaseGroupSchema,
+  isAdmin: boolean(),
+  items: pipe(array(opportunityListItemSchema), readonly()),
+});
+const lotListViewSchema = object({
+  filter: listFilterSchema,
+  matchCount: number(),
+  page: object({
+    items: pipe(array(opportunityListItemSchema), readonly()),
+    pageCount: number(),
+    pageNumber: number(),
+  }),
+  ranges: listRangesSchema,
+  totalCount: number(),
+});
+export const groupLotsViewSchema = object({
+  archivedCount: number(),
+  digest: digestSchema,
+  feed: pipe(array(feedEntrySchema), readonly()),
+  group: purchaseGroupSchema,
+  importFileIds: pipe(array(string()), readonly()),
+  isAdmin: boolean(),
+  list: lotListViewSchema,
+});
+export const groupsViewSchema = object({
+  groups: pipe(array(purchaseGroupSchema), readonly()),
+  pendingInvitationCount: number(),
+  person: personSchema,
+});
+export const keptImportFileViewSchema = object({ fileId: string() });
+const listSearchViewSchema = object({ id: string(), name: string(), query: string() });
+export const listSearchesViewSchema = object({
+  searches: pipe(array(listSearchViewSchema), readonly()),
+});
+export const neighborhoodsViewSchema = object({ neighborhoods: pipe(array(string()), readonly()) });
+export const postalAddressViewSchema = object({ address: nullable(postalAddressSchema) });
+export const personViewSchema = object({ person: personSchema });
+export const importPartViewSchema = object({
+  changed: number(),
+  created: number(),
+  listedIdentifiers: pipe(array(string()), readonly()),
+  problem: nullable(string()),
+  rejectedRows: pipe(array(rejectedLineSchema), readonly()),
+  skipped: number(),
+  states: pipe(array(string()), readonly()),
+  unchanged: number(),
+});
+export const settleViewSchema = object({ moved: number() });
+export const simulationViewSchema = object({ analysis: lotAnalysisSchema });
+
+export type ApiError = InferOutput<typeof apiErrorSchema>;
 
 export type AssumptionsRequest = GroupAssumptions;
 
@@ -67,24 +154,11 @@ export type BidRequest = {
 
 export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
 
-export type BidsView = { bids: readonly GroupBid[] };
-
-export type FunnelView = {
-  discards: readonly DiscardNote[];
-  group: PurchaseGroup;
-  isAdmin: boolean;
-  items: readonly OpportunityListItem[];
-};
-
 export type ChecklistRequest = ChecklistAnswer;
 
 export type ClassifyRequest = LotSelectionRequest & MoveRequest;
 
 export type CostLineRequest = CostLine;
-
-export type CreatedGroup = { group: PurchaseGroup };
-
-export type CreatedLot = { opportunity: Opportunity };
 
 export type DealMemberRequest = Omit<DealMemberUpdate, 'personId'>;
 
@@ -96,21 +170,7 @@ export type DebtRequest = Debt;
 
 export type DocumentsRequest = LinkUpdate;
 
-export type DossierView = { generatedAt: string; generatedBy: string; lot: LotView };
-
 export type FieldRequest = { evidence: Evidence; field: LotField; value: LotFieldValue };
-
-export type GroupLotsView = {
-  archivedCount: number;
-  digest: Digest;
-  feed: readonly FeedEntry[];
-  group: PurchaseGroup;
-  importFileIds: readonly string[];
-  isAdmin: boolean;
-  list: LotListView;
-};
-
-export type KeptImportFileView = { fileId: string };
 
 export type GroupSimulationRequest = {
   contributionsInCents: readonly number[];
@@ -119,12 +179,6 @@ export type GroupSimulationRequest = {
 };
 
 export type GroupSimulationView = SimulatedGroup;
-
-export type GroupsView = {
-  groups: readonly PurchaseGroup[];
-  pendingInvitationCount: number;
-  person: Person;
-};
 
 export type ImportFinishRequest = {
   changed: number;
@@ -145,52 +199,19 @@ export type ImportPartRequest = {
   origin: string;
 };
 
-export type ImportPartView = {
-  changed: number;
-  created: number;
-  listedIdentifiers: readonly string[];
-  problem: string | null;
-  rejectedRows: readonly RejectedLine[];
-  skipped: number;
-  states: readonly string[];
-  unchanged: number;
-};
-
-export type ImportResultView = { rejectedRows: readonly RejectedLine[]; summary: ImportSummary };
-
-export type LotListView = {
-  filter: ListFilter;
-  matchCount: number;
-  page: ListPage<OpportunityListItem>;
-  ranges: ListRanges;
-  totalCount: number;
-};
-
-export type CitiesView = { cities: readonly string[] };
-
 export type ListingReadingRequest = ListingRequest;
 
 export type ListingReadingView = ListingReading;
 
-export type NeighborhoodsView = { neighborhoods: readonly string[] };
-
-export type ListSearchesView = { searches: readonly ListSearchView[] };
-
 export type ListSearchRequest = ListSearch;
 
-export type ListSearchView = { id: string; name: string; query: string };
-
 export type LotPageView = LotView;
-
-export type PostalAddressView = { address: PostalAddress | null };
 
 export type MemberRequest = InferOutput<typeof memberForm>;
 
 export type DisplayNameRequest = { displayName: string };
 
 export type NotificationsView = NotificationList;
-
-export type PersonView = { person: Person };
 
 export type LotSelectionRequest = { opportunityIds: readonly string[] };
 
@@ -199,8 +220,6 @@ export type MoveRequest = { reason: string; to: FunnelColumn };
 export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
 export type NewLotRequest = LotEdit;
-
-export type RejectedLine = { lineNumber: number; problem: string };
 
 export type ReviewRequest = ProfessionalReview;
 
@@ -216,25 +235,54 @@ export type ScenarioRequest = ScenarioInputs;
 
 export type SearchRequest = SavedSearch;
 
-export type SettleView = { moved: number };
-
 export type SelectionResultView = SelectionResult;
-
-export type SettingsView = {
-  assumedLotCount: number;
-  decisions: readonly GroupDecision[];
-  details: GroupDetails;
-  invitations: readonly PendingInvitation[];
-  isAdmin: boolean;
-  metrics: PilotMetrics;
-};
-
-export type InvitationsView = { invitations: readonly ReceivedInvitation[] };
 
 export type JoinedGroupView = AcceptedInvitation;
 
 export type ShareModeRequest = { shareMode: ShareMode };
 
-export type SimulationView = { analysis: LotAnalysis };
-
 export type VoteRequest = { choice: VoteChoice; subject: DecisionSubject };
+
+export type BidsView = InferOutput<typeof bidsViewSchema>;
+
+export type CitiesView = InferOutput<typeof citiesViewSchema>;
+
+export type CreatedGroup = InferOutput<typeof createdGroupSchema>;
+
+export type CreatedLot = InferOutput<typeof createdLotSchema>;
+
+export type DossierView = InferOutput<typeof dossierViewSchema>;
+
+export type FunnelView = InferOutput<typeof funnelViewSchema>;
+
+export type GroupLotsView = InferOutput<typeof groupLotsViewSchema>;
+
+export type GroupsView = InferOutput<typeof groupsViewSchema>;
+
+export type ImportPartView = InferOutput<typeof importPartViewSchema>;
+
+export type ImportResultView = InferOutput<typeof importResultViewSchema>;
+
+export type InvitationsView = InferOutput<typeof invitationsViewSchema>;
+
+export type KeptImportFileView = InferOutput<typeof keptImportFileViewSchema>;
+
+export type ListSearchView = InferOutput<typeof listSearchViewSchema>;
+
+export type ListSearchesView = InferOutput<typeof listSearchesViewSchema>;
+
+export type LotListView = InferOutput<typeof lotListViewSchema>;
+
+export type NeighborhoodsView = InferOutput<typeof neighborhoodsViewSchema>;
+
+export type PersonView = InferOutput<typeof personViewSchema>;
+
+export type PostalAddressView = InferOutput<typeof postalAddressViewSchema>;
+
+export type RejectedLine = InferOutput<typeof rejectedLineSchema>;
+
+export type SettingsView = InferOutput<typeof settingsViewSchema>;
+
+export type SettleView = InferOutput<typeof settleViewSchema>;
+
+export type SimulationView = InferOutput<typeof simulationViewSchema>;

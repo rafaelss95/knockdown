@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, boolean, enum_, object, pipe, readonly, string } from 'valibot';
 import type { ChecklistItem } from '#source/domain/diligence';
 import type { GroupProblem } from '#source/domain/group';
 import type { LotField } from '#source/domain/lot';
@@ -114,13 +116,13 @@ function taskKindFor(input: ScenarioInput): TaskKind {
   }
 }
 
-export type AnalyzedTask = {
-  effects: readonly TaskEffect[];
-  isCritical: boolean;
-  kind: TaskKind;
-  subject: string;
-  suggestedPersonId: string;
-};
+export const analyzedTaskSchema = object({
+  effects: pipe(array(enum_(TaskEffect)), readonly()),
+  isCritical: boolean(),
+  kind: enum_(TaskKind),
+  subject: string(),
+  suggestedPersonId: string(),
+});
 
 export type Task = {
   isCritical: boolean;
@@ -145,3 +147,5 @@ export type TaskFacts = {
   needsSaleTermsCheck: boolean;
   professionsToAsk: readonly Profession[];
 };
+
+export type AnalyzedTask = InferOutput<typeof analyzedTaskSchema>;

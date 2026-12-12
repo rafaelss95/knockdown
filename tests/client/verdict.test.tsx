@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { AssumptionsRequest } from '#source/contract/api';
 import { copy, propertyKindLabel, verdictLabel } from '#source/client/copy';
-import { createdLotSchema } from '#source/contract/answer-schemas';
+import { createdLotSchema } from '#source/contract/api';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';

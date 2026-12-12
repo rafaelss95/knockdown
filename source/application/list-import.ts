@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { number, object } from 'valibot';
 import type {
   Activity,
   ImportChanges,
@@ -294,13 +296,13 @@ function sourceKey(lot: Lot): string {
   return `${lot.source}:${lot.sourceIdentifier}`;
 }
 
-export type ImportSummary = {
-  changed: number;
-  created: number;
-  delisted: number;
-  skipped: number;
-  unchanged: number;
-};
+export const importSummarySchema = object({
+  changed: number(),
+  created: number(),
+  delisted: number(),
+  skipped: number(),
+  unchanged: number(),
+});
 
 type ImportWork = {
   activities: Activity[];
@@ -327,3 +329,5 @@ export type ListReport = {
   states: readonly string[];
   summary: ImportSummary;
 };
+
+export type ImportSummary = InferOutput<typeof importSummarySchema>;

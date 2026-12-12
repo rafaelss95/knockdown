@@ -97,11 +97,11 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
-    const request: AssumptionsRequest = { ...saved };
+    const values: AssumptionsRequest = { ...saved };
     for (const field of assumptionFields) {
-      request[field.name] = typedAssumption(form, field);
+      values[field.name] = typedAssumption(form, field);
     }
-    request.cityPrices = typedCityPrices(form);
+    const request: AssumptionsRequest = { ...values, cityPrices: typedCityPrices(form) };
     const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
     if (isSaved) {
       await settleFunnel(props.groupId);

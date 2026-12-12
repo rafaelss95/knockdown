@@ -1,3 +1,6 @@
+import type { InferOutput } from 'valibot';
+import { enum_, object, string } from 'valibot';
+
 export enum EvidenceClass {
   CONFIRMED = 'confirmed',
   HYPOTHESIS = 'hypothesis',
@@ -27,4 +30,6 @@ export function evidenceProblem(evidence: Evidence): EvidenceProblem | null {
   return null;
 }
 
-export type Evidence = { evidenceClass: EvidenceClass; source: string };
+export const evidenceSchema = object({ evidenceClass: enum_(EvidenceClass), source: string() });
+
+export type Evidence = InferOutput<typeof evidenceSchema>;

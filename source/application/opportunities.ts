@@ -1,16 +1,22 @@
-import type { LotAnalysis } from '#source/application/analysis';
+import type { InferOutput } from 'valibot';
+import { array, enum_, nullable, object, pipe, readonly, string } from 'valibot';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
-import type { Tally, VoteChoice } from '#source/domain/decision';
 import type { Lot } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
 import { requireGroup, requireOpportunity } from '#source/application/access';
-import { AnalysisDepth, analyzeRecords, groupRecords } from '#source/application/analysis';
+import {
+  AnalysisDepth,
+  analyzeRecords,
+  groupRecords,
+  lotAnalysisSchema,
+} from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { automaticActivity, settleOpportunity } from '#source/application/funnel-automation';
 import { ruleFor } from '#source/application/people';
+import { opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, LinkKind } from '#source/domain/activity';
-import { DecisionSubject, tallyVotes } from '#source/domain/decision';
+import { DecisionSubject, tallySchema, tallyVotes, VoteChoice } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { ShareMode } from '#source/domain/group';
 import {
@@ -226,13 +232,16 @@ export function statusOf(opportunity: Opportunity): LotStatus {
   return opportunity.archive == null ? LotStatus.ACTIVE : LotStatus.ARCHIVED;
 }
 
-export type ArchiveNote = { archivedAt: string; archivedByName: string };
+const archiveNoteSchema = object({ archivedAt: string(), archivedByName: string() });
+export const opportunityListItemSchema = object({
+  analysis: lotAnalysisSchema,
+  archive: nullable(archiveNoteSchema),
+  myTriageChoice: nullable(enum_(VoteChoice)),
+  opportunity: opportunitySchema,
+  triage: tallySchema,
+  waitingNames: pipe(array(string()), readonly()),
+});
 
-export type OpportunityListItem = {
-  analysis: LotAnalysis;
-  archive: ArchiveNote | null;
-  myTriageChoice: VoteChoice | null;
-  opportunity: Opportunity;
-  triage: Tally;
-  waitingNames: readonly string[];
-};
+export type ArchiveNote = InferOutput<typeof archiveNoteSchema>;
+
+export type OpportunityListItem = InferOutput<typeof opportunityListItemSchema>;

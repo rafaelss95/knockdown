@@ -1,14 +1,15 @@
+import type { InferOutput } from 'valibot';
+import { array, boolean, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { OpportunityListItem } from '#source/application/opportunities';
-import type { SaleType } from '#source/domain/diligence';
-import type { FunnelColumn } from '#source/domain/funnel';
 import type { Lot } from '#source/domain/lot';
-import type { Verdict } from '#source/domain/verdict';
 import { statusOf } from '#source/application/opportunities';
 import { DecisionOutcome } from '#source/domain/decision';
+import { SaleType } from '#source/domain/diligence';
+import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 import { LotStatus } from '#source/domain/lot-status';
-import { verdictRank } from '#source/domain/verdict';
+import { Verdict, verdictRank } from '#source/domain/verdict';
 
 const LOTS_PER_PAGE = 50;
 const kindsWithFloors = [
@@ -305,38 +306,42 @@ function isAwaitingVote(item: OpportunityListItem): boolean {
   return item.myTriageChoice == null && item.triage.outcome === DecisionOutcome.OPEN;
 }
 
-export type ListFilter = {
-  auctionDayCount: number | null;
-  city: string;
-  columns: readonly FunnelColumn[];
-  floorNumber: number | null;
-  hasElevator: boolean;
-  isAwaitingMyVote: boolean;
-  isUnknownKept: boolean;
-  kinds: readonly PropertyKind[];
-  maximumAreaInSquareDecimeters: number | null;
-  maximumPriceInCents: number | null;
-  minimumAreaInSquareDecimeters: number | null;
-  minimumBathroomCount: number | null;
-  minimumBedroomCount: number | null;
-  minimumDiscountInBasisPoints: number | null;
-  minimumParkingSpaceCount: number | null;
-  minimumPriceInCents: number | null;
-  neighborhood: string;
-  order: LotOrder;
-  saleTypes: readonly SaleType[];
-  searchText: string;
-  state: string;
-  statuses: readonly LotStatus[];
-  verdicts: readonly Verdict[];
-};
-
-export type ListRanges = {
-  areaInSquareDecimeters: NumberRange;
-  discountInBasisPoints: NumberRange;
-  priceInCents: NumberRange;
-};
+export const listFilterSchema = object({
+  auctionDayCount: nullable(number()),
+  city: string(),
+  columns: pipe(array(enum_(FunnelColumn)), readonly()),
+  floorNumber: nullable(number()),
+  hasElevator: boolean(),
+  isAwaitingMyVote: boolean(),
+  isUnknownKept: boolean(),
+  kinds: pipe(array(enum_(PropertyKind)), readonly()),
+  maximumAreaInSquareDecimeters: nullable(number()),
+  maximumPriceInCents: nullable(number()),
+  minimumAreaInSquareDecimeters: nullable(number()),
+  minimumBathroomCount: nullable(number()),
+  minimumBedroomCount: nullable(number()),
+  minimumDiscountInBasisPoints: nullable(number()),
+  minimumParkingSpaceCount: nullable(number()),
+  minimumPriceInCents: nullable(number()),
+  neighborhood: string(),
+  order: enum_(LotOrder),
+  saleTypes: pipe(array(enum_(SaleType)), readonly()),
+  searchText: string(),
+  state: string(),
+  statuses: pipe(array(enum_(LotStatus)), readonly()),
+  verdicts: pipe(array(enum_(Verdict)), readonly()),
+});
+const numberRangeSchema = object({ maximum: number(), minimum: number() });
+export const listRangesSchema = object({
+  areaInSquareDecimeters: numberRangeSchema,
+  discountInBasisPoints: numberRangeSchema,
+  priceInCents: numberRangeSchema,
+});
 
 export type ListPage<T> = { items: readonly T[]; pageCount: number; pageNumber: number };
 
-export type NumberRange = { maximum: number; minimum: number };
+export type ListFilter = InferOutput<typeof listFilterSchema>;
+
+export type ListRanges = InferOutput<typeof listRangesSchema>;
+
+type NumberRange = InferOutput<typeof numberRangeSchema>;

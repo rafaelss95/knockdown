@@ -1,3 +1,6 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, number, object, pipe, readonly, string } from 'valibot';
+
 export enum DecisionOutcome {
   APPROVED = 'approved',
   OPEN = 'open',
@@ -174,6 +177,12 @@ function latestByPerson<T extends PricedVote>(votes: readonly T[]): readonly T[]
   return [...byPerson.values()];
 }
 
+export const approvedAmountSchema = object({ amountInCents: number(), approvedAt: string() });
+export const tallySchema = object({
+  outcome: enum_(DecisionOutcome),
+  pendingPersonIds: pipe(array(string()), readonly()),
+});
+
 type Counts = {
   againstCount: number;
   againstWeight: number;
@@ -182,14 +191,14 @@ type Counts = {
   totalWeight: number;
 };
 
-export type ApprovedAmount = { amountInCents: number; approvedAt: string };
-
 type PricedVote = Vote & PriceAndTime;
 
 type PriceAndTime = { amountInCents: number | null; createdAt: string };
 
-export type Tally = { outcome: DecisionOutcome; pendingPersonIds: readonly string[] };
-
 export type Vote = { choice: VoteChoice; personId: string };
 
 export type Voter = { personId: string; weight: number };
+
+export type ApprovedAmount = InferOutput<typeof approvedAmountSchema>;
+
+export type Tally = InferOutput<typeof tallySchema>;

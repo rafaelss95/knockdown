@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { nullable, number, object } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestAtLeast } from '#source/domain/bisection';
 import { ratioInBasisPoints } from '#source/domain/money';
@@ -55,8 +57,10 @@ function costRise(scenario: Scenario, result: ScenarioResult): number | null {
   return ratioInBasisPoints(extra, result.totalCostInCents - result.bidInCents);
 }
 
-export type BreakEvenPoints = {
-  bidLimitInCents: number | null;
-  costRiseInBasisPoints: number | null;
-  saleDropInBasisPoints: number | null;
-};
+export const breakEvenPointsSchema = object({
+  bidLimitInCents: nullable(number()),
+  costRiseInBasisPoints: nullable(number()),
+  saleDropInBasisPoints: nullable(number()),
+});
+
+export type BreakEvenPoints = InferOutput<typeof breakEvenPointsSchema>;

@@ -1,8 +1,10 @@
+import type { InferOutput } from 'valibot';
+import { enum_, nullable, object, string } from 'valibot';
 import type { Person, Ports } from '#source/application/ports';
 import { requireGroup } from '#source/application/access';
 import { ActivityKind } from '#source/domain/activity';
 import { memberNamed } from '#source/domain/enum-member';
-import { MoveReason, FunnelColumn } from '#source/domain/funnel';
+import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 
 export async function archivedLotCount(
   ports: Ports,
@@ -45,10 +47,12 @@ export async function discardNotes(
   return notes;
 }
 
-export type DiscardNote = {
-  automaticReason: MoveReason | null;
-  movedAt: string;
-  movedByName: string | null;
-  opportunityId: string;
-  reasonText: string | null;
-};
+export const discardNoteSchema = object({
+  automaticReason: nullable(enum_(MoveReason)),
+  movedAt: string(),
+  movedByName: nullable(string()),
+  opportunityId: string(),
+  reasonText: nullable(string()),
+});
+
+export type DiscardNote = InferOutput<typeof discardNoteSchema>;

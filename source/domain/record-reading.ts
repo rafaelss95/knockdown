@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, boolean, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import { auctionDateOf, isCalendarDate, shiftedDate } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
 import { ratioInBasisPoints } from '#source/domain/money';
@@ -270,6 +272,20 @@ function isLowPrice(context: AlertContext): boolean {
   return ratio < LOW_PRICE_IN_BASIS_POINTS;
 }
 
+export const alertEntrySchema = object({ alert: enum_(RecordAlert), weight: enum_(AlertWeight) });
+export const recordReadingSchema = object({
+  appraisalDate: nullable(string()),
+  attachmentCount: number(),
+  contractBalanceInCents: nullable(number()),
+  flags: pipe(array(enum_(RecordFlag)), readonly()),
+  isDebtorNotified: nullable(boolean()),
+  isDebtorToldOfDates: nullable(boolean()),
+  isMortgageCreditorNotified: nullable(boolean()),
+  noticeKind: nullable(enum_(NoticeKind)),
+  saleObject: enum_(SaleObject),
+  source: string(),
+});
+
 export type AlertContext = {
   appraisalValueInCents: number | null;
   bidInCents: number | null;
@@ -277,17 +293,6 @@ export type AlertContext = {
   saleType: SaleType | null;
 };
 
-export type AlertEntry = { alert: RecordAlert; weight: AlertWeight };
+export type AlertEntry = InferOutput<typeof alertEntrySchema>;
 
-export type RecordReading = {
-  appraisalDate: string | null;
-  attachmentCount: number;
-  contractBalanceInCents: number | null;
-  flags: readonly RecordFlag[];
-  isDebtorNotified: boolean | null;
-  isDebtorToldOfDates: boolean | null;
-  isMortgageCreditorNotified: boolean | null;
-  noticeKind: NoticeKind | null;
-  saleObject: SaleObject;
-  source: string;
-};
+export type RecordReading = InferOutput<typeof recordReadingSchema>;

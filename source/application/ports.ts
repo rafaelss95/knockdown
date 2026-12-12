@@ -1,32 +1,182 @@
-import type { ActivityKind } from '#source/domain/activity';
-import type { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
+import type { InferOutput } from 'valibot';
+import {
+  array,
+  boolean,
+  enum_,
+  intersect,
+  nullable,
+  number,
+  object,
+  pipe,
+  readonly,
+  record,
+  string,
+  union,
+} from 'valibot';
 import type { Comparable } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
-import type { Debt } from '#source/domain/debt';
-import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
+import type { VoteChoice } from '#source/domain/decision';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
-import type { FunnelColumn } from '#source/domain/funnel';
-import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/domain/invitation';
 import type { ListSearch } from '#source/domain/list-search';
-import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
+import type { Lot, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
 import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
-import type { ProfessionalReview } from '#source/domain/review';
 import type { SaleTerms } from '#source/domain/sale-terms';
-import type { Verdict } from '#source/domain/verdict';
+import { ActivityKind } from '#source/domain/activity';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
+import { costLineSchema } from '#source/domain/cost-line';
+import { debtSchema } from '#source/domain/debt';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { evidenceSchema } from '#source/domain/evidence';
+import { FunnelColumn } from '#source/domain/funnel';
+import { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
+import { LotField, lotSchema, savedSearchSchema } from '#source/domain/lot';
+import { recordReadingSchema } from '#source/domain/record-reading';
+import { professionalReviewSchema } from '#source/domain/review';
+import { Verdict } from '#source/domain/verdict';
 
-export type Activity = {
-  createdAt: string;
-  createdBy: string | null;
-  detail: ActivityDetail;
-  groupId: string;
-  isAutomatic: boolean;
-  kind: ActivityKind;
-  opportunityId: string | null;
-};
+export const activitySchema = object({
+  createdAt: string(),
+  createdBy: nullable(string()),
+  detail: record(string(), union([string(), number()])),
+  groupId: string(),
+  isAutomatic: boolean(),
+  kind: enum_(ActivityKind),
+  opportunityId: nullable(string()),
+});
+export const storedDebtSchema = object({
+  createdAt: string(),
+  createdBy: string(),
+  debt: debtSchema,
+  id: string(),
+});
+export const dealMemberSchema = object({
+  displayName: string(),
+  joinOrder: number(),
+  maximumContributionInCents: nullable(number()),
+  personId: string(),
+  role: enum_(MemberRole),
+  typedShareInBasisPoints: nullable(number()),
+});
+export const storedReviewSchema = object({
+  authorName: string(),
+  createdAt: string(),
+  createdBy: string(),
+  id: string(),
+  review: professionalReviewSchema,
+});
+const identifiedSchema = object({ id: string() });
+export const storedScenarioSchema = object({
+  costLines: pipe(array(intersect([costLineSchema, identifiedSchema])), readonly()),
+  monthsToSale: nullable(number()),
+  plannedBidInCents: nullable(number()),
+  salePriceEvidence: evidenceSchema,
+  salePriceInCents: nullable(number()),
+  targetProfitInCents: number(),
+});
+export const bidSchema = object({
+  amountInCents: number(),
+  ceilingInCents: nullable(number()),
+  createdAt: string(),
+  createdBy: string(),
+  depositInCents: nullable(number()),
+  id: string(),
+  opportunityId: string(),
+  paymentMethod: nullable(enum_(PaymentMethod)),
+  profitInCents: nullable(number()),
+  progressStatus: enum_(BidProgressStatus),
+  stageNumber: nullable(number()),
+  updatedAt: string(),
+});
+const lotArchiveSchema = object({ archivedAt: string(), archivedBy: string() });
+export const opportunitySchema = object({
+  archive: nullable(lotArchiveSchema),
+  createdAt: string(),
+  createdBy: string(),
+  exitRule: string(),
+  funnelColumn: enum_(FunnelColumn),
+  groupId: string(),
+  id: string(),
+  isHeld: boolean(),
+  isInLatestList: boolean(),
+  lot: lotSchema,
+  noticeLink: string(),
+  propertyRecordLink: string(),
+  purchaseStructure: nullable(enum_(PurchaseStructure)),
+  recordReading: recordReadingSchema,
+  shareMode: enum_(ShareMode),
+  updatedAt: string(),
+});
+export const personSchema = object({ displayName: string(), email: string(), id: string() });
+export const lotVersionSchema = object({
+  authorName: string(),
+  changedFields: pipe(array(enum_(LotField)), readonly()),
+  createdAt: string(),
+  createdBy: string(),
+  lot: lotSchema,
+  origin: string(),
+});
+const cityPriceSchema = object({
+  city: string(),
+  neighborhood: string(),
+  pricePerSquareMeterInCents: number(),
+  state: string(),
+});
+const groupAssumptionsSchema = object({
+  appraisalShareInBasisPoints: nullable(number()),
+  auctioneerCommissionInBasisPoints: nullable(number()),
+  brokerageInBasisPoints: nullable(number()),
+  cityPrices: pipe(array(cityPriceSchema), readonly()),
+  condominiumFeePerMonthInCents: nullable(number()),
+  deedAndRegistrationInCents: nullable(number()),
+  documentsInCents: nullable(number()),
+  evictionFeesInCents: nullable(number()),
+  evictionInCents: nullable(number()),
+  incomeTaxInBasisPoints: nullable(number()),
+  legalAdvisoryInBasisPoints: nullable(number()),
+  monthsToSale: nullable(number()),
+  municipalPropertyTaxPerMonthInCents: nullable(number()),
+  propertyTransferTaxInBasisPoints: nullable(number()),
+  renovationInCents: nullable(number()),
+  renovationPerSquareMeterInCents: nullable(number()),
+  targetReturnInBasisPoints: nullable(number()),
+});
+export const purchaseGroupSchema = object({
+  assumptions: groupAssumptionsSchema,
+  id: string(),
+  name: string(),
+  savedSearch: savedSearchSchema,
+});
+export const roleHolderSchema = object({ role: enum_(GroupRole) });
+export const groupRuleSchema = object({
+  rule: enum_(DecisionRule),
+  subject: enum_(DecisionSubject),
+});
+const digestAuctionSchema = object({
+  address: string(),
+  bidInCents: nullable(number()),
+  opportunityId: string(),
+  startsAt: nullable(string()),
+  startsOn: string(),
+  verdict: enum_(Verdict),
+});
+const digestLotSchema = object({
+  address: string(),
+  bidInCents: nullable(number()),
+  city: nullable(string()),
+  laterStageNumber: nullable(number()),
+  maximumBidInCents: nullable(number()),
+  opportunityId: string(),
+  returnOnTotalCostInBasisPoints: nullable(number()),
+});
+export const digestSchema = object({
+  auctions: pipe(array(digestAuctionSchema), readonly()),
+  belowTargetCount: number(),
+  worthwhile: pipe(array(digestLotSchema), readonly()),
+});
 
 export type ActivityDetail = Readonly<Record<string, number | string>>;
 
@@ -64,21 +214,6 @@ type ArchiveChange = {
   stamp: AuditStamp;
 };
 
-export type Bid = {
-  amountInCents: number;
-  ceilingInCents: number | null;
-  createdAt: string;
-  createdBy: string;
-  depositInCents: number | null;
-  id: string;
-  opportunityId: string;
-  paymentMethod: PaymentMethod | null;
-  profitInCents: number | null;
-  progressStatus: BidProgressStatus;
-  stageNumber: number | null;
-  updatedAt: string;
-};
-
 export type BidRepository = {
   add: (bid: Bid) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly Bid[]>>;
@@ -100,23 +235,7 @@ export type ChecklistRepository = {
   save: (opportunityId: string, answer: ChecklistAnswer, stamp: AuditStamp) => Promise<void>;
 };
 
-export type CityPrice = {
-  city: string;
-  neighborhood: string;
-  pricePerSquareMeterInCents: number;
-  state: string;
-};
-
 export type Clock = () => string;
-
-export type DealMember = {
-  displayName: string;
-  joinOrder: number;
-  maximumContributionInCents: number | null;
-  personId: string;
-  role: MemberRole;
-  typedShareInBasisPoints: number | null;
-};
 
 export type DealRepository = {
   members: (opportunityId: string) => Promise<readonly DealMember[]>;
@@ -138,52 +257,7 @@ export type DebtRepository = {
   remove: (opportunityId: string, debtId: string, stamp: AuditStamp) => Promise<void>;
 };
 
-export type Digest = {
-  auctions: readonly DigestAuction[];
-  belowTargetCount: number;
-  worthwhile: readonly DigestLot[];
-};
-
-export type DigestAuction = {
-  address: string;
-  bidInCents: number | null;
-  opportunityId: string;
-  startsAt: string | null;
-  startsOn: string;
-  verdict: Verdict;
-};
-
-export type DigestLot = {
-  address: string;
-  bidInCents: number | null;
-  city: string | null;
-  laterStageNumber: number | null;
-  maximumBidInCents: number | null;
-  opportunityId: string;
-  returnOnTotalCostInBasisPoints: number | null;
-};
-
 export type DigestMail = { digest: Digest; groupName: string; recipients: readonly string[] };
-
-export type GroupAssumptions = {
-  appraisalShareInBasisPoints: number | null;
-  auctioneerCommissionInBasisPoints: number | null;
-  brokerageInBasisPoints: number | null;
-  cityPrices: readonly CityPrice[];
-  condominiumFeePerMonthInCents: number | null;
-  deedAndRegistrationInCents: number | null;
-  documentsInCents: number | null;
-  evictionFeesInCents: number | null;
-  evictionInCents: number | null;
-  incomeTaxInBasisPoints: number | null;
-  legalAdvisoryInBasisPoints: number | null;
-  monthsToSale: number | null;
-  municipalPropertyTaxPerMonthInCents: number | null;
-  propertyTransferTaxInBasisPoints: number | null;
-  renovationInCents: number | null;
-  renovationPerSquareMeterInCents: number | null;
-  targetReturnInBasisPoints: number | null;
-};
 
 export type GroupMember = Person & RoleHolder;
 
@@ -211,10 +285,6 @@ export type GroupRepository = {
   saveSearch: (groupId: string, search: SavedSearch, stamp: AuditStamp) => Promise<void>;
   setRole: (groupId: string, personId: string, role: GroupRole, stamp: AuditStamp) => Promise<void>;
 };
-
-export type GroupRule = { rule: DecisionRule; subject: DecisionSubject };
-
-export type Identified = { id: string };
 
 export type IdentifierSource = () => string;
 
@@ -292,8 +362,6 @@ export type ListSearchRepository = {
   save: (search: StoredListSearch) => Promise<void>;
 };
 
-export type LotArchive = { archivedAt: string; archivedBy: string };
-
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
@@ -303,37 +371,9 @@ export type LotFieldRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly FieldVersion[]>;
 };
 
-export type LotVersion = {
-  authorName: string;
-  changedFields: readonly LotField[];
-  createdAt: string;
-  createdBy: string;
-  lot: Lot;
-  origin: string;
-};
-
 export type Notifier = {
   sendDigest: (mail: DigestMail) => Promise<number>;
   sendInvitation: (mail: InvitationMail) => Promise<InvitationDeliveryStatus>;
-};
-
-export type Opportunity = {
-  archive: LotArchive | null;
-  createdAt: string;
-  createdBy: string;
-  exitRule: string;
-  funnelColumn: FunnelColumn;
-  groupId: string;
-  id: string;
-  isHeld: boolean;
-  isInLatestList: boolean;
-  lot: Lot;
-  noticeLink: string;
-  propertyRecordLink: string;
-  purchaseStructure: PurchaseStructure | null;
-  recordReading: RecordReading;
-  shareMode: ShareMode;
-  updatedAt: string;
 };
 
 export type OpportunityRepository = {
@@ -379,8 +419,6 @@ export type PeopleRepository = {
   save: (person: Person, stamp: AuditStamp) => Promise<void>;
 };
 
-export type Person = { displayName: string; email: string; id: string };
-
 export type PlaceLookup = {
   address: (postalCode: string) => Promise<PostalAddress | null>;
   cities: (state: string) => Promise<readonly string[]>;
@@ -413,20 +451,11 @@ export type Ports = {
   votes: VoteRepository;
 };
 
-export type PurchaseGroup = {
-  assumptions: GroupAssumptions;
-  id: string;
-  name: string;
-  savedSearch: SavedSearch;
-};
-
 export type ReviewRepository = {
   add: (opportunityId: string, review: StoredReview) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredReview[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
 };
-
-export type RoleHolder = { role: GroupRole };
 
 export type SaleTermsRepository = {
   checked: (opportunityId: string) => Promise<CheckedSaleTerms | null>;
@@ -467,8 +496,6 @@ export type StoredComparable = {
   id: string;
 };
 
-export type StoredDebt = { createdAt: string; createdBy: string; debt: Debt; id: string };
-
 type StoredFieldRecord = {
   createdAt: string;
   createdBy: string;
@@ -483,23 +510,6 @@ export type StoredListSearch = {
   id: string;
   personId: string;
   search: ListSearch;
-};
-
-export type StoredReview = {
-  authorName: string;
-  createdAt: string;
-  createdBy: string;
-  id: string;
-  review: ProfessionalReview;
-};
-
-export type StoredScenario = {
-  costLines: readonly StoredCostLine[];
-  monthsToSale: number | null;
-  plannedBidInCents: number | null;
-  salePriceEvidence: Evidence;
-  salePriceInCents: number | null;
-  targetProfitInCents: number;
 };
 
 export type StoredVote = {
@@ -526,3 +536,41 @@ export type VoteRepository = {
     subject: DecisionSubject,
   ) => Promise<ReadonlyMap<string, readonly StoredVote[]>>;
 };
+
+export type Activity = InferOutput<typeof activitySchema>;
+
+export type Bid = InferOutput<typeof bidSchema>;
+
+export type CityPrice = InferOutput<typeof cityPriceSchema>;
+
+export type DealMember = InferOutput<typeof dealMemberSchema>;
+
+export type Digest = InferOutput<typeof digestSchema>;
+
+export type DigestAuction = InferOutput<typeof digestAuctionSchema>;
+
+export type DigestLot = InferOutput<typeof digestLotSchema>;
+
+export type GroupAssumptions = InferOutput<typeof groupAssumptionsSchema>;
+
+export type GroupRule = InferOutput<typeof groupRuleSchema>;
+
+type Identified = InferOutput<typeof identifiedSchema>;
+
+type LotArchive = InferOutput<typeof lotArchiveSchema>;
+
+export type LotVersion = InferOutput<typeof lotVersionSchema>;
+
+export type Opportunity = InferOutput<typeof opportunitySchema>;
+
+export type Person = InferOutput<typeof personSchema>;
+
+export type PurchaseGroup = InferOutput<typeof purchaseGroupSchema>;
+
+type RoleHolder = InferOutput<typeof roleHolderSchema>;
+
+export type StoredDebt = InferOutput<typeof storedDebtSchema>;
+
+export type StoredReview = InferOutput<typeof storedReviewSchema>;
+
+export type StoredScenario = InferOutput<typeof storedScenarioSchema>;

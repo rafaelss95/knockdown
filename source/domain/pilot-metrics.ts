@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import { isAboveCeiling } from '#source/domain/bid';
 import { calendarDateOf, shiftedDate } from '#source/domain/calendar';
@@ -74,6 +76,15 @@ function weekStartOf(day: string): string {
   return shiftedDate(day, -((weekday + MONDAY_ALIGNMENT) % WEEK_DAY_COUNT));
 }
 
+const weekCountSchema = object({ count: number(), weekStart: string() });
+export const pilotMetricsSchema = object({
+  bidsAboveCeilingCount: number(),
+  confirmedInputShareInBasisPoints: nullable(number()),
+  medianDecisionHours: nullable(number()),
+  quickTriageShareInBasisPoints: nullable(number()),
+  weeklyTriageCounts: pipe(array(weekCountSchema), readonly()),
+});
+
 type PilotInput = {
   bids: readonly PilotBid[];
   creations: readonly TimedEvent[];
@@ -82,16 +93,10 @@ type PilotInput = {
   triageDecisions: readonly TimedEvent[];
 };
 
-export type PilotMetrics = {
-  bidsAboveCeilingCount: number;
-  confirmedInputShareInBasisPoints: number | null;
-  medianDecisionHours: number | null;
-  quickTriageShareInBasisPoints: number | null;
-  weeklyTriageCounts: readonly WeekCount[];
-};
-
 type PilotBid = { amountInCents: number; ceilingInCents: number | null };
 
 type TimedEvent = { at: string; opportunityId: string };
 
-export type WeekCount = { count: number; weekStart: string };
+export type PilotMetrics = InferOutput<typeof pilotMetricsSchema>;
+
+type WeekCount = InferOutput<typeof weekCountSchema>;

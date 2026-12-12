@@ -1,5 +1,7 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports';
-import type { ApprovedAmount, DecisionOutcome, DecisionRule, Tally } from '#source/domain/decision';
+import type { ApprovedAmount, Tally } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { settleOpportunity } from '#source/application/funnel-automation';
@@ -8,6 +10,8 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import {
   approvedAmount,
+  DecisionOutcome,
+  DecisionRule,
   DecisionSubject,
   defaultRule,
   isCeilingSubject,
@@ -179,22 +183,25 @@ function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
   return personIds;
 }
 
+export const decisionViewSchema = object({
+  againstNames: pipe(array(string()), readonly()),
+  amountInCents: nullable(number()),
+  forNames: pipe(array(string()), readonly()),
+  outcome: enum_(DecisionOutcome),
+  rule: enum_(DecisionRule),
+  subject: enum_(DecisionSubject),
+  waitingNames: pipe(array(string()), readonly()),
+});
+export const groupDecisionPlaceSchema = object({
+  decidedAt: string(),
+  lotIdentifier: string(),
+  opportunityId: string(),
+});
+
 export type GroupDecision = DecisionView & GroupDecisionPlace;
 
-export type GroupDecisionPlace = {
-  decidedAt: string;
-  lotIdentifier: string;
-  opportunityId: string;
-};
-
-export type DecisionView = {
-  againstNames: readonly string[];
-  amountInCents: number | null;
-  forNames: readonly string[];
-  outcome: DecisionOutcome;
-  rule: DecisionRule;
-  subject: DecisionSubject;
-  waitingNames: readonly string[];
-};
-
 export type VoteResult = { opportunity: Opportunity; tally: Tally };
+
+export type DecisionView = InferOutput<typeof decisionViewSchema>;
+
+type GroupDecisionPlace = InferOutput<typeof groupDecisionPlaceSchema>;

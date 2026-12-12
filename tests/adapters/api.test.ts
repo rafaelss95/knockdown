@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { emptyListFilter } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
+import { selectionResultSchema } from '#source/application/lot-archive';
 import {
   apiErrorSchema,
   bidsViewSchema,
@@ -9,10 +10,9 @@ import {
   funnelViewSchema,
   groupLotsViewSchema,
   groupsViewSchema,
-  selectionResultSchema,
   settingsViewSchema,
   settleViewSchema,
-} from '#source/contract/answer-schemas';
+} from '#source/contract/api';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';

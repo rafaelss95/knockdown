@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
+import { lotViewSchema } from '#source/application/scenario-editing';
 import { bidProgressStatusLabel, copy, lotNumberText } from '#source/client/copy';
-import { lotViewSchema } from '#source/contract/answer-schemas';
 import { BidProgressStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';

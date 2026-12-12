@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { nullable, number, object } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { CostLineKind } from '#source/domain/cost-line';
 import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money';
@@ -57,10 +59,12 @@ function rowFrom(
   };
 }
 
-export type SensitivityRow = {
-  monthsToSale: number;
-  profitInCents: number;
-  returnOnTotalCostInBasisPoints: number | null;
-  salePriceInCents: number;
-  shareOfSalePriceInBasisPoints: number;
-};
+export const sensitivityRowSchema = object({
+  monthsToSale: number(),
+  profitInCents: number(),
+  returnOnTotalCostInBasisPoints: nullable(number()),
+  salePriceInCents: number(),
+  shareOfSalePriceInBasisPoints: number(),
+});
+
+export type SensitivityRow = InferOutput<typeof sensitivityRowSchema>;

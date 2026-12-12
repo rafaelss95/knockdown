@@ -1,9 +1,12 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, intersect, nullable, number, object, pipe, readonly } from 'valibot';
 import type { Opportunity, Person, Ports, StoredDebt } from '#source/application/ports';
-import type { Debt, LikelihoodEntry } from '#source/domain/debt';
+import type { Debt } from '#source/domain/debt';
 import type { SaleType } from '#source/domain/diligence';
 import { requireOpportunity } from '#source/application/access';
 import { auditStamp, memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
+import { storedDebtSchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import {
@@ -12,6 +15,7 @@ import {
   DebtPeriod,
   debtProblems,
   debtTotalInCents,
+  likelihoodEntrySchema,
 } from '#source/domain/debt';
 
 const periodOrder = [
@@ -118,10 +122,16 @@ function debtEntries(debt: Debt): DebtEntries {
   };
 }
 
-type DebtEntries = Readonly<Record<string, number | string | null>>;
+const debtVerdictSchema = object({ likelihood: likelihoodEntrySchema, totalInCents: number() });
+export const debtGroupViewSchema = object({
+  debts: pipe(array(intersect([storedDebtSchema, debtVerdictSchema])), readonly()),
+  period: nullable(enum_(DebtPeriod)),
+});
 
-export type DebtGroupView = { debts: readonly DebtView[]; period: DebtPeriod | null };
+type DebtEntries = Readonly<Record<string, number | string | null>>;
 
 export type DebtView = StoredDebt & DebtVerdict;
 
-export type DebtVerdict = { likelihood: LikelihoodEntry; totalInCents: number };
+export type DebtGroupView = InferOutput<typeof debtGroupViewSchema>;
+
+type DebtVerdict = InferOutput<typeof debtVerdictSchema>;

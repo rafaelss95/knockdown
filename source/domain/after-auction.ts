@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { enum_, nullable, object, string } from 'valibot';
 import { auctionDateOf, shiftedDate } from '#source/domain/calendar';
 import { chargesCommission, SaleType } from '#source/domain/diligence';
 import { Occupancy } from '#source/domain/sale-terms';
@@ -84,7 +86,10 @@ export function businessDayAfter(date: string, businessDayCount: number): string
   return current;
 }
 
-export type AfterAuctionEntry = { dueOn: string | null; step: AfterAuctionStep };
+export const afterAuctionEntrySchema = object({
+  dueOn: nullable(string()),
+  step: enum_(AfterAuctionStep),
+});
 
 export type AfterAuctionFacts = {
   hasLease: boolean;
@@ -92,3 +97,5 @@ export type AfterAuctionFacts = {
   saleType: SaleType | null;
   wonAt: string;
 };
+
+export type AfterAuctionEntry = InferOutput<typeof afterAuctionEntrySchema>;

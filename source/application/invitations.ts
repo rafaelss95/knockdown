@@ -1,5 +1,6 @@
+import type { InferOutput } from 'valibot';
+import { enum_, number, object, string } from 'valibot';
 import type { Invitation, Person, Ports, PurchaseGroup } from '#source/application/ports';
-import type { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin } from '#source/application/access';
 import { auditStamp, groupActivity } from '#source/application/audit';
@@ -7,7 +8,12 @@ import { checkedEmail } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
-import { InvitationProblem, InvitationResponseStatus, isPending } from '#source/domain/invitation';
+import {
+  InvitationDeliveryStatus,
+  InvitationProblem,
+  InvitationResponseStatus,
+  isPending,
+} from '#source/domain/invitation';
 
 export async function inviteMember(
   ports: Ports,
@@ -187,21 +193,25 @@ async function ownInvitation(
   return invitation;
 }
 
-export type AcceptedInvitation = { groupId: string; groupName: string };
-
-export type PendingInvitation = {
-  createdAt: string;
-  delivery: InvitationDeliveryStatus;
-  email: string;
-  id: string;
-};
-
-export type ReceivedInvitation = {
-  createdAt: string;
-  groupName: string;
-  id: string;
-  inviterName: string;
-  memberCount: number;
-};
+export const acceptedInvitationSchema = object({ groupId: string(), groupName: string() });
+export const pendingInvitationSchema = object({
+  createdAt: string(),
+  delivery: enum_(InvitationDeliveryStatus),
+  email: string(),
+  id: string(),
+});
+export const receivedInvitationSchema = object({
+  createdAt: string(),
+  groupName: string(),
+  id: string(),
+  inviterName: string(),
+  memberCount: number(),
+});
 
 type GroupInvitation = { group: PurchaseGroup; invitation: Invitation };
+
+export type AcceptedInvitation = InferOutput<typeof acceptedInvitationSchema>;
+
+export type PendingInvitation = InferOutput<typeof pendingInvitationSchema>;
+
+export type ReceivedInvitation = InferOutput<typeof receivedInvitationSchema>;

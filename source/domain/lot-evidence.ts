@@ -1,6 +1,21 @@
+import type { InferOutput } from 'valibot';
+import {
+  array,
+  boolean,
+  enum_,
+  literal,
+  nullable,
+  number,
+  object,
+  pipe,
+  readonly,
+  string,
+  union,
+} from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import type { Lot, LotFieldValue } from '#source/domain/lot';
-import { EvidenceClass, evidenceProblem } from '#source/domain/evidence';
+import { SaleType } from '#source/domain/diligence';
+import { EvidenceClass, evidenceProblem, evidenceSchema } from '#source/domain/evidence';
 import { isFloorNumber, LotField, lotFieldValue } from '#source/domain/lot';
 
 export enum FieldProblem {
@@ -151,21 +166,29 @@ function isDiscountAboveWhole(field: LotField, value: number): boolean {
   return field === LotField.DISCOUNT && value > MAXIMUM_DISCOUNT_IN_BASIS_POINTS;
 }
 
-export type FieldVersion = {
-  authorName: string;
-  createdAt: string;
-  evidence: Evidence;
-  field: LotField;
-  isFromList: boolean;
-  value: LotFieldValue;
-};
-
-export type FieldView = {
-  current: FieldVersion | null;
-  field: LotField;
-  hasConflict: boolean;
-  history: readonly FieldVersion[];
-};
+const fieldVersionSchema = object({
+  authorName: string(),
+  createdAt: string(),
+  evidence: evidenceSchema,
+  field: enum_(LotField),
+  isFromList: boolean(),
+  value: nullable(
+    union([
+      number(),
+      literal(SaleType.DIRECT_SALE),
+      literal(SaleType.EXTRAJUDICIAL),
+      literal(SaleType.ISOLATED_PRODUCTIVE_UNIT),
+      literal(SaleType.JUDICIAL),
+      literal(SaleType.OPEN_BIDDING),
+    ]),
+  ),
+});
+export const fieldViewSchema = object({
+  current: nullable(fieldVersionSchema),
+  field: enum_(LotField),
+  hasConflict: boolean(),
+  history: pipe(array(fieldVersionSchema), readonly()),
+});
 
 export type ReportedVersion = {
   authorName: string;
@@ -174,3 +197,7 @@ export type ReportedVersion = {
   lot: Lot;
   origin: string;
 };
+
+export type FieldVersion = InferOutput<typeof fieldVersionSchema>;
+
+export type FieldView = InferOutput<typeof fieldViewSchema>;

@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, nullable, number, object, pipe, readonly } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestSatisfying } from '#source/domain/bisection';
 import { returnCeiling } from '#source/domain/ceiling';
@@ -273,16 +275,22 @@ function sum(values: readonly number[]): number {
   return values.reduce((accumulator, item) => accumulator + item, 0);
 }
 
-export type GroupPlan = {
-  bindingLimit: BindingLimit;
-  groupBidCeilingInCents: number | null;
-  limitingMemberIndexes: readonly number[];
-  members: readonly MemberPlan[];
-  pocketBidLimitInCents: number | null;
-  pocketCeilingInCents: number | null;
-  returnCeilingInCents: number | null;
-  sharesInBasisPoints: readonly number[];
-};
+const memberPlanSchema = object({
+  bidShareInCents: number(),
+  cashBeforeSaleInCents: number(),
+  profitShareInCents: number(),
+  shortfallInCents: nullable(number()),
+});
+export const groupPlanSchema = object({
+  bindingLimit: enum_(BindingLimit),
+  groupBidCeilingInCents: nullable(number()),
+  limitingMemberIndexes: pipe(array(number()), readonly()),
+  members: pipe(array(memberPlanSchema), readonly()),
+  pocketBidLimitInCents: nullable(number()),
+  pocketCeilingInCents: nullable(number()),
+  returnCeilingInCents: nullable(number()),
+  sharesInBasisPoints: pipe(array(number()), readonly()),
+});
 
 export type Member = {
   maximumContributionInCents: number | null;
@@ -290,9 +298,6 @@ export type Member = {
   typedShareInBasisPoints: number | null;
 };
 
-export type MemberPlan = {
-  bidShareInCents: number;
-  cashBeforeSaleInCents: number;
-  profitShareInCents: number;
-  shortfallInCents: number | null;
-};
+export type GroupPlan = InferOutput<typeof groupPlanSchema>;
+
+type MemberPlan = InferOutput<typeof memberPlanSchema>;

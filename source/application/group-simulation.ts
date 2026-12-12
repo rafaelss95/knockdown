@@ -1,9 +1,18 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports';
-import type { GroupPlan, GroupProblem, Member, ShareMode } from '#source/domain/group';
+import type { InferOutput } from 'valibot';
+import { array, enum_, nullable, number, object, pipe, readonly } from 'valibot';
+import type { Person, Ports } from '#source/application/ports';
+import type { Member, ShareMode } from '#source/domain/group';
 import { requireOpportunity } from '#source/application/access';
 import { opportunityScenario } from '#source/application/analysis';
+import { opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
-import { groupPlan, groupProblems, MemberRole } from '#source/domain/group';
+import {
+  groupPlan,
+  groupPlanSchema,
+  GroupProblem,
+  groupProblems,
+  MemberRole,
+} from '#source/domain/group';
 import { isShareInBasisPoints } from '#source/domain/money';
 
 export async function simulateGroup(
@@ -35,15 +44,17 @@ export async function simulateGroup(
   };
 }
 
+export const simulatedGroupSchema = object({
+  bidInCents: number(),
+  opportunity: opportunitySchema,
+  plan: nullable(groupPlanSchema),
+  problems: pipe(array(enum_(GroupProblem)), readonly()),
+});
+
 type GroupSimulation = {
   contributionsInCents: readonly number[];
   shareMode: ShareMode;
   typedSharesInBasisPoints: readonly (number | null)[];
 };
 
-export type SimulatedGroup = {
-  bidInCents: number;
-  opportunity: Opportunity;
-  plan: GroupPlan | null;
-  problems: readonly GroupProblem[];
-};
+export type SimulatedGroup = InferOutput<typeof simulatedGroupSchema>;

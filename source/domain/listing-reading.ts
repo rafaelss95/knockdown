@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { enum_, number, object, string, union } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 
@@ -220,10 +222,16 @@ function titleCase(text: string): string {
     .join(' ');
 }
 
-export type ListingSuggestion = { field: ListingField; quote: string; value: number | string };
+export const listingSuggestionSchema = object({
+  field: enum_(ListingField),
+  quote: string(),
+  value: union([string(), number()]),
+});
 
 type AmountPattern = { field: ListingField; pattern: RegExp };
 
 type KindWord = { kind: PropertyKind; pattern: RegExp };
 
 type SaleTypeWord = { pattern: RegExp; saleType: SaleType };
+
+export type ListingSuggestion = InferOutput<typeof listingSuggestionSchema>;

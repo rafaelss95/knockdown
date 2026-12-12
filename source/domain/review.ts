@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, object, pipe, readonly, string, union } from 'valibot';
 import type { SaleType } from '#source/domain/diligence';
 import { isCalendarDate } from '#source/domain/calendar';
 import { checklist, ChecklistItem } from '#source/domain/diligence';
@@ -115,14 +117,18 @@ function lawyerItems(saleType: SaleType | null): ReviewSubject[] {
   return items;
 }
 
-export type ProfessionalReview = {
-  profession: Profession;
-  professionalName: string;
-  registrationNumber: string;
-  reviewedOn: string;
-  scope: string;
-  subjects: readonly ReviewSubject[];
-};
+export const reviewOptionSchema = object({
+  profession: enum_(Profession),
+  subject: union([enum_(ChecklistItem), enum_(DealAssumption)]),
+});
+export const professionalReviewSchema = object({
+  profession: enum_(Profession),
+  professionalName: string(),
+  registrationNumber: string(),
+  reviewedOn: string(),
+  scope: string(),
+  subjects: pipe(array(union([enum_(ChecklistItem), enum_(DealAssumption)])), readonly()),
+});
 
 export type ReviewFacts = {
   hasDebts: boolean;
@@ -131,6 +137,8 @@ export type ReviewFacts = {
   saleType: SaleType | null;
 };
 
-export type ReviewOption = { profession: Profession; subject: ReviewSubject };
-
 export type ReviewSubject = ChecklistItem | DealAssumption;
+
+export type ProfessionalReview = InferOutput<typeof professionalReviewSchema>;
+
+export type ReviewOption = InferOutput<typeof reviewOptionSchema>;

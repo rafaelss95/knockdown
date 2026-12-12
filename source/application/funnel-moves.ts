@@ -1,9 +1,12 @@
+import type { InferOutput } from 'valibot';
+import { boolean, nullable, object } from 'valibot';
 import type { SelectionResult } from '#source/application/lot-archive';
 import type { Activity, MovedCard, Opportunity, Person, Ports } from '#source/application/ports';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { selectedOpportunities } from '#source/application/lot-archive';
+import { activitySchema, opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import {
@@ -230,10 +233,16 @@ function movedCard(
   };
 }
 
-type ClassifyRequest = RequestedMove & SelectionRequest;
+export const feedEntrySchema = object({
+  activity: activitySchema,
+  canUndo: boolean(),
+  opportunity: nullable(opportunitySchema),
+});
 
-export type FeedEntry = { activity: Activity; canUndo: boolean; opportunity: Opportunity | null };
+type ClassifyRequest = RequestedMove & SelectionRequest;
 
 type RequestedMove = { reason: string; to: FunnelColumn };
 
 type SelectionRequest = { opportunityIds: readonly string[] };
+
+export type FeedEntry = InferOutput<typeof feedEntrySchema>;

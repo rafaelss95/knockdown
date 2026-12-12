@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { boolean, enum_, nullable, number, object, string } from 'valibot';
 import { isCalendarDate } from '#source/domain/calendar';
 import { percentageOfAmount, roundedQuotient, wholeInBasisPoints } from '#source/domain/money';
 
@@ -96,20 +98,23 @@ function isPositiveAmount(value: number): boolean {
   return Number.isSafeInteger(value) && value > 0;
 }
 
-export type Comparable = {
-  areaInSquareDecimeters: number;
-  link: string;
-  observedOn: string;
-  priceInCents: number;
-  reach: ComparableReach;
-};
+export const comparableSchema = object({
+  areaInSquareDecimeters: number(),
+  link: string(),
+  observedOn: string(),
+  priceInCents: number(),
+  reach: enum_(ComparableReach),
+});
+export const comparableSummarySchema = object({
+  count: number(),
+  highestPerSquareMeterInCents: number(),
+  isStrong: boolean(),
+  lowestPerSquareMeterInCents: number(),
+  medianPerSquareMeterInCents: number(),
+  negotiationDiscountInBasisPoints: number(),
+  suggestedSalePriceInCents: nullable(number()),
+});
 
-export type ComparableSummary = {
-  count: number;
-  highestPerSquareMeterInCents: number;
-  isStrong: boolean;
-  lowestPerSquareMeterInCents: number;
-  medianPerSquareMeterInCents: number;
-  negotiationDiscountInBasisPoints: number;
-  suggestedSalePriceInCents: number | null;
-};
+export type Comparable = InferOutput<typeof comparableSchema>;
+
+export type ComparableSummary = InferOutput<typeof comparableSummarySchema>;

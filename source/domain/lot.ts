@@ -1,4 +1,6 @@
-import type { SaleType } from '#source/domain/diligence';
+import type { InferOutput } from 'valibot';
+import { array, boolean, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { SaleType } from '#source/domain/diligence';
 
 const MAXIMUM_FLOOR_NUMBER = 99;
 
@@ -203,38 +205,41 @@ function isAtLeastMinimum(amount: number | null, minimum: number | null): boolea
   return minimum == null || (amount != null && amount >= minimum);
 }
 
-export type Lot = {
-  address: string;
-  appraisalValueInCents: number | null;
-  bathroomCount: number | null;
-  bedroomCount: number | null;
-  city: string | null;
-  description: string;
-  discountInBasisPoints: number | null;
-  floorNumber: number | null;
-  hasElevator: boolean | null;
-  kind: PropertyKind;
-  link: string;
-  neighborhood: string;
-  parkingSpaceCount: number | null;
-  photoLink: string | null;
-  priceInCents: number | null;
-  privateAreaInSquareDecimeters: number | null;
-  recordNumber: string;
-  saleType: SaleType | null;
-  source: LotSource;
-  sourceIdentifier: string;
-  state: string;
-  totalAreaInSquareDecimeters: number | null;
-};
+export const lotSchema = object({
+  address: string(),
+  appraisalValueInCents: nullable(number()),
+  bathroomCount: nullable(number()),
+  bedroomCount: nullable(number()),
+  city: nullable(string()),
+  description: string(),
+  discountInBasisPoints: nullable(number()),
+  floorNumber: nullable(number()),
+  hasElevator: nullable(boolean()),
+  kind: enum_(PropertyKind),
+  link: string(),
+  neighborhood: string(),
+  parkingSpaceCount: nullable(number()),
+  photoLink: nullable(string()),
+  priceInCents: nullable(number()),
+  privateAreaInSquareDecimeters: nullable(number()),
+  recordNumber: string(),
+  saleType: nullable(enum_(SaleType)),
+  source: enum_(LotSource),
+  sourceIdentifier: string(),
+  state: string(),
+  totalAreaInSquareDecimeters: nullable(number()),
+});
+export const savedSearchSchema = object({
+  cities: pipe(array(string()), readonly()),
+  kinds: pipe(array(enum_(PropertyKind)), readonly()),
+  maximumPriceInCents: nullable(number()),
+  minimumDiscountInBasisPoints: nullable(number()),
+  saleTypes: pipe(array(enum_(SaleType)), readonly()),
+  states: pipe(array(string()), readonly()),
+});
 
 export type LotFieldValue = number | SaleType | null;
 
-export type SavedSearch = {
-  cities: readonly string[];
-  kinds: readonly PropertyKind[];
-  maximumPriceInCents: number | null;
-  minimumDiscountInBasisPoints: number | null;
-  saleTypes: readonly SaleType[];
-  states: readonly string[];
-};
+export type Lot = InferOutput<typeof lotSchema>;
+
+export type SavedSearch = InferOutput<typeof savedSearchSchema>;

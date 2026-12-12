@@ -1,6 +1,8 @@
-import type { MissingInput, Scenario, ScenarioResult } from '#source/domain/scenario';
+import type { InferOutput } from 'valibot';
+import { array, boolean, enum_, nullable, number, object, pipe, readonly } from 'valibot';
+import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestAtLeast } from '#source/domain/bisection';
-import { evaluateScenario } from '#source/domain/scenario';
+import { evaluateScenario, missingInputSchema } from '#source/domain/scenario';
 import { pessimisticProfit } from '#source/domain/scenario-cases';
 
 export enum Verdict {
@@ -125,13 +127,15 @@ function returnAt(scenario: Scenario, bidInCents: number): number {
   );
 }
 
-export type Judgment = {
-  bidInCents: number | null;
-  isPessimisticLoss: boolean;
-  maximumBidInCents: number | null;
-  missingInputs: readonly MissingInput[];
-  pessimisticProfitInCents: number | null;
-  returnOnTotalCostInBasisPoints: number | null;
-  targetReturnInBasisPoints: number | null;
-  verdict: Verdict;
-};
+export const judgmentSchema = object({
+  bidInCents: nullable(number()),
+  isPessimisticLoss: boolean(),
+  maximumBidInCents: nullable(number()),
+  missingInputs: pipe(array(missingInputSchema), readonly()),
+  pessimisticProfitInCents: nullable(number()),
+  returnOnTotalCostInBasisPoints: nullable(number()),
+  targetReturnInBasisPoints: nullable(number()),
+  verdict: enum_(Verdict),
+});
+
+export type Judgment = InferOutput<typeof judgmentSchema>;

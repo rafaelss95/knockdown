@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import {
   auctionDateOf,
   auctionInstant,
@@ -144,28 +146,32 @@ export function upcomingStages(stages: readonly AuctionStage[], now: string): Up
   return upcoming;
 }
 
-export type AuctionStage = {
-  minimumPriceInCents: number | null;
-  startsAt: string | null;
-  startsOn: string;
-};
+export const upcomingStageSchema = object({
+  dayCount: number(),
+  minimumPriceInCents: nullable(number()),
+  stageNumber: number(),
+  startsAt: nullable(string()),
+  startsOn: string(),
+});
+const auctionStageSchema = object({
+  minimumPriceInCents: nullable(number()),
+  startsAt: nullable(string()),
+  startsOn: string(),
+});
+export const saleTermsSchema = object({
+  auctioneer: string(),
+  commissionRule: string(),
+  declaredDebts: string(),
+  fgtsAcceptance: enum_(Acceptance),
+  financingAcceptance: enum_(Acceptance),
+  occupancy: enum_(Occupancy),
+  paymentRules: string(),
+  source: string(),
+  stages: pipe(array(auctionStageSchema), readonly()),
+});
 
-export type SaleTerms = {
-  auctioneer: string;
-  commissionRule: string;
-  declaredDebts: string;
-  fgtsAcceptance: Acceptance;
-  financingAcceptance: Acceptance;
-  occupancy: Occupancy;
-  paymentRules: string;
-  source: string;
-  stages: readonly AuctionStage[];
-};
+export type AuctionStage = InferOutput<typeof auctionStageSchema>;
 
-export type UpcomingStage = {
-  dayCount: number;
-  minimumPriceInCents: number | null;
-  stageNumber: number;
-  startsAt: string | null;
-  startsOn: string;
-};
+export type SaleTerms = InferOutput<typeof saleTermsSchema>;
+
+export type UpcomingStage = InferOutput<typeof upcomingStageSchema>;

@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { CostLine } from '#source/domain/cost-line';
 import {
   CostGroup,
@@ -142,7 +144,25 @@ function total(amounts: readonly number[]): number {
   return amounts.reduce((accumulator, amount) => accumulator + amount, 0);
 }
 
-export type MissingInput = { input: ScenarioInput; label: string };
+export const missingInputSchema = object({ input: enum_(ScenarioInput), label: string() });
+const scenarioResultSchema = object({
+  bidInCents: number(),
+  cashBeforeSaleInCents: number(),
+  costBeforeTaxInCents: number(),
+  incomeTaxInCents: number(),
+  itemizedInCents: number(),
+  lineAmountsInCents: pipe(array(number()), readonly()),
+  profitBeforeTaxInCents: number(),
+  profitInCents: number(),
+  returnOnBidInBasisPoints: nullable(number()),
+  returnOnTotalCostInBasisPoints: nullable(number()),
+  salePriceInCents: number(),
+  totalCostInCents: number(),
+});
+export const scenarioEvaluationSchema = object({
+  missingInputs: pipe(array(missingInputSchema), readonly()),
+  result: nullable(scenarioResultSchema),
+});
 
 export type Scenario = {
   costLines: readonly CostLine[];
@@ -152,22 +172,8 @@ export type Scenario = {
   targetProfitInCents: number;
 };
 
-export type ScenarioEvaluation = {
-  missingInputs: readonly MissingInput[];
-  result: ScenarioResult | null;
-};
+export type MissingInput = InferOutput<typeof missingInputSchema>;
 
-export type ScenarioResult = {
-  bidInCents: number;
-  cashBeforeSaleInCents: number;
-  costBeforeTaxInCents: number;
-  incomeTaxInCents: number;
-  itemizedInCents: number;
-  lineAmountsInCents: readonly number[];
-  profitBeforeTaxInCents: number;
-  profitInCents: number;
-  returnOnBidInBasisPoints: number | null;
-  returnOnTotalCostInBasisPoints: number | null;
-  salePriceInCents: number;
-  totalCostInCents: number;
-};
+export type ScenarioEvaluation = InferOutput<typeof scenarioEvaluationSchema>;
+
+export type ScenarioResult = InferOutput<typeof scenarioResultSchema>;

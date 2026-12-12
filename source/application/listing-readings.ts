@@ -1,8 +1,13 @@
+import type { InferOutput } from 'valibot';
+import { array, enum_, object, pipe, readonly } from 'valibot';
 import type { Person, Ports } from '#source/application/ports';
-import type { ListingSuggestion } from '#source/domain/listing-reading';
 import { requireGroup } from '#source/application/access';
 import { ValidationError } from '#source/application/validation-error';
-import { ListingReadingResultStatus, listingSuggestions } from '#source/domain/listing-reading';
+import {
+  ListingReadingResultStatus,
+  listingSuggestions,
+  listingSuggestionSchema,
+} from '#source/domain/listing-reading';
 
 const privateHost =
   /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|\[?::1\]?$|0\.)/u;
@@ -44,9 +49,11 @@ function publicLink(text: string): string | null {
   }
 }
 
-export type ListingReading = {
-  resultStatus: ListingReadingResultStatus;
-  suggestions: readonly ListingSuggestion[];
-};
+export const listingReadingSchema = object({
+  resultStatus: enum_(ListingReadingResultStatus),
+  suggestions: pipe(array(listingSuggestionSchema), readonly()),
+});
 
 export type ListingRequest = { link: string; text: string };
+
+export type ListingReading = InferOutput<typeof listingReadingSchema>;

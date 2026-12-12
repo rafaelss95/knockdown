@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { number, object } from 'valibot';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup } from '#source/application/access';
@@ -69,4 +71,6 @@ export async function restoreLots(
   return { changedCount: restoring.length, keptCount: selected.length - restoring.length };
 }
 
-export type SelectionResult = { changedCount: number; keptCount: number };
+export const selectionResultSchema = object({ changedCount: number(), keptCount: number() });
+
+export type SelectionResult = InferOutput<typeof selectionResultSchema>;

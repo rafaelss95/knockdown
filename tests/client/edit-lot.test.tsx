@@ -6,7 +6,7 @@ import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
 import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { editLotPath, lotPath } from '#source/client/paths';
-import { createdLotSchema } from '#source/contract/answer-schemas';
+import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';

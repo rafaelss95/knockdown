@@ -1,3 +1,6 @@
+import type { InferOutput } from 'valibot';
+import { object, string } from 'valibot';
+
 export const stateCodes = [
   'AC',
   'AL',
@@ -36,4 +39,11 @@ export function isPostalCode(text: string): boolean {
   return /^\d{8}$/u.test(text);
 }
 
-export type PostalAddress = { city: string; neighborhood: string; state: string; street: string };
+export const postalAddressSchema = object({
+  city: string(),
+  neighborhood: string(),
+  state: string(),
+  street: string(),
+});
+
+export type PostalAddress = InferOutput<typeof postalAddressSchema>;

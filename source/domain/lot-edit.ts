@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, boolean, enum_, object, pipe, readonly } from 'valibot';
 import type { SaleType } from '#source/domain/diligence';
 import type { Lot } from '#source/domain/lot';
 import { ListingField } from '#source/domain/listing-reading';
@@ -134,6 +136,11 @@ function isFilled(value: number | string | null): boolean {
   return value != null && value !== '' && value !== PropertyKind.UNIDENTIFIED;
 }
 
+export const lotLockSchema = object({
+  fields: pipe(array(enum_(ListingField)), readonly()),
+  isLinkLocked: boolean(),
+});
+
 export type LotEdit = {
   address: string;
   appraisalValueInCents: number | null;
@@ -154,4 +161,4 @@ export type LotEdit = {
   totalAreaInSquareDecimeters: number | null;
 };
 
-export type LotLock = { fields: readonly ListingField[]; isLinkLocked: boolean };
+export type LotLock = InferOutput<typeof lotLockSchema>;

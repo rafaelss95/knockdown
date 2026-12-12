@@ -582,7 +582,7 @@ Why: the owner wants to know what the others did without reloading a page. One h
 
 ### D-98 Forms come from schemas in the contract
 
-A form whose fields map one to one to a request is a Valibot schema in `source/contract/forms.ts`. Each check of a field carries the problem the API answers when it fails, and the type of the request comes from the schema. The API reads the body through the schema with `bodyFields`, and any other failure answers `request-body`. The app reads the fields with `formFields` (kind, required, maximum length), draws them with `FormFields`, and builds the request with `formRequest`. Only the contract layer may import Valibot, so the rest of the code never depends on it. The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
+A form whose fields map one to one to a request is a Valibot schema in `source/contract/forms.ts`. Each check of a field carries the problem the API answers when it fails, and the type of the request comes from the schema. The API reads the body through the schema with `bodyFields`, and any other failure answers `request-body`. The app reads the fields with `formFields` (kind, required, maximum length), draws them with `FormFields`, and builds the request with `formRequest`. The domain, application, and contract layers may import Valibot (D-101). The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
 
 Why: the API knows the fields and their rules, so the form and the validation cannot drift apart. Valibot was chosen over Zod because it is modular, so only the checks in use reach the bundle of the app. The Worker serves the app, so both ship in the same release, and the definition travels in the bundle instead of in one more request before each dialog opens. It keeps the request types checked by the compiler, and an open tab never receives a kind of field it cannot draw.
 
@@ -594,9 +594,15 @@ Why: the group needs to know who changed what and when, and a deletion by mistak
 
 ### D-100 The app checks every answer of the API against a schema
 
-Every JSON endpoint in `contract/endpoints.ts` picks the Valibot schema of its answer. The schemas live in `contract/domain-schemas.ts` for the domain types and `contract/answer-schemas.ts` for the views, and each one is declared as `GenericSchema<unknown, T>` of the type it reads, so the compiler fails when a schema and its type drift apart. The client loads the schemas in a chunk of their own on the first call and reads each answer with `answerFrom`. An answer that does not fit fails with `outdated-page`, which asks the reader to reload. The test client reads answers through the same schemas.
+Every JSON endpoint in `contract/endpoints.ts` picks the Valibot schema of its answer from `contract/answer-schemas.ts`. Each schema lives in the module that owns its type, and the type comes from the schema (D-101). The client loads the map of answer schemas on the first call and reads each answer with `answerFrom`. An answer that does not fit fails with `outdated-page`, which asks the reader to reload. The test client reads answers through the same schemas.
 
 Why: the app and the Worker share the contract, but during a release an open tab can still run the previous version against the new Worker. Reading an answer as a type without checking it would let a changed shape reach a screen. With the schemas, linting with type information also finds no unchecked `any` left in the code.
+
+### D-101 Data types come from their Valibot schemas
+
+Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/ports.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script of the app may reach 220 kB compressed, since the domain modules it loads for their enums now carry the schemas.
+
+Why: a type and its schema written apart said the same thing twice and could drift. With the schema as the source, the check of an answer and the type the code uses cannot differ.
 
 ## Inputs needed from the owner
 

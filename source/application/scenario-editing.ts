@@ -1,46 +1,59 @@
-import type { LotAnalysis } from '#source/application/analysis';
-import type { BidView } from '#source/application/bids';
-import type { DebtGroupView } from '#source/application/debts';
+import type { InferOutput } from 'valibot';
+import { array, enum_, intersect, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type {
-  Activity,
-  LotVersion,
   Opportunity,
   Person,
   Ports,
   SaleTermsVersion,
   StoredCostLine,
 } from '#source/application/ports';
-import type { DecisionView } from '#source/application/votes';
-import type { AfterAuctionEntry } from '#source/domain/after-auction';
-import type { Comparable, ComparableSummary } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
-import type { ApprovedAmount } from '#source/domain/decision';
 import type { Evidence } from '#source/domain/evidence';
-import type { LotLock } from '#source/domain/lot-edit';
-import type { FieldView } from '#source/domain/lot-evidence';
-import type { LotPhoto } from '#source/domain/lot-photo';
-import type { SaleTerms, SaleTermsPart, UpcomingStage } from '#source/domain/sale-terms';
+import type { UpcomingStage } from '#source/domain/sale-terms';
 import { requireOpportunity } from '#source/application/access';
-import { analyzeOpportunity, storedScenario } from '#source/application/analysis';
+import {
+  analyzeOpportunity,
+  lotAnalysisSchema,
+  storedScenario,
+} from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
-import { bidView } from '#source/application/bids';
-import { debtGroups } from '#source/application/debts';
+import { bidVerdictSchema, bidView } from '#source/application/bids';
+import { debtGroups, debtGroupViewSchema } from '#source/application/debts';
 import { settleOpportunity } from '#source/application/funnel-automation';
+import {
+  activitySchema,
+  bidSchema,
+  lotVersionSchema,
+  opportunitySchema,
+  personSchema,
+} from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
-import { approvedCeiling, decisionViews } from '#source/application/votes';
+import { approvedCeiling, decisionViews, decisionViewSchema } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
-import { afterAuctionSteps } from '#source/domain/after-auction';
+import { afterAuctionEntrySchema, afterAuctionSteps } from '#source/domain/after-auction';
 import { BidProgressStatus } from '#source/domain/bid';
 import { auctionDateOf } from '#source/domain/calendar';
-import { comparableSummary, pricePerSquareMeter } from '#source/domain/comparable';
+import {
+  comparableSchema,
+  comparableSummary,
+  comparableSummarySchema,
+  pricePerSquareMeter,
+} from '#source/domain/comparable';
 import { canItemize } from '#source/domain/cost-line';
+import { approvedAmountSchema } from '#source/domain/decision';
 import { evidenceProblem } from '#source/domain/evidence';
 import { isActiveColumn } from '#source/domain/funnel';
-import { lotLock } from '#source/domain/lot-edit';
-import { lotPhotos, photoCandidates } from '#source/domain/lot-photo';
+import { lotLock, lotLockSchema } from '#source/domain/lot-edit';
+import { fieldViewSchema } from '#source/domain/lot-evidence';
+import { lotPhotos, lotPhotoSchema, photoCandidates } from '#source/domain/lot-photo';
 import { isShareInBasisPoints } from '#source/domain/money';
 import { RecordFlag } from '#source/domain/record-reading';
-import { emptySaleTerms, saleTermsChanges } from '#source/domain/sale-terms';
+import {
+  emptySaleTerms,
+  saleTermsChanges,
+  SaleTermsPart,
+  saleTermsSchema,
+} from '#source/domain/sale-terms';
 
 export async function showLot(
   ports: Ports,
@@ -272,46 +285,43 @@ function isWholeOrNull(amount: number | null): boolean {
   return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
-export type ClashingLot = { address: string; opportunityId: string };
-
-export type LotView = {
-  acquisitionYear: number | null;
-  activities: readonly Activity[];
-  afterAuction: readonly AfterAuctionEntry[] | null;
-  analysis: LotAnalysis;
-  approvedCeiling: ApprovedAmount | null;
-  bids: readonly BidView[];
-  clashingLots: readonly ClashingLot[];
-  comparableSummary: ComparableSummary | null;
-  comparables: readonly PricedComparable[];
-  debtGroups: readonly DebtGroupView[];
-  decisions: readonly DecisionView[];
-  fields: readonly FieldView[];
-  lock: LotLock;
-  opportunity: Opportunity;
-  people: readonly Person[];
-  photoCandidates: readonly LotPhoto[];
-  photos: readonly LotPhoto[];
-  saleTerms: SaleTerms;
-  saleTermsHistory: readonly SaleTermsChange[];
-  today: string;
-  versions: readonly LotVersion[];
-};
-
-export type PricedComparable = {
-  comparable: Comparable;
-  createdAt: string;
-  createdBy: string;
-  id: string;
-  pricePerSquareMeterInCents: number;
-};
-
-export type SaleTermsChange = {
-  authorName: string;
-  changedParts: readonly SaleTermsPart[];
-  createdAt: string;
-  terms: SaleTerms;
-};
+const clashingLotSchema = object({ address: string(), opportunityId: string() });
+const pricedComparableSchema = object({
+  comparable: comparableSchema,
+  createdAt: string(),
+  createdBy: string(),
+  id: string(),
+  pricePerSquareMeterInCents: number(),
+});
+const saleTermsChangeSchema = object({
+  authorName: string(),
+  changedParts: pipe(array(enum_(SaleTermsPart)), readonly()),
+  createdAt: string(),
+  terms: saleTermsSchema,
+});
+export const lotViewSchema = object({
+  acquisitionYear: nullable(number()),
+  activities: pipe(array(activitySchema), readonly()),
+  afterAuction: nullable(pipe(array(afterAuctionEntrySchema), readonly())),
+  analysis: lotAnalysisSchema,
+  approvedCeiling: nullable(approvedAmountSchema),
+  bids: pipe(array(intersect([bidSchema, bidVerdictSchema])), readonly()),
+  clashingLots: pipe(array(clashingLotSchema), readonly()),
+  comparableSummary: nullable(comparableSummarySchema),
+  comparables: pipe(array(pricedComparableSchema), readonly()),
+  debtGroups: pipe(array(debtGroupViewSchema), readonly()),
+  decisions: pipe(array(decisionViewSchema), readonly()),
+  fields: pipe(array(fieldViewSchema), readonly()),
+  lock: lotLockSchema,
+  opportunity: opportunitySchema,
+  people: pipe(array(personSchema), readonly()),
+  photoCandidates: pipe(array(lotPhotoSchema), readonly()),
+  photos: pipe(array(lotPhotoSchema), readonly()),
+  saleTerms: saleTermsSchema,
+  saleTermsHistory: pipe(array(saleTermsChangeSchema), readonly()),
+  today: string(),
+  versions: pipe(array(lotVersionSchema), readonly()),
+});
 
 export type ScenarioInputs = {
   monthsToSale: number | null;
@@ -322,3 +332,9 @@ export type ScenarioInputs = {
 };
 
 type CostLineEntries = Readonly<Record<string, number | string | null>>;
+
+type ClashingLot = InferOutput<typeof clashingLotSchema>;
+
+export type LotView = InferOutput<typeof lotViewSchema>;
+
+export type SaleTermsChange = InferOutput<typeof saleTermsChangeSchema>;

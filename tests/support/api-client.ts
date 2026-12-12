@@ -2,12 +2,8 @@ import type { Ports } from '#source/application/ports';
 import type { AnswerSchema } from '#source/contract/endpoints';
 import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
 import { handleRequest } from '#source/adapters/http/application-handler';
-import {
-  createdGroupSchema,
-  createdLotSchema,
-  invitationsViewSchema,
-} from '#source/contract/answer-schemas';
 import { answerFrom } from '#source/contract/answers';
+import { createdGroupSchema, createdLotSchema, invitationsViewSchema } from '#source/contract/api';
 import { sampleCity, sampleGroupName, sampleStreetAddress } from '#tests/support/fake';
 
 const ORIGIN = 'http://localhost';

@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { enum_, nullable, number, object } from 'valibot';
 import type { Scenario } from '#source/domain/scenario';
 import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
@@ -103,15 +105,15 @@ function shiftedScenario(
   };
 }
 
-export type CaseRow = {
-  annualizedReturnInBasisPoints: number | null;
-  monthsToSale: number | null;
-  profitInCents: number;
-  returnOnTotalCostInBasisPoints: number | null;
-  salePriceInCents: number;
-  scenarioCase: ScenarioCase;
-  totalCostInCents: number;
-};
+export const caseRowSchema = object({
+  annualizedReturnInBasisPoints: nullable(number()),
+  monthsToSale: nullable(number()),
+  profitInCents: number(),
+  returnOnTotalCostInBasisPoints: nullable(number()),
+  salePriceInCents: number(),
+  scenarioCase: enum_(ScenarioCase),
+  totalCostInCents: number(),
+});
 
 export type CaseSettings = {
   optimisticFewerMonths: number;
@@ -119,3 +121,5 @@ export type CaseSettings = {
   pessimisticExtraMonths: number;
   pessimisticSaleDropInBasisPoints: number;
 };
+
+export type CaseRow = InferOutput<typeof caseRowSchema>;

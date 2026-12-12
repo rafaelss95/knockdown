@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { enum_, nullable, number, object, string } from 'valibot';
 import { isCalendarDate } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
 
@@ -143,17 +145,23 @@ export function debtProblems(debt: Debt): DebtProblem[] {
   return problems;
 }
 
-export type Debt = {
-  description: string;
-  fineInCents: number;
-  interestInCents: number;
-  kind: DebtKind;
-  payer: DebtPayer;
-  paymentStatus: DebtPaymentStatus;
-  principalInCents: number;
-  referenceDate: string;
-  source: string;
-  year: number | null;
-};
+export const debtSchema = object({
+  description: string(),
+  fineInCents: number(),
+  interestInCents: number(),
+  kind: enum_(DebtKind),
+  payer: enum_(DebtPayer),
+  paymentStatus: enum_(DebtPaymentStatus),
+  principalInCents: number(),
+  referenceDate: string(),
+  source: string(),
+  year: nullable(number()),
+});
+export const likelihoodEntrySchema = object({
+  likelihood: enum_(DebtLikelihood),
+  reason: enum_(LikelihoodReason),
+});
 
-export type LikelihoodEntry = { likelihood: DebtLikelihood; reason: LikelihoodReason };
+export type Debt = InferOutput<typeof debtSchema>;
+
+export type LikelihoodEntry = InferOutput<typeof likelihoodEntrySchema>;

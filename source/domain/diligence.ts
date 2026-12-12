@@ -1,3 +1,6 @@
+import type { InferOutput } from 'valibot';
+import { boolean, enum_, object, string } from 'valibot';
+
 export enum ChecklistItem {
   APPEAL_RISK = 'appeal-risk',
   AREA_AND_REGULARIZATION = 'area-and-regularization',
@@ -147,11 +150,18 @@ export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[]
   return concerns;
 }
 
-export type ChecklistAnswer = {
-  answerStatus: ChecklistAnswerStatus;
-  item: ChecklistItem;
-  note: string;
-  source: string;
-};
+export const checklistEntrySchema = object({
+  isCritical: boolean(),
+  item: enum_(ChecklistItem),
+  needsLawyer: boolean(),
+});
+export const checklistAnswerSchema = object({
+  answerStatus: enum_(ChecklistAnswerStatus),
+  item: enum_(ChecklistItem),
+  note: string(),
+  source: string(),
+});
 
-export type ChecklistEntry = { isCritical: boolean; item: ChecklistItem; needsLawyer: boolean };
+export type ChecklistAnswer = InferOutput<typeof checklistAnswerSchema>;
+
+export type ChecklistEntry = InferOutput<typeof checklistEntrySchema>;

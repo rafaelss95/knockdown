@@ -1,3 +1,16 @@
+import type { InferOutput } from 'valibot';
+import {
+  array,
+  boolean,
+  enum_,
+  intersect,
+  nullable,
+  number,
+  object,
+  pipe,
+  readonly,
+  string,
+} from 'valibot';
 import type { LotAnalysis } from '#source/application/analysis';
 import type { Bid, DealMember, Opportunity, Person, Ports } from '#source/application/ports';
 import type { BidTerms } from '#source/domain/bid';
@@ -6,6 +19,7 @@ import { requireGroup, requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { auditStamp } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
+import { bidSchema, opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
@@ -235,6 +249,19 @@ async function ownBid(
   return { bid, opportunity };
 }
 
+export const bidVerdictSchema = object({
+  isAboveCeiling: boolean(),
+  nextProgressStatuses: pipe(array(enum_(BidProgressStatus)), readonly()),
+  registeredOn: string(),
+});
+export const groupBidSchema = object({
+  bid: intersect([bidSchema, bidVerdictSchema]),
+  bidderName: nullable(string()),
+  isInDeal: boolean(),
+  myShareInCents: nullable(number()),
+  opportunity: opportunitySchema,
+});
+
 export type BidRecord = { bid: Bid; isAboveCeiling: boolean };
 
 export type BidChange = {
@@ -245,20 +272,10 @@ export type BidChange = {
 
 export type BidView = Bid & BidVerdict;
 
-export type BidVerdict = {
-  isAboveCeiling: boolean;
-  nextProgressStatuses: readonly BidProgressStatus[];
-  registeredOn: string;
-};
-
-export type GroupBid = {
-  bid: BidView;
-  bidderName: string | null;
-  isInDeal: boolean;
-  myShareInCents: number | null;
-  opportunity: Opportunity;
-};
-
 type FoundBid = { bid: Bid | null; opportunity: Opportunity };
 
 type OwnBid = { bid: Bid; opportunity: Opportunity };
+
+type BidVerdict = InferOutput<typeof bidVerdictSchema>;
+
+export type GroupBid = InferOutput<typeof groupBidSchema>;

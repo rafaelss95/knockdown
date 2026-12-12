@@ -1,7 +1,10 @@
+import type { InferOutput } from 'valibot';
+import { array, boolean, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { auditStamp } from '#source/application/audit';
 import { isUndoableMove } from '#source/application/funnel-moves';
+import { activitySchema } from '#source/application/ports';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
 
@@ -171,20 +174,23 @@ async function opportunitiesOf(
   return opportunities;
 }
 
-export type NotificationEntry = {
-  activity: Activity;
-  activityNumber: number;
-  actorName: string | null;
-  canUndo: boolean;
-  groupName: string;
-  isUnread: boolean;
-  lotAddress: string | null;
-};
-
-export type NotificationList = {
-  entries: readonly NotificationEntry[];
-  hasMore: boolean;
-  unreadCount: number;
-};
+const notificationEntrySchema = object({
+  activity: activitySchema,
+  activityNumber: number(),
+  actorName: nullable(string()),
+  canUndo: boolean(),
+  groupName: string(),
+  isUnread: boolean(),
+  lotAddress: nullable(string()),
+});
+export const notificationListSchema = object({
+  entries: pipe(array(notificationEntrySchema), readonly()),
+  hasMore: boolean(),
+  unreadCount: number(),
+});
 
 type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };
+
+export type NotificationEntry = InferOutput<typeof notificationEntrySchema>;
+
+export type NotificationList = InferOutput<typeof notificationListSchema>;

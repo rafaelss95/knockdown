@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
 import { copy } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
-import { createdGroupSchema } from '#source/contract/answer-schemas';
+import { createdGroupSchema } from '#source/contract/api';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, keepEditing, openDialog } from '#tests/client/controls';

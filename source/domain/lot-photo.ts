@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { enum_, object, string } from 'valibot';
 import type { Lot } from '#source/domain/lot';
 import { LotSource } from '#source/domain/lot';
 
@@ -28,4 +30,10 @@ export function photoCandidates(lot: Lot, readAt: string): readonly LotPhoto[] {
   }));
 }
 
-export type LotPhoto = { link: string; readAt: string; source: LotSource };
+export const lotPhotoSchema = object({
+  link: string(),
+  readAt: string(),
+  source: enum_(LotSource),
+});
+
+export type LotPhoto = InferOutput<typeof lotPhotoSchema>;

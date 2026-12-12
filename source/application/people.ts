@@ -1,3 +1,5 @@
+import type { InferOutput } from 'valibot';
+import { array, intersect, object, pipe, readonly } from 'valibot';
 import type {
   GroupMember,
   GroupAssumptions,
@@ -12,6 +14,12 @@ import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin, requireGroup } from '#source/application/access';
 import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions';
 import { auditStamp, groupActivity } from '#source/application/audit';
+import {
+  groupRuleSchema,
+  personSchema,
+  purchaseGroupSchema,
+  roleHolderSchema,
+} from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
@@ -276,10 +284,12 @@ export async function saveSearch(
   );
 }
 
-export type GroupDetails = {
-  group: PurchaseGroup;
-  members: readonly GroupMember[];
-  rules: readonly GroupRule[];
-};
+export const groupDetailsSchema = object({
+  group: purchaseGroupSchema,
+  members: pipe(array(intersect([personSchema, roleHolderSchema])), readonly()),
+  rules: pipe(array(groupRuleSchema), readonly()),
+});
 
 export type RoleChange = { personId: string; role: GroupRole };
+
+export type GroupDetails = InferOutput<typeof groupDetailsSchema>;

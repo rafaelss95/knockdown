@@ -1,3 +1,16 @@
+import type { InferOutput } from 'valibot';
+import {
+  array,
+  boolean,
+  enum_,
+  nullable,
+  number,
+  object,
+  pipe,
+  readonly,
+  string,
+  union,
+} from 'valibot';
 import type {
   CheckedSaleTerms,
   DealMember,
@@ -11,17 +24,13 @@ import type {
 } from '#source/application/ports';
 import type { BreakEvenPoints } from '#source/domain/ceiling';
 import type { CostLine } from '#source/domain/cost-line';
-import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
-import type { GroupPlan, GroupProblem, Member } from '#source/domain/group';
+import type { ChecklistAnswer } from '#source/domain/diligence';
+import type { Member } from '#source/domain/group';
 import type { FieldVersion, FieldView } from '#source/domain/lot-evidence';
 import type { NeighborhoodBenchmarks, NeighborhoodComparison } from '#source/domain/neighborhood';
-import type { AlertEntry, RecordReading, RiskLevel } from '#source/domain/record-reading';
-import type { ReviewOption, ReviewSubject } from '#source/domain/review';
+import type { RecordReading } from '#source/domain/record-reading';
 import type { UpcomingStage } from '#source/domain/sale-terms';
-import type { Scenario, ScenarioEvaluation } from '#source/domain/scenario';
-import type { CaseRow } from '#source/domain/scenario-cases';
-import type { SensitivityRow } from '#source/domain/sensitivity';
-import type { AnalyzedTask } from '#source/domain/tasks';
+import type { Scenario } from '#source/domain/scenario';
 import type { Judgment } from '#source/domain/verdict';
 import {
   assumedScenario,
@@ -31,44 +40,78 @@ import {
   usesGroupAssumptions,
 } from '#source/application/assumptions';
 import { contractLineText, costTemplate, debtLineText } from '#source/application/cost-template';
+import {
+  dealMemberSchema,
+  storedDebtSchema,
+  storedReviewSchema,
+  storedScenarioSchema,
+} from '#source/application/ports';
 import { calendarDateOf } from '#source/domain/calendar';
-import { bidLimit, breakEvenPoints, returnCeiling } from '#source/domain/ceiling';
-import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
+import {
+  bidLimit,
+  breakEvenPoints,
+  breakEvenPointsSchema,
+  returnCeiling,
+} from '#source/domain/ceiling';
+import { CostGroup, CostLineKind, costLineSchema, CostTiming } from '#source/domain/cost-line';
 import { buyerDebtInCents, hasPropertyTaxDebt } from '#source/domain/debt';
 import {
   applicableAnswers,
   checklist,
-  ChecklistItem,
+  checklistAnswerSchema,
   ChecklistAnswerStatus,
+  checklistEntrySchema,
+  ChecklistItem,
   concernsOf,
 } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
-import { groupPlan, groupProblems, MemberRole, typedShareGap } from '#source/domain/group';
-import { conflictingFields, fieldViews } from '#source/domain/lot-evidence';
+import {
+  groupPlan,
+  groupPlanSchema,
+  GroupProblem,
+  groupProblems,
+  MemberRole,
+  typedShareGap,
+} from '#source/domain/group';
+import { conflictingFields, fieldViews, fieldViewSchema } from '#source/domain/lot-evidence';
 import {
   compareWithNeighborhood,
   isWellAboveNeighborhood,
   neighborhoodBenchmarks,
+  neighborhoodComparisonSchema,
 } from '#source/domain/neighborhood';
 import {
+  alertEntrySchema,
   hasBlockingAlert,
   recordAlerts,
   recordRiskLevel,
+  RiskLevel,
   SaleObject,
 } from '#source/domain/record-reading';
 import {
+  DealAssumption,
   neededReviews,
   professionFor,
   professionsToAsk,
+  reviewOptionSchema,
   reviewSubjects,
   uncoveredSubjects,
 } from '#source/domain/review';
-import { needsFreshCheck, Occupancy, upcomingStages } from '#source/domain/sale-terms';
-import { evaluateScenario, missingInputs } from '#source/domain/scenario';
-import { annualizedReturn, scenarioCases } from '#source/domain/scenario-cases';
-import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity';
-import { derivedTasks, taskEffects } from '#source/domain/tasks';
-import { judgeLot, quickJudgment, Verdict, withRisk } from '#source/domain/verdict';
+import {
+  needsFreshCheck,
+  Occupancy,
+  upcomingStages,
+  upcomingStageSchema,
+} from '#source/domain/sale-terms';
+import { evaluateScenario, missingInputs, scenarioEvaluationSchema } from '#source/domain/scenario';
+import { annualizedReturn, caseRowSchema, scenarioCases } from '#source/domain/scenario-cases';
+import {
+  monthsSensitivity,
+  salePriceSensitivity,
+  sensitivityRowSchema,
+} from '#source/domain/sensitivity';
+import { analyzedTaskSchema, derivedTasks, taskEffects } from '#source/domain/tasks';
+import { judgeLot, judgmentSchema, quickJudgment, Verdict, withRisk } from '#source/domain/verdict';
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: '' };
 
@@ -534,6 +577,55 @@ function stageWaitOf(
   };
 }
 
+const stageJudgmentSchema = object({
+  judgment: judgmentSchema,
+  stageNumber: number(),
+  startsAt: nullable(string()),
+  startsOn: string(),
+});
+const stageWaitSchema = object({
+  gapInCents: nullable(number()),
+  nextStageNumber: number(),
+  worthwhileStageNumber: number(),
+  worthwhileStartsAt: nullable(string()),
+  worthwhileStartsOn: string(),
+});
+export const lotAnalysisSchema = object({
+  annualizedReturnInBasisPoints: nullable(number()),
+  bidInCents: number(),
+  breakEven: nullable(breakEvenPointsSchema),
+  ceilingInCents: nullable(number()),
+  checklist: pipe(array(checklistEntrySchema), readonly()),
+  checklistAnswers: pipe(array(checklistAnswerSchema), readonly()),
+  debtLine: nullable(costLineSchema),
+  debts: pipe(array(storedDebtSchema), readonly()),
+  evaluation: scenarioEvaluationSchema,
+  fields: pipe(array(fieldViewSchema), readonly()),
+  groupPlan: nullable(groupPlanSchema),
+  groupProblems: pipe(array(enum_(GroupProblem)), readonly()),
+  isWellAboveNeighborhood: boolean(),
+  judgment: judgmentSchema,
+  members: pipe(array(dealMemberSchema), readonly()),
+  monthsRows: pipe(array(sensitivityRowSchema), readonly()),
+  neededReviews: pipe(array(union([enum_(ChecklistItem), enum_(DealAssumption)])), readonly()),
+  neighborhoodComparison: nullable(neighborhoodComparisonSchema),
+  recordAlerts: pipe(array(alertEntrySchema), readonly()),
+  recordRiskLevel: enum_(RiskLevel),
+  returnCeilingInCents: nullable(number()),
+  reviewOptions: pipe(array(reviewOptionSchema), readonly()),
+  reviews: pipe(array(storedReviewSchema), readonly()),
+  salePriceRows: pipe(array(sensitivityRowSchema), readonly()),
+  scenario: storedScenarioSchema,
+  scenarioCases: pipe(array(caseRowSchema), readonly()),
+  stageJudgments: pipe(array(stageJudgmentSchema), readonly()),
+  stageWait: nullable(stageWaitSchema),
+  tasks: pipe(array(analyzedTaskSchema), readonly()),
+  typedShareGapInBasisPoints: number(),
+  uncoveredReviews: pipe(array(union([enum_(ChecklistItem), enum_(DealAssumption)])), readonly()),
+  upcomingStage: nullable(upcomingStageSchema),
+  usesDefaultTarget: boolean(),
+});
+
 type AnalysisInputs = {
   answers: readonly ChecklistAnswer[];
   debts: readonly StoredDebt[];
@@ -554,42 +646,6 @@ type AnalysisInputs = {
 
 type GroupRecords = { recordsOf: (opportunity: Opportunity) => OpportunityRecords };
 
-export type LotAnalysis = {
-  annualizedReturnInBasisPoints: number | null;
-  bidInCents: number;
-  breakEven: BreakEvenPoints | null;
-  ceilingInCents: number | null;
-  checklist: readonly ChecklistEntry[];
-  checklistAnswers: readonly ChecklistAnswer[];
-  debtLine: CostLine | null;
-  debts: readonly StoredDebt[];
-  evaluation: ScenarioEvaluation;
-  fields: readonly FieldView[];
-  groupPlan: GroupPlan | null;
-  groupProblems: readonly GroupProblem[];
-  isWellAboveNeighborhood: boolean;
-  judgment: Judgment;
-  members: readonly DealMember[];
-  monthsRows: readonly SensitivityRow[];
-  neededReviews: readonly ReviewSubject[];
-  neighborhoodComparison: NeighborhoodComparison | null;
-  recordAlerts: readonly AlertEntry[];
-  recordRiskLevel: RiskLevel;
-  returnCeilingInCents: number | null;
-  reviewOptions: readonly ReviewOption[];
-  reviews: readonly StoredReview[];
-  salePriceRows: readonly SensitivityRow[];
-  scenario: StoredScenario;
-  scenarioCases: readonly CaseRow[];
-  stageJudgments: readonly StageJudgment[];
-  stageWait: StageWait | null;
-  tasks: readonly AnalyzedTask[];
-  typedShareGapInBasisPoints: number;
-  uncoveredReviews: readonly ReviewSubject[];
-  upcomingStage: UpcomingStage | null;
-  usesDefaultTarget: boolean;
-};
-
 type OpportunityRecords = {
   answers: readonly ChecklistAnswer[];
   assumptions: GroupAssumptions;
@@ -604,19 +660,10 @@ type OpportunityRecords = {
   versions: readonly LotVersion[];
 };
 
-export type StageJudgment = {
-  judgment: Judgment;
-  stageNumber: number;
-  startsAt: string | null;
-  startsOn: string;
-};
-
-export type StageWait = {
-  gapInCents: number | null;
-  nextStageNumber: number;
-  worthwhileStageNumber: number;
-  worthwhileStartsAt: string | null;
-  worthwhileStartsOn: string;
-};
-
 type PricedScenario = { bidInCents: number; scenario: Scenario };
+
+export type LotAnalysis = InferOutput<typeof lotAnalysisSchema>;
+
+type StageJudgment = InferOutput<typeof stageJudgmentSchema>;
+
+type StageWait = InferOutput<typeof stageWaitSchema>;

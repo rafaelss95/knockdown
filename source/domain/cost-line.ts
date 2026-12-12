@@ -1,5 +1,6 @@
-import type { Evidence } from '#source/domain/evidence';
-import { EvidenceClass } from '#source/domain/evidence';
+import type { InferOutput } from 'valibot';
+import { boolean, enum_, nullable, number, object, string } from 'valibot';
+import { EvidenceClass, evidenceSchema } from '#source/domain/evidence';
 import { percentageOfAmount } from '#source/domain/money';
 
 export enum CostGroup {
@@ -118,15 +119,17 @@ export function incomeTaxAmount(line: CostLine, profitBeforeTaxInCents: number):
   return percentageOfAmount(profitBeforeTaxInCents, lineParameter(line) ?? 0);
 }
 
-export type CostLine = {
-  amountInCents: number | null;
-  evidence: Evidence;
-  group: CostGroup;
-  isItemized: boolean;
-  kind: CostLineKind;
-  label: string;
-  rateInBasisPoints: number | null;
-  timing: CostTiming;
-};
+export const costLineSchema = object({
+  amountInCents: nullable(number()),
+  evidence: evidenceSchema,
+  group: enum_(CostGroup),
+  isItemized: boolean(),
+  kind: enum_(CostLineKind),
+  label: string(),
+  rateInBasisPoints: nullable(number()),
+  timing: enum_(CostTiming),
+});
 
 export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };
+
+export type CostLine = InferOutput<typeof costLineSchema>;
