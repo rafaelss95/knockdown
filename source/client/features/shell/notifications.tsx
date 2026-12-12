@@ -1,24 +1,20 @@
 import type { ReactNode } from 'react';
-import { lazy, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { NotificationsView } from '#source/contract/api';
 import { loadNotifications, readNotifications } from '#source/client/api/people';
 import { copy, notificationsLabel, unreadBadgeText } from '#source/client/copy';
-import {
-  Button,
-  ButtonSize,
-  ButtonLook,
-  IconButton,
-  IconButtonShape,
-} from '#source/client/design-system/button';
-import { Sheet } from '#source/client/design-system/dialog';
+import { IconButton, IconButtonShape } from '#source/client/design-system/button';
+import { useDialogOpen } from '#source/client/design-system/dialog-route';
 import { BellIcon } from '#source/client/design-system/icon';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 
-const NotificationList = lazy(async () =>
-  import('#source/client/features/shell/notification-list').then((module) => ({
-    default: module.NotificationList,
-  })),
-);
+const NotificationSheet = lazy(async () => {
+  const [module] = await Promise.all([
+    import('#source/client/features/shell/notification-sheet'),
+    import('#source/client/features/shell/notification-list'),
+  ]);
+  return { default: module.NotificationSheet };
+});
 const NOTIFICATIONS_ROUTE = 'notifications';
 const RECONNECT_DELAY_IN_MILLISECONDS = 30_000;
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
@@ -27,6 +23,14 @@ export function NotificationBell(): ReactNode {
   const [view, setView] = useState<NotificationsView | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [readRound, setReadRound] = useState(0);
+  const [isSheetMounted, setIsSheetMounted] = useState(false);
+  const changeOpen = (isNowOpen: boolean): void => {
+    setIsOpen(isNowOpen);
+    if (isNowOpen) {
+      setIsSheetMounted(true);
+    }
+  };
+  useDialogOpen({ isOpen, onOpenChange: changeOpen, route: NOTIFICATIONS_ROUTE });
   useEffect(() => {
     let isMounted = true;
     const refresh = async (): Promise<void> => {
@@ -70,38 +74,28 @@ export function NotificationBell(): ReactNode {
         icon={BellIcon}
         label={notificationsLabel(unreadCount)}
         onClick={() => {
-          setIsOpen(true);
+          changeOpen(true);
         }}
         shape={IconButtonShape.SQUARE}
         tooltip={copy.notification.title}
       />
-      <Sheet
-        headAction={
-          unreadCount === 0 ? null : (
-            <Button
-              look={ButtonLook.TEXT}
-              onClick={async () => {
-                setView(await readNotifications());
-                setReadRound((round) => round + 1);
-              }}
-              size={ButtonSize.SMALL}
-            >
-              {copy.notification.markAllRead}
-            </Button>
-          )
-        }
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        route={NOTIFICATIONS_ROUTE}
-        title={copy.notification.title}
-      >
-        <NotificationList
-          entries={view?.entries ?? []}
-          hasMore={view?.hasMore ?? false}
-          key={readRound}
-          onView={setView}
-        />
-      </Sheet>
+      {isSheetMounted ? (
+        <Suspense fallback={null}>
+          <NotificationSheet
+            isOpen={isOpen}
+            onOpenChange={changeOpen}
+            onReadAll={async () => {
+              setView(await readNotifications());
+              setReadRound((round) => round + 1);
+            }}
+            onView={setView}
+            readRound={readRound}
+            route={NOTIFICATIONS_ROUTE}
+            unreadCount={unreadCount}
+            view={view}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

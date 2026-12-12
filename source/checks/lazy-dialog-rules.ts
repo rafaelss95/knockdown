@@ -28,7 +28,6 @@ const eagerDialogMigration: readonly string[] = [
   'source/client/features/members/members-panel.tsx',
   'source/client/features/funnel/funnel-lanes.tsx',
   'source/client/features/funnel/triage-rules.tsx',
-  'source/client/features/shell/account-menu.tsx',
 ];
 
 export function lazyDialogProblems(

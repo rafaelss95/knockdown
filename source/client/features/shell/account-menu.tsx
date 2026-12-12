@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
-import type { GroupsView } from '#source/contract/api';
+import { lazy, Suspense, useState } from 'react';
 import { initialsOf, useAccount } from '#source/client/account';
-import { renameMe } from '#source/client/api/people';
-import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
 import { AvatarMenu } from '#source/client/design-system/avatar-menu';
 import { Divider, DividerLook } from '#source/client/design-system/divider';
-import { FormDialog } from '#source/client/design-system/form-dialog';
 import {
   BookIcon,
   FileIcon,
@@ -16,15 +12,22 @@ import {
   ResetIcon,
 } from '#source/client/design-system/icon';
 import { IdentityCard } from '#source/client/design-system/menu';
+import { PendingDialogTrigger } from '#source/client/design-system/pending-dialog-trigger';
 import { SegmentedControl } from '#source/client/design-system/segmented-control';
-import { TextField } from '#source/client/design-system/text-field';
 import { PopoverLink } from '#source/client/design-system/text-link';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
-import { formText } from '#source/client/forms';
 import { restartOnboarding } from '#source/client/onboarding';
 import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme';
 
+const DISPLAY_NAME_ROUTE = 'display-name';
+const NameDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('#source/client/features/shell/name-dialog'),
+    import('#source/client/features/shell/name-fields'),
+  ]);
+  return { default: module.NameDialog };
+});
 const themeChoices = [
   { label: copy.theme.device, value: Theme.SYSTEM },
   { label: copy.theme.light, value: Theme.LIGHT },
@@ -50,15 +53,26 @@ export function AccountMenu(): ReactNode {
       {person == null ? null : (
         <IdentityCard
           action={
-            <NameDialog
-              displayName={person.displayName}
-              onClosed={close}
-              onRenamed={(renamed) => {
-                if (account.view != null) {
-                  account.show({ ...account.view, person: renamed });
-                }
-              }}
-            />
+            <Suspense
+              fallback={
+                <PendingDialogTrigger
+                  icon={PenIcon}
+                  label={copy.action.edit}
+                  route={DISPLAY_NAME_ROUTE}
+                />
+              }
+            >
+              <NameDialog
+                displayName={person.displayName}
+                route={DISPLAY_NAME_ROUTE}
+                onClosed={close}
+                onRenamed={(renamed) => {
+                  if (account.view != null) {
+                    account.show({ ...account.view, person: renamed });
+                  }
+                }}
+              />
+            </Suspense>
           }
           avatarText={initialsOf(person.displayName)}
           detail={person.email}
@@ -99,50 +113,3 @@ export function AccountMenu(): ReactNode {
     </AvatarMenu>
   );
 }
-
-function NameDialog(props: NameDialogProps): ReactNode {
-  const [problems, setProblems] = useState<readonly string[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
-  return (
-    <FormDialog
-      doneText={copy.account.nameSaved}
-      isSaving={isSaving}
-      isTriggerIconOnly
-      onClose={props.onClosed}
-      onSubmit={async (form) => {
-        setIsSaving(true);
-        try {
-          const view = await renameMe({ displayName: formText(form, 'displayName') });
-          props.onRenamed(view.person);
-          setProblems([]);
-          return true;
-        } catch (error) {
-          setProblems(problemsOf(error));
-          return false;
-        } finally {
-          setIsSaving(false);
-        }
-      }}
-      problems={problems}
-      route="display-name"
-      title={copy.account.yourName}
-      triggerIcon={PenIcon}
-      triggerLabel={copy.action.edit}
-    >
-      <TextField
-        autoComplete="nickname"
-        defaultValue={props.displayName}
-        hint={copy.account.nameHint}
-        isRequired
-        label={copy.account.name}
-        name="displayName"
-      />
-    </FormDialog>
-  );
-}
-
-type NameDialogProps = {
-  displayName: string;
-  onClosed: () => void;
-  onRenamed: (person: GroupsView['person']) => void;
-};

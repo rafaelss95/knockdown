@@ -145,3 +145,17 @@ test('says when nothing is new and looks again every minute', async () => {
   await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_IN_MILLISECONDS);
   await expect(screen.findByRole('button', { name: notificationsLabel(1) })).resolves.toBeVisible();
 });
+
+test('opens the notifications from a shared address and closes them back to the page', async () => {
+  const worker = serveLocalWorker();
+  const { group } = await partnerGroup(worker.ports);
+  openApplication(`/groups/${group.id}?dialog=notifications`);
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.notification.title }),
+  );
+  fireEvent.keyDown(sheet, { key: 'Escape' });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: copy.notification.title })).toBeNull();
+  });
+  expect(new URLSearchParams(window.location.search).get('dialog')).toBeNull();
+});

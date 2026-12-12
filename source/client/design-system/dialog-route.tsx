@@ -124,8 +124,8 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
 type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
 
 type DialogOpenOptions = {
-  isOpen: boolean | undefined;
-  onOpenChange: ((isOpen: boolean) => void) | undefined;
+  isOpen?: boolean | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   route: string | null;
 };
 
