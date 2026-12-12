@@ -10,11 +10,13 @@ import {
   archivedDoneText,
   classifiedText,
   copy,
+  archiveTitle,
   classificationTitle,
   pipelineColumnLabel,
   restoredDoneText,
   selectedLotsText,
 } from '#source/client/copy';
+import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { Dialog, DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu';
@@ -46,6 +48,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [busyAction, setBusyAction] = useState<BatchAction | null>(null);
   const [askedColumn, setAskedColumn] = useState<PipelineColumn | null>(null);
+  const [isArchiveAsked, setIsArchiveAsked] = useState(false);
   const opportunityIds = props.chosenItems.map((item) => item.opportunity.id);
   const hasArchived = props.chosenItems.some((item) => item.archive != null);
   const isArchiveShown =
@@ -78,6 +81,12 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
       (count) => classifiedText(to, count),
     );
   };
+  const archive = async (): Promise<boolean> =>
+    run(
+      BatchAction.ARCHIVE,
+      async () => archiveLots(props.groupId, opportunityIds),
+      archivedDoneText,
+    );
   const choose = (to: PipelineColumn): void => {
     if (isAskingReason(props.chosenItems, to)) {
       setProblems([]);
@@ -111,14 +120,13 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         )}
         {isArchiveShown ? (
           <Button
-            isBusy={busyAction === BatchAction.ARCHIVE}
-            onClick={() =>
-              void run(
-                BatchAction.ARCHIVE,
-                async () => archiveLots(props.groupId, opportunityIds),
-                archivedDoneText,
-              )
-            }
+            onClick={() => {
+              if (opportunityIds.length === 0) {
+                void archive();
+                return;
+              }
+              setIsArchiveAsked(true);
+            }}
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
@@ -152,6 +160,20 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         )}
       </SelectionBar>
       {askedColumn == null ? <ProblemList problems={problems} /> : null}
+      <AlertDialog
+        isBusy={busyAction === BatchAction.ARCHIVE}
+        isOpen={isArchiveAsked}
+        onCancel={() => setIsArchiveAsked(false)}
+        onConfirm={async () => {
+          const isDone = await archive();
+          if (isDone) {
+            setIsArchiveAsked(false);
+          }
+          return isDone;
+        }}
+        text={copy.lot.archiveText}
+        title={archiveTitle(opportunityIds.length)}
+      />
       <Dialog
         isOpen={askedColumn != null}
         onOpenChange={(isOpen) => {

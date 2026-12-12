@@ -8,7 +8,9 @@ const INITIAL_COUNT = 2;
 const ACCOUNT_KEY = 'account';
 const AccountContext = createContext<LoadedView<GroupsView>>({
   error: null,
+  isRefreshing: false,
   lastView: null,
+  refresh: () => null,
   reload: () => null,
   show: () => null,
   view: null,

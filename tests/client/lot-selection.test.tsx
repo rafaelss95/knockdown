@@ -4,10 +4,11 @@ import type { Ports } from '#source/application/ports';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import {
+  archiveTitle,
+  classificationTitle,
   classifiedText,
   copy,
   lotStatusLabel,
-  classificationTitle,
   pipelineColumnLabel,
   problemText,
   restoredDoneText,
@@ -140,6 +141,10 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   fireEvent.click(lotCheck(first));
   fireEvent.click(lotCheck(second));
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.archive }));
+  const confirmation = await screen.findByRole('alertdialog', {
+    name: archiveTitle(ARCHIVED_COUNT),
+  });
+  fireEvent.click(within(confirmation).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText('2 lotes arquivados.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT);

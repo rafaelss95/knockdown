@@ -11,6 +11,7 @@ export function reloadEveryView(): void {
 export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedView<T> {
   const [loaded, setLoaded] = useState<LoadedState<T>>({ error: null, key: null, view: null });
   const [round, setRound] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const latestLoad = useRef(load);
   useEffect(() => {
     latestLoad.current = load;
@@ -22,11 +23,13 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
       (view) => {
         if (isCurrent) {
           setLoaded({ error: null, key: request.key, view });
+          setIsRefreshing(false);
         }
       },
       (error: unknown) => {
         if (isCurrent) {
           setLoaded({ error, key: request.key, view: null });
+          setIsRefreshing(false);
         }
       },
     );
@@ -43,6 +46,10 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   const reload = useCallback((): void => {
     setRound((current) => current + 1);
   }, []);
+  const refresh = useCallback((): void => {
+    setIsRefreshing(true);
+    setRound((current) => current + 1);
+  }, []);
   useEffect(() => {
     reloads.addEventListener(RELOAD_EVENT, reload);
     return () => {
@@ -53,7 +60,9 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   usePendingWork(!isCurrentKey);
   return {
     error: isCurrentKey ? loaded.error : null,
+    isRefreshing,
     lastView: loaded.view,
+    refresh,
     reload,
     show,
     view: isCurrentKey ? loaded.view : null,
@@ -68,7 +77,9 @@ type LoadedState<T> = {
 
 export type LoadedView<T> = {
   error: unknown;
+  isRefreshing: boolean;
   lastView: T | null;
+  refresh: () => void;
   reload: () => void;
   show: (view: T) => void;
   view: T | null;

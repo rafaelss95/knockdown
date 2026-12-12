@@ -32,7 +32,17 @@ export function AppBar(props: AppBarProps): ReactNode {
 
 export function BrandLink(props: BrandLinkProps): ReactNode {
   return (
-    <a aria-label={props.name} className="brand" href={props.href}>
+    <a
+      aria-current={props.isCurrent === true ? 'page' : undefined}
+      aria-label={props.name}
+      className="brand"
+      href={props.href}
+      onClick={(event) => {
+        if (props.isCurrent === true) {
+          event.preventDefault();
+        }
+      }}
+    >
       {props.mark}
       <span className="brand-name">{props.name}</span>
     </a>
@@ -96,6 +106,7 @@ type AppBarProps = {
 
 type BrandLinkProps = {
   href: string;
+  isCurrent?: boolean | undefined;
   mark: ReactNode;
   name: string;
 };

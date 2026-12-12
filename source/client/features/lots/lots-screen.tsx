@@ -52,6 +52,7 @@ export function GroupLotsScreen(): ReactNode {
     `${groupId}${pageSearch(location.search)}`,
   );
   const handleChanged = loaded.reload;
+  const handleRefresh = loaded.refresh;
   const navigate = useNavigate();
   usePageTitle(copy.lot.title);
   useAcceptedParameters(listQueryNames);
@@ -80,8 +81,9 @@ export function GroupLotsScreen(): ReactNode {
     return (
       <LotsContent
         groupId={groupId}
-        isRefreshing={loaded.view == null}
+        isRefreshing={loaded.view == null || loaded.isRefreshing}
         onChanged={handleChanged}
+        onRefresh={handleRefresh}
         view={shown}
       />
     );
@@ -272,7 +274,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             onClear={() => setChosenIds(new Set())}
             onDone={() => {
               stopSelecting();
-              props.onChanged();
+              props.onRefresh();
             }}
           />
           <LotResults
@@ -366,6 +368,7 @@ type LotsContentProps = {
   groupId: string;
   isRefreshing: boolean;
   onChanged: () => void;
+  onRefresh: () => void;
   view: GroupLotsView;
 };
 

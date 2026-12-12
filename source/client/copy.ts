@@ -506,6 +506,7 @@ export const copy = {
     appraisal: 'Avaliação',
     appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
     appraisalShare: 'Preço de venda estimado (% da avaliação)',
+    archiveText: 'Os lotes arquivados saem da lista e voltam quando alguém os desarquiva.',
     archivedBadge: 'Arquivado',
     description: 'Descrição',
     edit: 'Editar lote',
@@ -1601,6 +1602,10 @@ export function adminLinkText(adminNames: string): string {
 
 export function removeMemberText(name: string): string {
   return `${name} perde o acesso aos lotes e às decisões do grupo. O que já registrou continua no histórico.`;
+}
+
+export function archiveTitle(count: number): string {
+  return count === 1 ? 'Arquivar o lote?' : `Arquivar os ${String(count)} lotes?`;
 }
 
 export function classificationTitle(count: number): string {

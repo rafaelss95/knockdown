@@ -280,3 +280,13 @@ test('shows a strip while the device is offline', async () => {
     expect(screen.queryByText(copy.app.offlineText)).toBeNull();
   });
 });
+
+test('keeps the page when the logo points to the page already shown', async () => {
+  open('/groups/group-one?verdict=worthwhile');
+  const brand = within(appBar()).getByRole('link', { name: copy.app.productName });
+  await waitFor(() => {
+    expect(brand).toHaveAttribute('aria-current', 'page');
+  });
+  fireEvent.click(brand);
+  expect(window.location.search).toBe('?verdict=worthwhile');
+});

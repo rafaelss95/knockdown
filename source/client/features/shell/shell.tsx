@@ -79,6 +79,8 @@ export function Shell(props: ShellProps): ReactNode {
 function ShellBar(): ReactNode {
   const isSmallScreen = useSmallScreen();
   const groupId = useShellGroupId();
+  const location = useLocation();
+  const homeHref = groupId == null ? homePath() : groupLotsPath(groupId);
   return (
     <AppBar
       end={
@@ -94,7 +96,8 @@ function ShellBar(): ReactNode {
       start={
         <>
           <BrandLink
-            href={groupId == null ? homePath() : groupLotsPath(groupId)}
+            href={homeHref}
+            isCurrent={location.pathname === homeHref}
             mark={<BrandMark />}
             name={copy.app.productName}
           />
