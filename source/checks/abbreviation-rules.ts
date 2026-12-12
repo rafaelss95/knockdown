@@ -44,6 +44,7 @@ const allowedAbbreviations = new Set([
 
 const htmlTags = new Set(['img', 'nav']);
 const packageNamePattern = /\b(?:faker-js|solid-js)\b/gu;
+const sqlitePragmaPattern = /\bpragma_(?:index|table)_info\b/gu;
 
 export function abbreviationProblems(filePath: string, text: string): readonly string[] {
   if (
@@ -68,6 +69,7 @@ export function abbreviationProblems(filePath: string, text: string): readonly s
 function forbiddenWordsIn(text: string): readonly string[] {
   const withoutAddresses = text
     .replace(packageNamePattern, ' ')
+    .replace(sqlitePragmaPattern, ' ')
     .replace(/copy\.text\.[A-Za-z0-9]+/gu, ' ')
     .replace(/https?:\/\/\S+/gu, ' ')
     .replace(/\bwa\\?\.me\b/gu, ' ')

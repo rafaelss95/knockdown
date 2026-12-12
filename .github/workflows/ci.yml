@@ -30,9 +30,12 @@ jobs:
       - run: npm ci
       - run: npm run check:bundle
       - run: npm run check:dead-code
+      - run: npm run check:diagram
+      - run: npm run check:duplicates
       - run: npm run check:line-endings
       - run: npm run check:sorted
       - run: npm run check:source
+      - run: npm run check:styles
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck

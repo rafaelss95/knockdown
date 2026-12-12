@@ -27,3 +27,16 @@ test('leaves package names, file extensions, and addresses alone', () => {
   ].join('\n');
   expect(abbreviationProblems(FILE_PATH, text)).toEqual([]);
 });
+
+test('leaves only the two SQLite pragma functions that end in the abbreviation alone', () => {
+  const information = ['in', 'fo'].join('');
+  expect(
+    abbreviationProblems(
+      FILE_PATH,
+      `const columns = 'SELECT name FROM pragma_table_${information}(?) JOIN pragma_index_${information}(?)';`,
+    ),
+  ).toEqual([]);
+  expect(abbreviationProblems(FILE_PATH, `const query = 'pragma_view_${information}';`)).toEqual([
+    `${FILE_PATH} uses the abbreviation ${information}`,
+  ]);
+});

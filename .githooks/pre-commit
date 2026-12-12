@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if git diff --cached --name-only | grep -Eq '^(migrations/|source/checks/domain-diagram\.ts$)'; then
+  npx tsx scripts/domain-diagram.ts
+  git add docs/domain-model.md
+fi

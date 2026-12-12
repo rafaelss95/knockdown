@@ -169,7 +169,9 @@ Sort JSON keys, enum members, `type` fields, the attributes of each JSX element 
 
 ## Checks
 
-`npm run check` runs oxlint, oxfmt, Stylelint, the TypeScript compiler, the sort check, the line ending check, the source rules, the dead code check, the duplicate code check, the tests, and the commit subject check. The duplicate code check is jscpd with no clone allowed in the scripts, the source, or the tests, counting blocks of 50 tokens and 5 lines and leaving import lists out. A repeated block becomes a shared function, component, constant, or test helper.
+`npm run check` runs oxlint, oxfmt, Stylelint, the TypeScript compiler, the bundle budgets, the sort check, the line ending check, the source rules, the dead code check, the duplicate code check, the domain diagram check, and the tests. CI runs each of them as its own step, plus the commit subject check. The duplicate code check is jscpd with no clone allowed in the scripts, the source, or the tests, counting blocks of 50 tokens and 5 lines and leaving import lists out. A repeated block becomes a shared function, component, constant, or test helper.
+
+`docs/domain-model.md` is a Mermaid entity relationship diagram that `npm run diagram` writes from the migrations: every table, its columns without the audit ones, and every foreign key with its cardinality. A column that stores JSON names its domain type through the map in `source/checks/domain-diagram.ts`. `npm run format` writes it too, the pre-commit hook in `.githooks` writes and stages it when a commit changes a migration, and `npm run check:diagram` fails when the file differs from what the migrations give. `npm install` points Git at `.githooks`.
 
 Run `npm run check` before handing off a change. For a reported regression, add a test that reproduces it first. Review the final diff. If a check cannot run, report the blocker and do not claim it passed.
 
