@@ -6,15 +6,22 @@ import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import {
   activityLabel,
+  archivedDoneText,
+  archiveText,
+  archiveTitle,
+  classifiedText,
   copy,
+  lotActionsLabel,
   lotOrderLabel,
   notificationTitle,
+  pipelineColumnLabel,
   propertyKindLabel,
 } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
 import { ActivityKind } from '#source/contract/shared';
 import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
+import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
@@ -121,7 +128,7 @@ test('asks for the link when Salvar of the lot dialog is pressed early', async (
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('lists each lot with its facts, its ruler, and the triage votes', async () => {
+test('lists each lot with its facts, its ruler, and a menu that classifies and archives it', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
@@ -133,33 +140,30 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   expect(row).toHaveTextContent(`${sampleCity} · TO`);
   expect(row).toHaveTextContent('R$ 90.000,00');
   expect(row).toHaveTextContent('Em aberto · Descoberto');
-  const analyze = screen.getByRole('button', { name: `Analisar Casa · ${sampleStreetAddress}` });
-  const discard = screen.getByRole('button', { name: `Descartar Casa · ${sampleStreetAddress}` });
-  expect(discard.compareDocumentPosition(analyze)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  expect(analyze).toHaveAttribute('aria-pressed', 'false');
-  fireEvent.click(analyze);
-  expect(analyze).toHaveAttribute('aria-pressed', 'true');
-  expect(analyze).toHaveAttribute('aria-busy', 'true');
-  await waitFor(() => {
-    expect(
-      worker.requests.filter(
-        (request) =>
-          request !== 'GET /api/groups' &&
-          request !== 'GET /api/notifications' &&
-          !request.endsWith('/searches'),
-      ),
-    ).toEqual([
-      `GET /api/groups/${groupId}`,
-      `POST /api/opportunities/${opportunityId}/votes`,
-      `GET /api/groups/${groupId}`,
-    ]);
-  });
-  await waitFor(() => {
-    expect(
-      screen.getByRole('button', { name: `Analisar Casa · ${sampleStreetAddress}` }),
-    ).toHaveAttribute('aria-pressed', 'true');
-  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  const menuName = lotActionsLabel(`Casa · ${sampleStreetAddress}`);
+  fireEvent.click(within(row).getByRole('button', { name: menuName }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.classify }));
+  expect(
+    screen.queryByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+  ).toBeNull();
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.IN_ANALYSIS) }),
+  );
+  await expect(
+    screen.findByText(classifiedText(PipelineColumn.IN_ANALYSIS, 1)),
+  ).resolves.toBeVisible();
+  const refreshed = await screen.findByRole('button', { name: menuName });
+  fireEvent.click(refreshed);
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.archive }));
+  const confirm = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
+  expect(within(confirm).getByText(archiveText(1))).toBeVisible();
+  fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
+  await expect(screen.findByText(archivedDoneText(1))).resolves.toBeVisible();
+  expect(worker.requests.filter((request) => request.startsWith('POST'))).toEqual([
+    `POST /api/groups/${groupId}/classify`,
+    `POST /api/groups/${groupId}/archive`,
+  ]);
 });
 
 test('pages through a long list as it scrolls', async () => {

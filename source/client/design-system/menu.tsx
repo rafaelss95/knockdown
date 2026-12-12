@@ -8,7 +8,12 @@ import {
   ButtonSize,
   ButtonTone,
 } from '#source/client/design-system/button';
-import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  MoreIcon,
+} from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import {
   Paragraph,
@@ -30,6 +35,7 @@ export enum MenuAlignment {
 export enum MenuTriggerLook {
   BUTTON = 'button',
   CHIP = 'chip',
+  ICON = 'icon',
   PRIMARY = 'primary',
   SELECTOR = 'selector',
 }
@@ -37,7 +43,12 @@ export enum MenuTriggerLook {
 export function Menu(props: MenuProps): ReactNode {
   return (
     <BaseMenu.Root modal={false} onOpenChange={(isOpen) => props.onOpenChange?.(isOpen)}>
-      <MenuTrigger icon={props.icon} label={props.label} look={props.look} />
+      <MenuTrigger
+        icon={props.icon}
+        label={props.label}
+        look={props.look}
+        tooltip={props.tooltip}
+      />
       <BaseMenu.Portal>
         <BaseMenu.Positioner
           align={props.align ?? MenuAlignment.START}
@@ -137,6 +148,23 @@ export function MenuAction(props: MenuActionProps): ReactNode {
   );
 }
 
+export function MenuSubmenu(props: MenuSubmenuProps): ReactNode {
+  return (
+    <BaseMenu.SubmenuRoot>
+      <BaseMenu.SubmenuTrigger className="menu-choice" data-tone="action">
+        <props.icon />
+        <span className="menu-choice-label">{props.label}</span>
+        <ChevronRightIcon />
+      </BaseMenu.SubmenuTrigger>
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner className="menu-positioner" sideOffset={MENU_OFFSET_IN_PIXELS}>
+          <BaseMenu.Popup className="menu-panel menu-list">{props.children}</BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.SubmenuRoot>
+  );
+}
+
 export function MenuSeparator(): ReactNode {
   return <BaseMenu.Separator className="menu-divider" />;
 }
@@ -196,12 +224,25 @@ function ButtonTrigger(props: ButtonTriggerProps): ReactNode {
   );
 }
 
+function IconTrigger(props: IconTriggerProps): ReactNode {
+  const TriggerIcon = props.icon ?? MoreIcon;
+  return (
+    <Tooltip label={props.tooltip ?? props.label}>
+      <BaseMenu.Trigger aria-label={props.label} className="icon-action">
+        <TriggerIcon />
+      </BaseMenu.Trigger>
+    </Tooltip>
+  );
+}
+
 function MenuTrigger(props: MenuTriggerProps): ReactNode {
   switch (props.look) {
     case MenuTriggerLook.BUTTON:
       return <ButtonTrigger icon={props.icon} label={props.label} tone={undefined} />;
     case MenuTriggerLook.PRIMARY:
       return <ButtonTrigger icon={props.icon} label={props.label} tone={ButtonTone.PRIMARY} />;
+    case MenuTriggerLook.ICON:
+      return <IconTrigger icon={props.icon} label={props.label} tooltip={props.tooltip} />;
     case MenuTriggerLook.CHIP:
       return <BaseMenu.Trigger className="filter-button">{props.label}</BaseMenu.Trigger>;
     case MenuTriggerLook.SELECTOR:
@@ -235,6 +276,7 @@ type MenuProps = {
   label: string;
   look: MenuTriggerLook;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  tooltip?: string | undefined;
 };
 
 type AnchoredMenuProps = {
@@ -245,7 +287,20 @@ type AnchoredMenuProps = {
   onClose: () => void;
 };
 
-type MenuTriggerProps = { icon?: IconComponent | undefined; label: string; look: MenuTriggerLook };
+type IconTriggerProps = {
+  icon: IconComponent | undefined;
+  label: string;
+  tooltip: string | undefined;
+};
+
+type MenuSubmenuProps = { children: ReactNode; icon: IconComponent; label: string };
+
+type MenuTriggerProps = {
+  icon?: IconComponent | undefined;
+  label: string;
+  look: MenuTriggerLook;
+  tooltip?: string | undefined;
+};
 
 type MenuLinkProps = {
   children: ReactNode;

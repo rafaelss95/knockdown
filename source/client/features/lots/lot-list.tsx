@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
+import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
 import type { ArchiveNote, OpportunityListItem } from '#source/contract/shared';
 import {
   archivedLineText,
@@ -13,7 +14,6 @@ import {
   verdictLabel,
 } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { IconButton, IconButtonShape } from '#source/client/design-system/button';
 import { CellMeter } from '#source/client/design-system/cell-meter';
 import {
   ColumnEmphasis,
@@ -23,7 +23,6 @@ import {
   toggled,
 } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { CheckIcon, CloseIcon } from '#source/client/design-system/icon';
 import {
   Alignment,
   Direction,
@@ -32,7 +31,6 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
-import { ProblemList } from '#source/client/design-system/problem-list';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import {
@@ -48,7 +46,7 @@ import {
   verdictIcon,
   verdictTextTone,
 } from '#source/client/features/common/verdict-badge';
-import { useTriageVote } from '#source/client/features/lots/triage-vote';
+import { LotMenu } from '#source/client/features/lots/lot-actions';
 import { formatLocalDay, moneyOrDash } from '#source/client/format';
 import {
   confirmedFieldCount,
@@ -59,13 +57,12 @@ import {
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
-import { VoteChoice } from '#source/domain/decision';
 
 export function LotTable(props: LotListProps): ReactNode {
   const { selection } = props;
   return (
     <DataView
-      columns={lotColumns(props.onChanged, selection != null)}
+      columns={lotColumns(props.target, selection != null)}
       isTableOnly
       look={DataViewLook.FRAMED}
       name="lots"
@@ -86,7 +83,7 @@ export function LotTable(props: LotListProps): ReactNode {
 }
 
 function lotColumns(
-  onChanged: () => void,
+  target: LotActionsTarget,
   isSelecting: boolean,
 ): readonly DataColumn<OpportunityListItem>[] {
   const columns: DataColumn<OpportunityListItem>[] = [
@@ -135,13 +132,13 @@ function lotColumns(
   }
   columns.push({
     isAction: true,
-    label: copy.pipeline.triage,
-    value: (item) =>
-      item.archive == null ? (
-        <TriageButtons item={item} onChanged={onChanged} />
-      ) : (
-        <ArchivedLine archive={item.archive} />
-      ),
+    label: copy.lot.actions,
+    value: (item) => (
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
+        {item.archive == null ? null : <ArchivedLine archive={item.archive} />}
+        <LotMenu item={item} target={target} />
+      </Stack>
+    ),
     width: ColumnWidth.SMALL,
   });
   return columns;
@@ -220,8 +217,8 @@ export function LotCards(props: LotListProps): ReactNode {
         <LotCard
           item={item}
           key={item.opportunity.id}
-          onChanged={props.onChanged}
           selection={props.selection}
+          target={props.target}
         />
       ))}
     </CardGrid>
@@ -294,19 +291,22 @@ function LotCard(props: LotCardProps): ReactNode {
         <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
           {copy.common.notesPrefix} {notesText(props.item)}
         </Paragraph>
-        <CardAction item={props.item} onChanged={props.onChanged} selection={selection} />
+        <CardAction item={props.item} selection={selection} target={props.target} />
       </MediaCardFooter>
     </MediaCard>
   );
 }
 
 function CardAction(props: LotCardProps): ReactNode {
-  if (props.item.archive != null) {
-    return <ArchivedMark archive={props.item.archive} />;
+  if (props.selection != null) {
+    return props.item.archive == null ? null : <ArchivedMark archive={props.item.archive} />;
   }
-  return props.selection == null ? (
-    <TriageButtons item={props.item} onChanged={props.onChanged} />
-  ) : null;
+  return (
+    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
+      {props.item.archive == null ? null : <ArchivedMark archive={props.item.archive} />}
+      <LotMenu item={props.item} target={props.target} />
+    </Stack>
+  );
 }
 
 function ArchivedMark(props: ArchivedMarkProps): ReactNode {
@@ -323,37 +323,6 @@ function ArchivedLine(props: ArchivedMarkProps): ReactNode {
     <Text size={TextSize.TINY} tone={TextTone.FAINT}>
       {archivedLineText(formatLocalDay(props.archive.archivedAt), props.archive.archivedByName)}
     </Text>
-  );
-}
-
-function TriageButtons(props: LotItemProps): ReactNode {
-  const triage = useTriageVote(
-    () => props.item,
-    () => props.onChanged(),
-  );
-  return (
-    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
-      <IconButton
-        icon={CloseIcon}
-        isBusy={triage.sending() === VoteChoice.AGAINST}
-        isDanger
-        isPressed={triage.shownChoice() === VoteChoice.AGAINST}
-        label={`${copy.pipeline.triageDiscard} ${lotTitle(props.item.opportunity.lot)}`}
-        onClick={() => triage.vote(VoteChoice.AGAINST)}
-        shape={IconButtonShape.PILL}
-        tooltip={copy.pipeline.triageDiscard}
-      />
-      <IconButton
-        icon={CheckIcon}
-        isBusy={triage.sending() === VoteChoice.FOR}
-        isPressed={triage.shownChoice() === VoteChoice.FOR}
-        label={`${copy.pipeline.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}
-        onClick={() => triage.vote(VoteChoice.FOR)}
-        shape={IconButtonShape.PILL}
-        tooltip={copy.pipeline.triageAnalyze}
-      />
-      <ProblemList problems={triage.problems()} />
-    </Stack>
   );
 }
 
@@ -381,14 +350,14 @@ type LotCardProps = LotItemProps & SelectionHolder;
 
 type LotIdentityProps = { isSelecting: boolean; item: OpportunityListItem };
 
-type LotItemProps = { item: OpportunityListItem; onChanged: () => void };
+type LotItemProps = { item: OpportunityListItem; target: LotActionsTarget };
 
 type LotItemViewProps = { item: OpportunityListItem };
 
 type LotListProps = {
   items: readonly OpportunityListItem[];
-  onChanged: () => void;
   selection: LotSelection | null;
+  target: LotActionsTarget;
 };
 
 export type LotSelection = {

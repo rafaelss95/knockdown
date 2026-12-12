@@ -5,6 +5,7 @@ import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import {
   archiveTitle,
+  lotActionsLabel,
   classificationTitle,
   classifiedText,
   copy,
@@ -186,9 +187,8 @@ test('opens the selection bar at once and lets an empty choice be pressed', asyn
   openApplication(`/groups/${groupId}`);
   await startSelecting();
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
-  expect(screen.getByRole('button', { name: copy.action.cancel })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: copy.action.cancel })).not.toHaveAttribute(
     'aria-pressed',
-    'true',
   );
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
@@ -260,7 +260,7 @@ test('shows the problem when the lots cannot be archived', async () => {
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
 
-test('shows the checks only while selecting and leaves no link or triage behind them', async () => {
+test('shows the checks only while selecting and leaves no link or menu behind them', async () => {
   const { groupId } = await groupWithThreeLots();
   const [first = '', second = ''] = streets;
   const firstName = selectLotText(`Apartamento · ${first}`);
@@ -269,17 +269,14 @@ test('shows the checks only while selecting and leaves no link or triage behind 
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
   const rows = screen.getAllByRole('row');
   expect(rows.some((row) => row.querySelector('a.stretched-link') != null)).toBe(true);
-  expect(
-    screen.getAllByRole('button', { name: new RegExp(copy.pipeline.triageDiscard, 'u') }),
-  ).toHaveLength(streets.length);
+  const menuName = new RegExp(`^${lotActionsLabel('')}`, 'u');
+  expect(screen.getAllByRole('button', { name: menuName })).toHaveLength(streets.length);
   fireEvent.click(select);
   const cancel = screen.getByRole('button', { name: copy.action.cancel });
   expect(
     screen.getAllByRole('row').some((row) => row.querySelector('a.stretched-link') != null),
   ).toBe(false);
-  expect(
-    screen.queryAllByRole('button', { name: new RegExp(copy.pipeline.triageDiscard, 'u') }),
-  ).toEqual([]);
+  expect(screen.queryAllByRole('button', { name: menuName })).toEqual([]);
   fireEvent.click(screen.getByRole('checkbox', { name: firstName }));
   fireEvent.click(lotCheck(second));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();

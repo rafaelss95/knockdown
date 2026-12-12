@@ -83,7 +83,7 @@ An opportunity holds the source and its identifier, the address, neighborhood, c
 - Financing and FGTS acceptance stay "not confirmed" unless a source for that specific lot says otherwise.
 - A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded. The lot page, every row of the lot list, and every pipeline card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
 - The original address text is kept next to any normalized city.
-- The lot page shows the photos of the lot that load, with a counter, where each photo came from, and when it was read (D-87). The viewer opens over the page, the arrow keys move between photos, Escape closes it and returns to the cover, and a photo that fails to load leaves the list instead of showing an empty box. A lot from the CAIXA list shows the first photo of the CAIXA listing and the next photos of the same address series that load in the browser, and "Abrir no site original" opens the CAIXA page, because Knockdown does not copy the files. The cover shows "Ampliar" on the left and the counter on the right, and the pointer becomes a magnifier over it. The viewer keeps the counter in the same corner, puts the arrows over the photo, and shows the origin with the link to the original page beside it.
+- The lot page shows the photos of the lot that load, with a counter, where each photo came from, and when it was read (D-87). The viewer opens over the page, the arrow keys move between photos, Escape closes it and returns to the cover, and a photo that fails to load leaves the list instead of showing an empty box. A lot from the CAIXA list shows the first photo of the CAIXA listing and the next photos of the same address series that load in the browser, and "Abrir no site original" opens the CAIXA page, because Knockdown does not copy the files. The cover shows "Ampliar" on the left and the counter on the right, and the pointer becomes a magnifier over it. The viewer shows the photo at its own proportion and the full width of the dialog, keeps the counter in the same corner of the photo, puts the arrows over it, and shows the origin on the left and the link to the original page on the right.
 
 ### FR-05 Evidence on every value
 
@@ -202,7 +202,7 @@ The group decides with votes. Each decision subject has a rule: everyone, a majo
 
 ### FR-20 Group triage
 
-Each new lot that matches a saved search enters the triage queue. Members vote "analyze" or "discard" on the lot list. When the triage rule is met, the card moves on its own to "In analysis" or "Discarded" with the votes as the reason.
+Each new lot that matches a saved search enters the triage queue. Members vote "analyze" or "discard" on the lot page. When the triage rule is met, the card moves on its own to "In analysis" or "Discarded" with the votes as the reason.
 
 - With three members, two "analyze" votes move the card to "In analysis" without any other action.
 - A discarded card can come back through the pipeline with a reason.
@@ -299,7 +299,7 @@ The lot list filters by any mix of verdicts, pipeline columns, property kinds, a
 
 Once a state and a city are chosen, the neighborhood field of the filter and of a new lot suggests the neighborhoods the group already knows in that city, from its lots and its prices per square meter (D-81). Each neighborhood appears once, in the spelling its lots use most, ignoring case and accents, and a member may still type one that is not suggested.
 
-A member can select up to 200 lots on the list and move them all to one pipeline column, or archive them (D-82). Lots already in that column are kept, and a move back to an earlier column or to discarded needs a reason for all of them, as a single move does. Archived lots leave the list and the pipeline and stop moving by themselves, but nothing of them is deleted. The status filter of the list shows the active lots, the archived ones, or both, each archived lot with who archived it and when, and restoring lots from the selection returns each one to the column it had. An archived lot cannot be moved until it is restored, and its page says since when it is archived and offers to restore it. Archiving and restoring enter the feed.
+A member can select up to 200 lots on the list and move them all to one pipeline column, or archive them (D-82). Lots already in that column are kept, and a move back to an earlier column or to discarded needs a reason for all of them, as a single move does. Archived lots leave the list and the pipeline and stop moving by themselves, but nothing of them is deleted. The status filter of the list shows the active lots, the archived ones, or both, each archived lot with who archived it and when, and restoring lots from the selection returns each one to the column it had. An archived lot cannot be moved until it is restored, and its page says since when it is archived and offers to restore it. Archiving and restoring enter the feed. Each row of the table and each card also has a menu of three dots whose options carry an icon: classify the lot into another column, and archive it, or restore it when it is archived. Archiving asks for confirmation, with the operation as the title and the question below it, and the list shows its skeleton while it loads again.
 
 A test screen shows the same list with a new look, for the group to compare before choosing one. Each lot is a card with the photo, status tags for the next auction and the sale type, the facts with icons, and a verdict box with the return, the target, the estimated sale, the minimum bid, and the triage votes. The filters sit in a column, in groups that fold, and become a drawer on small screens. The active filters show as tags that each remove one filter. The cards switch between a list and a grid. Both screens keep the filters when the member moves between them.
 
@@ -483,7 +483,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 
 ## 10. Screens
 
-1. Opportunities: the list with verdicts, mini rulers, triage votes, filters, and the "What changed" feed.
+1. Opportunities: the list with verdicts, mini rulers, the menu of each lot, filters, and the "What changed" feed.
 2. Pipeline: the seven columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
 4. Group: members, assumptions, shares, contributions, pocket ceiling, rules, and votes.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list';
+import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
 import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
@@ -138,8 +139,8 @@ function LotResults(props: LotResultsProps): ReactNode {
     <>
       <LotList
         items={list.items}
-        onChanged={props.onChanged}
         selection={props.selection}
+        target={props.target}
         view={props.view}
       />
       {list.hasMore ? (
@@ -159,13 +160,9 @@ function LotResults(props: LotResultsProps): ReactNode {
 function LotList(props: LotListProps): ReactNode {
   switch (props.view) {
     case ListView.CARDS:
-      return (
-        <LotCards items={props.items} onChanged={props.onChanged} selection={props.selection} />
-      );
+      return <LotCards items={props.items} selection={props.selection} target={props.target} />;
     case ListView.TABLE:
-      return (
-        <LotTable items={props.items} onChanged={props.onChanged} selection={props.selection} />
-      );
+      return <LotTable items={props.items} selection={props.selection} target={props.target} />;
   }
 }
 
@@ -257,7 +254,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
             }
             selectToggle={
               <Button
-                isPressed={isSelecting}
                 onClick={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
                 size={ButtonSize.SMALL}
                 tone={ButtonTone.SECONDARY}
@@ -283,8 +279,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
             isRefreshing={props.isRefreshing}
             list={list}
             listPath={listPath}
-            onChanged={props.onChanged}
             selection={isSelecting ? { chosenIds: shownChoice, onChange: setChosenIds } : null}
+            target={{ groupId: props.groupId, onDone: props.onRefresh }}
             view={shownView}
           />
         </>
@@ -350,8 +346,8 @@ type LotResultsProps = {
   isRefreshing: boolean;
   list: InfiniteList<OpportunityListItem>;
   listPath: (query: URLSearchParams) => string;
-  onChanged: () => void;
   selection: LotSelection | null;
+  target: LotActionsTarget;
   view: ListView;
 };
 
@@ -367,7 +363,7 @@ type SearchFieldProps = { filter: ListFilter; listPath: (query: URLSearchParams)
 
 type LotListProps = {
   items: GroupLotsView['list']['page']['items'];
-  onChanged: () => void;
   selection: LotSelection | null;
+  target: LotActionsTarget;
   view: ListView;
 };

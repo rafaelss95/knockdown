@@ -498,6 +498,7 @@ export const copy = {
     sent: 'Convite enviado. A pessoa aparece como pendente até aceitar.',
   },
   lot: {
+    actions: 'Ações',
     activity: 'Tudo o que foi registrado neste lote',
     add: 'Registrar lote',
     addHelp:
@@ -645,9 +646,7 @@ export const copy = {
     rulesSaved: 'Regras salvas.',
     title: 'Quadro',
     triage: 'Triagem',
-    triageAnalyze: 'Analisar',
     triageColumn: 'Triagem',
-    triageDiscard: 'Descartar',
     weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
   },
   property: {
@@ -1593,6 +1592,10 @@ export function adminLinkText(adminNames: string): string {
 
 export function removeMemberText(name: string): string {
   return `Tem certeza que deseja remover ${name} do grupo? A pessoa perde o acesso aos lotes e às decisões do grupo, e o que já registrou continua no histórico.`;
+}
+
+export function lotActionsLabel(title: string): string {
+  return `Ações de ${title}`;
 }
 
 export function archiveTitle(count: number): string {

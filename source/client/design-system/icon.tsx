@@ -15,6 +15,24 @@ export function AlertIcon(props: IconProps): ReactNode {
   );
 }
 
+export function ArchiveIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"
+      tone={props.tone}
+    />
+  );
+}
+
+export function ArchiveRestoreIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M4 8v11a2 2 0 0 0 2 2h2M20 8v11a2 2 0 0 1-2 2h-2M9 15l3-3l3 3M12 12v9"
+      tone={props.tone}
+    />
+  );
+}
+
 export function ArrowLeftIcon(props: IconProps): ReactNode {
   return <IconPath path="M12 19l-7-7 7-7M19 12H5" tone={props.tone} />;
 }
@@ -157,6 +175,15 @@ export function ImageOffIcon(props: IconProps): ReactNode {
   );
 }
 
+export function KanbanIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 7v7M12 7v4M16 7v9"
+      tone={props.tone}
+    />
+  );
+}
+
 export function LinkIcon(props: IconProps): ReactNode {
   return (
     <IconPath
@@ -205,6 +232,15 @@ export function MoonIcon(props: IconProps): ReactNode {
   return (
     <IconPath
       path="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+      tone={props.tone}
+    />
+  );
+}
+
+export function MoreIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"
       tone={props.tone}
     />
   );
