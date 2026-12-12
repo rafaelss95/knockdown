@@ -8,191 +8,139 @@ import {
   Text,
   TextWeight,
 } from '#source/client/design-system/typography';
-import '#source/client/design-system/app-shell.css';
-import '#source/client/design-system/wizard.css';
-
-export enum StepState {
-  CURRENT = 'current',
-  DONE = 'done',
-  NEXT = 'next',
-}
-
-export function Wizard(props: WizardProps): ReactNode {
-  return <div className="wizard">{props.children}</div>;
-}
-
-export function WizardBar(props: WizardBarProps): ReactNode {
-  return (
-    <header className="wizard-bar">
-      <span className="wizard-brand">
-        {props.brandMark}
-        <span className="brand-name">{props.brandName}</span>
-      </span>
-      <span className="wizard-bar-end">{props.end}</span>
-    </header>
-  );
-}
-
-export function Stepper(props: StepperProps): ReactNode {
-  return (
-    <ol className="wizard-steps">
-      {props.steps.map((step, index) => (
-        <li className="wizard-step" data-state={step.state} key={step.name}>
-          <span className="step-number">{String(index + 1)}</span>
-          <span className="step-name">{step.name}</span>
-          <span className="step-name-numbered">{step.numberedName}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-export function WizardColumns(props: WizardProps): ReactNode {
-  return <div className="wizard-columns">{props.children}</div>;
-}
+import {
+  WizardList,
+  WizardListItem,
+  WizardListLook,
+  WizardPanel,
+  WizardPanelLook,
+  WizardPart,
+  WizardSlot,
+  WizardSpan,
+} from '#source/client/design-system/wizard-frame';
 
 export function WizardCard(props: WizardCardProps): ReactNode {
   return (
-    <section aria-label={props.title} className="wizard-card">
-      <div className="wizard-eyebrow">
+    <WizardPanel label={props.title} look={WizardPanelLook.CARD}>
+      <WizardSlot part={WizardPart.EYEBROW}>
         <Paragraph>{props.eyebrow}</Paragraph>
-      </div>
-      <div className="wizard-title">
+      </WizardSlot>
+      <WizardSlot part={WizardPart.TITLE}>
         <Heading level={HeadingLevel.ONE} weight={TextWeight.BOLD}>
           {props.title}
         </Heading>
-      </div>
-      <div className="wizard-text">
+      </WizardSlot>
+      <WizardSlot part={WizardPart.TEXT}>
         <Paragraph>{props.text}</Paragraph>
-      </div>
+      </WizardSlot>
       {props.children}
-      <div className="wizard-actions">{props.actions}</div>
-    </section>
+      <WizardSlot part={WizardPart.ACTIONS}>{props.actions}</WizardSlot>
+    </WizardPanel>
   );
 }
 
 export function WizardAside(props: WizardAsideProps): ReactNode {
   return (
-    <aside aria-label={props.title} className="wizard-aside">
+    <WizardPanel label={props.title} look={WizardPanelLook.ASIDE}>
       {props.eyebrow == null ? null : (
-        <div className="wizard-eyebrow">
+        <WizardSlot part={WizardPart.EYEBROW}>
           <Paragraph>{props.eyebrow}</Paragraph>
-        </div>
+        </WizardSlot>
       )}
-      <div className={props.eyebrow == null ? 'wizard-eyebrow' : 'wizard-aside-title'}>
+      <WizardSlot part={props.eyebrow == null ? WizardPart.EYEBROW : WizardPart.ASIDE_TITLE}>
         <Heading
           level={HeadingLevel.TWO}
           weight={props.eyebrow == null ? TextWeight.REGULAR : TextWeight.SEMIBOLD}
         >
           {props.title}
         </Heading>
-      </div>
+      </WizardSlot>
       {props.children}
-    </aside>
+    </WizardPanel>
   );
 }
 
 export function WizardFootnote(props: WizardTextProps): ReactNode {
   return (
-    <div className="wizard-footnote">
+    <WizardSlot part={WizardPart.FOOTNOTE}>
       <Paragraph>{props.children}</Paragraph>
-    </div>
+    </WizardSlot>
   );
 }
 
 export function WizardSource(props: WizardTextProps): ReactNode {
   return (
-    <div className="wizard-source">
+    <WizardSlot part={WizardPart.SOURCE}>
       <Paragraph>{props.children}</Paragraph>
-    </div>
+    </WizardSlot>
   );
 }
 
 export function WizardWhy(props: WizardWhyProps): ReactNode {
   return (
-    <div className="wizard-why">
-      <span className="wizard-why-title">
+    <WizardSlot part={WizardPart.WHY}>
+      <WizardSpan part={WizardPart.WHY_TITLE}>
         <Text>{props.title}</Text>
-      </span>
+      </WizardSpan>
       <Text>{props.children}</Text>
-    </div>
+    </WizardSlot>
   );
 }
 
 export function NoteGrid(props: NoteGridProps): ReactNode {
   return (
-    <ul className="note-grid">
+    <WizardList look={WizardListLook.NOTES}>
       {props.notes.map((note) => (
-        <li className="note-grid-item" key={note.tag}>
-          <span className="note-grid-tag">
+        <WizardListItem key={note.tag} look={WizardListLook.NOTES}>
+          <WizardSpan part={WizardPart.NOTE_TAG}>
             <Text>{note.tag}</Text>
-          </span>
-          <span className="note-grid-text">
+          </WizardSpan>
+          <WizardSpan part={WizardPart.NOTE_TEXT}>
             <Text>{note.text}</Text>
-          </span>
-        </li>
+          </WizardSpan>
+        </WizardListItem>
       ))}
-    </ul>
+    </WizardList>
   );
 }
 
 export function LegendList(props: LegendListProps): ReactNode {
   return (
-    <ul className="legend-list">
+    <WizardList look={WizardListLook.LEGEND}>
       {props.entries.map((entry) => (
-        <li className="legend-item" key={entry.name}>
+        <WizardListItem key={entry.name} look={WizardListLook.LEGEND}>
           <FillMark level={entry.fill} />
-          <span className="legend-name">
+          <WizardSpan part={WizardPart.LEGEND_NAME}>
             <Text>{entry.name}</Text>
-          </span>
-          <span className="legend-note">
+          </WizardSpan>
+          <WizardSpan part={WizardPart.LEGEND_NOTE}>
             <Text>{entry.note}</Text>
-          </span>
-        </li>
+          </WizardSpan>
+        </WizardListItem>
       ))}
-    </ul>
+    </WizardList>
   );
 }
 
 export function NumberedSteps(props: NumberedStepsProps): ReactNode {
   return (
-    <ol className="numbered-steps">
+    <WizardList look={WizardListLook.NUMBERED}>
       {props.steps.map((step, index) => (
-        <li className="numbered-step" key={step.name}>
-          <span className="numbered-step-number">
+        <WizardListItem key={step.name} look={WizardListLook.NUMBERED}>
+          <WizardSpan part={WizardPart.STEP_NUMBER}>
             <Text>{String(index + props.firstNumber)}</Text>
-          </span>
-          <span className="numbered-step-name">
+          </WizardSpan>
+          <WizardSpan part={WizardPart.STEP_NAME}>
             <Text>{step.name}</Text>
-          </span>
-          <span className="numbered-step-note">
+          </WizardSpan>
+          <WizardSpan part={WizardPart.STEP_NOTE}>
             <Text>{step.note}</Text>
-          </span>
-        </li>
+          </WizardSpan>
+        </WizardListItem>
       ))}
-    </ol>
+    </WizardList>
   );
 }
-
-type WizardStep = {
-  name: string;
-  numberedName: string;
-  state: StepState;
-};
-
-type WizardProps = {
-  children: ReactNode;
-};
-
-type WizardBarProps = {
-  brandMark: ReactNode;
-  brandName: string;
-  end: ReactNode;
-};
-
-type StepperProps = {
-  steps: readonly WizardStep[];
-};
 
 type WizardCardProps = {
   actions: ReactNode;

@@ -89,6 +89,7 @@ const primitiveFiles = [
   'skeleton.tsx',
   'spinner.tsx',
   'state-page.tsx',
+  'stepper.tsx',
   'stretched-checkbox.tsx',
   'stretched-link.tsx',
   'surface.tsx',
@@ -99,8 +100,8 @@ const primitiveFiles = [
   'trigger-row.tsx',
   'typography.tsx',
   'vector.tsx',
+  'wizard-frame.tsx',
 ] as const;
-const compositeMigrationFiles = ['wizard.tsx'] as const;
 const textPrimitiveFiles = [
   'app-shell.tsx',
   'button.tsx',
@@ -179,16 +180,11 @@ function partProblems(filePath: string, text: string): readonly string[] {
     isField || textPrimitiveFiles.some((name) => filePath.endsWith(`${sep}${name}`));
   const isPrimitive =
     isField || primitiveFiles.some((name) => filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`));
-  const isMigrating = compositeMigrationFiles.some((name) =>
-    filePath.endsWith(`${DESIGN_SYSTEM_FOLDER}${name}`),
-  );
-  let hasNativeElement = false;
   visitJsx(source, (name) => {
     if (!isNativeTag(name)) {
       return;
     }
-    hasNativeElement = true;
-    if (!isPrimitive && !isMigrating) {
+    if (!isPrimitive) {
       problems.add(
         `${filePath} renders a native <${name}>; compose it from the design-system primitives`,
       );
@@ -197,9 +193,6 @@ function partProblems(filePath: string, text: string): readonly string[] {
       problems.add(`${filePath} renders a native <${name}>; use the typography primitives`);
     }
   });
-  if (isMigrating && !hasNativeElement) {
-    problems.add(`${filePath} renders no native element; take it off the composite migration list`);
-  }
   return [...problems];
 }
 

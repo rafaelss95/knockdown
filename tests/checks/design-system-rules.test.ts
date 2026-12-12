@@ -84,7 +84,7 @@ test('keeps the design system free of the app and its text in the typography pri
   expect(designSystemProblems(join(client, 'router.tsx'), 'export const v = <div />;')).toEqual([]);
 });
 
-test('lets only the primitives render native elements and shrinks the migration list', () => {
+test('lets only the primitives render native elements', () => {
   const composite = join(client, 'design-system', 'banner.tsx');
   expect(designSystemProblems(composite, 'export const v = <div><span>x</span></div>;')).toEqual([
     `${composite} renders a native <div>; compose it from the design-system primitives`,
@@ -95,10 +95,9 @@ test('lets only the primitives render native elements and shrinks the migration 
   ).toEqual([]);
   const primitive = join(client, 'design-system', 'layout.tsx');
   expect(designSystemProblems(primitive, 'export const v = <div />;')).toEqual([]);
-  const migrating = join(client, 'design-system', 'wizard.tsx');
-  expect(designSystemProblems(migrating, 'export const v = <div />;')).toEqual([]);
-  expect(designSystemProblems(migrating, 'export const v = <Stack />;')).toEqual([
-    `${migrating} renders no native element; take it off the composite migration list`,
+  const wizard = join(client, 'design-system', 'wizard.tsx');
+  expect(designSystemProblems(wizard, 'export const v = <div />;')).toEqual([
+    `${wizard} renders a native <div>; compose it from the design-system primitives`,
   ]);
 });
 

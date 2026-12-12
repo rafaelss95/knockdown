@@ -8,6 +8,7 @@ import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state'
 import { FillLevel } from '#source/client/design-system/fill-mark';
 import { ArrowRightIcon, UsersIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
+import { Stepper, StepState } from '#source/client/design-system/stepper';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Tone } from '#source/client/design-system/tone';
 import { Text } from '#source/client/design-system/typography';
@@ -15,17 +16,13 @@ import {
   LegendList,
   NoteGrid,
   NumberedSteps,
-  Stepper,
-  StepState,
-  Wizard,
   WizardAside,
-  WizardBar,
   WizardCard,
-  WizardColumns,
   WizardFootnote,
   WizardSource,
   WizardWhy,
 } from '#source/client/design-system/wizard';
+import { Wizard, WizardBar, WizardColumns } from '#source/client/design-system/wizard-frame';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { finishOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
