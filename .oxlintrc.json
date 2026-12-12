@@ -227,6 +227,8 @@
     "vitest/padding-around-expect-groups": "off",
     // because a blank line inside a test body is not allowed
     "vitest/padding-around-test-blocks": "off",
+    // because prefer-called-once asks for toHaveBeenCalledOnce and this rule asks for the opposite
+    "vitest/prefer-called-times": "off",
     // because the expects already in the test are the assertions
     "vitest/prefer-expect-assertions": "off",
     // because the suite does not use a mock shorthand
