@@ -1,9 +1,5 @@
 .progress {
   accent-color: var(--color-button);
-  width: 100%;
-}
-
-.progress {
   appearance: none;
   background: var(--color-line);
   border: 0;

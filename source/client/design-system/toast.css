@@ -44,14 +44,14 @@
   transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - var(--toast-offset-y) - (var(--toast-index) * var(--gap))));
 }
 
-.toast[data-starting-style],
-.toast[data-ending-style]:not([data-swipe-direction]) {
-  transform: translateY(150%);
-}
-
 .toast[data-ending-style],
 .toast[data-limited] {
   opacity: 0;
+}
+
+.toast[data-starting-style],
+.toast[data-ending-style]:not([data-swipe-direction]) {
+  transform: translateY(150%);
 }
 
 .toast[data-ending-style][data-swipe-direction="down"] {

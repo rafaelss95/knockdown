@@ -55,6 +55,20 @@
   padding: 0.5rem 0;
 }
 
+.list[data-look="boxed"] > .list-item {
+  border: 0.0625rem solid var(--color-line);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.list[data-look="tags"] > .list-item {
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: 0.375rem;
+  font-size: var(--font-size-body);
+  padding: 0.25rem 0.5rem;
+}
+
 .list[data-look="divided"] > .list-item:first-child {
   padding-top: 0;
 }
@@ -73,12 +87,6 @@
   padding-inline: 0.875rem;
 }
 
-.list[data-look="boxed"] > .list-item {
-  border: 0.0625rem solid var(--color-line);
-  border-radius: 0.5rem;
-  padding: 0.625rem 0.75rem;
-}
-
 .definition-list {
   display: flex;
   flex-direction: column;
@@ -93,11 +101,17 @@
 }
 
 .definition-list[data-look="card-columns"] {
-  column-gap: var(--space-card-gap);
   display: grid;
+  gap: 0.625rem var(--space-card-gap);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-inline: calc(-1 * var(--space-panel));
-  row-gap: 0.625rem;
+}
+
+.definition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
 }
 
 .definition-list[data-look="card-columns"] > .definition {
@@ -131,15 +145,14 @@
   border-bottom: 0;
 }
 
-.definition-list[data-look="rows"] .definition-value {
-  text-align: right;
+.definition-value {
+  font-size: var(--font-size-body);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
 }
 
-.definition {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
+.definition-list[data-look="rows"] .definition-value {
+  text-align: right;
 }
 
 .definition-term {
@@ -147,23 +160,8 @@
   font-size: var(--font-size-caption);
 }
 
-.definition-value {
-  font-size: var(--font-size-body);
-  font-variant-numeric: tabular-nums;
-  margin: 0;
-}
-
 .list[data-look="tags"] {
-  flex-direction: row;
-  flex-wrap: wrap;
-}
-
-.list[data-look="tags"] > .list-item {
-  background: var(--color-surface);
-  border: 0.0625rem solid var(--color-line);
-  border-radius: 0.375rem;
-  font-size: var(--font-size-body);
-  padding: 0.25rem 0.5rem;
+  flex-flow: row wrap;
 }
 
 .list-item:last-child > .row-trigger {

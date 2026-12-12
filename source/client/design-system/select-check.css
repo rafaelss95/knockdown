@@ -1,16 +1,12 @@
 .select-check {
   color: var(--color-button);
   display: inline-flex;
+  padding: 0.25rem;
+  position: relative;
+  z-index: 1;
 }
 
 .select-check .icon {
   height: 0.75rem;
   width: 0.75rem;
-}
-
-.select-check {
-  display: inline-flex;
-  padding: 0.25rem;
-  position: relative;
-  z-index: 1;
 }

@@ -114,17 +114,28 @@
   transform: translateX(-100%);
 }
 
+.dialog-head {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
 .side-sheet > .dialog-head {
   flex: none;
   padding: 1.5rem 1.5rem 0;
 }
 
 .sheet-content {
+  display: flex;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 1.5rem 1.5rem;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-bottom: 1.5rem;
 }
 
 .sheet-content > .form[data-look="sheet"] {
@@ -161,20 +172,6 @@
 
 .side-sheet[data-swiping] {
   transition: none;
-}
-
-.sheet-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  padding-bottom: 1.5rem;
-}
-
-.dialog-head {
-  align-items: center;
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
 }
 
 .dialog-title {
@@ -246,8 +243,16 @@
   min-height: 0;
 }
 
+.dialog > .dialog-head,
+.dialog-content > .dialog-description,
+.dialog > .dialog-description,
+.dialog-body {
+  padding-inline: 1.5rem;
+}
+
 .dialog-body:has(> .form[data-look="dialog"]) {
   overflow: clip;
+  padding-inline: 0;
 }
 
 .dialog-scroll {
@@ -260,20 +265,6 @@
   overscroll-behavior: contain;
   padding: 0.125rem;
   position: relative;
-}
-
-.dialog > .dialog-head,
-.dialog-content > .dialog-description,
-.dialog > .dialog-description,
-.dialog-body {
-  padding-inline: 1.5rem;
-}
-
-.dialog-body:has(> .form[data-look="dialog"]) {
-  padding-inline: 0;
-}
-
-.dialog-scroll {
   padding-inline: 1.5rem;
 }
 
@@ -285,6 +276,7 @@
 
   .sheet-form-actions {
     grid-auto-flow: column;
+    padding: 0.75rem 1.25rem 1.25rem;
   }
 
   .dialog-viewport {
@@ -337,10 +329,6 @@
 
   .sheet-form-fields {
     padding: 0 1.25rem 1rem;
-  }
-
-  .sheet-form-actions {
-    padding: 0.75rem 1.25rem 1.25rem;
   }
 
   .dialog > .dialog-head,

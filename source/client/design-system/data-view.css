@@ -99,10 +99,39 @@
   border-bottom: 0;
 }
 
+.sheet-row,
+.data-card {
+  position: relative;
+}
+
+.data-card {
+  background: var(--color-card);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: 0.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.sheet-row:has(.stretched-link),
+.data-card:has(.stretched-link) {
+  cursor: pointer;
+  transition: filter var(--motion-press) var(--ease-press), transform var(--motion-press) var(--ease-press);
+}
+
 .sheet[data-look="framed"] .sheet-row {
   cursor: pointer;
   position: relative;
   transition: background var(--motion-quick) ease-out, filter var(--motion-press) var(--ease-press);
+}
+
+.sheet-row:has(.stretched-link):active {
+  filter: brightness(0.97);
+}
+
+.sheet-row:has(.stretched-link):hover {
+  background: var(--color-neutral-100);
 }
 
 .sheet[data-look="framed"] .sheet-row:active {
@@ -139,20 +168,6 @@
   padding: 0;
 }
 
-.data-card {
-  background: var(--color-card);
-  border: 0.0625rem solid var(--color-line);
-  border-radius: 0.625rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
-}
-
-.data-card[data-tone="loss"] .data-card-title {
-  color: var(--color-emphasis);
-}
-
 .data-card-title {
   align-items: center;
   display: flex;
@@ -160,6 +175,10 @@
   font-weight: 600;
   gap: 0.75rem;
   justify-content: space-between;
+}
+
+.data-card[data-tone="loss"] .data-card-title {
+  color: var(--color-emphasis);
 }
 
 .data-card-badge {
@@ -177,27 +196,8 @@
   color: var(--color-emphasis);
 }
 
-.sheet-row,
-.data-card {
-  position: relative;
-}
-
-.sheet-row:has(.stretched-link),
-.data-card:has(.stretched-link) {
-  cursor: pointer;
-  transition: filter var(--motion-press) var(--ease-press), transform var(--motion-press) var(--ease-press);
-}
-
 .data-card:has(.stretched-link):active {
   transform: scale(0.985);
-}
-
-.sheet-row:has(.stretched-link):active {
-  filter: brightness(0.97);
-}
-
-.sheet-row:has(.stretched-link):hover {
-  background: var(--color-neutral-100);
 }
 
 .sheet-cell[data-width="check"] {
@@ -211,9 +211,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[data-look="framed"] .sheet-row,
+  .data-card:has(.stretched-link),
   .sheet-row:has(.stretched-link),
-  .data-card:has(.stretched-link) {
+  .sheet[data-look="framed"] .sheet-row {
     transition: none;
   }
 }

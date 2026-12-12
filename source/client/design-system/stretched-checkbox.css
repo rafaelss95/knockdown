@@ -36,9 +36,9 @@
   justify-content: center;
   transition:
     background var(--motion-quick) ease-out,
-    border-color var(--motion-quick) ease-out;
+    border-color var(--motion-quick) ease-out,
+    transform var(--motion-press) var(--ease-press);
   width: 0.875rem;
-  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .stretched-checkbox:active > .stretched-checkbox-box {

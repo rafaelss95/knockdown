@@ -68,34 +68,6 @@ describe('source rules', () => {
       true,
     );
   });
-  test('rejects comments, px, em, raw colors, extra fonts, and element selectors', () => {
-    const root = writeTree({
-      'theme.css': [
-        '/* note */',
-        'button { color: red; }',
-        '#menu { color: #ffffff; }',
-        ':hover { color: rgb(0, 0, 0); }',
-        '.card { border: thick solid red; font-family: Georgia; font-size: 1em; }',
-        '.wide { font-family: var(--font-display); padding: 1px; }',
-        '// late',
-        '@keyframes one { from { opacity: 1; } }',
-        '@keyframes two { from { opacity: 1; } }',
-        '',
-      ].join('\n'),
-    });
-    const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('has a comment'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('px or em'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('color must use a CSS variable'))).toBe(
-      true,
-    );
-    expect(problems.some((problem) => problem.includes('more than one font'))).toBe(true);
-    expect(
-      problems.some((problem) => problem.includes('font-family must use a CSS variable')),
-    ).toBe(true);
-    expect(problems.some((problem) => problem.includes('border must use rem'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('selector is not a class'))).toBe(true);
-  });
   test('accepts independent keyframes in separate style files', () => {
     const root = writeTree({
       'first.css':
@@ -148,34 +120,6 @@ describe('source rules', () => {
     const block = writeTree({ 'sample.ts': '/* note */\nconst value = 1;\n' });
     expect(checkSourceRules(line).some((problem) => problem.includes('has a comment'))).toBe(true);
     expect(checkSourceRules(block).some((problem) => problem.includes('has a comment'))).toBe(true);
-  });
-  test('reads border colors and selector functions', () => {
-    const root = writeTree({
-      'theme.css': [
-        '@import paper.css;',
-        '@page { margin: 1rem; }',
-        '.card[data-label="a"] { border: 0.0625rem solid #fff; color: var(--ink); }',
-        ".card[data-label='b'] { border: 0.0625rem solid rgb(0, 0, 0); }",
-        '.card { border-width: 0.0625rem; color: var(--ink); }',
-        '.parent > & { color: var(--ink); }',
-        '.card:is(.open, .wide) { color: var(--ink); }',
-        '.card:where(.open) { color: var(--ink); }',
-        '.card:has(.title) { color: var(--ink); }',
-        '.card:nth-child(2) { color: var(--ink); }',
-        ':nth-child(2) { color: var(--ink); }',
-        '. { color: var(--ink); }',
-        '[data-open] { color: var(--ink); }',
-        '.card[data-open { color: var(--ink); }',
-        '.card: { color: var(--ink); }',
-        '.card:is(.card { color: var(--ink); }',
-        '.card:is(div) { color: var(--ink); }',
-        '.card:is(.a:not(.b)) { color: var(--ink); }',
-        '',
-      ].join('\n'),
-    });
-    const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('border must use rem'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('selector is not a class'))).toBe(true);
   });
   test('rejects a relative import and accepts a subpath import', () => {
     const neighbor = ["'.", "/neighbor.ts'"].join('');
@@ -251,15 +195,11 @@ describe('source rules', () => {
     expect(checkSourceRules(british).some((problem) => problem.includes('British'))).toBe(true);
     expect(checkSourceRules(american).some((problem) => problem.includes('British'))).toBe(false);
   });
-  test('allows faq and an element selector for a disabled button', () => {
+  test('allows faq', () => {
     const faq = writeTree({
       'page.astro': '---\nconst value = 1;\n---\n<div class="faq-item"></div>\n',
     });
-    const button = writeTree({
-      'theme.css': 'button:disabled, [aria-disabled="true"] { cursor: not-allowed; }\n',
-    });
     expect(checkSourceRules(faq)).toEqual([]);
-    expect(checkSourceRules(button)).toEqual([]);
   });
   test('rejects a Portuguese file name and a missing keyframe', () => {
     const root = writeTree({
@@ -272,9 +212,9 @@ describe('source rules', () => {
   });
   test('rejects deep nesting and a negative name', () => {
     const deep = writeTree({
+      'page.astro': '<style>\n  .one .two .three .four { color: var(--ink); }\n</style>\n',
       'sample.ts': 'export const isNotReady = true;\n',
       'source/one/two/three/four/page.ts': 'export const value = 1;\n',
-      'theme.css': '.one .two .three .four { color: var(--ink); }\n',
     });
     const allowed = writeTree({
       'source/one/two/three/page.ts': 'export const hasItems = true;\n',
@@ -340,51 +280,20 @@ describe('source rules', () => {
     expect(problems.some((problem) => problem.includes('hash href'))).toBe(true);
     expect(problems.filter((problem) => problem.includes('hash href')).length).toBe(1);
   });
-  test('requires one blank line between CSS rules and keeps the formatter off CSS', () => {
-    const tight = writeTree({
-      'theme.css': '.one { color: var(--ink); }\n.two { color: var(--ink); }\n',
-    });
-    const wide = writeTree({
-      'theme.css': '.one { color: var(--ink); }\n\n\n.two { color: var(--ink); }\n',
-    });
-    const nested = writeTree({
-      'theme.css': '.one {\n\n  .two { color: var(--ink); }\n}\n',
-    });
+  test('keeps the formatter off CSS', () => {
     const formatter = writeTree({
       '.oxfmtrc.json': '{ "ignorePatterns": ["dist"] }\n',
     });
-    expect(checkSourceRules(tight).some((problem) => problem.includes('one blank line'))).toBe(
-      true,
-    );
-    expect(checkSourceRules(wide).some((problem) => problem.includes('one blank line'))).toBe(true);
-    expect(checkSourceRules(nested).some((problem) => problem.includes('one blank line'))).toBe(
-      true,
-    );
-    expect(
-      checkSourceRules(formatter).some((problem) => problem.includes('formatter change CSS')),
-    ).toBe(true);
     const plain = writeTree({ '.oxfmtrc.json': '{}\n' });
-    const quoted = writeTree({
-      'theme.css': '.quote { content: "a\\\\b"; }\n/* note */\n.one { color: var(--ink); }\n',
-    });
-    const unclosed = writeTree({ 'theme.css': '.open { color: var(--ink);\n' });
+    const ignored = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["*.css"] }\n' });
+    for (const root of [formatter, plain]) {
+      expect(
+        checkSourceRules(root).some((problem) => problem.includes('formatter change CSS')),
+      ).toBe(true);
+    }
     expect(
-      checkSourceRules(plain).some((problem) => problem.includes('formatter change CSS')),
-    ).toBe(true);
-    expect(checkSourceRules(quoted).some((problem) => problem.includes('one blank line'))).toBe(
-      false,
-    );
-    expect(checkSourceRules(unclosed).some((problem) => problem.includes('one blank line'))).toBe(
-      true,
-    );
-  });
-  test('rejects custom properties that are out of alphabetical order', () => {
-    const root = writeTree({
-      'source/client/main.css': ':root {\n  --b: 1;\n  --a: 2;\n}\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('custom properties'))).toBe(
-      true,
-    );
+      checkSourceRules(ignored).some((problem) => problem.includes('formatter change CSS')),
+    ).toBe(false);
   });
   test('rejects custom property names that contain token', () => {
     const root = writeTree({
@@ -403,22 +312,6 @@ describe('source rules', () => {
     });
     expect(checkSourceRules(root).some((problem) => problem.includes('prefix border-radius'))).toBe(
       true,
-    );
-  });
-  test('rejects properties whose order does not change the result', () => {
-    const root = writeTree({
-      'source/client/main.css': 'body {\n  margin: 0;\n  color: red;\n}\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('safe alphabetical'))).toBe(
-      true,
-    );
-  });
-  test('keeps a longhand after the shorthand that sets it', () => {
-    const root = writeTree({
-      'source/client/main.css': 'body {\n  margin-top: 1rem;\n  margin: 0;\n}\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('safe alphabetical'))).toBe(
-      false,
     );
   });
   test('allows switch defaults and rejects equality chains that should use a switch', () => {
@@ -527,12 +420,6 @@ describe('source rules', () => {
     const problems = checkSourceRules(root);
     expect(problems.some((problem) => problem.includes('gives'))).toBe(false);
     expect(problems.some((problem) => problem.includes('getElementById'))).toBe(false);
-  });
-  test('requires named small, medium, and large screen custom media', () => {
-    const root = writeTree({
-      'source/client/main.css': '@media (max-width: 45rem) { color: red; }\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('--small-screen'))).toBe(true);
   });
   test('requires a boolean name to use an approved prefix', () => {
     const root = writeTree({

@@ -76,6 +76,8 @@
   margin: 0;
   min-width: 0;
   padding: 0;
+  flex: 1;
+  min-height: 0;
 }
 
 .group[data-look="choices"] {
@@ -92,25 +94,11 @@
   font-size: var(--font-size-caption);
 }
 
-.form[data-look="dialog"] {
-  flex: 1;
-  min-height: 0;
-}
-
 .form[data-look="dialog"] > .dialog-actions {
   flex: none;
-}
-
-.form[data-look="dialog"] > .dialog-actions {
-  padding-inline: 1.5rem;
-}
-
-.form[data-look="dialog"] > .dialog-actions {
-  padding-block: 0.25rem;
-}
-
-.form[data-look="dialog"] > .dialog-actions {
   overflow: visible;
+  padding-block: 0.25rem;
+  padding-inline: 1.5rem;
 }
 
 @media (--small-screen) {

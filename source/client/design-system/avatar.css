@@ -1,11 +1,8 @@
 .avatar {
-  box-sizing: border-box;
-}
-
-.avatar {
   align-items: center;
   background: var(--color-line);
   border-radius: var(--radius-avatar);
+  box-sizing: border-box;
   color: var(--color-text);
   display: inline-flex;
   font-size: var(--font-size-caption);

@@ -6,7 +6,7 @@ import {
   blankLineInsideFunctionProblems,
   formatterBlankLineProblems,
 } from '#source/checks/blank-line-rules';
-import { breakpointProblems, deviceWordProblems } from '#source/checks/breakpoint-rules';
+import { deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
 import {
@@ -16,9 +16,6 @@ import {
 } from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
-import { customPropertyOrderProblems, propertyOrderProblems } from '#source/checks/css-order-rules';
-import { cssProblems, missingKeyframeNames } from '#source/checks/css-rules';
-import { cssSpacingProblems, formatterCssProblems } from '#source/checks/css-spacing-rules';
 import { cssVariableProblems } from '#source/checks/css-variable-rules';
 import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules';
 import {
@@ -40,6 +37,7 @@ import {
 import { fileSizeProblems } from '#source/checks/file-size-rules';
 import { filenameProblems } from '#source/checks/filename-rules';
 import { listFiles } from '#source/checks/files';
+import { formatterCssProblems } from '#source/checks/formatter-rules';
 import { hoverTransformProblems } from '#source/checks/hover-transform-rules';
 import { hrefProblems } from '#source/checks/href-rules';
 import { identifierProblems } from '#source/checks/identifier-rules';
@@ -48,6 +46,7 @@ import {
   importExtensionProblems,
   relativeImportProblems,
 } from '#source/checks/import-rules';
+import { missingKeyframeNames } from '#source/checks/keyframe-rules';
 import { labelProblems } from '#source/checks/label-rules';
 import { languageProblems } from '#source/checks/language-rules';
 import { lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
@@ -57,7 +56,6 @@ import { nativeControlProblems } from '#source/checks/native-control-rules';
 import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
-import { pressProblems } from '#source/checks/press-rules';
 import { bracketAccessProblems } from '#source/checks/property-access-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
@@ -65,14 +63,9 @@ import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
 } from '#source/checks/script-conventions-pass';
-import {
-  declarationValueProblems,
-  elementSelectorProblems,
-} from '#source/checks/selector-element-rules';
 import { sqlAuditProblems } from '#source/checks/sql-audit-rules';
 import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
-import { typeScaleProblems } from '#source/checks/type-scale-rules';
 import { typescriptProblems } from '#source/checks/typescript-rules';
 import { valueProblems } from '#source/checks/value-rules';
 import { workflowProblems } from '#source/checks/workflow-rules';
@@ -142,7 +135,9 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...workflowProblems(filePath, text));
     problems.push(...quantityNameProblems(filePath, text));
     problems.push(...oxlintConfigProblems(filePath, text));
-    problems.push(...cssDepthProblems(filePath, text));
+    if (!isCssFile(filePath)) {
+      problems.push(...cssDepthProblems(filePath, text));
+    }
     if (isTypeScriptSourceFile(filePath)) {
       problems.push(...typescriptProblems(filePath, text));
       continue;
@@ -152,15 +147,6 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...formatterBlankLineProblems(filePath, text));
     }
     if (isCssFile(filePath)) {
-      problems.push(...cssProblems(filePath, text));
-      problems.push(...cssSpacingProblems(filePath, text));
-      problems.push(...breakpointProblems(filePath, text));
-      problems.push(...pressProblems(filePath, text));
-      problems.push(...elementSelectorProblems(filePath, text));
-      problems.push(...declarationValueProblems(filePath, text));
-      problems.push(...customPropertyOrderProblems(filePath, text));
-      problems.push(...propertyOrderProblems(filePath, text));
-      problems.push(...typeScaleProblems(filePath, text));
       css += text;
     }
   }

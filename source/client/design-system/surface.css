@@ -1,5 +1,12 @@
 .surface:is([data-look="panel"], [data-look="framed"]) {
+  background: var(--color-surface);
+  border-radius: var(--radius-panel);
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: var(--space-panel);
 }
 
 .surface[hidden] {
@@ -85,16 +92,6 @@
 
 .surface[data-look="tile"][data-tone="action"] .vector {
   fill: var(--color-on-button);
-}
-
-.surface:is([data-look="panel"], [data-look="framed"]) {
-  background: var(--color-surface);
-  border-radius: var(--radius-panel);
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  min-width: 0;
-  padding: var(--space-panel);
 }
 
 .surface[data-look="framed"] {

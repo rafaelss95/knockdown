@@ -212,11 +212,10 @@
 
 .legend-item {
   align-items: center;
-  column-gap: 0.5rem;
   display: grid;
+  gap: 0.0625rem 0.5rem;
   grid-template-columns: 0.6875rem minmax(0, 1fr);
   padding: 0.25rem 0;
-  row-gap: 0.0625rem;
 }
 
 .legend-list .fill-mark {
@@ -258,10 +257,9 @@
 }
 
 .numbered-step {
-  column-gap: 0.5rem;
   display: grid;
+  gap: 0.125rem 0.5rem;
   grid-template-columns: 0.75rem minmax(0, 1fr);
-  row-gap: 0.125rem;
 }
 
 .numbered-step-number {

@@ -1,13 +1,10 @@
 @import "#source/client/styles/breakpoints.css";
 
 .empty-state {
-  box-sizing: border-box;
-}
-
-.empty-state {
   align-items: center;
   align-self: center;
   animation: empty-rise var(--motion-quick) ease-out both;
+  box-sizing: border-box;
   display: flex;
   flex: 1;
   flex-direction: column;

@@ -5,15 +5,10 @@
   border-radius: var(--radius-chip);
   color: var(--color-text);
   display: inline-flex;
-  font-size: var(--font-size-small);
-  gap: 0.375rem;
-  padding: 0.25rem 0.625rem;
-  white-space: nowrap;
-}
-
-.pill {
   font-size: var(--font-size-caption);
+  gap: 0.375rem;
   padding: 0.1875rem 0.5rem;
+  white-space: nowrap;
 }
 
 .pill[data-tone="warning"] {

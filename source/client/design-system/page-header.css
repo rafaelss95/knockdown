@@ -1,20 +1,16 @@
 @import "#source/client/styles/breakpoints.css";
 
 .page-header {
-  box-sizing: border-box;
-}
-
-.page-header {
   align-items: end;
-  column-gap: 1rem;
+  box-sizing: border-box;
   display: grid;
+  gap: 0.25rem 1rem;
   grid-template-areas:
     "breadcrumb breadcrumb"
     "title actions"
     "subtitle actions"
     "details details";
   grid-template-columns: minmax(0, 1fr) auto;
-  row-gap: 0.25rem;
 }
 
 .page-title {

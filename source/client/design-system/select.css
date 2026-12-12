@@ -5,16 +5,6 @@
   font-weight: 600;
 }
 
-.select-trigger:hover {
-  border-color: var(--color-text-soft);
-}
-
-.select-trigger:focus-visible {
-  border-color: var(--color-focus);
-  outline: 0.0625rem solid var(--color-focus);
-  outline-offset: -0.125rem;
-}
-
 .select-trigger {
   align-items: center;
   background: transparent;
@@ -36,6 +26,16 @@
     background var(--motion-quick) ease-out,
     transform var(--motion-press) var(--ease-press);
   width: 100%;
+}
+
+.select-trigger:hover {
+  border-color: var(--color-text-soft);
+}
+
+.select-trigger:focus-visible {
+  border-color: var(--color-focus);
+  outline: 0.0625rem solid var(--color-focus);
+  outline-offset: -0.125rem;
 }
 
 .select-value {
@@ -95,6 +95,11 @@
 .select-trigger[data-look="inline"] .select-icon,
 .select-trigger[data-look="chip"] .select-icon {
   color: var(--color-control);
+}
+
+.select-box-mark .icon {
+  height: 0.625rem;
+  width: 0.625rem;
 }
 
 .select-trigger[data-look="inline"] .icon,
@@ -182,11 +187,6 @@
 .select-box-mark {
   color: var(--color-on-button);
   display: inline-flex;
-}
-
-.select-box-mark .icon {
-  height: 0.625rem;
-  width: 0.625rem;
 }
 
 .select-trigger:active {

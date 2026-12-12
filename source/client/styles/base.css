@@ -36,6 +36,7 @@ button,
 input,
 select,
 textarea {
+  box-sizing: border-box;
   color: inherit;
   font: inherit;
 }
@@ -49,13 +50,6 @@ textarea {
 :focus-visible {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: 0.125rem;
-}
-
-button,
-input,
-select,
-textarea {
-  box-sizing: border-box;
 }
 
 [data-example="true"] {

@@ -9,6 +9,7 @@
   align-items: center;
   border: 0.0625rem dashed var(--color-control-border);
   border-radius: var(--radius-card);
+  box-sizing: border-box;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -17,8 +18,9 @@
   text-align: center;
   transition:
     background var(--motion-quick) ease-out,
-    border-color var(--motion-quick) ease-out;
-  transition: transform var(--motion-press) var(--ease-press);
+    border-color var(--motion-quick) ease-out,
+    transform var(--motion-press) var(--ease-press);
+  width: 100%;
 }
 
 .file-drop:active {
@@ -44,11 +46,6 @@
 .file-input:focus-visible + .file-drop {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: 0.125rem;
-}
-
-.file-drop {
-  box-sizing: border-box;
-  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,3 +1,13 @@
+
+
+.slider-thumb {
+  border-radius: var(--radius-avatar);
+  cursor: grab;
+  height: 0.875rem;
+  transition: transform var(--motion-press) var(--ease-press);
+  width: 0.875rem;
+}
+
 .slider-thumb:has(:focus-visible) {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: 0.125rem;
@@ -29,14 +39,6 @@
 
 .slider-thumb:not(.scrub-slider-thumb) {
   background: var(--color-button);
-}
-
-.slider-thumb {
-  border-radius: var(--radius-avatar);
-  cursor: grab;
-  height: 0.875rem;
-  transition: transform var(--motion-press) var(--ease-press);
-  width: 0.875rem;
 }
 
 .slider-thumb[data-dragging] {
