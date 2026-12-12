@@ -11,16 +11,14 @@ import {
   copy,
   lotStatusLabel,
   pipelineColumnLabel,
-  problemText,
   restoredDoneText,
   selectedLotsText,
   selectLotText,
 } from '#source/client/copy';
-import { SelectionProblem } from '#source/domain/lot-selection';
 import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog, shownToast, toggleOptions } from '#tests/client/controls';
+import { loadedDialog, toggleOptions } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroup } from '#tests/client/worker-lots';
@@ -190,14 +188,16 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   });
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
   expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
-  expect(within(selectionBar()).queryByRole('button', { name: copy.pipeline.classify })).toBeNull();
+  expect(
+    within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }),
+  ).toHaveAttribute('aria-disabled', 'true');
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
   await expect(screen.findByText(restoredDoneText(ARCHIVED_COUNT))).resolves.toBeVisible();
   const opportunities = await ports.opportunities.forGroup(groupId);
   expect(opportunities.map((opportunity) => opportunity.archive)).toEqual([null, null, null]);
 });
 
-test('opens the selection bar at once and lets an empty choice be pressed', async () => {
+test('opens the selection bar at once and blocks its actions until a lot is chosen', async () => {
   const { groupId } = await groupWithThreeLots();
   openApplication(`/groups/${groupId}`);
   await startSelecting();
@@ -208,9 +208,16 @@ test('opens the selection bar at once and lets an empty choice be pressed', asyn
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
   ).toBeNull();
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.archive }));
-  await expect(shownToast()).resolves.toHaveTextContent(problemText(SelectionProblem.SELECTION));
-  expect(screen.queryByRole('alert')).toBeNull();
+  for (const name of [copy.action.archive, copy.pipeline.classify]) {
+    const blocked = within(selectionBar()).getByRole('button', { name });
+    expect(blocked).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(blocked);
+    fireEvent.pointerEnter(blocked);
+    fireEvent.focus(blocked);
+  }
+  await expect(screen.findAllByText(copy.lot.chooseFirst)).resolves.not.toHaveLength(0);
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(screen.queryByRole('menu')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(screen.queryByText(selectedLotsText(0))).toBeNull();

@@ -67,6 +67,11 @@ export function useLotActions(
     id: item.opportunity.id,
     title: lotTitle(item.opportunity.lot),
   }));
+  const activeLots = items.flatMap((item) =>
+    item.archive == null
+      ? [{ id: item.opportunity.id, title: lotTitle(item.opportunity.lot) }]
+      : [],
+  );
   const run = async (
     action: LotAction,
     send: () => Promise<SelectionResultView>,
@@ -98,7 +103,11 @@ export function useLotActions(
   const archive = async (): Promise<boolean> =>
     run(
       LotAction.ARCHIVE,
-      async () => archiveLots(target.groupId, opportunityIds),
+      async () =>
+        archiveLots(
+          target.groupId,
+          activeLots.map((lot) => lot.id),
+        ),
       archivedDoneText,
     );
   const submitReason = async (event: FormSubmit): Promise<void> => {
@@ -121,10 +130,10 @@ export function useLotActions(
           }
           return isDone;
         }}
-        text={archiveText(opportunityIds.length)}
-        title={archiveTitle(opportunityIds.length)}
+        text={archiveText(activeLots.length)}
+        title={archiveTitle(activeLots.length)}
       >
-        <LotNames lots={lots} />
+        <LotNames lots={activeLots} />
       </AlertDialog>
       <Dialog
         isOpen={askedColumn != null}
@@ -151,13 +160,7 @@ export function useLotActions(
   return {
     busyAction,
     feedback,
-    handleArchive: () => {
-      if (opportunityIds.length === 0) {
-        void archive();
-        return;
-      }
-      setIsArchiveAsked(true);
-    },
+    handleArchive: () => setIsArchiveAsked(true),
     handleClassify: (to) => {
       if (isAskingReason(items, to)) {
         setProblems([]);

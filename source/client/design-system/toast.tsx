@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
 import { designText } from '#source/client/design-system/design-text';
-import { AlertIcon, CloseIcon } from '#source/client/design-system/icon';
+import { AlertIcon, CheckIcon, CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import '#source/client/design-system/toast.css';
 
@@ -37,6 +37,8 @@ function ToneIcon(props: ToneIconProps): ReactNode {
   switch (props.type) {
     case ToastTone.DANGER:
       return <AlertIcon />;
+    case ToastTone.SUCCESS:
+      return <CheckIcon />;
   }
   return null;
 }
@@ -44,7 +46,7 @@ function ToneIcon(props: ToneIconProps): ReactNode {
 function ToastList(): ReactNode {
   const manager = Toast.useToastManager();
   return manager.toasts.map((toast) => (
-    <Toast.Root className="toast" key={toast.id} toast={toast}>
+    <Toast.Root className="toast" data-tone={toast.type} key={toast.id} toast={toast}>
       <Toast.Content className="toast-content">
         <ToneIcon type={toast.type} />
         <Toast.Description className="toast-text" />

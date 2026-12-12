@@ -61,7 +61,8 @@
 }
 
 .button:disabled,
-.button[aria-busy="true"] {
+.button[aria-busy="true"],
+.button[data-blocked="true"] {
   opacity: 0.55;
 }
 

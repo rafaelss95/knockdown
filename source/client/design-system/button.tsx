@@ -40,18 +40,24 @@ export function Button(props: ButtonProps): ReactNode {
   const isFormBusy = useIsFormBusy();
   const isBusy =
     props.isBusy === true || pending.isPending || (props.isSubmit === true && isFormBusy);
-  return (
+  const isBlocked = props.blockedReason != null;
+  const button = (
     <button
       aria-busy={isBusy}
-      aria-disabled={props.isExample === true ? 'true' : undefined}
+      aria-disabled={props.isExample === true || isBlocked ? 'true' : undefined}
       aria-expanded={props.isExpanded}
       aria-label={props.label}
       aria-pressed={props.isPressed}
       className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
+      data-blocked={isBlocked ? 'true' : undefined}
       data-example={props.isExample === true ? 'true' : undefined}
       data-size={sizeOf(props.size)}
       disabled={props.isDisabled === true || isBusy}
-      onClick={() => pending.click()}
+      onClick={() => {
+        if (!isBlocked) {
+          pending.click();
+        }
+      }}
       type={props.isSubmit === true ? ButtonType.SUBMIT : ButtonType.BUTTON}
     >
       {isBusy ? <span aria-hidden="true" className="button-spinner" /> : null}
@@ -59,6 +65,11 @@ export function Button(props: ButtonProps): ReactNode {
         {props.children}
       </ButtonContent>
     </button>
+  );
+  return props.blockedReason == null ? (
+    button
+  ) : (
+    <Tooltip label={props.blockedReason}>{button}</Tooltip>
   );
 }
 
@@ -317,6 +328,7 @@ type ButtonContentProps = {
 };
 
 type ButtonProps = {
+  blockedReason?: string | undefined;
   children: ReactNode;
   icon?: IconComponent | undefined;
   isBusy?: boolean | undefined;

@@ -14,7 +14,7 @@ import {
 
 const MILLISECONDS_PER_SECOND = 1000;
 
-test('shows a done notice without a warning icon and closes it from the named corner button', async () => {
+test('shows a done notice with the success tone and closes it from the named corner button', async () => {
   render(
     <ToastProvider>
       <Notifier text={copy.pipeline.rulesSaved} />
@@ -23,8 +23,8 @@ test('shows a done notice without a warning icon and closes it from the named co
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   const notice = await screen.findByText(copy.pipeline.rulesSaved);
   const toast = notice.closest('.toast');
-  expect(toast).toHaveAttribute('data-type', ToastTone.SUCCESS);
-  expect(toast?.querySelector('.toast-content > .icon')).toBeNull();
+  expect(toast).toHaveAttribute('data-tone', ToastTone.SUCCESS);
+  expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
   const close = toast?.querySelector('.toast-close') ?? notice;
   expect(close).toHaveAttribute('aria-label', designText().close);
   expect(close.querySelector('.toast-timer')).not.toBeNull();
