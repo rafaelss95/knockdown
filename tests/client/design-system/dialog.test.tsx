@@ -10,6 +10,7 @@ import { smallScreen } from '#tests/client/small-screen';
 const PLAIN_ROUTE = 'plain';
 const MOVE_ROUTE = 'move';
 const NEW_DEBT_ROUTE = 'new-debt';
+const SUBMIT_COUNT = 1;
 
 test('opens a dialog as a bottom sheet on a small screen and closes it from inside', async () => {
   smallScreen();
@@ -169,7 +170,7 @@ test('locks a dialog form while it saves', async () => {
   const form = dialog.querySelector('form') ?? dialog;
   fireEvent.submit(form);
   fireEvent.submit(form);
-  expect(saved).toHaveBeenCalledTimes(1);
+  expect(saved).toHaveBeenCalledTimes(SUBMIT_COUNT);
   await waitFor(() => {
     expect(form).toHaveAttribute('aria-busy', 'true');
   });
