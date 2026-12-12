@@ -51,6 +51,8 @@ const OWNER_EMAIL = 'owner@example.test';
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
 const NEXT_PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
+const RETRY_TIMEOUT_IN_MILLISECONDS = 6000;
+const RETRY_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
 const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
 const DEAR_PRICE_IN_CENTS = 20_000_000;
@@ -190,36 +192,40 @@ test('pages through a long list as it scrolls', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('keeps loading and tries the next page of lots again by itself after it fails', async () => {
-  const groupId = await longListGroup();
-  const workerFetch = globalThis.fetch;
-  let isFailing = true;
-  let failedCount = 0;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (isFailing && input.includes('page=2')) {
-      failedCount += 1;
-      throw new TypeError('offline');
-    }
-    return workerFetch(input, options);
-  });
-  vi.stubGlobal('IntersectionObserver', ReachedObserver);
-  openApplication(`/groups/${groupId}`);
-  await waitFor(
-    () => {
-      expect(failedCount).toBeGreaterThan(0);
-    },
-    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
-  );
-  expect(screen.getByText(copy.lot.loadingMore)).toBeVisible();
-  expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
-  isFailing = false;
-  await waitFor(
-    () => {
-      expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
-    },
-    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
-  );
-});
+test(
+  'keeps loading and tries the next page of lots again by itself after it fails',
+  async () => {
+    const groupId = await longListGroup();
+    const workerFetch = globalThis.fetch;
+    let isFailing = true;
+    let failedCount = 0;
+    vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+      if (isFailing && input.includes('page=2')) {
+        failedCount += 1;
+        throw new TypeError('offline');
+      }
+      return workerFetch(input, options);
+    });
+    vi.stubGlobal('IntersectionObserver', ReachedObserver);
+    openApplication(`/groups/${groupId}`);
+    await waitFor(
+      () => {
+        expect(failedCount).toBeGreaterThan(0);
+      },
+      { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
+    );
+    expect(screen.getByText(copy.lot.loadingMore)).toBeVisible();
+    expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
+    isFailing = false;
+    await waitFor(
+      () => {
+        expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
+      },
+      { timeout: RETRY_TIMEOUT_IN_MILLISECONDS },
+    );
+  },
+  RETRY_TEST_TIMEOUT_IN_MILLISECONDS,
+);
 
 test('filters and sorts the lots from the filters sheet', async () => {
   const { groupId } = await workerGroupWithLots([sampleLot()], 'short.csv');

@@ -51,7 +51,7 @@ import {
 import { MultipleSelectField } from '#source/client/design-system/multiple-select-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { RangeSliderField } from '#source/client/design-system/range-slider-field';
-import { labelsOf, Select, SelectLook } from '#source/client/design-system/select';
+import { labelsOf, MultipleSelect, Select, SelectLook } from '#source/client/design-system/select';
 import { SelectField } from '#source/client/design-system/select-field';
 import { SliderField } from '#source/client/design-system/slider-field';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
@@ -142,29 +142,29 @@ export function FilterBar(props: FilterBarProps): ReactNode {
     >
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
         {props.search}
-        <Select
+        <MultipleSelect
           isActive={props.filter.verdicts.length > 0}
           label={copy.verdict.title}
           look={SelectLook.CHIP}
-          onChange={(value) => {
-            go({ ...props.filter, verdicts: chosenOf(verdicts, value) });
+          name={ListQueryName.VERDICT}
+          onChange={(values) => {
+            go({ ...props.filter, verdicts: chosenAll(verdicts, values) });
           }}
-          options={withAny(verdictOptions)}
-          summary={(values) =>
-            filterChipText(copy.verdict.title, firstLabel(verdictOptions, values))
-          }
-          value={props.filter.verdicts[0] ?? ANY_VALUE}
+          options={verdictOptions}
+          summary={(values) => chipChoiceText(copy.verdict.title, verdictOptions, values)}
+          values={props.filter.verdicts}
         />
-        <Select
+        <MultipleSelect
           isActive={props.filter.columns.length > 0}
           label={copy.funnel.stage}
           look={SelectLook.CHIP}
-          onChange={(value) => {
-            go({ ...props.filter, columns: chosenOf(funnelColumns, value) });
+          name={ListQueryName.COLUMN}
+          onChange={(values) => {
+            go({ ...props.filter, columns: chosenAll(funnelColumns, values) });
           }}
-          options={withAny(columnOptions)}
-          summary={(values) => filterChipText(copy.funnel.stage, firstLabel(columnOptions, values))}
-          value={props.filter.columns[0] ?? ANY_VALUE}
+          options={columnOptions}
+          summary={(values) => chipChoiceText(copy.funnel.stage, columnOptions, values)}
+          values={props.filter.columns}
         />
         <Select
           isActive={props.filter.status === LotStatus.ARCHIVED}
@@ -580,13 +580,22 @@ function LotSort(props: LotSortProps): ReactNode {
   );
 }
 
-function withAny(options: readonly SelectOption[]): readonly SelectOption[] {
-  return [{ label: copy.filter.anyChoice, value: ANY_VALUE }, ...options];
+function chosenAll<T extends string>(
+  options: readonly T[],
+  values: readonly string[],
+): readonly T[] {
+  return options.filter((option) => values.includes(option));
 }
 
-function chosenOf<T extends string>(options: readonly T[], value: string): readonly T[] {
-  const chosen = enumValue(options, value);
-  return chosen == null ? [] : [chosen];
+function chipChoiceText(
+  name: string,
+  options: readonly SelectOption[],
+  values: readonly string[],
+): string {
+  return filterChipText(
+    name,
+    values.length === 0 ? null : choiceSummary(labelsOf(options, values)).toLowerCase(),
+  );
 }
 
 function firstLabel(options: readonly SelectOption[], values: readonly string[]): string | null {

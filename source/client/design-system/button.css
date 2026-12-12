@@ -6,7 +6,6 @@
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-control);
   color: var(--color-text-soft);
-  cursor: pointer;
   display: inline-flex;
   height: 1.75rem;
   justify-content: center;
@@ -20,16 +19,16 @@
   border-radius: var(--radius-chip);
 }
 
-.icon-action:hover {
+.icon-action:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+.icon-action:not([aria-disabled="true"]):hover {
   background: var(--color-neutral-100);
 }
 
-.icon-action:active {
+.icon-action:not([aria-disabled="true"]):active {
   transform: scale(0.96);
-}
-
-.icon-action[aria-disabled="true"]:hover {
-  background: transparent;
 }
 
 .button {
@@ -38,7 +37,6 @@
   border: 0;
   border-radius: var(--radius-button);
   color: var(--color-on-button);
-  cursor: pointer;
   display: inline-flex;
   font-size: var(--font-size-medium);
   font-weight: 600;
@@ -50,20 +48,24 @@
   white-space: nowrap;
 }
 
-.button:hover {
-  filter: brightness(1.12);
-  text-decoration: none;
-}
-
-.button:active {
-  filter: brightness(0.92);
-  transform: scale(0.96);
-}
-
 .button:disabled,
 .button[aria-busy="true"],
 .button[data-disabled="true"] {
   opacity: 0.55;
+}
+
+.button:not(:disabled, [data-disabled="true"]) {
+  cursor: pointer;
+}
+
+.button:not(:disabled, [data-disabled="true"]):hover {
+  filter: brightness(1.12);
+  text-decoration: none;
+}
+
+.button:not(:disabled, [data-disabled="true"]):active {
+  filter: brightness(0.92);
+  transform: scale(0.96);
 }
 
 .button[data-size="small"] {
@@ -95,7 +97,7 @@
   outline-offset: -0.0625rem;
 }
 
-.button-quiet:hover {
+.button-quiet:not(:disabled, [data-disabled="true"]):hover {
   background: var(--color-neutral-100);
   filter: none;
 }
