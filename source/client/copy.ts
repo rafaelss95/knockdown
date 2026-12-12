@@ -197,7 +197,7 @@ export const copy = {
   clearSelection: 'Desmarcar',
   close: 'Fechar',
   columnBid: 'Maior lance',
-  columnLot: 'Lote',
+  columnDescription: 'Descrição',
   columnMinimum: 'Lance mínimo',
   columnNotes: 'Obs.',
   columnRuler: 'Régua',

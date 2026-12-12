@@ -91,7 +91,7 @@ function lotColumns(
 ): readonly DataColumn<OpportunityListItem>[] {
   const columns: DataColumn<OpportunityListItem>[] = [
     {
-      label: copy.columnLot,
+      label: copy.columnDescription,
       value: (item) => <LotIdentity isSelecting={isSelecting} item={item} />,
       width: ColumnWidth.XLARGE,
     },

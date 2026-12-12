@@ -116,6 +116,7 @@ test('lists each lot with its facts, its ruler, and the triage votes', async () 
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
+  expect(screen.getByRole('columnheader', { name: copy.columnDescription })).toBeVisible();
   const row = title.closest('tr') ?? document.body;
   expect(row).toHaveTextContent('Cidade Exemplo · TO');
   expect(row).toHaveTextContent('R$ 90.000,00');

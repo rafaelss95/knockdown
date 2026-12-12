@@ -54,6 +54,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   cleanup();
   openApplication(`/groups/${opportunity.groupId}/bids`);
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });
+  expect(screen.getByRole('columnheader', { name: copy.lotPage })).toBeVisible();
   const row = link.closest('tr');
   expect(row).toHaveTextContent('R$ 120.000,00');
   expect(row).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.PLACED));
