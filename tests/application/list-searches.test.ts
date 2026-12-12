@@ -6,6 +6,7 @@ import {
 } from '#source/application/list-searches';
 import { ValidationError } from '#source/application/validation-error';
 import { ListSearchProblem } from '#source/domain/list-search';
+import { sampleCity } from '#tests/support/fake';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const SAVED_COUNT = 2;
@@ -24,10 +25,10 @@ test('keeps each person searches apart and replaces one saved again with the sam
   await saveListSearch(ports, owner, group.id, { name: 'Terrenos', query: 'kind=land' });
   const replaced = await saveListSearch(ports, owner, group.id, {
     name: 'Casas',
-    query: 'kind=house&city=Cidade Exemplo',
+    query: `kind=house&city=${sampleCity}`,
   });
   expect(replaced.map((stored) => [stored.search.name, stored.search.query])).toEqual([
-    ['Casas', 'kind=house&city=Cidade Exemplo'],
+    ['Casas', `kind=house&city=${sampleCity}`],
     ['Terrenos', 'kind=land'],
   ]);
   await expect(listSearchesOf(ports, partner, group.id)).resolves.toEqual([]);

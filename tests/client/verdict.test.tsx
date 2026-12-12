@@ -11,6 +11,12 @@ import { dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import {
+  otherStreetAddress,
+  sampleCity,
+  sampleNeighborhood,
+  sampleStreetAddress,
+} from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 9_000_000;
@@ -67,9 +73,9 @@ async function judgedLotFor(
   await client.post(`${groupPath}/assumptions`, assumptions(appraisalShareInBasisPoints));
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
-      address: 'Rua A, 1',
+      address: sampleStreetAddress,
       appraisalValueInCents: APPRAISAL_IN_CENTS,
-      city: 'Cidade Exemplo',
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -137,9 +143,9 @@ test('sums up the lots worth buying at the top of the list', async () => {
   const { groupId } = await judgedLotFor(worker, WHOLE_APPRAISAL_IN_BASIS_POINTS);
   const created = await jsonOf<CreatedLot>(
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
-      address: 'Rua B, 2',
+      address: otherStreetAddress,
       appraisalValueInCents: APPRAISAL_IN_CENTS,
-      city: 'Cidade Exemplo',
+      city: sampleCity,
       kind: 'house',
       priceInCents: SECOND_STAGE_PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -172,7 +178,7 @@ test('sums up the lots worth buying at the top of the list', async () => {
   expect(within(digest).getByText(copy.todayBelowTarget).closest('div')).toHaveTextContent(
     'Abaixo do alvo1',
   );
-  expect(within(digest).getAllByRole('link', { name: 'Rua B, 2' })[0]).toHaveAttribute(
+  expect(within(digest).getAllByRole('link', { name: otherStreetAddress })[0]).toHaveAttribute(
     'href',
     `/opportunities/${created.opportunity.id}`,
   );
@@ -203,7 +209,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(section(copy.assumptions)).toHaveTextContent(
     'Nenhum lote ativo usa estas premissas agora.',
   );
-  const panel = await openDialog(section(copy.assumptions), 'Editar premissas');
+  const panel = await openDialog(section(copy.assumptions), copy.editAssumptions);
   const target = within(panel).getByLabelText(copy.targetReturn);
   expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');
   expect(within(panel).getByLabelText(copy.monthsToSale)).toHaveAttribute(
@@ -224,7 +230,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   await waitFor(() => {
     expect(section(copy.assumptions)).toHaveTextContent('20,00');
   });
-  const saved = await openDialog(section(copy.assumptions), 'Editar premissas');
+  const saved = await openDialog(section(copy.assumptions), copy.editAssumptions);
   expect(within(saved).getByLabelText(copy.targetReturn)).toHaveValue('20,00');
   expect(within(saved).getByLabelText(copy.assumedRenovation)).toHaveValue('15.000,00');
   expect(within(saved).getByLabelText(copy.monthsToSale)).toHaveValue('12');
@@ -250,11 +256,11 @@ test('saves a sale price per square meter for a city', async () => {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
   await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  const panel = await openDialog(section(copy.assumptions), 'Editar premissas');
-  fireEvent.input(within(panel).getByLabelText(copy.city), { target: { value: 'Cidade Exemplo' } });
+  const panel = await openDialog(section(copy.assumptions), copy.editAssumptions);
+  fireEvent.input(within(panel).getByLabelText(copy.city), { target: { value: sampleCity } });
   fireEvent.input(within(panel).getByLabelText(copy.state), { target: { value: 'to' } });
   fireEvent.input(within(panel).getByLabelText(copy.neighborhood), {
-    target: { value: 'Jasmim' },
+    target: { value: sampleNeighborhood },
   });
   fireEvent.input(within(panel).getByLabelText(copy.pricePerSquareMeter), {
     target: { value: '2.500,00' },
@@ -264,11 +270,11 @@ test('saves a sale price per square meter for a city', async () => {
   });
   fireEvent.click(within(panel).getByRole('button', { name: copy.save }));
   await dialogClosed();
-  const saved = await openDialog(section(copy.assumptions), 'Editar premissas');
+  const saved = await openDialog(section(copy.assumptions), copy.editAssumptions);
   expect(within(saved).getAllByLabelText(copy.state)).toHaveLength(CITY_ROW_COUNT);
   const [state] = within(saved).getAllByLabelText(copy.state);
   expect(state).toHaveValue('TO');
-  expect(within(saved).getAllByLabelText(copy.neighborhood)[0]).toHaveValue('Jasmim');
+  expect(within(saved).getAllByLabelText(copy.neighborhood)[0]).toHaveValue(sampleNeighborhood);
   expect(within(saved).getAllByLabelText(copy.pricePerSquareMeter)[0]).toHaveValue('2.500,00');
   expect(within(saved).getByLabelText(copy.assumedRenovationPerSquareMeter)).toHaveValue('300,00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

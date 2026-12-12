@@ -1,12 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { repositoryRoot } from '#tests/repository-root';
 
 const internalReference = /\b(?:FR|NFR|D)-\d+\b|§\d/u;
-const visibleTextPattern =
-  /(?:name:\s*|(?:factRow|panelSection|section)\(\s*|(?:chooseOption|chooseSuggestion|figureValue)\([^,()]+(?:\([^()]*\))?,\s*|By(?:LabelText|PlaceholderText|Text|Title)\(\s*|toHave(?:AccessibleDescription|AccessibleName|TextContent)\(\s*|open(?:Alert)?Dialog\([^,()]+,\s*(?:[^,()]+,\s*)?)'(?<literal>(?:[^'\\\n]|\\.)*)'/gu;
 
 function clientText(): string {
   const folder = join(repositoryRoot(), 'source', 'client');
@@ -32,20 +31,40 @@ test('names the visible text of the tests through the copy', () => {
   const texts = new Set<string>(Object.values(copy));
   const folder = join(repositoryRoot(), 'tests', 'client');
   const found: string[] = [];
-  for (const name of readdirSync(folder, { encoding: 'utf8' })) {
-    if (!/\.test\.tsx?$/u.test(name)) {
+  for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {
+    if (!/\.tsx?$/u.test(name)) {
       continue;
     }
-    const text = readFileSync(join(folder, name), 'utf8');
-    for (const match of text.matchAll(visibleTextPattern)) {
-      const literal = match.groups?.literal ?? '';
-      if (texts.has(literal)) {
-        found.push(`${name}: ${literal}`);
+    const source = ts.createSourceFile(
+      name,
+      readFileSync(join(folder, name), 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+      name.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    );
+    const visit = (node: ts.Node): void => {
+      if (ts.isStringLiteralLike(node) && texts.has(node.text) && !isRoleOrModule(node)) {
+        found.push(`${name}: ${node.text}`);
       }
-    }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
   }
   expect(found).toEqual([]);
 });
+
+function isRoleOrModule(node: ts.StringLiteralLike): boolean {
+  const { parent } = node;
+  if (ts.isImportDeclaration(parent) || ts.isExternalModuleReference(parent)) {
+    return true;
+  }
+  if (!ts.isCallExpression(parent) || parent.arguments[0] !== node) {
+    return false;
+  }
+  const callee = parent.expression;
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : callee.getText();
+  return name.endsWith('ByRole') || name.endsWith('AllByRole');
+}
 
 test('keeps internal decision references out of the visible text', () => {
   const text = readFileSync(join(repositoryRoot(), 'source/client/copy.ts'), 'utf8');

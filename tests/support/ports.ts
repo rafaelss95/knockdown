@@ -6,7 +6,13 @@ import { createGroup, signIn } from '#source/application/people';
 import { SaleType } from '#source/domain/diligence';
 import { GroupRole } from '#source/domain/group';
 import { LotSource, PropertyKind } from '#source/domain/lot';
-import { fakeAddress, fakeDescription } from '#tests/support/fake';
+import {
+  fakeAddress,
+  fakeDescription,
+  sampleCity,
+  sampleGroupName,
+  sampleNeighborhood,
+} from '#tests/support/fake';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 export const sampleAddress = fakeAddress();
@@ -40,14 +46,14 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
     appraisalValueInCents: SAMPLE_APPRAISAL_IN_CENTS,
     bathroomCount: null,
     bedroomCount: 2,
-    city: 'Cidade Exemplo',
+    city: sampleCity,
     description: sampleDescription,
     discountInBasisPoints: SAMPLE_DISCOUNT_IN_BASIS_POINTS,
     floorNumber: 2,
     hasElevator: null,
     kind: PropertyKind.APARTMENT,
     link: 'https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=1000000000001',
-    neighborhood: 'Jasmim',
+    neighborhood: sampleNeighborhood,
     parkingSpaceCount: 1,
     photoLink: null,
     priceInCents: SAMPLE_PRICE_IN_CENTS,
@@ -74,7 +80,7 @@ export async function groupWithPeople(
   if (owner == null) {
     throw new RangeError('a group needs an owner');
   }
-  const group = await createGroup(ports, owner, 'Partners');
+  const group = await createGroup(ports, owner, sampleGroupName);
   for (const person of people.slice(1)) {
     await ports.groups.addMember(group.id, person.id, GroupRole.PARTNER, {
       at: ports.clock(),

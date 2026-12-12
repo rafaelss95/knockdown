@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { loadCities, lookUpPostalCode } from '#source/client/api/places';
 import { serveLocalWorker } from '#tests/client/local-worker';
+import { sampleCity } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
 
 test('asks the API for the CEP and the cities and gives up quietly when it fails', async () => {
@@ -8,16 +9,16 @@ test('asks the API for the CEP and the cities and gives up quietly when it fails
     ...testPorts(),
     places: {
       address: async () => ({
-        city: 'Cidade Exemplo',
+        city: sampleCity,
         neighborhood: '',
         state: 'TO',
         street: 'Rua A',
       }),
-      cities: async () => ['Cidade Exemplo'],
+      cities: async () => [sampleCity],
     },
   });
-  await expect(lookUpPostalCode('49000000')).resolves.toMatchObject({ city: 'Cidade Exemplo' });
-  await expect(loadCities('TO')).resolves.toEqual(['Cidade Exemplo']);
+  await expect(lookUpPostalCode('49000000')).resolves.toMatchObject({ city: sampleCity });
+  await expect(loadCities('TO')).resolves.toEqual([sampleCity]);
   await expect(lookUpPostalCode('4900')).resolves.toBeNull();
   await expect(loadCities('XX')).resolves.toEqual([]);
 });

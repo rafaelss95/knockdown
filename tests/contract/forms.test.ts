@@ -4,13 +4,14 @@ import { FieldKind, formFields, groupNameForm, memberForm } from '#source/contra
 import { bodyFields } from '#source/contract/request-body';
 import { parseMemberRequest, parseNewGroupRequest } from '#source/contract/requests';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
+import { exampleGroupName } from '#tests/support/fake';
 
 const BODY_PROBLEM = 'request-body';
 const EMAIL_PROBLEM = 'email';
 
 test('reads every field of a form from the body, trimmed', () => {
-  expect(bodyFields({ extra: true, name: '  Grupo Exemplo  ' }, groupNameForm)).toEqual({
-    name: 'Grupo Exemplo',
+  expect(bodyFields({ extra: true, name: `  ${exampleGroupName}  ` }, groupNameForm)).toEqual({
+    name: exampleGroupName,
   });
   expect(parseMemberRequest({ email: ' pessoa@exemplo.test ' })).toEqual({
     email: 'pessoa@exemplo.test',

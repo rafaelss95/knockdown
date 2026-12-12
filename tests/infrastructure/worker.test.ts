@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { dependencies, keyFetcher } from '#source/infrastructure/composition';
 import worker from '#source/infrastructure/worker';
+import { sampleGroupName } from '#tests/support/fake';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const LOCAL_URL = 'http://localhost/api/groups';
@@ -75,7 +76,7 @@ test('e-mails the summary only when the binding and the sender exist', async () 
   };
   const mail = {
     digest: { auctions: [], belowTargetCount: 0, worthwhile: [] },
-    groupName: 'Partners',
+    groupName: sampleGroupName,
     recipients: ['owner@example.test'],
   };
   const unsigned = dependencies({ DATABASE: sqliteDatabase(), DIGEST_EMAIL: binding });

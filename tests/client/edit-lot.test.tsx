@@ -12,6 +12,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleCity, sampleNeighborhood, sampleStreetAddress } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 9_000_000;
@@ -28,8 +29,8 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   const groupId = await newGroup(worker);
   const created = await jsonOf<CreatedLot>(
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'apartment',
       neighborhood: 'Centro',
       priceInCents: PRICE_IN_CENTS,
@@ -54,10 +55,12 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   });
   expect(within(dialog).getByText(copy.editLotNote)).toBeVisible();
   expect(screen.getByText(/^Editando um lote já registrado · /u)).toBeVisible();
-  expect(screen.getByLabelText(copy.street)).toHaveValue('Rua A, 1');
+  expect(screen.getByLabelText(copy.street)).toHaveValue(sampleStreetAddress);
   expect(screen.getByLabelText(copy.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText(copy.neighborhood), { target: { value: 'Jasmim' } });
+  fireEvent.input(screen.getByLabelText(copy.neighborhood), {
+    target: { value: sampleNeighborhood },
+  });
   fireEvent.input(screen.getByLabelText('Preço mínimo da 1ª praça (R$)'), {
     target: { value: '82.000,00' },
   });
@@ -71,9 +74,9 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(document.title).toBe(pageTitle(lotTitle(created.opportunity.lot)));
   const saved = await worker.ports.opportunities.find(opportunityId);
   expect(saved?.lot).toMatchObject({
-    address: 'Rua A, 1',
+    address: sampleStreetAddress,
     floorNumber: FLOOR_NUMBER,
-    neighborhood: 'Jasmim',
+    neighborhood: sampleNeighborhood,
     priceInCents: EDITED_PRICE_IN_CENTS,
   });
 });

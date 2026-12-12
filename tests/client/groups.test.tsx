@@ -9,6 +9,13 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import {
+  coastCity,
+  exampleGroupName,
+  partnersGroupName,
+  sampleCity,
+  sampleGroupName,
+} from '#tests/support/fake';
 
 const INVITEE_EMAIL = 'invitee@example.test';
 const INVITATION_COUNT = 2;
@@ -24,7 +31,7 @@ test('lists no group at first and explains how to start', async () => {
   expect(within(dialog).getByLabelText(copy.groupName)).toBeRequired();
   expect(within(dialog).getByLabelText(copy.groupName)).toHaveAttribute(
     'placeholder',
-    'Ex.: Grupo Exemplo',
+    copy.groupNamePlaceholder,
   );
   expect(within(dialog).getByText(copy.createGroupHelp)).toBeVisible();
   expect(document.title).toBe('Meus grupos · knockdown');
@@ -34,10 +41,10 @@ test('lists no group at first and explains how to start', async () => {
 test('lists the groups of the person with a link to each one', async () => {
   const { ports } = serveLocalWorker();
   const owner = await signIn(ports, OWNER_EMAIL);
-  const group = await createGroup(ports, owner, 'Sócios de Cidade Exemplo');
+  const group = await createGroup(ports, owner, `${partnersGroupName} de ${sampleCity}`);
   openApplication('/groups');
   const link = await within(screen.getByRole('main')).findByRole('link', {
-    name: /^Sócios de Cidade Exemplo/u,
+    name: (name: string) => name.startsWith(`${partnersGroupName} de ${sampleCity}`),
   });
   expect(link).toHaveAttribute('href', `/groups/${group.id}`);
   expect(
@@ -54,11 +61,11 @@ test('creates a group and opens its page', async () => {
   await screen.findByText(/Crie um grupo/u);
   const dialog = await openDialog(document.body, copy.createGroup);
   fireEvent.input(within(dialog).getByLabelText(copy.groupName), {
-    target: { value: '  Grupo Exemplo  ' },
+    target: { value: `  ${exampleGroupName}  ` },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Grupo Exemplo' }),
+    screen.findByRole('heading', { level: 1, name: exampleGroupName }),
   ).resolves.toBeVisible();
   await expect(screen.findByText(copy.groupCreated)).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -104,7 +111,9 @@ test('asks before discarding a typed form and shows the save in progress', async
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   await dialogClosed();
   const again = await openDialog(document.body, copy.createGroup);
-  fireEvent.input(within(again).getByLabelText(copy.groupName), { target: { value: 'Sócios' } });
+  fireEvent.input(within(again).getByLabelText(copy.groupName), {
+    target: { value: copy.partners },
+  });
   fireEvent.click(within(again).getByRole('button', { name: copy.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -112,7 +121,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: copy.discardTitle })).toBeNull();
   });
-  expect(within(again).getByLabelText(copy.groupName)).toHaveValue('Sócios');
+  expect(within(again).getByLabelText(copy.groupName)).toHaveValue(copy.partners);
   fireEvent.keyDown(within(again).getByLabelText(copy.groupName), { key: 'Escape' });
   const escaped = await screen.findByRole('alertdialog', { name: copy.discardTitle });
   fireEvent.click(within(escaped).getByRole('button', { name: copy.cancel }));
@@ -145,7 +154,9 @@ test('discards a typed form after confirming', async () => {
   openApplication('/groups');
   await screen.findByText(/Crie um grupo/u);
   const dialog = await openDialog(document.body, copy.createGroup);
-  fireEvent.input(within(dialog).getByLabelText(copy.groupName), { target: { value: 'Sócios' } });
+  fireEvent.input(within(dialog).getByLabelText(copy.groupName), {
+    target: { value: copy.partners },
+  });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
   fireEvent.click(within(ask).getByRole('button', { name: copy.confirm }));
@@ -161,7 +172,7 @@ test('joins a group with an invitation and declines another', async () => {
   const owner = apiClient(worker.ports);
   const firstGroupPath = await newGroupPath(owner);
   await owner.post(`${firstGroupPath}/invitations`, { email: INVITEE_EMAIL });
-  const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: 'Cidade Farol' }));
+  const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: coastCity }));
   await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
   openApplication('/groups');
   const join = await openDialog(document.body, copy.joinWithInvitation);
@@ -174,15 +185,17 @@ test('joins a group with an invitation and declines another', async () => {
     within(join).getAllByText(/^Convite de owner · 1 sócio · enviado em \d{2}\/\d{2}$/u),
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const lagarto = within(join).getByText('Cidade Farol').closest('li') ?? join;
+  const lagarto = within(join).getByText(coastCity).closest('li') ?? join;
   fireEvent.click(within(lagarto).getByRole('button', { name: copy.declineInvitation }));
   await expect(screen.findByText(copy.invitationDeclined)).resolves.toBeVisible();
   await waitFor(() => {
-    expect(within(join).queryByText('Cidade Farol')).toBeNull();
+    expect(within(join).queryByText(coastCity)).toBeNull();
   });
   fireEvent.click(within(join).getByRole('button', { name: copy.acceptInvitation }));
-  await expect(screen.findByText('Você entrou no Partners.')).resolves.toBeVisible();
-  await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
+  await expect(screen.findByText(`Você entrou no ${sampleGroupName}.`)).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { level: 1, name: sampleGroupName }),
+  ).resolves.toBeVisible();
   expect(window.location.pathname).toBe(`${firstGroupPath.replace('/api', '')}/settings`);
 });
 

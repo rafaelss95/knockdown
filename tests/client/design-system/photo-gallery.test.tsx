@@ -31,7 +31,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   expect(screen.getByText('1 / 3')).toBeVisible();
   const trigger = screen.getByRole('button', { name: 'Ver as 3 fotos' });
   fireEvent.click(trigger);
-  const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });
+  const viewer = await screen.findByRole('dialog', { name: copy.lotPhotos });
   expect(within(viewer).getByText('legenda sala')).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.keyDown(document, { key: 'ArrowRight' });
@@ -43,9 +43,9 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   fireEvent.keyDown(document, { key: 'ArrowLeft' });
   fireEvent.keyDown(document, { key: 'ArrowLeft' });
   expect(within(viewer).getByText('legenda quarto')).toBeVisible();
-  fireEvent.click(within(viewer).getByRole('button', { name: 'Próxima foto' }));
+  fireEvent.click(within(viewer).getByRole('button', { name: copy.nextPhoto }));
   expect(within(viewer).getByText('legenda sala')).toBeVisible();
-  fireEvent.click(within(viewer).getByRole('button', { name: 'Foto anterior' }));
+  fireEvent.click(within(viewer).getByRole('button', { name: copy.previousPhoto }));
   fireEvent.click(within(viewer).getByRole('button', { name: '2 / 3' }));
   expect(within(viewer).getByText('legenda cozinha')).toBeVisible();
   fireEvent.keyDown(document, { key: 'Enter' });
@@ -77,8 +77,8 @@ test('shows one photo without arrows and nothing when every photo fails', async 
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Ver a foto' }));
-  const viewer = await screen.findByRole('dialog', { name: 'Fotos do lote' });
-  expect(within(viewer).queryByRole('button', { name: 'Próxima foto' })).toBeNull();
+  const viewer = await screen.findByRole('dialog', { name: copy.lotPhotos });
+  expect(within(viewer).queryByRole('button', { name: copy.nextPhoto })).toBeNull();
   expect(within(viewer).queryByRole('link')).toBeNull();
   fireEvent.error(within(viewer).getByAltText('Foto sala'));
   await waitFor(() => {

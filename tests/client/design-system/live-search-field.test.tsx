@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { LiveSearchField } from '#source/client/design-system/live-search-field';
+import { fakeLabel } from '#tests/support/fake';
+
+const SEARCH_LABEL = fakeLabel();
 
 test('reports each search as it is typed with the label hidden', () => {
   const searched = vi.fn<(value: string) => void>();
-  render(<LiveSearchField isLabelHidden label="Buscar termo" onChange={searched} />);
-  const box = screen.getByRole('searchbox', { name: 'Buscar termo' });
+  render(<LiveSearchField isLabelHidden label={SEARCH_LABEL} onChange={searched} />);
+  const box = screen.getByRole('searchbox', { name: SEARCH_LABEL });
   expect(box).toHaveAttribute('inputmode', 'search');
   fireEvent.input(box, { target: { value: 'praça' } });
   expect(searched).toHaveBeenLastCalledWith('praça');

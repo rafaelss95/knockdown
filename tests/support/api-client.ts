@@ -2,6 +2,7 @@ import type { Ports } from '#source/application/ports';
 import type { CreatedGroup, InvitationsView } from '#source/contract/api';
 import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
 import { handleRequest } from '#source/adapters/http/application-handler';
+import { sampleGroupName } from '#tests/support/fake';
 
 const ORIGIN = 'http://localhost';
 const OWNER_EMAIL = 'owner@example.test';
@@ -32,7 +33,7 @@ export async function jsonOf<T>(pending: Promise<Response>): Promise<T> {
 }
 
 export async function newGroupPath(client: ApiClient): Promise<string> {
-  const created = await jsonOf<CreatedGroup>(client.post('/api/groups', { name: 'Partners' }));
+  const created = await jsonOf<CreatedGroup>(client.post('/api/groups', { name: sampleGroupName }));
   return `/api/groups/${created.group.id}`;
 }
 

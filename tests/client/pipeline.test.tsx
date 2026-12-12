@@ -24,7 +24,7 @@ import {
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
-import { containing } from '#tests/support/fake';
+import { containing, otherCity, sampleCity } from '#tests/support/fake';
 import { sampleAddress } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
@@ -55,14 +55,14 @@ test('drags a card forward to the column under the pointer', async () => {
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
   await expect(screen.findByText(copy.dropHere)).resolves.toBeVisible();
-  expect(columnNamed('Em análise')).toHaveAttribute('data-drop-target', 'true');
+  expect(columnNamed(copy.laneAnalysis)).toHaveAttribute('data-drop-target', 'true');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.pointerUp(window);
   fireEvent.click(handle);
   expect(screen.queryByRole('menu')).toBeNull();
   await waitFor(() => {
     expect(
-      within(columnNamed('A triar')).queryByRole('link', { name: containing(sampleAddress) }),
+      within(columnNamed(copy.laneTriage)).queryByRole('link', { name: containing(sampleAddress) }),
     ).toBeNull();
   });
   await expect(
@@ -99,7 +99,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
     expect(card.style.transform).not.toContain('translateX');
   });
   expect(
-    within(columnNamed('A triar')).getByRole('link', { name: containing(sampleAddress) }),
+    within(columnNamed(copy.laneTriage)).getByRole('link', { name: containing(sampleAddress) }),
   ).toBeVisible();
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
@@ -169,16 +169,16 @@ test('groups analysis and diligence in one lane and names the stage of each card
   });
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-  ).toEqual(['A triar', 'Em análise', 'Pronto para lance', 'Lance']);
-  expect(columnCount('Em análise')).toBe('0');
+  ).toEqual([copy.laneTriage, copy.laneAnalysis, copy.laneReady, copy.laneBid]);
+  expect(columnCount(copy.laneAnalysis)).toBe('0');
   fireEvent.click(handle);
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed('Em análise')).getByText(copy.laneAnalysis, { selector: '.badge' }),
+      within(columnNamed(copy.laneAnalysis)).getByText(copy.laneAnalysis, { selector: '.badge' }),
     ).toBeVisible();
   });
-  expect(columnCount('Em análise')).toBe('1');
+  expect(columnCount(copy.laneAnalysis)).toBe('1');
   expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
   await expect(screen.findByRole('heading', { name: copy.discardedEmpty })).resolves.toBeVisible();
@@ -224,7 +224,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed('A triar')).getByRole('link', { name: containing(sampleAddress) }),
+      within(columnNamed(copy.laneTriage)).getByRole('link', { name: containing(sampleAddress) }),
     ).toBeVisible();
   });
   await expect(shownToast()).resolves.toBeVisible();
@@ -254,7 +254,7 @@ test('shows the rules of each column and edits the saved search and the group vo
     target: { value: 'to, pi' },
   });
   fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
-    target: { value: 'Cidade Exemplo, , Cidade Fictícia' },
+    target: { value: `${sampleCity}, , ${otherCity}` },
   });
   fireEvent.click(
     within(search).getByRole('checkbox', { name: propertyKindLabel(PropertyKind.APARTMENT) }),
@@ -268,7 +268,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   });
   await waitFor(() => {
     expect(within(rules).getByRole('button', { name: /^Busca salva/u })).toHaveTextContent(
-      'TO, PI, Cidade Exemplo, Cidade Fictícia',
+      `TO, PI, ${sampleCity}, ${otherCity}`,
     );
   });
   expect(screen.getByRole('dialog', { name: copy.rulesAndAutomation })).toBeVisible();

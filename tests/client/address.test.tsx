@@ -4,6 +4,7 @@ import type { CreatedLot } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 
 const PRICE_IN_CENTS = 9_000_000;
 
@@ -13,8 +14,8 @@ async function groupWithLot(): Promise<GroupWithLot> {
   const groupPath = await newGroupPath(client);
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',

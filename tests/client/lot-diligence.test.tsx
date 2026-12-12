@@ -16,11 +16,11 @@ import {
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
-import { fakeCompany, fakeSource } from '#tests/support/fake';
+import { fakeCompany, fakeSource, sampleCity, sampleStreetAddress } from '#tests/support/fake';
 
 const PRICE_IN_CENTS = 9_000_000;
 const PENDING_ITEM_COUNT = 2;
-const READING_TITLE = 'Registrar o que a matrícula e o edital dizem';
+const READING_TITLE = copy.changeRecordReading;
 const AUCTIONEER = fakeCompany();
 const PRICE_SOURCE = fakeSource();
 
@@ -30,8 +30,8 @@ async function openNewLot(): Promise<string> {
   const groupPath = await newGroupPath(client);
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -71,7 +71,7 @@ function factRow(label: string): HTMLElement {
 
 test('records a value of the lot with its evidence and keeps its history', async () => {
   await openNewLot();
-  const price = await openFact('Preço');
+  const price = await openFact(copy.filterPrice);
   type(within(price).getByLabelText('Valor (R$)'), 'abc');
   expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('');
   type(within(price).getByLabelText('Valor (R$)'), '1,2,3');
@@ -83,7 +83,7 @@ test('records a value of the lot with its evidence and keeps its history', async
   );
   type(within(price).getByLabelText('Valor (R$)'), '95000,00');
   expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('95.000,00');
-  await chooseOption(within(price).getByLabelText(copy.evidence), 'Confirmado');
+  await chooseOption(within(price).getByLabelText(copy.evidence), copy.onboardingClassConfirmed);
   type(within(price).getByLabelText(copy.source), PRICE_SOURCE);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await saveFact(price);
@@ -91,7 +91,7 @@ test('records a value of the lot with its evidence and keeps its history', async
     expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent('R$ 95.000,00');
   });
   expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent(`Confirmado · ${PRICE_SOURCE}`);
-  const history = await openFact('Preço');
+  const history = await openFact(copy.filterPrice);
   expect(history).toHaveTextContent(copy.fieldHistory);
   expect(history).toHaveTextContent('R$ 90.000,00 · Informado');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -100,15 +100,15 @@ test('records a value of the lot with its evidence and keeps its history', async
 test('records whether the building of a lot has an elevator', async () => {
   await openNewLot();
   const elevator = await openFact('Elevador');
-  await chooseOption(within(elevator).getByLabelText(copy.value), 'Sim');
-  await chooseOption(within(elevator).getByLabelText(copy.evidence), 'Confirmado');
+  await chooseOption(within(elevator).getByLabelText(copy.value), copy.answerFor);
+  await chooseOption(within(elevator).getByLabelText(copy.evidence), copy.onboardingClassConfirmed);
   type(within(elevator).getByLabelText(copy.source), fakeSource());
   await saveFact(elevator);
   await waitFor(() => {
     expect(factRow(lotFieldLabel(LotField.ELEVATOR))).toHaveTextContent(copy.answerFor);
   });
   const elevatorAbsent = await openFact('Elevador');
-  await chooseOption(within(elevatorAbsent).getByLabelText(copy.value), 'Não');
+  await chooseOption(within(elevatorAbsent).getByLabelText(copy.value), copy.answerAgainst);
   type(within(elevatorAbsent).getByLabelText(copy.source), fakeSource());
   await saveFact(elevatorAbsent);
   await waitFor(() => {
@@ -119,9 +119,9 @@ test('records whether the building of a lot has an elevator', async () => {
 
 test('records the sale type of a lot', async () => {
   await openNewLot();
-  const saleType = await openFact('Modalidade de venda');
+  const saleType = await openFact(copy.saleType);
   await chooseOption(within(saleType).getByLabelText(copy.value), 'Venda direta');
-  await chooseOption(within(saleType).getByLabelText(copy.evidence), 'Confirmado');
+  await chooseOption(within(saleType).getByLabelText(copy.evidence), copy.onboardingClassConfirmed);
   type(within(saleType).getByLabelText(copy.source), fakeSource());
   await saveFact(saleType);
   await waitFor(() => {
@@ -134,9 +134,9 @@ test('records the sale type of a lot', async () => {
 
 test('records the floor of a lot', async () => {
   await openNewLot();
-  const floor = await openFact('Andar');
+  const floor = await openFact(copy.floor);
   type(within(floor).getByLabelText(copy.value), '0');
-  await chooseOption(within(floor).getByLabelText(copy.evidence), 'Confirmado');
+  await chooseOption(within(floor).getByLabelText(copy.evidence), copy.onboardingClassConfirmed);
   type(within(floor).getByLabelText(copy.source), fakeSource());
   await saveFact(floor);
   await waitFor(() => {
@@ -147,11 +147,14 @@ test('records the floor of a lot', async () => {
 
 test('records the bathrooms of a lot', async () => {
   await openNewLot();
-  const bathrooms = await openFact('Banheiros');
+  const bathrooms = await openFact(copy.filterBathrooms);
   type(within(bathrooms).getByLabelText(copy.value), '2,5');
   expect(within(bathrooms).getByLabelText(copy.value)).toHaveValue('25');
   type(within(bathrooms).getByLabelText(copy.value), '2');
-  await chooseOption(within(bathrooms).getByLabelText(copy.evidence), 'Confirmado');
+  await chooseOption(
+    within(bathrooms).getByLabelText(copy.evidence),
+    copy.onboardingClassConfirmed,
+  );
   type(within(bathrooms).getByLabelText(copy.source), fakeSource());
   await saveFact(bathrooms);
   await waitFor(() => {
@@ -163,7 +166,7 @@ test('records the bathrooms of a lot', async () => {
 test('saves the sale terms and lists their versions', async () => {
   await openNewLot();
   expect(screen.getByText(copy.auctionDatesPending)).toBeVisible();
-  const terms = await openDialog(section(copy.saleTerms), 'Alterar condições de venda');
+  const terms = await openDialog(section(copy.saleTerms), copy.changeSaleTerms);
   type(within(terms).getByLabelText(copy.auctioneer), AUCTIONEER);
   type(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
   type(within(terms).getAllByLabelText(copy.stageTime).at(0) ?? terms, '10:00');
@@ -251,10 +254,7 @@ test('records a debt the buyer pays and removes it', async () => {
 
 test('records a professional review of the assumptions it covers', async () => {
   await openNewLot();
-  const reviews = await openDialog(
-    section(copy.professionalReviews),
-    'Registrar uma revisão profissional',
-  );
+  const reviews = await openDialog(section(copy.professionalReviews), copy.addReview);
   type(within(reviews).getByLabelText(copy.professionalName), 'Dra. Lima');
   type(within(reviews).getByLabelText(copy.registrationNumber), 'OAB 123');
   type(within(reviews).getByLabelText(copy.reviewedOn), '2026-12-05');
@@ -296,10 +296,13 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
       name: recordFlagLabel(RecordFlag.FOREIRO),
     }),
   ).toBeChecked();
-  await chooseOption(within(reading).getByLabelText(copy.debtorNotified), 'Sim');
+  await chooseOption(within(reading).getByLabelText(copy.debtorNotified), copy.answerFor);
   expect(within(reading).getByLabelText(copy.attachmentCount)).toHaveValue('1');
   await chooseOption(within(reading).getByLabelText(copy.saleObject), 'Parte ideal');
-  await chooseOption(within(reading).getByLabelText(copy.mortgageCreditorNotified), 'Não');
+  await chooseOption(
+    within(reading).getByLabelText(copy.mortgageCreditorNotified),
+    copy.answerAgainst,
+  );
   type(within(reading).getByLabelText(copy.source), 'Matrícula de 2026');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(reading).getByRole('button', { name: copy.save }));

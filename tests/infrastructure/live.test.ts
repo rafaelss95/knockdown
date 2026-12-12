@@ -10,6 +10,7 @@ import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { dependencies } from '#source/infrastructure/composition';
 import { LiveHub } from '#source/infrastructure/live-hub';
 import worker from '#source/infrastructure/worker';
+import { otherCity } from '#tests/support/fake';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
@@ -87,7 +88,7 @@ test('announces after a change that worked and not after a reading', async () =>
   expect(waited).toHaveLength(0);
   await worker.fetch(
     new Request('http://localhost/api/groups', {
-      body: JSON.stringify({ name: 'Cidade Fictícia' }),
+      body: JSON.stringify({ name: otherCity }),
       headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
       method: 'POST',
     }),

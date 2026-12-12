@@ -12,6 +12,7 @@ import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { exampleGroupName, sampleGroupName } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
 
 const PARTNER_EMAIL = 'partner@example.test';
@@ -21,7 +22,7 @@ async function openMembers(): Promise<string> {
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/settings`);
-  await screen.findByRole('heading', { level: 1, name: 'Partners' });
+  await screen.findByRole('heading', { level: 1, name: sampleGroupName });
   return groupId;
 }
 
@@ -38,12 +39,12 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   const invite = await openDialog(document.body, copy.inviteByEmail);
   expect(
     within(invite).getByText(
-      'Envie um convite para participar do grupo Partners. A pessoa só terá acesso depois de aceitar.',
+      `Envie um convite para participar do grupo ${sampleGroupName}. A pessoa só terá acesso depois de aceitar.`,
     ),
   ).toBeVisible();
   expect(within(invite).getByText(copy.invitationHint)).toBeVisible();
   const email = within(invite).getByLabelText(copy.email);
-  expect(email).toHaveAttribute('placeholder', 'nome@exemplo.com');
+  expect(email).toHaveAttribute('placeholder', copy.emailPlaceholder);
   fireEvent.input(email, { target: { value: 'nobody' } });
   fireEvent.submit(email.closest('form') ?? invite);
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
@@ -112,18 +113,18 @@ test('lets the admin rename the group and shows the admin in the summary', async
   const edit = await openDialog(document.body, copy.editGroup);
   expect(within(edit).getByText(copy.editGroupNote)).toBeVisible();
   const name = within(edit).getByLabelText(copy.groupNameLabel);
-  expect(name).toHaveValue('Partners');
+  expect(name).toHaveValue(sampleGroupName);
   expect(within(edit).getByText(copy.groupNameHint)).toBeVisible();
   fireEvent.input(name, { target: { value: ' ' } });
   fireEvent.submit(name.closest('form') ?? edit);
   await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome de 1 a 60 caracteres.',
   );
-  fireEvent.input(name, { target: { value: 'Grupo Exemplo' } });
+  fireEvent.input(name, { target: { value: exampleGroupName } });
   fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await dialogClosed();
   await expect(
-    screen.findByRole('heading', { level: 1, name: 'Grupo Exemplo' }),
+    screen.findByRole('heading', { level: 1, name: exampleGroupName }),
   ).resolves.toBeVisible();
   await expect(screen.findByText(copy.groupRenamed)).resolves.toBeVisible();
 });
@@ -134,7 +135,9 @@ test('shows a partner the group without the way to edit it', async () => {
   const groupPath = await newGroupPath(owner);
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   openApplication(`${groupPath.replace('/api', '')}/settings`);
-  await expect(screen.findByRole('heading', { level: 1, name: 'Partners' })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { level: 1, name: sampleGroupName }),
+  ).resolves.toBeVisible();
   expect(screen.getByText('2 membros · admin: owner')).toBeVisible();
   expect(screen.queryByRole('button', { name: copy.editGroup })).toBeNull();
   const refused = await apiClient(worker.ports, PARTNER_EMAIL).post(`${groupPath}/name`, {

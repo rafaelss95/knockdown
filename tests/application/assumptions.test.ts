@@ -33,6 +33,12 @@ import { PropertyKind } from '#source/domain/lot';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
+import {
+  otherNeighborhood,
+  sampleCity,
+  sampleGroupName,
+  sampleNeighborhood,
+} from '#tests/support/fake';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
@@ -386,7 +392,7 @@ test('estimates the sale price and the renovation from the area of the lot', asy
     groupAssumptions({
       cityPrices: [
         {
-          city: ' cidade exemplo ',
+          city: ` ${sampleCity.toLowerCase()} `,
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'to',
@@ -409,7 +415,7 @@ test('prices rural lots and parking spaces without the urban price per square me
       groupAssumptions({
         cityPrices: [
           {
-            city: 'Cidade Exemplo',
+            city: sampleCity,
             neighborhood: '',
             pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
             state: 'TO',
@@ -433,7 +439,7 @@ test('keeps the appraisal estimate when it is lower or the lot has no area', asy
       appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS,
       cityPrices: [
         {
-          city: 'Cidade Exemplo',
+          city: sampleCity,
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'TO',
@@ -460,7 +466,7 @@ test('refuses a city price without a two-letter state', async () => {
       groupAssumptions({
         cityPrices: [
           {
-            city: 'Cidade Exemplo',
+            city: sampleCity,
             neighborhood: '',
             pricePerSquareMeterInCents: 1,
             state: 'Tocantins',
@@ -501,7 +507,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
         belowTargetCount: 0,
         worthwhile: [{ opportunityId }],
       },
-      groupName: 'Partners',
+      groupName: sampleGroupName,
       recipients: ['owner@example.test'],
     },
   ]);
@@ -547,7 +553,7 @@ test('the daily job checks the CAIXA list of every state in the saved search', a
 
 test('prefers the price of the neighborhood of the lot over the price of its city', async () => {
   const cityWide = {
-    city: 'Cidade Exemplo',
+    city: sampleCity,
     neighborhood: '',
     pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
     state: 'TO',
@@ -556,10 +562,10 @@ test('prefers the price of the neighborhood of the lot over the price of its cit
     groupAssumptions({
       cityPrices: [
         cityWide,
-        { ...cityWide, neighborhood: 'Aurora', pricePerSquareMeterInCents: 1 },
+        { ...cityWide, neighborhood: otherNeighborhood, pricePerSquareMeterInCents: 1 },
         {
           ...cityWide,
-          neighborhood: ' jasmim ',
+          neighborhood: ` ${sampleNeighborhood.toLowerCase()} `,
           pricePerSquareMeterInCents: NEIGHBORHOOD_PRICE_IN_CENTS,
         },
       ],
@@ -574,13 +580,13 @@ test('falls back to the price of the city when the neighborhood has none', async
     groupAssumptions({
       cityPrices: [
         {
-          city: 'Cidade Exemplo',
-          neighborhood: 'Aurora',
+          city: sampleCity,
+          neighborhood: otherNeighborhood,
           pricePerSquareMeterInCents: 1,
           state: 'TO',
         },
         {
-          city: 'Cidade Exemplo',
+          city: sampleCity,
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'TO',

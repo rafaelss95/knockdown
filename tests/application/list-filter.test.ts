@@ -19,6 +19,7 @@ import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
+import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const LONG_LIST_COUNT = 120;
@@ -51,12 +52,12 @@ async function listedLots(): Promise<OpportunityListItem[]> {
     group.id,
     [
       sampleLot({
-        city: 'Cidade Exemplo',
+        city: sampleCity,
         kind: PropertyKind.APARTMENT,
         sourceIdentifier: 'apartment',
       }),
       sampleLot({
-        city: 'Cidade Vizinha',
+        city: nearbyCity,
         kind: PropertyKind.HOUSE,
         sourceIdentifier: 'house',
       }),
@@ -91,10 +92,10 @@ test('filters the list by column, kind, city, and the lots waiting for my vote',
   expect(filtered({ columns: [PipelineColumn.IN_ANALYSIS] })).toEqual(['land']);
   expect(filtered({ kinds: [PropertyKind.HOUSE] })).toEqual(['house']);
   expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toEqual(['house', 'land']);
-  expect(filtered({ city: ' vizinha ' })).toEqual(['house']);
-  expect(filtered({ city: 'CIDADE EXEMPLO' })).toEqual(['apartment']);
+  expect(filtered({ city: ` ${nearbyCity.toLowerCase()} ` })).toEqual(['house']);
+  expect(filtered({ city: sampleCity.toUpperCase() })).toEqual(['apartment']);
   expect(filtered({ isAwaitingMyVote: true })).toEqual(['house', 'land']);
-  expect(filtered({ city: 'vizinha', kinds: [PropertyKind.LAND] })).toEqual([]);
+  expect(filtered({ city: nearbyCity, kinds: [PropertyKind.LAND] })).toEqual([]);
   expect(isFiltering({ ...emptyListFilter(), city: '  ' })).toBe(false);
   expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
@@ -106,7 +107,10 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
     return;
   }
   const lots = [
-    withLot(judged(apartment, Verdict.WORTHWHILE), { bathroomCount: 2, neighborhood: 'Jasmim' }),
+    withLot(judged(apartment, Verdict.WORTHWHILE), {
+      bathroomCount: 2,
+      neighborhood: sampleNeighborhood,
+    }),
     withLot(dated(judged(house, Verdict.LOSS), LATER_DAY_COUNT), {
       bathroomCount: 1,
       bedroomCount: 3,
@@ -129,8 +133,8 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
     'house',
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(['house']);
-  expect(filtered({ neighborhood: 'jasm' })).toEqual(['apartment']);
-  expect(filtered({ searchText: 'jasm' })).toEqual(['apartment']);
+  expect(filtered({ neighborhood: sampleNeighborhood.toLowerCase() })).toEqual(['apartment']);
+  expect(filtered({ searchText: sampleNeighborhood.slice(0, -1) })).toEqual(['apartment']);
   expect(filtered({ searchText: 'HOUS' })).toEqual(['house']);
   expect(filtered({ searchText: '12.345' })).toEqual(['land']);
   expect(filtered({ searchText: 'inexistente' })).toEqual([]);

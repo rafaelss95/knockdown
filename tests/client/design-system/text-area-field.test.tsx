@@ -1,30 +1,37 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { fakeDescription, fakeLabel } from '#tests/support/fake';
+
+const NOTES_HINT = fakeLabel();
+const DESCRIPTION = fakeDescription();
+const LOCK_REASON = fakeLabel();
+const NOTES_LABEL = fakeLabel();
+const DESCRIPTION_LABEL = fakeLabel();
 
 test('takes several lines with its hint', () => {
-  render(<TextAreaField hint="Uma linha por item" label="Observações" name="notes" />);
-  expect(screen.getByLabelText('Observações')).toBeEnabled();
-  expect(screen.getByText('Uma linha por item')).toHaveClass('field-hint');
+  render(<TextAreaField hint={NOTES_HINT} label={NOTES_LABEL} name="notes" />);
+  expect(screen.getByLabelText(NOTES_LABEL)).toBeEnabled();
+  expect(screen.getByText(NOTES_HINT)).toHaveClass('field-hint');
 });
 
 test('locks a text area with its reason in place of the hint and still sends its value', () => {
   const { container } = render(
     <form>
       <TextAreaField
-        defaultValue="Casa com quintal"
-        disabledReason="Veio da importação"
-        hint="Uma linha por item"
-        label="Descrição"
+        defaultValue={DESCRIPTION}
+        disabledReason={LOCK_REASON}
+        hint={NOTES_HINT}
+        label={DESCRIPTION_LABEL}
         name="description"
       />
     </form>,
   );
-  const area = screen.getByLabelText('Descrição');
+  const area = screen.getByLabelText(DESCRIPTION_LABEL);
   expect(area).toBeDisabled();
   expect(area.closest('.disabled-control')).not.toBeNull();
-  expect(screen.getByText('Veio da importação')).toHaveClass('field-hint');
-  expect(screen.queryByText('Uma linha por item')).toBeNull();
+  expect(screen.getByText(LOCK_REASON)).toHaveClass('field-hint');
+  expect(screen.queryByText(NOTES_HINT)).toBeNull();
   const form = container.querySelector('form') ?? document.createElement('form');
-  expect(new FormData(form).getAll('description')).toEqual(['Casa com quintal']);
+  expect(new FormData(form).getAll('description')).toEqual([DESCRIPTION]);
 });

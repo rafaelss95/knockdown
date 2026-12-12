@@ -18,6 +18,7 @@ import { DebtKind, DebtPayer, DebtProblem, DebtPaymentStatus } from '#source/dom
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { SelectionProblem } from '#source/domain/lot-selection';
 import { PipelineColumn } from '#source/domain/pipeline';
+import { partnersGroupName } from '#tests/support/fake';
 
 const BODY_PROBLEM = 'request-body';
 const FILE_PROBLEM = 'request-file';
@@ -45,7 +46,9 @@ test('gives every JSON endpoint the parser the Worker and the client share', () 
 });
 
 test('reads typed requests and trims their texts', () => {
-  expect(parseNewGroupRequest({ name: '  Sócios  ' })).toEqual({ name: 'Sócios' });
+  expect(parseNewGroupRequest({ name: `  ${partnersGroupName}  ` })).toEqual({
+    name: partnersGroupName,
+  });
   expect(parseDisplayNameRequest({ displayName: ' Ana ' })).toEqual({ displayName: 'Ana' });
   expect(parseListingReadingRequest({ link: ' https://x ', text: '' })).toEqual({
     link: 'https://x',

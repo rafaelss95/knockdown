@@ -2,10 +2,18 @@ import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { TextField } from '#source/client/design-system/text-field';
 import { markupProblems } from '#tests/client/clean-markup';
+import { fakeLabel, sampleCity } from '#tests/support/fake';
+
+const STREET_HINT = fakeLabel();
+const LOCK_REASON = fakeLabel();
+const NAME_LABEL = fakeLabel();
+const STREET_LABEL = fakeLabel();
+const NEIGHBORHOOD_LABEL = fakeLabel();
+const CITY_LABEL = fakeLabel();
 
 test('takes plain text', () => {
-  render(<TextField label="Nome" name="name" />);
-  expect(screen.getByLabelText('Nome')).toHaveAttribute('type', 'text');
+  render(<TextField label={NAME_LABEL} name="name" />);
+  expect(screen.getByLabelText(NAME_LABEL)).toHaveAttribute('type', 'text');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -13,29 +21,29 @@ test('locks a field with its reason and still sends its value', () => {
   const { container } = render(
     <form>
       <TextField
-        disabledReason="Preenchido pelo CEP"
-        hint="Rua e número"
-        label="Logradouro"
+        disabledReason={LOCK_REASON}
+        hint={STREET_HINT}
+        label={STREET_LABEL}
         name="address"
         value="Rua Nova"
       />
-      <TextField disabledReason="Preenchido pelo CEP" label="Bairro" name="neighborhood" />
+      <TextField disabledReason={LOCK_REASON} label={NEIGHBORHOOD_LABEL} name="neighborhood" />
       <TextField
-        defaultValue="Cidade Exemplo"
-        disabledReason="Preenchido pelo CEP"
-        label="Cidade"
+        defaultValue={sampleCity}
+        disabledReason={LOCK_REASON}
+        label={CITY_LABEL}
         name="city"
       />
       <TextField isExample label="Exemplo" name="example" />
     </form>,
   );
-  expect(screen.getByLabelText('Logradouro')).toBeDisabled();
-  expect(screen.getByLabelText('Logradouro')).toHaveAccessibleDescription('Preenchido pelo CEP');
-  expect(screen.queryByText('Rua e número')).toBeNull();
+  expect(screen.getByLabelText(STREET_LABEL)).toBeDisabled();
+  expect(screen.getByLabelText(STREET_LABEL)).toHaveAccessibleDescription(LOCK_REASON);
+  expect(screen.queryByText(STREET_HINT)).toBeNull();
   expect(screen.getByLabelText('Exemplo')).toBeDisabled();
   const form = container.querySelector('form') ?? document.createElement('form');
   const sent = new FormData(form);
   expect(sent.get('address')).toBe('Rua Nova');
   expect(sent.get('neighborhood')).toBe('');
-  expect(sent.get('city')).toBe('Cidade Exemplo');
+  expect(sent.get('city')).toBe(sampleCity);
 });

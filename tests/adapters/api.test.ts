@@ -17,6 +17,7 @@ import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleCity, sampleGroupName, sampleNeighborhood } from '#tests/support/fake';
 import { sampleLot, testPorts } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
@@ -55,10 +56,10 @@ test('answers every refused API request with JSON problems', async () => {
 
 test('creates a group and lists it with the person who asked', async () => {
   const client = apiClient(testPorts());
-  const created = await client.post('/api/groups', { name: ' Partners ' });
+  const created = await client.post('/api/groups', { name: ` ${sampleGroupName} ` });
   expect(created.status).toBe(HttpResponseStatus.CREATED);
   const { group } = await jsonOf<CreatedGroup>(Promise.resolve(created));
-  expect(group.name).toBe('Partners');
+  expect(group.name).toBe(sampleGroupName);
   const listed = await jsonOf<GroupsView>(client.get('/api/groups'));
   expect(listed.groups.map((item) => item.id)).toEqual([group.id]);
   expect(listed.person.email).toBe(OWNER_EMAIL);
@@ -131,19 +132,19 @@ test('saves the group assumptions and refuses a negative one', async () => {
       appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
       cityPrices: [
         {
-          city: 'Cidade Exemplo',
-          neighborhood: 'Jasmim',
+          city: sampleCity,
+          neighborhood: sampleNeighborhood,
           pricePerSquareMeterInCents: 1,
           state: 'TO',
         },
-        { city: 'Cidade Exemplo', pricePerSquareMeterInCents: 1, state: 'TO' },
+        { city: sampleCity, pricePerSquareMeterInCents: 1, state: 'TO' },
       ],
       monthsToSale: ASSUMED_MONTHS_TO_SALE,
       targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
     }),
   );
   expect(saved.details.group.assumptions.cityPrices.map((price) => price.neighborhood)).toEqual([
-    'Jasmim',
+    sampleNeighborhood,
     '',
   ]);
   expect(saved.details.group.assumptions).toMatchObject({
@@ -178,7 +179,7 @@ test('changes the members, the saved search, and a decision rule', async () => {
   expect(joined.invitations).toEqual([]);
   const searched = await jsonOf<SettingsView>(
     client.post(`${groupPath}/search`, {
-      cities: ['Cidade Exemplo', ' '],
+      cities: [sampleCity, ' '],
       kinds: [PropertyKind.APARTMENT],
       maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
       minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
@@ -187,7 +188,7 @@ test('changes the members, the saved search, and a decision rule', async () => {
     }),
   );
   expect(searched.details.group.savedSearch).toEqual({
-    cities: ['Cidade Exemplo'],
+    cities: [sampleCity],
     kinds: [PropertyKind.APARTMENT],
     maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
@@ -210,7 +211,7 @@ test('changes the members, the saved search, and a decision rule', async () => {
   await expect(badKind.json()).resolves.toEqual({ problems: ['request-body'] });
   const badPrice = await client.post(`${groupPath}/search`, { maximumPriceInCents: 1.5 });
   await expect(badPrice.json()).resolves.toEqual({ problems: ['request-body'] });
-  const badCities = await client.post(`${groupPath}/search`, { cities: 'Cidade Exemplo' });
+  const badCities = await client.post(`${groupPath}/search`, { cities: sampleCity });
   await expect(badCities.json()).resolves.toEqual({ problems: ['request-body'] });
   const badCity = await client.post(`${groupPath}/search`, { cities: [1] });
   await expect(badCity.json()).resolves.toEqual({ problems: ['request-body'] });

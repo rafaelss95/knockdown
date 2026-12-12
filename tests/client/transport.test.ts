@@ -3,6 +3,7 @@ import type { NewGroupRequest } from '#source/contract/api';
 import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport';
 import { FormError } from '#source/client/forms';
 import { endpoints } from '#source/contract/endpoints';
+import { sampleGroupName } from '#tests/support/fake';
 
 async function loadGroups(): Promise<unknown> {
   return callApi(endpoints.groups, { body: null, parameters: {} });
@@ -21,11 +22,11 @@ test('reads the JSON of a successful call and sends a JSON body', async () => {
     return Response.json({ isSaved: true });
   });
   await expect(
-    callApi(endpoints.createGroup, { body: { name: 'Partners' }, parameters: {} }),
+    callApi(endpoints.createGroup, { body: { name: sampleGroupName }, parameters: {} }),
   ).resolves.toEqual({ isSaved: true });
   expect(sent).toEqual([
     {
-      body: '{"name":"Partners"}',
+      body: `{"name":"${sampleGroupName}"}`,
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',

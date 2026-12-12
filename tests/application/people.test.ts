@@ -17,6 +17,7 @@ import {
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
+import { sampleCity, sampleFirstName, sampleGroupName } from '#tests/support/fake';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const TOO_LONG_NAME_LENGTH = 41;
@@ -36,8 +37,8 @@ test('creates a person on the first sign-in and finds the same person later', as
 test('renames a person and keeps the new name for the next sign-in', async () => {
   const ports = testPorts();
   const person = await signIn(ports, 'teresa@example.test');
-  const renamed = await renamePerson(ports, person, '  Teresa   S. ');
-  expect(renamed).toEqual({ ...person, displayName: 'Teresa S.' });
+  const renamed = await renamePerson(ports, person, `  ${sampleFirstName}   S. `);
+  expect(renamed).toEqual({ ...person, displayName: `${sampleFirstName} S.` });
   await expect(signIn(ports, 'teresa@example.test')).resolves.toEqual(renamed);
   await expect(renamePerson(ports, person, '   ')).rejects.toThrow(ValidationError);
   await expect(renamePerson(ports, person, 'R'.repeat(TOO_LONG_NAME_LENGTH))).rejects.toThrow(
@@ -48,10 +49,10 @@ test('renames a person and keeps the new name for the next sign-in', async () =>
 test('creates a group with its creator and adds members by e-mail once', async () => {
   const ports = testPorts();
   const owner = await signIn(ports, 'owner@example.test');
-  const group = await createGroup(ports, owner, ' Partners ');
+  const group = await createGroup(ports, owner, ` ${sampleGroupName} `);
   await addGroupMember(ports, owner, group.id, 'partner@example.test');
   await addGroupMember(ports, owner, group.id, 'partner@example.test');
-  expect(group.name).toBe('Partners');
+  expect(group.name).toBe(sampleGroupName);
   const members = await ports.groups.members(group.id);
   expect(members.map((person) => person.email)).toEqual([
     'owner@example.test',
@@ -76,7 +77,7 @@ test('saves the group search', async () => {
   const ports = testPorts();
   const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
   const [owner] = people;
-  const search = { ...openSearch(), cities: ['Cidade Exemplo'], states: ['TO'] };
+  const search = { ...openSearch(), cities: [sampleCity], states: ['TO'] };
   if (owner != null) {
     await saveSearch(ports, owner, group.id, search);
   }

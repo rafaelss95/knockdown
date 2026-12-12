@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { lookUpPostalCode } from '#source/adapters/places/postal-codes';
+import { sampleCity } from '#tests/support/fake';
 
 const MISSING_STATUS = 404;
 
@@ -13,7 +14,7 @@ test('asks the next provider until one returns a whole address', async () => {
     () =>
       Response.json({
         bairro: 'Centro',
-        localidade: 'Cidade Exemplo',
+        localidade: sampleCity,
         logradouro: 'Rua Nova',
         uf: 'to',
       }),
@@ -25,7 +26,7 @@ test('asks the next provider until one returns a whole address', async () => {
   });
   expect(asked).toEqual(['viacep.com.br', 'brasilapi.com.br', 'opencep.com']);
   expect(address).toEqual({
-    city: 'Cidade Exemplo',
+    city: sampleCity,
     neighborhood: 'Centro',
     state: 'TO',
     street: 'Rua Nova',

@@ -4,13 +4,20 @@ import { digestSubject, digestText } from '#source/adapters/email/digest-email';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { Verdict } from '#source/domain/verdict';
+import {
+  otherStreetAddress,
+  sampleCity,
+  sampleFirstName,
+  sampleGroupName,
+  sampleStreetAddress,
+} from '#tests/support/fake';
 
 const BID_IN_CENTS = 7_855_678;
 const MAXIMUM_BID_IN_CENTS = 7_893_057;
 const RETURN_IN_BASIS_POINTS = 2040;
 const APPLICATION_URL = 'https://knockdown.example.test';
 const auction: DigestAuction = {
-  address: 'Rua B, 2',
+  address: otherStreetAddress,
   bidInCents: BID_IN_CENTS,
   opportunityId: 'lot-2',
   startsAt: '10:00',
@@ -24,9 +31,9 @@ function digest(overrides: Partial<Digest> = {}): Digest {
     belowTargetCount: 1,
     worthwhile: [
       {
-        address: 'Rua A, 1',
+        address: sampleStreetAddress,
         bidInCents: BID_IN_CENTS,
-        city: 'Cidade Exemplo',
+        city: sampleCity,
         laterStageNumber: null,
         maximumBidInCents: MAXIMUM_BID_IN_CENTS,
         opportunityId: 'lot-1',
@@ -38,17 +45,19 @@ function digest(overrides: Partial<Digest> = {}): Digest {
 }
 
 test('writes the subject and the text of the daily summary', () => {
-  expect(digestSubject('Partners', digest())).toMatch(/^Knockdown · Partners: 1 /u);
-  expect(digestSubject('Partners', digest({ worthwhile: [] }))).toMatch(/: 0 /u);
+  expect(
+    digestSubject(sampleGroupName, digest()).startsWith(`Knockdown · ${sampleGroupName}: 1 `),
+  ).toBe(true);
+  expect(digestSubject(sampleGroupName, digest({ worthwhile: [] }))).toMatch(/: 0 /u);
   const text = digestText(digest(), APPLICATION_URL);
-  expect(text).toContain('Rua A, 1, Cidade Exemplo');
+  expect(text).toContain(`${sampleStreetAddress}, ${sampleCity}`);
   expect(text).toContain('20,40%');
   expect(text).toMatch(/R\$\s78\.930,57/u);
   expect(text).toContain(`${APPLICATION_URL}/opportunities/lot-1`);
-  expect(text).toContain('às 10:00: Rua B, 2');
+  expect(text).toContain(`às 10:00: ${otherStreetAddress}`);
   expect(
     digestText(digest({ auctions: [{ ...auction, startsAt: null }] }), APPLICATION_URL),
-  ).toMatch(/2026: Rua B, 2/u);
+  ).toContain(`2026: ${otherStreetAddress}`);
   const sparse = digestText(
     digest({
       auctions: [],
@@ -70,7 +79,7 @@ test('writes the subject and the text of the daily summary', () => {
   expect(sparse).toContain('Rua C, 3:');
   expect(sparse).toContain('(só na praça 2)');
   expect(text).not.toContain('só na praça');
-  expect(sparse).not.toContain('Rua B, 2');
+  expect(sparse).not.toContain(otherStreetAddress);
 });
 
 test('names every verdict of an auction in the text', () => {
@@ -97,13 +106,13 @@ test('counts the e-mails the binding accepted and skips the refused ones', async
   await expect(
     notifier.sendDigest({
       digest: digest(),
-      groupName: 'Partners',
+      groupName: sampleGroupName,
       recipients: ['owner@example.test', 'refused@example.test'],
     }),
   ).resolves.toBe(1);
   expect(sent).toEqual(['knockdown@example.test owner@example.test']);
   await expect(
-    silentNotifier().sendDigest({ digest: digest(), groupName: 'Partners', recipients: [] }),
+    silentNotifier().sendDigest({ digest: digest(), groupName: sampleGroupName, recipients: [] }),
   ).resolves.toBe(0);
 });
 
@@ -121,7 +130,11 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
     },
     { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
   );
-  const mail = { groupName: 'Exemplo', inviterName: 'Teresa', recipient: 'ana@example.test' };
+  const mail = {
+    groupName: 'Exemplo',
+    inviterName: sampleFirstName,
+    recipient: 'ana@example.test',
+  };
   await expect(notifier.sendInvitation(mail)).resolves.toBe(InvitationDeliveryStatus.DELIVERED);
   await expect(
     notifier.sendInvitation({ ...mail, recipient: 'refused@example.test' }),
@@ -133,7 +146,7 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
     {
       subject: 'Knockdown · Convite para o grupo Exemplo',
       text: [
-        'Teresa convidou você para o grupo Exemplo no Knockdown.',
+        `${sampleFirstName} convidou você para o grupo Exemplo no Knockdown.`,
         '',
         `Entre com este e-mail em ${APPLICATION_URL}/groups?dialog=join-group para aceitar ou recusar.`,
         '',

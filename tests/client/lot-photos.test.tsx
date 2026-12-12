@@ -7,6 +7,7 @@ import { copy } from '#source/client/copy';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
@@ -39,8 +40,8 @@ test('leaves the photos out of a lot without a photo', async () => {
   const client = apiClient(worker.ports);
   const created = await jsonOf<CreatedLot>(
     client.post(`${await newGroupPath(client)}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',

@@ -12,6 +12,7 @@ import { SaleType } from '#source/domain/diligence';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { LotEditProblem, lockedLotFields } from '#source/domain/lot-edit';
+import { thirdNeighborhood } from '#tests/support/fake';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const NEW_PRICE_IN_CENTS = 8_200_000;
@@ -67,7 +68,7 @@ test('edits every part of a lot registered by hand and records who changed what'
     city: '',
     kind: PropertyKind.APARTMENT,
     link: 'https://example.test/lote/0231',
-    neighborhood: 'Fênix',
+    neighborhood: thirdNeighborhood,
     priceInCents: NEW_PRICE_IN_CENTS,
     saleType: SaleType.JUDICIAL,
   });

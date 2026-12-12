@@ -9,6 +9,7 @@ import { openSearch, saveSearch, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
 import { LotField, LotSource } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
+import { coastCity, sampleCity } from '#tests/support/fake';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
@@ -116,9 +117,9 @@ async function importQueryCounts(lotCount: number): Promise<ImportQueryCounts> {
 
 test('imports a list, skips lots outside the search, and records changes as versions', async () => {
   const { group, owner, ports } = await setup();
-  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: ['Cidade Exemplo'] });
+  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
   const inside = sampleLot();
-  const outside = sampleLot({ city: 'Cidade Farol', sourceIdentifier: '2000000000001' });
+  const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000001' });
   const first = await importLots(ports, owner, group.id, [inside, outside], 'list-to.csv');
   const repeated = await importLots(ports, owner, group.id, [inside, outside], 'list-to.csv');
   const changed = await importLots(
@@ -230,12 +231,12 @@ test('imports a list in parts with the same result as one import', async () => {
   const whole = await setup();
   const parted = await setup();
   for (const { group, owner, ports } of [whole, parted]) {
-    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: ['Cidade Exemplo'] });
+    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
   }
   const repriced = sampleLot({ sourceIdentifier: '2000000000001' });
   const kept = sampleLot({ sourceIdentifier: '2000000000002' });
   const dropped = sampleLot({ sourceIdentifier: '2000000000003' });
-  const outside = sampleLot({ city: 'Cidade Farol', sourceIdentifier: '2000000000004' });
+  const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000004' });
   const otherState = sampleLot({ sourceIdentifier: '2000000000005', state: 'PI' });
   const added = sampleLot({ sourceIdentifier: '2000000000006' });
   const firstList = [repriced, kept, dropped, outside, otherState];

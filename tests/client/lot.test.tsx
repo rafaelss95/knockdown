@@ -10,6 +10,7 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { sectionNamed } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 import { sampleAddress } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
@@ -29,8 +30,8 @@ async function newLotId(worker: ReturnType<typeof serveLocalWorker>): Promise<st
   const groupPath = await newGroupPath(client);
   const created = await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -136,14 +137,14 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
-  const form = await openDialog(section(copy.costSheet), 'Adicionar linha');
+  const form = await openDialog(section(copy.costSheet), copy.addCostLine);
   fireEvent.input(within(form).getByLabelText(copy.label), {
     target: { value: 'Reforma da cozinha' },
   });
   fireEvent.input(within(form).getByLabelText('Valor / Taxa'), {
     target: { value: '10.000,00' },
   });
-  await chooseOption(within(form).getByLabelText(copy.evidence), 'Confirmado');
+  await chooseOption(within(form).getByLabelText(copy.evidence), copy.onboardingClassConfirmed);
   fireEvent.input(within(form).getByLabelText(copy.source), { target: { value: 'Orçamento' } });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.save }));
@@ -168,7 +169,7 @@ test('adds, edits, and removes a cost line', async () => {
   await waitFor(() => {
     expect(within(section(copy.costSheet)).queryByText('Pintura')).toBeNull();
   });
-  const blank = await openDialog(section(copy.costSheet), 'Adicionar linha');
+  const blank = await openDialog(section(copy.costSheet), copy.addCostLine);
   fireEvent.submit(within(blank).getByRole('button', { name: copy.save }).closest('form') ?? blank);
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome para a linha de custo.',

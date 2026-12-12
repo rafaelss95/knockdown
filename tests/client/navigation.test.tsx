@@ -10,6 +10,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 
 const PRICE_IN_CENTS = 9_000_000;
 const SECONDARY_BUTTON = 1;
@@ -23,8 +24,8 @@ async function openLots(): Promise<string> {
   const groupPath = await newGroupPath(client);
   await jsonOf<CreatedLot>(
     client.post(`${groupPath}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',

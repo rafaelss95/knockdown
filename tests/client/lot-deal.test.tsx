@@ -19,6 +19,7 @@ import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 
 const FIRST_EMAIL = 'first@example.test';
 const PRICE_IN_CENTS = 9_000_000;
@@ -38,8 +39,8 @@ async function openNewLot(): Promise<string> {
   const client = apiClient(worker.ports);
   const created = await jsonOf<CreatedLot>(
     client.post(`${await newGroupPath(client)}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
+      address: sampleStreetAddress,
+      city: sampleCity,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -94,7 +95,7 @@ test('joins the deal, sets the shares, and changes a member', async () => {
   });
   const form = await openDialog(edit.closest('li') ?? document.body, 'Alterar owner');
   type(within(form).getByLabelText('Aporte máximo (R$)'), '40.000,00');
-  await chooseOption(within(form).getByLabelText(copy.role), 'Titular do lance');
+  await chooseOption(within(form).getByLabelText(copy.role), copy.bidder);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.save }));
   await dialogClosed();
@@ -126,7 +127,7 @@ test('joins the deal, sets the shares, and changes a member', async () => {
 
 test('records the purchase structure and a vote to enter the auction', async () => {
   await openNewLot();
-  const terms = await openDialog(section(copy.dealTerms), 'Alterar estrutura e regra de saída');
+  const terms = await openDialog(section(copy.dealTerms), copy.editDealTerms);
   await chooseOption(
     within(terms).getByLabelText(copy.purchaseStructure),
     'Uma empresa dos membros',
@@ -176,7 +177,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
 
 test('asks to confirm a placed bid, records it, and changes or removes it', async () => {
   await openReferenceLot();
-  const bids = await openDialog(section(copy.lotBids), 'Registrar lance');
+  const bids = await openDialog(section(copy.lotBids), copy.recordBid);
   type(within(bids).getByLabelText('Caução (R$)'), 'muito');
   expect(within(bids).getByLabelText('Caução (R$)')).toHaveValue('');
   type(within(bids).getByLabelText('Caução (R$)'), '1,2,3');
@@ -241,12 +242,12 @@ test('records a planned bid and moves the card by hand', async () => {
       'R$ 85.000,00 · Planejado',
     );
   });
-  const move = await openDialog(section(copy.move), 'Mover');
+  const move = await openDialog(section(copy.move), copy.move);
   fireEvent.click(within(move).getByRole('button', { name: copy.move }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
     'O card já está nessa coluna.',
   );
-  await chooseOption(within(move).getByLabelText(copy.pipeline), 'Em análise');
+  await chooseOption(within(move).getByLabelText(copy.pipeline), copy.laneAnalysis);
   fireEvent.click(within(move).getByRole('button', { name: copy.move }));
   await dialogClosed();
   await waitFor(() => {

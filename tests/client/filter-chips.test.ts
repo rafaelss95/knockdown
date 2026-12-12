@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   bathroomCountText,
   bedroomCountText,
+  copy,
   floorWithElevatorText,
   lotCountText,
   lotSourceLabel,
@@ -14,6 +15,7 @@ import { SaleType } from '#source/domain/diligence';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
+import { otherNeighborhood, sampleCity } from '#tests/support/fake';
 
 const AUCTION_DAY_COUNT = 7;
 const MINIMUM_AREA = 5000;
@@ -27,7 +29,7 @@ test('turns every active filter into a chip that removes only itself', () => {
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: AUCTION_DAY_COUNT,
-    city: 'Cidade Exemplo',
+    city: sampleCity,
     columns: [PipelineColumn.DISCOVERED],
     floorNumber: 0,
     hasElevator: true,
@@ -40,7 +42,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     minimumBedroomCount: ROOM_COUNT,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT,
     minimumParkingSpaceCount: 1,
-    neighborhood: 'Aurora',
+    neighborhood: otherNeighborhood,
     saleTypes: [SaleType.JUDICIAL],
     state: 'TO',
     verdicts: [Verdict.WORTHWHILE, Verdict.LOSS],
@@ -53,8 +55,8 @@ test('turns every active filter into a chip that removes only itself', () => {
     'Apartamento',
     expect.any(String),
     'Estado: Tocantins',
-    'Cidade: Cidade Exemplo',
-    'Bairro: Aurora',
+    `Cidade: ${sampleCity}`,
+    `Bairro: ${otherNeighborhood}`,
     'Leilão em até 7 dias',
     expect.stringMatching(/^Preço: até R\$\s300\.000$/u),
     'Área: a partir de 50,00 m²',
@@ -62,10 +64,10 @@ test('turns every active filter into a chip that removes only itself', () => {
     'Quartos: 2 ou mais',
     'Banheiros: 2 ou mais',
     'Vagas de garagem: 1 ou mais',
-    'Térreo',
-    'Com elevador',
-    'Esperando meu voto',
-    'Inclui dados não informados',
+    copy.groundFloor,
+    copy.elevatorChip,
+    copy.awaitingMyVoteChip,
+    copy.unknownKeptChip,
   ]);
   expect(chips[0]?.remaining.verdicts).toEqual([Verdict.LOSS]);
   expect(chips.at(-1)?.remaining).toEqual({ ...filter, isUnknownKept: false });

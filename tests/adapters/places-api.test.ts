@@ -6,6 +6,7 @@ import { createOpportunity } from '#source/application/opportunities';
 import { saveAssumptions, signIn } from '#source/application/people';
 import { groupNeighborhoods, postalAddress, stateCities } from '#source/application/places';
 import { ValidationError } from '#source/application/validation-error';
+import { coastCity, otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const CITY_PRICE_IN_CENTS = 250_000;
@@ -15,20 +16,20 @@ test('looks up a CEP and the cities of a state through the providers', async () 
     String(input).includes('viacep')
       ? Response.json({
           bairro: 'Centro',
-          localidade: 'Cidade Exemplo',
+          localidade: sampleCity,
           logradouro: 'Rua A',
           uf: 'to',
         })
-      : Response.json([{ nome: 'Cidade Exemplo' }]),
+      : Response.json([{ nome: sampleCity }]),
   );
   const places = placeLookup(fetcher);
   await expect(places.address('49000000')).resolves.toEqual({
-    city: 'Cidade Exemplo',
+    city: sampleCity,
     neighborhood: 'Centro',
     state: 'TO',
     street: 'Rua A',
   });
-  await expect(places.cities('TO')).resolves.toEqual(['Cidade Exemplo']);
+  await expect(places.cities('TO')).resolves.toEqual([sampleCity]);
   await expect(unreachablePlaces().address('49000000')).resolves.toBeNull();
   await expect(unreachablePlaces().cities('TO')).resolves.toEqual([]);
 });
@@ -52,36 +53,43 @@ test('suggests the neighborhoods of a city from the lots and the prices of the g
     throw new RangeError('the group needs an owner');
   }
   const links = { noticeLink: '', propertyRecordLink: '' };
-  await createOpportunity(ports, owner, group.id, sampleLot({ neighborhood: 'Jasmim' }), links);
   await createOpportunity(
     ports,
     owner,
     group.id,
-    sampleLot({ city: 'Cidade Farol', neighborhood: 'Centro', sourceIdentifier: 'other-city' }),
+    sampleLot({ neighborhood: sampleNeighborhood }),
+    links,
+  );
+  await createOpportunity(
+    ports,
+    owner,
+    group.id,
+    sampleLot({ city: coastCity, neighborhood: 'Centro', sourceIdentifier: 'other-city' }),
     links,
   );
   await saveAssumptions(ports, owner, group.id, {
     ...emptyAssumptions(),
     cityPrices: [
       {
-        city: 'Cidade Exemplo',
-        neighborhood: 'Aurora',
+        city: sampleCity,
+        neighborhood: otherNeighborhood,
         pricePerSquareMeterInCents: CITY_PRICE_IN_CENTS,
         state: 'TO',
       },
-      { city: 'Cidade Exemplo', neighborhood: '', pricePerSquareMeterInCents: 1, state: 'TO' },
+      { city: sampleCity, neighborhood: '', pricePerSquareMeterInCents: 1, state: 'TO' },
     ],
   });
-  const place = { city: 'Cidade Exemplo', state: 'to' };
-  await expect(groupNeighborhoods(ports, owner, group.id, place)).resolves.toEqual([
-    'Aurora',
-    'Jasmim',
-  ]);
+  const place = { city: sampleCity, state: 'to' };
+  await expect(groupNeighborhoods(ports, owner, group.id, place)).resolves.toEqual(
+    [otherNeighborhood, sampleNeighborhood].toSorted((one, other) =>
+      one.localeCompare(other, 'pt-BR'),
+    ),
+  );
   await expect(
-    groupNeighborhoods(ports, owner, group.id, { city: 'Cidade Farol', state: 'TO' }),
+    groupNeighborhoods(ports, owner, group.id, { city: coastCity, state: 'TO' }),
   ).resolves.toEqual(['Centro']);
   await expect(
-    groupNeighborhoods(ports, owner, group.id, { city: 'Cidade Exemplo', state: 'XX' }),
+    groupNeighborhoods(ports, owner, group.id, { city: sampleCity, state: 'XX' }),
   ).rejects.toEqual(new ValidationError(['state']));
   await expect(
     groupNeighborhoods(ports, owner, group.id, { city: '  ', state: 'TO' }),

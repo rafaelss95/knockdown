@@ -14,6 +14,7 @@ import {
   withFieldValue,
 } from '#source/domain/lot';
 import { lotPhotos } from '#source/domain/lot-photo';
+import { coastCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 10_000_000;
@@ -26,14 +27,14 @@ const lot: Lot = {
   appraisalValueInCents: APPRAISAL_IN_CENTS,
   bathroomCount: 1,
   bedroomCount: 2,
-  city: 'Cidade Exemplo',
+  city: sampleCity,
   description: 'Apartment',
   discountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
   floorNumber: 0,
   hasElevator: false,
   kind: PropertyKind.APARTMENT,
   link: 'https://example.test/lot',
-  neighborhood: 'Jasmim',
+  neighborhood: sampleNeighborhood,
   parkingSpaceCount: 1,
   photoLink: null,
   priceInCents: PRICE_IN_CENTS,
@@ -60,7 +61,7 @@ test('normalizes place names without accents or extra spaces', () => {
 
 test('matches a lot against each saved search filter', () => {
   expect({
-    city: matchesSearch(lot, { ...open, cities: ['CIDADE EXEMPLO'] }),
+    city: matchesSearch(lot, { ...open, cities: [sampleCity.toUpperCase()] }),
     discount: matchesSearch(lot, {
       ...open,
       minimumDiscountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
@@ -91,8 +92,8 @@ test('rejects a lot that misses a filter or lacks the value a filter needs', () 
   };
   expect(
     [
-      matchesSearch(lot, { ...open, cities: ['Cidade Farol'] }),
-      matchesSearch(unknown, { ...open, cities: ['Cidade Exemplo'] }),
+      matchesSearch(lot, { ...open, cities: [coastCity] }),
+      matchesSearch(unknown, { ...open, cities: [sampleCity] }),
       matchesSearch(lot, { ...open, states: ['SP'] }),
       matchesSearch(lot, { ...open, kinds: [PropertyKind.HOUSE] }),
       matchesSearch(lot, { ...open, saleTypes: [SaleType.DIRECT_SALE] }),

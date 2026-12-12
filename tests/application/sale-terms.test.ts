@@ -8,6 +8,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
+import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
@@ -152,8 +153,8 @@ test('warns about the other lots auctioned at the same time', async () => {
     owner,
     group.id,
     [
-      sampleLot({ address: 'Rua A, 1', sourceIdentifier: 'lot-a' }),
-      sampleLot({ address: 'Rua B, 2', sourceIdentifier: 'lot-b' }),
+      sampleLot({ address: sampleStreetAddress, sourceIdentifier: 'lot-a' }),
+      sampleLot({ address: otherStreetAddress, sourceIdentifier: 'lot-b' }),
       sampleLot({ address: 'Rua C, 3', sourceIdentifier: 'lot-c' }),
     ],
     'list.csv',

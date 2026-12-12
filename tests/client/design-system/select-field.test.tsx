@@ -1,25 +1,32 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { designText } from '#source/client/design-system/design-text';
 import { SelectField } from '#source/client/design-system/select-field';
+import { fakeLabel } from '#tests/support/fake';
+
+const LOCK_REASON = fakeLabel();
+const STATE_HINT = fakeLabel();
+const STATE_LABEL = fakeLabel();
+const CITY_LABEL = fakeLabel();
 
 test('locks a select and shows its reason in place of the hint', () => {
   const { container } = render(
     <form>
       <SelectField
-        disabledReason="Preenchido pelo CEP"
-        hint="Estado do imóvel"
-        label="Estado"
+        disabledReason={LOCK_REASON}
+        hint={STATE_HINT}
+        label={STATE_LABEL}
         name="state"
         options={[{ label: 'Tocantins', value: 'TO' }]}
         value="TO"
       />
-      <SelectField isExample label="Cidade" options={[]} />
+      <SelectField isExample label={CITY_LABEL} options={[]} />
     </form>,
   );
-  expect(screen.getByLabelText('Estado')).toHaveTextContent('Tocantins');
-  expect(screen.getByText('Preenchido pelo CEP')).toHaveClass('field-hint');
-  expect(screen.queryByText('Estado do imóvel')).toBeNull();
-  expect(screen.getByText('Selecione')).toBeInTheDocument();
+  expect(screen.getByLabelText(STATE_LABEL)).toHaveTextContent('Tocantins');
+  expect(screen.getByText(LOCK_REASON)).toHaveClass('field-hint');
+  expect(screen.queryByText(STATE_HINT)).toBeNull();
+  expect(screen.getByText(designText().chooseOption)).toBeInTheDocument();
   const form = container.querySelector('form') ?? document.createElement('form');
   expect(new FormData(form).get('state')).toBe('TO');
 });

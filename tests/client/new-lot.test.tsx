@@ -48,18 +48,18 @@ test('adds a lot by hand and opens it', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   expect(screen.queryByLabelText(copy.street)).toBeNull();
   expect(screen.getByRole('button', { name: copy.save })).toBeEnabled();
-  type('Link', 'https://example.test/lote/1');
+  type(copy.link, 'https://example.test/lote/1');
   fireEvent.click(screen.getByRole('button', { name: copy.manualEntry }));
   expect(screen.queryByLabelText(copy.link)).toBeNull();
   expect(screen.queryByRole('button', { name: copy.manualEntry })).toBeNull();
-  type('Logradouro', 'Rua Nova');
-  type('Número', '9');
+  type(copy.street, 'Rua Nova');
+  type(copy.addressNumber, '9');
   fireEvent.submit(screen.getByLabelText(copy.street).closest('form') ?? document.body);
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite o estado com duas letras, como SE.',
   );
   await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
-  type('Cidade', 'Cidade Exemplo');
+  type(copy.city, 'Cidade Exemplo');
   type('Preço mínimo da 1ª praça (R$)', '120.000,00');
   await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.LAND));
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
@@ -97,10 +97,10 @@ test('registers a parking space and a lot whose kind is not identified', async (
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
-  type('Logradouro', 'Rua da Garagem');
-  type('Número', '1');
+  type(copy.street, 'Rua da Garagem');
+  type(copy.addressNumber, '1');
   await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
-  type('Cidade', 'Cidade Exemplo');
+  type(copy.city, 'Cidade Exemplo');
   type('Preço mínimo da 1ª praça (R$)', '20.000,00');
   await chooseOption(
     screen.getByLabelText(copy.kind),
@@ -113,10 +113,10 @@ test('registers a parking space and a lot whose kind is not identified', async (
   const [parking] = await worker.ports.opportunities.forGroup(groupId);
   expect(parking?.lot.kind).toBe(PropertyKind.PARKING_SPACE);
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
-  type('Logradouro', 'Rua Sem Nome');
-  type('Número', '2');
+  type(copy.street, 'Rua Sem Nome');
+  type(copy.addressNumber, '2');
   await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
-  type('Cidade', 'Cidade Exemplo');
+  type(copy.city, 'Cidade Exemplo');
   type('Preço mínimo da 1ª praça (R$)', '30.000,00');
   await chooseOption(
     screen.getByLabelText(copy.kind),
@@ -142,13 +142,13 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
     { noticeLink: '', propertyRecordLink: '' },
   );
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
-  type('Logradouro', 'Rua Nova');
-  type('Número', '9');
+  type(copy.street, 'Rua Nova');
+  type(copy.addressNumber, '9');
   await chooseOption(screen.getByLabelText(copy.state), 'Tocantins');
-  type('Cidade', city);
+  type(copy.city, city);
   type('Preço mínimo da 1ª praça (R$)', '90.000,00');
   await chooseOption(screen.getByLabelText(copy.kind), propertyKindLabel(PropertyKind.HOUSE));
-  type('Bairro', 'taico');
+  type(copy.neighborhood, 'taico');
   await chooseSuggestion(screen.getByLabelText(copy.neighborhood), 'Taiçoca de Fora');
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('Taiçoca de Fora');
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
@@ -179,9 +179,9 @@ test('fills the address from the CEP and locks what it brought', async () => {
   const groupId = groupPath.replace('/api/groups/', '');
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
   expect(screen.getByLabelText(copy.city)).toBeDisabled();
-  type('Bairro', 'Siqueira Campos');
-  type('CEP', '4900');
-  type('CEP', '49000-000');
+  type(copy.neighborhood, 'Siqueira Campos');
+  type(copy.postalCode, '4900');
+  type(copy.postalCode, '49000-000');
   await waitFor(() => {
     expect(screen.getByLabelText(copy.street)).toHaveValue('Rua Nova');
   });
@@ -193,10 +193,10 @@ test('fills the address from the CEP and locks what it brought', async () => {
     expect(screen.getByLabelText(copy.city)).toHaveTextContent('Cidade Exemplo');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  type('Bairro', 'Centro');
-  type('Número', '9');
-  type('Complemento', 'Apto 302');
-  type('Andar', '3');
+  type(copy.neighborhood, 'Centro');
+  type(copy.addressNumber, '9');
+  type(copy.complement, 'Apto 302');
+  type(copy.floor, '3');
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
   await screen.findByRole('heading', { level: 1, name: /Rua Nova|Apartamento/u });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
@@ -221,11 +221,11 @@ test('clears the city and the neighborhood when the state changes and unlocks on
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
-  type('CEP', '49000000');
+  type(copy.postalCode, '49000000');
   await waitFor(() => {
     expect(screen.getByLabelText(copy.neighborhood)).toBeDisabled();
   });
-  type('CEP', '4900000');
+  type(copy.postalCode, '4900000');
   await waitFor(() => {
     expect(screen.getByLabelText(copy.neighborhood)).toBeEnabled();
   });
@@ -242,15 +242,15 @@ test('keeps only digits in number fields and shapes the CEP as it is typed', asy
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
-  type('Andar', '1a2º');
+  type(copy.floor, '1a2º');
   expect(screen.getByLabelText(copy.floor)).toHaveValue('12');
-  type('Andar', '123');
+  type(copy.floor, '123');
   expect(screen.getByLabelText(copy.floor)).toHaveValue('12');
-  type('Número', 'S/N');
+  type(copy.addressNumber, 'S/N');
   expect(screen.getByLabelText(copy.addressNumber)).toHaveValue('');
   type('Preço mínimo da 1ª praça (R$)', 'R$ 1.200,50x');
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toHaveValue('1.200,50');
-  type('CEP', '490001234');
+  type(copy.postalCode, '490001234');
   expect(screen.getByLabelText(copy.postalCode)).toHaveValue('49000-123');
 });
 
@@ -265,18 +265,18 @@ test('reads the link, fills the form, and shows where each value came from', asy
   const groupId = groupPath.replace('/api/groups/', '');
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: copy.addOpportunity });
-  type('Link', 'https://example.test/falha');
+  type(copy.link, 'https://example.test/falha');
   await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
   expect(screen.queryByLabelText(copy.filterBedrooms)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.save }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Ainda não há dados lidos deste link. Cole o texto do anúncio ou escolha Registrar manualmente.',
   );
-  type('Se o link não abrir, cole aqui o texto do anúncio ou do edital', 'Página sem nada');
+  type(copy.readingPasteLabel, 'Página sem nada');
   fireEvent.click(screen.getByRole('button', { name: copy.readText }));
   await expect(screen.findByText(/não encontramos valores/u)).resolves.toBeVisible();
   expect(screen.queryByLabelText(copy.filterBedrooms)).toBeNull();
-  type('Link', 'https://www.lancese.com.br/item/59530/detalhes');
+  type(copy.link, 'https://www.lancese.com.br/item/59530/detalhes');
   await expect(
     screen.findByText(/^Preenchemos 6 campos com o que lemos no link/u),
   ).resolves.toBeVisible();
@@ -296,14 +296,14 @@ test('reads the link, fills the form, and shows where each value came from', asy
   expect(screen.getByLabelText(copy.state)).toHaveTextContent('Tocantins');
   expect(screen.getByLabelText(copy.kind)).toHaveTextContent(propertyKindLabel(PropertyKind.HOUSE));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  type('Quartos', '3');
+  type(copy.filterBedrooms, '3');
   expect(screen.getByLabelText(copy.filterBedrooms)).not.toHaveAccessibleDescription(
     /Veio do link/u,
   );
-  type('Link', 'https://example.test/falha-de-novo');
+  type(copy.link, 'https://example.test/falha-de-novo');
   await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
   expect(screen.getByLabelText(copy.filterBedrooms)).toHaveValue('3');
-  type('Se o link não abrir, cole aqui o texto do anúncio ou do edital', 'Casa com 3 banheiros');
+  type(copy.readingPasteLabel, 'Casa com 3 banheiros');
   fireEvent.click(screen.getByRole('button', { name: copy.readText }));
   await expect(
     screen.findByText(/^Preenchemos 2 campos com o que lemos no texto colado/u),
@@ -323,7 +323,7 @@ test('fills every kind of value the reader finds and saves them with the lot', a
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
   await screen.findByRole('heading', { name: copy.addOpportunity });
-  type('Link', 'https://leiloes.example.test/lote/7');
+  type(copy.link, 'https://leiloes.example.test/lote/7');
   await expect(screen.findByText(/^Preenchemos 11 campos/u)).resolves.toBeVisible();
   expect(screen.getByLabelText(copy.street)).toHaveValue('Rua das Flores, 10');
   expect(screen.getByLabelText(copy.neighborhood)).toHaveValue('Jasmim');
@@ -358,7 +358,7 @@ test('says the link could not be read when the request fails', async () => {
   vi.stubGlobal('fetch', async () => {
     throw new TypeError('offline');
   });
-  type('Link', 'https://leiloes.example.test/lote/8');
+  type(copy.link, 'https://leiloes.example.test/lote/8');
   await expect(screen.findByText(/Não foi possível ler o link/u)).resolves.toBeVisible();
   expect(screen.getByRole('button', { name: copy.manualEntry })).toBeVisible();
 });

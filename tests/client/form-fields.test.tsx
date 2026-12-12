@@ -5,6 +5,7 @@ import { formRequest } from '#source/client/forms';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { maximumGroupNameLength } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
+import { exampleGroupName } from '#tests/support/fake';
 
 const EMAIL_LABEL = 'E-mail de exemplo';
 const NAME_LABEL = 'Nome de exemplo';
@@ -13,7 +14,7 @@ test('draws each field of a form by its kind, with the limits the API checks', (
   render(
     <form>
       <FormFields
-        defaultValues={{ name: 'Grupo Exemplo' }}
+        defaultValues={{ name: exampleGroupName }}
         form={groupNameForm}
         texts={{ name: { hint: 'Dica de exemplo', label: NAME_LABEL } }}
       />
@@ -22,7 +23,7 @@ test('draws each field of a form by its kind, with the limits the API checks', (
   );
   const name = screen.getByLabelText(NAME_LABEL);
   expect(name).toHaveAttribute('type', 'text');
-  expect(name).toHaveValue('Grupo Exemplo');
+  expect(name).toHaveValue(exampleGroupName);
   expect(name).toBeRequired();
   expect(name).toHaveAccessibleDescription('Dica de exemplo');
   fireEvent.input(name, { target: { value: 'x'.repeat(maximumGroupNameLength + 1) } });
@@ -34,8 +35,8 @@ test('draws each field of a form by its kind, with the limits the API checks', (
 test('reads the request of a form from the submitted fields', () => {
   const form = new FormData();
   form.set('email', 'pessoa@exemplo.test');
-  form.set('name', 'Grupo Exemplo');
+  form.set('name', exampleGroupName);
   expect(formRequest(form, memberForm)).toEqual({ email: 'pessoa@exemplo.test' });
-  expect(formRequest(form, groupNameForm)).toEqual({ name: 'Grupo Exemplo' });
+  expect(formRequest(form, groupNameForm)).toEqual({ name: exampleGroupName });
   expect(formRequest(new FormData(), groupNameForm)).toEqual({ name: '' });
 });

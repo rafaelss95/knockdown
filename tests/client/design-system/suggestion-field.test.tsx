@@ -4,8 +4,13 @@ import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { markupProblems } from '#tests/client/clean-markup';
+import { fakeLabel } from '#tests/support/fake';
 
-const LABEL = 'Já usados no grupo:';
+const LOCK_REASON = fakeLabel();
+const FIELD_HINT = fakeLabel();
+const EMPTY_HINT = fakeLabel();
+const NEIGHBORHOOD_LABEL = fakeLabel();
+const LABEL = fakeLabel();
 const SHOWN_COUNT = 6;
 const suggestions = [
   'Aeroporto',
@@ -23,8 +28,8 @@ function NeighborhoodField(props: NeighborhoodFieldProps): ReactNode {
   return (
     <form>
       <SuggestionField
-        hint="Comece a digitar"
-        label="Bairro"
+        hint={FIELD_HINT}
+        label={NEIGHBORHOOD_LABEL}
         name="neighborhood"
         onChange={(next) => {
           setValue(next);
@@ -54,7 +59,7 @@ function openSuggestions(field: HTMLElement): void {
 test('lists the first suggestions, narrows them without case or accents, and fills the field', async () => {
   const onChange = vi.fn<(value: string) => void>();
   const { container } = render(<NeighborhoodField onChange={onChange} />);
-  const field = screen.getByRole('combobox', { name: 'Bairro' });
+  const field = screen.getByRole('combobox', { name: NEIGHBORHOOD_LABEL });
   expect(shownSuggestions()).toEqual([]);
   openSuggestions(field);
   expect(shownSuggestions()).toEqual(suggestions.slice(0, SHOWN_COUNT));
@@ -78,7 +83,7 @@ test('lists the first suggestions, narrows them without case or accents, and fil
 test('chooses a suggestion with the arrow keys and Enter', () => {
   const onChange = vi.fn<(value: string) => void>();
   render(<NeighborhoodField onChange={onChange} />);
-  const field = screen.getByRole('combobox', { name: 'Bairro' });
+  const field = screen.getByRole('combobox', { name: NEIGHBORHOOD_LABEL });
   fireEvent.input(field, { target: { value: 'aur' } });
   openSuggestions(field);
   expect(shownSuggestions()).toEqual(['Aurora']);
@@ -93,7 +98,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
   const { container } = render(
     <form>
       <SuggestionField
-        disabledReason="Preenchido pelo CEP"
+        disabledReason={LOCK_REASON}
         label="Bairro do CEP"
         name="locked"
         onChange={keep}
@@ -111,7 +116,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
         value=""
       />
       <SuggestionField
-        label="Sem sugestões"
+        label={EMPTY_HINT}
         name="empty"
         onChange={keep}
         suggestions={[]}
