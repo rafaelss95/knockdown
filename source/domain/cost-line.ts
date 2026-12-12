@@ -60,17 +60,14 @@ export function isAggregateKind(kind: CostLineKind): boolean {
   }
 }
 
+export const rateKinds: readonly CostLineKind[] = [
+  CostLineKind.INCOME_TAX,
+  CostLineKind.PERCENTAGE_OF_BID,
+  CostLineKind.PERCENTAGE_OF_SALE,
+];
+
 export function isRateKind(kind: CostLineKind): boolean {
-  switch (kind) {
-    case CostLineKind.AGGREGATE:
-    case CostLineKind.FIXED:
-    case CostLineKind.MONTHLY:
-      return false;
-    case CostLineKind.INCOME_TAX:
-    case CostLineKind.PERCENTAGE_OF_BID:
-    case CostLineKind.PERCENTAGE_OF_SALE:
-      return true;
-  }
+  return rateKinds.includes(kind);
 }
 
 export function canItemize(kind: CostLineKind): boolean {

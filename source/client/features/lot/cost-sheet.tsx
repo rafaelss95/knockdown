@@ -37,7 +37,7 @@ import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line';
+import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
 
 const groupOptions = Object.values(CostGroup).map((group) => ({
@@ -216,11 +216,11 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
 
 function costLineFrom(form: FormData): CostLineRequest {
   const kind = enumValue(Object.values(CostLineKind), formText(form, 'kind')) ?? CostLineKind.FIXED;
-  const parameter = isRateKind(kind)
+  const parameter = rateKinds.includes(kind)
     ? optionalBasisPoints(form, 'parameter')
     : optionalCents(form, 'parameter');
   return {
-    amountInCents: isRateKind(kind) ? null : parameter,
+    amountInCents: rateKinds.includes(kind) ? null : parameter,
     evidence: {
       evidenceClass:
         enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
@@ -231,14 +231,14 @@ function costLineFrom(form: FormData): CostLineRequest {
     isItemized: formText(form, 'itemized') === 'yes',
     kind,
     label: formText(form, 'label'),
-    rateInBasisPoints: isRateKind(kind) ? parameter : null,
+    rateInBasisPoints: rateKinds.includes(kind) ? parameter : null,
     timing:
       enumValue(Object.values(CostTiming), formText(form, 'timing')) ?? CostTiming.BEFORE_SALE,
   };
 }
 
 function parameterText(line: StoredCostLine): string {
-  return isRateKind(line.kind)
+  return rateKinds.includes(line.kind)
     ? basisPointsToField(line.rateInBasisPoints)
     : centsToField(line.amountInCents);
 }

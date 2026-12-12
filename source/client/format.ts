@@ -2,6 +2,7 @@ const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
+const ISO_DATE_LENGTH = 10;
 const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
 const wholeMoneyFormat = new Intl.NumberFormat('pt-BR', {
@@ -89,6 +90,10 @@ export function formatShortMoment(isoText: string): string {
 
 export function formatLocalDay(isoText: string): string {
   return localDayFormat.format(new Date(isoText));
+}
+
+export function formatCalendarDay(isoTime: string): string {
+  return formatCalendarDate(isoTime.slice(0, ISO_DATE_LENGTH));
 }
 
 export function formatCalendarDate(isoDate: string): string {

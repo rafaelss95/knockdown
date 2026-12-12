@@ -22,7 +22,7 @@ import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import {
   centsToField,
   formatArea,
-  formatCalendarDate,
+  formatCalendarDay,
   formatDateTime,
   formatMoney,
   formatPercent,
@@ -30,7 +30,6 @@ import {
 } from '#source/client/format';
 import { FormError, formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import { calendarDateOf } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
@@ -126,10 +125,7 @@ function FactItem(props: FactItemProps): ReactNode {
 function factNote(entry: FieldView, evidence: FieldEvidence): string {
   const parts = [evidenceLabel(evidence.evidenceClass), evidence.source];
   if (entry.current != null) {
-    parts.push(
-      formatCalendarDate(calendarDateOf(entry.current.createdAt)),
-      entry.current.authorName,
-    );
+    parts.push(formatCalendarDay(entry.current.createdAt), entry.current.authorName);
   }
   return parts.filter((part) => part.length > 0).join(' · ');
 }

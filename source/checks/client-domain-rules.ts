@@ -11,14 +11,10 @@ export enum ExportKind {
 const CLIENT_FOLDER = 'source/client/';
 const DOMAIN_PREFIX = '#source/domain/';
 const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
-  'source/client/activity.ts': ['pipelineColumnNamed'],
-  'source/client/copy.ts': ['isDealAssumption'],
   'source/client/features/common/new-lot-fields.tsx': ['isLinkLocked', 'lockedLotFields'],
   'source/client/features/lot/checklist-panel.tsx': ['checklist'],
   'source/client/features/lot/comparables-panel.tsx': ['auctionDateOf', 'pricePerSquareMeter'],
-  'source/client/features/lot/cost-sheet.tsx': ['isRateKind'],
   'source/client/features/lot/deal-panel.tsx': ['typedShareGap'],
-  'source/client/features/lot/lot-facts.tsx': ['calendarDateOf'],
   'source/client/features/lot/reviews-panel.tsx': [
     'allReviewSubjects',
     'professionFor',

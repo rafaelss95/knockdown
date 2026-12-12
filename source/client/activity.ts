@@ -33,7 +33,7 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField } from '#source/domain/lot';
-import { pipelineColumnNamed, MoveReason } from '#source/domain/pipeline';
+import { MoveReason, pipelineColumns } from '#source/domain/pipeline';
 import { Profession } from '#source/domain/review';
 import { SaleTermsPart } from '#source/domain/sale-terms';
 
@@ -158,7 +158,7 @@ function detailParts(activity: Activity): string[] {
 function changeParts(activity: Activity): string[] {
   const reasonText = textOf(activity, 'reason');
   const reason = enumValue(Object.values(MoveReason), reasonText);
-  const destination = pipelineColumnNamed(textOf(activity, 'to'));
+  const destination = enumValue(pipelineColumns, textOf(activity, 'to'));
   return [
     destination == null ? '' : pipelineColumnLabel(destination),
     reason == null ? reasonText : moveReasonLabel(reason),

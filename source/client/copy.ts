@@ -39,7 +39,7 @@ import {
   RiskLevel,
   SaleObject,
 } from '#source/domain/record-reading';
-import { DealAssumption, isDealAssumption, Profession } from '#source/domain/review';
+import { DealAssumption, Profession } from '#source/domain/review';
 import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms';
 import { ScenarioInput } from '#source/domain/scenario';
 import { ScenarioCase } from '#source/domain/scenario-cases';
@@ -1632,7 +1632,12 @@ export function purchaseStructureLabel(structure: PurchaseStructure): string {
 }
 
 export function reviewSubjectLabel(subject: ReviewSubject): string {
-  return isDealAssumption(subject) ? dealAssumptionLabel(subject) : checklistLabel(subject);
+  const assumption = enumValue(Object.values(DealAssumption), subject);
+  if (assumption != null) {
+    return dealAssumptionLabel(assumption);
+  }
+  const item = enumValue(Object.values(ChecklistItem), subject);
+  return item == null ? subject : checklistLabel(item);
 }
 
 export function roleLabel(role: MemberRole): string {
