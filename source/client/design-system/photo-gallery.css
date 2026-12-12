@@ -13,17 +13,18 @@
 }
 
 .photo-image {
-  aspect-ratio: 4 / 3;
-  background: var(--color-neutral-100);
   display: block;
   width: 100%;
 }
 
 .photo-image[data-fit="cover"] {
+  aspect-ratio: 4 / 3;
+  background: var(--color-neutral-100);
   object-fit: cover;
 }
 
 .photo-image[data-fit="contain"] {
+  height: auto;
   max-height: 32rem;
   object-fit: contain;
 }

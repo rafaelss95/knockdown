@@ -10,7 +10,13 @@ import {
 } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
 import { ArrowLeftIcon, ArrowRightIcon, ZoomInIcon } from '#source/client/design-system/icon';
-import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout';
 import { TextLink } from '#source/client/design-system/text-link';
 import {
   Paragraph,
@@ -139,7 +145,13 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
               <Text size={TextSize.CAPTION}>{counter}</Text>
             </span>
           </figure>
-          <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+          <Stack
+            align={Alignment.BASELINE}
+            direction={Direction.ROW}
+            gap={Space.SMALL}
+            isWrapped
+            justify={Justification.BETWEEN}
+          >
             <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
               {shown.caption}
             </Paragraph>
