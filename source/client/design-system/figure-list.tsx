@@ -9,7 +9,9 @@ export enum FigureTone {
 
 export function FigureList(props: FigureListProps): ReactNode {
   return (
-    <DefinitionList look={DefinitionLook.GRID}>
+    <DefinitionList
+      look={props.isAlignedWithCards === true ? DefinitionLook.CARD_COLUMNS : DefinitionLook.GRID}
+    >
       {props.figures.map((figure) => (
         <Definition
           key={figure.label}
@@ -52,4 +54,5 @@ type Figure = {
 
 type FigureListProps = {
   figures: readonly Figure[];
+  isAlignedWithCards?: boolean | undefined;
 };

@@ -25,6 +25,7 @@ export function TodaySummary(props: TodaySummaryProps): ReactNode {
           { label: copy.todayWorthwhileLater, value: String(laterCount()) },
           { label: copy.todayBelowTarget, value: String(props.digest.belowTargetCount) },
         ]}
+        isAlignedWithCards
       />
       {props.digest.auctions.length > 0 ? (
         <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>

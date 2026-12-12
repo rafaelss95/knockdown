@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Space } from '#source/client/design-system/layout';
 
 export enum DefinitionLook {
+  CARD_COLUMNS = 'card-columns',
   DIVIDED = 'divided',
   GRID = 'grid',
   ROWS = 'rows',
