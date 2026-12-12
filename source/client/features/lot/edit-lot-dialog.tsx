@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { editLot } from '#source/client/api/lots';
-import { copy, editLotTitle } from '#source/client/copy';
+import { copy, editLotTitle, lastModifiedText } from '#source/client/copy';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon } from '#source/client/design-system/icon';
 import { newLotFrom } from '#source/client/features/common/new-lot-request';
 import { useViewAction } from '#source/client/features/common/view-action';
+import { formatShortMoment } from '#source/client/format';
 
 export const EDIT_LOT_ROUTE = 'edit-lot';
 const EditLotBody = lazy(async () =>
@@ -24,6 +25,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       description={copy.editLotNote}
       doneText={copy.lotUpdated}
       isSaving={action.isSaving()}
+      note={lastModifiedText(formatShortMoment(opportunity.updatedAt))}
       onSubmit={async (form) => action.run(async () => editLot(opportunity.id, newLotFrom(form)))}
       problems={action.problems()}
       route={EDIT_LOT_ROUTE}

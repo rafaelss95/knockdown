@@ -1452,8 +1452,8 @@ export function editLotTitle(identifier: string): string {
   return `Editar lote ${identifier}`;
 }
 
-export function editingSinceText(moment: string): string {
-  return `Editando um lote já registrado · ${moment}`;
+export function lastModifiedText(moment: string): string {
+  return `Última modificação em ${moment}`;
 }
 
 export function groupSummaryText(memberCount: number, adminName: string): string {

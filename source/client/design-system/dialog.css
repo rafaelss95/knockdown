@@ -235,6 +235,18 @@
   grid-auto-flow: column;
 }
 
+.dialog-footer {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem 1rem;
+  justify-content: flex-end;
+}
+
+.dialog-note {
+  flex-grow: 1;
+  min-width: 0;
+}
+
 .dialog-content {
   display: flex;
   flex: 1;
@@ -272,6 +284,11 @@
   .dialog-actions {
     align-self: stretch;
     grid-auto-flow: row;
+  }
+
+  .dialog-footer {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .sheet-form-actions {

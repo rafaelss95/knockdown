@@ -55,6 +55,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
                 </Button>
               </>
             }
+            note={props.note}
             onEdit={() => setIsEdited(true)}
             onSubmit={async (event) => {
               event.stopPropagation();
@@ -115,6 +116,7 @@ type FormDialogProps = {
   isOpen?: boolean | undefined;
   isSaving: boolean;
   isTriggerIconOnly?: boolean | undefined;
+  note?: string | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;

@@ -3,9 +3,10 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { copy, editLotTitle, pageTitle } from '#source/client/copy';
+import { copy, editLotTitle, lastModifiedText, pageTitle } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
+import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { editLotPath, lotPath } from '#source/client/paths';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -54,7 +55,9 @@ test('edits a lot registered by hand from its page and saves who changed it', as
     );
   });
   expect(within(dialog).getByText(copy.editLotNote)).toBeVisible();
-  expect(screen.getByText(/^Editando um lote já registrado · /u)).toBeVisible();
+  expect(
+    within(dialog).getByText(lastModifiedText(formatShortMoment(created.opportunity.updatedAt))),
+  ).toBeVisible();
   expect(screen.getByLabelText(copy.street)).toHaveValue(sampleStreetAddress);
   expect(screen.getByLabelText(copy.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

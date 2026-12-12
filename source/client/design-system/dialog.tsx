@@ -8,6 +8,7 @@ import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import '#source/client/design-system/dialog.css';
 
@@ -48,7 +49,16 @@ export function DialogForm(props: DialogFormProps): ReactNode {
       <FormEdit value={props.onEdit ?? null}>
         <div className="dialog-scroll">{props.children}</div>
       </FormEdit>
-      <div className="dialog-actions">{props.actions}</div>
+      <div className="dialog-footer">
+        {props.note == null ? null : (
+          <div className="dialog-note">
+            <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+              {props.note}
+            </Paragraph>
+          </div>
+        )}
+        <div className="dialog-actions">{props.actions}</div>
+      </div>
     </Form>
   );
 }
@@ -119,6 +129,7 @@ type DialogProps = DialogFrameProps & RequiredRoute;
 type DialogFormProps = {
   actions: ReactNode;
   children: ReactNode;
+  note?: string | undefined;
   onEdit?: (() => void) | undefined;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };

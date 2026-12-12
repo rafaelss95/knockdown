@@ -5,7 +5,13 @@ import type { GroupBid } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
 import { editBid, undoBid } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import { bidProgressStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import {
+  bidProgressStatusLabel,
+  copy,
+  lastModifiedText,
+  paymentMethodLabel,
+  stageLabel,
+} from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
@@ -15,7 +21,7 @@ import { PenIcon, TrashIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { SelectField } from '#source/client/design-system/select-field';
 import { bidFrom } from '#source/client/features/common/bid-form';
-import { centsToField } from '#source/client/format';
+import { centsToField, formatShortMoment } from '#source/client/format';
 import { PaymentMethod } from '#source/domain/bid';
 
 const STAGE_CHOICE_COUNT = 2;
@@ -63,6 +69,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         doneText={copy.bidUpdated}
         isSaving={isSaving}
         isTriggerIconOnly
+        note={lastModifiedText(formatShortMoment(bid.updatedAt))}
         onSubmit={async (form) =>
           run(async () => editBid(opportunity.id, bid.id, editRequest(form)))
         }

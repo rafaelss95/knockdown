@@ -94,7 +94,7 @@
   font-size: var(--font-size-caption);
 }
 
-.form[data-look="dialog"] > .dialog-actions {
+.form[data-look="dialog"] > .dialog-footer {
   flex: none;
   overflow: visible;
   padding-block: 0.25rem;
@@ -110,7 +110,7 @@
     width: 100%;
   }
 
-  .form[data-look="dialog"] > .dialog-actions {
+  .form[data-look="dialog"] > .dialog-footer {
     padding-inline: 1.25rem;
   }
 }
