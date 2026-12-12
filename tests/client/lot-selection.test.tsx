@@ -6,7 +6,7 @@ import { signIn } from '#source/application/people';
 import {
   classifiedText,
   copy,
-  lotStandingLabel,
+  lotStatusLabel,
   moveReasonQuestion,
   pipelineColumnLabel,
   problemText,
@@ -15,7 +15,7 @@ import {
   selectLotText,
 } from '#source/client/copy';
 import { SelectionProblem } from '#source/domain/lot-selection';
-import { LotStanding } from '#source/domain/lot-standing';
+import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, shownToast, toggleOptions } from '#tests/client/controls';
@@ -126,7 +126,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
 });
 
-test('archives the chosen lots, shows them with the standing filter, and restores them', async () => {
+test('archives the chosen lots, shows them with the status filter, and restores them', async () => {
   const { groupId, ports } = await groupWithThreeLots();
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
@@ -146,9 +146,9 @@ test('archives the chosen lots, shows them with the standing filter, and restore
   await startSelecting();
   expect(screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` })).toBeNull();
   expect(lotCheck(third)).toBeVisible();
-  await toggleOptions(standingChip(), [lotStandingLabel(LotStanding.ARCHIVED)]);
+  await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ARCHIVED)]);
   await waitFor(() => {
-    expect(window.location.search).toBe('?standing=active&standing=archived');
+    expect(window.location.search).toBe('?status=active&status=archived');
   });
   await waitFor(() => {
     expect(screen.getAllByText(copy.archivedBadge)).toHaveLength(ARCHIVED_COUNT);
@@ -161,9 +161,9 @@ test('archives the chosen lots, shows them with the standing filter, and restore
     );
   });
   await startSelecting();
-  await toggleOptions(standingChip(), [lotStandingLabel(LotStanding.ACTIVE)]);
+  await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ACTIVE)]);
   await waitFor(() => {
-    expect(window.location.search).toBe('?standing=archived');
+    expect(window.location.search).toBe('?status=archived');
   });
   await waitFor(() => {
     expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT + 1);
@@ -199,12 +199,12 @@ test('opens the old address of the archived lots as the list with the archived f
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}`);
   });
-  expect(window.location.search).toBe('?standing=archived');
+  expect(window.location.search).toBe('?status=archived');
   await expect(screen.findByText(copy.emptyFilteredLots)).resolves.toBeVisible();
 });
 
-function standingChip(): HTMLElement {
-  return screen.getByRole('combobox', { name: copy.standing });
+function statusChip(): HTMLElement {
+  return screen.getByRole('combobox', { name: copy.status });
 }
 
 test('chooses lots on the cards of a small screen', async () => {

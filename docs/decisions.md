@@ -236,9 +236,9 @@ Selling a share before the property is sold is out of the first release. The gro
 
 Why: the price of an exiting share is a negotiation, not a formula.
 
-### D-38 A standing group triages lots, and each lot has its own deal
+### D-38 A status group triages lots, and each lot has its own deal
 
-A group is the standing set of partners who share a saved search, the import inbox, and triage. Each opportunity has its own deal members, who join that deal and set their maximum contribution, share, and role. Not every partner has to join every deal.
+A group is the status set of partners who share a saved search, the import inbox, and triage. Each opportunity has its own deal members, who join that deal and set their maximum contribution, share, and role. Not every partner has to join every deal.
 
 Why: the partners look at many lots together but fund each purchase with a different mix of people.
 
@@ -472,7 +472,7 @@ The field shows the names in a Base UI Autocomplete wrapped by the design system
 
 An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the pipeline and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive`, `POST /api/groups/:groupId/restore`, and `POST /api/groups/:groupId/classify` take from 1 to 200 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. Archiving keeps the lots already archived and restoring keeps the active ones, and both answer how many changed.
 
-The list of lots has a standing filter with active and archived lots, which a member can combine. It starts on active lots and writes `standing=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons. While a choice holds an archived lot, the selection bar offers to restore instead of to classify, and to archive only when it also holds active lots. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
+The list of lots has a status filter with active and archived lots, which a member can combine. It starts on active lots and writes `status=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons. While a choice holds an archived lot, the selection bar offers to restore instead of to classify, and to archive only when it also holds active lots. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
 
 Why: the old screens ask to clear a long list without losing what the group learned. Keeping the column means restoring a lot puts it back where the group left it, and refusing the whole request keeps a bulk action from moving only part of the selection. The owner asked for archived lots as a filter of the same list instead of a page of their own, so the filters, the search, and the batch actions work on them too.
 

@@ -40,7 +40,7 @@ test('answers the screens of a group with 500 lots within the performance requir
     `/api/groups/${group.id}/pipeline`,
     `/api/groups/${group.id}/bids`,
     `/api/groups/${group.id}/settings`,
-    `/api/groups/${group.id}?standing=active&standing=archived`,
+    `/api/groups/${group.id}?status=active&status=archived`,
   ]) {
     const milliseconds = await fastestRender(ports, path);
     expect(milliseconds).toBeLessThan(MAXIMUM_RENDER_MILLISECONDS);

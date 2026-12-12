@@ -3,11 +3,11 @@ import type { SaleType } from '#source/domain/diligence';
 import type { Lot } from '#source/domain/lot';
 import type { PipelineColumn } from '#source/domain/pipeline';
 import type { Verdict } from '#source/domain/verdict';
-import { standingOf } from '#source/application/opportunities';
+import { statusOf } from '#source/application/opportunities';
 import { DecisionOutcome } from '#source/domain/decision';
 import { LotOrder } from '#source/domain/list-order';
 import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
-import { LotStanding } from '#source/domain/lot-standing';
+import { LotStatus } from '#source/domain/lot-status';
 import { verdictRank } from '#source/domain/verdict';
 
 const LOTS_PER_PAGE = 50;
@@ -57,8 +57,8 @@ export function emptyListFilter(): ListFilter {
     order: LotOrder.VERDICT,
     saleTypes: [],
     searchText: '',
-    standings: [LotStanding.ACTIVE],
     state: '',
+    statuses: [LotStatus.ACTIVE],
     verdicts: [],
   };
 }
@@ -84,12 +84,12 @@ export function isFiltering(filter: ListFilter): boolean {
     numbers.some((value) => value != null) ||
     filter.hasElevator ||
     filter.isAwaitingMyVote ||
-    !isActiveOnly(filter.standings)
+    !isActiveOnly(filter.statuses)
   );
 }
 
-export function isActiveOnly(standings: readonly LotStanding[]): boolean {
-  return standings.length === 1 && standings.includes(LotStanding.ACTIVE);
+export function isActiveOnly(statuses: readonly LotStatus[]): boolean {
+  return statuses.length === 1 && statuses.includes(LotStatus.ACTIVE);
 }
 
 export function filterOpportunities(
@@ -99,7 +99,7 @@ export function filterOpportunities(
   const matches: OpportunityListItem[] = [];
   for (const item of items) {
     const { lot } = item.opportunity;
-    if (!filter.standings.includes(standingOf(item.opportunity))) {
+    if (!filter.statuses.includes(statusOf(item.opportunity))) {
       continue;
     }
     if (!isListed(item.opportunity.pipelineColumn, filter.columns)) {
@@ -326,8 +326,8 @@ export type ListFilter = {
   order: LotOrder;
   saleTypes: readonly SaleType[];
   searchText: string;
-  standings: readonly LotStanding[];
   state: string;
+  statuses: readonly LotStatus[];
   verdicts: readonly Verdict[];
 };
 

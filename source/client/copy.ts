@@ -30,7 +30,7 @@ import {
 } from '#source/domain/group';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
-import { LotStanding } from '#source/domain/lot-standing';
+import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import {
   NoticeKind,
@@ -700,9 +700,9 @@ export const copy = {
   stagePrice: 'Lance mínimo',
   stageTime: 'Horário da praça',
   stagesPending: 'Nenhuma praça registrada',
-  standing: 'Situação',
   state: 'Estado',
   states: 'Estados, separados por vírgula',
+  status: 'Situação',
   street: 'Logradouro',
   suggestedPerson: 'Pessoa sugerida',
   suggestedSale: 'Venda sugerida',
@@ -1358,15 +1358,15 @@ export function restoredDoneText(count: number): string {
   return count === 1 ? '1 lote desarquivado.' : `${String(count)} lotes desarquivados.`;
 }
 
-export function lotStandingsText(standings: readonly LotStanding[]): string {
-  return standings.map((standing) => lotStandingLabel(standing).toLowerCase()).join(' e ');
+export function lotStatusesText(statuses: readonly LotStatus[]): string {
+  return statuses.map((status) => lotStatusLabel(status).toLowerCase()).join(' e ');
 }
 
-export function lotStandingLabel(standing: LotStanding): string {
-  switch (standing) {
-    case LotStanding.ACTIVE:
+export function lotStatusLabel(status: LotStatus): string {
+  switch (status) {
+    case LotStatus.ACTIVE:
       return 'Ativos';
-    case LotStanding.ARCHIVED:
+    case LotStatus.ARCHIVED:
       return 'Arquivados';
   }
 }

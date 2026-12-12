@@ -13,7 +13,7 @@ import {
   filterChipText,
   filterCountText,
   lotOrderLabel,
-  lotStandingLabel,
+  lotStatusLabel,
   pipelineColumnLabel,
   propertyKindLabel,
   removeSearchText,
@@ -74,7 +74,7 @@ import {
 } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
-import { LotStanding, lotStandings } from '#source/domain/lot-standing';
+import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { pipelineColumns } from '#source/domain/pipeline';
 import { stateCodes } from '#source/domain/place';
 import { Verdict } from '#source/domain/verdict';
@@ -106,9 +106,9 @@ const kindOptions = Object.values(PropertyKind).map((kind) => ({
   label: propertyKindLabel(kind),
   value: kind,
 }));
-const standingOptions = lotStandings.map((standing) => ({
-  label: lotStandingLabel(standing),
-  value: standing,
+const standingOptions = lotStatuses.map((status) => ({
+  label: lotStatusLabel(status),
+  value: status,
 }));
 const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
   label: saleTypeLabel(saleType),
@@ -171,21 +171,21 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           value={props.filter.columns[0] ?? ANY_VALUE}
         />
         <MultipleSelect
-          isActive={props.filter.standings.includes(LotStanding.ARCHIVED)}
-          label={copy.standing}
+          isActive={props.filter.statuses.includes(LotStatus.ARCHIVED)}
+          label={copy.status}
           look={SelectLook.CHIP}
-          name={ListQueryName.STANDING}
+          name={ListQueryName.STATUS}
           onChange={(values) => {
-            go({ ...props.filter, standings: chosenStandings(values) });
+            go({ ...props.filter, statuses: chosenStandings(values) });
           }}
           options={standingOptions}
           summary={(values) =>
             filterChipText(
-              copy.standing,
+              copy.status,
               values.length === 1 ? firstLabel(standingOptions, values) : null,
             )
           }
-          values={props.filter.standings}
+          values={props.filter.statuses}
         />
         <Select
           isActive={props.filter.auctionDayCount != null}
@@ -421,9 +421,9 @@ function FilterForm(props: FilterFormProps): ReactNode {
         summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
       />
       <MultipleSelectField
-        defaultValues={props.filter.standings}
-        label={copy.standing}
-        name={ListQueryName.STANDING}
+        defaultValues={props.filter.statuses}
+        label={copy.status}
+        name={ListQueryName.STATUS}
         options={standingOptions}
         summary={(values) => choiceSummary(labelsOf(standingOptions, values))}
       />
@@ -574,9 +574,9 @@ function withAny(options: readonly SelectOption[]): readonly SelectOption[] {
   return [{ label: copy.anyChoice, value: ANY_VALUE }, ...options];
 }
 
-function chosenStandings(values: readonly string[]): readonly LotStanding[] {
-  const chosen = lotStandings.filter((standing) => values.includes(standing));
-  return chosen.length === 0 ? [LotStanding.ACTIVE] : chosen;
+function chosenStandings(values: readonly string[]): readonly LotStatus[] {
+  const chosen = lotStatuses.filter((status) => values.includes(status));
+  return chosen.length === 0 ? [LotStatus.ACTIVE] : chosen;
 }
 
 function chosenOf<T extends string>(options: readonly T[], value: string): readonly T[] {

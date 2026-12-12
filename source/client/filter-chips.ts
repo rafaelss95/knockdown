@@ -4,7 +4,7 @@ import {
   copy,
   countAtLeastText,
   floorText,
-  lotStandingsText,
+  lotStatusesText,
   pipelineColumnLabel,
   propertyKindLabel,
   rangeText,
@@ -13,7 +13,7 @@ import {
   verdictLabel,
 } from '#source/client/copy';
 import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format';
-import { LotStanding } from '#source/domain/lot-standing';
+import { LotStatus } from '#source/domain/lot-status';
 
 export function filterChips(filter: ListFilter): FilterChip[] {
   const chips: FilterChip[] = [];
@@ -41,10 +41,10 @@ export function filterChips(filter: ListFilter): FilterChip[] {
       remaining: { ...filter, saleTypes: filter.saleTypes.filter((one) => one !== saleType) },
     });
   }
-  if (filter.standings.includes(LotStanding.ARCHIVED)) {
+  if (filter.statuses.includes(LotStatus.ARCHIVED)) {
     chips.push({
-      label: `${copy.standing}: ${lotStandingsText(filter.standings)}`,
-      remaining: { ...filter, standings: [LotStanding.ACTIVE] },
+      label: `${copy.status}: ${lotStatusesText(filter.statuses)}`,
+      remaining: { ...filter, statuses: [LotStatus.ACTIVE] },
     });
   }
   chips.push(...textChips(filter), ...rangeChips(filter), ...switchChips(filter));

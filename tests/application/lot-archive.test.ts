@@ -9,7 +9,7 @@ import { activityFeed, classifyLots, moveCard } from '#source/application/pipeli
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { SelectionProblem } from '#source/domain/lot-selection';
-import { LotStanding, lotStandings } from '#source/domain/lot-standing';
+import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
@@ -56,7 +56,7 @@ test('archives the chosen lots, hides them from the list, and restores one where
     changedCount: 1,
     keptCount: 1,
   });
-  const archived = await listOpportunities(ports, owner, groupId, [LotStanding.ARCHIVED]);
+  const archived = await listOpportunities(ports, owner, groupId, [LotStatus.ARCHIVED]);
   expect(archived.map((item) => [item.opportunity.id, item.archive?.archivedByName])).toEqual([
     [first, 'partner'],
     [second, 'partner'],
@@ -71,7 +71,7 @@ test('archives the chosen lots, hides them from the list, and restores one where
     keptCount: 1,
   });
   await expect(listedIds(setup)).resolves.toEqual([first, second, third]);
-  const everything = await listOpportunities(ports, owner, groupId, lotStandings);
+  const everything = await listOpportunities(ports, owner, groupId, lotStatuses);
   expect(everything.map((item) => item.archive)).toEqual([null, null, null]);
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
     archive: null,

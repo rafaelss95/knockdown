@@ -108,7 +108,7 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   const active = await jsonOf<GroupLotsView>(client.get(groupPath));
   expect(active.list.matchCount).toBe(LOT_COUNT - 1);
   expect(active.archivedCount).toBe(1);
-  const archived = await jsonOf<GroupLotsView>(client.get(`${groupPath}?standing=archived`));
+  const archived = await jsonOf<GroupLotsView>(client.get(`${groupPath}?status=archived`));
   expect(archived.list.totalCount).toBe(LOT_COUNT - 1);
   expect(archived.list.page.items.map((item) => [item.opportunity.id, item.archive])).toEqual([
     [houseId, { archivedAt: expect.any(String), archivedByName: 'owner' }],

@@ -84,7 +84,7 @@ import {
 } from '#source/contract/requests';
 import { calendarDateOf } from '#source/domain/calendar';
 import { LotSource, PropertyKind } from '#source/domain/lot';
-import { LotStanding, lotStandings } from '#source/domain/lot-standing';
+import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
@@ -147,9 +147,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
     context.ports,
     context.actor,
     groupId,
-    lotStandings.filter(
-      (standing) => standing === LotStanding.ACTIVE || filter.standings.includes(standing),
-    ),
+    lotStatuses.filter((status) => status === LotStatus.ACTIVE || filter.statuses.includes(status)),
   );
   const activeItems = items.filter((item) => item.archive == null);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);

@@ -20,11 +20,11 @@ import {
   LotEditProblem,
   recordedFieldsOf,
 } from '#source/domain/lot-edit';
-import { LotStanding } from '#source/domain/lot-standing';
+import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { emptyRecordReading } from '#source/domain/record-reading';
 
-const activeStandings = [LotStanding.ACTIVE] as const;
+const activeStandings = [LotStatus.ACTIVE] as const;
 const MANUAL_ORIGIN = 'manual';
 const EDIT_ORIGIN = 'edit';
 
@@ -138,7 +138,7 @@ export async function listOpportunities(
   ports: Ports,
   actor: Person,
   groupId: string,
-  standings: readonly LotStanding[] = activeStandings,
+  statuses: readonly LotStatus[] = activeStandings,
 ): Promise<OpportunityListItem[]> {
   await requireGroup(ports, actor.id, groupId);
   const people = await ports.groups.members(groupId);
@@ -149,7 +149,7 @@ export async function listOpportunities(
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const items: OpportunityListItem[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
-    if (!standings.includes(standingOf(opportunity))) {
+    if (!statuses.includes(statusOf(opportunity))) {
       continue;
     }
     const votes = triageVotes.get(opportunity.id) ?? [];
@@ -229,8 +229,8 @@ export type LinkUpdate = {
   sourceLink: string;
 };
 
-export function standingOf(opportunity: Opportunity): LotStanding {
-  return opportunity.archive == null ? LotStanding.ACTIVE : LotStanding.ARCHIVED;
+export function statusOf(opportunity: Opportunity): LotStatus {
+  return opportunity.archive == null ? LotStatus.ACTIVE : LotStatus.ARCHIVED;
 }
 
 export type ArchiveNote = {

@@ -3,7 +3,7 @@ import { isActiveOnly } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
 import { LotOrder } from '#source/domain/list-order';
 import { isFloorNumber, PropertyKind } from '#source/domain/lot';
-import { LotStanding, lotStandings } from '#source/domain/lot-standing';
+import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
 
@@ -14,7 +14,7 @@ export {
   lotOrderList,
 } from '#source/application/list-filter';
 export { LotOrder } from '#source/domain/list-order';
-export { LotStanding } from '#source/domain/lot-standing';
+export { LotStatus } from '#source/domain/lot-status';
 
 export enum ListQueryName {
   AUCTION_DAYS = 'auctionDays',
@@ -34,13 +34,14 @@ export enum ListQueryName {
   MINIMUM_PRICE = 'minimumPrice',
   NEIGHBORHOOD = 'neighborhood',
   OLD_NEIGHBORHOOD = 'district',
+  OLD_STATUS = 'standing',
   ORDER = 'order',
   PAGE = 'page',
   PARKING = 'parking',
   SALE_TYPE = 'saleType',
   SEARCH = 'search',
-  STANDING = 'standing',
   STATE = 'state',
+  STATUS = 'status',
   UNKNOWN_KEPT = 'keepUnknown',
   VERDICT = 'verdict',
 }
@@ -58,8 +59,8 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendAll(query, ListQueryName.COLUMN, filter.columns);
   appendAll(query, ListQueryName.KIND, filter.kinds);
   appendAll(query, ListQueryName.SALE_TYPE, filter.saleTypes);
-  if (!isActiveOnly(filter.standings)) {
-    appendAll(query, ListQueryName.STANDING, filter.standings);
+  if (!isActiveOnly(filter.statuses)) {
+    appendAll(query, ListQueryName.STATUS, filter.statuses);
   }
   appendText(query, ListQueryName.STATE, filter.state);
   appendText(query, ListQueryName.CITY, filter.city);
@@ -141,8 +142,8 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
     searchText: (query.get(ListQueryName.SEARCH) ?? '').trim(),
-    standings: standingsFrom(query),
     state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),
+    statuses: statusesFrom(query),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
 }
@@ -214,9 +215,11 @@ function memberNamed<T extends string>(members: readonly T[], text: string | nul
   return members.find((member) => member === text) ?? null;
 }
 
-function standingsFrom(query: URLSearchParams): readonly LotStanding[] {
-  const standings = lotStandings.filter((standing) =>
-    query.getAll(ListQueryName.STANDING).includes(standing),
+function statusesFrom(query: URLSearchParams): readonly LotStatus[] {
+  const statuses = lotStatuses.filter((status) =>
+    [query.getAll(ListQueryName.STATUS), query.getAll(ListQueryName.OLD_STATUS)]
+      .flat()
+      .includes(status),
   );
-  return standings.length === 0 ? [LotStanding.ACTIVE] : standings;
+  return statuses.length === 0 ? [LotStatus.ACTIVE] : statuses;
 }
