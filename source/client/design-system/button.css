@@ -236,19 +236,22 @@
     transform var(--motion-press) var(--ease-press);
 }
 
-.filter-button:hover {
-  background: var(--color-neutral-100);
-}
-
 .filter-button:active {
   transform: scale(0.97);
 }
 
+.filter-button:not([data-state="active"]):hover {
+  background: var(--color-tint-neutral);
+}
+
 .filter-button[data-state="active"] {
   background: var(--color-surface);
-  border-color: var(--color-line);
   color: var(--color-text);
   font-weight: 600;
+}
+
+.filter-button[data-state="active"]:hover {
+  border-color: var(--color-control);
 }
 
 .card-handle {

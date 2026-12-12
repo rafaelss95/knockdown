@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { useState } from 'react';
 import { useFormEdit } from '#source/client/design-system/form-edit';
 import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/check-square.css';
@@ -43,6 +44,7 @@ export function Select(props: SelectProps): ReactNode {
 
 export function MultipleSelect(props: MultipleSelectProps): ReactNode {
   const markEdited = useFormEdit();
+  const [draft, setDraft] = useState<readonly string[] | null>(null);
   return (
     <BaseSelect.Root
       defaultValue={props.defaultValues}
@@ -50,13 +52,25 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
       modal={false}
       multiple
       name={props.name}
+      onOpenChange={(isOpen) => {
+        if (isOpen || draft == null) {
+          return;
+        }
+        setDraft(null);
+        props.onChange?.(draft);
+      }}
       onValueChange={(values) => {
         markEdited();
-        if (Array.isArray(values)) {
-          props.onChange?.(textsOf(values));
+        if (!Array.isArray(values)) {
+          return;
         }
+        if (props.values == null) {
+          props.onChange?.(textsOf(values));
+          return;
+        }
+        setDraft(textsOf(values));
       }}
-      value={props.values}
+      value={draft ?? props.values}
     >
       <SelectTrigger id={props.id} isActive={props.isActive} label={props.label} look={props.look}>
         <BaseSelect.Value className="select-value">

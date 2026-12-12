@@ -1,8 +1,15 @@
 .select-trigger[data-look="chip"][data-active] {
   background: var(--color-surface);
-  border-color: var(--color-line);
   color: var(--color-text);
   font-weight: 600;
+}
+
+.select-trigger[data-look="chip"][data-active]:not(:hover, [data-popup-open]) {
+  border-color: var(--color-line);
+}
+
+.select-trigger[data-look="chip"][data-active]:is(:hover, [data-popup-open]) {
+  border-color: var(--color-control);
 }
 
 .select-trigger {
@@ -87,9 +94,8 @@
   width: auto;
 }
 
-.select-trigger[data-look="chip"]:hover,
-.select-trigger[data-look="chip"][data-popup-open] {
-  background: var(--color-neutral-100);
+.select-trigger[data-look="chip"]:not([data-active]):is(:hover, [data-popup-open]) {
+  background: var(--color-tint-neutral);
 }
 
 .select-trigger[data-look="inline"] .select-icon,

@@ -472,7 +472,7 @@ The field shows the names in a Base UI Autocomplete wrapped by the design system
 
 An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the funnel and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive`, `POST /api/groups/:groupId/restore`, and `POST /api/groups/:groupId/classify` take from 1 to 200 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. Archiving keeps the lots already archived and restoring keeps the active ones, and both answer how many changed.
 
-The list of lots has a status filter with active and archived lots, which a member can combine. It starts on active lots and writes `status=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons. While a choice holds an archived lot, the selection bar offers to restore instead of to classify, and to archive only when it also holds active lots. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
+The list of lots has a status filter with active and archived lots, which a member can combine. It starts on active lots and writes `status=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons. With only active lots chosen, the selection bar offers to classify and to archive. With only archived lots, it offers to restore. With both, classify and archive stay disabled and say that the choice mixes them. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
 
 Why: the old screens ask to clear a long list without losing what the group learned. Keeping the column means restoring a lot puts it back where the group left it, and refusing the whole request keeps a bulk action from moving only part of the selection. The owner asked for archived lots as a filter of the same list instead of a page of their own, so the filters, the search, and the batch actions work on them too.
 
@@ -603,6 +603,12 @@ Why: the app and the Worker share the contract, but during a release an open tab
 Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/ports.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script of the app may reach 220 kB compressed, since the domain modules it loads for their enums now carry the schemas.
 
 Why: a type and its schema written apart said the same thing twice and could drift. With the schema as the source, the check of an answer and the type the code uses cannot differ.
+
+### D-102 The address is the source of truth of the app
+
+Every state of a screen that a person could want to send lives in the address: the route, the group, the filters, the order, and the dialog that is open (D-96). The screen reads that state from the address, and every change that matters goes through a navigation. A component keeps local state only for what is not worth a link, such as the choices of a dropdown before it closes or the text being typed, and a dropdown of filters applies its choices once it closes.
+
+Why: a member can share a link to a list with filters or to an open dialog, and whoever opens it, or reloads the page, sees the same thing. One place holds the state, so the screen and the address never disagree.
 
 ## Inputs needed from the owner
 
