@@ -15,6 +15,7 @@ import {
   lotOrderLabel,
   notificationTitle,
   funnelColumnLabel,
+  problemTexts,
   propertyKindLabel,
 } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
@@ -70,6 +71,18 @@ async function newLot(
   groupId: string,
 ): Promise<string> {
   return newHouse(apiClient(worker.ports), `/api/groups/${groupId}`);
+}
+
+async function openedLongList(): Promise<void> {
+  const groupId = await longListGroup();
+  vi.stubGlobal('IntersectionObserver', ReachedObserver);
+  openApplication(`/groups/${groupId}`);
+  await waitFor(
+    () => {
+      expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
+    },
+    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
+  );
 }
 
 async function longListGroup(): Promise<string> {
@@ -179,15 +192,7 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
 });
 
 test('pages through a long list as it scrolls', async () => {
-  const groupId = await longListGroup();
-  vi.stubGlobal('IntersectionObserver', ReachedObserver);
-  openApplication(`/groups/${groupId}`);
-  await waitFor(
-    () => {
-      expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
-    },
-    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
-  );
+  await openedLongList();
   expect(screen.queryByText(copy.lot.loadingMore)).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -223,6 +228,19 @@ test(
       },
       { timeout: RETRY_TIMEOUT_IN_MILLISECONDS },
     );
+  },
+  RETRY_TEST_TIMEOUT_IN_MILLISECONDS,
+);
+
+test(
+  'refuses a batch above the limit with a toast and sends nothing',
+  async () => {
+    await openedLongList();
+    fireEvent.click(screen.getByRole('button', { name: copy.action.select }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
+    fireEvent.click(screen.getByRole('button', { name: copy.action.archive }));
+    await expect(screen.findByText(problemTexts.selection ?? '')).resolves.toBeVisible();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   },
   RETRY_TEST_TIMEOUT_IN_MILLISECONDS,
 );

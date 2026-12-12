@@ -31,6 +31,7 @@ import {
 } from '#source/domain/group';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
+import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { LotStatus } from '#source/domain/lot-status';
 import {
   NoticeKind,
@@ -922,7 +923,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'same-column': 'O card já está nessa coluna.',
   scope: 'Descreva o que o profissional revisou.',
   'search-name': 'Dê um nome para a busca.',
-  selection: 'Escolha de 1 a 200 lotes deste grupo, sem repetir.',
+  selection: `Escolha até ${String(MAXIMUM_SELECTED_COUNT)} lotes de cada vez, todos deste grupo e sem repetir.`,
   'share-mode': 'Escolha como dividir as cotas.',
   'signed-out': 'A sua sessão terminou. Entre de novo para continuar.',
   source: 'Um custo confirmado precisa da fonte.',

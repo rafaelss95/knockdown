@@ -1,4 +1,4 @@
-const MAXIMUM_SELECTED_COUNT = 200;
+export const MAXIMUM_SELECTED_COUNT = 50;
 
 export enum SelectionProblem {
   ARCHIVED = 'archived',

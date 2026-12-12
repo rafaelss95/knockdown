@@ -32,6 +32,7 @@ import { LotNames } from '#source/client/features/common/moved-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { FunnelColumn } from '#source/domain/funnel';
+import { MAXIMUM_SELECTED_COUNT, SelectionProblem } from '#source/domain/lot-selection';
 
 const MoveForm = lazy(async () =>
   import('#source/client/features/lots/move-form').then((module) => ({ default: module.MoveForm })),
@@ -111,6 +112,13 @@ export function useLotActions(
     }
     await move(to, formText(form, 'reason'));
   };
+  const isRefusedAsTooMany = (): boolean => {
+    if (opportunityIds.length <= MAXIMUM_SELECTED_COUNT) {
+      return false;
+    }
+    setProblems([SelectionProblem.SELECTION]);
+    return true;
+  };
   const feedback = (
     <>
       {isMoving ? null : <ProblemList problems={problems} />}
@@ -162,13 +170,20 @@ export function useLotActions(
     busyAction,
     feedback,
     handleArchive: () => {
-      setIsArchiveAsked(true);
+      if (!isRefusedAsTooMany()) {
+        setIsArchiveAsked(true);
+      }
     },
     handleMove: () => {
-      setProblems([]);
-      setIsMoving(true);
+      if (!isRefusedAsTooMany()) {
+        setProblems([]);
+        setIsMoving(true);
+      }
     },
     handleRestore: () => {
+      if (isRefusedAsTooMany()) {
+        return;
+      }
       void run(
         LotAction.RESTORE,
         async () => restoreLots(target.groupId, opportunityIds),
