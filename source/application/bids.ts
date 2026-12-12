@@ -5,7 +5,7 @@ import type { ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { auditStamp } from '#source/application/audit';
-import { settleOpportunity } from '#source/application/pipeline-automation';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';

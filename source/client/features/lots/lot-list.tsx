@@ -8,7 +8,7 @@ import {
   copy,
   lotNumberText,
   outcomeLabel,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   selectLotText,
   stageLabel,
   verdictLabel,
@@ -342,7 +342,7 @@ function verdictWord(item: OpportunityListItem): string {
 }
 
 function notesText(item: OpportunityListItem): string {
-  return `${outcomeLabel(item.triage.outcome)} · ${pipelineColumnLabel(item.opportunity.pipelineColumn)}`;
+  return `${outcomeLabel(item.triage.outcome)} · ${funnelColumnLabel(item.opportunity.funnelColumn)}`;
 }
 
 type ArchivedMarkProps = { archive: ArchiveNote };

@@ -1,66 +1,64 @@
 import { useState } from 'react';
-import type { CardDrag } from '#source/client/features/pipeline/card-drag';
+import type { CardDrag } from '#source/client/features/funnel/card-drag';
 import type { OpportunityListItem } from '#source/contract/shared';
 import { moveCard } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import { pipelineRuleLabel, copy, movedText } from '#source/client/copy';
-import { useCardDrag } from '#source/client/features/pipeline/card-drag';
+import { funnelRuleLabel, copy, movedText } from '#source/client/copy';
+import { useCardDrag } from '#source/client/features/funnel/card-drag';
 import { lotTitle } from '#source/client/lot-summary';
-import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
+import { movesAskingReason, FunnelColumn } from '#source/domain/funnel';
 
-export const pipelineLanes: readonly PipelineLane[] = [
+export const funnelLanes: readonly FunnelLane[] = [
   {
-    columns: [PipelineColumn.DISCOVERED],
-    label: copy.pipeline.laneTriage,
-    note: pipelineRuleLabel(PipelineColumn.DISCOVERED),
-    target: PipelineColumn.DISCOVERED,
+    columns: [FunnelColumn.DISCOVERED],
+    label: copy.funnel.laneTriage,
+    note: funnelRuleLabel(FunnelColumn.DISCOVERED),
+    target: FunnelColumn.DISCOVERED,
   },
   {
-    columns: [PipelineColumn.IN_ANALYSIS, PipelineColumn.DILIGENCE],
-    label: copy.pipeline.laneAnalysis,
-    note: copy.pipeline.laneAnalysisNote,
-    target: PipelineColumn.IN_ANALYSIS,
+    columns: [FunnelColumn.IN_ANALYSIS, FunnelColumn.DILIGENCE],
+    label: copy.funnel.laneAnalysis,
+    note: copy.funnel.laneAnalysisNote,
+    target: FunnelColumn.IN_ANALYSIS,
   },
   {
-    columns: [PipelineColumn.READY_TO_BID],
-    label: copy.pipeline.laneReady,
-    note: pipelineRuleLabel(PipelineColumn.READY_TO_BID),
-    target: PipelineColumn.READY_TO_BID,
+    columns: [FunnelColumn.READY_TO_BID],
+    label: copy.funnel.laneReady,
+    note: funnelRuleLabel(FunnelColumn.READY_TO_BID),
+    target: FunnelColumn.READY_TO_BID,
   },
   {
-    columns: [PipelineColumn.BID_PLACED, PipelineColumn.WON],
-    label: copy.pipeline.laneBid,
-    note: copy.pipeline.laneBidNote,
-    target: PipelineColumn.BID_PLACED,
+    columns: [FunnelColumn.BID_PLACED, FunnelColumn.WON],
+    label: copy.funnel.laneBid,
+    note: copy.funnel.laneBidNote,
+    target: FunnelColumn.BID_PLACED,
   },
 ];
-const discardedLane: PipelineLane = {
-  columns: [PipelineColumn.DISCARDED],
-  label: copy.pipeline.discardedLots,
-  note: pipelineRuleLabel(PipelineColumn.DISCARDED),
-  target: PipelineColumn.DISCARDED,
+const discardedLane: FunnelLane = {
+  columns: [FunnelColumn.DISCARDED],
+  label: copy.funnel.discardedLots,
+  note: funnelRuleLabel(FunnelColumn.DISCARDED),
+  target: FunnelColumn.DISCARDED,
 };
 
-function laneOf(column: PipelineColumn): PipelineLane {
-  return pipelineLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
+function laneOf(column: FunnelColumn): FunnelLane {
+  return funnelLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
 }
 
-export function usePipelineMoves(
+export function useFunnelMoves(
   items: readonly OpportunityListItem[],
   onMoved: () => void,
-): PipelineMoves {
-  const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, PipelineColumn>>(
-    new Map(),
-  );
+): FunnelMoves {
+  const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, FunnelColumn>>(new Map());
   const [pending, setPending] = useState<PendingMove | null>(null);
   const [chooserId, setChooserId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [arrivedId, setArrivedId] = useState<string | null>(null);
   const [problems, setProblems] = useState<CardProblems | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const columnOf = (item: OpportunityListItem): PipelineColumn =>
-    placedColumns.get(item.opportunity.id) ?? item.opportunity.pipelineColumn;
-  const place = (opportunityId: string, column: PipelineColumn | null): void => {
+  const columnOf = (item: OpportunityListItem): FunnelColumn =>
+    placedColumns.get(item.opportunity.id) ?? item.opportunity.funnelColumn;
+  const place = (opportunityId: string, column: FunnelColumn | null): void => {
     setPlacedColumns((columns) => {
       const next = new Map(columns);
       if (column == null) {
@@ -73,7 +71,7 @@ export function usePipelineMoves(
   };
   const move = async (
     item: OpportunityListItem,
-    to: PipelineColumn,
+    to: FunnelColumn,
     reason: string,
   ): Promise<void> => {
     const opportunityId = item.opportunity.id;
@@ -88,7 +86,7 @@ export function usePipelineMoves(
     }
     try {
       const view = await moveCard(opportunityId, { reason, to });
-      const column = view.opportunity.pipelineColumn;
+      const column = view.opportunity.funnelColumn;
       setPending(null);
       setArrivedId(opportunityId);
       place(opportunityId, column);
@@ -102,7 +100,7 @@ export function usePipelineMoves(
       setBusyId(null);
     }
   };
-  const request = (item: OpportunityListItem, to: PipelineColumn): void => {
+  const request = (item: OpportunityListItem, to: FunnelColumn): void => {
     const isAsking = movesAskingReason[columnOf(item)].some((column) => column === to);
     if (!isAsking) {
       void move(item, to, '');
@@ -154,31 +152,31 @@ export function usePipelineMoves(
   };
 }
 
-export type PipelineLane = {
-  columns: readonly PipelineColumn[];
+export type FunnelLane = {
+  columns: readonly FunnelColumn[];
   label: string;
   note: string;
-  target: PipelineColumn;
+  target: FunnelColumn;
 };
 
-export type PipelineMoves = {
+export type FunnelMoves = {
   announcement: () => string;
   arrivedId: () => string | null;
   busyId: () => string | null;
   chooserId: () => string | null;
   closeChooser: () => void;
   closeReason: () => void;
-  columnOf: (item: OpportunityListItem) => PipelineColumn;
+  columnOf: (item: OpportunityListItem) => FunnelColumn;
   drag: CardDrag;
-  isDropTarget: (column: PipelineColumn, laneColumns: readonly PipelineColumn[]) => boolean;
-  itemsIn: (column: PipelineColumn) => readonly OpportunityListItem[];
-  move: (item: OpportunityListItem, to: PipelineColumn, reason: string) => Promise<void>;
+  isDropTarget: (column: FunnelColumn, laneColumns: readonly FunnelColumn[]) => boolean;
+  itemsIn: (column: FunnelColumn) => readonly OpportunityListItem[];
+  move: (item: OpportunityListItem, to: FunnelColumn, reason: string) => Promise<void>;
   pending: () => PendingMove | null;
   problemsOf: (opportunityId: string) => readonly string[];
-  request: (item: OpportunityListItem, to: PipelineColumn) => void;
+  request: (item: OpportunityListItem, to: FunnelColumn) => void;
   toggleChooser: (opportunityId: string) => void;
 };
 
 type CardProblems = { opportunityId: string; problems: readonly string[] };
 
-type PendingMove = { opportunityId: string; to: PipelineColumn };
+type PendingMove = { opportunityId: string; to: FunnelColumn };

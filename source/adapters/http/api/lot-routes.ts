@@ -20,14 +20,14 @@ import {
 import { joinDeal, setDealTerms, setShareMode, updateDealMember } from '#source/application/deal';
 import { recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
-import { simulateGroup } from '#source/application/group-simulation';
-import { recordLotField } from '#source/application/lot-fields';
-import { editLot, updateDocuments } from '#source/application/opportunities';
 import {
   moveCard,
   resumeAutomaticMoves,
   undoAutomaticMove,
-} from '#source/application/pipeline-moves';
+} from '#source/application/funnel-moves';
+import { simulateGroup } from '#source/application/group-simulation';
+import { recordLotField } from '#source/application/lot-fields';
+import { editLot, updateDocuments } from '#source/application/opportunities';
 import { saveRecordReading } from '#source/application/record-reading';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import {

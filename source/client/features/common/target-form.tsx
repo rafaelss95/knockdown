@@ -3,7 +3,7 @@ import { lazy } from 'react';
 import type { ButtonTone } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
-import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
+import { saveAssumptions, settleFunnel } from '#source/client/api/groups';
 import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -27,14 +27,14 @@ export function TargetForm(props: TargetFormProps): ReactNode {
     };
     const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
     if (isSaved) {
-      await settlePipeline(props.groupId);
+      await settleFunnel(props.groupId);
     }
     return isSaved;
   };
   const suggested = defaultAssumptions().targetReturnInBasisPoints;
   return (
     <FormDialog
-      description={copy.pipeline.pausedRule}
+      description={copy.funnel.pausedRule}
       doneText={copy.verdict.targetSaved}
       isSaving={action.isSaving()}
       onSubmit={submit}

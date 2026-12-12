@@ -3,6 +3,7 @@ import type { LotAnalysis } from '#source/application/analysis';
 import type { GroupBid } from '#source/application/bids';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
 import type { DiscardNote } from '#source/application/discard-notes';
+import type { FeedEntry } from '#source/application/funnel-moves';
 import type { SimulatedGroup } from '#source/application/group-simulation';
 import type {
   AcceptedInvitation,
@@ -16,7 +17,6 @@ import type { SelectionResult } from '#source/application/lot-archive';
 import type { NotificationList } from '#source/application/notifications';
 import type { LinkUpdate, OpportunityListItem } from '#source/application/opportunities';
 import type { GroupDetails } from '#source/application/people';
-import type { FeedEntry } from '#source/application/pipeline-moves';
 import type {
   Digest,
   GroupAssumptions,
@@ -35,12 +35,12 @@ import type { Debt } from '#source/domain/debt';
 import type { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
+import type { FunnelColumn } from '#source/domain/funnel';
 import type { GroupRole, ShareMode } from '#source/domain/group';
 import type { ListSearch } from '#source/domain/list-search';
 import type { LotField, LotFieldValue, SavedSearch } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
 import type { PilotMetrics } from '#source/domain/pilot-metrics';
-import type { PipelineColumn } from '#source/domain/pipeline';
 import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
 import type { ProfessionalReview } from '#source/domain/review';
@@ -68,7 +68,7 @@ export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
 
 export type BidsView = { bids: readonly GroupBid[] };
 
-export type PipelineView = {
+export type FunnelView = {
   discards: readonly DiscardNote[];
   group: PurchaseGroup;
   isAdmin: boolean;
@@ -193,7 +193,7 @@ export type PersonView = { person: Person };
 
 export type LotSelectionRequest = { opportunityIds: readonly string[] };
 
-export type MoveRequest = { reason: string; to: PipelineColumn };
+export type MoveRequest = { reason: string; to: FunnelColumn };
 
 export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 

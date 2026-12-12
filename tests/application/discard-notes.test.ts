@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
+import { automaticActivity } from '#source/application/funnel-automation';
+import { moveCard } from '#source/application/funnel-moves';
 import { importLots } from '#source/application/list-import';
 import { archiveLots } from '#source/application/lot-archive';
-import { automaticActivity } from '#source/application/pipeline-automation';
-import { moveCard } from '#source/application/pipeline-moves';
 import { ActivityKind } from '#source/domain/activity';
-import { MoveReason, PipelineColumn } from '#source/domain/pipeline';
+import { MoveReason, FunnelColumn } from '#source/domain/funnel';
 import { ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
@@ -26,17 +26,17 @@ test('says why each lot in the discarded column is there and leaves the others o
   if (byMember == null || byVerdict == null || kept == null) {
     throw new RangeError('missing lots');
   }
-  await moveCard(ports, owner, byMember.id, PipelineColumn.DISCARDED, 'Too far from the beach');
+  await moveCard(ports, owner, byMember.id, FunnelColumn.DISCARDED, 'Too far from the beach');
   const now = ports.clock();
   await ports.opportunities.update(
-    { ...byVerdict, pipelineColumn: PipelineColumn.DISCARDED, updatedAt: now },
+    { ...byVerdict, funnelColumn: FunnelColumn.DISCARDED, updatedAt: now },
     { at: now, by: null },
   );
   await ports.activities.add(
     automaticActivity(byVerdict, ActivityKind.CARD_MOVED, now, {
-      from: byVerdict.pipelineColumn,
+      from: byVerdict.funnelColumn,
       reason: MoveReason.VERDICT_LOSS,
-      to: PipelineColumn.DISCARDED,
+      to: FunnelColumn.DISCARDED,
     }),
   );
   const notes = await discardNotes(ports, owner, group.id);

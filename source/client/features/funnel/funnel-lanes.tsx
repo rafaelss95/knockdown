@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
-import type { PipelineLane, PipelineMoves } from '#source/client/features/pipeline/pipeline-moves';
+import type { FunnelLane, FunnelMoves } from '#source/client/features/funnel/funnel-moves';
 import type { FormSubmit } from '#source/client/forms';
-import type { PipelineView } from '#source/contract/api';
+import type { FunnelView } from '#source/contract/api';
 import type { OpportunityListItem } from '#source/contract/shared';
 import {
   copy,
@@ -12,7 +12,7 @@ import {
   moveCardLabel,
   moveReasonLabel,
   classificationTitle,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   verdictLabel,
 } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
@@ -52,13 +52,13 @@ import {
 import { ClassifiedLots } from '#source/client/features/common/classified-lots';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
-import { pipelineLanes } from '#source/client/features/pipeline/pipeline-moves';
-import { StageDeadline } from '#source/client/features/pipeline/stage-deadline';
+import { funnelLanes } from '#source/client/features/funnel/funnel-moves';
+import { StageDeadline } from '#source/client/features/funnel/stage-deadline';
 import { moneyOrDash } from '#source/client/format';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
-import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline';
+import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
 
 enum CardLook {
@@ -67,13 +67,13 @@ enum CardLook {
   SHEET = 'sheet',
 }
 
-export function PipelineLanes(props: PipelineLanesProps): ReactNode {
+export function FunnelLanes(props: FunnelLanesProps): ReactNode {
   return (
     <>
       <LiveRegion>{props.moves.announcement()}</LiveRegion>
       <Kanban isDragging={props.moves.drag.draggedId() != null}>
-        {pipelineLanes.map((lane) => (
-          <PipelineLaneSection key={lane.target} lane={lane} moves={props.moves} />
+        {funnelLanes.map((lane) => (
+          <FunnelLaneSection key={lane.target} lane={lane} moves={props.moves} />
         ))}
       </Kanban>
       <ReasonDialog items={props.items} moves={props.moves} />
@@ -81,7 +81,7 @@ export function PipelineLanes(props: PipelineLanesProps): ReactNode {
   );
 }
 
-export function PipelinePause(props: PipelinePauseProps): ReactNode {
+export function FunnelPause(props: FunnelPauseProps): ReactNode {
   return (
     <Callout
       action={
@@ -99,12 +99,12 @@ export function PipelinePause(props: PipelinePauseProps): ReactNode {
       icon={PauseIcon}
       tone={Tone.WARNING}
     >
-      {copy.pipeline.paused}
+      {copy.funnel.paused}
     </Callout>
   );
 }
 
-function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
+function FunnelLaneSection(props: FunnelLaneProps): ReactNode {
   const { lane } = props;
   const items = lane.columns.flatMap((column) => props.moves.itemsIn(column));
   const isTarget = props.moves.isDropTarget(lane.target, lane.columns);
@@ -113,13 +113,13 @@ function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
       columnId={lane.target}
       count={items.length}
       isDropTarget={isTarget}
-      isHighlighted={lane.target === PipelineColumn.READY_TO_BID}
+      isHighlighted={lane.target === FunnelColumn.READY_TO_BID}
       label={lane.label}
       note={lane.note}
     >
       <KanbanCards>
         {items.map((item) => (
-          <PipelineCard
+          <FunnelCard
             item={item}
             key={item.opportunity.id}
             look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
@@ -135,7 +135,7 @@ function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
 
 export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
-  const items = props.moves.itemsIn(PipelineColumn.DISCARDED);
+  const items = props.moves.itemsIn(FunnelColumn.DISCARDED);
   return (
     <>
       <Button
@@ -153,19 +153,19 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         route="discarded"
-        title={copy.pipeline.discardedLots}
+        title={copy.funnel.discardedLots}
       >
         {items.length === 0 ? (
           <EmptyState
             icon={StopIcon}
-            text={copy.pipeline.discardedEmptyText}
-            title={copy.pipeline.discardedEmpty}
+            text={copy.funnel.discardedEmptyText}
+            title={copy.funnel.discardedEmpty}
             tone={EmptyTone.QUIET}
           />
         ) : (
           <KanbanCards>
             {items.map((item) => (
-              <PipelineCard
+              <FunnelCard
                 item={item}
                 key={item.opportunity.id}
                 look={CardLook.SHEET}
@@ -182,7 +182,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
   );
 }
 
-function PipelineCard(props: PipelineCardProps): ReactNode {
+function FunnelCard(props: FunnelCardProps): ReactNode {
   const handle = useRef<HTMLButtonElement | null>(null);
   const opportunityId = props.item.opportunity.id;
   const { lot } = props.item.opportunity;
@@ -224,7 +224,7 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
           props.moves.closeChooser();
         }}
       >
-        {pipelineColumns
+        {funnelColumns
           .filter((column) => column !== current)
           .map((column) => (
             <MenuAction
@@ -233,7 +233,7 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
                 props.moves.request(props.item, column);
               }}
             >
-              {pipelineColumnLabel(column)}
+              {funnelColumnLabel(column)}
             </MenuAction>
           ))}
       </AnchoredMenu>
@@ -247,7 +247,7 @@ function discardText(note: DiscardNote | null): string | null {
     return null;
   }
   if (note.automaticReason != null) {
-    return `${copy.pipeline.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
+    return `${copy.funnel.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
   }
   return note.movedByName == null ? null : discardedByText(note.movedByName, note.reasonText ?? '');
 }
@@ -260,7 +260,7 @@ function CardBody(props: CardBodyProps): ReactNode {
       return (
         <>
           <CardSummary item={props.item} />
-          <Badge tone={BadgeTone.NEUTRAL}>{pipelineColumnLabel(props.column)}</Badge>
+          <Badge tone={BadgeTone.NEUTRAL}>{funnelColumnLabel(props.column)}</Badge>
         </>
       );
     case CardLook.SHEET:
@@ -368,10 +368,10 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
   );
 }
 
-type PipelineLaneProps = { lane: PipelineLane; moves: PipelineMoves };
+type FunnelLaneProps = { lane: FunnelLane; moves: FunnelMoves };
 
 type CardBodyProps = {
-  column: PipelineColumn;
+  column: FunnelColumn;
   item: OpportunityListItem;
   look: CardLook;
   note: string | null;
@@ -379,23 +379,23 @@ type CardBodyProps = {
 
 type CardSummaryProps = { item: OpportunityListItem };
 
-type DiscardNote = PipelineView['discards'][number];
+type DiscardNote = FunnelView['discards'][number];
 
-type DiscardedLotsProps = { moves: PipelineMoves; notes: readonly DiscardNote[] };
+type DiscardedLotsProps = { moves: FunnelMoves; notes: readonly DiscardNote[] };
 
-type PipelineCardProps = {
+type FunnelCardProps = {
   item: OpportunityListItem;
   look: CardLook;
-  moves: PipelineMoves;
+  moves: FunnelMoves;
   note: string | null;
 };
 
-type ReasonDialogProps = { items: readonly OpportunityListItem[]; moves: PipelineMoves };
+type ReasonDialogProps = { items: readonly OpportunityListItem[]; moves: FunnelMoves };
 
-type PipelineLanesProps = { items: readonly OpportunityListItem[]; moves: PipelineMoves };
+type FunnelLanesProps = { items: readonly OpportunityListItem[]; moves: FunnelMoves };
 
-type PipelinePauseProps = {
-  assumptions: PipelineView['group']['assumptions'];
+type FunnelPauseProps = {
+  assumptions: FunnelView['group']['assumptions'];
   groupId: string;
   isAdmin: boolean;
   onChanged: () => void;

@@ -11,7 +11,7 @@ import type {
   ListingReadingView,
   ListSearchesView,
   NeighborhoodsView,
-  PipelineView,
+  FunnelView,
   SelectionResultView,
   SettingsView,
   SettleView,
@@ -27,6 +27,8 @@ import { assumedLotCount } from '#source/application/analysis';
 import { groupBids } from '#source/application/bids';
 import { buildDigest } from '#source/application/digest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
+import { settleTriage } from '#source/application/funnel-automation';
+import { activityFeed, classifyLots } from '#source/application/funnel-moves';
 import { keptImportFileIds } from '#source/application/import-files';
 import {
   cancelInvitation,
@@ -62,8 +64,6 @@ import {
   showGroup,
 } from '#source/application/people';
 import { groupPilotMetrics } from '#source/application/pilot';
-import { settleTriage } from '#source/application/pipeline-automation';
-import { activityFeed, classifyLots } from '#source/application/pipeline-moves';
 import { groupNeighborhoods } from '#source/application/places';
 import { groupDecisions } from '#source/application/votes';
 import { endpoints } from '#source/contract/endpoints';
@@ -91,7 +91,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.groups, groups),
   route(endpoints.createGroup, newGroup),
   route(endpoints.groupLots, groupLots),
-  route(endpoints.pipeline, pipeline),
+  route(endpoints.funnel, funnel),
   route(endpoints.bids, bids),
   route(endpoints.settings, settings),
   route(endpoints.inviteMember, invite),
@@ -112,7 +112,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.saveRule, rule),
   route(endpoints.saveAssumptions, assumptions),
   route(endpoints.createLot, newLot),
-  route(endpoints.settlePipeline, settle),
+  route(endpoints.settleFunnel, settle),
   route(endpoints.sendListPart, importPart),
   route(endpoints.finishImport, finishImport),
 ];
@@ -171,10 +171,10 @@ async function groupLots(context: ApiContext): Promise<Response> {
   return jsonResponse(view);
 }
 
-async function pipeline(context: ApiContext): Promise<Response> {
+async function funnel(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
-  const view: PipelineView = {
+  const view: FunnelView = {
     discards: await discardNotes(context.ports, context.actor, groupId),
     group,
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),

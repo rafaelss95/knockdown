@@ -23,8 +23,8 @@ import {
   occupancyLabel,
   outcomeLabel,
   paymentMethodLabel,
-  pipelineColumnLabel,
-  pipelineRuleLabel,
+  funnelColumnLabel,
+  funnelRuleLabel,
   professionLabel,
   propertyKindLabel,
   purchaseStructureLabel,
@@ -46,6 +46,7 @@ import { DebtKind, DebtPayer, DebtPeriod, DebtPaymentStatus } from '#source/doma
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
+import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import {
   BindingLimit,
   GroupProblem,
@@ -54,7 +55,6 @@ import {
   ShareMode,
 } from '#source/domain/group';
 import { LotField, PropertyKind } from '#source/domain/lot';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import { Profession } from '#source/domain/review';
 import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms';
 import { TaskEffect, TaskKind } from '#source/domain/tasks';
@@ -88,8 +88,8 @@ test('names every value of every list with its own label in words', () => {
     labelProblems('activity', ActivityKind, activityLabel),
     labelProblems('bid status', BidProgressStatus, bidProgressStatusLabel),
     labelProblems('binding limit', BindingLimit, bindingLabel),
-    labelProblems('pipeline column', PipelineColumn, pipelineColumnLabel),
-    labelProblems('pipeline rule', PipelineColumn, pipelineRuleLabel),
+    labelProblems('funnel column', FunnelColumn, funnelColumnLabel),
+    labelProblems('funnel rule', FunnelColumn, funnelRuleLabel),
     labelProblems('checklist item', ChecklistItem, checklistLabel),
     labelProblems('checklist status', ChecklistAnswerStatus, checklistAnswerStatusLabel),
     labelProblems('cost group', CostGroup, costGroupLabel),

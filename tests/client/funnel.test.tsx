@@ -6,13 +6,13 @@ import {
   decisionRuleLabel,
   discardedByText,
   classificationTitle,
-  pipelineColumnLabel,
-  pipelineRuleLabel,
+  funnelColumnLabel,
+  funnelRuleLabel,
   propertyKindLabel,
 } from '#source/client/copy';
 import { DecisionRule } from '#source/domain/decision';
+import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
@@ -34,7 +34,7 @@ const FAR_IN_PIXELS = 120;
 const NEAR_IN_PIXELS = 2;
 
 test('drags a card forward to the column under the pointer', async () => {
-  const { handle } = await openedPipeline();
+  const { handle } = await openedFunnel();
   expect(handle.closest('li')).toHaveTextContent(
     /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
   );
@@ -52,14 +52,14 @@ test('drags a card forward to the column under the pointer', async () => {
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
   await expect(screen.findByText(copy.import.dropHere)).resolves.toBeVisible();
-  expect(columnNamed(copy.pipeline.laneAnalysis)).toHaveAttribute('data-drop-target', 'true');
+  expect(columnNamed(copy.funnel.laneAnalysis)).toHaveAttribute('data-drop-target', 'true');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.pointerUp(window);
   fireEvent.click(handle);
   expect(screen.queryByRole('menu')).toBeNull();
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.pipeline.laneTriage)).queryByRole('link', {
+      within(columnNamed(copy.funnel.laneTriage)).queryByRole('link', {
         name: containing(sampleAddress),
       }),
     ).toBeNull();
@@ -74,7 +74,7 @@ test('drags a card forward to the column under the pointer', async () => {
 });
 
 test('lifts the dragged card under the pointer and springs it back when it stays', async () => {
-  const { handle } = await openedPipeline();
+  const { handle } = await openedFunnel();
   const card = handle.closest('li') ?? document.body;
   pointAt('discovered');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
@@ -93,7 +93,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
     expect(card.style.transform).not.toContain('translateX');
   });
   expect(
-    within(columnNamed(copy.pipeline.laneTriage)).getByRole('link', {
+    within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
       name: containing(sampleAddress),
     }),
   ).toBeVisible();
@@ -106,9 +106,9 @@ test('lifts the dragged card under the pointer and springs it back when it stays
 });
 
 test('asks why before a card is discarded and lists it under Descartados', async () => {
-  const { handle, people } = await openedPipeline();
+  const { handle, people } = await openedFunnel();
   expect(
-    screen.queryByRole('heading', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
+    screen.queryByRole('heading', { name: funnelColumnLabel(FunnelColumn.DISCARDED) }),
   ).toBeNull();
   pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
@@ -129,7 +129,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
   const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
   fireEvent.click(discarded);
   const sheet = await loadedDialog(
-    await screen.findByRole('dialog', { name: copy.pipeline.discardedLots }),
+    await screen.findByRole('dialog', { name: copy.funnel.discardedLots }),
   );
   const discardedCard = within(sheet)
     .getByRole('link', { name: containing(sampleAddress) })
@@ -146,41 +146,41 @@ test('asks why before a card is discarded and lists it under Descartados', async
 });
 
 test('groups analysis and diligence in one lane and names the stage of each card', async () => {
-  const { handle } = await openedPipeline();
+  const { handle } = await openedFunnel();
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
   ).toEqual([
-    copy.pipeline.laneTriage,
-    copy.pipeline.laneAnalysis,
-    copy.pipeline.laneReady,
-    copy.pipeline.laneBid,
+    copy.funnel.laneTriage,
+    copy.funnel.laneAnalysis,
+    copy.funnel.laneReady,
+    copy.funnel.laneBid,
   ]);
-  expect(columnCount(copy.pipeline.laneAnalysis)).toBe('0');
+  expect(columnCount(copy.funnel.laneAnalysis)).toBe('0');
   fireEvent.click(handle);
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.laneAnalysis }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.pipeline.laneAnalysis)).getByText(copy.pipeline.laneAnalysis, {
+      within(columnNamed(copy.funnel.laneAnalysis)).getByText(copy.funnel.laneAnalysis, {
         selector: '.badge',
       }),
     ).toBeVisible();
   });
-  expect(columnCount(copy.pipeline.laneAnalysis)).toBe('1');
+  expect(columnCount(copy.funnel.laneAnalysis)).toBe('1');
   expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
   await expect(
-    screen.findByRole('heading', { name: copy.pipeline.discardedEmpty }),
+    screen.findByRole('heading', { name: copy.funnel.discardedEmpty }),
   ).resolves.toBeVisible();
   expect(screen.getByText(/podem? trazer qualquer um de volta/u)).toBeVisible();
 });
 
 test('moves a card without dragging and puts it back when the move fails', async () => {
-  const { handle } = await openedPipeline();
+  const { handle } = await openedFunnel();
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
   const menu = await screen.findByRole('menu', { name: copy.action.moveTo });
   expect(
-    within(menu).queryByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+    within(menu).queryByRole('menuitem', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   ).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(handle);
@@ -197,10 +197,10 @@ test('moves a card without dragging and puts it back when the move fails', async
     }),
   );
   fireEvent.click(handle);
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.laneAnalysis }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.pipeline.laneTriage)).getByRole('link', {
+      within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
         name: containing(sampleAddress),
       }),
     ).toBeVisible();
@@ -211,21 +211,21 @@ test('moves a card without dragging and puts it back when the move fails', async
 test('shows the rules of each column and edits the saved search and the group vote', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  await screen.findByRole('button', { name: copy.pipeline.rulesAndAutomation });
-  const rules = await openDialog(document.body, copy.pipeline.rulesAndAutomation);
-  await expect(within(rules).findByText(copy.pipeline.columnRules)).resolves.toBeVisible();
+  openApplication(`/groups/${opportunity.groupId}/funnel`);
+  await screen.findByRole('button', { name: copy.funnel.rulesAndAutomation });
+  const rules = await openDialog(document.body, copy.funnel.rulesAndAutomation);
+  await expect(within(rules).findByText(copy.funnel.columnRules)).resolves.toBeVisible();
   const diligence = within(rules).getByRole('button', {
-    name: pipelineColumnLabel(PipelineColumn.DILIGENCE),
+    name: funnelColumnLabel(FunnelColumn.DILIGENCE),
   });
   expect(diligence).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(diligence);
   await expect(
-    within(rules).findByText(pipelineRuleLabel(PipelineColumn.DILIGENCE)),
+    within(rules).findByText(funnelRuleLabel(FunnelColumn.DILIGENCE)),
   ).resolves.toBeVisible();
   expect(diligence).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(
-    within(rules).getByRole('button', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+    within(rules).getByRole('button', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   );
   const search = await openDialog(rules, /^Busca salva/u, copy.search.edit);
   fireEvent.input(within(search).getByLabelText(copy.address.states), {
@@ -249,13 +249,13 @@ test('shows the rules of each column and edits the saved search and the group vo
       `TO, PI, ${sampleCity}, ${otherCity}`,
     );
   });
-  expect(screen.getByRole('dialog', { name: copy.pipeline.rulesAndAutomation })).toBeVisible();
+  expect(screen.getByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeVisible();
   const [vote] = within(rules).getAllByRole('combobox');
   await chooseOption(vote ?? rules, decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(rules).getByRole('button', { name: copy.action.save }));
-  await expect(screen.findByText(copy.pipeline.rulesSaved)).resolves.toBeVisible();
-  const reopened = await openDialog(document.body, copy.pipeline.rulesAndAutomation);
+  await expect(screen.findByText(copy.funnel.rulesSaved)).resolves.toBeVisible();
+  const reopened = await openDialog(document.body, copy.funnel.rulesAndAutomation);
   const [savedVote] = await within(reopened).findAllByRole('combobox');
   expect(savedVote).toHaveTextContent(decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
   await chooseOption(savedVote ?? reopened, copy.filter.anyChoice);
@@ -270,13 +270,13 @@ test('shows the rules of each column and edits the saved search and the group vo
     ),
   );
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.pipeline.rulesAndAutomation })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeNull();
   });
-  const third = await openDialog(document.body, copy.pipeline.rulesAndAutomation);
+  const third = await openDialog(document.body, copy.funnel.rulesAndAutomation);
   await within(third).findAllByRole('combobox');
   fireEvent.click(within(third).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.pipeline.rulesAndAutomation })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeNull();
   });
 });
 
@@ -308,7 +308,7 @@ test('shows on the card and in the list how long until the next auction', async 
     stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: '2026-12-11' }],
   });
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
+  openApplication(`/groups/${opportunity.groupId}/funnel`);
   const deadline = await screen.findByText('faltam 2 dias');
   expect(deadline).toHaveAttribute('data-tone', 'warning');
   expect(deadline.closest('p')).toHaveTextContent(
@@ -323,15 +323,15 @@ test('shows on the card and in the list how long until the next auction', async 
 async function discardDialog(handle: HTMLElement): Promise<HTMLElement> {
   fireEvent.click(handle);
   fireEvent.click(
-    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
+    await screen.findByRole('menuitem', { name: funnelColumnLabel(FunnelColumn.DISCARDED) }),
   );
   return loadedDialog(await screen.findByRole('dialog', { name: classificationTitle(1) }));
 }
 
-async function openedPipeline(): Promise<OpenedPipeline> {
+async function openedFunnel(): Promise<OpenedFunnel> {
   const deal = await referenceDeal();
   serveLocalWorker(deal.ports, FIRST_EMAIL);
-  openApplication(`/groups/${deal.opportunity.groupId}/pipeline`);
+  openApplication(`/groups/${deal.opportunity.groupId}/funnel`);
   const handle = await screen.findByRole('button', {
     name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
   });
@@ -348,4 +348,4 @@ async function openedPipeline(): Promise<OpenedPipeline> {
 
 type CardHandle = { handle: HTMLElement };
 
-type OpenedPipeline = CardHandle & ReferenceDeal;
+type OpenedFunnel = CardHandle & ReferenceDeal;

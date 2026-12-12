@@ -1,7 +1,7 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { auditStamp } from '#source/application/audit';
-import { isUndoableMove } from '#source/application/pipeline-moves';
+import { isUndoableMove } from '#source/application/funnel-moves';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
 

@@ -40,10 +40,10 @@ test('keeps features off the UI libraries and out of each other', () => {
   const imports = [
     "import { A } from '#source/client/features/lots/lot-filters';",
     "import { B } from '#source/client/features/common/verdict-badge';",
-    "import { C } from '#source/client/features/pipeline/pipeline-lanes';",
+    "import { C } from '#source/client/features/funnel/funnel-lanes';",
   ].join('\n');
   expect(designSystemProblems(feature, imports)).toEqual([
-    `${feature} imports the pipeline feature; share it through features/common`,
+    `${feature} imports the funnel feature; share it through features/common`,
   ]);
   const internal = "import { Surface } from '#source/client/design-system/surface';";
   expect(designSystemProblems(feature, internal)).toEqual([

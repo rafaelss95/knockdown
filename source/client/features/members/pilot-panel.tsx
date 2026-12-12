@@ -11,10 +11,10 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
     const { metrics } = props.view;
     return [
       {
-        label: copy.pipeline.quickTriage,
+        label: copy.funnel.quickTriage,
         value: formatPercent(metrics.quickTriageShareInBasisPoints),
       },
-      { label: copy.pipeline.medianDecision, value: hoursText(metrics.medianDecisionHours) },
+      { label: copy.funnel.medianDecision, value: hoursText(metrics.medianDecisionHours) },
       {
         label: copy.scenario.confirmedInputs,
         value: formatPercent(metrics.confirmedInputShareInBasisPoints),
@@ -23,7 +23,7 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
     ];
   };
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.pipeline.pilotMetrics}>
+    <Panel look={PanelStyle.PLAIN} title={copy.funnel.pilotMetrics}>
       <FigureList
         figures={figures().map((figure) => ({
           label: figure.label,
@@ -31,7 +31,7 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
         }))}
       />
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-        {copy.pipeline.weeklyTriage}:{' '}
+        {copy.funnel.weeklyTriage}:{' '}
         {props.view.metrics.weeklyTriageCounts
           .map((week) => `${formatCalendarDate(week.weekStart)}: ${String(week.count)}`)
           .join(' · ')}

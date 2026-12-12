@@ -58,9 +58,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   expect(
     within(panelSection(copy.member.partners)).getByText(copy.member.adminRole),
   ).not.toHaveAttribute('data-example');
-  expect(panelSection(copy.pipeline.pilotMetrics)).toHaveTextContent(
-    copy.verdict.calculationPending,
-  );
+  expect(panelSection(copy.funnel.pilotMetrics)).toHaveTextContent(copy.verdict.calculationPending);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const again = await openDialog(document.body, copy.invitation.byEmail);
   fireEvent.input(within(again).getByLabelText(copy.account.email), {

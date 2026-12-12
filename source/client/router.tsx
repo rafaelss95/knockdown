@@ -26,11 +26,7 @@ const lotsShape: SkeletonShape = {
   sections: [SkeletonSection.PANEL, SkeletonSection.TOOLBAR],
   variant: SkeletonVariant.TABLE,
 };
-const pipelineShape: SkeletonShape = {
-  columnCount: 4,
-  rowCount: 4,
-  variant: SkeletonVariant.TABLE,
-};
+const funnelShape: SkeletonShape = { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE };
 const readingShape: SkeletonShape = { columnCount: 1, rowCount: 6, variant: SkeletonVariant.FORM };
 const routeShapes: readonly RouteShape[] = [
   { path: '/', shape: { columnCount: 4, rowCount: 5, variant: SkeletonVariant.TABLE } },
@@ -42,13 +38,12 @@ const routeShapes: readonly RouteShape[] = [
     path: '/groups/:groupId/bids',
     shape: { columnCount: 6, rowCount: 5, variant: SkeletonVariant.TABLE },
   },
-  { path: '/groups/:groupId/board', shape: pipelineShape },
   {
     path: '/groups/:groupId/import',
     shape: { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE },
   },
   { path: '/groups/:groupId/opportunities/new', shape: formShape },
-  { path: '/groups/:groupId/pipeline', shape: pipelineShape },
+  { path: '/groups/:groupId/funnel', shape: funnelShape },
   { path: '/groups/:groupId/settings', shape: formShape },
   { path: '/onboarding', shape: { columnCount: 3, rowCount: 3, variant: SkeletonVariant.FORM } },
   { path: '/opportunities/:opportunityId', shape: lotShape },
@@ -126,14 +121,9 @@ const OnboardingScreen = lazy(async () =>
     default: module.OnboardingScreen,
   })),
 );
-const PipelineRedirect = lazy(async () =>
-  import('#source/client/features/pipeline/pipeline-redirect').then((module) => ({
-    default: module.PipelineRedirect,
-  })),
-);
-const PipelineScreen = lazy(async () =>
-  import('#source/client/features/pipeline/pipeline-screen').then((module) => ({
-    default: module.PipelineScreen,
+const FunnelScreen = lazy(async () =>
+  import('#source/client/features/funnel/funnel-screen').then((module) => ({
+    default: module.FunnelScreen,
   })),
 );
 const TermsScreen = lazy(async () =>
@@ -163,8 +153,7 @@ export function ApplicationRoutes(): ReactNode {
           <Route element={<OnboardingScreen />} path="/onboarding" />
           <Route element={<GroupsScreen />} path="/groups" />
           <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
-          <Route element={<PipelineScreen />} path="/groups/:groupId/pipeline" />
-          <Route element={<PipelineRedirect />} path="/groups/:groupId/board" />
+          <Route element={<FunnelScreen />} path="/groups/:groupId/funnel" />
           <Route element={<ArchivedRedirect />} path="/groups/:groupId/archived" />
           <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
           <Route element={<MembersScreen />} path="/groups/:groupId/settings" />

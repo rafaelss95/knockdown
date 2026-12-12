@@ -48,9 +48,9 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
 
 test('follows a link inside the app without reloading the page', async () => {
   const groupId = await openLots();
-  fireEvent.click(within(appBar()).getByRole('link', { name: copy.pipeline.title }));
+  fireEvent.click(within(appBar()).getByRole('link', { name: copy.funnel.title }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/groups/${groupId}/pipeline`);
+    expect(window.location.pathname).toBe(`/groups/${groupId}/funnel`);
   });
 });
 
@@ -58,17 +58,17 @@ test('keeps the navigation of the group while a lot of it loads', async () => {
   const groupId = await openLots();
   fireEvent.click(await screen.findByRole('link', { name: /^Casa/u }));
   expect(window.location.pathname).toMatch(/^\/opportunities\//u);
-  expect(within(appBar()).getByRole('link', { name: copy.pipeline.title })).toHaveAttribute(
+  expect(within(appBar()).getByRole('link', { name: copy.funnel.title })).toHaveAttribute(
     'href',
-    `/groups/${groupId}/pipeline`,
+    `/groups/${groupId}/funnel`,
   );
   await screen.findByRole('heading', { level: 1 });
-  expect(within(appBar()).getByRole('link', { name: copy.pipeline.title })).toBeVisible();
+  expect(within(appBar()).getByRole('link', { name: copy.funnel.title })).toBeVisible();
 });
 
 test('leaves the browser to open a link with a modifier key, another button, or another target', async () => {
   const groupId = await openLots();
-  const link = within(appBar()).getByRole('link', { name: copy.pipeline.title });
+  const link = within(appBar()).getByRole('link', { name: copy.funnel.title });
   fireEvent.click(link, { ctrlKey: true });
   fireEvent.click(link, { metaKey: true });
   fireEvent.click(link, { shiftKey: true });
@@ -84,7 +84,7 @@ test('leaves the browser to open a link with a modifier key, another button, or 
 
 test('leaves the server links, the other sites, and the anchors of the page to the browser', async () => {
   const groupId = await openLots();
-  const link = within(appBar()).getByRole('link', { name: copy.pipeline.title });
+  const link = within(appBar()).getByRole('link', { name: copy.funnel.title });
   for (const href of [
     '/api/groups',
     '/cdn-cgi/access/logout',
@@ -94,7 +94,7 @@ test('leaves the server links, the other sites, and the anchors of the page to t
     link.setAttribute('href', href);
     fireEvent.click(link);
   }
-  link.setAttribute('href', `/groups/${groupId}/pipeline`);
+  link.setAttribute('href', `/groups/${groupId}/funnel`);
   link.addEventListener('click', (event) => {
     event.preventDefault();
   });

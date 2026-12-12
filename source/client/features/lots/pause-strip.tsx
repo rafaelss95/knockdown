@@ -6,8 +6,8 @@ import { Tone } from '#source/client/design-system/tone';
 
 export function PauseStrip(): ReactNode {
   return (
-    <Callout icon={PauseIcon} title={copy.pipeline.pausedTitle} tone={Tone.WARNING}>
-      {copy.pipeline.pausedText}. {copy.assumption.defaultsNotice}
+    <Callout icon={PauseIcon} title={copy.funnel.pausedTitle} tone={Tone.WARNING}>
+      {copy.funnel.pausedText}. {copy.assumption.defaultsNotice}
     </Callout>
   );
 }

@@ -17,11 +17,11 @@ const MILLISECONDS_PER_SECOND = 1000;
 test('shows a done notice with the success tone and closes it from the named corner button', async () => {
   render(
     <ToastProvider>
-      <Notifier text={copy.pipeline.rulesSaved} />
+      <Notifier text={copy.funnel.rulesSaved} />
     </ToastProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
-  const notice = await screen.findByText(copy.pipeline.rulesSaved);
+  const notice = await screen.findByText(copy.funnel.rulesSaved);
   const toast = notice.closest('.toast');
   expect(toast).toHaveAttribute('data-tone', ToastTone.SUCCESS);
   expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
@@ -33,7 +33,7 @@ test('shows a done notice with the success tone and closes it from the named cor
   await expect(screen.findByText(designText().close)).resolves.toHaveClass('tooltip');
   fireEvent.click(close);
   await waitFor(() => {
-    expect(screen.queryByText(copy.pipeline.rulesSaved)).toBeNull();
+    expect(screen.queryByText(copy.funnel.rulesSaved)).toBeNull();
   });
 });
 

@@ -10,14 +10,14 @@ import {
   classifiedText,
   copy,
   lotStatusLabel,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   problemText,
   restoredDoneText,
   selectedLotsText,
   selectLotText,
 } from '#source/client/copy';
+import { FunnelColumn } from '#source/domain/funnel';
 import { LotStatus } from '#source/domain/lot-status';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, loadedDialog } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
@@ -59,15 +59,12 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
   return screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
 }
 
-async function classifyChosen(chosenCount: number, column: PipelineColumn): Promise<HTMLElement> {
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
+async function classifyChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.funnel.classify }));
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', { name: classificationTitle(chosenCount) }),
   );
-  await chooseOption(
-    within(dialog).getByLabelText(copy.pipeline.stage),
-    pipelineColumnLabel(column),
-  );
+  await chooseOption(within(dialog).getByLabelText(copy.funnel.stage), funnelColumnLabel(column));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   return dialog;
 }
@@ -91,7 +88,7 @@ function lotCheck(street: string): HTMLElement {
 async function columnOf(ports: Ports, groupId: string, street: string): Promise<string> {
   const opportunities = await ports.opportunities.forGroup(groupId);
   return (
-    opportunities.find((opportunity) => opportunity.lot.address === street)?.pipelineColumn ?? ''
+    opportunities.find((opportunity) => opportunity.lot.address === street)?.funnelColumn ?? ''
   );
 }
 
@@ -111,31 +108,29 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  await classifyChosen(CHOSEN_PAIR_COUNT, PipelineColumn.DILIGENCE);
+  await classifyChosen(CHOSEN_PAIR_COUNT, FunnelColumn.DILIGENCE);
   await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryByText(/selecionados?$/u)).toBeNull();
   });
-  await expect(columnOf(ports, groupId, second)).resolves.toBe(PipelineColumn.DILIGENCE);
-  await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
+  await expect(columnOf(ports, groupId, second)).resolves.toBe(FunnelColumn.DILIGENCE);
+  await expect(columnOf(ports, groupId, third)).resolves.not.toBe(FunnelColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(lotCheck(third));
-  await classifyChosen(1, PipelineColumn.DILIGENCE);
-  await expect(
-    screen.findByText(classifiedText(PipelineColumn.DILIGENCE, 1)),
-  ).resolves.toBeVisible();
-  await expect(columnOf(ports, groupId, third)).resolves.toBe(PipelineColumn.DILIGENCE);
+  await classifyChosen(1, FunnelColumn.DILIGENCE);
+  await expect(screen.findByText(classifiedText(FunnelColumn.DILIGENCE, 1))).resolves.toBeVisible();
+  await expect(columnOf(ports, groupId, third)).resolves.toBe(FunnelColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(await shownLotCheck(first));
-  const dialog = await classifyChosen(1, PipelineColumn.DISCOVERED);
+  const dialog = await classifyChosen(1, FunnelColumn.DISCOVERED);
   await expect(within(dialog).findByText(problemText('reason-required'))).resolves.toBeVisible();
-  await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DILIGENCE);
+  await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DILIGENCE);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
     target: { value: fakeSource() },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
-  await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
+  await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DISCOVERED);
 });
 
 test('archives the chosen lots, shows them with the status filter, and restores them', async () => {
@@ -181,7 +176,7 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     'true',
   );
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  for (const name of [copy.action.archive, copy.pipeline.classify]) {
+  for (const name of [copy.action.archive, copy.funnel.classify]) {
     expect(within(selectionBar()).queryByRole('button', { name })).toBeNull();
   }
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
@@ -201,7 +196,7 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
   ).toBeNull();
-  for (const name of [copy.action.archive, copy.pipeline.classify]) {
+  for (const name of [copy.action.archive, copy.funnel.classify]) {
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
@@ -253,7 +248,7 @@ test('shows the problem when the lots cannot be archived', async () => {
   const [first = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
   await archivedDirectly({ archivedAt: '2026-12-11T07:00:00.000Z', groupId, ports, street: first });
-  await classifyChosen(1, PipelineColumn.DILIGENCE);
+  await classifyChosen(1, FunnelColumn.DILIGENCE);
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
 

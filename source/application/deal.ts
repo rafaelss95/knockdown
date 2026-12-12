@@ -2,7 +2,7 @@ import type { DealMember, Opportunity, Person, Ports } from '#source/application
 import type { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { auditStamp, memberActivity } from '#source/application/audit';
-import { settleOpportunity } from '#source/application/pipeline-automation';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, DealChange } from '#source/domain/activity';
 import { isBidder, MemberRole } from '#source/domain/group';

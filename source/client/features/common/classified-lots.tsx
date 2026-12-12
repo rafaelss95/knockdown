@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PipelineColumn } from '#source/domain/pipeline';
+import type { FunnelColumn } from '#source/domain/funnel';
 import { destinationText, moreLotsText } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListMarker } from '#source/client/design-system/list';
@@ -31,7 +31,7 @@ export function LotNames(props: LotNamesProps): ReactNode {
   );
 }
 
-type ClassifiedLotsProps = { column: PipelineColumn; lots: readonly NamedLot[] };
+type ClassifiedLotsProps = { column: FunnelColumn; lots: readonly NamedLot[] };
 
 type LotNamesProps = { lots: readonly NamedLot[] };
 

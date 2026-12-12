@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import type { ListFilter } from '#source/application/list-filter';
 import type { OpportunityListItem } from '#source/application/opportunities';
 import type { Lot } from '#source/domain/lot';
+import { moveCard } from '#source/application/funnel-moves';
 import {
   emptyListFilter,
   filterOpportunities,
@@ -11,13 +12,12 @@ import {
 } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
 import { listOpportunities } from '#source/application/opportunities';
-import { moveCard } from '#source/application/pipeline-moves';
 import { castVote } from '#source/application/votes';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
+import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
 import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { partnerGroup } from '#tests/support/lot-setup';
@@ -52,7 +52,7 @@ async function listedLots(): Promise<OpportunityListItem[]> {
   );
   const [apartment, , land] = await ports.opportunities.forGroup(group.id);
   await castVote(ports, owner, apartment?.id ?? '', DecisionSubject.TRIAGE, VoteChoice.FOR);
-  await moveCard(ports, owner, land?.id ?? '', PipelineColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, land?.id ?? '', FunnelColumn.IN_ANALYSIS, '');
   return listOpportunities(ports, owner, group.id);
 }
 
@@ -74,7 +74,7 @@ test('filters the list by column, kind, city, and the lots waiting for my vote',
   const items = await listedLots();
   const filtered = (filter: Partial<ListFilter>): string[] =>
     identifiers(filterOpportunities(items, { ...emptyListFilter(), ...filter }));
-  expect(filtered({ columns: [PipelineColumn.IN_ANALYSIS] })).toEqual(['land']);
+  expect(filtered({ columns: [FunnelColumn.IN_ANALYSIS] })).toEqual(['land']);
   expect(filtered({ kinds: [PropertyKind.HOUSE] })).toEqual(['house']);
   expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toEqual(['house', 'land']);
   expect(filtered({ city: ` ${nearbyCity.toLowerCase()} ` })).toEqual(['house']);

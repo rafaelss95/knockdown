@@ -3,7 +3,7 @@ import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { ProfessionalReview } from '#source/domain/review';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
-import { settleOpportunity } from '#source/application/pipeline-automation';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { checklist } from '#source/domain/diligence';

@@ -3,15 +3,15 @@ import type { Evidence } from '#source/domain/evidence';
 import type { PilotMetrics } from '#source/domain/pilot-metrics';
 import { requireGroup } from '#source/application/access';
 import { ActivityKind } from '#source/domain/activity';
+import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { pilotMetrics } from '#source/domain/pilot-metrics';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 
 const PILOT_ACTIVITY_LIMIT = 100_000;
 const MANUAL_ORIGIN = 'manual';
-const decidedColumns = new Set<PipelineColumn>([
-  PipelineColumn.BID_PLACED,
-  PipelineColumn.READY_TO_BID,
-  PipelineColumn.WON,
+const decidedColumns = new Set<FunnelColumn>([
+  FunnelColumn.BID_PLACED,
+  FunnelColumn.READY_TO_BID,
+  FunnelColumn.WON,
 ]);
 const triageReasons = new Set<string>([MoveReason.TRIAGE_APPROVED, MoveReason.TRIAGE_REJECTED]);
 
@@ -30,7 +30,7 @@ export async function groupPilotMetrics(
   const decidedEvidence: Evidence[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
     const scenario = scenarios.get(opportunity.id);
-    if (scenario == null || !decidedColumns.has(opportunity.pipelineColumn)) {
+    if (scenario == null || !decidedColumns.has(opportunity.funnelColumn)) {
       continue;
     }
     decidedEvidence.push(scenario.salePriceEvidence);

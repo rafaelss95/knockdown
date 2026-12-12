@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { moveCard } from '#source/client/api/lots';
-import { classificationTitle, copy, pipelineColumnLabel } from '#source/client/copy';
+import { classificationTitle, copy, funnelColumnLabel } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { ArrowRightIcon } from '#source/client/design-system/icon';
@@ -11,7 +11,7 @@ import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typo
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
-import { pipelineColumns } from '#source/domain/pipeline';
+import { funnelColumns } from '#source/domain/funnel';
 
 const MoveFields = lazy(async () =>
   import('#source/client/features/lot/move-fields').then((module) => ({
@@ -21,29 +21,29 @@ const MoveFields = lazy(async () =>
 
 export function MovePanel(props: MovePanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
-  const current = props.view.opportunity.pipelineColumn;
+  const current = props.view.opportunity.funnelColumn;
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => {
-      const to = enumValue(pipelineColumns, formText(form, 'to'));
+      const to = enumValue(funnelColumns, formText(form, 'to'));
       if (to == null) {
         throw new FormError(['column']);
       }
       return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.pipeline.stage}>
+    <Panel look={PanelStyle.PLAIN} title={copy.funnel.stage}>
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {pipelineColumnLabel(current)}
+        {funnelColumnLabel(current)}
       </Paragraph>
       <FormDialog
-        doneText={copy.pipeline.lotMoved}
+        doneText={copy.funnel.lotMoved}
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
         route="move"
         title={classificationTitle(1)}
         triggerIcon={ArrowRightIcon}
-        triggerLabel={copy.pipeline.classify}
+        triggerLabel={copy.funnel.classify}
         triggerSize={ButtonSize.SMALL}
       >
         <MoveFields current={current} />

@@ -26,8 +26,8 @@ const eagerDialogMigration: readonly string[] = [
   'source/client/features/lots/lot-filters.tsx',
   'source/client/features/members/assumptions-panel.tsx',
   'source/client/features/members/members-panel.tsx',
-  'source/client/features/pipeline/pipeline-lanes.tsx',
-  'source/client/features/pipeline/triage-rules.tsx',
+  'source/client/features/funnel/funnel-lanes.tsx',
+  'source/client/features/funnel/triage-rules.tsx',
   'source/client/features/shell/account-menu.tsx',
 ];
 

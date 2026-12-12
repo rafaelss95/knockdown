@@ -1,19 +1,19 @@
 import type { SelectionResult } from '#source/application/lot-archive';
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
-import type { PipelineColumn } from '#source/domain/pipeline';
+import type { FunnelColumn } from '#source/domain/funnel';
 import { requireGroup, requireOpportunity } from '#source/application/access';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { selectedOpportunities } from '#source/application/lot-archive';
-import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
-import { SelectionProblem } from '#source/domain/lot-selection';
 import {
   isHoldingMove,
   ManualMoveProblem,
   manualMoveProblem,
   MoveReason,
-  pipelineColumnNamed,
-} from '#source/domain/pipeline';
+  funnelColumnNamed,
+} from '#source/domain/funnel';
+import { SelectionProblem } from '#source/domain/lot-selection';
 
 const feedKinds = [
   ActivityKind.BID_RECORDED,
@@ -37,14 +37,14 @@ export async function moveCard(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  to: PipelineColumn,
+  to: FunnelColumn,
   reason: string,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (opportunity.archive != null) {
     throw new ValidationError([SelectionProblem.ARCHIVED]);
   }
-  const problem = manualMoveProblem(opportunity.pipelineColumn, to, reason);
+  const problem = manualMoveProblem(opportunity.funnelColumn, to, reason);
   if (problem != null) {
     throw new ValidationError([problem]);
   }
@@ -63,7 +63,7 @@ export async function classifyLots(
     if (opportunity.archive != null) {
       throw new ValidationError([SelectionProblem.ARCHIVED]);
     }
-    const problem = manualMoveProblem(opportunity.pipelineColumn, request.to, request.reason);
+    const problem = manualMoveProblem(opportunity.funnelColumn, request.to, request.reason);
     switch (problem) {
       case ManualMoveProblem.REASON_REQUIRED:
         throw new ValidationError([problem]);
@@ -145,12 +145,12 @@ export function isUndoableMove(
   return automaticMoveOrigin(activity, opportunity) != null;
 }
 
-function automaticMoveOrigin(activity: Activity, opportunity: Opportunity): PipelineColumn | null {
-  const to = pipelineColumnNamed(String(activity.detail.to ?? ''));
-  if (!activity.isAutomatic || to !== opportunity.pipelineColumn) {
+function automaticMoveOrigin(activity: Activity, opportunity: Opportunity): FunnelColumn | null {
+  const to = funnelColumnNamed(String(activity.detail.to ?? ''));
+  if (!activity.isAutomatic || to !== opportunity.funnelColumn) {
     return null;
   }
-  return pipelineColumnNamed(String(activity.detail.from ?? ''));
+  return funnelColumnNamed(String(activity.detail.from ?? ''));
 }
 
 async function moveOpportunity(
@@ -159,7 +159,7 @@ async function moveOpportunity(
   opportunity: Opportunity,
   move: RequestedMove,
 ): Promise<Opportunity> {
-  const isHeld = isHoldingMove(opportunity.pipelineColumn, move.to);
+  const isHeld = isHoldingMove(opportunity.funnelColumn, move.to);
   const reason = move.reason.trim();
   const moved = await recordManualMove(ports, actor, opportunity, move.to, reason, isHeld);
   return isHeld ? moved : settleOpportunity(ports, moved);
@@ -169,17 +169,17 @@ async function recordManualMove(
   ports: Ports,
   actor: Person,
   opportunity: Opportunity,
-  to: PipelineColumn,
+  to: FunnelColumn,
   reason: string,
   isHeld: boolean,
 ): Promise<Opportunity> {
   const now = ports.clock();
-  const moved = { ...opportunity, isHeld, pipelineColumn: to, updatedAt: now };
+  const moved = { ...opportunity, funnelColumn: to, isHeld, updatedAt: now };
   await ports.opportunities.update(moved, { at: now, by: actor.id });
   await ports.activities.add({
     createdAt: now,
     createdBy: actor.id,
-    detail: { from: opportunity.pipelineColumn, reason, to },
+    detail: { from: opportunity.funnelColumn, reason, to },
     groupId: opportunity.groupId,
     isAutomatic: false,
     kind: ActivityKind.CARD_MOVED,
@@ -192,6 +192,6 @@ type ClassifyRequest = RequestedMove & SelectionRequest;
 
 export type FeedEntry = { activity: Activity; canUndo: boolean; opportunity: Opportunity | null };
 
-type RequestedMove = { reason: string; to: PipelineColumn };
+type RequestedMove = { reason: string; to: FunnelColumn };
 
 type SelectionRequest = { opportunityIds: readonly string[] };

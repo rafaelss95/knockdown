@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { runDailyJob } from '#source/application/pipeline-automation';
-import { copy, pipelineColumnLabel } from '#source/client/copy';
-import { PipelineColumn } from '#source/domain/pipeline';
+import { runDailyJob } from '#source/application/funnel-automation';
+import { copy, funnelColumnLabel } from '#source/client/copy';
+import { FunnelColumn } from '#source/domain/funnel';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -180,15 +180,15 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   await runDailyJob(worker.ports);
   await client.post(`${lotPath}/move/undo`, {});
   openApplication(`/opportunities/${opportunityId}`);
-  const resume = await screen.findByRole('button', { name: copy.pipeline.resumeMoves });
+  const resume = await screen.findByRole('button', { name: copy.funnel.resumeMoves });
   expect(screen.getByText(/Não calculado, falta/u)).toBeVisible();
   expect(screen.queryByRole('heading', { name: copy.verdict.ruler })).toBeNull();
   fireEvent.click(resume);
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: copy.pipeline.resumeMoves })).toBeNull();
+    expect(screen.queryByRole('button', { name: copy.funnel.resumeMoves })).toBeNull();
   });
   expect(
-    screen.getByText(pipelineColumnLabel(PipelineColumn.DILIGENCE), { selector: '.pill' }),
+    screen.getByText(funnelColumnLabel(FunnelColumn.DILIGENCE), { selector: '.pill' }),
   ).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

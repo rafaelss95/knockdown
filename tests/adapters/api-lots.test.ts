@@ -13,7 +13,7 @@ import type {
 } from '#source/contract/api';
 import type { ApiClient } from '#tests/support/api-client';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
-import { runDailyJob } from '#source/application/pipeline-automation';
+import { runDailyJob } from '#source/application/funnel-automation';
 import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -296,7 +296,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const voted = await jsonOf<LotPageView>(
     client.post(`${lotPath}/votes`, { choice: 'for', subject: 'triage' }),
   );
-  expect(voted.opportunity.pipelineColumn).toBe('in-analysis');
+  expect(voted.opportunity.funnelColumn).toBe('in-analysis');
   await expect(
     problemsOf(client.post(`${lotPath}/votes`, { choice: 'maybe', subject: 'triage' })),
   ).resolves.toEqual(['vote']);
@@ -315,7 +315,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const repeated = await client.post(`${lotPath}/move/undo`, {});
   expect(repeated.status).toBe(HttpResponseStatus.BAD_REQUEST);
   const resumed = await jsonOf<LotPageView>(client.post(`${lotPath}/move/resume`, {}));
-  expect(resumed.opportunity.pipelineColumn).toBe('diligence');
+  expect(resumed.opportunity.funnelColumn).toBe('diligence');
   const joined = await jsonOf<LotPageView>(client.post(`${lotPath}/deal/join`, {}));
   const [member] = joined.analysis.members;
   const updated = await jsonOf<LotPageView>(
@@ -422,7 +422,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const discarded = await jsonOf<LotPageView>(
     client.post(`${lotPath}/move`, { reason: 'Too expensive', to: 'discarded' }),
   );
-  expect(discarded.opportunity.pipelineColumn).toBe('discarded');
+  expect(discarded.opportunity.funnelColumn).toBe('discarded');
 });
 
 test('imports a list through the API and ends it with the result', async () => {

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { NamedLot } from '#source/client/features/common/classified-lots';
 import type { FormSubmit } from '#source/client/forms';
-import type { PipelineColumn } from '#source/domain/pipeline';
-import { copy, pipelineColumnLabel } from '#source/client/copy';
+import type { FunnelColumn } from '#source/domain/funnel';
+import { copy, funnelColumnLabel } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { ProblemList } from '#source/client/design-system/problem-list';
@@ -25,21 +25,21 @@ export function ClassifyForm(props: ClassifyFormProps): ReactNode {
     >
       <LotNames lots={props.lots} />
       <SelectField
-        label={copy.pipeline.stage}
+        label={copy.funnel.stage}
         name="to"
         options={props.columns.map((column) => ({
-          label: pipelineColumnLabel(column),
+          label: funnelColumnLabel(column),
           value: column,
         }))}
       />
-      <TextField hint={copy.pipeline.reasonHint} label={copy.common.reason} name="reason" />
+      <TextField hint={copy.funnel.reasonHint} label={copy.common.reason} name="reason" />
       <ProblemList problems={props.problems} />
     </DialogForm>
   );
 }
 
 type ClassifyFormProps = {
-  columns: readonly PipelineColumn[];
+  columns: readonly FunnelColumn[];
   isBusy: boolean;
   lots: readonly NamedLot[];
   onCancel: () => void;

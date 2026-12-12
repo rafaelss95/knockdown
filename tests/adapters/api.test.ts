@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type {
   ApiError,
   BidsView,
-  PipelineView,
+  FunnelView,
   CreatedGroup,
   GroupLotsView,
   SelectionResultView,
@@ -98,8 +98,8 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     PropertyKind.HOUSE,
   ]);
   expect(view.feed).toHaveLength(FEED_ENTRY_COUNT);
-  const pipeline = await jsonOf<PipelineView>(client.get(`${groupPath}/pipeline`));
-  expect(pipeline.items).toHaveLength(LOT_COUNT);
+  const funnel = await jsonOf<FunnelView>(client.get(`${groupPath}/funnel`));
+  expect(funnel.items).toHaveLength(LOT_COUNT);
   const bids = await jsonOf<BidsView>(client.get(`${groupPath}/bids`));
   expect(bids.bids).toEqual([]);
   const [house] = view.list.page.items;
@@ -115,8 +115,8 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   expect(archived.list.page.items.map((item) => [item.opportunity.id, item.archive])).toEqual([
     [houseId, { archivedAt: anyText(), archivedByName: 'owner' }],
   ]);
-  const pipelineLeft = await jsonOf<PipelineView>(client.get(`${groupPath}/pipeline`));
-  expect(pipelineLeft.items).toHaveLength(LOT_COUNT - 1);
+  const funnelLeft = await jsonOf<FunnelView>(client.get(`${groupPath}/funnel`));
+  expect(funnelLeft.items).toHaveLength(LOT_COUNT - 1);
   await expect(
     jsonOf<SelectionResultView>(client.post(`${groupPath}/restore`, { opportunityIds: [houseId] })),
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });

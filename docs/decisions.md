@@ -448,11 +448,11 @@ The browser compresses each CAIXA list it sends with gzip and uploads it before 
 
 Why: the CAIXA site keeps no old lists, so the file lets the group check a rejected line against the original or read an old list again after a fix in the importer. A state list compressed is a few hundred kilobytes, below the 2 MB limit of a D1 row, so it needs no R2 bucket, which would have to be turned on in the account.
 
-### D-79 The triage columns are the pipeline
+### D-79 The triage columns are the funnel
 
-The code calls the columns a lot moves through the pipeline, so `BoardColumn` is `PipelineColumn`, the feature folder is `features/pipeline`, the screen lives at `/groups/:groupId/pipeline`, and the database column is `pipeline_column` (migration 0019). The old `/groups/:groupId/board` address sends the reader to the new one. The design system keeps the generic Kanban, whose board and columns know nothing of lots.
+The code calls the columns a lot moves through the funnel, so the column type is `FunnelColumn`, the feature folder is `features/funnel`, the screen lives at `/groups/:groupId/funnel`, and the database column is `funnel_column` (migrations 0019 and 0030). No older address leads to it. The design system keeps the generic Kanban, whose board and columns know nothing of lots.
 
-Why: "board" named the drawing, not the process. Pipeline names the stages a lot goes through from triage to the bid, and it leaves the Kanban free to draw any board.
+Why: "board" named the drawing, not the process. Funnel names the stages a lot goes through from triage to the bid matches the name the screen shows, and leaves the Kanban free to draw any board.
 
 ### D-80 Rural, parking space, and unidentified are property kinds
 
@@ -470,7 +470,7 @@ The field shows the names in a Base UI Autocomplete wrapped by the design system
 
 ### D-82 Archiving hides a lot without touching it
 
-An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the pipeline and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive`, `POST /api/groups/:groupId/restore`, and `POST /api/groups/:groupId/classify` take from 1 to 200 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. Archiving keeps the lots already archived and restoring keeps the active ones, and both answer how many changed.
+An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the funnel and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive`, `POST /api/groups/:groupId/restore`, and `POST /api/groups/:groupId/classify` take from 1 to 200 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. Archiving keeps the lots already archived and restoring keeps the active ones, and both answer how many changed.
 
 The list of lots has a status filter with active and archived lots, which a member can combine. It starts on active lots and writes `status=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons. While a choice holds an archived lot, the selection bar offers to restore instead of to classify, and to archive only when it also holds active lots. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
 
@@ -484,7 +484,7 @@ Why: the next import compares the lot with the list again, so a hand edit of a v
 
 ### D-84 Members are admins or partners
 
-Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/name`, `POST /api/groups/:groupId/invitations`, `POST /api/groups/:groupId/assumptions`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/members/:personId/remove` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`. The settings, lot list, and pipeline answers say whether the viewer is an admin, so the screens hide the admin actions from partners.
+Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/name`, `POST /api/groups/:groupId/invitations`, `POST /api/groups/:groupId/assumptions`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/members/:personId/remove` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`. The settings, lot list, and funnel answers say whether the viewer is an admin, so the screens hide the admin actions from partners.
 
 Why: the old screens show admins who edit the group, invite, and remove members, and partners who only see. Keeping at least one admin means somebody can always manage the group.
 

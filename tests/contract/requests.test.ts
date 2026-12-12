@@ -16,8 +16,8 @@ import {
 } from '#source/contract/requests';
 import { DebtKind, DebtPayer, DebtProblem, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { FunnelColumn } from '#source/domain/funnel';
 import { SelectionProblem } from '#source/domain/lot-selection';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { partnersGroupName } from '#tests/support/fake';
 
 const BODY_PROBLEM = 'request-body';
@@ -54,9 +54,9 @@ test('reads typed requests and trims their texts', () => {
     link: 'https://x',
     text: '',
   });
-  expect(parseMoveRequest({ reason: 'ok', to: PipelineColumn.IN_ANALYSIS })).toEqual({
+  expect(parseMoveRequest({ reason: 'ok', to: FunnelColumn.IN_ANALYSIS })).toEqual({
     reason: 'ok',
-    to: PipelineColumn.IN_ANALYSIS,
+    to: FunnelColumn.IN_ANALYSIS,
   });
   expect(
     parseVoteRequest({ choice: VoteChoice.FOR, subject: DecisionSubject.ENTER_AUCTION }),
@@ -93,7 +93,7 @@ test('reads a selection of lots and a column for them before anything is sent', 
   });
   expect(
     parseClassifyRequest({ opportunityIds: ['lot-1'], reason: ' Edital novo ', to: 'diligence' }),
-  ).toEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: PipelineColumn.DILIGENCE });
+  ).toEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: FunnelColumn.DILIGENCE });
   expect(() => parseLotSelectionRequest({ opportunityIds: [] })).toThrow(
     new ValidationError([SelectionProblem.SELECTION]),
   );

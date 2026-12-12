@@ -6,12 +6,12 @@ import type { Debt } from '#source/domain/debt';
 import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
+import type { FunnelColumn } from '#source/domain/funnel';
 import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/domain/invitation';
 import type { ListSearch } from '#source/domain/list-search';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
-import type { PipelineColumn } from '#source/domain/pipeline';
 import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
 import type { ProfessionalReview } from '#source/domain/review';
@@ -322,13 +322,13 @@ export type Opportunity = {
   createdAt: string;
   createdBy: string;
   exitRule: string;
+  funnelColumn: FunnelColumn;
   groupId: string;
   id: string;
   isHeld: boolean;
   isInLatestList: boolean;
   lot: Lot;
   noticeLink: string;
-  pipelineColumn: PipelineColumn;
   propertyRecordLink: string;
   purchaseStructure: PurchaseStructure | null;
   recordReading: RecordReading;
@@ -445,8 +445,8 @@ export type ScenarioRepository = {
 
 export type SettledCard = {
   activities: readonly Activity[];
+  funnelColumn: FunnelColumn;
   id: string;
-  pipelineColumn: PipelineColumn;
   updatedAt: string;
 };
 

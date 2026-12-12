@@ -1,7 +1,7 @@
 import type {
   AssumptionsRequest,
   BidsView,
-  PipelineView,
+  FunnelView,
   CreatedGroup,
   CreatedLot,
   GroupLotsView,
@@ -45,8 +45,8 @@ export async function loadGroupLots(
   return callApi(endpoints.groupLots, { body: null, parameters: { groupId }, query });
 }
 
-export async function loadPipeline(groupId: string): Promise<PipelineView> {
-  return callApi(endpoints.pipeline, { body: null, parameters: { groupId } });
+export async function loadFunnel(groupId: string): Promise<FunnelView> {
+  return callApi(endpoints.funnel, { body: null, parameters: { groupId } });
 }
 
 export async function loadBids(groupId: string): Promise<BidsView> {
@@ -157,9 +157,9 @@ export async function finishListImport(
   return callApi(endpoints.finishImport, { body: request, parameters: { groupId } });
 }
 
-export async function settlePipeline(groupId: string): Promise<boolean> {
+export async function settleFunnel(groupId: string): Promise<boolean> {
   try {
-    await callApi(endpoints.settlePipeline, { body: {}, parameters: { groupId } });
+    await callApi(endpoints.settleFunnel, { body: {}, parameters: { groupId } });
     return true;
   } catch {
     return false;

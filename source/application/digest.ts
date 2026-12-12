@@ -1,7 +1,7 @@
 import type { LotAnalysis } from '#source/application/analysis';
 import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports';
 import { shiftedDate } from '#source/domain/calendar';
-import { isActiveColumn } from '#source/domain/pipeline';
+import { isActiveColumn } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
 
 const AUCTION_WINDOW_DAY_COUNT = 7;
@@ -12,7 +12,7 @@ export function buildDigest(entries: readonly DigestEntry[], today: string): Dig
   const auctions: DigestAuction[] = [];
   let belowTargetCount = 0;
   for (const { analysis, opportunity } of entries) {
-    if (!isActiveColumn(opportunity.pipelineColumn)) {
+    if (!isActiveColumn(opportunity.funnelColumn)) {
       continue;
     }
     const { judgment } = analysis;

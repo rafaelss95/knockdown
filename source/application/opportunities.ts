@@ -6,11 +6,12 @@ import type { LotEdit } from '#source/domain/lot-edit';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { AnalysisDepth, analyzeRecords, groupRecords } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
+import { automaticActivity, settleOpportunity } from '#source/application/funnel-automation';
 import { ruleFor } from '#source/application/people';
-import { automaticActivity, settleOpportunity } from '#source/application/pipeline-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, LinkKind } from '#source/domain/activity';
 import { DecisionSubject, tallyVotes } from '#source/domain/decision';
+import { FunnelColumn } from '#source/domain/funnel';
 import { ShareMode } from '#source/domain/group';
 import {
   changedLotFields,
@@ -21,7 +22,6 @@ import {
   recordedFieldsOf,
 } from '#source/domain/lot-edit';
 import { LotStatus } from '#source/domain/lot-status';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { emptyRecordReading } from '#source/domain/record-reading';
 
 const activeStandings = [LotStatus.ACTIVE] as const;
@@ -189,13 +189,13 @@ export function newOpportunity(
     createdAt: now,
     createdBy: actor.id,
     exitRule: '',
+    funnelColumn: FunnelColumn.DISCOVERED,
     groupId,
     id: ports.identifiers(),
     isHeld: false,
     isInLatestList: true,
     lot,
     noticeLink: '',
-    pipelineColumn: PipelineColumn.DISCOVERED,
     propertyRecordLink: '',
     purchaseStructure: null,
     recordReading: emptyRecordReading(),

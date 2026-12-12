@@ -21,6 +21,7 @@ import {
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
+import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import {
   BindingLimit,
   GroupProblem,
@@ -31,7 +32,6 @@ import {
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { LotStatus } from '#source/domain/lot-status';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import {
   NoticeKind,
   RecordAlert,
@@ -407,6 +407,41 @@ export const copy = {
     title: 'Filtros',
     unknownKeptChip: 'Inclui dados não informados',
   },
+  funnel: {
+    cardsMoved: 'Cards movidos',
+    classify: 'Classificar',
+    columnRules: 'Regras por coluna',
+    discardedAutomatically: 'Automático',
+    discardedEmpty: 'Nenhum lote descartado',
+    discardedEmptyText:
+      'Os lotes descartados na triagem aparecem aqui. Daqui, você pode trazer qualquer um de volta.',
+    discardedLots: 'Descartados',
+    heldNote:
+      'Os movimentos automáticos deste card estão parados até um membro avançá-lo ou retomá-los.',
+    laneAnalysis: 'Em análise',
+    laneAnalysisNote: 'Passou na triagem e está em análise ou diligência',
+    laneBid: 'Lance',
+    laneBidNote: 'Lance feito ou lote arrematado',
+    laneReady: 'Pronto para lance',
+    laneTriage: 'A triar',
+    lotMoved: 'Lote movido.',
+    medianDecision: 'Tempo mediano da importação à decisão da triagem',
+    paused:
+      'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
+    pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
+    pausedText:
+      'o Knockdown não move cards sozinho até o grupo salvar o alvo, a triagem por voto continua valendo',
+    pausedTitle: 'Automação pausada',
+    pilotMetrics: 'Métricas do piloto',
+    quickTriage: 'Lotes triados em até dois dias depois da importação',
+    reasonHint: 'Obrigatório quando o lote volta uma etapa ou é descartado.',
+    resumeMoves: 'Retomar os movimentos automáticos',
+    rulesAndAutomation: 'Regras e automação',
+    rulesSaved: 'Regras salvas.',
+    stage: 'Etapa',
+    title: 'Funil',
+    weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
+  },
   group: {
     adminRule: 'só o admin edita o grupo, convida e remove membros',
     create: 'Criar grupo',
@@ -615,41 +650,6 @@ export const copy = {
     previous: 'Foto anterior',
     title: 'Fotos do lote',
     zoom: 'Ampliar',
-  },
-  pipeline: {
-    cardsMoved: 'Cards movidos',
-    classify: 'Classificar',
-    columnRules: 'Regras por coluna',
-    discardedAutomatically: 'Automático',
-    discardedEmpty: 'Nenhum lote descartado',
-    discardedEmptyText:
-      'Os lotes descartados na triagem aparecem aqui. Daqui, você pode trazer qualquer um de volta.',
-    discardedLots: 'Descartados',
-    heldNote:
-      'Os movimentos automáticos deste card estão parados até um membro avançá-lo ou retomá-los.',
-    laneAnalysis: 'Em análise',
-    laneAnalysisNote: 'Passou na triagem e está em análise ou diligência',
-    laneBid: 'Lance',
-    laneBidNote: 'Lance feito ou lote arrematado',
-    laneReady: 'Pronto para lance',
-    laneTriage: 'A triar',
-    lotMoved: 'Lote movido.',
-    medianDecision: 'Tempo mediano da importação à decisão da triagem',
-    paused:
-      'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
-    pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
-    pausedText:
-      'o Knockdown não move cards sozinho até o grupo salvar o alvo, a triagem por voto continua valendo',
-    pausedTitle: 'Automação pausada',
-    pilotMetrics: 'Métricas do piloto',
-    quickTriage: 'Lotes triados em até dois dias depois da importação',
-    reasonHint: 'Obrigatório quando o lote volta uma etapa ou é descartado.',
-    resumeMoves: 'Retomar os movimentos automáticos',
-    rulesAndAutomation: 'Regras e automação',
-    rulesSaved: 'Regras salvas.',
-    stage: 'Etapa',
-    title: 'Funil',
-    weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
   },
   property: {
     areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 12,34',
@@ -1036,40 +1036,40 @@ export function bindingLabel(limit: BindingLimit): string {
   }
 }
 
-export function pipelineColumnLabel(column: PipelineColumn): string {
+export function funnelColumnLabel(column: FunnelColumn): string {
   switch (column) {
-    case PipelineColumn.BID_PLACED:
+    case FunnelColumn.BID_PLACED:
       return 'Lance feito';
-    case PipelineColumn.DILIGENCE:
+    case FunnelColumn.DILIGENCE:
       return 'Diligência';
-    case PipelineColumn.DISCARDED:
+    case FunnelColumn.DISCARDED:
       return 'Descartado';
-    case PipelineColumn.DISCOVERED:
+    case FunnelColumn.DISCOVERED:
       return 'Descoberto';
-    case PipelineColumn.IN_ANALYSIS:
+    case FunnelColumn.IN_ANALYSIS:
       return 'Em análise';
-    case PipelineColumn.READY_TO_BID:
+    case FunnelColumn.READY_TO_BID:
       return 'Pronto para lance';
-    case PipelineColumn.WON:
+    case FunnelColumn.WON:
       return 'Arrematado';
   }
 }
 
-export function pipelineRuleLabel(column: PipelineColumn): string {
+export function funnelRuleLabel(column: FunnelColumn): string {
   switch (column) {
-    case PipelineColumn.BID_PLACED:
+    case FunnelColumn.BID_PLACED:
       return 'Um lance foi registrado como feito';
-    case PipelineColumn.DILIGENCE:
+    case FunnelColumn.DILIGENCE:
       return 'Os links do edital e da matrícula estão registrados';
-    case PipelineColumn.DISCARDED:
+    case FunnelColumn.DISCARDED:
       return 'A triagem rejeitou, ou um membro descartou com um motivo';
-    case PipelineColumn.DISCOVERED:
+    case FunnelColumn.DISCOVERED:
       return 'Importado ou digitado, e dentro da busca salva';
-    case PipelineColumn.IN_ANALYSIS:
+    case FunnelColumn.IN_ANALYSIS:
       return 'Passou na triagem';
-    case PipelineColumn.READY_TO_BID:
+    case FunnelColumn.READY_TO_BID:
       return 'Sem pendência crítica, com teto, e todos votaram pelo lance';
-    case PipelineColumn.WON:
+    case FunnelColumn.WON:
       return 'Um lance foi registrado como arrematado';
   }
 }
@@ -1454,9 +1454,9 @@ export function groupNamedText(name: string): string {
   return `Grupo ${name}`;
 }
 
-export function classifiedText(column: PipelineColumn, changedCount: number): string {
+export function classifiedText(column: FunnelColumn, changedCount: number): string {
   const moved = changedCount === 1 ? '1 lote movido' : `${String(changedCount)} lotes movidos`;
-  return `${moved} para ${pipelineColumnLabel(column)}.`;
+  return `${moved} para ${funnelColumnLabel(column)}.`;
 }
 
 export function archivedLotText(date: string): string {
@@ -1612,16 +1612,16 @@ export function classificationTitle(count: number): string {
   return count === 1 ? 'Classificar lote' : 'Classificar lotes';
 }
 
-export function destinationText(column: PipelineColumn, count: number): string {
-  return `${count === 1 ? 'Vai' : 'Vão'} para ${pipelineColumnLabel(column)}:`;
+export function destinationText(column: FunnelColumn, count: number): string {
+  return `${count === 1 ? 'Vai' : 'Vão'} para ${funnelColumnLabel(column)}:`;
 }
 
 export function moreLotsText(count: number): string {
   return `e mais ${String(count)}`;
 }
 
-export function movedText(title: string, column: PipelineColumn): string {
-  return `${title} foi para ${pipelineColumnLabel(column)}.`;
+export function movedText(title: string, column: FunnelColumn): string {
+  return `${title} foi para ${funnelColumnLabel(column)}.`;
 }
 
 export function missingInputLabel(missing: MissingInput): string {
@@ -2099,7 +2099,7 @@ export function filledFromReadingText(count: number, origin: string): string {
 }
 
 export function discardedCountText(count: number): string {
-  return `${copy.pipeline.discardedLots} (${String(count)})`;
+  return `${copy.funnel.discardedLots} (${String(count)})`;
 }
 
 export function discardedByText(name: string, reason: string): string {
@@ -2394,7 +2394,7 @@ export function auctionWithinText(dayCount: number): string {
   return `Leilão em até ${String(dayCount)} dias`;
 }
 
-export function pipelineSummaryText(lotCount: number, columnCount: number): string {
+export function funnelSummaryText(lotCount: number, columnCount: number): string {
   return `${lotCountText(lotCount)} · ${String(columnCount)} etapas · cada etapa mostra a sua regra de entrada`;
 }
 

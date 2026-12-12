@@ -10,7 +10,7 @@ import {
   isLiveRequest,
   openLiveSocket,
 } from '#source/adapters/http/live-socket';
-import { runDailyJob } from '#source/application/pipeline-automation';
+import { runDailyJob } from '#source/application/funnel-automation';
 import { dependencies } from '#source/infrastructure/composition';
 
 export { LiveHub } from '#source/infrastructure/live-hub';

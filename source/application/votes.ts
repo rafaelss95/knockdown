@@ -2,8 +2,8 @@ import type { Opportunity, Person, Ports, StoredVote } from '#source/application
 import type { ApprovedAmount, DecisionOutcome, DecisionRule, Tally } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { ruleFor } from '#source/application/people';
-import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import {

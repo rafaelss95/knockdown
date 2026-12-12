@@ -3,7 +3,7 @@ import type { Debt, LikelihoodEntry } from '#source/domain/debt';
 import type { SaleType } from '#source/domain/diligence';
 import { requireOpportunity } from '#source/application/access';
 import { auditStamp, memberActivity } from '#source/application/audit';
-import { settleOpportunity } from '#source/application/pipeline-automation';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import {

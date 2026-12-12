@@ -30,7 +30,7 @@ import { enumValue } from '#source/client/enums';
 import { LotNames } from '#source/client/features/common/classified-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
-import { PipelineColumn } from '#source/domain/pipeline';
+import { FunnelColumn } from '#source/domain/funnel';
 
 const ClassifyForm = lazy(async () =>
   import('#source/client/features/lots/classify-form').then((module) => ({
@@ -45,11 +45,11 @@ export enum LotAction {
 }
 
 const classifyColumns = [
-  PipelineColumn.DISCOVERED,
-  PipelineColumn.IN_ANALYSIS,
-  PipelineColumn.DILIGENCE,
-  PipelineColumn.READY_TO_BID,
-  PipelineColumn.BID_PLACED,
+  FunnelColumn.DISCOVERED,
+  FunnelColumn.IN_ANALYSIS,
+  FunnelColumn.DILIGENCE,
+  FunnelColumn.READY_TO_BID,
+  FunnelColumn.BID_PLACED,
 ] as const;
 
 export function useLotActions(
@@ -87,7 +87,7 @@ export function useLotActions(
       setBusyAction(null);
     }
   };
-  const classify = async (to: PipelineColumn, reason: string): Promise<void> => {
+  const classify = async (to: FunnelColumn, reason: string): Promise<void> => {
     await run(
       LotAction.CLASSIFY,
       async () => classifyLots(target.groupId, { opportunityIds, reason, to }),
@@ -143,7 +143,7 @@ export function useLotActions(
       >
         <ClassifyForm
           columns={classifyColumns.filter(
-            (column) => items.length > 1 || column !== items[0]?.opportunity.pipelineColumn,
+            (column) => items.length > 1 || column !== items[0]?.opportunity.funnelColumn,
           )}
           isBusy={busyAction === LotAction.CLASSIFY}
           lots={lots}
@@ -189,7 +189,7 @@ export function LotMenu(props: LotMenuProps): ReactNode {
       >
         {item.archive == null ? (
           <MenuAction icon={KanbanIcon} onClick={actions.handleClassify}>
-            {copy.pipeline.classify}
+            {copy.funnel.classify}
           </MenuAction>
         ) : null}
         {item.archive == null ? (

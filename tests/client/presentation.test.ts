@@ -3,8 +3,8 @@ import {
   activityLabel,
   bidProgressStatusLabel,
   bindingLabel,
-  pipelineColumnLabel,
-  pipelineRuleLabel,
+  funnelColumnLabel,
+  funnelRuleLabel,
   checklistLabel,
   costGroupLabel,
   costKindLabel,
@@ -42,9 +42,9 @@ import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 import { DecisionOutcome, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
+import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { BindingLimit, GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 import { PropertyKind } from '#source/domain/lot';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
 import { TaskKind } from '#source/domain/tasks';
 
 const AREA_IN_SQUARE_DECIMETERS = 4425;
@@ -61,8 +61,8 @@ test('names every member of every enum shown in the interface', () => {
     ...labelsOf(Object.values(ActivityKind), activityLabel),
     ...labelsOf(Object.values(BidProgressStatus), bidProgressStatusLabel),
     ...labelsOf(Object.values(BindingLimit), bindingLabel),
-    ...labelsOf(Object.values(PipelineColumn), pipelineColumnLabel),
-    ...labelsOf(Object.values(PipelineColumn), pipelineRuleLabel),
+    ...labelsOf(Object.values(FunnelColumn), funnelColumnLabel),
+    ...labelsOf(Object.values(FunnelColumn), funnelRuleLabel),
     ...labelsOf(Object.values(ChecklistItem), checklistLabel),
     ...labelsOf(Object.values(CostGroup), costGroupLabel),
     ...labelsOf(Object.values(CostLineKind), costKindLabel),

@@ -25,7 +25,7 @@ import { analyzeOpportunity, storedScenario } from '#source/application/analysis
 import { memberActivity } from '#source/application/audit';
 import { bidView } from '#source/application/bids';
 import { debtGroups } from '#source/application/debts';
-import { settleOpportunity } from '#source/application/pipeline-automation';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling, decisionViews } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
@@ -35,10 +35,10 @@ import { auctionDateOf } from '#source/domain/calendar';
 import { comparableSummary, pricePerSquareMeter } from '#source/domain/comparable';
 import { canItemize } from '#source/domain/cost-line';
 import { evidenceProblem } from '#source/domain/evidence';
+import { isActiveColumn } from '#source/domain/funnel';
 import { lotLock } from '#source/domain/lot-edit';
 import { lotPhotos, photoCandidates } from '#source/domain/lot-photo';
 import { isShareInBasisPoints } from '#source/domain/money';
-import { isActiveColumn } from '#source/domain/pipeline';
 import { RecordFlag } from '#source/domain/record-reading';
 import { emptySaleTerms, saleTermsChanges } from '#source/domain/sale-terms';
 
@@ -129,7 +129,7 @@ async function clashingLots(
       (stage) => stage.startsOn === upcoming.startsOn && stage.startsAt === upcoming.startsAt,
     );
     const isElsewhere = other.id === opportunity.id || other.archive != null;
-    if (isElsewhere || !isActiveColumn(other.pipelineColumn) || !isSameTime) {
+    if (isElsewhere || !isActiveColumn(other.funnelColumn) || !isSameTime) {
       continue;
     }
     clashing.push({ address: other.lot.address, opportunityId: other.id });

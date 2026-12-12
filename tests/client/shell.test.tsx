@@ -56,7 +56,7 @@ test('links every screen of the group the page belongs to', async () => {
   expect(links).toEqual(
     expect.arrayContaining([
       '/groups/group-one',
-      '/groups/group-one/pipeline',
+      '/groups/group-one/funnel',
       '/groups/group-one/bids',
       '/groups/group-one/import',
     ]),
@@ -169,11 +169,11 @@ test('restarts the onboarding from the account menu', async () => {
 });
 
 test('marks the link of the screen the page shows', async () => {
-  open('/groups/group-one/pipeline');
+  open('/groups/group-one/funnel');
   const navigation = within(appBar()).getByRole('navigation');
-  const pipeline = within(navigation).getByRole('link', { name: copy.pipeline.title });
+  const funnel = within(navigation).getByRole('link', { name: copy.funnel.title });
   await waitFor(() => {
-    expect(pipeline).toHaveAttribute('aria-current', 'page');
+    expect(funnel).toHaveAttribute('aria-current', 'page');
   });
   expect(within(navigation).getByRole('link', { name: copy.lot.title })).not.toHaveAttribute(
     'aria-current',
@@ -189,7 +189,7 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
       'page',
     );
   });
-  expect(within(navigation).getByRole('link', { name: copy.pipeline.title })).not.toHaveAttribute(
+  expect(within(navigation).getByRole('link', { name: copy.funnel.title })).not.toHaveAttribute(
     'aria-current',
   );
 });
@@ -200,7 +200,7 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
   const tabs = within(tabBar).getAllByRole('link');
   expect(tabs.map((tab) => tab.textContent)).toEqual([
     copy.lot.title,
-    copy.pipeline.title,
+    copy.funnel.title,
     copy.bid.title,
     copy.group.title,
     copy.import.title,
@@ -219,7 +219,7 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
 
 test('switches the group from the selector beside the brand and keeps the screen', async () => {
   const { first, second } = await twoGroups();
-  open(`/groups/${first.id}/pipeline`);
+  open(`/groups/${first.id}/funnel`);
   fireEvent.click(
     await within(appBar()).findByRole('button', { name: `${partnersGroupName} de ${sampleCity}` }),
   );
@@ -227,10 +227,10 @@ test('switches the group from the selector beside the brand and keeps the screen
     name: `${partnersGroupName} de ${sampleCity}`,
   });
   expect(current).toHaveAttribute('aria-current', 'true');
-  expect(current).toHaveAttribute('href', `/groups/${first.id}/pipeline`);
+  expect(current).toHaveAttribute('href', `/groups/${first.id}/funnel`);
   expect(screen.getByRole('menuitem', { name: familyGroupName })).toHaveAttribute(
     'href',
-    `/groups/${second.id}/pipeline`,
+    `/groups/${second.id}/funnel`,
   );
   expect(screen.getByRole('menuitem', { name: familyGroupName })).not.toHaveAttribute(
     'aria-current',

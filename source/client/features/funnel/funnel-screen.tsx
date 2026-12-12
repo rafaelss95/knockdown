@@ -1,38 +1,38 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
-import type { PipelineView } from '#source/contract/api';
-import { loadPipeline } from '#source/client/api/groups';
-import { pipelineSummaryText, copy } from '#source/client/copy';
+import type { FunnelView } from '#source/contract/api';
+import { loadFunnel } from '#source/client/api/groups';
+import { funnelSummaryText, copy } from '#source/client/copy';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
 import {
-  PipelineLanes,
-  PipelinePause,
+  FunnelLanes,
+  FunnelPause,
   DiscardedLots,
-} from '#source/client/features/pipeline/pipeline-lanes';
-import { pipelineLanes, usePipelineMoves } from '#source/client/features/pipeline/pipeline-moves';
-import { TriageRules } from '#source/client/features/pipeline/triage-rules';
+} from '#source/client/features/funnel/funnel-lanes';
+import { funnelLanes, useFunnelMoves } from '#source/client/features/funnel/funnel-moves';
+import { TriageRules } from '#source/client/features/funnel/triage-rules';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 
-export function PipelineScreen(): ReactNode {
+export function FunnelScreen(): ReactNode {
   const params = useParams();
   const groupId = params.groupId ?? '';
-  const loaded = useLoadedView(async () => loadPipeline(groupId), groupId);
+  const loaded = useLoadedView(async () => loadFunnel(groupId), groupId);
   const handleChanged = loaded.reload;
-  usePageTitle(copy.pipeline.title);
+  usePageTitle(copy.funnel.title);
   return (
     <LoadedScreen loaded={loaded}>
-      {(view) => <PipelineContent groupId={groupId} onChanged={handleChanged} view={view} />}
+      {(view) => <FunnelContent groupId={groupId} onChanged={handleChanged} view={view} />}
     </LoadedScreen>
   );
 }
 
-function PipelineContent(props: PipelineContentProps): ReactNode {
+function FunnelContent(props: FunnelContentProps): ReactNode {
   const { view } = props;
-  const moves = usePipelineMoves(view.items, props.onChanged);
+  const moves = useFunnelMoves(view.items, props.onChanged);
   const isPaused = view.group.assumptions.targetReturnInBasisPoints == null;
   return (
     <>
@@ -48,20 +48,20 @@ function PipelineContent(props: PipelineContentProps): ReactNode {
             <TriageRules groupId={props.groupId} />
           </>
         }
-        subtitle={pipelineSummaryText(view.items.length, pipelineLanes.length)}
-        title={copy.pipeline.title}
+        subtitle={funnelSummaryText(view.items.length, funnelLanes.length)}
+        title={copy.funnel.title}
       />
       {isPaused ? (
-        <PipelinePause
+        <FunnelPause
           assumptions={view.group.assumptions}
           groupId={props.groupId}
           isAdmin={view.isAdmin}
           onChanged={props.onChanged}
         />
       ) : null}
-      <PipelineLanes items={view.items} moves={moves} />
+      <FunnelLanes items={view.items} moves={moves} />
     </>
   );
 }
 
-type PipelineContentProps = { groupId: string; onChanged: () => void; view: PipelineView };
+type FunnelContentProps = { groupId: string; onChanged: () => void; view: FunnelView };

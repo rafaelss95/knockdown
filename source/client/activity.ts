@@ -1,6 +1,6 @@
 import type { Activity } from '#source/contract/shared';
 import {
-  pipelineColumnLabel,
+  funnelColumnLabel,
   comparableReachLabel,
   checklistLabel,
   checklistAnswerStatusLabel,
@@ -30,10 +30,10 @@ import { DebtKind, DebtPayer } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
+import { MoveReason, funnelColumns } from '#source/domain/funnel';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField } from '#source/domain/lot';
-import { MoveReason, pipelineColumns } from '#source/domain/pipeline';
 import { Profession } from '#source/domain/review';
 import { SaleTermsPart } from '#source/domain/sale-terms';
 
@@ -89,7 +89,7 @@ function detailParts(activity: Activity): string[] {
     case ActivityKind.DAILY_RUN:
       return [
         `${copy.import.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
-        `${copy.pipeline.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
+        `${copy.funnel.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
         `${copy.task.criticalOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
         `${copy.today.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
         `${copy.notification.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
@@ -163,9 +163,9 @@ function detailParts(activity: Activity): string[] {
 function changeParts(activity: Activity): string[] {
   const reasonText = textOf(activity, 'reason');
   const reason = enumValue(Object.values(MoveReason), reasonText);
-  const destination = enumValue(pipelineColumns, textOf(activity, 'to'));
+  const destination = enumValue(funnelColumns, textOf(activity, 'to'));
   return [
-    destination == null ? '' : pipelineColumnLabel(destination),
+    destination == null ? '' : funnelColumnLabel(destination),
     reason == null ? reasonText : moveReasonLabel(reason),
     labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
     listedLabels(textOf(activity, 'fields'), Object.values(LotField), lotFieldLabel),

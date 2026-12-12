@@ -39,7 +39,7 @@ import type {
   NewLotRequest,
   NotificationsView,
   PersonView,
-  PipelineView,
+  FunnelView,
   PostalAddressView,
   RecordReadingRequest,
   ReviewRequest,
@@ -173,6 +173,7 @@ export const endpoints = {
     '/api/groups/:groupId/import/finish',
     null,
   ),
+  funnel: get<FunnelView>()('/api/groups/:groupId/funnel'),
   groupLots: get<GroupLotsView>()('/api/groups/:groupId'),
   groups: get<GroupsView>()('/api/groups'),
   importFile: get<FileAnswer>()('/api/groups/:groupId/import-files/:fileId'),
@@ -197,7 +198,6 @@ export const endpoints = {
   myInvitations: get<InvitationsView>()('/api/invitations'),
   neighborhoods: get<NeighborhoodsView>()('/api/groups/:groupId/neighborhoods/:state/:city'),
   notifications: get<NotificationsView>()('/api/notifications'),
-  pipeline: get<PipelineView>()('/api/groups/:groupId/pipeline'),
   placeBid: post<BidRequest, LotPageView>()(
     '/api/opportunities/:opportunityId/bids',
     parseBidRequest,
@@ -306,10 +306,7 @@ export const endpoints = {
     null,
   ),
   settings: get<SettingsView>()('/api/groups/:groupId/settings'),
-  settlePipeline: post<EmptyRequest, SettleView>()(
-    '/api/groups/:groupId/settle',
-    parseEmptyRequest,
-  ),
+  settleFunnel: post<EmptyRequest, SettleView>()('/api/groups/:groupId/settle', parseEmptyRequest),
   simulateBid: get<SimulationView>()('/api/opportunities/:opportunityId/simulation'),
   simulateGroup: post<GroupSimulationRequest, GroupSimulationView>()(
     '/api/opportunities/:opportunityId/group-simulation',

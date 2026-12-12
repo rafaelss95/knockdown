@@ -12,8 +12,8 @@ import {
 import { filterChips } from '#source/client/filter-chips';
 import { emptyListFilter } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
+import { FunnelColumn } from '#source/domain/funnel';
 import { LotSource, PropertyKind } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
 import { otherNeighborhood, sampleCity } from '#tests/support/fake';
 
@@ -30,7 +30,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     ...emptyListFilter(),
     auctionDayCount: AUCTION_DAY_COUNT,
     city: sampleCity,
-    columns: [PipelineColumn.DISCOVERED],
+    columns: [FunnelColumn.DISCOVERED],
     floorNumber: 0,
     hasElevator: true,
     isAwaitingMyVote: true,

@@ -5,7 +5,7 @@ import {
   countAtLeastText,
   floorText,
   lotStatusText,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   propertyKindLabel,
   rangeText,
   saleTypeLabel,
@@ -25,7 +25,7 @@ export function filterChips(filter: ListFilter): FilterChip[] {
   }
   for (const column of filter.columns) {
     chips.push({
-      label: pipelineColumnLabel(column),
+      label: funnelColumnLabel(column),
       remaining: { ...filter, columns: filter.columns.filter((one) => one !== column) },
     });
   }

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import type { CityPrice } from '#source/contract/shared';
-import { saveAssumptions, settlePipeline } from '#source/client/api/groups';
+import { saveAssumptions, settleFunnel } from '#source/client/api/groups';
 import { assumedLotText, copy, defaultPlaceholder } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
@@ -104,7 +104,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
     request.cityPrices = typedCityPrices(form);
     const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
     if (isSaved) {
-      await settlePipeline(props.groupId);
+      await settleFunnel(props.groupId);
     }
     return isSaved;
   };

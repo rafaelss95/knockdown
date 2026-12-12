@@ -6,7 +6,7 @@ Knockdown is written in English, but its domain is Brazilian. This is the only d
 | -------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | Leilão                           | Auction                   | A public sale where the highest bid above the minimum wins                    |
 | Lote                             | Lot                       | One property offered in an auction                                            |
-| Oportunidade                     | Opportunity               | A lot the group is tracking, with its evidence, scenario, and pipeline column |
+| Oportunidade                     | Opportunity               | A lot the group is tracking, with its evidence, scenario, and funnel column   |
 | Lance                            | Bid                       | The amount offered for a lot                                                  |
 | Lance mínimo                     | Minimum price             | The lowest bid accepted at an auction stage                                   |
 | Praça, primeiro e segundo leilão | Auction stage             | Each round of an auction, usually with a lower minimum in the second          |
@@ -55,7 +55,7 @@ Knockdown is written in English, but its domain is Brazilian. This is the only d
 | Teto de lance                    | Bid ceiling               | The largest bid that still reaches the target profit                          |
 | Titular do lance                 | Bidder                    | The member who registers with the auctioneer and places the group's bid       |
 | Triagem                          | Triage                    | The group vote on each new lot                                                |
-| Funil                            | Pipeline                  | The columns that show where each opportunity stands                           |
+| Funil                            | Funnel                    | The columns that show where each opportunity stands                           |
 | Notificações                     | Notifications             | What other members and Knockdown recorded in the groups since you last looked |
 | Régua do negócio                 | Deal ruler                | The bar with the bid, the costs, the profit, and the hammer                   |
 | Martelo                          | Hammer                    | The marker of the bid on the deal ruler                                       |

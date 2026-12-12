@@ -3,7 +3,7 @@ import {
   finishListImport,
   keepImportFile,
   sendListPart,
-  settlePipeline,
+  settleFunnel,
 } from '#source/client/api/groups';
 import { decodeListFile, HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import';
 
@@ -56,7 +56,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
     origin: job.origin,
     states: [...new Set(totals.states)],
   });
-  await settlePipeline(job.groupId);
+  await settleFunnel(job.groupId);
   return { end: ImportEnd.FINISHED, problem: null, result };
 }
 

@@ -27,7 +27,7 @@ import { AccountMenu } from '#source/client/features/shell/account-menu';
 import { NotificationBell } from '#source/client/features/shell/notifications';
 import {
   bidsPath,
-  pipelinePath,
+  funnelPath,
   groupLotsPath,
   groupsPath,
   homePath,
@@ -134,7 +134,7 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
   const isOnList = useMatch('/groups/:groupId') != null;
   const isOnLot = useMatch('/opportunities/*') != null;
   const isOnNewLot = useMatch('/groups/:groupId/opportunities/new') != null;
-  const isOnBoard = useMatch('/groups/:groupId/pipeline') != null;
+  const isOnBoard = useMatch('/groups/:groupId/funnel') != null;
   const isOnBids = useMatch('/groups/:groupId/bids') != null;
   const isOnImport = useMatch('/groups/:groupId/import') != null;
   const isOnMembers = useMatch('/groups/:groupId/settings') != null;
@@ -148,7 +148,7 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
       isCurrent: isOnList || isOnLot || isOnNewLot,
       label: copy.lot.title,
     },
-    { href: pathFor(pipelinePath), isCurrent: isOnBoard, label: copy.pipeline.title },
+    { href: pathFor(funnelPath), isCurrent: isOnBoard, label: copy.funnel.title },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bid.title },
   ];
   const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.group.title };

@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { runDailyJob } from '#source/application/funnel-automation';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { runDailyJob } from '#source/application/pipeline-automation';
 import {
   activityLabel,
   archivedDoneText,
@@ -14,14 +14,14 @@ import {
   lotActionsLabel,
   lotOrderLabel,
   notificationTitle,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   propertyKindLabel,
 } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
 import { ActivityKind } from '#source/contract/shared';
+import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
@@ -141,26 +141,26 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const menuName = lotActionsLabel(`Casa · ${sampleStreetAddress}`);
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.classify }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.classify }));
   const classification = await loadedDialog(
     await screen.findByRole('dialog', { name: classificationTitle(1) }),
   );
   expect(within(classification).getByRole('listitem')).toHaveTextContent(
     `Casa · ${sampleStreetAddress}`,
   );
-  const stage = within(classification).getByLabelText(copy.pipeline.stage);
+  const stage = within(classification).getByLabelText(copy.funnel.stage);
   fireEvent.click(stage);
   await expect(
-    screen.findByRole('option', { name: pipelineColumnLabel(PipelineColumn.IN_ANALYSIS) }),
+    screen.findByRole('option', { name: funnelColumnLabel(FunnelColumn.IN_ANALYSIS) }),
   ).resolves.toBeVisible();
   expect(
-    screen.queryByRole('option', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+    screen.queryByRole('option', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   ).toBeNull();
   fireEvent.keyDown(stage, { key: 'Escape' });
-  await chooseOption(stage, pipelineColumnLabel(PipelineColumn.IN_ANALYSIS));
+  await chooseOption(stage, funnelColumnLabel(FunnelColumn.IN_ANALYSIS));
   fireEvent.click(within(classification).getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByText(classifiedText(PipelineColumn.IN_ANALYSIS, 1)),
+    screen.findByText(classifiedText(FunnelColumn.IN_ANALYSIS, 1)),
   ).resolves.toBeVisible();
   const refreshed = await screen.findByRole('button', { name: menuName });
   fireEvent.click(refreshed);
@@ -561,8 +561,8 @@ test('hides the group target from a partner, who cannot change the assumptions',
     screen.findByRole('heading', { level: 1, name: copy.lot.title }),
   ).resolves.toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.target })).toBeNull();
-  openApplication(`/groups/${groupId}/pipeline`);
-  await expect(screen.findByText(copy.pipeline.paused)).resolves.toBeVisible();
+  openApplication(`/groups/${groupId}/funnel`);
+  await expect(screen.findByText(copy.funnel.paused)).resolves.toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.target })).toBeNull();
 });
 

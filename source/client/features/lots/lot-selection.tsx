@@ -51,7 +51,7 @@ function StatusActions(props: StatusActionsProps): ReactNode {
             onClick={props.actions.handleClassify}
             size={ButtonSize.SMALL}
           >
-            {copy.pipeline.classify}
+            {copy.funnel.classify}
           </Button>
           <Button
             disabledReason={props.emptyReason}

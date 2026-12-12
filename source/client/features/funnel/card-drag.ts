@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { PipelineColumn } from '#source/domain/pipeline';
+import type { FunnelColumn } from '#source/domain/funnel';
 import { enumValue } from '#source/client/enums';
-import { pipelineColumns } from '#source/domain/pipeline';
+import { funnelColumns } from '#source/domain/funnel';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
 const restingOffset: DragOffset = { x: 0, y: 0 };
 
 export function useCardDrag(
-  onDrop: (opportunityId: string, column: PipelineColumn) => void,
+  onDrop: (opportunityId: string, column: FunnelColumn) => void,
 ): CardDrag {
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [target, setTarget] = useState<PipelineColumn | null>(null);
+  const [target, setTarget] = useState<FunnelColumn | null>(null);
   const [offset, setOffset] = useState<DragOffset>(restingOffset);
   const drag = useRef<DragState>({
     column: null,
@@ -99,13 +99,13 @@ export function useCardDrag(
   };
 }
 
-function columnAt(x: number, y: number, opportunityId: string): PipelineColumn | null {
+function columnAt(x: number, y: number, opportunityId: string): FunnelColumn | null {
   for (const element of document.elementsFromPoint(x, y)) {
     if (element.closest(`[data-card="${opportunityId}"]`) != null) {
       continue;
     }
     const column = element.closest('[data-column]')?.getAttribute('data-column') ?? '';
-    return enumValue(pipelineColumns, column);
+    return enumValue(funnelColumns, column);
   }
   return null;
 }
@@ -115,7 +115,7 @@ export type CardDrag = {
   draggedId: () => string | null;
   offset: () => DragOffset;
   press: (opportunityId: string, event: PointerLike) => void;
-  target: () => PipelineColumn | null;
+  target: () => FunnelColumn | null;
 };
 
 type DragOffset = { x: number; y: number };
@@ -130,7 +130,7 @@ type DragListeners = {
 };
 
 type DragState = {
-  column: PipelineColumn | null;
+  column: FunnelColumn | null;
   hasJustDragged: boolean;
   isDragging: boolean;
   start: PointerStart | null;

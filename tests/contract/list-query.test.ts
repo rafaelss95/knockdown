@@ -9,8 +9,8 @@ import {
   pageNumberFrom,
 } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
+import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
 import { otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 
@@ -24,7 +24,7 @@ test('writes every filter and the page into the query and reads them back', () =
     ...emptyListFilter(),
     auctionDayCount: 7,
     city: sampleCity,
-    columns: [PipelineColumn.IN_ANALYSIS, PipelineColumn.DILIGENCE],
+    columns: [FunnelColumn.IN_ANALYSIS, FunnelColumn.DILIGENCE],
     floorNumber: 0,
     hasElevator: true,
     isAwaitingMyVote: true,

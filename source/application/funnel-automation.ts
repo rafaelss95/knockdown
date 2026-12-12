@@ -13,7 +13,7 @@ import type {
   StoredVote,
 } from '#source/application/ports';
 import type { DecisionRule, Voter } from '#source/domain/decision';
-import type { CardFacts } from '#source/domain/pipeline';
+import type { CardFacts } from '#source/domain/funnel';
 import { requireGroup } from '#source/application/access';
 import {
   AnalysisDepth,
@@ -27,25 +27,25 @@ import { ActivityKind } from '#source/domain/activity';
 import { calendarDateOf } from '#source/domain/calendar';
 import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision';
 import {
-  PipelineColumn,
+  FunnelColumn,
   isActiveColumn,
   isSettlingColumn,
   MoveReason,
   settleColumn,
-} from '#source/domain/pipeline';
+} from '#source/domain/funnel';
 import { criticalTaskCount } from '#source/domain/tasks';
 import { Verdict } from '#source/domain/verdict';
 
-const triageColumns: ReadonlySet<PipelineColumn> = new Set([
-  PipelineColumn.DISCARDED,
-  PipelineColumn.DISCOVERED,
+const triageColumns: ReadonlySet<FunnelColumn> = new Set([
+  FunnelColumn.DISCARDED,
+  FunnelColumn.DISCOVERED,
 ]);
 
 export async function settleOpportunity(
   ports: Ports,
   opportunity: Opportunity,
 ): Promise<Opportunity> {
-  if (opportunity.isHeld || !isSettlingColumn(opportunity.pipelineColumn)) {
+  if (opportunity.isHeld || !isSettlingColumn(opportunity.funnelColumn)) {
     return opportunity;
   }
   const discardReason = discardReasonOf(
@@ -56,23 +56,18 @@ export async function settleOpportunity(
     return opportunity;
   }
   const analysis = await analyzeOpportunity(ports, opportunity, null, null);
-  const facts = factsFrom(
-    opportunity,
-    analysis,
-    await pipelineContext(ports, opportunity.groupId),
-    {
-      auctionVotes: await ports.votes.latest(opportunity.id, DecisionSubject.ENTER_AUCTION),
-      bids: await ports.bids.forOpportunity(opportunity.id),
-      discardReason,
-      triageVotes: await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE),
-    },
-  );
+  const facts = factsFrom(opportunity, analysis, await funnelContext(ports, opportunity.groupId), {
+    auctionVotes: await ports.votes.latest(opportunity.id, DecisionSubject.ENTER_AUCTION),
+    bids: await ports.bids.forOpportunity(opportunity.id),
+    discardReason,
+    triageVotes: await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE),
+  });
   const card = settledCard(opportunity, facts, ports.clock());
   if (card == null) {
     return opportunity;
   }
   await ports.opportunities.settleCards([card]);
-  return { ...opportunity, pipelineColumn: card.pipelineColumn, updatedAt: card.updatedAt };
+  return { ...opportunity, funnelColumn: card.funnelColumn, updatedAt: card.updatedAt };
 }
 
 export async function runDailyJob(ports: Ports): Promise<number> {
@@ -135,11 +130,11 @@ export async function settleTriage(ports: Ports, actor: Person, groupId: string)
 async function settleGroup(
   ports: Ports,
   groupId: string,
-  columns: ReadonlySet<PipelineColumn> | null,
+  columns: ReadonlySet<FunnelColumn> | null,
 ): Promise<GroupRun> {
   const opportunities = await ports.opportunities.forGroup(groupId);
   const records = await groupRecords(ports, groupId);
-  const context = await pipelineContext(ports, groupId);
+  const context = await funnelContext(ports, groupId);
   const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
   const bids = await ports.bids.forGroup(groupId);
@@ -149,10 +144,10 @@ async function settleGroup(
   const entries: DigestEntry[] = [];
   const run = { checkedCount: 0, criticalTaskCount: 0, entries, movedCount: 0 };
   for (const opportunity of opportunities) {
-    if (columns != null && !columns.has(opportunity.pipelineColumn)) {
+    if (columns != null && !columns.has(opportunity.funnelColumn)) {
       continue;
     }
-    if (!isSettlingColumn(opportunity.pipelineColumn)) {
+    if (!isSettlingColumn(opportunity.funnelColumn)) {
       continue;
     }
     const discardReason = discardReasonOf(opportunity, latestMoves.get(opportunity.id) ?? null);
@@ -173,19 +168,19 @@ async function settleGroup(
       triageVotes: triageVotes.get(opportunity.id) ?? [],
     });
     const card = opportunity.isHeld ? null : settledCard(opportunity, facts, now);
-    const column = card?.pipelineColumn ?? opportunity.pipelineColumn;
+    const column = card?.funnelColumn ?? opportunity.funnelColumn;
     if (card != null) {
       cards.push(card);
       run.movedCount += 1;
     }
-    entries.push({ analysis, opportunity: { ...opportunity, pipelineColumn: column } });
+    entries.push({ analysis, opportunity: { ...opportunity, funnelColumn: column } });
     run.criticalTaskCount += isActiveColumn(column) ? criticalTaskCount(analysis.tasks) : 0;
   }
   await ports.opportunities.settleCards(cards);
   return run;
 }
 
-async function pipelineContext(ports: Ports, groupId: string): Promise<PipelineContext> {
+async function funnelContext(ports: Ports, groupId: string): Promise<FunnelContext> {
   const people = await ports.groups.members(groupId);
   return {
     auctionRule: await ruleFor(ports, groupId, DecisionSubject.ENTER_AUCTION),
@@ -196,7 +191,7 @@ async function pipelineContext(ports: Ports, groupId: string): Promise<PipelineC
 
 function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null): MoveReason | null {
   if (
-    opportunity.pipelineColumn !== PipelineColumn.DISCARDED ||
+    opportunity.funnelColumn !== FunnelColumn.DISCARDED ||
     latestMove == null ||
     !latestMove.isAutomatic
   ) {
@@ -211,15 +206,14 @@ function isSkipped(opportunity: Opportunity, discardReason: MoveReason | null): 
     return true;
   }
   return (
-    opportunity.pipelineColumn === PipelineColumn.DISCARDED &&
-    discardReason !== MoveReason.VERDICT_LOSS
+    opportunity.funnelColumn === FunnelColumn.DISCARDED && discardReason !== MoveReason.VERDICT_LOSS
   );
 }
 
 function factsFrom(
   opportunity: Opportunity,
   analysis: LotAnalysis,
-  context: PipelineContext,
+  context: FunnelContext,
   card: CardRecords,
 ): CardFacts {
   const auction = tallyVotes(context.auctionRule, context.voters, card.auctionVotes);
@@ -237,12 +231,12 @@ function factsFrom(
 }
 
 function settledCard(opportunity: Opportunity, facts: CardFacts, now: string): SettledCard | null {
-  const settlement = settleColumn(opportunity.pipelineColumn, facts);
+  const settlement = settleColumn(opportunity.funnelColumn, facts);
   if (settlement.moves.length === 0) {
     return null;
   }
   const activities: Activity[] = [];
-  let from = opportunity.pipelineColumn;
+  let from = opportunity.funnelColumn;
   for (const move of settlement.moves) {
     activities.push(
       automaticActivity(opportunity, ActivityKind.CARD_MOVED, now, {
@@ -253,7 +247,7 @@ function settledCard(opportunity: Opportunity, facts: CardFacts, now: string): S
     );
     from = move.to;
   }
-  return { activities, id: opportunity.id, pipelineColumn: settlement.column, updatedAt: now };
+  return { activities, funnelColumn: settlement.column, id: opportunity.id, updatedAt: now };
 }
 
 export function automaticActivity(
@@ -273,7 +267,7 @@ export function automaticActivity(
   };
 }
 
-type PipelineContext = {
+type FunnelContext = {
   auctionRule: DecisionRule;
   triageRule: DecisionRule;
   voters: readonly Voter[];

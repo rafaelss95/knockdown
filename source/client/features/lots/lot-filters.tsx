@@ -14,7 +14,7 @@ import {
   filterCountText,
   lotOrderLabel,
   lotStatusLabel,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   removeSearchText,
   sortText,
   stateNameOf,
@@ -76,8 +76,8 @@ import {
   ListQueryName,
   lotOrderList,
 } from '#source/contract/list-query';
+import { funnelColumns } from '#source/domain/funnel';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
-import { pipelineColumns } from '#source/domain/pipeline';
 import { stateCodes } from '#source/domain/place';
 import { Verdict } from '#source/domain/verdict';
 
@@ -100,8 +100,8 @@ const verdictOptions = verdicts.map((verdict) => ({
   label: verdictLabel(verdict),
   value: verdict,
 }));
-const columnOptions = pipelineColumns.map((column) => ({
-  label: pipelineColumnLabel(column),
+const columnOptions = funnelColumns.map((column) => ({
+  label: funnelColumnLabel(column),
   value: column,
 }));
 const standingOptions = lotStatuses.map((status: LotStatus) => ({
@@ -157,15 +157,13 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         />
         <Select
           isActive={props.filter.columns.length > 0}
-          label={copy.pipeline.stage}
+          label={copy.funnel.stage}
           look={SelectLook.CHIP}
           onChange={(value) => {
-            go({ ...props.filter, columns: chosenOf(pipelineColumns, value) });
+            go({ ...props.filter, columns: chosenOf(funnelColumns, value) });
           }}
           options={withAny(columnOptions)}
-          summary={(values) =>
-            filterChipText(copy.pipeline.stage, firstLabel(columnOptions, values))
-          }
+          summary={(values) => filterChipText(copy.funnel.stage, firstLabel(columnOptions, values))}
           value={props.filter.columns[0] ?? ANY_VALUE}
         />
         <Select
@@ -428,7 +426,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <MultipleSelectField
         defaultValues={props.filter.columns}
-        label={copy.pipeline.stage}
+        label={copy.funnel.stage}
         name={ListQueryName.COLUMN}
         options={columnOptions}
         summary={(values) => choiceSummary(labelsOf(columnOptions, values))}

@@ -226,19 +226,19 @@ test('records a planned bid and moves the card by hand', async () => {
     );
   });
   const move = await openDialog(
-    panelSection(copy.pipeline.stage),
-    copy.pipeline.classify,
+    panelSection(copy.funnel.stage),
+    copy.funnel.classify,
     classificationTitle(1),
   );
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
     'O card já está nessa coluna.',
   );
-  await chooseOption(within(move).getByLabelText(copy.pipeline.stage), copy.pipeline.laneAnalysis);
+  await chooseOption(within(move).getByLabelText(copy.funnel.stage), copy.funnel.laneAnalysis);
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(screen.getByText(copy.pipeline.laneAnalysis, { selector: '.pill' })).toBeVisible();
+    expect(screen.getByText(copy.funnel.laneAnalysis, { selector: '.pill' })).toBeVisible();
   });
 });
 

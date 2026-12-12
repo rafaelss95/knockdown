@@ -27,28 +27,20 @@ async function placeHighBid(ports: Ports, opportunityId: string): Promise<void> 
 test('shows every lane of the triage with the lot in its own', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
+  openApplication(`/groups/${opportunity.groupId}/funnel`);
   const card = await screen.findByRole('link', { name: containing(sampleAddress) });
   expect(card).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = card.closest('section') ?? document.body;
   expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent(
-    copy.pipeline.laneTriage,
+    copy.funnel.laneTriage,
   );
   expect(card.closest('li')).toHaveTextContent('R$ 78.556,78');
-  expect(within(appBar()).getByRole('link', { name: copy.pipeline.title })).toHaveAttribute(
+  expect(within(appBar()).getByRole('link', { name: copy.funnel.title })).toHaveAttribute(
     'href',
-    `/groups/${opportunity.groupId}/pipeline`,
+    `/groups/${opportunity.groupId}/funnel`,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
-test('sends an old triage link to the pipeline of the group', async () => {
-  const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/board`);
-  await screen.findByRole('link', { name: containing(sampleAddress) });
-  expect(window.location.pathname).toBe(`/groups/${opportunity.groupId}/pipeline`);
 });
 
 test('lists no bid at first and then the bids of the group with my share', async () => {

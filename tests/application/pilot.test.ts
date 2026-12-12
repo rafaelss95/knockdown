@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { recordBid } from '#source/application/bids';
+import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/funnel-moves';
 import { updateDocuments } from '#source/application/opportunities';
 import { groupPilotMetrics } from '#source/application/pilot';
-import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/pipeline-moves';
 import { saveScenarioInputs } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
 import { BidProgressStatus } from '#source/domain/bid';

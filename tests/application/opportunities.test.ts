@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
 import type { Person, Ports, PurchaseGroup } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { moveCard } from '#source/application/funnel-moves';
 import { importLots } from '#source/application/list-import';
 import {
   createOpportunity,
   listOpportunities,
   updateDocuments,
 } from '#source/application/opportunities';
-import { moveCard } from '#source/application/pipeline-moves';
 import { ValidationError } from '#source/application/validation-error';
+import { FunnelColumn } from '#source/domain/funnel';
 import { LotSource } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { importedSampleLot, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
@@ -28,8 +28,8 @@ test('creates a manual opportunity once and keeps its first version', async () =
   const links = { noticeLink: ` ${NOTICE_LINK} `, propertyRecordLink: '' };
   const opportunity = await createOpportunity(ports, owner, group.id, lot, links);
   expect(opportunity).toMatchObject({
+    funnelColumn: FunnelColumn.DISCOVERED,
     noticeLink: NOTICE_LINK,
-    pipelineColumn: PipelineColumn.DISCOVERED,
   });
   await expect(ports.opportunities.versions(opportunity.id)).resolves.toMatchObject([
     { changedFields: [], origin: 'manual' },
@@ -52,18 +52,12 @@ test('lists opportunities with their analysis and triage', async () => {
 test('moves a card by hand only with a reason when it goes back or out', async () => {
   const { group, owner, ports } = await setup();
   const { id } = await importedSampleLot(ports, owner, group.id);
-  await expect(moveCard(ports, owner, id, PipelineColumn.DISCARDED, ' ')).rejects.toThrow(
+  await expect(moveCard(ports, owner, id, FunnelColumn.DISCARDED, ' ')).rejects.toThrow(
     ValidationError,
   );
-  const moved = await moveCard(
-    ports,
-    owner,
-    id,
-    PipelineColumn.DISCARDED,
-    'Too far from the center',
-  );
-  expect(moved.pipelineColumn).toBe(PipelineColumn.DISCARDED);
-  await expect(moveCard(ports, owner, 'missing', PipelineColumn.WON, '')).rejects.toThrow(
+  const moved = await moveCard(ports, owner, id, FunnelColumn.DISCARDED, 'Too far from the center');
+  expect(moved.funnelColumn).toBe(FunnelColumn.DISCARDED);
+  await expect(moveCard(ports, owner, 'missing', FunnelColumn.WON, '')).rejects.toThrow(
     AbsentResourceError,
   );
 });
@@ -71,13 +65,13 @@ test('moves a card by hand only with a reason when it goes back or out', async (
 test('records the document links and moves an analyzed card to diligence', async () => {
   const { group, owner, ports } = await setup();
   const { id } = await importedSampleLot(ports, owner, group.id);
-  await moveCard(ports, owner, id, PipelineColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, id, FunnelColumn.IN_ANALYSIS, '');
   const updated = await updateDocuments(ports, owner, id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
     sourceLink: ' https://example.test/lot ',
   });
-  expect(updated.pipelineColumn).toBe(PipelineColumn.DILIGENCE);
+  expect(updated.funnelColumn).toBe(FunnelColumn.DILIGENCE);
   expect(updated.lot.link).toBe('https://example.test/lot');
 });
 

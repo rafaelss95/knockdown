@@ -57,6 +57,7 @@ import { DebtKind, DebtPayer, DebtProblem, DebtPaymentStatus } from '#source/dom
 import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
+import { FunnelColumn } from '#source/domain/funnel';
 import {
   GroupRole,
   GroupSettingsProblem,
@@ -67,7 +68,6 @@ import {
 import { isFloorNumber, LotField, PropertyKind } from '#source/domain/lot';
 import { FieldProblem } from '#source/domain/lot-evidence';
 import { isValidSelection, SelectionProblem } from '#source/domain/lot-selection';
-import { PipelineColumn } from '#source/domain/pipeline';
 import { NoticeKind, RecordFlag, SaleObject } from '#source/domain/record-reading';
 import { allReviewSubjects, Profession } from '#source/domain/review';
 import { Acceptance, Occupancy } from '#source/domain/sale-terms';
@@ -346,7 +346,7 @@ export function parseClassifyRequest(value: unknown): ClassifyRequest {
 
 export function parseMoveRequest(value: unknown): MoveRequest {
   const body = bodyOf(value);
-  const to = bodyEnum(body, 'to', Object.values(PipelineColumn));
+  const to = bodyEnum(body, 'to', Object.values(FunnelColumn));
   if (to == null) {
     throw new ValidationError(['column']);
   }

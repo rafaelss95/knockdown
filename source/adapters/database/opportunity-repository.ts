@@ -12,9 +12,9 @@ import {
   parseTextArray,
   textColumn,
 } from '#source/adapters/database/rows';
+import { FunnelColumn } from '#source/domain/funnel';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { LotField } from '#source/domain/lot';
-import { PipelineColumn } from '#source/domain/pipeline';
 
 export function opportunityRepository(database: Database): OpportunityRepository {
   return {
@@ -63,7 +63,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     create: async (opportunity, createdBy) => {
       await database
         .prepare(
-          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, pipeline_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, updated_by, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, funnel_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, updated_by, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunity.id,
@@ -71,7 +71,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.lot.source,
           opportunity.lot.sourceIdentifier,
           JSON.stringify(opportunity.lot),
-          opportunity.pipelineColumn,
+          opportunity.funnelColumn,
           opportunity.shareMode,
           opportunity.noticeLink,
           opportunity.propertyRecordLink,
@@ -141,9 +141,9 @@ export function opportunityRepository(database: Database): OpportunityRepository
         statements.push(
           database
             .prepare(
-              'UPDATE opportunities SET pipeline_column = ?, updated_at = ?, updated_by = NULL WHERE id = ?',
+              'UPDATE opportunities SET funnel_column = ?, updated_at = ?, updated_by = NULL WHERE id = ?',
             )
-            .bind(card.pipelineColumn, card.updatedAt, card.id),
+            .bind(card.funnelColumn, card.updatedAt, card.id),
         );
         for (const activity of card.activities) {
           statements.push(activityStatement(database, activity));
@@ -157,11 +157,11 @@ export function opportunityRepository(database: Database): OpportunityRepository
     update: async (opportunity, stamp) => {
       await database
         .prepare(
-          'UPDATE opportunities SET lot = ?, pipeline_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, updated_by = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
+          'UPDATE opportunities SET lot = ?, funnel_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, updated_by = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
         )
         .bind(
           JSON.stringify(opportunity.lot),
-          opportunity.pipelineColumn,
+          opportunity.funnelColumn,
           opportunity.shareMode,
           opportunity.noticeLink,
           opportunity.propertyRecordLink,
@@ -204,13 +204,13 @@ function opportunityFrom(row: Row): Opportunity {
     createdAt: textColumn(row, 'created_at'),
     createdBy: textColumn(row, 'created_by'),
     exitRule: textColumn(row, 'exit_rule'),
+    funnelColumn: enumMember(Object.values(FunnelColumn), textColumn(row, 'funnel_column')),
     groupId: textColumn(row, 'group_id'),
     id: textColumn(row, 'id'),
     isHeld: booleanColumn(row, 'is_held'),
     isInLatestList: booleanColumn(row, 'is_in_latest_list'),
     lot: lotFromJson(textColumn(row, 'lot')),
     noticeLink: textColumn(row, 'notice_link'),
-    pipelineColumn: enumMember(Object.values(PipelineColumn), textColumn(row, 'pipeline_column')),
     propertyRecordLink: textColumn(row, 'property_record_link'),
     purchaseStructure: nullableEnumColumn(
       Object.values(PurchaseStructure),

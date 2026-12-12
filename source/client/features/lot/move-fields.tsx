@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import type { PipelineColumn } from '#source/domain/pipeline';
-import { copy, pipelineColumnLabel } from '#source/client/copy';
+import type { FunnelColumn } from '#source/domain/funnel';
+import { copy, funnelColumnLabel } from '#source/client/copy';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { pipelineColumns } from '#source/domain/pipeline';
+import { funnelColumns } from '#source/domain/funnel';
 
-const columnOptions = pipelineColumns.map((column) => ({
-  label: pipelineColumnLabel(column),
+const columnOptions = funnelColumns.map((column) => ({
+  label: funnelColumnLabel(column),
   value: column,
 }));
 
@@ -15,7 +15,7 @@ export function MoveFields(props: MoveFieldsProps): ReactNode {
     <>
       <SelectField
         defaultValue={props.current}
-        label={copy.pipeline.stage}
+        label={copy.funnel.stage}
         name="to"
         options={columnOptions}
       />
@@ -24,4 +24,4 @@ export function MoveFields(props: MoveFieldsProps): ReactNode {
   );
 }
 
-type MoveFieldsProps = { current: PipelineColumn };
+type MoveFieldsProps = { current: FunnelColumn };

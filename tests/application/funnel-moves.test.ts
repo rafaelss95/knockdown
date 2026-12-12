@@ -1,18 +1,18 @@
 import { expect, test } from 'vitest';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { updateDocuments } from '#source/application/opportunities';
-import { signIn } from '#source/application/people';
-import { runDailyJob } from '#source/application/pipeline-automation';
+import { runDailyJob } from '#source/application/funnel-automation';
 import {
   activityFeed,
   moveCard,
   resumeAutomaticMoves,
   undoAutomaticMove,
-} from '#source/application/pipeline-moves';
+} from '#source/application/funnel-moves';
+import { updateDocuments } from '#source/application/opportunities';
+import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
-import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
+import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { importedLot } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
@@ -20,7 +20,7 @@ const FEED_LENGTH = 20;
 
 async function cardInDiligence(): Promise<CardSetup> {
   const { group, opportunity: imported, owner, ports } = await importedLot();
-  await moveCard(ports, owner, imported.id, PipelineColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, imported.id, FunnelColumn.IN_ANALYSIS, '');
   const opportunity = await updateDocuments(ports, owner, imported.id, {
     noticeLink: 'https://example.test/notice.pdf',
     propertyRecordLink: 'https://example.test/record.pdf',
@@ -31,23 +31,23 @@ async function cardInDiligence(): Promise<CardSetup> {
 
 test('keeps a card a member moved back until a member resumes the automatic moves', async () => {
   const { opportunity, owner, ports } = await cardInDiligence();
-  expect(opportunity).toMatchObject({ isHeld: false, pipelineColumn: PipelineColumn.DILIGENCE });
+  expect(opportunity).toMatchObject({ funnelColumn: FunnelColumn.DILIGENCE, isHeld: false });
   await expect(
-    moveCard(ports, owner, opportunity.id, PipelineColumn.IN_ANALYSIS, 'Waiting for a new record'),
-  ).resolves.toMatchObject({ isHeld: true, pipelineColumn: PipelineColumn.IN_ANALYSIS });
+    moveCard(ports, owner, opportunity.id, FunnelColumn.IN_ANALYSIS, 'Waiting for a new record'),
+  ).resolves.toMatchObject({ funnelColumn: FunnelColumn.IN_ANALYSIS, isHeld: true });
   await runDailyJob(ports);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
+    funnelColumn: FunnelColumn.IN_ANALYSIS,
     isHeld: true,
-    pipelineColumn: PipelineColumn.IN_ANALYSIS,
   });
   await expect(resumeAutomaticMoves(ports, owner, opportunity.id)).resolves.toMatchObject({
+    funnelColumn: FunnelColumn.DILIGENCE,
     isHeld: false,
-    pipelineColumn: PipelineColumn.DILIGENCE,
   });
   await expect(
     ports.activities.latest(opportunity.id, ActivityKind.CARD_MOVED),
   ).resolves.toMatchObject({
-    detail: { from: PipelineColumn.IN_ANALYSIS, to: PipelineColumn.DILIGENCE },
+    detail: { from: FunnelColumn.IN_ANALYSIS, to: FunnelColumn.DILIGENCE },
     isAutomatic: true,
   });
 });
@@ -57,20 +57,20 @@ test('undoes only the latest automatic move of a card from the feed', async () =
   const feed = await activityFeed(ports, owner, groupId, FEED_LENGTH);
   expect(feed.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail)).toEqual([
     {
-      from: PipelineColumn.IN_ANALYSIS,
+      from: FunnelColumn.IN_ANALYSIS,
       reason: MoveReason.DOCUMENTS_RECORDED,
-      to: PipelineColumn.DILIGENCE,
+      to: FunnelColumn.DILIGENCE,
     },
   ]);
   const undone = await undoAutomaticMove(ports, owner, opportunity.id);
-  expect(undone).toMatchObject({ isHeld: true, pipelineColumn: PipelineColumn.IN_ANALYSIS });
+  expect(undone).toMatchObject({ funnelColumn: FunnelColumn.IN_ANALYSIS, isHeld: true });
   await expect(
     ports.activities.latest(opportunity.id, ActivityKind.CARD_MOVED),
   ).resolves.toMatchObject({
     detail: {
-      from: PipelineColumn.DILIGENCE,
+      from: FunnelColumn.DILIGENCE,
       reason: MoveReason.UNDONE,
-      to: PipelineColumn.IN_ANALYSIS,
+      to: FunnelColumn.IN_ANALYSIS,
     },
     isAutomatic: false,
   });

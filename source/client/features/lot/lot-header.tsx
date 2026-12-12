@@ -11,7 +11,7 @@ import {
   copy,
   lotNumberText,
   lotSourceLabel,
-  pipelineColumnLabel,
+  funnelColumnLabel,
   saleTypeLabel,
   sourceText,
 } from '#source/client/copy';
@@ -72,7 +72,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               <Pill tone={PillTone.DEFAULT}>{copy.auction.datesPending}</Pill>
             )}
             <Pill tone={PillTone.DEFAULT}>
-              {pipelineColumnLabel(props.view.opportunity.pipelineColumn)}
+              {funnelColumnLabel(props.view.opportunity.funnelColumn)}
             </Pill>
             <Pill tone={PillTone.QUIET}>
               {sourceText(lotSourceLabel(lot().source))}
@@ -118,12 +118,12 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                     size={ButtonSize.SMALL}
                     tone={ButtonTone.SECONDARY}
                   >
-                    {copy.pipeline.resumeMoves}
+                    {copy.funnel.resumeMoves}
                   </Button>
                 }
                 tone={Tone.WARNING}
               >
-                {copy.pipeline.heldNote}
+                {copy.funnel.heldNote}
               </Callout>
               <ProblemList problems={action.problems()} />
             </>

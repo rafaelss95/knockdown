@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { changeBidProgressStatus, recordBid, undoBid } from '#source/application/bids';
+import { runDailyJob } from '#source/application/funnel-automation';
 import { listOpportunities, updateDocuments } from '#source/application/opportunities';
 import { ruleFor, saveDecisionRule } from '#source/application/people';
-import { runDailyJob } from '#source/application/pipeline-automation';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { castVote } from '#source/application/votes';
@@ -16,7 +16,7 @@ import {
   defaultRule,
   VoteChoice,
 } from '#source/domain/decision';
-import { PipelineColumn } from '#source/domain/pipeline';
+import { FunnelColumn } from '#source/domain/funnel';
 import { referenceDeal, voteToEnterAuction } from '#tests/support/deal-setup';
 
 const AUCTION_DATE = '2027-01-15';
@@ -40,16 +40,16 @@ test('walks a lot from triage to won with automatic moves', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.FOR,
   );
-  expect(approved.opportunity.pipelineColumn).toBe(PipelineColumn.IN_ANALYSIS);
+  expect(approved.opportunity.funnelColumn).toBe(FunnelColumn.IN_ANALYSIS);
   const documented = await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
     sourceLink: '',
   });
-  expect(documented.pipelineColumn).toBe(PipelineColumn.DILIGENCE);
+  expect(documented.funnelColumn).toBe(FunnelColumn.DILIGENCE);
   await voteToEnterAuction({ auctionDate: AUCTION_DATE, opportunity, people, ports });
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    pipelineColumn: PipelineColumn.READY_TO_BID,
+    funnelColumn: FunnelColumn.READY_TO_BID,
   });
   const recorded = await recordBid(
     ports,
@@ -60,7 +60,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
   );
   expect(recorded.isAboveCeiling).toBe(true);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    pipelineColumn: PipelineColumn.BID_PLACED,
+    funnelColumn: FunnelColumn.BID_PLACED,
   });
   await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
     afterAuction: null,
@@ -73,7 +73,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
     BidProgressStatus.WON,
   );
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    pipelineColumn: PipelineColumn.WON,
+    funnelColumn: FunnelColumn.WON,
   });
   const won = await showLot(ports, first, opportunity.id, null);
   expect(won.afterAuction?.map((entry) => entry.step)).toContain(AfterAuctionStep.PAY_BID);
@@ -93,7 +93,7 @@ test('rejects a lot when most people discard it', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.AGAINST,
   );
-  expect(result.opportunity.pipelineColumn).toBe(PipelineColumn.DISCARDED);
+  expect(result.opportunity.funnelColumn).toBe(FunnelColumn.DISCARDED);
 });
 
 test('records, refuses, and undoes bids', async () => {
@@ -139,7 +139,7 @@ test('settles every card in the daily job and logs the run', async () => {
   }
   await expect(runDailyJob(ports)).resolves.toBe(1);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
-    pipelineColumn: PipelineColumn.IN_ANALYSIS,
+    funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
   const [latest] = await ports.activities.recent(opportunity.groupId, 1);
   expect(latest).toMatchObject({

@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
 import type { Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { runDailyJob } from '#source/application/funnel-automation';
+import { activityFeed, classifyLots, moveCard } from '#source/application/funnel-moves';
 import { archiveLots, restoreLots } from '#source/application/lot-archive';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
-import { runDailyJob } from '#source/application/pipeline-automation';
-import { activityFeed, classifyLots, moveCard } from '#source/application/pipeline-moves';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
+import { ManualMoveProblem, FunnelColumn } from '#source/domain/funnel';
 import { SelectionProblem } from '#source/domain/lot-selection';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
-import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
 import { partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
@@ -39,7 +39,7 @@ test('archives the chosen lots, hides them from the list, and restores one where
   const setup = await groupWithLots(LOT_COUNT);
   const { groupId, owner, partner, ports } = setup;
   const [first = '', second = '', third = ''] = setup.opportunityIds;
-  await moveCard(ports, owner, second, PipelineColumn.DILIGENCE, '');
+  await moveCard(ports, owner, second, FunnelColumn.DILIGENCE, '');
   await expect(archiveLots(ports, partner, groupId, [first, second])).resolves.toEqual({
     changedCount: 2,
     keptCount: 0,
@@ -68,7 +68,7 @@ test('archives the chosen lots, hides them from the list, and restores one where
   expect(everything.map((item) => item.archive)).toEqual([null, null, null]);
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
     archive: null,
-    pipelineColumn: PipelineColumn.DILIGENCE,
+    funnelColumn: FunnelColumn.DILIGENCE,
   });
   const feed = await activityFeed(ports, owner, groupId, FEED_LENGTH);
   expect(
@@ -92,16 +92,16 @@ test('keeps an archived lot still and out of moves until it is restored', async 
   await archiveLots(ports, owner, groupId, [lotId]);
   await runDailyJob(ports);
   await expect(ports.opportunities.find(lotId)).resolves.toMatchObject({
-    pipelineColumn: before?.pipelineColumn,
+    funnelColumn: before?.funnelColumn,
   });
-  await expect(moveCard(ports, owner, lotId, PipelineColumn.DILIGENCE, '')).rejects.toEqual(
+  await expect(moveCard(ports, owner, lotId, FunnelColumn.DILIGENCE, '')).rejects.toEqual(
     new ValidationError([SelectionProblem.ARCHIVED]),
   );
   await expect(
     classifyLots(ports, owner, groupId, {
       opportunityIds: [lotId],
       reason: '',
-      to: PipelineColumn.DILIGENCE,
+      to: FunnelColumn.DILIGENCE,
     }),
   ).rejects.toEqual(new ValidationError([SelectionProblem.ARCHIVED]));
   await restoreLots(ports, owner, groupId, [lotId]);
@@ -114,42 +114,42 @@ test('keeps an archived lot still and out of moves until it is restored', async 
 test('moves the chosen lots to one column and keeps those already there', async () => {
   const { groupId, opportunityIds, owner, ports } = await groupWithLots(LOT_COUNT);
   const [first = '', second = '', third = ''] = opportunityIds;
-  await moveCard(ports, owner, third, PipelineColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, third, FunnelColumn.IN_ANALYSIS, '');
   await expect(
     classifyLots(ports, owner, groupId, {
       opportunityIds: [first, second, third],
       reason: '',
-      to: PipelineColumn.IN_ANALYSIS,
+      to: FunnelColumn.IN_ANALYSIS,
     }),
   ).resolves.toEqual({ changedCount: 2, keptCount: 1 });
   const columns = await Promise.all(
     opportunityIds.map(async (opportunityId) => {
       const opportunity = await ports.opportunities.find(opportunityId);
-      return opportunity?.pipelineColumn;
+      return opportunity?.funnelColumn;
     }),
   );
   expect(columns).toEqual([
-    PipelineColumn.IN_ANALYSIS,
-    PipelineColumn.IN_ANALYSIS,
-    PipelineColumn.IN_ANALYSIS,
+    FunnelColumn.IN_ANALYSIS,
+    FunnelColumn.IN_ANALYSIS,
+    FunnelColumn.IN_ANALYSIS,
   ]);
   await expect(ports.activities.latest(first, ActivityKind.CARD_MOVED)).resolves.toMatchObject({
-    detail: { reason: '', to: PipelineColumn.IN_ANALYSIS },
+    detail: { reason: '', to: FunnelColumn.IN_ANALYSIS },
     isAutomatic: false,
   });
-  const backward = { opportunityIds: [first, second], reason: ' ', to: PipelineColumn.DISCOVERED };
+  const backward = { opportunityIds: [first, second], reason: ' ', to: FunnelColumn.DISCOVERED };
   await expect(classifyLots(ports, owner, groupId, backward)).rejects.toEqual(
     new ValidationError([ManualMoveProblem.REASON_REQUIRED]),
   );
   await expect(ports.opportunities.find(first)).resolves.toMatchObject({
-    pipelineColumn: PipelineColumn.IN_ANALYSIS,
+    funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
   await expect(
     classifyLots(ports, owner, groupId, { ...backward, reason: 'Edital novo' }),
   ).resolves.toEqual({ changedCount: 2, keptCount: 0 });
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
+    funnelColumn: FunnelColumn.DISCOVERED,
     isHeld: true,
-    pipelineColumn: PipelineColumn.DISCOVERED,
   });
 });
 

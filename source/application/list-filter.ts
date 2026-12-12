@@ -1,7 +1,7 @@
 import type { OpportunityListItem } from '#source/application/opportunities';
 import type { SaleType } from '#source/domain/diligence';
+import type { FunnelColumn } from '#source/domain/funnel';
 import type { Lot } from '#source/domain/lot';
-import type { PipelineColumn } from '#source/domain/pipeline';
 import type { Verdict } from '#source/domain/verdict';
 import { statusOf } from '#source/application/opportunities';
 import { DecisionOutcome } from '#source/domain/decision';
@@ -98,7 +98,7 @@ export function filterOpportunities(
     if (statusOf(item.opportunity) !== filter.status) {
       continue;
     }
-    if (!isListed(item.opportunity.pipelineColumn, filter.columns)) {
+    if (!isListed(item.opportunity.funnelColumn, filter.columns)) {
       continue;
     }
     if (!isListed(lot.kind, filter.kinds) || !isListed(lot.saleType, filter.saleTypes)) {
@@ -304,7 +304,7 @@ function isAwaitingVote(item: OpportunityListItem): boolean {
 export type ListFilter = {
   auctionDayCount: number | null;
   city: string;
-  columns: readonly PipelineColumn[];
+  columns: readonly FunnelColumn[];
   floorNumber: number | null;
   hasElevator: boolean;
   isAwaitingMyVote: boolean;

@@ -2,7 +2,7 @@ import type { Person, Ports } from '#source/application/ports';
 import { requireGroup } from '#source/application/access';
 import { ActivityKind } from '#source/domain/activity';
 import { memberNamed } from '#source/domain/enum-member';
-import { MoveReason, PipelineColumn } from '#source/domain/pipeline';
+import { MoveReason, FunnelColumn } from '#source/domain/funnel';
 
 export async function archivedLotCount(
   ports: Ports,
@@ -28,8 +28,8 @@ export async function discardNotes(
     const move = latestMoves.get(opportunity.id);
     if (
       opportunity.archive != null ||
-      opportunity.pipelineColumn !== PipelineColumn.DISCARDED ||
-      move?.detail.to !== PipelineColumn.DISCARDED
+      opportunity.funnelColumn !== FunnelColumn.DISCARDED ||
+      move?.detail.to !== FunnelColumn.DISCARDED
     ) {
       continue;
     }

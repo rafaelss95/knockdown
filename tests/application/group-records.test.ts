@@ -9,10 +9,10 @@ import {
 import { groupBids, recordBid } from '#source/application/bids';
 import { recordDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
+import { runDailyJob } from '#source/application/funnel-automation';
 import { importLots } from '#source/application/list-import';
 import { recordLotField } from '#source/application/lot-fields';
 import { listOpportunities } from '#source/application/opportunities';
-import { runDailyJob } from '#source/application/pipeline-automation';
 import { showLot } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
 import { BidProgressStatus } from '#source/domain/bid';

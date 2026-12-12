@@ -5,8 +5,8 @@ import type { SettingsView } from '#source/contract/api';
 import type { SavedSearch } from '#source/domain/lot';
 import { loadSettings, saveRule, saveSearch } from '#source/client/api/groups';
 import {
-  pipelineColumnLabel,
-  pipelineRuleLabel,
+  funnelColumnLabel,
+  funnelRuleLabel,
   copy,
   decisionRuleLabel,
   decisionSubjectLabel,
@@ -41,8 +41,8 @@ import {
 import { useLoadedView } from '#source/client/loaded-view';
 import { DecisionRule } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
+import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
-import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline';
 
 const ruleOptions = Object.values(DecisionRule).map((rule) => ({
   label: decisionRuleLabel(rule),
@@ -63,9 +63,9 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
         setIsEdited(false);
       }}
       route="triage-rules"
-      title={copy.pipeline.rulesAndAutomation}
+      title={copy.funnel.rulesAndAutomation}
       triggerIcon={ListChecksIcon}
-      triggerLabel={copy.pipeline.rulesAndAutomation}
+      triggerLabel={copy.funnel.rulesAndAutomation}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
@@ -139,7 +139,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     });
     if (isSaved) {
       props.onClose();
-      notify(copy.pipeline.rulesSaved);
+      notify(copy.funnel.rulesSaved);
     }
   };
   return (
@@ -155,9 +155,9 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
       onEdit={props.onEdit}
       onSubmit={submit}
     >
-      <FormSection title={copy.pipeline.columnRules}>
+      <FormSection title={copy.funnel.columnRules}>
         <Accordion
-          entries={pipelineColumns.map((column) => ({
+          entries={funnelColumns.map((column) => ({
             content: (
               <ColumnRule
                 column={column}
@@ -166,7 +166,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
                 search={props.view.details.group.savedSearch}
               />
             ),
-            label: pipelineColumnLabel(column),
+            label: funnelColumnLabel(column),
             value: column,
           }))}
         />
@@ -189,18 +189,18 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
 
 function ColumnRule(props: ColumnRuleProps): ReactNode {
   switch (props.column) {
-    case PipelineColumn.BID_PLACED:
-    case PipelineColumn.DILIGENCE:
-    case PipelineColumn.DISCARDED:
-    case PipelineColumn.IN_ANALYSIS:
-    case PipelineColumn.READY_TO_BID:
-    case PipelineColumn.WON:
+    case FunnelColumn.BID_PLACED:
+    case FunnelColumn.DILIGENCE:
+    case FunnelColumn.DISCARDED:
+    case FunnelColumn.IN_ANALYSIS:
+    case FunnelColumn.READY_TO_BID:
+    case FunnelColumn.WON:
       return (
         <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
-          {pipelineRuleLabel(props.column)}
+          {funnelRuleLabel(props.column)}
         </Paragraph>
       );
-    case PipelineColumn.DISCOVERED:
+    case FunnelColumn.DISCOVERED:
       return <SearchDialog groupId={props.groupId} onView={props.onView} search={props.search} />;
   }
 }
@@ -230,7 +230,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       title={copy.search.edit}
       triggerLabel={copy.search.edit}
       triggerRow={{
-        note: pipelineRuleLabel(PipelineColumn.DISCOVERED),
+        note: funnelRuleLabel(FunnelColumn.DISCOVERED),
         title: copy.search.label,
         value: places.length === 0 ? '-' : places.join(', '),
       }}
@@ -310,7 +310,7 @@ type RulesSectionsProps = {
 };
 
 type ColumnRuleProps = {
-  column: PipelineColumn;
+  column: FunnelColumn;
   groupId: string;
   onView: (view: SettingsView) => void;
   search: SavedSearch;
