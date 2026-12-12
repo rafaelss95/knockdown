@@ -530,7 +530,6 @@ export const copy = {
     notes: 'Obs.',
     openOriginal: 'Abrir no site original',
     pricePending: 'Preço pendente',
-    restoreFirst: 'Desarquive os lotes arquivados antes de classificar',
     salePrice: 'Preço de venda',
     selectShown: 'Selecionar todos os lotes mostrados',
     source: 'Fonte',
@@ -649,7 +648,7 @@ export const copy = {
     rulesAndAutomation: 'Regras e automação',
     rulesSaved: 'Regras salvas.',
     stage: 'Etapa',
-    title: 'Quadro',
+    title: 'Funil',
     weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
   },
   property: {
@@ -908,7 +907,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'postal-code': 'Digite um CEP com 8 números.',
   profession: 'Escolha a profissão de quem revisou.',
   'professional-name': 'Digite o nome do profissional.',
-  'reason-required': 'Diga por que o card volta ou sai do quadro.',
+  'reason-required': 'Diga por que o card volta ou sai do funil.',
   'record-reading': 'Confira o que vai a leilão e a quantidade de penhoras.',
   'reference-date': 'Digite a data a que os valores da dívida se referem.',
   'registration-number': 'Digite o número de registro do profissional.',
@@ -1415,8 +1414,8 @@ export function restoredDoneText(count: number): string {
   return count === 1 ? '1 lote desarquivado.' : `${String(count)} lotes desarquivados.`;
 }
 
-export function lotStatusesText(statuses: readonly LotStatus[]): string {
-  return statuses.map((status: LotStatus) => lotStatusLabel(status).toLowerCase()).join(' e ');
+export function lotStatusText(status: LotStatus): string {
+  return lotStatusLabel(status).toLowerCase();
 }
 
 export function lotStatusLabel(status: LotStatus): string {
@@ -1461,7 +1460,7 @@ export function classifiedText(column: PipelineColumn, changedCount: number): st
 }
 
 export function archivedLotText(date: string): string {
-  return `Este lote está arquivado desde ${date}. Ele saiu da lista e do quadro, mas nada foi apagado.`;
+  return `Este lote está arquivado desde ${date}. Ele saiu da lista e do funil, mas nada foi apagado.`;
 }
 
 export function archivedLineText(date: string, name: string): string {
@@ -1838,6 +1837,7 @@ export const vocabularyTerms: readonly VocabularyTerm[] = [
     definition: 'Parte do imóvel que cabe a cada dono, quando há mais de um.',
     term: 'Fração ideal',
   },
+  { definition: 'Colunas que mostram em que etapa está cada lote.', term: 'Funil' },
   { definition: 'Membros convidados que compram um lote juntos.', term: 'Grupo de compra' },
   { definition: 'Valor que o grupo supôs, sem fonte citada.', term: 'Hipótese' },
   { definition: 'Imposto anual da prefeitura sobre imóvel urbano.', term: 'IPTU' },
@@ -1904,7 +1904,6 @@ export const vocabularyTerms: readonly VocabularyTerm[] = [
     definition: 'Lote sem tarefa crítica, com teto aprovado e voto do grupo.',
     term: 'Pronto para lance',
   },
-  { definition: 'Colunas que mostram em que etapa está cada lote.', term: 'Quadro' },
   { definition: 'Obra para deixar o imóvel pronto para vender.', term: 'Reforma' },
   { definition: 'Valor que alguém disse, sem documento.', term: 'Relato' },
   {

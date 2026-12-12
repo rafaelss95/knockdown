@@ -269,6 +269,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
               stopSelecting();
               props.onRefresh();
             }}
+            status={props.view.list.filter.status}
           />
           <LotResults
             filter={props.view.list.filter}

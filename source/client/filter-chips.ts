@@ -4,7 +4,7 @@ import {
   copy,
   countAtLeastText,
   floorText,
-  lotStatusesText,
+  lotStatusText,
   pipelineColumnLabel,
   propertyKindLabel,
   rangeText,
@@ -41,14 +41,24 @@ export function filterChips(filter: ListFilter): FilterChip[] {
       remaining: { ...filter, saleTypes: filter.saleTypes.filter((one) => one !== saleType) },
     });
   }
-  if (filter.statuses.includes(LotStatus.ARCHIVED)) {
-    chips.push({
-      label: `${copy.common.status}: ${lotStatusesText(filter.statuses)}`,
-      remaining: { ...filter, statuses: [LotStatus.ACTIVE] },
-    });
-  }
-  chips.push(...textChips(filter), ...rangeChips(filter), ...switchChips(filter));
+  chips.push(
+    ...[statusChips(filter), textChips(filter), rangeChips(filter), switchChips(filter)].flat(),
+  );
   return chips;
+}
+
+function statusChips(filter: ListFilter): FilterChip[] {
+  switch (filter.status) {
+    case LotStatus.ACTIVE:
+      return [];
+    case LotStatus.ARCHIVED:
+      return [
+        {
+          label: `${copy.common.status}: ${lotStatusText(filter.status)}`,
+          remaining: { ...filter, status: LotStatus.ACTIVE },
+        },
+      ];
+  }
 }
 
 function textChips(filter: ListFilter): FilterChip[] {

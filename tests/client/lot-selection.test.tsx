@@ -19,7 +19,7 @@ import {
 import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, loadedDialog, toggleOptions } from '#tests/client/controls';
+import { chooseOption, loadedDialog } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroup } from '#tests/client/worker-lots';
@@ -160,13 +160,14 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   await startSelecting();
   expect(screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` })).toBeNull();
   expect(lotCheck(third)).toBeVisible();
-  await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ARCHIVED)]);
+  await chooseOption(statusChip(), lotStatusLabel(LotStatus.ARCHIVED));
   await waitFor(() => {
-    expect(window.location.search).toBe('?status=active&status=archived');
+    expect(window.location.search).toBe('?status=archived');
   });
   await waitFor(() => {
     expect(screen.getAllByText(copy.lot.archivedBadge)).toHaveLength(ARCHIVED_COUNT);
   });
+  expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT + 1);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
@@ -175,18 +176,14 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     );
   });
   await startSelecting();
-  await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ACTIVE)]);
-  await waitFor(() => {
-    expect(window.location.search).toBe('?status=archived');
-  });
-  await waitFor(() => {
-    expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT + 1);
-  });
+  expect(within(selectionBar()).getByRole('button', { name: copy.action.restore })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
-  expect(
-    within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }),
-  ).toHaveAttribute('aria-disabled', 'true');
+  for (const name of [copy.action.archive, copy.pipeline.classify]) {
+    expect(within(selectionBar()).queryByRole('button', { name })).toBeNull();
+  }
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
   await expect(screen.findByText(restoredDoneText(ARCHIVED_COUNT))).resolves.toBeVisible();
   const opportunities = await ports.opportunities.forGroup(groupId);
@@ -307,7 +304,7 @@ test('marks an archived lot on its page and restores it from there', async () =>
   openApplication(`/opportunities/${lotId}`);
   await expect(
     screen.findByText(
-      'Este lote está arquivado desde 10/12. Ele saiu da lista e do quadro, mas nada foi apagado.',
+      'Este lote está arquivado desde 10/12. Ele saiu da lista e do funil, mas nada foi apagado.',
     ),
   ).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: copy.action.restore }));

@@ -148,7 +148,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
     context.actor,
     groupId,
     lotStatuses.filter(
-      (status: LotStatus) => status === LotStatus.ACTIVE || filter.statuses.includes(status),
+      (status: LotStatus) => status === LotStatus.ACTIVE || status === filter.status,
     ),
   );
   const activeItems = items.filter((item) => item.archive == null);

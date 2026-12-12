@@ -51,7 +51,7 @@ import {
 import { MultipleSelectField } from '#source/client/design-system/multiple-select-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { RangeSliderField } from '#source/client/design-system/range-slider-field';
-import { labelsOf, MultipleSelect, Select, SelectLook } from '#source/client/design-system/select';
+import { labelsOf, Select, SelectLook } from '#source/client/design-system/select';
 import { SelectField } from '#source/client/design-system/select-field';
 import { SliderField } from '#source/client/design-system/slider-field';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
@@ -168,22 +168,18 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           }
           value={props.filter.columns[0] ?? ANY_VALUE}
         />
-        <MultipleSelect
-          isActive={props.filter.statuses.includes(LotStatus.ARCHIVED)}
+        <Select
+          isActive={props.filter.status === LotStatus.ARCHIVED}
           label={copy.common.status}
           look={SelectLook.CHIP}
-          name={ListQueryName.STATUS}
-          onChange={(values) => {
-            go({ ...props.filter, statuses: chosenStandings(values) });
+          onChange={(value) => {
+            go({ ...props.filter, status: enumValue(lotStatuses, value) ?? LotStatus.ACTIVE });
           }}
           options={standingOptions}
           summary={(values) =>
-            filterChipText(
-              copy.common.status,
-              values.length === 1 ? firstLabel(standingOptions, values) : null,
-            )
+            filterChipText(copy.common.status, firstLabel(standingOptions, values))
           }
-          values={props.filter.statuses}
+          value={props.filter.status}
         />
         <Select
           isActive={props.filter.auctionDayCount != null}
@@ -416,12 +412,11 @@ function FilterForm(props: FilterFormProps): ReactNode {
         options={columnOptions}
         summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
       />
-      <MultipleSelectField
-        defaultValues={props.filter.statuses}
+      <SelectField
+        defaultValue={props.filter.status}
         label={copy.common.status}
         name={ListQueryName.STATUS}
         options={standingOptions}
-        summary={(values) => choiceSummary(labelsOf(standingOptions, values))}
       />
       <NumberField
         defaultValue={countText(props.filter.auctionDayCount)}
@@ -568,11 +563,6 @@ function LotSort(props: LotSortProps): ReactNode {
 
 function withAny(options: readonly SelectOption[]): readonly SelectOption[] {
   return [{ label: copy.filter.anyChoice, value: ANY_VALUE }, ...options];
-}
-
-function chosenStandings(values: readonly string[]): readonly LotStatus[] {
-  const chosen = lotStatuses.filter((status: LotStatus) => values.includes(status));
-  return chosen.length === 0 ? [LotStatus.ACTIVE] : chosen;
 }
 
 function chosenOf<T extends string>(options: readonly T[], value: string): readonly T[] {

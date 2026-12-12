@@ -55,7 +55,7 @@ Knockdown is written in English, but its domain is Brazilian. This is the only d
 | Teto de lance                    | Bid ceiling               | The largest bid that still reaches the target profit                          |
 | Titular do lance                 | Bidder                    | The member who registers with the auctioneer and places the group's bid       |
 | Triagem                          | Triage                    | The group vote on each new lot                                                |
-| Quadro                           | Pipeline                  | The columns that show where each opportunity stands                           |
+| Funil                            | Pipeline                  | The columns that show where each opportunity stands                           |
 | Notificações                     | Notifications             | What other members and Knockdown recorded in the groups since you last looked |
 | Régua do negócio                 | Deal ruler                | The bar with the bid, the costs, the profit, and the hammer                   |
 | Martelo                          | Hammer                    | The marker of the bid on the deal ruler                                       |

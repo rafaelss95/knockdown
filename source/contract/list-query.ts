@@ -1,5 +1,4 @@
 import type { ListFilter } from '#source/application/list-filter';
-import { isActiveOnly } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
 import { LotOrder } from '#source/domain/list-order';
 import { isFloorNumber, PropertyKind } from '#source/domain/lot';
@@ -59,9 +58,7 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendAll(query, ListQueryName.COLUMN, filter.columns);
   appendAll(query, ListQueryName.KIND, filter.kinds);
   appendAll(query, ListQueryName.SALE_TYPE, filter.saleTypes);
-  if (!isActiveOnly(filter.statuses)) {
-    appendAll(query, ListQueryName.STATUS, filter.statuses);
-  }
+  appendText(query, ListQueryName.STATUS, statusValue(filter.status));
   appendText(query, ListQueryName.STATE, filter.state);
   appendText(query, ListQueryName.CITY, filter.city);
   appendText(query, ListQueryName.NEIGHBORHOOD, filter.neighborhood);
@@ -143,7 +140,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
     searchText: (query.get(ListQueryName.SEARCH) ?? '').trim(),
     state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),
-    statuses: statusesFrom(query),
+    status: statusFrom(query),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
 }
@@ -155,6 +152,15 @@ export function pageNumberFrom(query: URLSearchParams): number {
 function appendAll(query: URLSearchParams, name: ListQueryName, values: readonly string[]): void {
   for (const value of values) {
     query.append(name, value);
+  }
+}
+
+function statusValue(status: LotStatus): string {
+  switch (status) {
+    case LotStatus.ACTIVE:
+      return '';
+    case LotStatus.ARCHIVED:
+      return status;
   }
 }
 
@@ -215,11 +221,7 @@ function memberNamed<T extends string>(members: readonly T[], text: string | nul
   return members.find((member) => member === text) ?? null;
 }
 
-function statusesFrom(query: URLSearchParams): readonly LotStatus[] {
-  const statuses: readonly LotStatus[] = lotStatuses.filter((status: LotStatus) =>
-    [query.getAll(ListQueryName.STATUS), query.getAll(ListQueryName.OLD_STATUS)]
-      .flat()
-      .includes(status),
-  );
-  return statuses.length === 0 ? [LotStatus.ACTIVE] : statuses;
+function statusFrom(query: URLSearchParams): LotStatus {
+  const text = query.get(ListQueryName.STATUS) ?? query.get(ListQueryName.OLD_STATUS);
+  return memberNamed(lotStatuses, text) ?? LotStatus.ACTIVE;
 }

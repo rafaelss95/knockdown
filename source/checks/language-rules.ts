@@ -68,6 +68,7 @@ const portugueseWords = [
   'editais',
   'edital',
   'escritura',
+  'funil',
   'imoveis',
   'imovel',
   'lance',

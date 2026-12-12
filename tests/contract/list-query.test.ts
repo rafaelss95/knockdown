@@ -43,25 +43,26 @@ test('writes every filter and the page into the query and reads them back', () =
     saleTypes: [SaleType.JUDICIAL],
     searchText: '0231',
     state: 'TO',
-    statuses: [LotStatus.ACTIVE, LotStatus.ARCHIVED],
+    status: LotStatus.ARCHIVED,
     verdicts: [Verdict.WORTHWHILE],
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    `verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&status=active&status=archived&state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3`,
+    `verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&status=archived&state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3`,
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
 });
 
 test('lists the active lots unless the query asks for the archived ones', () => {
-  expect(listFilterFrom(new URLSearchParams('')).statuses).toEqual([LotStatus.ACTIVE]);
-  expect(listFilterFrom(new URLSearchParams('standing=archived')).statuses).toEqual([
-    LotStatus.ARCHIVED,
-  ]);
-  expect(listFilterFrom(new URLSearchParams('status=gone')).statuses).toEqual([LotStatus.ACTIVE]);
+  expect(listFilterFrom(new URLSearchParams('')).status).toBe(LotStatus.ACTIVE);
+  expect(listFilterFrom(new URLSearchParams('standing=archived')).status).toBe(LotStatus.ARCHIVED);
+  expect(listFilterFrom(new URLSearchParams('status=gone')).status).toBe(LotStatus.ACTIVE);
+  expect(listFilterFrom(new URLSearchParams('status=active&status=archived')).status).toBe(
+    LotStatus.ACTIVE,
+  );
   const archived = listFilterFrom(new URLSearchParams('status=archived&status=archived'));
-  expect(archived.statuses).toEqual([LotStatus.ARCHIVED]);
+  expect(archived.status).toBe(LotStatus.ARCHIVED);
   expect(isFiltering(archived)).toBe(true);
   expect(listQuery(archived, 1).toString()).toBe('status=archived');
   expect(isFiltering(emptyListFilter())).toBe(false);

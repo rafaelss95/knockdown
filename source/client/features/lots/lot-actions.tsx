@@ -66,11 +66,6 @@ export function useLotActions(
     id: item.opportunity.id,
     title: lotTitle(item.opportunity.lot),
   }));
-  const activeLots = items.flatMap((item) =>
-    item.archive == null
-      ? [{ id: item.opportunity.id, title: lotTitle(item.opportunity.lot) }]
-      : [],
-  );
   const run = async (
     action: LotAction,
     send: () => Promise<SelectionResultView>,
@@ -102,11 +97,7 @@ export function useLotActions(
   const archive = async (): Promise<boolean> =>
     run(
       LotAction.ARCHIVE,
-      async () =>
-        archiveLots(
-          target.groupId,
-          activeLots.map((lot) => lot.id),
-        ),
+      async () => archiveLots(target.groupId, opportunityIds),
       archivedDoneText,
     );
   const submitClassification = async (event: FormSubmit): Promise<void> => {
@@ -132,10 +123,10 @@ export function useLotActions(
           }
           return isDone;
         }}
-        text={archiveText(activeLots.length)}
-        title={archiveTitle(activeLots.length)}
+        text={archiveText(lots.length)}
+        title={archiveTitle(lots.length)}
       >
-        <LotNames lots={activeLots} />
+        <LotNames lots={lots} />
       </AlertDialog>
       <Dialog
         isOpen={isClassifying}
@@ -210,7 +201,7 @@ export function LotMenu(props: LotMenuProps): ReactNode {
   );
 }
 
-type LotActions = {
+export type LotActions = {
   busyAction: LotAction | null;
   feedback: ReactNode;
   handleArchive: () => void;

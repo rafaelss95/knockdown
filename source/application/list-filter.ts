@@ -58,7 +58,7 @@ export function emptyListFilter(): ListFilter {
     saleTypes: [],
     searchText: '',
     state: '',
-    statuses: [LotStatus.ACTIVE],
+    status: LotStatus.ACTIVE,
     verdicts: [],
   };
 }
@@ -84,12 +84,8 @@ export function isFiltering(filter: ListFilter): boolean {
     numbers.some((value) => value != null) ||
     filter.hasElevator ||
     filter.isAwaitingMyVote ||
-    !isActiveOnly(filter.statuses)
+    filter.status !== LotStatus.ACTIVE
   );
-}
-
-export function isActiveOnly(statuses: readonly LotStatus[]): boolean {
-  return statuses.length === 1 && statuses.includes(LotStatus.ACTIVE);
 }
 
 export function filterOpportunities(
@@ -99,7 +95,7 @@ export function filterOpportunities(
   const matches: OpportunityListItem[] = [];
   for (const item of items) {
     const { lot } = item.opportunity;
-    if (!filter.statuses.includes(statusOf(item.opportunity))) {
+    if (statusOf(item.opportunity) !== filter.status) {
       continue;
     }
     if (!isListed(item.opportunity.pipelineColumn, filter.columns)) {
@@ -327,7 +323,7 @@ export type ListFilter = {
   saleTypes: readonly SaleType[];
   searchText: string;
   state: string;
-  statuses: readonly LotStatus[];
+  status: LotStatus;
   verdicts: readonly Verdict[];
 };
 

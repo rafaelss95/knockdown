@@ -118,7 +118,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
   const dialog = await discardDialog(handle);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
-    within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
+    within(dialog).findByText('Diga por que o card volta ou sai do funil.'),
   ).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
