@@ -42,7 +42,6 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         }
         problems={action.problems()}
         route="scenario"
-        submitLabel={copy.action.save}
         title={copy.scenario.edit}
         triggerIcon={PenIcon}
         triggerLabel={copy.scenario.edit}

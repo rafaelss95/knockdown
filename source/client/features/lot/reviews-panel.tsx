@@ -57,7 +57,6 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
         }
         problems={action.problems()}
         route="new-review"
-        submitLabel={copy.action.save}
         title={copy.review.add}
         triggerLabel={copy.review.add}
       >

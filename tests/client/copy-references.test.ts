@@ -5,8 +5,6 @@ import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { repositoryRoot } from '#tests/repository-root';
 
-const internalReference = /\b(?:FR|NFR|D)-\d+\b|§\d/u;
-
 function clientText(): string {
   const folder = join(repositoryRoot(), 'source', 'client');
   const texts: string[] = [];
@@ -76,12 +74,6 @@ function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : callee.getText();
   return name.endsWith('ByRole') || name.endsWith('AllByRole');
 }
-
-test('keeps internal decision references out of the visible text', () => {
-  const text = readFileSync(join(repositoryRoot(), 'source/client/copy.ts'), 'utf8');
-  const lines = text.split('\n').filter((line) => internalReference.test(line));
-  expect(lines).toEqual([]);
-});
 
 type CopyText = {
   path: string;

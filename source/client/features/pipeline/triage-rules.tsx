@@ -227,7 +227,6 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       onSubmit={submit}
       problems={action.problems()}
       route="saved-search"
-      submitLabel={copy.action.save}
       title={copy.search.edit}
       triggerLabel={copy.search.edit}
       triggerRow={{

@@ -166,7 +166,6 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
           </Button>
         )
       }
-      submitLabel={copy.action.save}
       title={line?.label ?? copy.cost.addLine}
       triggerIcon={PlusIcon}
       triggerLabel={copy.cost.addLine}

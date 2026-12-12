@@ -111,7 +111,6 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       onSubmit={submit}
       problems={action.problems()}
       route={AdminAction.EDIT}
-      submitLabel={copy.action.save}
       title={copy.group.edit}
       triggerIcon={PenIcon}
       triggerLabel={copy.group.edit}

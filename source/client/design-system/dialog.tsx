@@ -1,9 +1,15 @@
 import type { FormEvent, ReactNode } from 'react';
 import { Drawer } from '@base-ui/react/drawer';
+import { useRef } from 'react';
 import type { DialogFrameProps } from '#source/client/design-system/dialog-frame';
 import { designText } from '#source/client/design-system/design-text';
 import { DialogFrame } from '#source/client/design-system/dialog-frame';
-import { DialogBody, useDialogOpen } from '#source/client/design-system/dialog-route';
+import {
+  DialogBody,
+  DialogPopupContext,
+  firstField,
+  useDialogOpen,
+} from '#source/client/design-system/dialog-route';
 import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
 import { CloseIcon } from '#source/client/design-system/icon';
@@ -45,9 +51,11 @@ export function DialogForm(props: DialogFormProps): ReactNode {
     }
   };
   return (
-    <Form look={FormLook.DIALOG} onEdit={edit} onSubmit={props.onSubmit}>
+    <Form isBusy={props.isBusy} look={FormLook.DIALOG} onEdit={edit} onSubmit={props.onSubmit}>
       <FormEdit value={props.onEdit ?? null}>
-        <div className="dialog-scroll">{props.children}</div>
+        <div className="dialog-scroll" inert={props.isBusy === true}>
+          {props.children}
+        </div>
       </FormEdit>
       <div className="dialog-footer">
         {props.note == null ? null : (
@@ -82,6 +90,7 @@ export enum SheetSide {
 }
 
 export function Sheet(props: SheetProps): ReactNode {
+  const sheetReference = useRef<HTMLDivElement>(null);
   const isSmallScreen = useSmallScreen();
   const side = props.side ?? SheetSide.RIGHT;
   const open = useDialogOpen({
@@ -102,6 +111,8 @@ export function Sheet(props: SheetProps): ReactNode {
             className="side-sheet"
             data-layout={props.hasFooter === true ? 'footer' : undefined}
             data-side={side}
+            initialFocus={() => firstField(sheetReference.current) ?? true}
+            ref={sheetReference}
           >
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
@@ -115,7 +126,9 @@ export function Sheet(props: SheetProps): ReactNode {
               )}
             </header>
             <Drawer.Content className="sheet-content">
-              <DialogBody>{props.children}</DialogBody>
+              <DialogPopupContext value={sheetReference}>
+                <DialogBody>{props.children}</DialogBody>
+              </DialogPopupContext>
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>
@@ -129,6 +142,7 @@ type DialogProps = DialogFrameProps & RequiredRoute;
 type DialogFormProps = {
   actions: ReactNode;
   children: ReactNode;
+  isBusy?: boolean | undefined;
   note?: string | undefined;
   onEdit?: (() => void) | undefined;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;

@@ -11,7 +11,7 @@ import {
   lotNumberText,
   moveCardLabel,
   moveReasonLabel,
-  moveReasonQuestion,
+  classificationTitle,
   pipelineColumnLabel,
   verdictLabel,
 } from '#source/client/copy';
@@ -49,6 +49,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import { ClassifiedLots } from '#source/client/features/common/classified-lots';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
 import { pipelineLanes } from '#source/client/features/pipeline/pipeline-moves';
@@ -322,7 +323,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
         }
       }}
       route="move-reason"
-      title={pending == null ? copy.action.move : moveReasonQuestion(pending.to)}
+      title={classificationTitle(1)}
     >
       <DialogForm
         actions={
@@ -331,12 +332,18 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
               {copy.action.cancel}
             </Button>
             <Button isBusy={props.moves.busyId() != null} isSubmit>
-              {copy.action.move}
+              {copy.action.save}
             </Button>
           </>
         }
         onSubmit={(event) => void submit(event)}
       >
+        {pending == null || item == null ? null : (
+          <ClassifiedLots
+            column={pending.to}
+            lots={[{ id: item.opportunity.id, title: lotTitle(item.opportunity.lot) }]}
+          />
+        )}
         <TextField label={copy.common.reason} name="reason" />
         <ProblemList
           problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}

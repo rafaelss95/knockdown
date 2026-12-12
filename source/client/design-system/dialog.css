@@ -236,7 +236,7 @@
 }
 
 .dialog-footer {
-  align-items: center;
+  align-items: flex-end;
   display: flex;
   gap: 0.5rem 1rem;
   justify-content: flex-end;

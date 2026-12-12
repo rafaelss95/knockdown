@@ -123,7 +123,6 @@ function NameDialog(props: NameDialogProps): ReactNode {
       }}
       problems={problems}
       route="display-name"
-      submitLabel={copy.action.save}
       title={copy.account.yourName}
       triggerIcon={PenIcon}
       triggerLabel={copy.action.edit}

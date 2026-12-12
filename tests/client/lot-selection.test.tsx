@@ -7,7 +7,7 @@ import {
   classifiedText,
   copy,
   lotStatusLabel,
-  moveReasonQuestion,
+  classificationTitle,
   pipelineColumnLabel,
   problemText,
   restoredDoneText,
@@ -115,14 +115,14 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   );
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', {
-      name: moveReasonQuestion(PipelineColumn.DISCOVERED),
+      name: classificationTitle(1),
     }),
   );
   expect(requests.filter((request) => request.includes('/classify'))).toHaveLength(classifyCount);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
     target: { value: fakeSource() },
   });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.move }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
 });

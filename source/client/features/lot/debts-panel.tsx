@@ -81,7 +81,6 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         }
         problems={action.problems()}
         route="new-debt"
-        submitLabel={copy.action.save}
         title={copy.debt.add}
         triggerIcon={PlusIcon}
         triggerLabel={copy.debt.add}

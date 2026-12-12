@@ -4,6 +4,7 @@ import type { CreatedLot } from '#source/contract/api';
 import { castVote } from '#source/application/votes';
 import {
   bidProgressStatusLabel,
+  classificationTitle,
   copy,
   decisionSubjectLabel,
   outcomeLabel,
@@ -244,13 +245,17 @@ test('records a planned bid and moves the card by hand', async () => {
       'R$ 85.000,00 · Planejado',
     );
   });
-  const move = await openDialog(section(copy.action.move), copy.action.move);
-  fireEvent.click(within(move).getByRole('button', { name: copy.action.move }));
+  const move = await openDialog(
+    section(copy.action.move),
+    copy.action.move,
+    classificationTitle(1),
+  );
+  fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
     'O card já está nessa coluna.',
   );
   await chooseOption(within(move).getByLabelText(copy.pipeline.title), copy.pipeline.laneAnalysis);
-  fireEvent.click(within(move).getByRole('button', { name: copy.action.move }));
+  fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
     expect(screen.getByText(copy.pipeline.laneAnalysis, { selector: '.pill' })).toBeVisible();

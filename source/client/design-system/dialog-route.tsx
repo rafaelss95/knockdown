@@ -1,17 +1,52 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { createContext, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import { ListSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 
+const COARSE_POINTER_QUERY = '(pointer: coarse)';
+const FIELD_SELECTOR = [
+  'input:not([type="hidden"]):not(:disabled)',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  '[role="combobox"]:not([aria-disabled="true"])',
+].join(', ');
 const LOADING_COLUMN_COUNT = 2;
 const LOADING_ROW_COUNT = 3;
 const DialogRouterContext = createContext<DialogRouter | null>(null);
+export const DialogPopupContext = createContext<RefObject<HTMLElement | null> | null>(null);
 
 export function DialogRouterProvider(props: DialogRouterProviderProps): ReactNode {
   return <DialogRouterContext value={props.value}>{props.children}</DialogRouterContext>;
 }
 
 export function DialogBody(props: DialogBodyProps): ReactNode {
-  return <Suspense fallback={<DialogLoading />}>{props.children}</Suspense>;
+  return (
+    <Suspense fallback={<DialogLoading />}>
+      {props.children}
+      <FirstFieldFocus />
+    </Suspense>
+  );
+}
+
+export function firstField(popup: HTMLElement | null): HTMLElement | null {
+  const isCoarsePointer =
+    typeof window.matchMedia === 'function' && window.matchMedia(COARSE_POINTER_QUERY).matches;
+  if (popup == null || isCoarsePointer) {
+    return null;
+  }
+  return popup.querySelector<HTMLElement>(FIELD_SELECTOR);
+}
+
+function FirstFieldFocus(): ReactNode {
+  const popup = useContext(DialogPopupContext);
+  useEffect(() => {
+    const field = firstField(popup?.current ?? null);
+    const active = document.activeElement;
+    if (field == null || (active instanceof HTMLElement && active.matches(FIELD_SELECTOR))) {
+      return;
+    }
+    field.focus();
+  }, [popup]);
+  return null;
 }
 
 function DialogLoading(): ReactNode {

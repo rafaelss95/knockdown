@@ -70,7 +70,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   fireEvent.input(screen.getByLabelText(copy.property.floor), {
     target: { value: String(FLOOR_NUMBER) },
   });
-  fireEvent.click(screen.getByRole('button', { name: copy.action.saveChanges }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(copy.lot.updated)).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe('');
@@ -102,7 +102,7 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   expect(screen.getAllByText(copy.lot.lockedByImport).length).toBeGreaterThan(0);
   expect(screen.getByLabelText(copy.filter.bathrooms)).toBeEnabled();
   fireEvent.input(screen.getByLabelText(copy.filter.bathrooms), { target: { value: '1' } });
-  fireEvent.click(screen.getByRole('button', { name: copy.action.saveChanges }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(
       lotPath(imported?.id ?? ''),

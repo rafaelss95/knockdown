@@ -120,7 +120,6 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
             onSubmit={submit}
             problems={action.problems()}
             route={AdminAction.ASSUMPTIONS}
-            submitLabel={copy.action.save}
             title={copy.assumption.edit}
             triggerIcon={PenIcon}
             triggerLabel={copy.assumption.edit}

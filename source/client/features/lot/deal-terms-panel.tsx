@@ -63,7 +63,6 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
         onSubmit={submit}
         problems={action.problems()}
         route="deal-terms"
-        submitLabel={copy.action.save}
         title={copy.deal.editTerms}
         triggerIcon={PenIcon}
         triggerLabel={copy.deal.editTerms}

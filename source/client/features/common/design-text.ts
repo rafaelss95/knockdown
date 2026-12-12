@@ -13,6 +13,7 @@ export const applicationDesignText: DesignText = {
   moneySuffix: copy.common.moneySuffix,
   problemText,
   rangeText,
+  save: copy.action.save,
   tryAgain: copy.action.tryAgain,
   viewCards: copy.view.cards,
   viewLabel: copy.view.label,

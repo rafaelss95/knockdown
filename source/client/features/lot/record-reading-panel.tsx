@@ -80,7 +80,6 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
         }
         problems={action.problems()}
         route="record-reading"
-        submitLabel={copy.action.save}
         title={copy.reading.change}
         triggerLabel={copy.reading.change}
       >

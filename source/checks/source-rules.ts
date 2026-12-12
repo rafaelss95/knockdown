@@ -59,6 +59,7 @@ import { polarityProblems } from '#source/checks/polarity-rules';
 import { bracketAccessProblems } from '#source/checks/property-access-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
+import { referenceProblems } from '#source/checks/reference-rules';
 import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
@@ -135,6 +136,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...workflowProblems(filePath, text));
     problems.push(...quantityNameProblems(filePath, text));
     problems.push(...oxlintConfigProblems(filePath, text));
+    problems.push(...referenceProblems(filePath, text));
     if (!isCssFile(filePath)) {
       problems.push(...cssDepthProblems(filePath, text));
     }

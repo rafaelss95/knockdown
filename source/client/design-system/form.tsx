@@ -20,6 +20,7 @@ export enum GroupLook {
 export function Form(props: FormProps): ReactNode {
   return (
     <form
+      aria-busy={props.isBusy === true ? 'true' : undefined}
       className="form"
       data-look={props.look}
       onChange={props.onEdit}
@@ -44,6 +45,7 @@ export function Group(props: GroupProps): ReactNode {
 
 type FormProps = {
   children: ReactNode;
+  isBusy?: boolean | undefined;
   look: FormLook;
   onEdit?: ((event: FormEvent<HTMLFormElement>) => void) | undefined;
   onSubmit: (event: FormEvent<HTMLFormElement>) => unknown;

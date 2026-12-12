@@ -18,7 +18,7 @@ test('lets the client take enums, types, and constants from the domain but not i
     ].join('\n'),
   });
   expect(clientDomainProblems(root)).toEqual([
-    'source/client/features/bids/new-bid.tsx calls the domain rule isAboveCeiling; have the API send its result (D-95)',
+    'source/client/features/bids/new-bid.tsx calls the domain rule isAboveCeiling; have the API send its result',
   ]);
 });
 

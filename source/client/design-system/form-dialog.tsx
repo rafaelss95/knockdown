@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ButtonSize } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
@@ -17,14 +17,20 @@ export function FormDialog(props: FormDialogProps): ReactNode {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEdited, setIsEdited] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
+  const submitting = useRef(false);
+  const isBusy = props.isSaving || isSubmitting;
   return (
     <Dialog
       description={props.description}
-      isCloseBlocked={isEdited}
+      isCloseBlocked={isEdited || isBusy}
       isCloseShown={false}
       isOpen={props.isOpen}
       isTriggerIconOnly={props.isTriggerIconOnly}
-      onBlockedClose={() => setIsAsking(true)}
+      onBlockedClose={() => {
+        if (!isBusy) {
+          setIsAsking(true);
+        }
+      }}
       onClose={() => {
         setIsEdited(false);
         props.onClose?.();
@@ -45,23 +51,33 @@ export function FormDialog(props: FormDialogProps): ReactNode {
               <>
                 {props.secondaryAction}
                 <Button
+                  isDisabled={isBusy}
                   onClick={() => (isEdited ? setIsAsking(true) : close())}
                   tone={ButtonTone.SECONDARY}
                 >
                   {designText().cancel}
                 </Button>
-                <Button isBusy={props.isSaving || isSubmitting} isSubmit>
-                  {props.submitLabel}
+                <Button isBusy={isBusy} isSubmit>
+                  {props.submitLabel ?? designText().save}
                 </Button>
               </>
             }
+            isBusy={isBusy}
             note={props.note}
             onEdit={() => setIsEdited(true)}
             onSubmit={async (event) => {
               event.stopPropagation();
+              event.preventDefault();
+              if (submitting.current) {
+                return;
+              }
               const form = submittedForm(event);
+              submitting.current = true;
               setIsSubmitting(true);
-              const isDone = await props.onSubmit(form).finally(() => setIsSubmitting(false));
+              const isDone = await props.onSubmit(form).finally(() => {
+                submitting.current = false;
+                setIsSubmitting(false);
+              });
               if (isDone) {
                 close();
                 if (props.doneText !== null) {
@@ -123,7 +139,7 @@ type FormDialogProps = {
   problems: readonly string[];
   route: string;
   secondaryAction?: ReactNode;
-  submitLabel: string;
+  submitLabel?: string | undefined;
   title: string;
   triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;

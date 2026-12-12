@@ -64,7 +64,6 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         }
         problems={action.problems()}
         route="links"
-        submitLabel={copy.action.save}
         title={copy.lot.editLinks}
         triggerIcon={PenIcon}
         triggerLabel={copy.lot.editLinks}

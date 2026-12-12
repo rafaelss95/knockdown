@@ -10,7 +10,7 @@ import {
   archivedDoneText,
   classifiedText,
   copy,
-  moveReasonQuestion,
+  classificationTitle,
   pipelineColumnLabel,
   restoredDoneText,
   selectedLotsText,
@@ -22,7 +22,9 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { TextField } from '#source/client/design-system/text-field';
 import { useNotify } from '#source/client/design-system/toast';
+import { ClassifiedLots } from '#source/client/features/common/classified-lots';
 import { formText, submittedForm } from '#source/client/forms';
+import { lotTitle } from '#source/client/lot-summary';
 import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
 
 enum BatchAction {
@@ -159,7 +161,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
           }
         }}
         route="classify-reason"
-        title={askedColumn == null ? copy.action.move : moveReasonQuestion(askedColumn)}
+        title={classificationTitle(props.chosenItems.length)}
       >
         <DialogForm
           actions={
@@ -168,12 +170,21 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
                 {copy.action.cancel}
               </Button>
               <Button isBusy={busyAction === BatchAction.CLASSIFY} isSubmit>
-                {copy.action.move}
+                {copy.action.save}
               </Button>
             </>
           }
           onSubmit={submitReason}
         >
+          {askedColumn == null ? null : (
+            <ClassifiedLots
+              column={askedColumn}
+              lots={props.chosenItems.map((item) => ({
+                id: item.opportunity.id,
+                title: lotTitle(item.opportunity.lot),
+              }))}
+            />
+          )}
           <TextField label={copy.common.reason} name="reason" />
           <ProblemList problems={problems} />
         </DialogForm>

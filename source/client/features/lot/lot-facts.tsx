@@ -86,7 +86,6 @@ function FactItem(props: FactItemProps): ReactNode {
         }
         problems={action.problems()}
         route={dialogRoute('field', props.entry.field)}
-        submitLabel={copy.action.save}
         title={label}
         triggerLabel={label}
         triggerRow={{

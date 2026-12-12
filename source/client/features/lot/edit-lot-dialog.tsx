@@ -29,7 +29,6 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       onSubmit={async (form) => action.run(async () => editLot(opportunity.id, newLotFrom(form)))}
       problems={action.problems()}
       route={EDIT_LOT_ROUTE}
-      submitLabel={copy.action.saveChanges}
       title={editLotTitle(opportunity.lot.sourceIdentifier)}
       triggerIcon={PenIcon}
       triggerLabel={copy.lot.edit}

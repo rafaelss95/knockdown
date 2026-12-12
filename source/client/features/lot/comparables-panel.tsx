@@ -130,7 +130,6 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
         }
         problems={formAction.problems()}
         route="new-comparable"
-        submitLabel={copy.action.save}
         title={copy.comparable.add}
         triggerLabel={copy.comparable.add}
       >

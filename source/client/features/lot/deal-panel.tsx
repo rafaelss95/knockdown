@@ -180,7 +180,6 @@ function MemberItem(props: MemberItemProps): ReactNode {
           onSubmit={submit}
           problems={action.problems()}
           route={dialogRoute('deal-member', props.member.personId)}
-          submitLabel={copy.action.save}
           title={editMemberText(props.member.displayName)}
           triggerIcon={PenIcon}
           triggerLabel={editMemberText(props.member.displayName)}

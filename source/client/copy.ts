@@ -113,7 +113,6 @@ export const copy = {
     remove: 'Remover',
     restore: 'Desarquivar',
     save: 'Salvar',
-    saveChanges: 'Salvar alterações',
     select: 'Selecionar',
     tryAgain: 'Tentar de novo',
     undo: 'Desfazer',
@@ -1604,8 +1603,16 @@ export function removeMemberText(name: string): string {
   return `${name} perde o acesso aos lotes e às decisões do grupo. O que já registrou continua no histórico.`;
 }
 
-export function moveReasonQuestion(column: PipelineColumn): string {
-  return `Por que mover para ${pipelineColumnLabel(column)}?`;
+export function classificationTitle(count: number): string {
+  return count === 1 ? 'Classificação do lote' : 'Classificação dos lotes';
+}
+
+export function destinationText(column: PipelineColumn, count: number): string {
+  return `${count === 1 ? 'Vai' : 'Vão'} para ${pipelineColumnLabel(column)}:`;
+}
+
+export function moreLotsText(count: number): string {
+  return `e mais ${String(count)}`;
 }
 
 export function movedText(title: string, column: PipelineColumn): string {

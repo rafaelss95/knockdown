@@ -23,6 +23,7 @@ export type DesignText = {
   moneySuffix: string;
   problemText: (problem: string) => string;
   rangeText: (minimum: string | null, maximum: string | null) => string;
+  save: string;
   tryAgain: string;
   viewCards: string;
   viewLabel: string;

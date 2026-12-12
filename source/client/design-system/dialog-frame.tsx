@@ -1,12 +1,18 @@
 import type { ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
+import { useRef } from 'react';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { ButtonContent, buttonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { DialogBody, useDialogOpen } from '#source/client/design-system/dialog-route';
+import {
+  DialogBody,
+  DialogPopupContext,
+  firstField,
+  useDialogOpen,
+} from '#source/client/design-system/dialog-route';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
@@ -117,22 +123,27 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
 }
 
 function DialogPopup(props: DialogPopupProps): ReactNode {
+  const popupReference = useRef<HTMLDivElement>(null);
   const body = (
-    <>
+    <DialogPopupContext value={popupReference}>
       {props.description == null ? null : (
         <div className="dialog-description">
           <Paragraph>{props.description}</Paragraph>
         </div>
       )}
       <div className="dialog-body">{props.children}</div>
-    </>
+    </DialogPopupContext>
   );
   if (props.isSmallScreen) {
     return (
       <Drawer.Portal>
         <Drawer.Backdrop className="dialog-backdrop" />
         <Drawer.Viewport className="dialog-viewport">
-          <Drawer.Popup className="dialog">
+          <Drawer.Popup
+            className="dialog"
+            initialFocus={() => firstField(popupReference.current) ?? true}
+            ref={popupReference}
+          >
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
               {props.headAction}
@@ -154,7 +165,11 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="dialog-backdrop" />
       <BaseDialog.Viewport className="dialog-viewport">
-        <BaseDialog.Popup className="dialog">
+        <BaseDialog.Popup
+          className="dialog"
+          initialFocus={() => firstField(popupReference.current) ?? true}
+          ref={popupReference}
+        >
           <header className="dialog-head">
             <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
             {props.headAction}

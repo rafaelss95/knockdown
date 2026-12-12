@@ -75,7 +75,6 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         }
         problems={problems}
         route={dialogRoute('edit-bid', bid.id)}
-        submitLabel={copy.action.save}
         title={copy.bid.edit}
         triggerIcon={PenIcon}
         triggerLabel={copy.action.edit}

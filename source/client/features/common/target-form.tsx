@@ -40,7 +40,6 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       onSubmit={submit}
       problems={action.problems()}
       route="group-target"
-      submitLabel={copy.action.save}
       title={copy.group.target}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel ?? copy.group.target}

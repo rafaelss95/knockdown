@@ -4,7 +4,7 @@ import {
   copy,
   decisionRuleLabel,
   discardedByText,
-  moveReasonQuestion,
+  classificationTitle,
   pipelineColumnLabel,
   pipelineRuleLabel,
   propertyKindLabel,
@@ -134,10 +134,10 @@ test('asks why before a card is discarded and lists it under Descartados', async
   );
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', {
-      name: moveReasonQuestion(PipelineColumn.DISCARDED),
+      name: classificationTitle(1),
     }),
   );
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.move }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
     within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
   ).resolves.toBeVisible();
@@ -145,7 +145,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
     target: { value: 'Ocupado por terceiros' },
   });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.move }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
   fireEvent.click(discarded);
@@ -224,7 +224,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   );
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', {
-      name: moveReasonQuestion(PipelineColumn.DISCARDED),
+      name: classificationTitle(1),
     }),
   );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));

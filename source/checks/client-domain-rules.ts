@@ -27,9 +27,7 @@ export function clientDomainProblems(root: string): readonly string[] {
       if (!isLogic(kinds.get(name))) {
         continue;
       }
-      problems.push(
-        `${relativePath} calls the domain rule ${name}; have the API send its result (D-95)`,
-      );
+      problems.push(`${relativePath} calls the domain rule ${name}; have the API send its result`);
     }
   }
   return problems;

@@ -61,7 +61,6 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         }
         problems={action.problems()}
         route={dialogRoute('checklist', props.entry.item)}
-        submitLabel={copy.action.save}
         title={checklistLabel(props.entry.item)}
         triggerLabel={checklistLabel(props.entry.item)}
         triggerRow={{
