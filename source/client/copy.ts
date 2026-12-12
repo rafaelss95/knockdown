@@ -2424,10 +2424,6 @@ export function rangeText(minimum: string | null, maximum: string | null): strin
   return `${minimum} a ${maximum}`;
 }
 
-export function filterChipText(name: string, value: string | null): string {
-  return `${name}: ${value ?? 'todos'}`;
-}
-
 export function filterCountText(count: number): string {
   return count === 0 ? copy.filter.title : `${copy.filter.title} · ${String(count)}`;
 }

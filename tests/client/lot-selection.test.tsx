@@ -29,6 +29,7 @@ import { sampleLot } from '#tests/support/ports';
 const OWNER_EMAIL = 'owner@example.test';
 const CHOSEN_PAIR_COUNT = 2;
 const ARCHIVED_COUNT = 2;
+const BOTH_STATUS_COUNT = 2;
 const CHOSEN_COUNT = 2;
 const ROWS_LEFT_COUNT = 2;
 const LOT_COUNT = 3;
@@ -162,10 +163,12 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   await startSelecting();
   expect(screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` })).toBeNull();
   expect(lotCheck(third)).toBeVisible();
+  expect(statusChip().textContent).toBe(copy.common.status);
   await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ARCHIVED)]);
   await waitFor(() => {
     expect(window.location.search).toBe('?status=active&status=archived');
   });
+  expect(statusChip().textContent).toBe(`${copy.common.status}${String(BOTH_STATUS_COUNT)}`);
   await waitFor(() => {
     expect(screen.getAllByText(copy.lot.archivedBadge)).toHaveLength(ARCHIVED_COUNT);
   });

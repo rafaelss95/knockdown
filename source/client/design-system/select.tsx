@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useFormEdit } from '#source/client/design-system/form-edit';
 import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/check-square.css';
+import '#source/client/design-system/count-badge.css';
 import '#source/client/design-system/select.css';
 import '#source/client/design-system/select-check.css';
 
@@ -72,7 +73,13 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
       }}
       value={draft ?? props.values}
     >
-      <SelectTrigger id={props.id} isActive={props.isActive} label={props.label} look={props.look}>
+      <SelectTrigger
+        badge={props.badge?.(draft ?? props.values ?? []) ?? null}
+        id={props.id}
+        isActive={props.isActive}
+        label={props.label}
+        look={props.look}
+      >
         <BaseSelect.Value className="select-value">
           {(values: unknown) => props.summary(Array.isArray(values) ? textsOf(values) : [])}
         </BaseSelect.Value>
@@ -95,6 +102,11 @@ function SelectTrigger(props: SelectTriggerProps): ReactNode {
       <BaseSelect.Icon className="select-icon">
         <ChevronDownIcon />
       </BaseSelect.Icon>
+      {props.badge == null ? null : (
+        <span aria-hidden="true" className="count-badge">
+          {props.badge}
+        </span>
+      )}
     </BaseSelect.Trigger>
   );
 }
@@ -175,6 +187,7 @@ export type MultipleChoiceProps = {
 type MultipleSelectProps = MultipleChoiceProps & MultipleTriggerProps;
 
 type MultipleTriggerProps = {
+  badge?: ((values: readonly string[]) => string | null) | undefined;
   id?: string | undefined;
   isActive?: boolean | undefined;
   label?: string | undefined;
@@ -199,6 +212,7 @@ type SelectProps = {
 };
 
 type SelectTriggerProps = {
+  badge?: string | null | undefined;
   children: ReactNode;
   id?: string | undefined;
   isActive?: boolean | undefined;

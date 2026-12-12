@@ -39,7 +39,12 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { groupLotsPath, importPath } from '#source/client/paths';
 import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
-import { ListQueryName, listQuery } from '#source/contract/list-query';
+import {
+  ListQueryName,
+  listFilterFrom,
+  listQuery,
+  withActiveDefault,
+} from '#source/contract/list-query';
 
 const listQueryNames = Object.values(ListQueryName);
 const FIRST_PAGE_NUMBER = 1;
@@ -171,6 +176,10 @@ function LotsContent(props: LotsContentProps): ReactNode {
     saveListView(ListScreen.LOTS, chosen);
   };
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
+  const location = useLocation();
+  const addressFilter = listFilterFrom(
+    withActiveDefault(new URLSearchParams(pageSearch(location.search))),
+  );
   const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
   const stopSelecting = (): void => {
@@ -241,7 +250,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
           <TodaySummary digest={props.view.digest} />
           {isPaused ? <PauseStrip /> : null}
           <FilterBar
-            filter={props.view.list.filter}
+            filter={addressFilter}
             groupId={props.groupId}
             listPath={listPath}
             places={props.view.list.places}

@@ -11,7 +11,6 @@ import {
   auctionSoonText,
   choiceSummary,
   copy,
-  filterChipText,
   filterCountText,
   lotOrderLabel,
   lotStatusLabel,
@@ -137,6 +136,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
         {props.search}
         <MultipleSelect
+          badge={countBadge}
           isActive={props.filter.verdicts.length > 0}
           label={copy.verdict.title}
           look={SelectLook.CHIP}
@@ -145,10 +145,11 @@ export function FilterBar(props: FilterBarProps): ReactNode {
             go({ ...props.filter, verdicts: chosenAll(verdicts, values) });
           }}
           options={verdictOptions}
-          summary={(values) => chipChoiceText(copy.verdict.title, verdictOptions, values)}
+          summary={() => copy.verdict.title}
           values={props.filter.verdicts}
         />
         <MultipleSelect
+          badge={countBadge}
           isActive={props.filter.columns.length > 0}
           label={copy.funnel.stage}
           look={SelectLook.CHIP}
@@ -157,10 +158,11 @@ export function FilterBar(props: FilterBarProps): ReactNode {
             go({ ...props.filter, columns: chosenAll(funnelColumns, values) });
           }}
           options={columnOptions}
-          summary={(values) => chipChoiceText(copy.funnel.stage, columnOptions, values)}
+          summary={() => copy.funnel.stage}
           values={props.filter.columns}
         />
         <MultipleSelect
+          badge={(values) => (values.includes(LotStatus.ARCHIVED) ? countBadge(values) : null)}
           isActive={props.filter.statuses.includes(LotStatus.ARCHIVED)}
           label={copy.common.status}
           look={SelectLook.CHIP}
@@ -169,7 +171,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
             go({ ...props.filter, statuses: chosenStatuses(values) });
           }}
           options={standingOptions}
-          summary={(values) => chipChoiceText(copy.common.status, standingOptions, values)}
+          summary={() => copy.common.status}
           values={props.filter.statuses}
         />
         <Select
@@ -187,13 +189,15 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           value={props.filter.auctionDayCount == null ? ANY_VALUE : String(SOON_DAY_COUNT)}
         />
         <ChipButton
+          badge={filterCount === 0 ? null : String(filterCount)}
           isActive={filterCount > 0}
           isExpanded={isOpen}
+          label={filterCountText(filterCount)}
           onClick={() => {
             setIsOpen(true);
           }}
         >
-          {filterCountText(filterCount)}
+          {copy.filter.title}
         </ChipButton>
         <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
       </Stack>
@@ -587,15 +591,8 @@ function chosenAll<T extends string>(
   return options.filter((option) => values.includes(option));
 }
 
-function chipChoiceText(
-  name: string,
-  options: readonly SelectOption[],
-  values: readonly string[],
-): string {
-  return filterChipText(
-    name,
-    values.length === 0 ? null : choiceSummary(labelsOf(options, values)).toLowerCase(),
-  );
+function countBadge(values: readonly string[]): string | null {
+  return values.length === 0 ? null : String(values.length);
 }
 
 function countText(count: number | null): string {

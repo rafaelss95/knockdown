@@ -231,6 +231,7 @@
   font-size: var(--font-size-body);
   font-weight: 600;
   padding: 0.3125rem 0.625rem;
+  position: relative;
   transition:
     background var(--motion-quick) ease-out,
     transform var(--motion-press) var(--ease-press);
@@ -355,25 +356,6 @@
 
 .row-button:active {
   transform: scale(0.99);
-}
-
-.icon-badge {
-  align-items: center;
-  background: var(--color-button);
-  border-radius: 999rem;
-  box-sizing: border-box;
-  color: var(--color-on-button);
-  display: inline-flex;
-  font-size: var(--font-size-tiny);
-  font-weight: 700;
-  height: 1rem;
-  justify-content: center;
-  min-width: 1rem;
-  padding: 0 0.25rem;
-  pointer-events: none;
-  position: absolute;
-  right: -0.25rem;
-  top: -0.25rem;
 }
 
 .zoom-button {

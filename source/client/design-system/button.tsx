@@ -4,6 +4,7 @@ import type { IconComponent } from '#source/client/design-system/icon';
 import { useIsFormBusy } from '#source/client/design-system/form-scope';
 import { ArrowRightIcon, ArrowUpRightIcon, GripIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/button.css';
+import '#source/client/design-system/count-badge.css';
 import '#source/client/design-system/icon.css';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Tooltip } from '#source/client/design-system/tooltip';
@@ -73,6 +74,7 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
   return (
     <button
       aria-expanded={props.isExpanded}
+      aria-label={props.label}
       className="filter-button"
       data-state={props.isActive ? 'active' : undefined}
       onClick={() => {
@@ -81,6 +83,11 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
       type="button"
     >
       {props.children}
+      {props.badge == null ? null : (
+        <span aria-hidden="true" className="count-badge">
+          {props.badge}
+        </span>
+      )}
     </button>
   );
 }
@@ -206,7 +213,7 @@ export function IconButton(props: IconButtonProps): ReactNode {
       >
         {isBusy ? <span aria-hidden="true" className="button-spinner" /> : <props.icon />}
         {props.badge == null ? null : (
-          <span aria-hidden="true" className="icon-badge">
+          <span aria-hidden="true" className="count-badge">
             {props.badge}
           </span>
         )}
@@ -305,9 +312,11 @@ function sizeOf(size: ButtonSize | undefined): string | null {
 type ButtonClasses = { className: string; size: string | null };
 
 type ChipButtonProps = {
+  badge?: string | null | undefined;
   children: ReactNode;
   isActive: boolean;
   isExpanded: boolean;
+  label?: string | undefined;
   onClick: () => void;
 };
 
