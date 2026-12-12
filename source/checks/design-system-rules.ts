@@ -99,18 +99,10 @@ const primitiveFiles = [
   'typography.tsx',
   'vector.tsx',
 ] as const;
-const compositeMigrationFiles = [
-  'avatar-menu.tsx',
-  'document-sheet.tsx',
-  'link-card.tsx',
-  'page-header.tsx',
-  'wizard.tsx',
-] as const;
+const compositeMigrationFiles = ['document-sheet.tsx', 'page-header.tsx', 'wizard.tsx'] as const;
 const textPrimitiveFiles = [
   'app-shell.tsx',
-  'avatar-menu.tsx',
   'button.tsx',
-  'link-card.tsx',
   'progress-bar.tsx',
   'stretched-link.tsx',
   'text-link.tsx',

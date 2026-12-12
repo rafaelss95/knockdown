@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TextSize, TextTone } from '#source/client/design-system/typography';
 import { Text } from '#source/client/design-system/typography';
+import '#source/client/design-system/menu.css';
 import '#source/client/design-system/text-link.css';
 
 export function TextLink(props: TextLinkProps): ReactNode {
@@ -19,6 +20,36 @@ export function TextLink(props: TextLinkProps): ReactNode {
     </a>
   );
 }
+
+export function CardLink(props: CardLinkProps): ReactNode {
+  return (
+    <a className="card-link" data-current={props.isCurrent ? 'true' : undefined} href={props.href}>
+      {props.children}
+    </a>
+  );
+}
+
+export function PopoverLink(props: PopoverLinkProps): ReactNode {
+  return (
+    <a className="menu-item" href={props.href} onClick={() => props.onFollow?.()}>
+      <props.icon />
+      {props.children}
+    </a>
+  );
+}
+
+type CardLinkProps = {
+  children: ReactNode;
+  href: string;
+  isCurrent: boolean;
+};
+
+type PopoverLinkProps = {
+  children: ReactNode;
+  href: string;
+  icon: IconComponent;
+  onFollow?: (() => void) | undefined;
+};
 
 type TextLinkProps = {
   children: ReactNode;

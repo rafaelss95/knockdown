@@ -114,3 +114,7 @@
     padding-inline: 1.25rem;
   }
 }
+
+.group-legend {
+  padding: 0;
+}

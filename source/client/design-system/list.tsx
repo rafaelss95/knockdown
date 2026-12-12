@@ -15,6 +15,7 @@ export enum ListLook {
   CHIPS = 'chips',
   DIVIDED = 'divided',
   FLUSH = 'flush',
+  LINKS = 'links',
   PLAIN = 'plain',
   TAGS = 'tags',
   TIMELINE = 'timeline',

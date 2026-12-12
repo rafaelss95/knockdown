@@ -1,34 +1,36 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { ChevronRightIcon } from '#source/client/design-system/icon';
+import { Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { CardLink } from '#source/client/design-system/text-link';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
-import '#source/client/design-system/link-card.css';
 
 export function LinkCardList(props: LinkCardListProps): ReactNode {
-  return <ul className="group-list">{props.children}</ul>;
+  return (
+    <List gap={Space.MEDIUM} look={ListLook.LINKS}>
+      {props.children}
+    </List>
+  );
 }
 
 export function LinkCard(props: LinkCardProps): ReactNode {
   return (
-    <li>
-      <a
-        className="group-link"
-        data-current={props.isCurrent ? 'true' : undefined}
-        href={props.href}
-      >
+    <ListItem>
+      <CardLink href={props.href} isCurrent={props.isCurrent}>
         <props.icon />
-        <span className="group-name">
+        <Stack isGrowing>
           <Text size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
             {props.label}
           </Text>
-        </span>
+        </Stack>
         {props.badge}
         <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT} weight={TextWeight.SEMIBOLD}>
           {props.actionText}
         </Text>
         <ChevronRightIcon />
-      </a>
-    </li>
+      </CardLink>
+    </ListItem>
   );
 }
 

@@ -15,28 +15,6 @@
   width: 17.5rem;
 }
 
-.account-identity {
-  align-items: center;
-  display: flex;
-  gap: 0.625rem;
-  padding: 0.25rem 0.5rem;
-}
-
-.account-name {
-  align-items: center;
-  display: flex;
-  gap: 0.5rem;
-  justify-content: space-between;
-}
-
-.account-names {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.0625rem;
-  min-width: 0;
-}
-
 .account-button:active {
   transform: scale(0.95);
 }

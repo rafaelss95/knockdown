@@ -5,12 +5,7 @@ import { initialsOf, useAccount } from '#source/client/account';
 import { renameMe } from '#source/client/api/people';
 import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
-import {
-  AvatarMenu,
-  IdentityCard,
-  PopoverDivider,
-  PopoverLink,
-} from '#source/client/design-system/avatar-menu';
+import { AvatarMenu } from '#source/client/design-system/avatar-menu';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import {
   BookIcon,
@@ -19,8 +14,11 @@ import {
   PenIcon,
   ResetIcon,
 } from '#source/client/design-system/icon';
+import { IdentityCard } from '#source/client/design-system/menu';
 import { SegmentedControl } from '#source/client/design-system/segmented-control';
+import { Separator, SeparatorLook } from '#source/client/design-system/separator';
 import { TextField } from '#source/client/design-system/text-field';
+import { PopoverLink } from '#source/client/design-system/text-link';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { formText } from '#source/client/forms';
 import { restartOnboarding } from '#source/client/onboarding';
@@ -66,14 +64,14 @@ export function AccountMenu(): ReactNode {
           note={copy.account.accessIdentity}
         />
       )}
-      <PopoverDivider />
+      <Separator look={SeparatorLook.MENU} />
       <SegmentedControl
         label={copy.theme.title}
         onChange={chooseTheme}
         options={themeChoices}
         value={theme}
       />
-      <PopoverDivider />
+      <Separator look={SeparatorLook.MENU} />
       {isSmallScreen ? (
         <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={close}>
           {copy.vocabulary.title}
@@ -92,7 +90,7 @@ export function AccountMenu(): ReactNode {
       <PopoverLink href={termsPath()} icon={FileIcon} onFollow={close}>
         {copy.terms.title}
       </PopoverLink>
-      <PopoverDivider />
+      <Separator look={SeparatorLook.MENU} />
       <PopoverLink href={signOutPath()} icon={LogOutIcon}>
         {copy.account.signOut}
       </PopoverLink>

@@ -184,6 +184,10 @@
   flex-flow: row wrap;
 }
 
+.list[data-look="links"] {
+  max-width: 42.5rem;
+}
+
 .list[data-look="tags"] {
   flex-flow: row wrap;
 }

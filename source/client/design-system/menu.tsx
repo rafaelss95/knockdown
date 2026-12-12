@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { IconComponent } from '#source/client/design-system/icon';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import {
   ButtonContent,
   buttonLook,
@@ -140,6 +141,28 @@ export function MenuSeparator(): ReactNode {
   return <BaseMenu.Separator className="menu-divider" />;
 }
 
+export function IdentityCard(props: IdentityCardProps): ReactNode {
+  return (
+    <div className="account-identity">
+      <Avatar size={AvatarSize.LARGE} text={props.avatarText} />
+      <div className="account-names">
+        <div className="account-name">
+          <Paragraph size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
+            {props.name}
+          </Paragraph>
+          {props.action}
+        </div>
+        <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+          {props.detail}
+        </Paragraph>
+        <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
+          {props.note}
+        </Paragraph>
+      </div>
+    </div>
+  );
+}
+
 export function MenuNote(props: MenuNoteProps): ReactNode {
   return (
     <div className="menu-note">
@@ -195,6 +218,14 @@ type ButtonTriggerProps = {
   icon: IconComponent | undefined;
   label: string;
   tone: ButtonTone | undefined;
+};
+
+type IdentityCardProps = {
+  action: ReactNode;
+  avatarText: string;
+  detail: string;
+  name: string;
+  note: string;
 };
 
 type MenuProps = {

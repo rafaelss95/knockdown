@@ -1,7 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { FormScope } from '#source/client/design-system/form-scope';
 import '#source/client/design-system/form.css';
-import '#source/client/design-system/link-card.css';
 
 export enum FormLook {
   DIALOG = 'dialog',

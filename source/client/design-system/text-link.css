@@ -8,3 +8,34 @@
   text-decoration: underline;
   text-underline-offset: 0.1875rem;
 }
+
+.card-link {
+  align-items: center;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  transition: border-color var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
+}
+
+.card-link:hover {
+  border-color: var(--color-control);
+  text-decoration: none;
+}
+
+.card-link:active {
+  transform: scale(0.995);
+}
+
+.card-link[data-current="true"] {
+  border-color: var(--color-button);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-link {
+    transition: none;
+  }
+}
