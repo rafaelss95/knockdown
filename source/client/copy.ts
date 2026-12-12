@@ -1410,12 +1410,28 @@ export function assumedLotText(count: number): string {
   return count === 1 ? 'Afeta 1 lote ativo.' : `Afeta ${String(count)} lotes ativos.`;
 }
 
-export function archivedDoneText(count: number): string {
-  return count === 1 ? '1 lote arquivado.' : `${String(count)} lotes arquivados.`;
+export function archivedDoneText(changedCount: number, keptCount = 0): string {
+  const kept = keptText(keptCount, 'já estava arquivado', 'já estavam arquivados');
+  if (changedCount === 0) {
+    return kept;
+  }
+  const changed =
+    changedCount === 1 ? '1 lote arquivado.' : `${String(changedCount)} lotes arquivados.`;
+  return keptCount === 0 ? changed : `${changed} ${kept}`;
 }
 
-export function restoredDoneText(count: number): string {
-  return count === 1 ? '1 lote desarquivado.' : `${String(count)} lotes desarquivados.`;
+export function restoredDoneText(changedCount: number, keptCount = 0): string {
+  const kept = keptText(keptCount, 'já estava ativo', 'já estavam ativos');
+  if (changedCount === 0) {
+    return kept;
+  }
+  const changed =
+    changedCount === 1 ? '1 lote desarquivado.' : `${String(changedCount)} lotes desarquivados.`;
+  return keptCount === 0 ? changed : `${changed} ${kept}`;
+}
+
+function keptText(count: number, singular: string, plural: string): string {
+  return count === 1 ? `1 lote ${singular}.` : `${String(count)} lotes ${plural}.`;
 }
 
 export function lotStatusesText(statuses: readonly LotStatus[]): string {
@@ -1458,9 +1474,14 @@ export function groupNamedText(name: string): string {
   return `Grupo ${name}`;
 }
 
-export function movedLotsText(column: FunnelColumn, changedCount: number): string {
+export function movedLotsText(column: FunnelColumn, changedCount: number, keptCount = 0): string {
+  const label = funnelColumnLabel(column);
+  const kept = keptText(keptCount, `já estava em ${label}`, `já estavam em ${label}`);
+  if (changedCount === 0) {
+    return kept;
+  }
   const moved = changedCount === 1 ? '1 lote movido' : `${String(changedCount)} lotes movidos`;
-  return `${moved} para ${funnelColumnLabel(column)}.`;
+  return keptCount === 0 ? `${moved} para ${label}.` : `${moved} para ${label}. ${kept}`;
 }
 
 export function archivedLotText(date: string): string {

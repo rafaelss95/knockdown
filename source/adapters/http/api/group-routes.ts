@@ -39,6 +39,7 @@ import {
 } from '#source/application/invitations';
 import {
   filterOpportunities,
+  isListed,
   listRanges,
   pageOf,
   sortedLots,
@@ -148,7 +149,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
     context.actor,
     groupId,
     lotStatuses.filter(
-      (status: LotStatus) => status === LotStatus.ACTIVE || filter.statuses.includes(status),
+      (status: LotStatus) => status === LotStatus.ACTIVE || isListed(status, filter.statuses),
     ),
   );
   const activeItems = items.filter((item) => item.archive == null);

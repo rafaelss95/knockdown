@@ -29,6 +29,7 @@ import type {
 import type { GroupRole } from '#source/domain/group';
 import { callApi, linkOf } from '#source/client/api/transport';
 import { endpoints } from '#source/contract/endpoints';
+import { withActiveDefault } from '#source/contract/list-query';
 
 export async function loadGroups(): Promise<GroupsView> {
   return callApi(endpoints.groups, { body: null, parameters: {} });
@@ -42,7 +43,11 @@ export async function loadGroupLots(
   groupId: string,
   query: URLSearchParams,
 ): Promise<GroupLotsView> {
-  return callApi(endpoints.groupLots, { body: null, parameters: { groupId }, query });
+  return callApi(endpoints.groupLots, {
+    body: null,
+    parameters: { groupId },
+    query: withActiveDefault(query),
+  });
 }
 
 export async function loadFunnel(groupId: string): Promise<FunnelView> {

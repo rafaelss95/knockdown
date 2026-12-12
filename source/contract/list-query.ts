@@ -217,5 +217,14 @@ function statusesFrom(query: URLSearchParams): readonly LotStatus[] {
   const statuses: readonly LotStatus[] = lotStatuses.filter((status: LotStatus) =>
     texts.includes(status),
   );
-  return statuses.length === 0 ? [LotStatus.ACTIVE] : statuses;
+  return statuses;
+}
+
+export function withActiveDefault(query: URLSearchParams): URLSearchParams {
+  if (query.has(ListQueryName.STATUS) || query.has(ListQueryName.OLD_STATUS)) {
+    return query;
+  }
+  const sent = new URLSearchParams(query);
+  sent.append(ListQueryName.STATUS, LotStatus.ACTIVE);
+  return sent;
 }

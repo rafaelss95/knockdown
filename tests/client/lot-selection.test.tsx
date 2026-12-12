@@ -121,6 +121,13 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(screen.findByText(movedLotsText(FunnelColumn.DILIGENCE, 1))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, third)).resolves.toBe(FunnelColumn.DILIGENCE);
   await startSelecting();
+  fireEvent.click(lotCheck(second));
+  fireEvent.click(lotCheck(third));
+  await moveChosen(CHOSEN_PAIR_COUNT, FunnelColumn.DILIGENCE);
+  await expect(
+    screen.findByText(movedLotsText(FunnelColumn.DILIGENCE, 0, CHOSEN_PAIR_COUNT)),
+  ).resolves.toBeVisible();
+  await startSelecting();
   fireEvent.click(await shownLotCheck(first));
   const dialog = await moveChosen(1, FunnelColumn.DISCOVERED);
   await expect(within(dialog).findByText(problemText('reason-required'))).resolves.toBeVisible();

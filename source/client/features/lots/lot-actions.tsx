@@ -67,7 +67,7 @@ export function useLotActions(
   const run = async (
     action: LotAction,
     send: () => Promise<SelectionResultView>,
-    doneText: (count: number) => string,
+    doneText: (changedCount: number, keptCount: number) => string,
   ): Promise<boolean> => {
     setProblems([]);
     setBusyAction(action);
@@ -75,7 +75,7 @@ export function useLotActions(
       const result = await send();
       setProblems([]);
       setIsMoving(false);
-      notify(doneText(result.changedCount));
+      notify(doneText(result.changedCount, result.keptCount));
       target.onDone();
       return true;
     } catch (error) {
@@ -89,7 +89,7 @@ export function useLotActions(
     await run(
       LotAction.MOVE,
       async () => moveLots(target.groupId, { opportunityIds, reason, to }),
-      (count) => movedLotsText(to, count),
+      (changedCount, keptCount) => movedLotsText(to, changedCount, keptCount),
     );
   };
   const archive = async (): Promise<boolean> =>

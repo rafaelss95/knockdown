@@ -90,7 +90,11 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   expect(response.status).toBe(HttpResponseStatus.OK);
   const view = await jsonBody(groupLotsViewSchema, response);
   expect(view.group.id).toBe(groupId);
-  expect(view.list.filter).toEqual({ ...emptyListFilter(), kinds: [PropertyKind.HOUSE] });
+  expect(view.list.filter).toEqual({
+    ...emptyListFilter(),
+    kinds: [PropertyKind.HOUSE],
+    statuses: [],
+  });
   expect(view.list.matchCount).toBe(1);
   expect(view.list.totalCount).toBe(LOT_COUNT);
   expect(view.list.page).toMatchObject({ pageCount: 1, pageNumber: 1 });
@@ -110,9 +114,11 @@ test('reads the lots of a group with the filters, the page, and the feed', async
       client.post(`${groupPath}/archive`, { opportunityIds: [houseId] }),
     ),
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
-  const active = await jsonOf(groupLotsViewSchema, client.get(groupPath));
+  const active = await jsonOf(groupLotsViewSchema, client.get(`${groupPath}?status=active`));
   expect(active.list.matchCount).toBe(LOT_COUNT - 1);
   expect(active.archivedCount).toBe(1);
+  const every = await jsonOf(groupLotsViewSchema, client.get(groupPath));
+  expect(every.list.matchCount).toBe(LOT_COUNT);
   const archived = await jsonOf(groupLotsViewSchema, client.get(`${groupPath}?status=archived`));
   expect(archived.list.totalCount).toBe(LOT_COUNT - 1);
   expect(archived.list.page.items.map((item) => [item.opportunity.id, item.archive])).toEqual([

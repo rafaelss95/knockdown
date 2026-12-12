@@ -2,11 +2,12 @@ import { expect, test } from 'vitest';
 import {
   emptyListFilter,
   isFiltering,
-  LotOrder,
-  LotStatus,
   listFilterFrom,
   listQuery,
+  LotOrder,
+  LotStatus,
   pageNumberFrom,
+  withActiveDefault,
 } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
@@ -54,12 +55,18 @@ test('writes every filter and the page into the query and reads them back', () =
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
 });
 
-test('lists the active lots unless the query asks for the archived ones', () => {
-  expect(listFilterFrom(new URLSearchParams('')).statuses).toEqual([LotStatus.ACTIVE]);
+test('lists every status unless the query names some, and the app asks for active lots', () => {
+  expect(listFilterFrom(new URLSearchParams('')).statuses).toEqual([]);
+  expect(withActiveDefault(new URLSearchParams('kind=house')).toString()).toBe(
+    'kind=house&status=active',
+  );
+  expect(withActiveDefault(new URLSearchParams('status=archived')).toString()).toBe(
+    'status=archived',
+  );
   expect(listFilterFrom(new URLSearchParams('standing=archived')).statuses).toEqual([
     LotStatus.ARCHIVED,
   ]);
-  expect(listFilterFrom(new URLSearchParams('status=gone')).statuses).toEqual([LotStatus.ACTIVE]);
+  expect(listFilterFrom(new URLSearchParams('status=gone')).statuses).toEqual([]);
   expect(listFilterFrom(new URLSearchParams('status=active&status=archived')).statuses).toEqual([
     LotStatus.ACTIVE,
     LotStatus.ARCHIVED,
@@ -119,7 +126,7 @@ test('leaves the empty filter and the first page out of the query', () => {
   const unknown = new URLSearchParams(
     'column=nowhere&kind=castle&order=random&page=none&bedrooms=many&minimumPrice=-5',
   );
-  expect(listFilterFrom(unknown)).toEqual(emptyListFilter());
+  expect(listFilterFrom(unknown)).toEqual({ ...emptyListFilter(), statuses: [] });
   expect(pageNumberFrom(unknown)).toBe(1);
 });
 

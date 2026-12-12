@@ -100,7 +100,7 @@ export function filterOpportunities(
   const matches: OpportunityListItem[] = [];
   for (const item of items) {
     const { lot } = item.opportunity;
-    if (!filter.statuses.includes(statusOf(item.opportunity))) {
+    if (!isListed(statusOf(item.opportunity), filter.statuses)) {
       continue;
     }
     if (!isListed(item.opportunity.funnelColumn, filter.columns)) {
@@ -204,7 +204,7 @@ function matchesApartment(lot: Lot, filter: ListFilter): boolean {
   return (filter.floorNumber == null || isOnFloor) && (!filter.hasElevator || hasElevator);
 }
 
-function isListed<T>(value: T | null, allowed: readonly T[]): boolean {
+export function isListed<T>(value: T | null, allowed: readonly T[]): boolean {
   return allowed.length === 0 || (value != null && allowed.includes(value));
 }
 

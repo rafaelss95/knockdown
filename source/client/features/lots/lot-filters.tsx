@@ -399,7 +399,12 @@ function FilterForm(props: FilterFormProps): ReactNode {
     const filter = listFilterFrom(formQuery(submittedForm(event)));
     props.onDone();
     void navigate(
-      props.listPath(listQuery({ ...filter, order: props.filter.order }, FIRST_PAGE_NUMBER)),
+      props.listPath(
+        listQuery(
+          { ...filter, order: props.filter.order, statuses: chosenStatuses(filter.statuses) },
+          FIRST_PAGE_NUMBER,
+        ),
+      ),
     );
   };
   const price = props.ranges.priceInCents;
@@ -582,7 +587,7 @@ function LotSort(props: LotSortProps): ReactNode {
 
 function chosenStatuses(values: readonly string[]): readonly LotStatus[] {
   const chosen = chosenAll(lotStatuses, values);
-  return chosen.length === 0 ? [LotStatus.ACTIVE] : chosen;
+  return chosen.length === 0 ? lotStatuses : chosen;
 }
 
 function chosenAll<T extends string>(
