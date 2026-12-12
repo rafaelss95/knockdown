@@ -161,7 +161,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 
 ## Sorting
 
-Sort JSON keys, enum members, `type` fields, the attributes of each JSX element (a spread starts a new run), `.gitignore` entries, and the marked lists in `README.md`.
+Sort JSON keys, enum members, `type` fields, the attributes of each JSX element (a spread starts a new run), the class names of a `className`, `.gitignore` entries, and the marked lists in `README.md`.
 
 `package-lock.json` is generated and is not sorted by hand.
 

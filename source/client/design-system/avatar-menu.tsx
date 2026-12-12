@@ -18,7 +18,7 @@ export function AvatarMenu(props: AvatarMenuProps): ReactNode {
           className="menu-positioner"
           sideOffset={POPUP_OFFSET_IN_PIXELS}
         >
-          <Popover.Popup className="menu-panel account-panel">{props.children}</Popover.Popup>
+          <Popover.Popup className="account-panel menu-panel">{props.children}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>

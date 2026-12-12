@@ -11,7 +11,7 @@ export function CheckboxField(props: CheckboxFieldProps): ReactNode {
     <div className="check-field">
       <Checkbox.Root
         checked={props.isChecked}
-        className="checkbox check-box"
+        className="check-box checkbox"
         defaultChecked={props.isDefaultChecked}
         id={id}
         name={props.name}

@@ -133,10 +133,41 @@ function structureProblems(filePath: string, text: string): string[] {
     if (ts.isJsxAttributes(node)) {
       problems.push(...jsxAttributeProblems(filePath, node, sourceFile));
     }
+    const classes = classListOf(node);
+    if (classes != null && !isSorted(classes)) {
+      const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+      problems.push(
+        `${filePath}:${String(line + 1)} class names are not sorted: ${classes.join(' ')}`,
+      );
+    }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
   return problems;
+}
+
+function classListOf(node: ts.Node): readonly string[] | null {
+  const isClassAttribute = ts.isJsxAttribute(node) && node.name.getText() === 'className';
+  const isClassProperty =
+    ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === 'className';
+  if (!isClassAttribute && !isClassProperty) {
+    return null;
+  }
+  const text = classText(node.initializer);
+  return text == null ? null : text.split(/\s+/u).filter((name) => name.length > 0);
+}
+
+function classText(initializer: ts.Node | undefined): string | null {
+  if (initializer == null) {
+    return null;
+  }
+  if (ts.isStringLiteral(initializer)) {
+    return initializer.text;
+  }
+  if (ts.isJsxExpression(initializer)) {
+    return classText(initializer.expression);
+  }
+  return null;
 }
 
 function jsxAttributeProblems(

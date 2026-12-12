@@ -102,7 +102,7 @@ function SelectList(props: SelectListProps): ReactNode {
               value={option.value}
             >
               {props.isMultiple === true ? (
-                <span className="select-box check-box">
+                <span className="check-box select-box">
                   <BaseSelect.ItemIndicator className="select-box-mark">
                     <CheckIcon />
                   </BaseSelect.ItemIndicator>

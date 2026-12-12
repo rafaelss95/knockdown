@@ -55,7 +55,7 @@ export function Menu(props: MenuProps): ReactNode {
           className="menu-positioner"
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
-          <BaseMenu.Popup className="menu-panel menu-list" data-size={menuSize(props.look)}>
+          <BaseMenu.Popup className="menu-list menu-panel" data-size={menuSize(props.look)}>
             {props.children}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -83,7 +83,7 @@ export function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
           className="menu-positioner"
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
-          <BaseMenu.Popup aria-label={props.label} className="menu-panel menu-list">
+          <BaseMenu.Popup aria-label={props.label} className="menu-list menu-panel">
             <div className="menu-label">
               <Text isLabel size={TextSize.CAPTION} tone={TextTone.SOFT}>
                 {props.label}
@@ -160,7 +160,7 @@ export function MenuSubmenu(props: MenuSubmenuProps): ReactNode {
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>
         <BaseMenu.Positioner className="menu-positioner" sideOffset={MENU_OFFSET_IN_PIXELS}>
-          <BaseMenu.Popup className="menu-panel menu-list" data-size="compact">
+          <BaseMenu.Popup className="menu-list menu-panel" data-size="compact">
             {props.children}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

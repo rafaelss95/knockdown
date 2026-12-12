@@ -9,7 +9,7 @@ export function TextAreaField(props: TextAreaFieldProps): ReactNode {
   const hint = disabledReason ?? props.hint;
   const control = (
     <textarea
-      className="field-control field-area"
+      className="field-area field-control"
       defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
       disabled={disabledReason != null}
       id={id}

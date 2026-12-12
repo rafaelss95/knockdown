@@ -131,6 +131,8 @@ describe('sorted files', () => {
         '    <Panel title="a" look={look} />',
         '    <Panel look={look} title="a" />',
         '    <Panel title="a" {...rest} look={look} />',
+        '    <div className="panel panel-media" />',
+        '    <div className="panel-media panel" />',
         '  </>',
         ');',
         '',
@@ -139,6 +141,7 @@ describe('sorted files', () => {
     const sample = join(root, 'source', 'client', 'sample.tsx');
     expect(checkSorted(root)).toEqual([
       `${sample}:3 <Panel> attributes are not sorted: title, look`,
+      `${sample}:7 class names are not sorted: panel-media panel`,
     ]);
   });
   test('checks enum members and type fields', () => {

@@ -6,7 +6,7 @@ import '#source/client/design-system/slider.css';
 export function ScrubSlider(props: ScrubSliderProps): ReactNode {
   return (
     <Slider.Root
-      className="slider scrub-slider"
+      className="scrub-slider slider"
       largeStep={props.largeStep}
       max={props.maximum}
       min={props.minimum}
@@ -21,7 +21,7 @@ export function ScrubSlider(props: ScrubSliderProps): ReactNode {
       <Slider.Control className="slider-control">
         <Slider.Track className="slider-track">
           <Slider.Indicator className="slider-indicator" />
-          <Slider.Thumb aria-label={props.label} className="slider-thumb scrub-slider-thumb" />
+          <Slider.Thumb aria-label={props.label} className="scrub-slider-thumb slider-thumb" />
         </Slider.Track>
       </Slider.Control>
     </Slider.Root>
