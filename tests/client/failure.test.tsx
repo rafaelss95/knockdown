@@ -12,11 +12,11 @@ test('shows the failure and tries the call again when the person asks', async ()
     throw new TypeError('offline');
   });
   openApplication('/groups');
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.failedTitle);
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.app.failedTitle);
   expect(within(appBar()).getByRole('navigation')).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   vi.stubGlobal('fetch', working);
-  fireEvent.click(screen.getByRole('button', { name: copy.tryAgain }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.tryAgain }));
   await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
   expect(worker.requests).toEqual(['GET /api/groups']);
 });
@@ -30,8 +30,8 @@ test.each(['/', '/groups'])(
       Response.json({ problems: ['signed-out'] }, { status: 401 }),
     );
     openApplication(path);
-    await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.signInTitle);
-    expect(screen.queryByRole('button', { name: copy.tryAgain })).toBeNull();
+    await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.account.signInTitle);
+    expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(markupProblems(document.body.innerHTML)).toEqual([]);
   },
@@ -43,7 +43,7 @@ test('shows the navigation again once a call reaches the Worker with a session',
   window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
   vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
   openApplication('/groups');
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.signInTitle);
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.account.signInTitle);
   expect(screen.queryByRole('navigation')).toBeNull();
   cleanup();
   vi.stubGlobal('fetch', working);
@@ -62,8 +62,8 @@ test('tells the person the session expired after a call had worked', async () =>
   vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
   openApplication('/groups');
   const alert = await screen.findByRole('alert');
-  expect(alert).toHaveTextContent(copy.sessionExpiredTitle);
-  expect(within(alert).getByRole('button', { name: copy.signInWithGoogle })).toBeVisible();
+  expect(alert).toHaveTextContent(copy.account.sessionExpiredTitle);
+  expect(within(alert).getByRole('button', { name: copy.account.signInWithGoogle })).toBeVisible();
   vi.stubGlobal('fetch', working);
 });
 
@@ -73,16 +73,16 @@ test('closes every open dialog when the session ends while the person works', as
   openApplication('/groups');
   const dialog = await openDialog(
     await screen.findByRole('main'),
-    copy.createGroup,
-    copy.createGroup,
+    copy.group.create,
+    copy.group.create,
   );
-  fireEvent.input(within(dialog).getByLabelText(copy.groupName), {
+  fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
     target: { value: 'Grupo da praia' },
   });
   window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
   vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
-  await expect(screen.findByText(copy.sessionExpiredTitle)).resolves.toBeVisible();
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
+  await expect(screen.findByText(copy.account.sessionExpiredTitle)).resolves.toBeVisible();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByRole('navigation')).toBeNull();
   vi.stubGlobal('fetch', working);

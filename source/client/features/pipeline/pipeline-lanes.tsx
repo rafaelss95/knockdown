@@ -96,7 +96,7 @@ export function PipelinePause(props: PipelinePauseProps): ReactNode {
       icon={PauseIcon}
       tone={Tone.WARNING}
     >
-      {copy.pipelinePaused}
+      {copy.pipeline.paused}
     </Callout>
   );
 }
@@ -124,7 +124,7 @@ function PipelineLaneSection(props: PipelineLaneProps): ReactNode {
             note={null}
           />
         ))}
-        {isTarget ? <KanbanSlot key="slot" label={copy.dropHere} /> : null}
+        {isTarget ? <KanbanSlot key="slot" label={copy.import.dropHere} /> : null}
       </KanbanCards>
     </KanbanColumn>
   );
@@ -144,12 +144,17 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       >
         {discardedCountText(items.length)}
       </Button>
-      <Sheet isOpen={isOpen} onOpenChange={setIsOpen} route="discarded" title={copy.discardedLots}>
+      <Sheet
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        route="discarded"
+        title={copy.pipeline.discardedLots}
+      >
         {items.length === 0 ? (
           <EmptyState
             icon={StopIcon}
-            text={copy.discardedEmptyText}
-            title={copy.discardedEmpty}
+            text={copy.pipeline.discardedEmptyText}
+            title={copy.pipeline.discardedEmpty}
             tone={EmptyTone.QUIET}
           />
         ) : (
@@ -202,12 +207,12 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
         onClick={choose}
         onPointerDown={(event) => props.moves.drag.press(opportunityId, event)}
         ref={handle}
-        tooltip={copy.move}
+        tooltip={copy.action.move}
       />
       <AnchoredMenu
         anchor={handle}
         isOpen={props.moves.chooserId() === opportunityId}
-        label={copy.moveTo}
+        label={copy.action.moveTo}
         onClose={() => props.moves.closeChooser()}
       >
         {pipelineColumns
@@ -228,7 +233,7 @@ function discardText(note: DiscardNote | null): string | null {
     return null;
   }
   if (note.automaticReason != null) {
-    return `${copy.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
+    return `${copy.pipeline.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
   }
   return note.movedByName == null ? null : discardedByText(note.movedByName, note.reasonText ?? '');
 }
@@ -248,7 +253,7 @@ function CardBody(props: CardBodyProps): ReactNode {
       return (
         <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
           <Thumbnail
-            alt={`${copy.lotPhoto} ${lotTitle(props.item.opportunity.lot)}`}
+            alt={`${copy.photo.caption} ${lotTitle(props.item.opportunity.lot)}`}
             source={props.item.opportunity.lot.photoLink}
           />
           <Stack gap={Space.XXSMALL} isGrowing>
@@ -317,22 +322,22 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
         }
       }}
       route="move-reason"
-      title={pending == null ? copy.move : moveReasonQuestion(pending.to)}
+      title={pending == null ? copy.action.move : moveReasonQuestion(pending.to)}
     >
       <DialogForm
         actions={
           <>
             <Button onClick={() => props.moves.closeReason()} tone={ButtonTone.SECONDARY}>
-              {copy.cancel}
+              {copy.action.cancel}
             </Button>
             <Button isBusy={props.moves.busyId() != null} isSubmit>
-              {copy.move}
+              {copy.action.move}
             </Button>
           </>
         }
         onSubmit={(event) => void submit(event)}
       >
-        <TextField label={copy.reason} name="reason" />
+        <TextField label={copy.common.reason} name="reason" />
         <ProblemList
           problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}
         />

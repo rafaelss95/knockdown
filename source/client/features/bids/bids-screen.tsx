@@ -31,18 +31,26 @@ import { usePageTitle } from '#source/client/page-title';
 
 function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
   return [
-    { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
+    { label: copy.lot.name, value: (item) => <BidLot item={item} /> },
     {
       isNumeric: true,
-      label: copy.groupValue,
+      label: copy.group.value,
       value: (item) => formatMoney(item.bid.amountInCents),
     },
-    { isNumeric: true, label: copy.myShare, value: (item) => myShareText(item) },
-    { label: copy.bidder, value: (item) => item.bidderName ?? copy.bidderPending },
-    { isNumeric: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
-    { isNumeric: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
+    { isNumeric: true, label: copy.deal.myShare, value: (item) => myShareText(item) },
+    { label: copy.bid.bidder, value: (item) => item.bidderName ?? copy.bid.bidderPending },
     {
-      label: copy.bidProgressStatus,
+      isNumeric: true,
+      label: copy.verdict.ceiling,
+      value: (item) => moneyOrDash(item.bid.ceilingInCents),
+    },
+    {
+      isNumeric: true,
+      label: copy.verdict.profit,
+      value: (item) => moneyOrDash(item.bid.profitInCents),
+    },
+    {
+      label: copy.bid.progressStatus,
       value: (item) => (
         <Badge tone={bidTone(item.bid.progressStatus)}>
           {bidProgressStatusLabel(item.bid.progressStatus)}
@@ -51,7 +59,7 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
     },
     {
       isAction: true,
-      label: copy.bidActions,
+      label: copy.bid.actions,
       value: (item) => <BidRowActions item={item} onChanged={onChanged} />,
     },
   ];
@@ -61,7 +69,7 @@ export function BidsScreen(): ReactNode {
   const params = useParams();
   const groupId = params.groupId ?? '';
   const loaded = useLoadedView(async () => loadBids(groupId), groupId);
-  usePageTitle(copy.bids);
+  usePageTitle(copy.bid.title);
   return (
     <LoadedScreen loaded={loaded}>
       {(view) => <BidsContent onChanged={() => loaded.reload()} view={view} />}
@@ -71,7 +79,7 @@ export function BidsScreen(): ReactNode {
 
 function BidList(props: BidListProps): ReactNode {
   if (props.bids.length === 0) {
-    return <EmptyState icon={HammerIcon} title={copy.emptyBids} tone={EmptyTone.QUIET} />;
+    return <EmptyState icon={HammerIcon} title={copy.bid.empty} tone={EmptyTone.QUIET} />;
   }
   switch (props.view) {
     case ListView.CARDS:
@@ -109,12 +117,12 @@ function BidsContent(props: BidsContentProps): ReactNode {
           )
         }
         subtitle={bidsSummaryText(bids.length, aboveCount)}
-        title={copy.bids}
+        title={copy.bid.title}
       />
       <BidList bids={bids} onChanged={props.onChanged} view={shownView} />
       <HowPanel
-        points={[copy.bidsHowNever, copy.bidsHowOutbid, copy.bidsHowSnapshot]}
-        title={copy.bidsHowTitle}
+        points={[copy.bid.howNever, copy.bid.howOutbid, copy.bid.howSnapshot]}
+        title={copy.bid.howTitle}
       />
     </>
   );

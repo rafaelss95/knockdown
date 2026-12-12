@@ -14,22 +14,22 @@ export function TodaySummary(props: TodaySummaryProps): ReactNode {
   const laterCount = (): number =>
     props.digest.worthwhile.filter((lot) => lot.laterStageNumber != null).length;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.todaySummary}>
+    <Panel look={PanelStyle.PLAIN} title={copy.today.summary}>
       <FigureList
         figures={[
           {
-            label: copy.todayWorthwhileNow,
+            label: copy.today.worthwhileNow,
             tone: FigureTone.SUCCESS,
             value: String(props.digest.worthwhile.length - laterCount()),
           },
-          { label: copy.todayWorthwhileLater, value: String(laterCount()) },
-          { label: copy.todayBelowTarget, value: String(props.digest.belowTargetCount) },
+          { label: copy.today.worthwhileLater, value: String(laterCount()) },
+          { label: copy.today.belowTarget, value: String(props.digest.belowTargetCount) },
         ]}
         isAlignedWithCards
       />
       {props.digest.auctions.length > 0 ? (
         <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
-          {copy.todayAuctionsPrefix}{' '}
+          {copy.today.auctionsPrefix}{' '}
           {props.digest.auctions.map((auction, index) => (
             <Fragment key={contentKey(auction)}>
               {index > 0 ? <> · </> : null}

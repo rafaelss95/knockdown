@@ -35,7 +35,7 @@ test('draws the cards of the stored view from the first skeleton of the lots', a
   saveListView(ListScreen.LOTS, ListView.CARDS);
   const shapes = watchSkeletons();
   openApplication(groupPath.replace('/api', ''));
-  await expect(screen.findByRole('heading', { name: copy.lots })).resolves.toBeVisible();
+  await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
   expect(shapes).toEqual({ hasCards: true, hasTable: false });
 });
 
@@ -45,7 +45,7 @@ test('draws the table of the stored view from the first skeleton of the lots', a
   saveListView(ListScreen.LOTS, ListView.TABLE);
   const shapes = watchSkeletons();
   openApplication(groupPath.replace('/api', ''));
-  await expect(screen.findByRole('heading', { name: copy.lots })).resolves.toBeVisible();
+  await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
   expect(shapes).toEqual({ hasCards: false, hasTable: true });
 });
 
@@ -76,7 +76,7 @@ test('replays the rows the lots showed on the last visit', async () => {
     }
   }).observe(document.body, { childList: true, subtree: true });
   openApplication(groupPath.replace('/api', ''));
-  await expect(screen.findByRole('heading', { name: copy.lots })).resolves.toBeVisible();
+  await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
   expect(firstRowCount).toBe(LOT_PRICES_IN_CENTS.length);
 });
 

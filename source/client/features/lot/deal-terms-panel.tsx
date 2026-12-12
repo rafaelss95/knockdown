@@ -38,35 +38,35 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
       }),
     );
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.dealTerms}>
+    <Panel look={PanelStyle.PLAIN} title={copy.deal.terms}>
       <FigureList
         figures={[
           {
-            label: copy.purchaseStructure,
+            label: copy.deal.purchaseStructure,
             value:
               opportunity.purchaseStructure == null
                 ? '-'
                 : purchaseStructureLabel(opportunity.purchaseStructure),
           },
           {
-            label: copy.exitRule,
+            label: copy.deal.exitRule,
             value: opportunity.exitRule.length === 0 ? '-' : opportunity.exitRule,
           },
         ]}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {isReviewed ? copy.reviewedByLawyer : copy.purchaseStructurePending}
+        {isReviewed ? copy.review.reviewedByLawyer : copy.deal.purchaseStructurePending}
       </Paragraph>
       <FormDialog
-        doneText={copy.dealTermsSaved}
+        doneText={copy.deal.termsSaved}
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
         route="deal-terms"
-        submitLabel={copy.save}
-        title={copy.editDealTerms}
+        submitLabel={copy.action.save}
+        title={copy.deal.editTerms}
         triggerIcon={PenIcon}
-        triggerLabel={copy.editDealTerms}
+        triggerLabel={copy.deal.editTerms}
         triggerSize={ButtonSize.SMALL}
       >
         <DealTermsFields

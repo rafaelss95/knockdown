@@ -75,7 +75,7 @@ export function LotTable(props: LotListProps): ReactNode {
         selection == null
           ? undefined
           : {
-              allLabel: copy.selectShownLots,
+              allLabel: copy.lot.selectShown,
               chosenKeys: selection.chosenIds,
               onChange: selection.onChange,
               rowLabel: (item) => selectLotText(lotTitle(item.opportunity.lot)),
@@ -91,41 +91,41 @@ function lotColumns(
 ): readonly DataColumn<OpportunityListItem>[] {
   const columns: DataColumn<OpportunityListItem>[] = [
     {
-      label: copy.columnDescription,
+      label: copy.lot.description,
       value: (item) => <LotIdentity isSelecting={isSelecting} item={item} />,
       width: ColumnWidth.XLARGE,
     },
     {
-      label: copy.columnVerdict,
+      label: copy.verdict.column,
       value: (item) => <LotVerdict item={item} />,
       width: ColumnWidth.LARGE,
     },
     {
       emphasis: ColumnEmphasis.SOFT,
-      label: copy.columnNotes,
+      label: copy.lot.notes,
       value: (item) => notesText(item),
       width: ColumnWidth.LARGE,
     },
     {
       emphasis: ColumnEmphasis.STRONG,
       isNumeric: true,
-      label: copy.columnBid,
+      label: copy.bid.highest,
       value: (item) => moneyOrDash(item.analysis.judgment.maximumBidInCents),
       width: ColumnWidth.MEDIUM,
     },
     {
       isNumeric: true,
-      label: copy.columnMinimum,
+      label: copy.auction.minimumColumn,
       value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
       width: ColumnWidth.MEDIUM,
     },
     {
-      label: copy.columnStage,
+      label: copy.auction.stageColumn,
       value: (item) => <StageCell item={item} />,
       width: ColumnWidth.SMALL,
     },
     {
-      label: copy.columnRuler,
+      label: copy.verdict.rulerColumn,
       value: (item) => <MiniRuler analysis={item.analysis} />,
       width: ColumnWidth.MEDIUM,
     },
@@ -135,7 +135,7 @@ function lotColumns(
   }
   columns.push({
     isAction: true,
-    label: copy.triage,
+    label: copy.pipeline.triage,
     value: (item) =>
       item.archive == null ? (
         <TriageButtons item={item} onChanged={onChanged} />
@@ -155,7 +155,7 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
         <StretchedLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
       )}
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-        <Thumbnail alt={`${copy.lotPhoto} ${lotTitle(lot)}`} source={lot.photoLink} />
+        <Thumbnail alt={`${copy.photo.caption} ${lotTitle(lot)}`} source={lot.photoLink} />
         <Stack gap={Space.XXSMALL}>
           <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL}>
             <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>
@@ -165,7 +165,7 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
               {lotHeadline(lot)}
             </Text>
             {props.item.archive == null ? null : (
-              <Badge tone={BadgeTone.NEUTRAL}>{copy.archivedBadge}</Badge>
+              <Badge tone={BadgeTone.NEUTRAL}>{copy.lot.archivedBadge}</Badge>
             )}
           </Stack>
           <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
@@ -206,7 +206,7 @@ function StageCell(props: LotItemViewProps): ReactNode {
   const stage = props.item.analysis.upcomingStage;
   return stage == null ? (
     <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
-      {copy.auctionDatesPending}
+      {copy.auction.datesPending}
     </Text>
   ) : (
     <Text size={TextSize.SMALL}>{stageLine(stage)}</Text>
@@ -238,8 +238,8 @@ function LotCard(props: LotCardProps): ReactNode {
       href={lotPath(opportunity.id)}
       label={lotHeadline(lot)}
       photo={{
-        alt: `${copy.lotPhoto} ${lotTitle(lot)}`,
-        missingText: copy.photoMissing,
+        alt: `${copy.photo.caption} ${lotTitle(lot)}`,
+        missingText: copy.photo.missing,
         source: lot.photoLink,
       }}
       selection={
@@ -273,8 +273,8 @@ function LotCard(props: LotCardProps): ReactNode {
       </Paragraph>
       <FigureList
         figures={[
-          { label: copy.columnBid, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
-          { label: copy.columnMinimum, value: moneyOrDash(lot.priceInCents) },
+          { label: copy.bid.highest, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
+          { label: copy.auction.minimumColumn, value: moneyOrDash(lot.priceInCents) },
         ]}
       />
       {analysis.upcomingStage == null ? null : (
@@ -292,7 +292,7 @@ function LotCard(props: LotCardProps): ReactNode {
       )}
       <MediaCardFooter>
         <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
-          {copy.notesPrefix} {notesText(props.item)}
+          {copy.common.notesPrefix} {notesText(props.item)}
         </Paragraph>
         <CardAction item={props.item} onChanged={props.onChanged} selection={selection} />
       </MediaCardFooter>
@@ -312,7 +312,7 @@ function CardAction(props: LotCardProps): ReactNode {
 function ArchivedMark(props: ArchivedMarkProps): ReactNode {
   return (
     <Stack align={Alignment.END} gap={Space.XXSMALL}>
-      <Badge tone={BadgeTone.NEUTRAL}>{copy.archivedBadge}</Badge>
+      <Badge tone={BadgeTone.NEUTRAL}>{copy.lot.archivedBadge}</Badge>
       <ArchivedLine archive={props.archive} />
     </Stack>
   );
@@ -338,19 +338,19 @@ function TriageButtons(props: LotItemProps): ReactNode {
         isBusy={triage.sending() === VoteChoice.AGAINST}
         isDanger
         isPressed={triage.shownChoice() === VoteChoice.AGAINST}
-        label={`${copy.triageDiscard} ${lotTitle(props.item.opportunity.lot)}`}
+        label={`${copy.pipeline.triageDiscard} ${lotTitle(props.item.opportunity.lot)}`}
         onClick={() => triage.vote(VoteChoice.AGAINST)}
         shape={IconButtonShape.PILL}
-        tooltip={copy.triageDiscard}
+        tooltip={copy.pipeline.triageDiscard}
       />
       <IconButton
         icon={CheckIcon}
         isBusy={triage.sending() === VoteChoice.FOR}
         isPressed={triage.shownChoice() === VoteChoice.FOR}
-        label={`${copy.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}
+        label={`${copy.pipeline.triageAnalyze} ${lotTitle(props.item.opportunity.lot)}`}
         onClick={() => triage.vote(VoteChoice.FOR)}
         shape={IconButtonShape.PILL}
-        tooltip={copy.triageAnalyze}
+        tooltip={copy.pipeline.triageAnalyze}
       />
       <ProblemList problems={triage.problems()} />
     </Stack>

@@ -16,51 +16,59 @@ import { formatMoney, formatPercent } from '#source/client/format';
 import { caseSettings } from '#source/domain/scenario-cases';
 
 const resultColumns: readonly DataColumn<ResultLine>[] = [
-  { label: copy.metric, value: (line) => line.metric },
-  { label: copy.formula, value: (line) => line.formula },
-  { isNumeric: true, label: copy.result, value: (line) => line.value },
+  { label: copy.scenario.metric, value: (line) => line.metric },
+  { label: copy.scenario.formula, value: (line) => line.formula },
+  { isNumeric: true, label: copy.common.result, value: (line) => line.value },
 ];
 const caseColumns: readonly DataColumn<CaseLine>[] = [
-  { label: copy.scenarioCase, value: (line) => scenarioCaseLabel(line.scenarioCase) },
+  { label: copy.scenario.case, value: (line) => scenarioCaseLabel(line.scenarioCase) },
   {
     isNumeric: true,
-    label: copy.monthsColumn,
+    label: copy.scenario.monthsColumn,
     value: (line) => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
   },
-  { isNumeric: true, label: copy.salePrice, value: (line) => formatMoney(line.salePriceInCents) },
-  { isNumeric: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
   {
     isNumeric: true,
-    label: copy.returnOnTotalCost,
+    label: copy.lot.salePrice,
+    value: (line) => formatMoney(line.salePriceInCents),
+  },
+  { isNumeric: true, label: copy.verdict.profit, value: (line) => formatMoney(line.profitInCents) },
+  {
+    isNumeric: true,
+    label: copy.verdict.returnOnTotalCost,
     value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
   },
   {
     isNumeric: true,
-    label: copy.annualizedReturn,
+    label: copy.verdict.annualizedReturn,
     value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
   },
 ];
 const shortCaseColumns: readonly DataColumn<CaseLine>[] = [
-  { label: copy.scenarioCase, value: (line) => scenarioCaseLabel(line.scenarioCase) },
-  { isNumeric: true, label: copy.caseSale, value: (line) => formatMoney(line.salePriceInCents) },
-  { isNumeric: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
+  { label: copy.scenario.case, value: (line) => scenarioCaseLabel(line.scenarioCase) },
   {
     isNumeric: true,
-    label: copy.caseReturn,
+    label: copy.scenario.caseSale,
+    value: (line) => formatMoney(line.salePriceInCents),
+  },
+  { isNumeric: true, label: copy.verdict.profit, value: (line) => formatMoney(line.profitInCents) },
+  {
+    isNumeric: true,
+    label: copy.scenario.caseReturn,
     value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
   },
   {
     isNumeric: true,
-    label: copy.caseYear,
+    label: copy.scenario.caseYear,
     value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
   },
 ];
 const sensitivityColumns: readonly DataColumn<SensitivityLine>[] = [
-  { label: copy.salePrice, value: (line) => line.heading },
-  { isNumeric: true, label: copy.profit, value: (line) => formatMoney(line.profitInCents) },
+  { label: copy.lot.salePrice, value: (line) => line.heading },
+  { isNumeric: true, label: copy.verdict.profit, value: (line) => formatMoney(line.profitInCents) },
   {
     isNumeric: true,
-    label: copy.returnOnTotalCost,
+    label: copy.verdict.returnOnTotalCost,
     value: (line) => formatPercent(line.returnInBasisPoints),
   },
 ];
@@ -73,22 +81,22 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
   const lines: readonly ResultLine[] = [
     {
       formula: `${formatMoney(result.bidInCents)} + ${formatMoney(result.totalCostInCents - result.bidInCents)}`,
-      metric: copy.totalCost,
+      metric: copy.cost.total,
       value: formatMoney(result.totalCostInCents),
     },
     {
       formula: `${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}`,
-      metric: copy.profit,
+      metric: copy.verdict.profit,
       value: formatMoney(result.profitInCents),
     },
     {
       formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}`,
-      metric: copy.returnOnTotalCost,
+      metric: copy.verdict.returnOnTotalCost,
       value: formatPercent(result.returnOnTotalCostInBasisPoints),
     },
     {
       formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}`,
-      metric: copy.returnOnBid,
+      metric: copy.verdict.returnOnBid,
       value: formatPercent(result.returnOnBidInBasisPoints),
     },
     {
@@ -96,12 +104,12 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
         result.returnOnTotalCostInBasisPoints,
         props.analysis.scenario.monthsToSale,
       ),
-      metric: copy.annualizedReturn,
+      metric: copy.verdict.annualizedReturn,
       value: formatPercent(props.analysis.annualizedReturnInBasisPoints),
     },
   ];
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario}>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario.title}>
       <DataView
         columns={resultColumns}
         name="results"
@@ -110,7 +118,7 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
       />
       {result.incomeTaxInCents > 0 ? (
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-          {copy.incomeTaxNote}
+          {copy.assumption.incomeTaxNote}
         </Paragraph>
       ) : null}
       <ScenarioCases analysis={props.analysis} />
@@ -125,7 +133,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
     return <MissingResults analysis={props.analysis} />;
   }
   return props.analysis.scenarioCases.length > 0 ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenarioCases}>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario.cases}>
       <DataView
         columns={shortCaseColumns}
         isCardsOnly
@@ -143,9 +151,9 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
 
 function MissingResults(props: ResultsPanelProps): ReactNode {
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario}>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario.title}>
       <Paragraph size={TextSize.BODY}>
-        {copy.missingInput}:{' '}
+        {copy.scenario.missingInput}:{' '}
         {props.analysis.evaluation.missingInputs
           .map((missing) => missingInputLabel(missing))
           .join(', ')}
@@ -157,7 +165,7 @@ function MissingResults(props: ResultsPanelProps): ReactNode {
 function ScenarioCases(props: ResultsPanelProps): ReactNode {
   return props.analysis.scenarioCases.length > 0 ? (
     <>
-      <Subheading>{copy.scenarioCases}</Subheading>
+      <Subheading>{copy.scenario.cases}</Subheading>
       <DataView
         columns={caseColumns}
         isCardsOnly
@@ -176,26 +184,29 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
 function BreakEven(props: ResultsPanelProps): ReactNode {
   return (
     <>
-      <Subheading>{copy.breakEvenTitle}</Subheading>
+      <Subheading>{copy.scenario.breakEvenTitle}</Subheading>
       <FigureList
         figures={[
           {
-            label: copy.saleDrop,
+            label: copy.scenario.saleDrop,
             value: formatPercent(props.analysis.breakEven?.saleDropInBasisPoints ?? null),
           },
           {
-            label: copy.costRise,
+            label: copy.scenario.costRise,
             value: formatPercent(props.analysis.breakEven?.costRiseInBasisPoints ?? null),
           },
           {
-            label: copy.bidLimit,
+            label: copy.bid.limit,
             value: formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null),
           },
-          { label: copy.returnCeiling, value: formatMoney(props.analysis.returnCeilingInCents) },
+          {
+            label: copy.verdict.returnCeiling,
+            value: formatMoney(props.analysis.returnCeilingInCents),
+          },
         ]}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {copy.breakEvenNote}
+        {copy.scenario.breakEvenNote}
       </Paragraph>
     </>
   );
@@ -219,7 +230,7 @@ function Sensitivity(props: ResultsPanelProps): ReactNode {
   }
   return (
     <>
-      <Subheading>{copy.sensitivity}</Subheading>
+      <Subheading>{copy.scenario.sensitivity}</Subheading>
       <DataView
         columns={sensitivityColumns}
         name="sensitivity"

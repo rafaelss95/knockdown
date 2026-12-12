@@ -44,11 +44,11 @@ const INVITATIONS_KEY = 'invitations';
 export function JoinDialog(): ReactNode {
   return (
     <Dialog
-      description={copy.joinWithInvitationNote}
+      description={copy.invitation.joinNote}
       route={JOIN_GROUP_ROUTE}
-      title={copy.joinWithInvitation}
+      title={copy.invitation.join}
       triggerIcon={MailPlusIcon}
-      triggerLabel={copy.joinWithInvitation}
+      triggerLabel={copy.invitation.join}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
@@ -86,7 +86,7 @@ function InvitationList(props: InvitationListProps): ReactNode {
       }
       const view = await declineInvitation(invitationId);
       setInvitations(view.invitations);
-      notify(copy.invitationDeclined);
+      notify(copy.invitation.declined);
       setProblems([]);
     } catch (error) {
       setProblems(problemsOf(error));
@@ -98,7 +98,7 @@ function InvitationList(props: InvitationListProps): ReactNode {
     return (
       <>
         <ProblemList problems={problems} />
-        <Paragraph tone={TextTone.SOFT}>{copy.emptyInvitations}</Paragraph>
+        <Paragraph tone={TextTone.SOFT}>{copy.invitation.empty}</Paragraph>
       </>
     );
   }
@@ -149,7 +149,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
-          {copy.declineInvitation}
+          {copy.invitation.decline}
         </Button>
         <Button
           icon={CheckIcon}
@@ -157,7 +157,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
           onClick={() => props.onAnswer(true)}
           size={ButtonSize.SMALL}
         >
-          {copy.acceptInvitation}
+          {copy.invitation.accept}
         </Button>
       </Stack>
     </Stack>

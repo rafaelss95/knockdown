@@ -28,9 +28,9 @@ import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme';
 
 const themeChoices = [
-  { label: copy.themeDevice, value: Theme.SYSTEM },
-  { label: copy.themeLight, value: Theme.LIGHT },
-  { label: copy.themeDark, value: Theme.DARK },
+  { label: copy.theme.device, value: Theme.SYSTEM },
+  { label: copy.theme.light, value: Theme.LIGHT },
+  { label: copy.theme.dark, value: Theme.DARK },
 ] as const;
 
 export function AccountMenu(): ReactNode {
@@ -44,7 +44,7 @@ export function AccountMenu(): ReactNode {
     <AvatarMenu
       avatarText={person == null ? '' : initialsOf(person.displayName)}
       isOpen={isOpen}
-      label={person?.displayName ?? copy.accessIdentity}
+      label={person?.displayName ?? copy.account.accessIdentity}
       onOpenChange={setIsOpen}
     >
       {person == null ? null : (
@@ -63,12 +63,12 @@ export function AccountMenu(): ReactNode {
           avatarText={initialsOf(person.displayName)}
           detail={person.email}
           name={person.displayName}
-          note={copy.accessIdentity}
+          note={copy.account.accessIdentity}
         />
       )}
       <PopoverDivider />
       <SegmentedControl
-        label={copy.theme}
+        label={copy.theme.title}
         onChange={chooseTheme}
         options={themeChoices}
         value={theme}
@@ -76,7 +76,7 @@ export function AccountMenu(): ReactNode {
       <PopoverDivider />
       {isSmallScreen ? (
         <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={close}>
-          {copy.vocabulary}
+          {copy.vocabulary.title}
         </PopoverLink>
       ) : null}
       <PopoverLink
@@ -87,14 +87,14 @@ export function AccountMenu(): ReactNode {
           close();
         }}
       >
-        {copy.restartOnboarding}
+        {copy.account.restartOnboarding}
       </PopoverLink>
       <PopoverLink href={termsPath()} icon={FileIcon} onFollow={close}>
-        {copy.terms}
+        {copy.terms.title}
       </PopoverLink>
       <PopoverDivider />
       <PopoverLink href={signOutPath()} icon={LogOutIcon}>
-        {copy.signOut}
+        {copy.account.signOut}
       </PopoverLink>
     </AvatarMenu>
   );
@@ -105,7 +105,7 @@ function NameDialog(props: NameDialogProps): ReactNode {
   const [isSaving, setIsSaving] = useState(false);
   return (
     <FormDialog
-      doneText={copy.displayNameSaved}
+      doneText={copy.account.nameSaved}
       isSaving={isSaving}
       isTriggerIconOnly
       onClose={props.onClosed}
@@ -125,17 +125,17 @@ function NameDialog(props: NameDialogProps): ReactNode {
       }}
       problems={problems}
       route="display-name"
-      submitLabel={copy.save}
-      title={copy.yourName}
+      submitLabel={copy.action.save}
+      title={copy.account.yourName}
       triggerIcon={PenIcon}
-      triggerLabel={copy.edit}
+      triggerLabel={copy.action.edit}
     >
       <TextField
         autoComplete="nickname"
         defaultValue={props.displayName}
-        hint={copy.displayNameHint}
+        hint={copy.account.nameHint}
         isRequired
-        label={copy.displayName}
+        label={copy.account.name}
         name="displayName"
       />
     </FormDialog>

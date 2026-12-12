@@ -19,7 +19,7 @@ import { membersPath } from '#source/client/paths';
 import { groupNameForm } from '#source/contract/forms';
 
 export function GroupsScreen(): ReactNode {
-  usePageTitle(copy.myGroups);
+  usePageTitle(copy.group.title);
   const account = useAccount();
   return (
     <>
@@ -31,7 +31,7 @@ export function GroupsScreen(): ReactNode {
           </>
         }
         subtitle={account.view == null ? null : groupsSubtitleText(account.view.groups.length)}
-        title={copy.myGroups}
+        title={copy.group.title}
       />
       <LoadedScreen loaded={account}>{(view) => <GroupList groups={view.groups} />}</LoadedScreen>
     </>
@@ -59,22 +59,22 @@ function NewGroupDialog(): ReactNode {
   };
   return (
     <FormDialog
-      description={copy.createGroupHelp}
-      doneText={copy.groupCreated}
+      description={copy.group.createHelp}
+      doneText={copy.group.created}
       isSaving={isSaving}
       onSubmit={submit}
       problems={problems}
       route="new-group"
-      submitLabel={copy.save}
-      title={copy.createGroup}
+      submitLabel={copy.action.save}
+      title={copy.group.create}
       triggerIcon={PlusIcon}
-      triggerLabel={copy.createGroup}
+      triggerLabel={copy.group.create}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
       <FormFields
         form={groupNameForm}
-        texts={{ name: { label: copy.groupName, placeholder: copy.groupNamePlaceholder } }}
+        texts={{ name: { label: copy.group.name, placeholder: copy.group.namePlaceholder } }}
       />
     </FormDialog>
   );

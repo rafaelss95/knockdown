@@ -39,7 +39,9 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
   const bell = await screen.findByRole('button', { name: notificationsLabel(CHANGE_COUNT) });
   expect(bell).toHaveTextContent(String(CHANGE_COUNT));
   fireEvent.click(bell);
-  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.notifications }));
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.notification.title }),
+  );
   const title = notificationTitle(
     partner.displayName,
     activityLabel(ActivityKind.SETTINGS_CHANGED),
@@ -52,13 +54,15 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
   await expect(notifications(worker.ports, owner)).resolves.toMatchObject({
     unreadCount: CHANGE_COUNT,
   });
-  const [first] = within(sheet).getAllByRole('button', { name: `${copy.markRead}: ${title}` });
+  const [first] = within(sheet).getAllByRole('button', {
+    name: `${copy.notification.markRead}: ${title}`,
+  });
   fireEvent.click(first ?? sheet);
   await waitFor(async () => {
     await expect(notifications(worker.ports, owner)).resolves.toMatchObject({ unreadCount: 1 });
   });
   const [unread] = await within(sheet).findAllByRole('button', {
-    name: `${copy.markUnread}: ${title}`,
+    name: `${copy.notification.markUnread}: ${title}`,
   });
   fireEvent.click(unread ?? sheet);
   await waitFor(async () => {
@@ -66,11 +70,13 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
       unreadCount: CHANGE_COUNT,
     });
   });
-  fireEvent.click(await within(sheet).findByRole('button', { name: copy.markAllRead }));
+  fireEvent.click(
+    await within(sheet).findByRole('button', { name: copy.notification.markAllRead }),
+  );
   await waitFor(async () => {
     await expect(notifications(worker.ports, owner)).resolves.toMatchObject({ unreadCount: 0 });
   });
-  expect(within(sheet).queryByRole('button', { name: copy.markAllRead })).toBeNull();
+  expect(within(sheet).queryByRole('button', { name: copy.notification.markAllRead })).toBeNull();
   fireEvent.keyDown(sheet, { key: 'Escape' });
   await expect(
     screen.findByRole('button', { name: notificationsLabel(0) }),
@@ -109,8 +115,10 @@ test('says when nothing is new and looks again every minute', async () => {
   }
   openApplication(`/groups/${group.id}`);
   fireEvent.click(await screen.findByRole('button', { name: notificationsLabel(0) }));
-  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.notifications }));
-  expect(within(sheet).getByText(copy.emptyNotifications)).toBeVisible();
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.notification.title }),
+  );
+  expect(within(sheet).getByText(copy.notification.empty)).toBeVisible();
   fireEvent.keyDown(sheet, { key: 'Escape' });
   await saveSearch(worker.ports, partner, group.id, openSearch());
   await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_IN_MILLISECONDS);

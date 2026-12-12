@@ -32,24 +32,26 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   );
   expect(document.body).toHaveTextContent('Gerado por first');
   expect(document.body).toHaveTextContent('R$ 101.425,89');
-  expect(section(copy.costSheet)).toHaveTextContent(costKindLabel(CostLineKind.AGGREGATE));
-  expect(section(copy.lotFacts)).toHaveTextContent(copy.filterPrice);
-  expect(section(copy.debtList)).toHaveTextContent(copy.emptyDebts);
-  expect(section(copy.history)).toHaveTextContent('list.csv');
+  expect(section(copy.cost.sheet)).toHaveTextContent(costKindLabel(CostLineKind.AGGREGATE));
+  expect(section(copy.lot.facts)).toHaveTextContent(copy.filter.price);
+  expect(section(copy.debt.title)).toHaveTextContent(copy.debt.empty);
+  expect(section(copy.common.history)).toHaveTextContent('list.csv');
   await waitFor(() => {
-    expect(within(appBar()).getByRole('link', { name: copy.lots })).toHaveAttribute(
+    expect(within(appBar()).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
       'href',
       `/groups/${groupId}`,
     );
   });
-  const checklist = section(copy.checklist);
+  const checklist = section(copy.checklist.title);
   const [first] = within(checklist).getAllByRole('listitem');
   fireEvent.click(within(first ?? checklist).getByRole('button'));
   const item = await loadedDialog(await screen.findByRole('dialog'));
-  fireEvent.input(within(item).getByLabelText(copy.note), { target: { value: 'Tudo certo' } });
-  fireEvent.click(within(item).getByRole('button', { name: copy.save }));
+  fireEvent.input(within(item).getByLabelText(copy.common.note), {
+    target: { value: 'Tudo certo' },
+  });
+  fireEvent.click(within(item).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(section(copy.checklist)).toHaveTextContent('Tudo certo');
+    expect(section(copy.checklist.title)).toHaveTextContent('Tudo certo');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -57,18 +59,21 @@ test('prints the dossier of a lot with every number and its evidence', async () 
 test('exports the dossier with the sections the person chose', async () => {
   await openReference('dossier');
   const print = vi.spyOn(window, 'print').mockReturnValue();
-  fireEvent.click(screen.getByRole('button', { name: copy.exportDossier }));
+  fireEvent.click(screen.getByRole('button', { name: copy.dossier.export }));
   const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: copy.exportDossier }),
+    await screen.findByRole('dialog', { name: copy.dossier.export }),
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(dialog).getByRole('checkbox', { name: copy.includeHistory }));
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.generatePdf }));
+  fireEvent.click(within(dialog).getByRole('checkbox', { name: copy.dossier.includeHistory }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.dossier.generatePdf }));
   await waitFor(() => {
     expect(print).toHaveBeenCalledWith();
   });
-  expect(section(copy.history).closest('[data-print]')).toHaveAttribute('data-print', 'hidden');
-  expect(section(copy.costSheet).closest('.print-part')).not.toHaveAttribute('data-print');
+  expect(section(copy.common.history).closest('[data-print]')).toHaveAttribute(
+    'data-print',
+    'hidden',
+  );
+  expect(section(copy.cost.sheet).closest('.print-part')).not.toHaveAttribute('data-print');
 });
 
 test('simulates another group without changing the deal', async () => {
@@ -85,23 +90,23 @@ test('simulates another group without changing the deal', async () => {
   fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
     target: { value: ',' },
   });
-  fireEvent.click(screen.getByRole('button', { name: copy.runSimulation }));
+  fireEvent.click(screen.getByRole('button', { name: copy.scenario.runSimulation }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     'Digite pelo menos um aporte',
   );
   fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
     target: { value: '35.000,00' },
   });
-  fireEvent.click(screen.getByRole('button', { name: copy.runSimulation }));
-  const result = await screen.findByRole('heading', { name: copy.simulationResult });
+  fireEvent.click(screen.getByRole('button', { name: copy.scenario.runSimulation }));
+  const result = await screen.findByRole('heading', { name: copy.scenario.simulationResult });
   const panel = result.closest('section') ?? document.body;
   expect(within(panel).getAllByRole('row')).toHaveLength(MEMBER_ROW_COUNT);
-  expect(panel).toHaveTextContent(copy.pocketBidLimit);
-  await chooseOption(screen.getByLabelText(copy.shareMode), shareModeLabel(ShareMode.TYPED));
-  fireEvent.click(screen.getByRole('button', { name: copy.runSimulation }));
+  expect(panel).toHaveTextContent(copy.verdict.pocketBidLimit);
+  await chooseOption(screen.getByLabelText(copy.deal.shareMode), shareModeLabel(ShareMode.TYPED));
+  fireEvent.click(screen.getByRole('button', { name: copy.scenario.runSimulation }));
   await waitFor(() => {
     expect(
-      screen.getByRole('heading', { name: copy.simulationResult }).closest('section'),
+      screen.getByRole('heading', { name: copy.scenario.simulationResult }).closest('section'),
     ).toHaveTextContent('As cotas digitadas');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

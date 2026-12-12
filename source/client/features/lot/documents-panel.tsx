@@ -22,16 +22,16 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const [isEditing, setIsEditing] = useState(false);
   const { opportunity } = props.view;
   const documents = [
-    { label: copy.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
-    { label: copy.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },
+    { label: copy.lot.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
+    { label: copy.reading.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },
     {
-      label: copy.propertyRecordLink,
+      label: copy.reading.recordLink,
       link: opportunity.propertyRecordLink,
       name: 'propertyRecordLink',
     },
   ] as const;
   return (
-    <Panel anchorId={LotAnchor.DOCUMENTS} look={PanelStyle.PLAIN} title={copy.documents}>
+    <Panel anchorId={LotAnchor.DOCUMENTS} look={PanelStyle.PLAIN} title={copy.common.documents}>
       <List look={ListLook.DIVIDED}>
         {documents.map((document) => (
           <ListItem key={document.name}>
@@ -41,7 +41,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
               <RowButton
                 icon={FileIcon}
                 label={document.label}
-                note={copy.linkPending}
+                note={copy.lot.linkPending}
                 onClick={() => setIsEditing(true)}
               />
             )}
@@ -49,7 +49,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         ))}
       </List>
       <FormDialog
-        doneText={copy.linksSaved}
+        doneText={copy.lot.linksSaved}
         isOpen={isEditing}
         isSaving={action.isSaving()}
         onOpenChange={setIsEditing}
@@ -64,10 +64,10 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
         }
         problems={action.problems()}
         route="links"
-        submitLabel={copy.save}
-        title={copy.editLinks}
+        submitLabel={copy.action.save}
+        title={copy.lot.editLinks}
         triggerIcon={PenIcon}
-        triggerLabel={copy.editLinks}
+        triggerLabel={copy.lot.editLinks}
         triggerSize={ButtonSize.SMALL}
       >
         <DocumentsFields documents={documents} />

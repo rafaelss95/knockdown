@@ -95,15 +95,15 @@ function section(name: string): HTMLElement {
 test('shows the verdict of a lot with the group assumptions and the bid for the target', async () => {
   const { opportunityId } = await judgedLot(WHOLE_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/opportunities/${opportunityId}`);
-  await screen.findByRole('heading', { level: 2, name: copy.verdict });
-  const verdict = section(copy.verdict);
+  await screen.findByRole('heading', { level: 2, name: copy.verdict.title });
+  const verdict = section(copy.verdict.title);
   expect(verdict).toHaveTextContent('abaixo do alvo');
   expect(verdict).toHaveTextContent('retorno 15,92% no lance de R$ 90.000,00');
   expect(verdict).toHaveTextContent('alvo 20,00%');
-  expect(verdict).toHaveTextContent(copy.verdictMaximumBid);
+  expect(verdict).toHaveTextContent(copy.verdict.maximumBid);
   expect(verdict).toHaveTextContent('não uma recomendação');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('tab', { name: copy.tabCheck }));
+  fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
   await expect(
     screen.findByText(/O IR incide sobre o ganho sem abater condomínio/u),
   ).resolves.toBeVisible();
@@ -127,8 +127,8 @@ test('lists the verdict of each upcoming auction stage', async () => {
     ],
   });
   openApplication(`/opportunities/${opportunityId}`);
-  await screen.findByRole('heading', { level: 3, name: copy.verdictStages });
-  const verdict = section(copy.verdict);
+  await screen.findByRole('heading', { level: 3, name: copy.verdict.stages });
+  const verdict = section(copy.verdict.title);
   expect(verdict).toHaveTextContent(verdictLabel(Verdict.WORTHWHILE));
   expect(verdict).toHaveTextContent('no lance de R$ 60.000,00');
   expect(verdict).toHaveTextContent(
@@ -166,16 +166,16 @@ test('sums up the lots worth buying at the top of the list', async () => {
     ],
   });
   openApplication(`/groups/${groupId}`);
-  await screen.findByRole('heading', { level: 2, name: copy.todaySummary });
-  const digest = section(copy.todaySummary);
-  expect(digest).toHaveTextContent(copy.todayAuctionsPrefix);
-  expect(within(digest).getByText(copy.todayWorthwhileNow).closest('div')).toHaveTextContent(
+  await screen.findByRole('heading', { level: 2, name: copy.today.summary });
+  const digest = section(copy.today.summary);
+  expect(digest).toHaveTextContent(copy.today.auctionsPrefix);
+  expect(within(digest).getByText(copy.today.worthwhileNow).closest('div')).toHaveTextContent(
     'Valem a pena agora1',
   );
-  expect(within(digest).getByText(copy.todayWorthwhileLater).closest('div')).toHaveTextContent(
+  expect(within(digest).getByText(copy.today.worthwhileLater).closest('div')).toHaveTextContent(
     'Valem só na próxima praça0',
   );
-  expect(within(digest).getByText(copy.todayBelowTarget).closest('div')).toHaveTextContent(
+  expect(within(digest).getByText(copy.today.belowTarget).closest('div')).toHaveTextContent(
     'Abaixo do alvo1',
   );
   expect(within(digest).getAllByRole('link', { name: otherStreetAddress })[0]).toHaveAttribute(
@@ -188,8 +188,8 @@ test('sums up the lots worth buying at the top of the list', async () => {
 test('tells how many active lots the group assumptions reach', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}/settings`);
-  await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  expect(section(copy.assumptions)).toHaveTextContent('Afeta 1 lote ativo.');
+  await screen.findByRole('heading', { level: 2, name: copy.assumption.title });
+  expect(section(copy.assumption.title)).toHaveTextContent('Afeta 1 lote ativo.');
 });
 
 test('marks a lot that loses money in the list', async () => {
@@ -205,45 +205,47 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
-  await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  expect(section(copy.assumptions)).toHaveTextContent(
+  await screen.findByRole('heading', { level: 2, name: copy.assumption.title });
+  expect(section(copy.assumption.title)).toHaveTextContent(
     'Nenhum lote ativo usa estas premissas agora.',
   );
-  const panel = await openDialog(section(copy.assumptions), copy.editAssumptions);
-  const target = within(panel).getByLabelText(copy.targetReturn);
+  const panel = await openDialog(section(copy.assumption.title), copy.assumption.edit);
+  const target = within(panel).getByLabelText(copy.verdict.targetReturn);
   expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');
-  expect(within(panel).getByLabelText(copy.monthsToSale)).toHaveAttribute(
+  expect(within(panel).getByLabelText(copy.scenario.monthsToSale)).toHaveAttribute(
     'placeholder',
     'Padrão: 12',
   );
-  expect(within(panel).getByLabelText(copy.assumedRenovation)).not.toHaveAttribute('placeholder');
+  expect(within(panel).getByLabelText(copy.assumption.renovation)).not.toHaveAttribute(
+    'placeholder',
+  );
   fireEvent.input(target, { target: { value: '20' } });
-  fireEvent.input(within(panel).getByLabelText(copy.assumedRenovation), {
+  fireEvent.input(within(panel).getByLabelText(copy.assumption.renovation), {
     target: { value: '15.000,00' },
   });
-  fireEvent.input(within(panel).getByLabelText(copy.monthsToSale), {
+  fireEvent.input(within(panel).getByLabelText(copy.scenario.monthsToSale), {
     target: { value: '12' },
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(panel).getByRole('button', { name: copy.save }));
+  fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(section(copy.assumptions)).toHaveTextContent('20,00');
+    expect(section(copy.assumption.title)).toHaveTextContent('20,00');
   });
-  const saved = await openDialog(section(copy.assumptions), copy.editAssumptions);
-  expect(within(saved).getByLabelText(copy.targetReturn)).toHaveValue('20,00');
-  expect(within(saved).getByLabelText(copy.assumedRenovation)).toHaveValue('15.000,00');
-  expect(within(saved).getByLabelText(copy.monthsToSale)).toHaveValue('12');
-  fireEvent.input(within(saved).getByLabelText(copy.assumedRenovation), {
+  const saved = await openDialog(section(copy.assumption.title), copy.assumption.edit);
+  expect(within(saved).getByLabelText(copy.verdict.targetReturn)).toHaveValue('20,00');
+  expect(within(saved).getByLabelText(copy.assumption.renovation)).toHaveValue('15.000,00');
+  expect(within(saved).getByLabelText(copy.scenario.monthsToSale)).toHaveValue('12');
+  fireEvent.input(within(saved).getByLabelText(copy.assumption.renovation), {
     target: { value: '-5' },
   });
-  expect(within(saved).getByLabelText(copy.assumedRenovation)).toHaveValue('5');
-  fireEvent.click(within(saved).getByRole('button', { name: copy.cancel }));
-  const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
+  expect(within(saved).getByLabelText(copy.assumption.renovation)).toHaveValue('5');
+  fireEvent.click(within(saved).getByRole('button', { name: copy.action.cancel }));
+  const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(ask).getByRole('button', { name: copy.confirm }));
+  fireEvent.click(within(ask).getByRole('button', { name: copy.action.confirm }));
   await dialogClosed();
-  expect(section(copy.assumptions)).toHaveTextContent('20,00');
+  expect(section(copy.assumption.title)).toHaveTextContent('20,00');
 });
 
 type JudgedLot = {
@@ -255,28 +257,36 @@ test('saves a sale price per square meter for a city', async () => {
   const worker = serveLocalWorker();
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/settings`);
-  await screen.findByRole('heading', { level: 2, name: copy.assumptions });
-  const panel = await openDialog(section(copy.assumptions), copy.editAssumptions);
-  fireEvent.input(within(panel).getByLabelText(copy.city), { target: { value: sampleCity } });
-  fireEvent.input(within(panel).getByLabelText(copy.state), { target: { value: 'to' } });
-  fireEvent.input(within(panel).getByLabelText(copy.neighborhood), {
+  await screen.findByRole('heading', { level: 2, name: copy.assumption.title });
+  const panel = await openDialog(section(copy.assumption.title), copy.assumption.edit);
+  fireEvent.input(within(panel).getByLabelText(copy.address.city), {
+    target: { value: sampleCity },
+  });
+  fireEvent.input(within(panel).getByLabelText(copy.address.state), { target: { value: 'to' } });
+  fireEvent.input(within(panel).getByLabelText(copy.address.neighborhood), {
     target: { value: sampleNeighborhood },
   });
-  fireEvent.input(within(panel).getByLabelText(copy.pricePerSquareMeter), {
+  fireEvent.input(within(panel).getByLabelText(copy.common.pricePerSquareMeter), {
     target: { value: '2.500,00' },
   });
-  fireEvent.input(within(panel).getByLabelText(copy.assumedRenovationPerSquareMeter), {
+  fireEvent.input(within(panel).getByLabelText(copy.assumption.renovationPerSquareMeter), {
     target: { value: '300' },
   });
-  fireEvent.click(within(panel).getByRole('button', { name: copy.save }));
+  fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  const saved = await openDialog(section(copy.assumptions), copy.editAssumptions);
-  expect(within(saved).getAllByLabelText(copy.state)).toHaveLength(CITY_ROW_COUNT);
-  const [state] = within(saved).getAllByLabelText(copy.state);
+  const saved = await openDialog(section(copy.assumption.title), copy.assumption.edit);
+  expect(within(saved).getAllByLabelText(copy.address.state)).toHaveLength(CITY_ROW_COUNT);
+  const [state] = within(saved).getAllByLabelText(copy.address.state);
   expect(state).toHaveValue('TO');
-  expect(within(saved).getAllByLabelText(copy.neighborhood)[0]).toHaveValue(sampleNeighborhood);
-  expect(within(saved).getAllByLabelText(copy.pricePerSquareMeter)[0]).toHaveValue('2.500,00');
-  expect(within(saved).getByLabelText(copy.assumedRenovationPerSquareMeter)).toHaveValue('300,00');
+  expect(within(saved).getAllByLabelText(copy.address.neighborhood)[0]).toHaveValue(
+    sampleNeighborhood,
+  );
+  expect(within(saved).getAllByLabelText(copy.common.pricePerSquareMeter)[0]).toHaveValue(
+    '2.500,00',
+  );
+  expect(within(saved).getByLabelText(copy.assumption.renovationPerSquareMeter)).toHaveValue(
+    '300,00',
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -299,9 +309,9 @@ test('compares the appraisal of a lot with its neighborhood', async () => {
   const lots = await worker.ports.opportunities.forGroup(groupId);
   const expensive = lots.find((item) => item.lot.sourceIdentifier === 'three');
   openApplication(`/opportunities/${expensive?.id ?? ''}`);
-  await screen.findByRole('heading', { level: 2, name: copy.verdict });
-  const verdict = section(copy.verdict);
-  expect(verdict).toHaveTextContent(copy.neighborhoodAppraisal);
+  await screen.findByRole('heading', { level: 2, name: copy.verdict.title });
+  const verdict = section(copy.verdict.title);
+  expect(verdict).toHaveTextContent(copy.neighborhood.appraisal);
   expect(verdict).toHaveTextContent('mediana do bairro (3 lotes)');
   expect(verdict).toHaveTextContent('(+100,00%)');
   expect(verdict).toHaveTextContent('bem acima da dos vizinhos');
@@ -317,19 +327,19 @@ test('warns that the verdicts use the system defaults until the group sets its t
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: copy.groupTarget }));
-  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.groupTarget }));
-  const target = within(dialog).getByLabelText(copy.targetReturn);
+  fireEvent.click(screen.getByRole('button', { name: copy.group.target }));
+  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.target }));
+  const target = within(dialog).getByLabelText(copy.verdict.targetReturn);
   fireEvent.change(target, { target: { value: '-5' } });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(within(dialog).findByRole('alert')).resolves.toBeVisible();
   fireEvent.change(target, { target: { value: '20' } });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(screen.queryByText(/usam os valores padrão do sistema/u)).toBeNull();
   });
   const chip = await screen.findByRole('button', { name: 'Alvo do grupo: 20,00%' });
   fireEvent.click(chip);
-  const edit = await loadedDialog(await screen.findByRole('dialog', { name: copy.groupTarget }));
-  expect(within(edit).getByLabelText(copy.targetReturn)).toHaveValue('20,00');
+  const edit = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.target }));
+  expect(within(edit).getByLabelText(copy.verdict.targetReturn)).toHaveValue('20,00');
 });

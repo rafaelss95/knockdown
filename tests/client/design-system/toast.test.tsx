@@ -17,11 +17,11 @@ const MILLISECONDS_PER_SECOND = 1000;
 test('shows a done notice without a warning icon and closes it from the named corner button', async () => {
   render(
     <ToastProvider>
-      <Notifier text={copy.rulesSaved} />
+      <Notifier text={copy.pipeline.rulesSaved} />
     </ToastProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: copy.save }));
-  const notice = await screen.findByText(copy.rulesSaved);
+  fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
+  const notice = await screen.findByText(copy.pipeline.rulesSaved);
   const toast = notice.closest('.toast');
   expect(toast).toHaveAttribute('data-type', ToastTone.SUCCESS);
   expect(toast?.querySelector('.toast-content > .icon')).toBeNull();
@@ -33,18 +33,18 @@ test('shows a done notice without a warning icon and closes it from the named co
   await expect(screen.findByText(designText().close)).resolves.toHaveClass('tooltip');
   fireEvent.click(close);
   await waitFor(() => {
-    expect(screen.queryByText(copy.rulesSaved)).toBeNull();
+    expect(screen.queryByText(copy.pipeline.rulesSaved)).toBeNull();
   });
 });
 
 test('marks a failure with the danger tone and a warning icon', async () => {
   render(
     <ToastProvider>
-      <Notifier text={copy.searchSaveFailed} tone={ToastTone.DANGER} />
+      <Notifier text={copy.search.saveFailed} tone={ToastTone.DANGER} />
     </ToastProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: copy.save }));
-  const notice = await screen.findByText(copy.searchSaveFailed);
+  fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
+  const notice = await screen.findByText(copy.search.saveFailed);
   const toast = notice.closest('.toast');
   expect(toast).toHaveAttribute('data-type', ToastTone.DANGER);
   expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
@@ -64,7 +64,7 @@ function Notifier(props: NotifierProps): ReactNode {
         notify(props.text, props.tone);
       }}
     >
-      {copy.save}
+      {copy.action.save}
     </Button>
   );
 }

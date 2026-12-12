@@ -38,8 +38,8 @@ import { FieldProblem } from '#source/domain/lot-evidence';
 const FLOOR_DIGIT_COUNT = 2;
 const elevatorOptions = [
   { label: '-', value: '' },
-  { label: copy.answerFor, value: '1' },
-  { label: copy.answerAgainst, value: '0' },
+  { label: copy.decision.answerFor, value: '1' },
+  { label: copy.decision.answerAgainst, value: '0' },
 ] as const;
 const saleTypeOptions = [
   { label: '-', value: '' },
@@ -51,7 +51,7 @@ const saleTypeOptions = [
 
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
-    <Panel anchorId={LotAnchor.FACTS} look={PanelStyle.PLAIN} title={copy.lotFacts}>
+    <Panel anchorId={LotAnchor.FACTS} look={PanelStyle.PLAIN} title={copy.lot.facts}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.fields.map((entry) => (
           <FactItem
@@ -77,7 +77,7 @@ function FactItem(props: FactItemProps): ReactNode {
   return (
     <ListItem>
       <FormDialog
-        doneText={copy.factSaved}
+        doneText={copy.common.factSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () =>
@@ -86,7 +86,7 @@ function FactItem(props: FactItemProps): ReactNode {
         }
         problems={action.problems()}
         route={dialogRoute('field', props.entry.field)}
-        submitLabel={copy.save}
+        submitLabel={copy.action.save}
         title={label}
         triggerLabel={label}
         triggerRow={{
@@ -101,7 +101,7 @@ function FactItem(props: FactItemProps): ReactNode {
         {props.entry.history.length > 0 ? (
           <Stack gap={Space.SMALL}>
             <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
-              {copy.fieldHistory}
+              {copy.common.fieldHistory}
             </Text>
             <List>
               {props.entry.history.map((version) => (
@@ -136,18 +136,18 @@ function FieldInput(props: FieldInputProps): ReactNode {
   switch (props.field) {
     case LotField.APPRAISAL_VALUE:
     case LotField.PRICE:
-      return <MoneyField defaultValue={amount} label={copy.value} name="value" />;
+      return <MoneyField defaultValue={amount} label={copy.common.value} name="value" />;
     case LotField.BATHROOMS:
-      return <NumberField defaultValue={count} label={copy.value} name="value" />;
+      return <NumberField defaultValue={count} label={copy.common.value} name="value" />;
     case LotField.DISCOUNT:
     case LotField.PRIVATE_AREA:
     case LotField.TOTAL_AREA:
-      return <DecimalField defaultValue={amount} label={copy.value} name="value" />;
+      return <DecimalField defaultValue={amount} label={copy.common.value} name="value" />;
     case LotField.ELEVATOR:
       return (
         <SelectField
           defaultValue={elevatorText(props.value)}
-          label={copy.value}
+          label={copy.common.value}
           name="value"
           options={elevatorOptions}
         />
@@ -156,8 +156,8 @@ function FieldInput(props: FieldInputProps): ReactNode {
       return (
         <NumberField
           defaultValue={count}
-          hint={copy.floorHint}
-          label={copy.value}
+          hint={copy.property.floorHint}
+          label={copy.common.value}
           maximumLength={FLOOR_DIGIT_COUNT}
           name="value"
         />
@@ -166,7 +166,7 @@ function FieldInput(props: FieldInputProps): ReactNode {
       return (
         <SelectField
           defaultValue={typeof props.value === 'string' ? props.value : ''}
-          label={copy.value}
+          label={copy.common.value}
           name="value"
           options={saleTypeOptions}
         />
@@ -237,7 +237,7 @@ export function fieldValueText(field: LotField, value: LotFieldValue): string {
     case LotField.DISCOUNT:
       return formatPercent(value);
     case LotField.ELEVATOR:
-      return value > 0 ? copy.answerFor : copy.answerAgainst;
+      return value > 0 ? copy.decision.answerFor : copy.decision.answerAgainst;
     case LotField.FLOOR:
       return floorText(value);
     case LotField.PRIVATE_AREA:

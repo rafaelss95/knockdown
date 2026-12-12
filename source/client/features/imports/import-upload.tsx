@@ -60,19 +60,19 @@ export function UploadForm(props: UploadFormProps): ReactNode {
         actions={
           <>
             <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
-              {outcome?.result == null ? copy.cancel : copy.close}
+              {outcome?.result == null ? copy.action.cancel : copy.action.close}
             </Button>
             <Button isBusy={isRunning} isSubmit>
-              {copy.import}
+              {copy.import.start}
             </Button>
           </>
         }
         onSubmit={(event) => void submit(event)}
       >
-        <FileField accept=".csv,text/csv" isRequired label={copy.importFile} name="file" />
+        <FileField accept=".csv,text/csv" isRequired label={copy.import.file} name="file" />
         {isRunning ? (
           <ProgressBar
-            label={copy.importProgress}
+            label={copy.import.progress}
             maximum={progress.lineCount}
             value={progress.sentLineCount}
           />
@@ -84,8 +84,8 @@ export function UploadForm(props: UploadFormProps): ReactNode {
 
 function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
   return enumValue(Object.values(ListProblem), props.problem) ? (
-    <Callout isAnnounced title={copy.foreignListTitle} tone={Tone.DANGER}>
-      <Paragraph size={TextSize.BODY}>{copy.foreignListHelp}</Paragraph>
+    <Callout isAnnounced title={copy.import.foreignListTitle} tone={Tone.DANGER}>
+      <Paragraph size={TextSize.BODY}>{copy.import.foreignListHelp}</Paragraph>
       <Paragraph size={TextSize.BODY}>{caixaHeadings.join(', ')}</Paragraph>
     </Callout>
   ) : null;
@@ -93,16 +93,16 @@ function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
 
 function ImportResult(props: ImportResultProps): ReactNode {
   const figures = (): readonly ResultFigure[] => [
-    { count: props.result.summary.created, label: copy.lotsCreated },
-    { count: props.result.summary.changed, label: copy.lotsChanged },
-    { count: props.result.summary.unchanged, label: copy.lotsUnchanged },
-    { count: props.result.summary.delisted, label: copy.lotsDelisted },
-    { count: props.result.summary.skipped, label: copy.lotsSkipped },
-    { count: props.result.rejectedRows.length, label: copy.rejectedRows },
+    { count: props.result.summary.created, label: copy.import.lotsCreated },
+    { count: props.result.summary.changed, label: copy.import.lotsChanged },
+    { count: props.result.summary.unchanged, label: copy.import.lotsUnchanged },
+    { count: props.result.summary.delisted, label: copy.import.lotsDelisted },
+    { count: props.result.summary.skipped, label: copy.import.lotsSkipped },
+    { count: props.result.rejectedRows.length, label: copy.import.rejectedRows },
   ];
   return (
     <>
-      <Panel look={PanelStyle.PLAIN} title={copy.importResult}>
+      <Panel look={PanelStyle.PLAIN} title={copy.import.result}>
         <FigureList
           figures={figures().map((figure) => ({
             label: figure.label,
@@ -111,14 +111,14 @@ function ImportResult(props: ImportResultProps): ReactNode {
         />
       </Panel>
       {props.result.rejectedRows.length > 0 ? (
-        <Panel look={PanelStyle.PLAIN} title={copy.rejectedRows}>
+        <Panel look={PanelStyle.PLAIN} title={copy.import.rejectedRows}>
           <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-            {copy.rejectedRowsHelp}
+            {copy.import.rejectedRowsHelp}
           </Paragraph>
           <List gap={Space.LARGE}>
             {props.result.rejectedRows.map((row) => (
               <ListItem key={contentKey(row)}>
-                {copy.fileLine} {row.lineNumber}: {rowProblemText(row.problem)}
+                {copy.import.fileLine} {row.lineNumber}: {rowProblemText(row.problem)}
               </ListItem>
             ))}
           </List>
@@ -142,8 +142,8 @@ function ImportEndNotice(props: ImportEndNoticeProps): ReactNode {
       return <ForeignListPanel problem={outcome.problem ?? ''} />;
     case ImportEnd.STOPPED:
       return (
-        <Callout isAnnounced title={copy.importStoppedTitle} tone={Tone.WARNING}>
-          {copy.importStoppedHelp}
+        <Callout isAnnounced title={copy.import.stoppedTitle} tone={Tone.WARNING}>
+          {copy.import.stoppedHelp}
         </Callout>
       );
   }

@@ -31,7 +31,7 @@ export function MembersScreen(): ReactNode {
   const asked = askedAdminAction(location.search);
   const loaded = useLoadedView(async () => loadSettings(groupId), groupId);
   const handleView = loaded.show;
-  usePageTitle(copy.members);
+  usePageTitle(copy.member.listTitle);
   return (
     <LoadedScreen loaded={loaded}>
       {(view) => (
@@ -49,13 +49,13 @@ export function MembersScreen(): ReactNode {
             }
             breadcrumb={{
               current: view.details.group.name,
-              steps: [{ href: groupsPath(), label: copy.myGroups }],
+              steps: [{ href: groupsPath(), label: copy.group.title }],
             }}
             subtitle={groupSummaryText(view.details.members.length, adminNameOf(view))}
             title={view.details.group.name}
           />
           {asked != null && !view.isAdmin ? (
-            <Callout icon={AlertIcon} title={copy.adminLinkTitle} tone={Tone.WARNING}>
+            <Callout icon={AlertIcon} title={copy.member.adminLinkTitle} tone={Tone.WARNING}>
               {adminLinkText(adminNameOf(view))}
             </Callout>
           ) : null}
@@ -69,7 +69,7 @@ export function MembersScreen(): ReactNode {
               </>
             }
             side={<AssumptionsPanel groupId={groupId} onView={handleView} view={view} />}
-            sideLabel={copy.assumptions}
+            sideLabel={copy.assumption.title}
           />
         </>
       )}

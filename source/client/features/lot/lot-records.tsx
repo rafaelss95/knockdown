@@ -12,7 +12,7 @@ import { contentKey } from '#source/client/keys';
 
 export function HistoryPanel(props: LotRecordsProps): ReactNode {
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.history}>
+    <Panel look={PanelStyle.PLAIN} title={copy.common.history}>
       <List>
         {props.view.versions.map((version) => (
           <ListItem key={contentKey(version)}>
@@ -33,12 +33,12 @@ export function HistoryPanel(props: LotRecordsProps): ReactNode {
 export function LotActivityPanel(props: LotRecordsProps): ReactNode {
   const authorOf = (activity: Activity): string => {
     if (activity.createdBy == null) {
-      return copy.automaticAuthor;
+      return copy.common.automaticAuthor;
     }
     return props.view.people.find((person) => person.id === activity.createdBy)?.displayName ?? '';
   };
   return props.view.activities.length > 0 ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.lotActivity}>
+    <Panel look={PanelStyle.PLAIN} title={copy.lot.activity}>
       <Collapsible label={entryCountText(props.view.activities.length)}>
         <List>
           {props.view.activities.map((activity) => (

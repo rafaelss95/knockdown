@@ -39,7 +39,7 @@ test('lists the steps after winning and the documents for the resale', async () 
   );
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
-  const panel = await screen.findByRole('region', { name: copy.afterAuction });
+  const panel = await screen.findByRole('region', { name: copy.checklist.afterAuction });
   expect(
     within(panel).getByText(afterAuctionStepLabel(AfterAuctionStep.PAY_BID)),
   ).toBeInTheDocument();
@@ -76,7 +76,7 @@ test('links the lots auctioned at the same time', async () => {
       /O grupo não consegue acompanhar dois lances ao mesmo tempo\. Escolha qual dos dois o grupo quer:/u,
     ),
   ).toBeVisible();
-  expect(screen.queryByRole('region', { name: copy.afterAuction })).toBeNull();
+  expect(screen.queryByRole('region', { name: copy.checklist.afterAuction })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

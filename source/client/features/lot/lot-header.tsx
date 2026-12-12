@@ -52,16 +52,16 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
-            {copy.dossier}
+            {copy.dossier.title}
           </ButtonLink>
           <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
-            {copy.registerBid}
+            {copy.bid.register}
           </Button>
         </>
       }
       breadcrumb={{
         current: lotNumberText(lot().sourceIdentifier),
-        steps: [{ href: groupLotsPath(props.view.opportunity.groupId), label: copy.lots }],
+        steps: [{ href: groupLotsPath(props.view.opportunity.groupId), label: copy.lot.title }],
       }}
       details={
         <Stack gap={Space.SMALL}>
@@ -69,7 +69,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             {props.view.analysis.upcomingStage ? (
               <Pill tone={PillTone.WARNING}>{stageLine(props.view.analysis.upcomingStage)}</Pill>
             ) : (
-              <Pill tone={PillTone.DEFAULT}>{copy.auctionDatesPending}</Pill>
+              <Pill tone={PillTone.DEFAULT}>{copy.auction.datesPending}</Pill>
             )}
             <Pill tone={PillTone.DEFAULT}>
               {pipelineColumnLabel(props.view.opportunity.pipelineColumn)}
@@ -80,7 +80,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                 <>
                   {' '}
                   <TextLink href={lot().link} isExternal>
-                    {copy.openOriginal} →
+                    {copy.lot.openOriginal} →
                   </TextLink>
                 </>
               ) : null}
@@ -105,7 +105,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               size={TextSize.SMALL}
               tone={TextTone.FAINT}
             >
-              {copy.downloadCosts}
+              {copy.cost.download}
             </TextLink>
           </Stack>
           {props.view.opportunity.isHeld ? (
@@ -118,12 +118,12 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                     size={ButtonSize.SMALL}
                     tone={ButtonTone.SECONDARY}
                   >
-                    {copy.resumeMoves}
+                    {copy.pipeline.resumeMoves}
                   </Button>
                 }
                 tone={Tone.WARNING}
               >
-                {copy.heldNote}
+                {copy.pipeline.heldNote}
               </Callout>
               <ProblemList problems={action.problems()} />
             </>
@@ -145,7 +145,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                     size={ButtonSize.SMALL}
                     tone={ButtonTone.SECONDARY}
                   >
-                    {copy.restore}
+                    {copy.action.restore}
                   </Button>
                 }
                 tone={Tone.WARNING}

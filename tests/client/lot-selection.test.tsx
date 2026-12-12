@@ -45,7 +45,7 @@ async function groupWithThreeLots(): Promise<GroupSetup> {
 }
 
 async function startSelecting(): Promise<void> {
-  fireEvent.click(await screen.findByRole('button', { name: copy.select }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.action.select }));
 }
 
 function lotCheck(street: string): HTMLElement {
@@ -79,7 +79,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
   await expect(screen.findByText('Aplicar aos 2 selecionados')).resolves.toBeVisible();
   fireEvent.click(
     screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
@@ -92,14 +92,13 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(lotCheck(third));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
   fireEvent.click(
     await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
   );
-  expect(within(selectionBar()).getByRole('button', { name: copy.archive })).not.toHaveAttribute(
-    'aria-busy',
-    'true',
-  );
+  expect(
+    within(selectionBar()).getByRole('button', { name: copy.action.archive }),
+  ).not.toHaveAttribute('aria-busy', 'true');
   await expect(
     screen.findByText(classifiedText(PipelineColumn.DILIGENCE, 1)),
   ).resolves.toBeVisible();
@@ -108,7 +107,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   fireEvent.click(
     await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
   );
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
   await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
   const classifyCount = requests.filter((request) => request.includes('/classify')).length;
   fireEvent.click(
@@ -120,8 +119,10 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     }),
   );
   expect(requests.filter((request) => request.includes('/classify'))).toHaveLength(classifyCount);
-  fireEvent.input(within(dialog).getByLabelText(copy.reason), { target: { value: fakeSource() } });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
+  fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
+    target: { value: fakeSource() },
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.move }));
   await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DISCOVERED);
 });
@@ -131,14 +132,14 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
   await startSelecting();
-  fireEvent.click(await screen.findByRole('checkbox', { name: copy.selectShownLots }));
+  fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
   expect(screen.getByText('3 lotes selecionados')).toBeVisible();
   fireEvent.click(lotCheck(third));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.clearSelection }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.clearSelection }));
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
   fireEvent.click(lotCheck(first));
   fireEvent.click(lotCheck(second));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.archive }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.archive }));
   await expect(screen.findByText('2 lotes arquivados.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT);
@@ -151,10 +152,10 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     expect(window.location.search).toBe('?status=active&status=archived');
   });
   await waitFor(() => {
-    expect(screen.getAllByText(copy.archivedBadge)).toHaveLength(ARCHIVED_COUNT);
+    expect(screen.getAllByText(copy.lot.archivedBadge)).toHaveLength(ARCHIVED_COUNT);
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: copy.cancel }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(screen.getAllByText(/^arquivado em \d{2}\/\d{2} por owner$/u)).toHaveLength(
       ARCHIVED_COUNT,
@@ -168,10 +169,10 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   await waitFor(() => {
     expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT + 1);
   });
-  fireEvent.click(await screen.findByRole('checkbox', { name: copy.selectShownLots }));
-  expect(within(selectionBar()).queryByRole('button', { name: copy.archive })).toBeNull();
-  expect(within(selectionBar()).queryByRole('button', { name: copy.classify })).toBeNull();
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.restore }));
+  fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
+  expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
+  expect(within(selectionBar()).queryByRole('button', { name: copy.pipeline.classify })).toBeNull();
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
   await expect(screen.findByText(restoredDoneText(ARCHIVED_COUNT))).resolves.toBeVisible();
   const opportunities = await ports.opportunities.forGroup(groupId);
   expect(opportunities.map((opportunity) => opportunity.archive)).toEqual([null, null, null]);
@@ -182,12 +183,17 @@ test('opens the selection bar at once and lets an empty choice be pressed', asyn
   openApplication(`/groups/${groupId}`);
   await startSelecting();
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
-  expect(screen.getByRole('button', { name: copy.cancel })).toHaveAttribute('aria-pressed', 'true');
-  expect(within(selectionBar()).queryByRole('button', { name: copy.clearSelection })).toBeNull();
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.archive }));
+  expect(screen.getByRole('button', { name: copy.action.cancel })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(
+    within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
+  ).toBeNull();
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.archive }));
   await expect(shownToast()).resolves.toHaveTextContent(problemText(SelectionProblem.SELECTION));
   expect(screen.queryByRole('alert')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: copy.cancel }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(screen.queryByText(selectedLotsText(0))).toBeNull();
   });
@@ -200,11 +206,11 @@ test('opens the old address of the archived lots as the list with the archived f
     expect(window.location.pathname).toBe(`/groups/${groupId}`);
   });
   expect(window.location.search).toBe('?status=archived');
-  await expect(screen.findByText(copy.emptyFilteredLots)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.filter.empty)).resolves.toBeVisible();
 });
 
 function statusChip(): HTMLElement {
-  return screen.getByRole('combobox', { name: copy.status });
+  return screen.getByRole('combobox', { name: copy.common.status });
 }
 
 test('chooses lots on the cards of a small screen', async () => {
@@ -220,7 +226,7 @@ test('chooses lots on the cards of a small screen', async () => {
   expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
-  const all = within(selectionBar()).getByRole('checkbox', { name: copy.selectShownLots });
+  const all = within(selectionBar()).getByRole('checkbox', { name: copy.lot.selectShown });
   fireEvent.click(all);
   expect(screen.getByText(selectedLotsText(LOT_COUNT))).toBeVisible();
   expect(all).toBeChecked();
@@ -244,7 +250,7 @@ test('shows the problem when the lots cannot be archived', async () => {
     opportunityIds: [lot?.id ?? ''],
     stamp: { at: '2026-12-11T07:00:00.000Z', by: lot?.createdBy ?? '' },
   });
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
   fireEvent.click(
     await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
   );
@@ -256,21 +262,21 @@ test('shows the checks only while selecting and leaves no link or triage behind 
   const [first = '', second = ''] = streets;
   const firstName = selectLotText(`Apartamento · ${first}`);
   openApplication(`/groups/${groupId}`);
-  const select = await screen.findByRole('button', { name: copy.select });
+  const select = await screen.findByRole('button', { name: copy.action.select });
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
   const rows = screen.getAllByRole('row');
   expect(rows.some((row) => row.querySelector('a.stretched-link') != null)).toBe(true);
-  expect(screen.getAllByRole('button', { name: new RegExp(copy.triageDiscard, 'u') })).toHaveLength(
-    streets.length,
-  );
+  expect(
+    screen.getAllByRole('button', { name: new RegExp(copy.pipeline.triageDiscard, 'u') }),
+  ).toHaveLength(streets.length);
   fireEvent.click(select);
-  const cancel = screen.getByRole('button', { name: copy.cancel });
+  const cancel = screen.getByRole('button', { name: copy.action.cancel });
   expect(
     screen.getAllByRole('row').some((row) => row.querySelector('a.stretched-link') != null),
   ).toBe(false);
-  expect(screen.queryAllByRole('button', { name: new RegExp(copy.triageDiscard, 'u') })).toEqual(
-    [],
-  );
+  expect(
+    screen.queryAllByRole('button', { name: new RegExp(copy.pipeline.triageDiscard, 'u') }),
+  ).toEqual([]);
   fireEvent.click(screen.getByRole('checkbox', { name: firstName }));
   fireEvent.click(lotCheck(second));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();
@@ -278,7 +284,7 @@ test('shows the checks only while selecting and leaves no link or triage behind 
   fireEvent.click(cancel);
   expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).toBeNull();
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: copy.select }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.select }));
   expect(screen.getByRole('checkbox', { name: firstName })).toHaveAttribute(
     'aria-checked',
     'false',
@@ -308,7 +314,7 @@ test('marks an archived lot on its page and restores it from there', async () =>
       'Este lote está arquivado desde 10/12. Ele saiu da lista e do quadro, mas nada foi apagado.',
     ),
   ).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: copy.restore }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.restore }));
   await waitFor(() => {
     expect(screen.queryByText(/Este lote está arquivado/u)).toBeNull();
   });

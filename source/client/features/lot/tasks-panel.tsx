@@ -20,7 +20,7 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>
     props.view.people.find((person) => person.id === personId)?.displayName ?? '';
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.tasks}>
+    <Panel look={PanelStyle.PLAIN} title={copy.task.title}>
       <List gap={Space.MEDIUM} look={ListLook.BOXED}>
         {props.view.analysis.tasks.map((task) => (
           <ListItem key={contentKey(task)}>
@@ -31,8 +31,8 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
                   {taskText(task)}
                 </Paragraph>
                 <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
-                  {copy.taskReason}: {taskReasonText(task.kind)} {copy.taskNeeds}:{' '}
-                  {taskEvidenceText(task.kind)} {copy.suggestedPerson}:{' '}
+                  {copy.task.reason}: {taskReasonText(task.kind)} {copy.task.needs}:{' '}
+                  {taskEvidenceText(task.kind)} {copy.review.suggestedPerson}:{' '}
                   {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}
                 </Paragraph>
               </Stack>
@@ -49,7 +49,7 @@ function taskEffectsText(task: Task): string {
   if (effects.length === 0) {
     return '';
   }
-  return `${copy.taskAffects}: ${effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
+  return `${copy.task.affects}: ${effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
 }
 
 type TasksPanelProps = {

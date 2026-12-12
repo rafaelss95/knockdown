@@ -11,32 +11,32 @@ import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
 export const pipelineLanes: readonly PipelineLane[] = [
   {
     columns: [PipelineColumn.DISCOVERED],
-    label: copy.laneTriage,
+    label: copy.pipeline.laneTriage,
     note: pipelineRuleLabel(PipelineColumn.DISCOVERED),
     target: PipelineColumn.DISCOVERED,
   },
   {
     columns: [PipelineColumn.IN_ANALYSIS, PipelineColumn.DILIGENCE],
-    label: copy.laneAnalysis,
-    note: copy.laneAnalysisNote,
+    label: copy.pipeline.laneAnalysis,
+    note: copy.pipeline.laneAnalysisNote,
     target: PipelineColumn.IN_ANALYSIS,
   },
   {
     columns: [PipelineColumn.READY_TO_BID],
-    label: copy.laneReady,
+    label: copy.pipeline.laneReady,
     note: pipelineRuleLabel(PipelineColumn.READY_TO_BID),
     target: PipelineColumn.READY_TO_BID,
   },
   {
     columns: [PipelineColumn.BID_PLACED, PipelineColumn.WON],
-    label: copy.laneBid,
-    note: copy.laneBidNote,
+    label: copy.pipeline.laneBid,
+    note: copy.pipeline.laneBidNote,
     target: PipelineColumn.BID_PLACED,
   },
 ];
 const discardedLane: PipelineLane = {
   columns: [PipelineColumn.DISCARDED],
-  label: copy.discardedLots,
+  label: copy.pipeline.discardedLots,
   note: pipelineRuleLabel(PipelineColumn.DISCARDED),
   target: PipelineColumn.DISCARDED,
 };

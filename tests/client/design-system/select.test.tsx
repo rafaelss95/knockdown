@@ -6,8 +6,8 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, toggleOptions } from '#tests/client/controls';
 
 const options = [
-  { label: copy.city, value: 'house' },
-  { label: copy.neighborhood, value: 'land' },
+  { label: copy.address.city, value: 'house' },
+  { label: copy.address.neighborhood, value: 'land' },
 ] as const;
 
 test('reports the chosen options of a select and a multiple select', async () => {
@@ -16,15 +16,15 @@ test('reports the chosen options of a select and a multiple select', async () =>
   render(
     <>
       <Select
-        label={copy.kind}
+        label={copy.property.kind}
         look={SelectLook.CHIP}
         onChange={chosen}
         options={options}
-        placeholder={copy.blankChoice}
+        placeholder={copy.common.blankChoice}
       />
       <MultipleSelect
         defaultValues={[]}
-        label={copy.kinds}
+        label={copy.property.kinds}
         name="kinds"
         onChange={toggled}
         options={options}
@@ -32,12 +32,12 @@ test('reports the chosen options of a select and a multiple select', async () =>
       />
     </>,
   );
-  const single = screen.getByRole('combobox', { name: copy.kind });
-  expect(single).toHaveTextContent(copy.blankChoice);
-  await chooseOption(single, copy.neighborhood);
+  const single = screen.getByRole('combobox', { name: copy.property.kind });
+  expect(single).toHaveTextContent(copy.common.blankChoice);
+  await chooseOption(single, copy.address.neighborhood);
   expect(chosen).toHaveBeenCalledWith('land');
-  const multiple = screen.getByRole('combobox', { name: copy.kinds });
-  await toggleOptions(multiple, [copy.city, copy.neighborhood]);
+  const multiple = screen.getByRole('combobox', { name: copy.property.kinds });
+  await toggleOptions(multiple, [copy.address.city, copy.address.neighborhood]);
   expect(toggled).toHaveBeenLastCalledWith(['house', 'land']);
   expect(multiple).toHaveTextContent('house|land');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

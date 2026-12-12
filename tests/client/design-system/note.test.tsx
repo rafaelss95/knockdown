@@ -8,8 +8,11 @@ import { Paragraph } from '#source/client/design-system/typography';
 test('marks a note with its tone', () => {
   render(
     <Note tone={Tone.WARNING}>
-      <Paragraph>{copy.reason}</Paragraph>
+      <Paragraph>{copy.common.reason}</Paragraph>
     </Note>,
   );
-  expect(screen.getByText(copy.reason).parentElement).toHaveAttribute('data-tone', Tone.WARNING);
+  expect(screen.getByText(copy.common.reason).parentElement).toHaveAttribute(
+    'data-tone',
+    Tone.WARNING,
+  );
 });

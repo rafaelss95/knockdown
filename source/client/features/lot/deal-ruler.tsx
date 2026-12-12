@@ -68,7 +68,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       }),
     );
     if (isSaved) {
-      notify(copy.bidUsedInScenario);
+      notify(copy.bid.usedInScenario);
     }
   };
   const schedule = (reais: number): void => {
@@ -89,13 +89,14 @@ export function DealRuler(props: DealRulerProps): ReactNode {
     [],
   );
   return props.analysis.evaluation.result ? (
-    <Panel look={PanelStyle.PLAIN} note={copy.rulerHelp} title={copy.ruler}>
+    <Panel look={PanelStyle.PLAIN} note={copy.verdict.rulerHelp} title={copy.verdict.ruler}>
       <RulerDrawing analysis={shown} />
       <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
-        {copy.pocketBidLimit} {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)}{' '}
-        · {copy.plannedBid} {formatMoney(props.analysis.scenario.plannedBidInCents)} ·{' '}
-        {copy.bidLimit} {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} ·{' '}
-        {copy.salePrice} {formatMoney(props.analysis.evaluation.result.salePriceInCents)}
+        {copy.verdict.pocketBidLimit}{' '}
+        {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
+        {formatMoney(props.analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
+        {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} · {copy.lot.salePrice}{' '}
+        {formatMoney(props.analysis.evaluation.result.salePriceInCents)}
       </Paragraph>
       <RulerFigures analysis={shown} />
       <InlineForm
@@ -106,7 +107,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       >
         <ValueBox>{formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}</ValueBox>
         <ScrubSlider
-          label={copy.bidAmount}
+          label={copy.bid.amount}
           largeStep={LARGE_STEP_IN_REAIS}
           maximum={props.analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
           minimum={0}
@@ -120,13 +121,13 @@ export function DealRuler(props: DealRulerProps): ReactNode {
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
-          {copy.applyBidToScenario}
+          {copy.bid.applyToScenario}
         </Button>
       </InlineForm>
     </Panel>
   ) : (
     <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-      {copy.calculationPending}
+      {copy.verdict.calculationPending}
     </Paragraph>
   );
 }
@@ -156,18 +157,18 @@ function RulerFigures(props: RulerPartProps): ReactNode {
   return result ? (
     <FigureList
       figures={[
-        { label: copy.bidAmount, value: formatMoney(result.bidInCents) },
+        { label: copy.bid.amount, value: formatMoney(result.bidInCents) },
         {
-          label: copy.profit,
+          label: copy.verdict.profit,
           tone: result.profitInCents < 0 ? FigureTone.DANGER : FigureTone.SUCCESS,
           value: formatMoney(result.profitInCents),
         },
         {
-          label: copy.returnOnTotalCost,
+          label: copy.verdict.returnOnTotalCost,
           value: formatPercent(result.returnOnTotalCostInBasisPoints),
         },
-        { label: copy.returnOnBid, value: formatPercent(result.returnOnBidInBasisPoints) },
-        { label: copy.ceiling, value: formatMoney(props.analysis.ceilingInCents) },
+        { label: copy.verdict.returnOnBid, value: formatPercent(result.returnOnBidInBasisPoints) },
+        { label: copy.verdict.ceiling, value: formatMoney(props.analysis.ceilingInCents) },
       ]}
     />
   ) : null;

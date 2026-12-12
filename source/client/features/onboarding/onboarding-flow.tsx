@@ -33,29 +33,29 @@ import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/cli
 const STEP_COUNT = 4;
 const FIRST_NEXT_STEP_NUMBER = 2;
 const stepNames = [
-  copy.onboardingStepGroup,
-  copy.onboardingStepView,
-  copy.onboardingStepNumbers,
-  copy.onboardingStepFirst,
+  copy.onboarding.stepGroup,
+  copy.onboarding.stepView,
+  copy.onboarding.stepNumbers,
+  copy.onboarding.stepFirst,
 ] as const;
 const limits = [
-  [copy.onboardingLimitBid, copy.onboardingLimitBidText],
-  [copy.onboardingLimitMoney, copy.onboardingLimitMoneyText],
-  [copy.onboardingLimitAdvice, copy.onboardingLimitAdviceText],
+  [copy.onboarding.limitBid, copy.onboarding.limitBidText],
+  [copy.onboarding.limitMoney, copy.onboarding.limitMoneyText],
+  [copy.onboarding.limitAdvice, copy.onboarding.limitAdviceText],
 ] as const;
 const evidenceClasses = [
-  [FillLevel.FULL, copy.onboardingClassConfirmed, copy.onboardingClassConfirmedNote],
-  [FillLevel.HALF, copy.onboardingClassUnconfirmed, copy.onboardingClassUnconfirmedNote],
-  [FillLevel.EMPTY, copy.onboardingClassAbsent, copy.onboardingClassAbsentNote],
+  [FillLevel.FULL, copy.onboarding.classConfirmed, copy.onboarding.classConfirmedNote],
+  [FillLevel.HALF, copy.onboarding.classUnconfirmed, copy.onboarding.classUnconfirmedNote],
+  [FillLevel.EMPTY, copy.onboarding.classAbsent, copy.onboarding.classAbsentNote],
 ] as const;
 const nextSteps = [
-  [copy.onboardingNextGroups, copy.onboardingNextGroupsNote],
-  [copy.onboardingNextClasses, copy.onboardingNextClassesNote],
-  [copy.onboardingNextFirstStep, copy.onboardingNextFirstStepNote],
+  [copy.onboarding.nextGroups, copy.onboarding.nextGroupsNote],
+  [copy.onboarding.nextClasses, copy.onboarding.nextClassesNote],
+  [copy.onboarding.nextFirstStep, copy.onboarding.nextFirstStepNote],
 ] as const;
 
 export function onboardingStepName(stepNumber: number): string {
-  return stepNames[stepNumber - 1] ?? copy.onboardingStepGroup;
+  return stepNames[stepNumber - 1] ?? copy.onboarding.stepGroup;
 }
 
 export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
@@ -64,11 +64,11 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
     <Wizard>
       <WizardBar
         brandMark={<BrandMark tone={Tone.ACTION} />}
-        brandName={copy.productName}
+        brandName={copy.app.productName}
         end={
           <>
             <Text>{current.name}</Text>
-            <TextLink href={signOutPath()}>{copy.signOut}</TextLink>
+            <TextLink href={signOutPath()}>{copy.account.signOut}</TextLink>
           </>
         }
       />
@@ -110,22 +110,22 @@ function StepCard(props: StepCardProps): ReactNode {
       actions={
         <>
           <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
-            {copy.onboardingSkip}
+            {copy.onboarding.skip}
           </Button>
           <Button onClick={advance} trailingIcon={ArrowRightIcon}>
-            {props.stepNumber === STEP_COUNT ? copy.openAssumptions : copy.continueStep}
+            {props.stepNumber === STEP_COUNT ? copy.assumption.open : copy.action.continueStep}
           </Button>
         </>
       }
       eyebrow={onboardingStepLabel(
         props.stepNumber,
         STEP_COUNT,
-        isFirst ? copy.onboardingIdentity : (stepNames[props.stepNumber - 1] ?? ''),
+        isFirst ? copy.onboarding.identity : (stepNames[props.stepNumber - 1] ?? ''),
       )}
       text={
         isFirst ? (
           <>
-            <Text isExample>{copy.onboardingInvitation}</Text> {copy.onboardingAccess}
+            <Text isExample>{copy.onboarding.invitation}</Text> {copy.onboarding.access}
           </>
         ) : (
           (next?.[1] ?? '')
@@ -136,12 +136,12 @@ function StepCard(props: StepCardProps): ReactNode {
       {isFirst ? (
         <>
           <NoteGrid notes={limits.map(([tag, text]) => ({ tag, text }))} />
-          <WizardSource>{copy.exampleShort}</WizardSource>
+          <WizardSource>{copy.common.exampleShort}</WizardSource>
         </>
       ) : null}
       {props.stepNumber === STEP_COUNT ? (
-        <Callout title={copy.onboardingWhy} tone={Tone.WARNING}>
-          {copy.onboardingWhyText}
+        <Callout title={copy.onboarding.why} tone={Tone.WARNING}>
+          {copy.onboarding.whyText}
         </Callout>
       ) : null}
     </WizardCard>
@@ -150,21 +150,21 @@ function StepCard(props: StepCardProps): ReactNode {
 
 function EvidenceClasses(): ReactNode {
   return (
-    <WizardAside eyebrow={copy.onboardingClassLabel} title={copy.onboardingClassTitle}>
+    <WizardAside eyebrow={copy.onboarding.classLabel} title={copy.onboarding.classTitle}>
       <LegendList entries={evidenceClasses.map(([fill, name, note]) => ({ fill, name, note }))} />
-      <WizardFootnote>{copy.onboardingClassFooter}</WizardFootnote>
+      <WizardFootnote>{copy.onboarding.classFooter}</WizardFootnote>
     </WizardAside>
   );
 }
 
 function NextSteps(): ReactNode {
   return (
-    <WizardAside title={copy.onboardingNextLabel}>
+    <WizardAside title={copy.onboarding.nextLabel}>
       <NumberedSteps
         firstNumber={FIRST_NEXT_STEP_NUMBER}
         steps={nextSteps.map(([name, note]) => ({ name, note }))}
       />
-      <WizardWhy title={copy.onboardingWhy}>{copy.onboardingWhyText}</WizardWhy>
+      <WizardWhy title={copy.onboarding.why}>{copy.onboarding.whyText}</WizardWhy>
     </WizardAside>
   );
 }
@@ -174,13 +174,13 @@ function FirstGroup(): ReactNode {
     <StatePage>
       <EmptyState
         icon={UsersIcon}
-        text={copy.firstGroupText}
-        title={copy.firstGroupTitle}
+        text={copy.group.firstGroupText}
+        title={copy.group.firstGroupTitle}
         tone={EmptyTone.QUIET}
       >
-        <ButtonLink href={groupsPath()}>{copy.createGroupShort}</ButtonLink>
+        <ButtonLink href={groupsPath()}>{copy.group.createShort}</ButtonLink>
         <Button isExample tone={ButtonTone.SECONDARY}>
-          {copy.joinWithInvite}
+          {copy.invitation.joinShort}
         </Button>
       </EmptyState>
     </StatePage>

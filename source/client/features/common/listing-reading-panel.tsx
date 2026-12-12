@@ -18,12 +18,12 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
     return null;
   }
   return (
-    <FormSection isTitleHidden title={copy.readingTitle}>
+    <FormSection isTitleHidden title={copy.reading.title}>
       <LiveRegion isVisible>{note}</LiveRegion>
       {isPasteShown(reading.resultStatus()) ? (
         <>
           <TextAreaField
-            label={copy.readingPasteLabel}
+            label={copy.reading.pasteLabel}
             name="listingText"
             onChange={(text) => reading.setText(text)}
             rowCount={PASTE_ROW_COUNT}
@@ -36,7 +36,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
               size={ButtonSize.SMALL}
               tone={ButtonTone.SECONDARY}
             >
-              {copy.readText}
+              {copy.reading.readText}
             </Button>
           </Stack>
         </>
@@ -67,17 +67,17 @@ function isReading(state: ReadingState): boolean {
 
 function readingText(reading: ListingReading): string | null {
   if (isReading(reading.state())) {
-    return copy.readingNow;
+    return copy.reading.now;
   }
   switch (reading.resultStatus()) {
     case ListingReadingResultStatus.EMPTY:
-      return copy.readingEmpty;
+      return copy.reading.empty;
     case ListingReadingResultStatus.FAILED:
-      return copy.readingFailed;
+      return copy.reading.failed;
     case ListingReadingResultStatus.READ:
       return filledFromReadingText(
         reading.suggestions().length,
-        reading.isFromText() ? copy.textSourceName : copy.linkSourceName,
+        reading.isFromText() ? copy.reading.textSourceName : copy.reading.linkSourceName,
       );
     case null:
       return null;

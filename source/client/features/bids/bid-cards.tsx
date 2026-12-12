@@ -43,8 +43,8 @@ function BidCard(props: BidCardProps): ReactNode {
       href={lotPath(opportunity.id)}
       label={opportunity.lot.address}
       photo={{
-        alt: `${copy.lotPhoto} ${lotTitle(opportunity.lot)}`,
-        missingText: copy.photoMissing,
+        alt: `${copy.photo.caption} ${lotTitle(opportunity.lot)}`,
+        missingText: copy.photo.missing,
         source: opportunity.lot.photoLink,
       }}
     >
@@ -71,16 +71,16 @@ function BidCard(props: BidCardProps): ReactNode {
       )}
       <FigureList
         figures={[
-          { label: copy.groupValue, value: formatMoney(bid.amountInCents) },
-          { label: copy.myShare, value: myShareText(props.item) },
-          { label: copy.ceiling, value: moneyOrDash(bid.ceilingInCents) },
-          { label: copy.profit, value: moneyOrDash(bid.profitInCents) },
-          { label: copy.bidder, value: props.item.bidderName ?? copy.bidderPending },
+          { label: copy.group.value, value: formatMoney(bid.amountInCents) },
+          { label: copy.deal.myShare, value: myShareText(props.item) },
+          { label: copy.verdict.ceiling, value: moneyOrDash(bid.ceilingInCents) },
+          { label: copy.verdict.profit, value: moneyOrDash(bid.profitInCents) },
+          { label: copy.bid.bidder, value: props.item.bidderName ?? copy.bid.bidderPending },
         ]}
       />
       {bid.isAboveCeiling ? (
         <Paragraph size={TextSize.SMALL} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
-          {copy.bidAboveCeiling}
+          {copy.bid.aboveCeiling}
         </Paragraph>
       ) : null}
       <MediaCardFooter>

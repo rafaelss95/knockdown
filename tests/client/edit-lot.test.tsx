@@ -41,7 +41,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   );
   const opportunityId = created.opportunity.id;
   openApplication(`/opportunities/${opportunityId}`);
-  fireEvent.click(await screen.findByRole('button', { name: copy.editLot }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.lot.edit }));
   const dialog = await loadedDialog(
     await loadedDialog(
       await screen.findByRole('dialog', {
@@ -54,22 +54,24 @@ test('edits a lot registered by hand from its page and saves who changed it', as
       `${lotPath(opportunityId)}${dialogSearch(EDIT_LOT_ROUTE)}`,
     );
   });
-  expect(within(dialog).getByText(copy.editLotNote)).toBeVisible();
+  expect(within(dialog).getByText(copy.lot.editNote)).toBeVisible();
   expect(
     within(dialog).getByText(lastModifiedText(formatShortMoment(created.opportunity.updatedAt))),
   ).toBeVisible();
-  expect(screen.getByLabelText(copy.street)).toHaveValue(sampleStreetAddress);
-  expect(screen.getByLabelText(copy.street)).toBeEnabled();
+  expect(screen.getByLabelText(copy.address.street)).toHaveValue(sampleStreetAddress);
+  expect(screen.getByLabelText(copy.address.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText(copy.neighborhood), {
+  fireEvent.input(screen.getByLabelText(copy.address.neighborhood), {
     target: { value: sampleNeighborhood },
   });
   fireEvent.input(screen.getByLabelText('Preço mínimo da 1ª praça (R$)'), {
     target: { value: '82.000,00' },
   });
-  fireEvent.input(screen.getByLabelText(copy.floor), { target: { value: String(FLOOR_NUMBER) } });
-  fireEvent.click(screen.getByRole('button', { name: copy.saveChanges }));
-  await expect(screen.findByText(copy.lotUpdated)).resolves.toBeVisible();
+  fireEvent.input(screen.getByLabelText(copy.property.floor), {
+    target: { value: String(FLOOR_NUMBER) },
+  });
+  fireEvent.click(screen.getByRole('button', { name: copy.action.saveChanges }));
+  await expect(screen.findByText(copy.lot.updated)).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe('');
   });
@@ -91,16 +93,16 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   await importLots(worker.ports, owner, groupId, [sampleLot({ bathroomCount: null })], 'list.csv');
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}/edit`);
-  await expect(screen.findByLabelText(copy.street)).resolves.toBeDisabled();
+  await expect(screen.findByLabelText(copy.address.street)).resolves.toBeDisabled();
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toBeDisabled();
-  expect(screen.getByLabelText(copy.link)).toBeDisabled();
-  expect(screen.getByLabelText(copy.link)).toHaveAccessibleDescription(copy.lockedByImport);
-  expect(screen.queryByText(copy.lotLinkHint)).toBeNull();
-  expect(screen.getByLabelText(copy.description)).toBeDisabled();
-  expect(screen.getAllByText(copy.lockedByImport).length).toBeGreaterThan(0);
-  expect(screen.getByLabelText(copy.filterBathrooms)).toBeEnabled();
-  fireEvent.input(screen.getByLabelText(copy.filterBathrooms), { target: { value: '1' } });
-  fireEvent.click(screen.getByRole('button', { name: copy.saveChanges }));
+  expect(screen.getByLabelText(copy.lot.link)).toBeDisabled();
+  expect(screen.getByLabelText(copy.lot.link)).toHaveAccessibleDescription(copy.lot.lockedByImport);
+  expect(screen.queryByText(copy.lot.linkHint)).toBeNull();
+  expect(screen.getByLabelText(copy.common.description)).toBeDisabled();
+  expect(screen.getAllByText(copy.lot.lockedByImport).length).toBeGreaterThan(0);
+  expect(screen.getByLabelText(copy.filter.bathrooms)).toBeEnabled();
+  fireEvent.input(screen.getByLabelText(copy.filter.bathrooms), { target: { value: '1' } });
+  fireEvent.click(screen.getByRole('button', { name: copy.action.saveChanges }));
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(
       lotPath(imported?.id ?? ''),
@@ -121,12 +123,12 @@ test('closes the edit dialog back to the lot page without saving', async () => {
   openApplication(editLotPath(opportunityId));
   const dialog = await loadedDialog(await loadedDialog(await screen.findByRole('dialog')));
   expect(window.location.search).toBe(dialogSearch(EDIT_LOT_ROUTE));
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(lotPath(opportunityId));
   });
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.getByRole('button', { name: copy.editLot })).toBeVisible();
+  expect(screen.getByRole('button', { name: copy.lot.edit })).toBeVisible();
   const saved = await worker.ports.opportunities.find(opportunityId);
   expect(saved?.lot.bathroomCount).toBeNull();
 });

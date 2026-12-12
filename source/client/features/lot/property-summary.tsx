@@ -36,24 +36,27 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
   const area = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
   const facts = [
     { label: lotFieldLabel(LotField.PRIVATE_AREA), value: area == null ? null : formatArea(area) },
-    { label: copy.filterBedrooms, value: countText(lot.bedroomCount) },
-    { label: copy.filterBathrooms, value: countText(lot.bathroomCount) },
-    { label: copy.garage, value: countText(lot.parkingSpaceCount) },
-    { label: copy.floor, value: lot.floorNumber == null ? null : floorText(lot.floorNumber) },
-    { label: lotFieldLabel(LotField.ELEVATOR), value: answerText(lot.hasElevator) },
-    { label: copy.minimumBid, value: moneyOrDash(lot.priceInCents) },
-    { label: copy.appraisal, value: moneyOrDash(lot.appraisalValueInCents) },
+    { label: copy.filter.bedrooms, value: countText(lot.bedroomCount) },
+    { label: copy.filter.bathrooms, value: countText(lot.bathroomCount) },
+    { label: copy.property.garage, value: countText(lot.parkingSpaceCount) },
     {
-      label: copy.discount,
+      label: copy.property.floor,
+      value: lot.floorNumber == null ? null : floorText(lot.floorNumber),
+    },
+    { label: lotFieldLabel(LotField.ELEVATOR), value: answerText(lot.hasElevator) },
+    { label: copy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
+    { label: copy.lot.appraisal, value: moneyOrDash(lot.appraisalValueInCents) },
+    {
+      label: copy.verdict.discount,
       value: lot.discountInBasisPoints == null ? null : formatPercent(lot.discountInBasisPoints),
     },
     {
-      label: copy.recordNumberLabel,
+      label: copy.reading.recordNumberLabel,
       value: lot.recordNumber.length === 0 ? null : lot.recordNumber,
     },
   ];
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.propertySummary}>
+    <Panel look={PanelStyle.PLAIN} title={copy.lot.summary}>
       <DefinitionList look={DefinitionLook.GRID}>
         {facts.map((fact) => (
           <Definition
@@ -65,7 +68,7 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
             }
           >
             <Text isNumeric size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
-              {fact.value ?? copy.emptyCell}
+              {fact.value ?? copy.common.emptyCell}
             </Text>
           </Definition>
         ))}
@@ -91,10 +94,10 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
     opportunity.propertyRecordLink,
   ].filter((link) => link.trim().length === 0).length;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.pendingTitle}>
+    <Panel look={PanelStyle.PLAIN} title={copy.task.pendingTitle}>
       {missingDataCount === 0 && missingLinkCount === 0 ? (
         <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-          {copy.nothingPending}
+          {copy.task.nothingPending}
         </Paragraph>
       ) : (
         <List look={ListLook.DIVIDED}>

@@ -20,22 +20,22 @@ const NEW_NAME = fakePersonName();
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');
   await expect(
-    screen.findByRole('heading', { name: copy.missingPageTitle }),
+    screen.findByRole('heading', { name: copy.app.missingPageTitle }),
   ).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: copy.skipLink })).toHaveAttribute('href', '#content');
-  expect(within(appBar()).getByRole('link', { name: copy.productName })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: copy.app.skipLink })).toHaveAttribute('href', '#content');
+  expect(within(appBar()).getByRole('link', { name: copy.app.productName })).toHaveAttribute(
     'href',
     '/',
   );
-  expect(within(appBar()).getByRole('navigation')).toHaveTextContent(copy.myGroups);
-  expect(screen.getByRole('link', { name: copy.goToLots })).toHaveAttribute('href', '/groups');
+  expect(within(appBar()).getByRole('navigation')).toHaveTextContent(copy.group.title);
+  expect(screen.getByRole('link', { name: copy.lot.goTo })).toHaveAttribute('href', '/groups');
   expect(document.title).toBe('Esta página não existe · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('links every screen of the group the page belongs to', async () => {
   open('/groups/group-one/nowhere');
-  await screen.findByRole('heading', { name: copy.missingPageTitle });
+  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
   const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
   expect(links).toEqual(
     expect.arrayContaining([
@@ -50,7 +50,7 @@ test('links every screen of the group the page belongs to', async () => {
 test('toggles between the light and the dark theme and keeps the choice', async () => {
   document.documentElement.setAttribute('data-theme', 'light');
   open('/nowhere');
-  const button = await within(appBar()).findByRole('button', { name: copy.theme });
+  const button = await within(appBar()).findByRole('button', { name: copy.theme.title });
   fireEvent.click(button);
   expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   expect(window.localStorage.getItem('theme')).toBe('dark');
@@ -62,21 +62,21 @@ test('toggles between the light and the dark theme and keeps the choice', async 
 test('lists the identity, the theme, the terms and the sign out in the account menu', async () => {
   serveLocalWorker();
   open('/nowhere');
-  await screen.findByRole('heading', { name: copy.missingPageTitle });
+  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
-  const terms = await screen.findByRole('link', { name: copy.terms });
+  const terms = await screen.findByRole('link', { name: copy.terms.title });
   expect(screen.getByText('owner@example.test')).toBeVisible();
-  expect(screen.getByText(copy.accessIdentity)).toBeVisible();
-  const dark = screen.getByRole('button', { name: copy.themeDark });
+  expect(screen.getByText(copy.account.accessIdentity)).toBeVisible();
+  const dark = screen.getByRole('button', { name: copy.theme.dark });
   expect(dark).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(dark);
   expect(dark).toHaveAttribute('aria-pressed', 'true');
   expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-  fireEvent.click(screen.getByRole('button', { name: copy.themeDevice }));
+  fireEvent.click(screen.getByRole('button', { name: copy.theme.device }));
   expect(window.localStorage.getItem('theme')).toBe('system');
   expect(terms).toHaveAttribute('href', '/terms');
-  expect(screen.getByRole('link', { name: copy.signOut })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: copy.account.signOut })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
   );
@@ -87,33 +87,37 @@ test('lists the identity, the theme, the terms and the sign out in the account m
 test('renames the account from the account menu', async () => {
   const worker = serveLocalWorker();
   open('/nowhere');
-  await screen.findByRole('heading', { name: copy.missingPageTitle });
+  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
   const avatar = await within(appBar()).findByText('OW');
   const menuButton = avatar.closest('button') ?? avatar;
   fireEvent.click(menuButton);
-  const edit = await screen.findByRole('button', { name: copy.edit });
+  const edit = await screen.findByRole('button', { name: copy.action.edit });
   expect(edit.parentElement).toHaveTextContent(/^owner/u);
   expect(edit.parentElement).not.toHaveTextContent('owner@example.test');
   fireEvent.click(edit);
-  const cancelled = await loadedDialog(await screen.findByRole('dialog', { name: copy.yourName }));
-  fireEvent.click(within(cancelled).getByRole('button', { name: copy.cancel }));
+  const cancelled = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.account.yourName }),
+  );
+  fireEvent.click(within(cancelled).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   });
   fireEvent.click(menuButton);
-  fireEvent.click(await screen.findByRole('button', { name: copy.edit }));
-  const naming = await loadedDialog(await screen.findByRole('dialog', { name: copy.yourName }));
-  expect(within(naming).getByLabelText(copy.displayName)).toHaveValue('owner');
-  fireEvent.input(within(naming).getByLabelText(copy.displayName), { target: { value: '   ' } });
-  fireEvent.click(within(naming).getByRole('button', { name: copy.save }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.action.edit }));
+  const naming = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.account.yourName }),
+  );
+  expect(within(naming).getByLabelText(copy.account.name)).toHaveValue('owner');
+  fireEvent.input(within(naming).getByLabelText(copy.account.name), { target: { value: '   ' } });
+  fireEvent.click(within(naming).getByRole('button', { name: copy.action.save }));
   await expect(within(naming).findByRole('alert')).resolves.toHaveTextContent(
     'Digite um nome de 1 a 40 caracteres.',
   );
-  fireEvent.input(within(naming).getByLabelText(copy.displayName), {
+  fireEvent.input(within(naming).getByLabelText(copy.account.name), {
     target: { value: NEW_NAME },
   });
-  fireEvent.click(within(naming).getByRole('button', { name: copy.save }));
-  await expect(screen.findByText(copy.displayNameSaved)).resolves.toBeVisible();
+  fireEvent.click(within(naming).getByRole('button', { name: copy.action.save }));
+  await expect(screen.findByText(copy.account.nameSaved)).resolves.toBeVisible();
   await waitFor(() => {
     expect(within(appBar()).getByText(initialsOf(NEW_NAME))).toBeVisible();
   });
@@ -128,9 +132,11 @@ test('renames the account from the account menu', async () => {
 test('shows the terms and privacy page', async () => {
   serveLocalWorker();
   open('/terms');
-  await expect(screen.findByRole('heading', { level: 1, name: copy.terms })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { level: 1, name: copy.terms.title }),
+  ).resolves.toBeVisible();
   expect(screen.getByRole('heading', { level: 2, name: 'Seus dados' })).toBeVisible();
-  expect(screen.getByText(copy.termsContact)).toHaveAttribute('data-example', 'true');
+  expect(screen.getByText(copy.terms.contact)).toHaveAttribute('data-example', 'true');
   expect(document.title).toBe('Termos e privacidade · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -139,27 +145,27 @@ test('restarts the onboarding from the account menu', async () => {
   serveLocalWorker();
   window.localStorage.setItem('onboarding', 'finished');
   open('/nowhere');
-  await screen.findByRole('heading', { name: copy.missingPageTitle });
+  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
-  fireEvent.click(await screen.findByRole('link', { name: copy.restartOnboarding }));
+  fireEvent.click(await screen.findByRole('link', { name: copy.account.restartOnboarding }));
   await waitFor(() => {
     expect(window.location.pathname).toBe('/onboarding');
   });
   expect(window.localStorage.getItem('onboarding')).toBeNull();
   await waitFor(() => {
-    expect(screen.queryByRole('link', { name: copy.restartOnboarding })).toBeNull();
+    expect(screen.queryByRole('link', { name: copy.account.restartOnboarding })).toBeNull();
   });
 });
 
 test('marks the link of the screen the page shows', async () => {
   open('/groups/group-one/pipeline');
   const navigation = within(appBar()).getByRole('navigation');
-  const pipeline = within(navigation).getByRole('link', { name: copy.triage });
+  const pipeline = within(navigation).getByRole('link', { name: copy.pipeline.triage });
   await waitFor(() => {
     expect(pipeline).toHaveAttribute('aria-current', 'page');
   });
-  expect(within(navigation).getByRole('link', { name: copy.lots })).not.toHaveAttribute(
+  expect(within(navigation).getByRole('link', { name: copy.lot.title })).not.toHaveAttribute(
     'aria-current',
   );
 });
@@ -168,12 +174,12 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
   open('/groups/group-one?verdict=worthwhile');
   const navigation = within(appBar()).getByRole('navigation');
   await waitFor(() => {
-    expect(within(navigation).getByRole('link', { name: copy.lots })).toHaveAttribute(
+    expect(within(navigation).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
       'aria-current',
       'page',
     );
   });
-  expect(within(navigation).getByRole('link', { name: copy.triage })).not.toHaveAttribute(
+  expect(within(navigation).getByRole('link', { name: copy.pipeline.triage })).not.toHaveAttribute(
     'aria-current',
   );
 });
@@ -183,22 +189,20 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
   const tabBar = document.querySelector('.tab-bar') ?? document.body;
   const tabs = within(tabBar as HTMLElement).getAllByRole('link');
   expect(tabs.map((tab) => tab.textContent)).toEqual([
-    copy.lots,
-    copy.triage,
-    copy.bids,
-    copy.myGroups,
-    copy.imports,
+    copy.lot.title,
+    copy.pipeline.triage,
+    copy.bid.title,
+    copy.group.title,
+    copy.import.title,
   ]);
   await waitFor(() => {
-    expect(within(tabBar as HTMLElement).getByRole('link', { name: copy.bids })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(
+      within(tabBar as HTMLElement).getByRole('link', { name: copy.bid.title }),
+    ).toHaveAttribute('aria-current', 'page');
   });
-  expect(within(tabBar as HTMLElement).getByRole('link', { name: copy.myGroups })).toHaveAttribute(
-    'href',
-    '/groups',
-  );
+  expect(
+    within(tabBar as HTMLElement).getByRole('link', { name: copy.group.title }),
+  ).toHaveAttribute('href', '/groups');
 });
 
 test('switches the group from the selector beside the brand and keeps the screen', async () => {
@@ -222,7 +226,7 @@ test('switches the group from the selector beside the brand and keeps the screen
   expect(screen.getByRole('menuitem', { name: familyGroupName })).not.toHaveAttribute(
     'aria-current',
   );
-  expect(screen.getByRole('menuitem', { name: copy.seeAllGroups })).toHaveAttribute(
+  expect(screen.getByRole('menuitem', { name: copy.group.seeAll })).toHaveAttribute(
     'href',
     '/groups',
   );
@@ -260,7 +264,7 @@ test('puts the vocabulary in the account menu on a small screen', async () => {
   open('/nowhere');
   const avatar = await within(appBar()).findByText('OW');
   fireEvent.click(avatar.closest('button') ?? avatar);
-  const vocabulary = await screen.findByRole('link', { name: copy.vocabulary });
+  const vocabulary = await screen.findByRole('link', { name: copy.vocabulary.title });
   expect(vocabulary).toHaveAttribute('href', '/vocabulary');
   fireEvent.click(vocabulary);
 });
@@ -269,10 +273,10 @@ test('shows a strip while the device is offline', async () => {
   serveLocalWorker();
   const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   open('/nowhere');
-  await expect(screen.findByText(copy.offlineText)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.app.offlineText)).resolves.toBeVisible();
   online.mockReturnValue(true);
   fireEvent(window, new Event('online'));
   await waitFor(() => {
-    expect(screen.queryByText(copy.offlineText)).toBeNull();
+    expect(screen.queryByText(copy.app.offlineText)).toBeNull();
   });
 });

@@ -34,46 +34,62 @@ enum AssumptionUnit {
 }
 
 const assumptionFields: readonly AssumptionField[] = [
-  { label: copy.targetReturn, name: 'targetReturnInBasisPoints', unit: AssumptionUnit.PERCENT },
-  { label: copy.appraisalShare, name: 'appraisalShareInBasisPoints', unit: AssumptionUnit.PERCENT },
-  { label: copy.monthsToSale, name: 'monthsToSale', unit: AssumptionUnit.MONTHS },
   {
-    label: copy.assumedCommission,
+    label: copy.verdict.targetReturn,
+    name: 'targetReturnInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
+  {
+    label: copy.lot.appraisalShare,
+    name: 'appraisalShareInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
+  { label: copy.scenario.monthsToSale, name: 'monthsToSale', unit: AssumptionUnit.MONTHS },
+  {
+    label: copy.assumption.commission,
     name: 'auctioneerCommissionInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
   {
-    label: copy.assumedTransferTax,
+    label: copy.assumption.transferTax,
     name: 'propertyTransferTaxInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.assumedDeed, name: 'deedAndRegistrationInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumption.deed, name: 'deedAndRegistrationInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumedLegalAdvisory,
+    label: copy.assumption.legalAdvisory,
     name: 'legalAdvisoryInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-  { label: copy.assumedDocuments, name: 'documentsInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumption.documents, name: 'documentsInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumedRenovationPerSquareMeter,
+    label: copy.assumption.renovationPerSquareMeter,
     name: 'renovationPerSquareMeterInCents',
     unit: AssumptionUnit.MONEY,
   },
-  { label: copy.assumedRenovation, name: 'renovationInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumption.renovation, name: 'renovationInCents', unit: AssumptionUnit.MONEY },
   {
-    label: copy.assumedCondominiumFee,
+    label: copy.assumption.condominiumFee,
     name: 'condominiumFeePerMonthInCents',
     unit: AssumptionUnit.MONEY,
   },
   {
-    label: copy.assumedPropertyTax,
+    label: copy.assumption.propertyTax,
     name: 'municipalPropertyTaxPerMonthInCents',
     unit: AssumptionUnit.MONEY,
   },
-  { label: copy.assumedEviction, name: 'evictionInCents', unit: AssumptionUnit.MONEY },
-  { label: copy.assumedEvictionFees, name: 'evictionFeesInCents', unit: AssumptionUnit.MONEY },
-  { label: copy.assumedBrokerage, name: 'brokerageInBasisPoints', unit: AssumptionUnit.PERCENT },
-  { label: copy.assumedIncomeTax, name: 'incomeTaxInBasisPoints', unit: AssumptionUnit.PERCENT },
+  { label: copy.assumption.eviction, name: 'evictionInCents', unit: AssumptionUnit.MONEY },
+  { label: copy.assumption.evictionFees, name: 'evictionFeesInCents', unit: AssumptionUnit.MONEY },
+  {
+    label: copy.assumption.brokerage,
+    name: 'brokerageInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
+  {
+    label: copy.assumption.incomeTax,
+    name: 'incomeTaxInBasisPoints',
+    unit: AssumptionUnit.PERCENT,
+  },
 ];
 
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
@@ -97,17 +113,17 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
       action={
         props.view.isAdmin ? (
           <FormDialog
-            doneText={copy.assumptionsSaved}
+            doneText={copy.assumption.saved}
             isOpen={isOpen}
             isSaving={action.isSaving()}
             onOpenChange={setIsOpen}
             onSubmit={submit}
             problems={action.problems()}
             route={AdminAction.ASSUMPTIONS}
-            submitLabel={copy.save}
-            title={copy.editAssumptions}
+            submitLabel={copy.action.save}
+            title={copy.assumption.edit}
             triggerIcon={PenIcon}
-            triggerLabel={copy.editAssumptions}
+            triggerLabel={copy.assumption.edit}
             triggerSize={ButtonSize.SMALL}
           >
             <FieldRow>
@@ -122,23 +138,27 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
                 />
               ))}
             </FieldRow>
-            <Fieldset legend={copy.assumptionsCityPrices}>
+            <Fieldset legend={copy.assumption.cityPrices}>
               {[...saved.cityPrices, null].map((price) => (
                 <FieldRow key={contentKey(price)}>
-                  <TextField defaultValue={price?.city ?? ''} label={copy.city} name="pricedCity" />
+                  <TextField
+                    defaultValue={price?.city ?? ''}
+                    label={copy.address.city}
+                    name="pricedCity"
+                  />
                   <TextField
                     defaultValue={price?.state ?? ''}
-                    label={copy.state}
+                    label={copy.address.state}
                     name="pricedState"
                   />
                   <TextField
                     defaultValue={price?.neighborhood ?? ''}
-                    label={copy.neighborhood}
+                    label={copy.address.neighborhood}
                     name="pricedNeighborhood"
                   />
                   <MoneyField
                     defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                    label={copy.pricePerSquareMeter}
+                    label={copy.common.pricePerSquareMeter}
                     name="cityPricePerSquareMeter"
                   />
                 </FieldRow>
@@ -148,11 +168,11 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         ) : null
       }
       look={PanelStyle.PLAIN}
-      title={copy.assumptions}
+      title={copy.assumption.title}
     >
       <Paragraph size={TextSize.SMALL}>{assumedLotText(props.view.assumedLotCount)}</Paragraph>
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {copy.assumptionsHelp}
+        {copy.assumption.help}
       </Paragraph>
       <FigureList
         figures={assumptionFields

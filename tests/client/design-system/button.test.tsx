@@ -6,8 +6,8 @@ import { CloseIcon } from '#source/client/design-system/icon';
 
 test('shows a button as busy while the work its click started is running', async () => {
   const { promise, resolve } = Promise.withResolvers<boolean>();
-  render(<Button onClick={async () => promise}>{copy.join}</Button>);
-  const button = screen.getByRole('button', { name: copy.join });
+  render(<Button onClick={async () => promise}>{copy.deal.join}</Button>);
+  const button = screen.getByRole('button', { name: copy.deal.join });
   expect(button).not.toHaveAttribute('aria-busy', 'true');
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-busy', 'true');
@@ -20,8 +20,8 @@ test('shows a button as busy while the work its click started is running', async
 });
 
 test('leaves a button idle when its click does no waiting', () => {
-  render(<Button onClick={() => true}>{copy.join}</Button>);
-  const button = screen.getByRole('button', { name: copy.join });
+  render(<Button onClick={() => true}>{copy.deal.join}</Button>);
+  const button = screen.getByRole('button', { name: copy.deal.join });
   fireEvent.click(button);
   expect(button).toBeEnabled();
 });
@@ -31,12 +31,12 @@ test('shows an icon button as busy while its click is running', async () => {
   render(
     <IconButton
       icon={CloseIcon}
-      label={copy.remove}
+      label={copy.action.remove}
       onClick={async () => promise}
       shape={IconButtonShape.SQUARE}
     />,
   );
-  const button = screen.getByRole('button', { name: copy.remove });
+  const button = screen.getByRole('button', { name: copy.action.remove });
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-busy', 'true');
   resolve(true);

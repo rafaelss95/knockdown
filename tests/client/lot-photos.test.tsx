@@ -30,7 +30,7 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
   const open = await screen.findByRole('button', { name: 'Ver a foto' });
   expect(screen.getByText('1 / 1')).toBeVisible();
   fireEvent.click(open);
-  const viewer = await loadedDialog(await screen.findByRole('dialog', { name: copy.lotPhotos }));
+  const viewer = await loadedDialog(await screen.findByRole('dialog', { name: copy.photo.title }));
   expect(within(viewer).getByText(/^foto da CAIXA · lida em \d{2}\/\d{2}$/u)).toBeVisible();
   expect(within(viewer).getByRole('img')).toHaveAttribute('src', PHOTO_LINK);
 });

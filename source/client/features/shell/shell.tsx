@@ -57,7 +57,7 @@ export function Shell(props: ShellProps): ReactNode {
       <AppShell
         appBar={showsNavigation ? <ShellBar /> : null}
         banner={<OfflineStrip />}
-        skipText={copy.skipLink}
+        skipText={copy.app.skipLink}
         tabBar={
           showsNavigation ? (
             <TabBar>
@@ -85,7 +85,7 @@ function ShellBar(): ReactNode {
         <>
           <ThemeToggle />
           {isSmallScreen ? null : (
-            <IconLink href={vocabularyPath()} icon={BookIcon} label={copy.vocabulary} />
+            <IconLink href={vocabularyPath()} icon={BookIcon} label={copy.vocabulary.title} />
           )}
           <NotificationBell />
           <AccountMenu />
@@ -96,7 +96,7 @@ function ShellBar(): ReactNode {
           <BrandLink
             href={groupId == null ? homePath() : groupLotsPath(groupId)}
             mark={<BrandMark />}
-            name={copy.productName}
+            name={copy.app.productName}
           />
           <GroupSelector />
           <GroupNavigation look={NavigationLook.HEADER} />
@@ -111,7 +111,7 @@ function OfflineStrip(): ReactNode {
   if (isOnline) {
     return null;
   }
-  return <OfflineBanner>{copy.offlineText}</OfflineBanner>;
+  return <OfflineBanner>{copy.app.offlineText}</OfflineBanner>;
 }
 
 function useShellGroupId(): string | null {
@@ -143,22 +143,22 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
     {
       href: pathFor(groupLotsPath),
       isCurrent: isOnList || isOnLot || isOnNewLot,
-      label: copy.lots,
+      label: copy.lot.title,
     },
-    { href: pathFor(pipelinePath), isCurrent: isOnBoard, label: copy.triage },
-    { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bids },
+    { href: pathFor(pipelinePath), isCurrent: isOnBoard, label: copy.pipeline.triage },
+    { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bid.title },
   ];
-  const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.myGroups };
+  const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.group.title };
   return (
     <Navigation
-      label={copy.navigation}
+      label={copy.app.navigation}
       links={
         groupId == null
           ? [groupsLink]
           : [
               ...links,
               groupsLink,
-              { href: pathFor(importPath), isCurrent: isOnImport, label: copy.imports },
+              { href: pathFor(importPath), isCurrent: isOnImport, label: copy.import.title },
             ]
       }
       look={props.look}
@@ -196,7 +196,7 @@ function GroupSelector(): ReactNode {
       ))}
       <MenuSeparator />
       <MenuLink href={groupsPath()} isQuiet trailingIcon={ArrowRightIcon}>
-        {copy.seeAllGroups}
+        {copy.group.seeAll}
       </MenuLink>
     </Menu>
   );
@@ -216,10 +216,10 @@ function ThemeToggle(): ReactNode {
   return (
     <IconButton
       icon={isDarkShown(theme) ? SunIcon : MoonIcon}
-      label={copy.theme}
+      label={copy.theme.title}
       onClick={() => chooseTheme(toggledTheme(theme))}
       shape={IconButtonShape.SQUARE}
-      tooltip={copy.theme}
+      tooltip={copy.theme.title}
     />
   );
 }

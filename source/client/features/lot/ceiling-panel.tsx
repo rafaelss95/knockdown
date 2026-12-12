@@ -15,16 +15,16 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
     return member == null ? [] : [member];
   });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.ceiling}>
+    <Panel look={PanelStyle.PLAIN} title={copy.verdict.ceiling}>
       <DefinitionList look={DefinitionLook.ROWS}>
         <CeilingRow
-          label={copy.ceilingToday}
-          note={plan == null ? copy.calculationPending : bindingLabel(plan.bindingLimit)}
+          label={copy.verdict.ceilingToday}
+          note={plan == null ? copy.verdict.calculationPending : bindingLabel(plan.bindingLimit)}
           value={formatMoney(analysis.ceilingInCents)}
         />
         {limiting.length === 0 ? null : (
           <CeilingRow
-            label={copy.whoBinds}
+            label={copy.deal.whoBinds}
             note={limiting
               .map((member) =>
                 pocketBindingText(
@@ -39,12 +39,12 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
         {plan == null ? null : (
           <>
             <CeilingRow
-              label={copy.pocketCeiling}
+              label={copy.verdict.pocketCeiling}
               note={null}
               value={formatMoney(plan.pocketCeilingInCents)}
             />
             <CeilingRow
-              label={copy.pocketBidLimit}
+              label={copy.verdict.pocketBidLimit}
               note={null}
               value={formatMoney(plan.pocketBidLimitInCents)}
             />

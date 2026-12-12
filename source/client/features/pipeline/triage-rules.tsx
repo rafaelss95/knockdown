@@ -68,9 +68,9 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
       onBlockedClose={() => setIsAsking(true)}
       onClose={() => setIsEdited(false)}
       route="triage-rules"
-      title={copy.rulesAndAutomation}
+      title={copy.pipeline.rulesAndAutomation}
       triggerIcon={ListChecksIcon}
-      triggerLabel={copy.rulesAndAutomation}
+      triggerLabel={copy.pipeline.rulesAndAutomation}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
@@ -137,7 +137,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     });
     if (isSaved) {
       props.onClose();
-      notify(copy.rulesSaved);
+      notify(copy.pipeline.rulesSaved);
     }
   };
   return (
@@ -145,17 +145,17 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
       actions={
         <>
           <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
-            {copy.cancel}
+            {copy.action.cancel}
           </Button>
           <Button isBusy={action.isSaving()} isSubmit>
-            {copy.save}
+            {copy.action.save}
           </Button>
         </>
       }
       onEdit={props.onEdit}
       onSubmit={(event) => void submit(event)}
     >
-      <FormSection title={copy.columnRules}>
+      <FormSection title={copy.pipeline.columnRules}>
         <Accordion
           entries={pipelineColumns.map((column) => ({
             content: (
@@ -171,7 +171,7 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
           }))}
         />
       </FormSection>
-      <FormSection title={copy.groupVote}>
+      <FormSection title={copy.decision.groupVote}>
         {props.view.details.rules.map((item) => (
           <SelectField
             defaultValue={item.rule}
@@ -222,45 +222,53 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
     );
   return (
     <FormDialog
-      doneText={copy.savedSearchUpdated}
+      doneText={copy.search.updated}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
       route="saved-search"
-      submitLabel={copy.save}
-      title={copy.editSavedSearch}
-      triggerLabel={copy.editSavedSearch}
+      submitLabel={copy.action.save}
+      title={copy.search.edit}
+      triggerLabel={copy.search.edit}
       triggerRow={{
         note: pipelineRuleLabel(PipelineColumn.DISCOVERED),
-        title: copy.savedSearch,
+        title: copy.search.label,
         value: places.length === 0 ? '-' : places.join(', '),
       }}
     >
       <FieldRow>
-        <TextField defaultValue={search.states.join(', ')} label={copy.states} name="states" />
-        <TextField defaultValue={search.cities.join(', ')} label={copy.cities} name="cities" />
+        <TextField
+          defaultValue={search.states.join(', ')}
+          label={copy.address.states}
+          name="states"
+        />
+        <TextField
+          defaultValue={search.cities.join(', ')}
+          label={copy.address.cities}
+          name="cities"
+        />
       </FieldRow>
       <CheckboxGroupField
         defaultValues={search.kinds}
-        label={copy.kinds}
+        label={copy.property.kinds}
         name="kinds"
         options={kindOptions}
       />
       <CheckboxGroupField
         defaultValues={search.saleTypes}
-        label={copy.saleTypes}
+        label={copy.saleTerms.types}
         name="saleTypes"
         options={saleTypeOptions}
       />
       <FieldRow>
         <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          label={copy.maximumPrice}
+          label={copy.filter.maximumPriceShort}
           name="maximumPrice"
         />
         <PercentField
           defaultValue={basisPointsToField(search.minimumDiscountInBasisPoints)}
-          label={copy.minimumDiscount}
+          label={copy.filter.minimumDiscount}
           name="minimumDiscount"
         />
       </FieldRow>

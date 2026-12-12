@@ -15,11 +15,11 @@ export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
     <FieldRow>
       <SelectField
         defaultValue={props.evidenceClass}
-        label={copy.evidence}
+        label={copy.review.evidence}
         name="evidence"
         options={evidenceOptions}
       />
-      <TextField defaultValue={props.source} label={copy.source} name="source" />
+      <TextField defaultValue={props.source} label={copy.lot.source} name="source" />
     </FieldRow>
   );
 }

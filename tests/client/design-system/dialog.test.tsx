@@ -13,17 +13,22 @@ test('opens a dialog as a bottom sheet on a small screen and closes it from insi
   smallScreen();
   const closed = vi.fn<() => void>();
   render(
-    <Dialog onClose={closed} route={PLAIN_ROUTE} title={copy.addDebt} triggerLabel={copy.move}>
+    <Dialog
+      onClose={closed}
+      route={PLAIN_ROUTE}
+      title={copy.debt.add}
+      triggerLabel={copy.action.move}
+    >
       {(close) => (
         <button onClick={close} type="button">
-          {copy.save}
+          {copy.action.save}
         </button>
       )}
     </Dialog>,
   );
-  fireEvent.click(screen.getByRole('button', { name: copy.move }));
-  const dialog = await screen.findByRole('dialog', { name: copy.addDebt });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.move }));
+  const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -37,16 +42,16 @@ test('shows a controlled dialog and a sheet on a small screen', async () => {
   const changed = vi.fn<(isOpen: boolean) => void>();
   render(
     <>
-      <Dialog isOpen onOpenChange={changed} route={PLAIN_ROUTE} title={copy.reason}>
-        <p>{copy.reason}</p>
+      <Dialog isOpen onOpenChange={changed} route={PLAIN_ROUTE} title={copy.common.reason}>
+        <p>{copy.common.reason}</p>
       </Dialog>
-      <Sheet isOpen={false} onOpenChange={changed} route={PLAIN_ROUTE} title={copy.filters}>
-        <p>{copy.filters}</p>
+      <Sheet isOpen={false} onOpenChange={changed} route={PLAIN_ROUTE} title={copy.filter.title}>
+        <p>{copy.filter.title}</p>
       </Sheet>
     </>,
   );
-  const dialog = await screen.findByRole('dialog', { name: copy.reason });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.close }));
+  const dialog = await screen.findByRole('dialog', { name: copy.common.reason });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
   await waitFor(() => {
     expect(changed).toHaveBeenCalledWith(false);
   });
@@ -73,24 +78,24 @@ test('writes an open dialog into the route and closes it from there', async () =
   };
   const { rerender } = render(
     <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
-      <Dialog route={NEW_DEBT_ROUTE} title={copy.addDebt} triggerLabel={copy.addDebt}>
-        <p>{copy.reason}</p>
+      <Dialog route={NEW_DEBT_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
+        <p>{copy.common.reason}</p>
       </Dialog>
     </DialogRouterProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: copy.addDebt }));
+  fireEvent.click(screen.getByRole('button', { name: copy.debt.add }));
   expect(routes).toEqual([NEW_DEBT_ROUTE]);
   expect(registered).toEqual([NEW_DEBT_ROUTE]);
-  await expect(screen.findByRole('dialog', { name: copy.addDebt })).resolves.toBeVisible();
+  await expect(screen.findByRole('dialog', { name: copy.debt.add })).resolves.toBeVisible();
   rerender(
     <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
-      <Dialog route={NEW_DEBT_ROUTE} title={copy.addDebt} triggerLabel={copy.addDebt}>
-        <p>{copy.reason}</p>
+      <Dialog route={NEW_DEBT_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
+        <p>{copy.common.reason}</p>
       </Dialog>
     </DialogRouterProvider>,
   );
-  const dialog = await screen.findByRole('dialog', { name: copy.addDebt });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.close }));
+  const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
   expect(routes).toEqual([]);
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -111,8 +116,8 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   };
   const { rerender } = render(
     <DialogRouterProvider value={router}>
-      <Sheet isOpen={false} onOpenChange={changed} route={MOVE_ROUTE} title={copy.filters}>
-        <p>{copy.filters}</p>
+      <Sheet isOpen={false} onOpenChange={changed} route={MOVE_ROUTE} title={copy.filter.title}>
+        <p>{copy.filter.title}</p>
       </Sheet>
     </DialogRouterProvider>,
   );
@@ -122,12 +127,12 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   expect(router.close).not.toHaveBeenCalled();
   rerender(
     <DialogRouterProvider value={router}>
-      <Sheet isOpen onOpenChange={changed} route={MOVE_ROUTE} title={copy.filters}>
-        <p>{copy.filters}</p>
+      <Sheet isOpen onOpenChange={changed} route={MOVE_ROUTE} title={copy.filter.title}>
+        <p>{copy.filter.title}</p>
       </Sheet>
     </DialogRouterProvider>,
   );
-  await expect(screen.findByRole('dialog', { name: copy.filters })).resolves.toBeVisible();
+  await expect(screen.findByRole('dialog', { name: copy.filter.title })).resolves.toBeVisible();
   expect(opened).toEqual([MOVE_ROUTE]);
   expect(dialogRoute('field', 'floor')).toBe('field.floor');
 });

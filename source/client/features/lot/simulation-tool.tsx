@@ -69,10 +69,14 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
   };
   return (
     <Stack gap={Space.XLARGE}>
-      <PageForm actions={<Button isSubmit>{copy.runSimulation}</Button>} isPlain onSubmit={submit}>
+      <PageForm
+        actions={<Button isSubmit>{copy.scenario.runSimulation}</Button>}
+        isPlain
+        onSubmit={submit}
+      >
         <SelectField
           defaultValue={lot.opportunity.shareMode}
-          label={copy.shareMode}
+          label={copy.deal.shareMode}
           name="shareMode"
           options={shareModeOptions}
         />
@@ -80,12 +84,12 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
           <FieldRow key={row.key}>
             <MoneyField
               defaultValue={row.contribution}
-              label={`${copy.member} ${String(index + 1)} · ${copy.maximumContribution}`}
+              label={`${copy.member.title} ${String(index + 1)} · ${copy.deal.maximumContribution}`}
               name="contribution"
             />
             <PercentField
               defaultValue={row.share}
-              label={`${copy.member} ${String(index + 1)} · ${copy.typedShare}`}
+              label={`${copy.member.title} ${String(index + 1)} · ${copy.deal.typedShare}`}
               name="share"
             />
           </FieldRow>
@@ -100,7 +104,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
 function SimulationResult(props: SimulationResultProps): ReactNode {
   const { plan } = props.simulated;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.simulationResult}>
+    <Panel look={PanelStyle.PLAIN} title={copy.scenario.simulationResult}>
       {props.simulated.problems.length > 0 ? (
         <List gap={Space.LARGE}>
           {props.simulated.problems.map((problem) => (
@@ -116,10 +120,13 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
         <>
           <FigureList
             figures={[
-              { label: copy.bidAmount, value: formatMoney(props.simulated.bidInCents) },
-              { label: copy.pocketCeiling, value: formatMoney(plan.pocketCeilingInCents) },
-              { label: copy.pocketBidLimit, value: formatMoney(plan.pocketBidLimitInCents) },
-              { label: copy.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
+              { label: copy.bid.amount, value: formatMoney(props.simulated.bidInCents) },
+              { label: copy.verdict.pocketCeiling, value: formatMoney(plan.pocketCeilingInCents) },
+              {
+                label: copy.verdict.pocketBidLimit,
+                value: formatMoney(plan.pocketBidLimitInCents),
+              },
+              { label: copy.verdict.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
             ]}
           />
           <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
@@ -134,7 +141,7 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
         </>
       ) : (
         <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-          {copy.calculationPending}
+          {copy.verdict.calculationPending}
         </Paragraph>
       )}
     </Panel>
@@ -174,30 +181,30 @@ function memberLines(plan: GroupPlan): readonly MemberLine[] {
 
 function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLine>[] {
   return [
-    { label: copy.member, value: (line) => `${copy.member} ${String(line.number)}` },
+    { label: copy.member.title, value: (line) => `${copy.member.title} ${String(line.number)}` },
     {
       isNumeric: true,
-      label: copy.shareMode,
+      label: copy.deal.shareMode,
       value: (line) => formatPercent(shares[line.number - 1] ?? null),
     },
     {
       isNumeric: true,
-      label: copy.bidAmount,
+      label: copy.bid.amount,
       value: (line) => formatMoney(line.member.bidShareInCents),
     },
     {
       isNumeric: true,
-      label: copy.cashBeforeSale,
+      label: copy.scenario.cashBeforeSale,
       value: (line) => formatMoney(line.member.cashBeforeSaleInCents),
     },
     {
       isNumeric: true,
-      label: copy.profitShare,
+      label: copy.deal.profitShare,
       value: (line) => formatMoney(line.member.profitShareInCents),
     },
     {
       isNumeric: true,
-      label: copy.shortfall,
+      label: copy.verdict.shortfall,
       value: (line) => formatMoney(line.member.shortfallInCents),
     },
   ];

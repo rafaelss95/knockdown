@@ -9,7 +9,7 @@ export function TargetFields(props: TargetFieldsProps): ReactNode {
   return (
     <PercentField
       defaultValue={basisPointsToField(props.targetReturnInBasisPoints)}
-      label={copy.targetReturn}
+      label={copy.verdict.targetReturn}
       name={TARGET_FIELD}
       placeholder={
         props.suggested == null

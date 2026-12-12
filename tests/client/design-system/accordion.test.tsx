@@ -8,18 +8,18 @@ test('opens several sections of an accordion at once under their headings', asyn
   render(
     <Accordion
       entries={[
-        { content: <p>{copy.reason}</p>, label: copy.filters, value: 'first' },
-        { content: <p>{copy.move}</p>, label: copy.city, value: 'second' },
+        { content: <p>{copy.common.reason}</p>, label: copy.filter.title, value: 'first' },
+        { content: <p>{copy.action.move}</p>, label: copy.address.city, value: 'second' },
       ]}
     />,
   );
-  const first = screen.getByRole('button', { name: copy.filters });
-  const second = screen.getByRole('button', { name: copy.city });
+  const first = screen.getByRole('button', { name: copy.filter.title });
+  const second = screen.getByRole('button', { name: copy.address.city });
   expect(first.closest('h3')).not.toBeNull();
   fireEvent.click(first);
   fireEvent.click(second);
-  await expect(screen.findByText(copy.reason)).resolves.toBeVisible();
-  await expect(screen.findByText(copy.move)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.common.reason)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.action.move)).resolves.toBeVisible();
   expect(first).toHaveAttribute('aria-expanded', 'true');
   expect(second).toHaveAttribute('aria-expanded', 'true');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

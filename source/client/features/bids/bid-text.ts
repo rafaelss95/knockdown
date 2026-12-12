@@ -20,7 +20,9 @@ export function bidTone(progressStatus: BidProgressStatus): BadgeTone {
 
 export function myShareText(item: GroupBid): string {
   if (!item.isInDeal) {
-    return copy.outsideDeal;
+    return copy.deal.outsideDeal;
   }
-  return item.myShareInCents == null ? copy.calculationPending : formatMoney(item.myShareInCents);
+  return item.myShareInCents == null
+    ? copy.verdict.calculationPending
+    : formatMoney(item.myShareInCents);
 }

@@ -28,7 +28,7 @@ async function groupWithLot(): Promise<GroupWithLot> {
 test('drops a parameter that no page reads', async () => {
   const { groupId } = await groupWithLot();
   openApplication(`/groups/${groupId}?foo=bar`);
-  await screen.findByRole('heading', { level: 1, name: copy.lots });
+  await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   await waitFor(() => {
     expect(window.location.search).toBe('');
   });
@@ -37,18 +37,18 @@ test('drops a parameter that no page reads', async () => {
 test('drops a dialog route that no dialog of the page answers to', async () => {
   const { groupId } = await groupWithLot();
   openApplication(`/groups/${groupId}?dialog=nonexistent&dialog=edit-lot`);
-  await screen.findByRole('heading', { level: 1, name: copy.lots });
+  await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   await waitFor(() => {
     expect(window.location.search).toBe('');
   });
-  expect(screen.queryByRole('dialog', { name: new RegExp(`^${copy.editLot}`, 'u') })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: new RegExp(`^${copy.lot.edit}`, 'u') })).toBeNull();
 });
 
 test('keeps a dialog route on the page that has the dialog', async () => {
   const { opportunityId } = await groupWithLot();
   openApplication(`/opportunities/${opportunityId}?dialog=edit-lot&dialog=nonexistent`);
   await expect(
-    screen.findByRole('dialog', { name: new RegExp(`^${copy.editLot}`, 'u') }),
+    screen.findByRole('dialog', { name: new RegExp(`^${copy.lot.edit}`, 'u') }),
   ).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe('?dialog=edit-lot');
@@ -58,7 +58,7 @@ test('keeps a dialog route on the page that has the dialog', async () => {
 test('writes the lot filters back in their canonical form', async () => {
   const { groupId } = await groupWithLot();
   openApplication(`/groups/${groupId}?page=abc&bedrooms=-3&district=Centro&dialog=filters`);
-  await expect(screen.findByRole('dialog', { name: copy.filters })).resolves.toBeVisible();
+  await expect(screen.findByRole('dialog', { name: copy.filter.title })).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe('?neighborhood=Centro&dialog=filters');
   });

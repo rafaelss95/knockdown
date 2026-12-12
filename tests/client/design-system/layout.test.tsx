@@ -26,17 +26,17 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
         isGrowing
         isWrapped
         justify={Justification.BETWEEN}
-        label={copy.filters}
+        label={copy.filter.title}
         smallScreenLayout={SmallScreenLayout.COLUMN}
       >
-        <Paragraph>{copy.reason}</Paragraph>
+        <Paragraph>{copy.common.reason}</Paragraph>
       </Stack>
-      <Stack direction={Direction.COLUMN} element={StackElement.SECTION} label={copy.city}>
-        <Paragraph>{copy.move}</Paragraph>
+      <Stack direction={Direction.COLUMN} element={StackElement.SECTION} label={copy.address.city}>
+        <Paragraph>{copy.action.move}</Paragraph>
       </Stack>
     </>,
   );
-  const row = screen.getByRole('complementary', { name: copy.filters });
+  const row = screen.getByRole('complementary', { name: copy.filter.title });
   expect(row).toHaveAttribute('data-direction', 'row');
   expect(row).toHaveAttribute('data-align', Alignment.CENTER);
   expect(row).toHaveAttribute('data-justify', Justification.BETWEEN);
@@ -44,7 +44,7 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
   expect(row).toHaveAttribute('data-grow', 'true');
   expect(row).toHaveAttribute('data-small-screen', 'column');
   expect(row).toHaveAttribute('data-wrap', 'true');
-  const column = screen.getByRole('region', { name: copy.city });
+  const column = screen.getByRole('region', { name: copy.address.city });
   expect(column).toHaveAttribute('data-direction', Direction.COLUMN);
   expect(column).toHaveAttribute('data-gap', Space.MEDIUM);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -77,22 +77,22 @@ test('names every alignment and element a stack can take', () => {
         </Stack>
       ))}
       <Stack element={StackElement.ASIDE} gap={Space.NONE}>
-        <Paragraph>{copy.reason}</Paragraph>
+        <Paragraph>{copy.common.reason}</Paragraph>
       </Stack>
       <Stack element={StackElement.HEADER} gap={Space.XXSMALL}>
-        <Paragraph>{copy.move}</Paragraph>
+        <Paragraph>{copy.action.move}</Paragraph>
       </Stack>
       <Stack element={StackElement.FOOTER} gap={Space.XSMALL}>
-        <Paragraph>{copy.city}</Paragraph>
+        <Paragraph>{copy.address.city}</Paragraph>
       </Stack>
       <Stack element={StackElement.DIV} gap={Space.SMALL}>
-        <Paragraph>{copy.filters}</Paragraph>
+        <Paragraph>{copy.filter.title}</Paragraph>
       </Stack>
       <Stack gap={Space.XLARGE}>
-        <Paragraph>{copy.loading}</Paragraph>
+        <Paragraph>{copy.app.loading}</Paragraph>
       </Stack>
       <Stack gap={Space.XXLARGE}>
-        <Paragraph>{copy.triage}</Paragraph>
+        <Paragraph>{copy.pipeline.triage}</Paragraph>
       </Stack>
     </>,
   );

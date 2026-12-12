@@ -54,22 +54,24 @@ test('drags a card forward to the column under the pointer', async () => {
   pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
-  await expect(screen.findByText(copy.dropHere)).resolves.toBeVisible();
-  expect(columnNamed(copy.laneAnalysis)).toHaveAttribute('data-drop-target', 'true');
+  await expect(screen.findByText(copy.import.dropHere)).resolves.toBeVisible();
+  expect(columnNamed(copy.pipeline.laneAnalysis)).toHaveAttribute('data-drop-target', 'true');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.pointerUp(window);
   fireEvent.click(handle);
   expect(screen.queryByRole('menu')).toBeNull();
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.laneTriage)).queryByRole('link', { name: containing(sampleAddress) }),
+      within(columnNamed(copy.pipeline.laneTriage)).queryByRole('link', {
+        name: containing(sampleAddress),
+      }),
     ).toBeNull();
   });
   await expect(
     screen.findByText(`Apartamento · ${sampleAddress} foi para Em análise.`),
   ).resolves.toBeDefined();
   await waitFor(() => {
-    expect(screen.queryByText(copy.dropHere)).toBeNull();
+    expect(screen.queryByText(copy.import.dropHere)).toBeNull();
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -92,14 +94,16 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   await waitFor(() => {
     expect(card.style.transform).toContain(`translateX(${String(FAR_IN_PIXELS)}px)`);
   });
-  expect(screen.queryByText(copy.dropHere)).toBeNull();
+  expect(screen.queryByText(copy.import.dropHere)).toBeNull();
   fireEvent.pointerUp(window);
   expect(card).not.toHaveAttribute('data-dragging');
   await waitFor(() => {
     expect(card.style.transform).not.toContain('translateX');
   });
   expect(
-    within(columnNamed(copy.laneTriage)).getByRole('link', { name: containing(sampleAddress) }),
+    within(columnNamed(copy.pipeline.laneTriage)).getByRole('link', {
+      name: containing(sampleAddress),
+    }),
   ).toBeVisible();
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: FAR_IN_PIXELS, clientY: 0 });
@@ -122,7 +126,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
   pointAt('in-analysis');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(window, { clientX: NEAR_IN_PIXELS, clientY: 0 });
-  expect(screen.queryByText(copy.dropHere)).toBeNull();
+  expect(screen.queryByText(copy.import.dropHere)).toBeNull();
   fireEvent.pointerUp(window);
   fireEvent.click(handle);
   fireEvent.click(
@@ -133,19 +137,21 @@ test('asks why before a card is discarded and lists it under Descartados', async
       name: moveReasonQuestion(PipelineColumn.DISCARDED),
     }),
   );
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.move }));
   await expect(
     within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
   ).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(within(dialog).getByLabelText(copy.reason), {
+  fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
     target: { value: 'Ocupado por terceiros' },
   });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.move }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.move }));
   await dialogClosed();
   const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
   fireEvent.click(discarded);
-  const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.discardedLots }));
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.pipeline.discardedLots }),
+  );
   const discardedCard = within(sheet)
     .getByRole('link', { name: containing(sampleAddress) })
     .closest('li');
@@ -169,19 +175,28 @@ test('groups analysis and diligence in one lane and names the stage of each card
   });
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-  ).toEqual([copy.laneTriage, copy.laneAnalysis, copy.laneReady, copy.laneBid]);
-  expect(columnCount(copy.laneAnalysis)).toBe('0');
+  ).toEqual([
+    copy.pipeline.laneTriage,
+    copy.pipeline.laneAnalysis,
+    copy.pipeline.laneReady,
+    copy.pipeline.laneBid,
+  ]);
+  expect(columnCount(copy.pipeline.laneAnalysis)).toBe('0');
   fireEvent.click(handle);
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.laneAnalysis }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.laneAnalysis)).getByText(copy.laneAnalysis, { selector: '.badge' }),
+      within(columnNamed(copy.pipeline.laneAnalysis)).getByText(copy.pipeline.laneAnalysis, {
+        selector: '.badge',
+      }),
     ).toBeVisible();
   });
-  expect(columnCount(copy.laneAnalysis)).toBe('1');
+  expect(columnCount(copy.pipeline.laneAnalysis)).toBe('1');
   expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
-  await expect(screen.findByRole('heading', { name: copy.discardedEmpty })).resolves.toBeVisible();
+  await expect(
+    screen.findByRole('heading', { name: copy.pipeline.discardedEmpty }),
+  ).resolves.toBeVisible();
   expect(screen.getByText(/podem? trazer qualquer um de volta/u)).toBeVisible();
 });
 
@@ -194,7 +209,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   });
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
-  const menu = await screen.findByRole('menu', { name: copy.moveTo });
+  const menu = await screen.findByRole('menu', { name: copy.action.moveTo });
   expect(
     within(menu).queryByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
   ).toBeNull();
@@ -212,7 +227,7 @@ test('moves a card without dragging and puts it back when the move fails', async
       name: moveReasonQuestion(PipelineColumn.DISCARDED),
     }),
   );
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.cancel }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
   vi.stubGlobal(
     'fetch',
@@ -221,10 +236,12 @@ test('moves a card without dragging and puts it back when the move fails', async
     }),
   );
   fireEvent.click(handle);
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.laneAnalysis }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.laneTriage)).getByRole('link', { name: containing(sampleAddress) }),
+      within(columnNamed(copy.pipeline.laneTriage)).getByRole('link', {
+        name: containing(sampleAddress),
+      }),
     ).toBeVisible();
   });
   await expect(shownToast()).resolves.toBeVisible();
@@ -234,9 +251,9 @@ test('shows the rules of each column and edits the saved search and the group vo
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  await screen.findByRole('button', { name: copy.rulesAndAutomation });
-  const rules = await openDialog(document.body, copy.rulesAndAutomation);
-  await expect(within(rules).findByText(copy.columnRules)).resolves.toBeVisible();
+  await screen.findByRole('button', { name: copy.pipeline.rulesAndAutomation });
+  const rules = await openDialog(document.body, copy.pipeline.rulesAndAutomation);
+  await expect(within(rules).findByText(copy.pipeline.columnRules)).resolves.toBeVisible();
   const diligence = within(rules).getByRole('button', {
     name: pipelineColumnLabel(PipelineColumn.DILIGENCE),
   });
@@ -249,8 +266,8 @@ test('shows the rules of each column and edits the saved search and the group vo
   fireEvent.click(
     within(rules).getByRole('button', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
   );
-  const search = await openDialog(rules, /^Busca salva/u, copy.editSavedSearch);
-  fireEvent.input(within(search).getByLabelText(copy.states), {
+  const search = await openDialog(rules, /^Busca salva/u, copy.search.edit);
+  fireEvent.input(within(search).getByLabelText(copy.address.states), {
     target: { value: 'to, pi' },
   });
   fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
@@ -262,46 +279,46 @@ test('shows the rules of each column and edits the saved search and the group vo
   fireEvent.input(within(search).getByLabelText('Preço máximo (R$)'), {
     target: { value: '150.000,00' },
   });
-  fireEvent.click(within(search).getByRole('button', { name: copy.save }));
+  fireEvent.click(within(search).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.editSavedSearch })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.search.edit })).toBeNull();
   });
   await waitFor(() => {
     expect(within(rules).getByRole('button', { name: /^Busca salva/u })).toHaveTextContent(
       `TO, PI, ${sampleCity}, ${otherCity}`,
     );
   });
-  expect(screen.getByRole('dialog', { name: copy.rulesAndAutomation })).toBeVisible();
+  expect(screen.getByRole('dialog', { name: copy.pipeline.rulesAndAutomation })).toBeVisible();
   const [vote] = within(rules).getAllByRole('combobox');
   await chooseOption(vote ?? rules, decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(rules).getByRole('button', { name: copy.save }));
-  await expect(screen.findByText(copy.rulesSaved)).resolves.toBeVisible();
-  const reopened = await openDialog(document.body, copy.rulesAndAutomation);
+  fireEvent.click(within(rules).getByRole('button', { name: copy.action.save }));
+  await expect(screen.findByText(copy.pipeline.rulesSaved)).resolves.toBeVisible();
+  const reopened = await openDialog(document.body, copy.pipeline.rulesAndAutomation);
   const [savedVote] = await within(reopened).findAllByRole('combobox');
   expect(savedVote).toHaveTextContent(decisionRuleLabel(DecisionRule.MAJORITY_OF_SHARES));
-  await chooseOption(savedVote ?? reopened, copy.anyChoice);
-  fireEvent.click(within(reopened).getByRole('button', { name: copy.cancel }));
-  const ask = await screen.findByRole('alertdialog', { name: copy.discardTitle });
-  fireEvent.click(within(ask).getByRole('button', { name: copy.cancel }));
+  await chooseOption(savedVote ?? reopened, copy.filter.anyChoice);
+  fireEvent.click(within(reopened).getByRole('button', { name: copy.action.cancel }));
+  const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
+  fireEvent.click(within(ask).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.discardTitle })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.common.discardTitle })).toBeNull();
   });
-  fireEvent.click(within(reopened).getByRole('button', { name: copy.cancel }));
+  fireEvent.click(within(reopened).getByRole('button', { name: copy.action.cancel }));
   fireEvent.click(
-    within(await screen.findByRole('alertdialog', { name: copy.discardTitle })).getByRole(
+    within(await screen.findByRole('alertdialog', { name: copy.common.discardTitle })).getByRole(
       'button',
-      { name: copy.confirm },
+      { name: copy.action.confirm },
     ),
   );
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.rulesAndAutomation })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.pipeline.rulesAndAutomation })).toBeNull();
   });
-  const third = await openDialog(document.body, copy.rulesAndAutomation);
+  const third = await openDialog(document.body, copy.pipeline.rulesAndAutomation);
   await within(third).findAllByRole('combobox');
-  fireEvent.click(within(third).getByRole('button', { name: copy.save }));
+  fireEvent.click(within(third).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.rulesAndAutomation })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: copy.pipeline.rulesAndAutomation })).toBeNull();
   });
 });
 

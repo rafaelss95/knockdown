@@ -7,13 +7,13 @@ import { markupProblems } from '#tests/client/clean-markup';
 
 test('names a panel region by a title that only screen readers hear', () => {
   render(
-    <Panel isTitleHidden look={PanelStyle.FRAMED} title={copy.verdict}>
-      <Paragraph>{copy.reason}</Paragraph>
+    <Panel isTitleHidden look={PanelStyle.FRAMED} title={copy.verdict.title}>
+      <Paragraph>{copy.common.reason}</Paragraph>
     </Panel>,
   );
-  const region = screen.getByRole('region', { name: copy.verdict });
+  const region = screen.getByRole('region', { name: copy.verdict.title });
   expect(region).toHaveAttribute('data-look', PanelStyle.FRAMED);
-  expect(screen.getByRole('heading', { name: copy.verdict })).toHaveAttribute(
+  expect(screen.getByRole('heading', { name: copy.verdict.title })).toHaveAttribute(
     'data-visibility',
     'reader',
   );

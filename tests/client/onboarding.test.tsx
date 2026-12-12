@@ -26,8 +26,8 @@ test('opens the onboarding from the start page on the first visit', async () => 
   ).resolves.toBeVisible();
   expect(window.location.pathname).toBe('/onboarding');
   expect(screen.getByText('Passo 1 de 4 · Identidade')).toBeVisible();
-  expect(screen.getByText(copy.onboardingInvitation)).toHaveAttribute('data-example', 'true');
-  expect(screen.getByRole('link', { name: copy.signOut })).toHaveAttribute(
+  expect(screen.getByText(copy.onboarding.invitation)).toHaveAttribute('data-example', 'true');
+  expect(screen.getByRole('link', { name: copy.account.signOut })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
   );
@@ -39,16 +39,16 @@ test('walks the four steps and ends on the assumptions of the group', async () =
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
   await screen.findByRole('heading', { name: 'Você entrou no grupo Exemplo' });
-  fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
+  fireEvent.click(screen.getByRole('button', { name: copy.action.continueStep }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: copy.onboardingNextGroups }),
+    screen.findByRole('heading', { level: 1, name: copy.onboarding.nextGroups }),
   ).resolves.toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
-  await screen.findByRole('heading', { level: 1, name: copy.onboardingNextClasses });
-  fireEvent.click(screen.getByRole('button', { name: copy.continueStep }));
-  await screen.findByRole('heading', { level: 1, name: copy.onboardingNextFirstStep });
+  fireEvent.click(screen.getByRole('button', { name: copy.action.continueStep }));
+  await screen.findByRole('heading', { level: 1, name: copy.onboarding.nextClasses });
+  fireEvent.click(screen.getByRole('button', { name: copy.action.continueStep }));
+  await screen.findByRole('heading', { level: 1, name: copy.onboarding.nextFirstStep });
   expect(screen.getByText('Passo 4 de 4 · O primeiro passo')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: copy.openAssumptions }));
+  fireEvent.click(screen.getByRole('button', { name: copy.assumption.open }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
   });
@@ -58,7 +58,7 @@ test('walks the four steps and ends on the assumptions of the group', async () =
 test('skips to the lots of the group and does not open the onboarding again', async () => {
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
-  fireEvent.click(await screen.findByRole('button', { name: copy.onboardingSkip }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.onboarding.skip }));
   await waitFor(() => {
     expect(window.location.pathname).toBe(`/groups/${groupId}`);
   });
@@ -68,12 +68,14 @@ test('skips to the lots of the group and does not open the onboarding again', as
 test('offers to create a group when the person is in none', async () => {
   serveLocalWorker();
   openApplication('/onboarding');
-  await expect(screen.findByRole('heading', { name: copy.firstGroupTitle })).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: copy.createGroupShort })).toHaveAttribute(
+  await expect(
+    screen.findByRole('heading', { name: copy.group.firstGroupTitle }),
+  ).resolves.toBeVisible();
+  expect(screen.getByRole('link', { name: copy.group.createShort })).toHaveAttribute(
     'href',
     '/groups',
   );
-  expect(screen.getByRole('button', { name: copy.joinWithInvite })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: copy.invitation.joinShort })).toHaveAttribute(
     'aria-disabled',
     'true',
   );

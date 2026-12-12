@@ -16,7 +16,7 @@ test('writes paragraphs and inline text on the type scale', () => {
   render(
     <>
       <Paragraph size={TextSize.LARGE} tone={TextTone.SOFT} weight={TextWeight.MEDIUM}>
-        {copy.reason}
+        {copy.common.reason}
       </Paragraph>
       <Text
         isExample
@@ -27,16 +27,16 @@ test('writes paragraphs and inline text on the type scale', () => {
         size={TextSize.TINY}
         tone={TextTone.DEFAULT}
       >
-        {copy.move}
+        {copy.action.move}
       </Text>
     </>,
   );
-  const paragraph = screen.getByText(copy.reason);
+  const paragraph = screen.getByText(copy.common.reason);
   expect(paragraph.tagName).toBe('P');
   expect(paragraph).toHaveAttribute('data-size', TextSize.LARGE);
   expect(paragraph).toHaveAttribute('data-tone', TextTone.SOFT);
   expect(paragraph).toHaveAttribute('data-weight', TextWeight.MEDIUM);
-  const text = screen.getByText(copy.move);
+  const text = screen.getByText(copy.action.move);
   expect(text.tagName).toBe('SPAN');
   expect(text).toHaveAttribute('data-tone', TextTone.DEFAULT);
   expect(text).toHaveAttribute('data-example', 'true');
@@ -73,10 +73,10 @@ test('paints text in every tone of the palette', () => {
 
 test('ranks headings from the page title down and gives them a semibold default', () => {
   const levels = [
-    [HeadingLevel.ONE, copy.filters, TextSize.DISPLAY],
-    [HeadingLevel.TWO, copy.city, TextSize.TITLE],
-    [HeadingLevel.THREE, copy.reason, TextSize.MEDIUM],
-    [HeadingLevel.FOUR, copy.move, TextSize.SMALL],
+    [HeadingLevel.ONE, copy.filter.title, TextSize.DISPLAY],
+    [HeadingLevel.TWO, copy.address.city, TextSize.TITLE],
+    [HeadingLevel.THREE, copy.common.reason, TextSize.MEDIUM],
+    [HeadingLevel.FOUR, copy.action.move, TextSize.SMALL],
   ] as const;
   render(
     <>
@@ -86,7 +86,7 @@ test('ranks headings from the page title down and gives them a semibold default'
         </Heading>
       ))}
       <Heading level={HeadingLevel.TWO} size={TextSize.CAPTION} weight={TextWeight.BOLD}>
-        {copy.loading}
+        {copy.app.loading}
       </Heading>
     </>,
   );
@@ -95,7 +95,7 @@ test('ranks headings from the page title down and gives them a semibold default'
     expect(heading).toHaveAttribute('data-weight', TextWeight.SEMIBOLD);
     expect(heading).toHaveAttribute('id', title);
   }
-  expect(screen.getByRole('heading', { name: copy.loading })).toHaveAttribute(
+  expect(screen.getByRole('heading', { name: copy.app.loading })).toHaveAttribute(
     'data-weight',
     TextWeight.BOLD,
   );

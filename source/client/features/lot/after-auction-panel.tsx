@@ -23,7 +23,7 @@ import { resaleChecklist } from '#source/domain/after-auction';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
   return props.view.afterAuction ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.afterAuction}>
+    <Panel look={PanelStyle.PLAIN} title={copy.checklist.afterAuction}>
       <List gap={Space.LARGE}>
         {props.view.afterAuction.map((entry) => (
           <ListItem key={contentKey(entry)}>
@@ -33,7 +33,7 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
                 <>
                   {' '}
                   <Badge tone={BadgeTone.NEUTRAL}>
-                    {copy.dueOn} {formatCalendarDate(entry.dueOn)}
+                    {copy.debt.dueOn} {formatCalendarDate(entry.dueOn)}
                   </Badge>
                 </>
               ) : null}
@@ -44,14 +44,14 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
           </ListItem>
         ))}
       </List>
-      <Subheading>{copy.resaleChecklist}</Subheading>
+      <Subheading>{copy.checklist.resale}</Subheading>
       <List gap={Space.LARGE}>
         {resaleChecklist.map((document) => (
           <ListItem key={document}>{resaleDocumentLabel(document)}</ListItem>
         ))}
       </List>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-        {copy.afterAuctionNote}
+        {copy.checklist.afterAuctionNote}
       </Paragraph>
     </Panel>
   ) : null;

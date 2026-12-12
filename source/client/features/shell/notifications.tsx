@@ -90,7 +90,7 @@ export function NotificationBell(): ReactNode {
         label={notificationsLabel(unreadCount)}
         onClick={() => setIsOpen(true)}
         shape={IconButtonShape.SQUARE}
-        tooltip={copy.notifications}
+        tooltip={copy.notification.title}
       />
       <Sheet
         headAction={
@@ -100,14 +100,14 @@ export function NotificationBell(): ReactNode {
               size={ButtonSize.SMALL}
               tone={ButtonTone.TEXT}
             >
-              {copy.markAllRead}
+              {copy.notification.markAllRead}
             </Button>
           )
         }
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         route={NOTIFICATIONS_ROUTE}
-        title={copy.notifications}
+        title={copy.notification.title}
       >
         <NotificationList entries={view?.entries ?? []} onView={setView} />
       </Sheet>
@@ -136,7 +136,7 @@ function NotificationList(props: NotificationListProps): ReactNode {
   if (props.entries.length === 0) {
     return (
       <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
-        {copy.emptyNotifications}
+        {copy.notification.empty}
       </Paragraph>
     );
   }
@@ -178,17 +178,17 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
               size={ButtonSize.SMALL}
               tone={ButtonTone.SECONDARY}
             >
-              {copy.undo}
+              {copy.action.undo}
             </Button>
           )}
           <IconButton
             icon={isUnread ? CheckIcon : CircleDotIcon}
-            label={`${isUnread ? copy.markRead : copy.markUnread}: ${title}`}
+            label={`${isUnread ? copy.notification.markRead : copy.notification.markUnread}: ${title}`}
             onClick={async () =>
               isUnread ? markRead() : props.onView(await unreadNotification(activityNumber))
             }
             shape={IconButtonShape.SQUARE}
-            tooltip={isUnread ? copy.markRead : copy.markUnread}
+            tooltip={isUnread ? copy.notification.markRead : copy.notification.markUnread}
           />
         </>
       }

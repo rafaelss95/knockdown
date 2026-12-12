@@ -8,7 +8,7 @@ export function DocumentsFields(props: DocumentsFieldsProps): ReactNode {
       {props.documents.map((document) => (
         <LinkField
           defaultValue={document.link}
-          hint={copy.documentLinkHint}
+          hint={copy.common.documentLinkHint}
           key={document.name}
           label={document.label}
           name={document.name}

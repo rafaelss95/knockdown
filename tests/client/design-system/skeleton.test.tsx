@@ -21,7 +21,10 @@ test('draws the header, the lead sections, and the table head the screen will sh
       variant={SkeletonVariant.TABLE}
     />,
   );
-  expect(screen.getByRole('status', { name: copy.loading })).toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByRole('status', { name: copy.app.loading })).toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
   expect(container.querySelector('.page-header .page-title')).not.toBeNull();
   const sizes = [...container.querySelectorAll('.skeleton > .skeleton-bar')].map((bar) =>
     bar.getAttribute('data-size'),

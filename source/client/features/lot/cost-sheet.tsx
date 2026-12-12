@@ -57,7 +57,7 @@ export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>
     props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.costSheet}>
+    <Panel look={PanelStyle.PLAIN} title={copy.cost.sheet}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
@@ -84,7 +84,7 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
         onView={props.onView}
         opportunityId={props.opportunityId}
         row={{
-          badge: props.line.isItemized ? copy.partOfAggregate : null,
+          badge: props.line.isItemized ? copy.cost.partOfAggregate : null,
           fill: evidenceFill(props.line.evidence.evidenceClass),
           note: [
             costGroupLabel(props.line.group),
@@ -95,7 +95,7 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
           title: props.line.label,
           value:
             props.amountInCents == null
-              ? copy.calculationPending
+              ? copy.verdict.calculationPending
               : formatMoney(props.amountInCents),
         }}
       />
@@ -112,7 +112,7 @@ function DebtCostLine(props: DebtCostLineProps): ReactNode {
   return (
     <ListItem>
       <Paragraph size={TextSize.SMALL}>
-        <Text weight={TextWeight.SEMIBOLD}>{copy.buyerDebts}</Text>{' '}
+        <Text weight={TextWeight.SEMIBOLD}>{copy.debt.buyerTitle}</Text>{' '}
         <Text tone={TextTone.SOFT}>
           {costGroupLabel(props.line.group)} · {evidenceLabel(props.line.evidence.evidenceClass)}
         </Text>{' '}
@@ -127,9 +127,9 @@ function AggregateNote(props: AggregateNoteProps): ReactNode {
     case CostLineKind.AGGREGATE:
       return (
         <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-          {copy.aggregateTotal} {formatMoney(props.line.amountInCents)} · {copy.aggregateItemized}{' '}
-          {formatMoney(props.itemizedInCents)} · {copy.aggregateLeft}{' '}
-          {formatMoney(props.amountInCents)}
+          {copy.cost.aggregateTotal} {formatMoney(props.line.amountInCents)} ·{' '}
+          {copy.cost.aggregateItemized} {formatMoney(props.itemizedInCents)} ·{' '}
+          {copy.cost.aggregateLeft} {formatMoney(props.amountInCents)}
         </Paragraph>
       );
     case CostLineKind.FIXED:
@@ -146,7 +146,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
   const { line } = props;
   return (
     <FormDialog
-      doneText={copy.costLineSaved}
+      doneText={copy.cost.lineSaved}
       isSaving={action.isSaving()}
       onSubmit={async (form) =>
         action.run(async () =>
@@ -162,27 +162,32 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
             onClick={() => action.run(async () => removeCostLine(props.opportunityId, line.id))}
             tone={ButtonTone.SECONDARY}
           >
-            {copy.remove}
+            {copy.action.remove}
           </Button>
         )
       }
-      submitLabel={copy.save}
-      title={line?.label ?? copy.addCostLine}
+      submitLabel={copy.action.save}
+      title={line?.label ?? copy.cost.addLine}
       triggerIcon={PlusIcon}
-      triggerLabel={copy.addCostLine}
+      triggerLabel={copy.cost.addLine}
       triggerRow={props.row}
     >
-      <TextField defaultValue={line?.label ?? ''} isRequired label={copy.label} name="label" />
+      <TextField
+        defaultValue={line?.label ?? ''}
+        isRequired
+        label={copy.common.label}
+        name="label"
+      />
       <FieldRow>
         <SelectField
           defaultValue={line?.group ?? CostGroup.ACQUISITION}
-          label={copy.costGroup}
+          label={copy.cost.group}
           name="group"
           options={groupOptions}
         />
         <SelectField
           defaultValue={line?.kind ?? CostLineKind.FIXED}
-          label={copy.formula}
+          label={copy.scenario.formula}
           name="kind"
           options={kindOptions}
         />
@@ -190,12 +195,12 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       <FieldRow>
         <DecimalField
           defaultValue={line == null ? '' : parameterText(line)}
-          label={`${copy.amount} / ${copy.rate}`}
+          label={`${copy.common.amount} / ${copy.common.rate}`}
           name="parameter"
         />
         <SelectField
           defaultValue={line?.timing ?? CostTiming.BEFORE_SALE}
-          label={copy.timing}
+          label={copy.cost.timing}
           name="timing"
           options={timingOptions}
         />
@@ -206,7 +211,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       />
       <CheckboxField
         isDefaultChecked={line?.isItemized === true}
-        label={copy.partOfAggregate}
+        label={copy.cost.partOfAggregate}
         name="itemized"
         value="yes"
       />

@@ -6,12 +6,12 @@ import { PercentField } from '#source/client/design-system/percent-field';
 test('keeps a percentage from 0 to 100 with two decimals at most', () => {
   render(
     <>
-      <PercentField label={copy.typedShare} name="share" />
-      <PercentField label={copy.targetReturn} name="target" value="12,345" />
+      <PercentField label={copy.deal.typedShare} name="share" />
+      <PercentField label={copy.verdict.targetReturn} name="target" value="12,345" />
     </>,
   );
-  expect(screen.getByLabelText(copy.targetReturn)).toHaveValue('12,34');
-  const field = screen.getByLabelText(copy.typedShare);
+  expect(screen.getByLabelText(copy.verdict.targetReturn)).toHaveValue('12,34');
+  const field = screen.getByLabelText(copy.deal.typedShare);
   fireEvent.input(field, { target: { value: '150' } });
   expect(field).toHaveValue('100');
   fireEvent.input(field, { target: { value: '100,5' } });

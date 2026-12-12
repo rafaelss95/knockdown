@@ -23,7 +23,7 @@ export function NewLotScreen(): ReactNode {
   const notify = useNotify();
   const [isSaving, setIsSaving] = useState(false);
   const [isLinkEntry, setIsLinkEntry] = useState(true);
-  usePageTitle(copy.addOpportunity);
+  usePageTitle(copy.lot.add);
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     if (isLinkEntry) {
@@ -33,7 +33,7 @@ export function NewLotScreen(): ReactNode {
     setIsSaving(true);
     try {
       const created = await createLot(params.groupId ?? '', newLotFrom(form));
-      notify(copy.opportunityAdded);
+      notify(copy.lot.added);
       navigate(lotPath(created.opportunity.id));
     } catch (error) {
       setProblems(problemsOf(error));
@@ -42,11 +42,11 @@ export function NewLotScreen(): ReactNode {
   };
   return (
     <>
-      <PageHeader subtitle={copy.addOpportunityHelp} title={copy.addOpportunity} />
+      <PageHeader subtitle={copy.lot.addHelp} title={copy.lot.add} />
       <PageForm
         actions={
           <Button isBusy={isSaving} isSubmit>
-            {copy.save}
+            {copy.action.save}
           </Button>
         }
         onSubmit={submit}

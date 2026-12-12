@@ -40,7 +40,7 @@ const progressStatusOptions = [BidProgressStatus.PLANNED, BidProgressStatus.PLAC
   }),
 );
 const paymentOptions = [
-  { label: copy.blankChoice, value: '' },
+  { label: copy.common.blankChoice, value: '' },
   ...Object.values(PaymentMethod).map((method) => ({
     label: paymentMethodLabel(method),
     value: method,
@@ -101,9 +101,9 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
           onClose={() => setPending(null)}
           onOpenChange={props.onRecordingChange}
           route="new-bid"
-          title={copy.recordBid}
+          title={copy.bid.record}
           triggerIcon={PlusIcon}
-          triggerLabel={copy.recordBid}
+          triggerLabel={copy.bid.record}
           triggerSize={ButtonSize.SMALL}
           triggerTone={ButtonTone.PRIMARY}
         >
@@ -113,10 +113,10 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
                 actions={
                   <>
                     <Button onClick={close} tone={ButtonTone.SECONDARY}>
-                      {copy.cancel}
+                      {copy.action.cancel}
                     </Button>
                     <Button isBusy={action.isSaving()} isSubmit>
-                      {copy.save}
+                      {copy.action.save}
                     </Button>
                   </>
                 }
@@ -148,7 +148,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
         </Dialog>
       }
       look={PanelStyle.PLAIN}
-      title={copy.lotBids}
+      title={copy.bid.lotTitle}
     >
       <ProblemList problems={listAction.problems()} />
       {props.view.bids.length === 0 ? null : (
@@ -177,7 +177,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
 function BidFields(props: BidFieldsProps): ReactNode {
   const stageCount = Math.max(props.view.saleTerms.stages.length, DEFAULT_STAGE_COUNT);
   const stageOptions = [
-    { label: copy.blankChoice, value: '' },
+    { label: copy.common.blankChoice, value: '' },
     ...Array.from({ length: stageCount }, (_, index) => ({
       label: stageLabel(index + 1),
       value: String(index + 1),
@@ -189,28 +189,28 @@ function BidFields(props: BidFieldsProps): ReactNode {
       <MoneyField
         defaultValue={centsToField(props.view.analysis.bidInCents)}
         isRequired
-        label={copy.bidAmount}
+        label={copy.bid.amount}
         name="amount"
       />
       <FieldRow>
         <SelectField
           defaultValue={BidProgressStatus.PLANNED}
-          label={copy.bidProgressStatus}
+          label={copy.bid.progressStatus}
           name="progressStatus"
           options={progressStatusOptions}
         />
         <SelectField
           defaultValue={upcomingStageNumber == null ? '' : String(upcomingStageNumber)}
-          label={copy.auctionStage}
+          label={copy.auction.stage}
           name="stage"
           options={stageOptions}
         />
       </FieldRow>
       <FieldRow>
-        <MoneyField label={copy.deposit} name="deposit" />
+        <MoneyField label={copy.bid.deposit} name="deposit" />
         <SelectField
           defaultValue=""
-          label={copy.paymentMethod}
+          label={copy.bid.paymentMethod}
           name="paymentMethod"
           options={paymentOptions}
         />
@@ -222,19 +222,19 @@ function BidFields(props: BidFieldsProps): ReactNode {
 function BidConfirmation(props: BidConfirmationProps): ReactNode {
   const terms = bidTermsText(props.bid.terms);
   return (
-    <Fieldset legend={copy.confirmBid}>
+    <Fieldset legend={copy.bid.confirm}>
       <FigureList
         figures={[
-          { label: copy.bidAmount, value: formatMoney(props.bid.amountInCents) },
+          { label: copy.bid.amount, value: formatMoney(props.bid.amountInCents) },
           {
-            label: copy.profit,
+            label: copy.verdict.profit,
             value: formatMoney(props.bid.analysis.evaluation.result?.profitInCents ?? null),
           },
           {
-            label: copy.pocketBidLimit,
+            label: copy.verdict.pocketBidLimit,
             value: formatMoney(props.bid.analysis.groupPlan?.pocketBidLimitInCents ?? null),
           },
-          { label: copy.ceiling, value: formatMoney(props.bid.analysis.ceilingInCents) },
+          { label: copy.verdict.ceiling, value: formatMoney(props.bid.analysis.ceilingInCents) },
         ]}
       />
       {terms.length > 0 ? (
@@ -245,14 +245,14 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
       <ProblemList problems={props.problems} />
       <DialogActions>
         <Button onClick={() => props.onCancel()} tone={ButtonTone.SECONDARY}>
-          {copy.cancelBid}
+          {copy.bid.cancel}
         </Button>
         <Button
           isBusy={props.isSaving}
           isDisabled={props.isSaving}
           onClick={() => props.onConfirm()}
         >
-          {copy.confirmBid}
+          {copy.bid.confirm}
         </Button>
       </DialogActions>
     </Fieldset>
@@ -271,11 +271,11 @@ function BidItem(props: BidItemProps): ReactNode {
               {bidProgressStatusLabel(props.bid.progressStatus)}
             </Text>
             {props.bid.isAboveCeiling ? (
-              <Badge tone={BadgeTone.WARNING}>{copy.bidAboveCeiling}</Badge>
+              <Badge tone={BadgeTone.WARNING}>{copy.bid.aboveCeiling}</Badge>
             ) : null}
           </Stack>
           <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-            {copy.ceiling} {formatMoney(props.bid.ceilingInCents)}
+            {copy.verdict.ceiling} {formatMoney(props.bid.ceilingInCents)}
             {terms.length === 0 ? '' : ` · ${terms}`}
           </Paragraph>
         </Stack>
@@ -293,9 +293,9 @@ function BidItem(props: BidItemProps): ReactNode {
           <AlertDialog
             isBusy={props.isBusy}
             onConfirm={props.onUndo}
-            text={copy.removeBidText}
-            title={copy.removeBid}
-            trigger={{ icon: TrashIcon, label: copy.remove }}
+            text={copy.bid.removeText}
+            title={copy.bid.remove}
+            trigger={{ icon: TrashIcon, label: copy.action.remove }}
           />
         </Stack>
       </Stack>
@@ -306,7 +306,7 @@ function BidItem(props: BidItemProps): ReactNode {
 function bidTermsText(terms: BidTerms): string {
   return [
     terms.stageNumber == null ? '' : stageLabel(terms.stageNumber),
-    terms.depositInCents == null ? '' : `${copy.deposit} ${formatMoney(terms.depositInCents)}`,
+    terms.depositInCents == null ? '' : `${copy.bid.deposit} ${formatMoney(terms.depositInCents)}`,
     terms.paymentMethod == null ? '' : paymentMethodLabel(terms.paymentMethod),
   ]
     .filter((part) => part.length > 0)

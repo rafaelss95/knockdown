@@ -7,11 +7,11 @@ import { lotTitle } from '#source/client/lot-summary';
 
 const galleryLabels = {
   counter: photoCounterText,
-  next: copy.nextPhoto,
+  next: copy.photo.next,
   open: openPhotosText,
-  original: copy.openOriginal,
-  previous: copy.previousPhoto,
-  title: copy.lotPhotos,
+  original: copy.lot.openOriginal,
+  previous: copy.photo.previous,
+  title: copy.photo.title,
 };
 
 export function LotPhotos(props: LotPhotosProps): ReactNode {
@@ -24,7 +24,7 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
       labels={galleryLabels}
       originalHref={lot.link}
       photos={props.view.photos.map((photo) => ({
-        alt: `${copy.lotPhoto} ${lotTitle(lot)}`,
+        alt: `${copy.photo.caption} ${lotTitle(lot)}`,
         caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),
         source: photo.link,
       }))}

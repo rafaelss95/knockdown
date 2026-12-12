@@ -19,16 +19,27 @@ function clientText(): string {
   return texts.join('\n');
 }
 
+function copyTexts(): readonly CopyText[] {
+  return Object.entries(copy).flatMap(([group, texts]) =>
+    Object.entries(texts).map(([name, text]) => ({ path: `${group}.${name}`, text })),
+  );
+}
+
+test('groups every text of the copy under its subject', () => {
+  const flat = Object.entries(copy).filter(([, texts]) => typeof texts !== 'object');
+  expect(flat).toEqual([]);
+});
+
 test('uses every text of the copy somewhere in the app', () => {
   const text = clientText();
-  const idle = Object.keys(copy).filter(
-    (key) => !new RegExp(`\\bcopy\\.${key}\\b`, 'u').test(text),
+  const idle = copyTexts().filter(
+    (entry) => !new RegExp(`\\bcopy\\.${entry.path.replace('.', '\\.')}\\b`, 'u').test(text),
   );
   expect(idle).toEqual([]);
 });
 
 test('names the visible text of the tests through the copy', () => {
-  const texts = new Set<string>(Object.values(copy));
+  const texts = new Set<string>(copyTexts().map((entry) => entry.text));
   const folder = join(repositoryRoot(), 'tests', 'client');
   const found: string[] = [];
   for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {
@@ -71,3 +82,8 @@ test('keeps internal decision references out of the visible text', () => {
   const lines = text.split('\n').filter((line) => internalReference.test(line));
   expect(lines).toEqual([]);
 });
+
+type CopyText = {
+  path: string;
+  text: string;
+};

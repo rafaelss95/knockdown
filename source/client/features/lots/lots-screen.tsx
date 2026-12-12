@@ -53,7 +53,7 @@ export function GroupLotsScreen(): ReactNode {
   );
   const handleChanged = loaded.reload;
   const navigate = useNavigate();
-  usePageTitle(copy.lots);
+  usePageTitle(copy.lot.title);
   useAcceptedParameters(listQueryNames);
   const canonicalView = loaded.view;
   useEffect(() => {
@@ -99,7 +99,7 @@ function allChoiceFor(
     case ListView.CARDS:
       return {
         isChecked: items.length > 0 && chosenItems.length === items.length,
-        label: copy.selectShownLots,
+        label: copy.lot.selectShown,
         onChange: (isChecked) =>
           choose(new Set(isChecked ? items.map((item) => item.opportunity.id) : [])),
       };
@@ -142,10 +142,10 @@ function LotResults(props: LotResultsProps): ReactNode {
       />
       {list.hasMore ? (
         <ListSentinel
-          failedText={copy.loadingMoreLotsFailed}
+          failedText={copy.lot.loadingMoreFailed}
           hasFailed={list.hasFailed}
           isLoading={list.isLoading}
-          loadingText={copy.loadingMoreLots}
+          loadingText={copy.lot.loadingMore}
           onRetry={() => list.retry()}
           sentinel={list.sentinel}
         />
@@ -235,7 +235,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
           props.view.digest.belowTargetCount,
           props.view.digest.auctions.length,
         )}
-        title={copy.lots}
+        title={copy.lot.title}
       />
       {hasLots ? (
         <>
@@ -260,7 +260,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
                 size={ButtonSize.SMALL}
                 tone={ButtonTone.SECONDARY}
               >
-                {isSelecting ? copy.cancel : copy.select}
+                {isSelecting ? copy.action.cancel : copy.action.select}
               </Button>
             }
           />
@@ -289,11 +289,11 @@ function LotsContent(props: LotsContentProps): ReactNode {
       ) : (
         <EmptyState
           icon={FileUpIcon}
-          text={copy.emptyOpportunities}
+          text={copy.lot.empty}
           title={props.view.group.name}
           tone={EmptyTone.QUIET}
         >
-          <ButtonLink href={importPath(props.groupId)}>{copy.imports}</ButtonLink>
+          <ButtonLink href={importPath(props.groupId)}>{copy.import.title}</ButtonLink>
           <NewLotForm groupId={props.groupId} triggerTone={ButtonTone.SECONDARY} />
         </EmptyState>
       )}
@@ -305,16 +305,16 @@ function SearchField(props: SearchFieldProps): ReactNode {
   const navigate = useNavigate();
   return (
     <SearchBox
-      clearLabel={copy.clearSearch}
+      clearLabel={copy.filter.clearSearch}
       defaultValue={props.filter.searchText}
-      label={copy.searchLots}
+      label={copy.filter.search}
       name="search"
       onSearch={(searchText) => {
         void navigate(
           props.listPath(listQuery({ ...props.filter, searchText }, FIRST_PAGE_NUMBER)),
         );
       }}
-      submitLabel={copy.searchSubmit}
+      submitLabel={copy.filter.submit}
     />
   );
 }
@@ -325,16 +325,16 @@ function emptyResults(
 ): EmptyResults {
   if (filter.searchText.length === 0) {
     return {
-      clearLabel: copy.clearAll,
+      clearLabel: copy.action.clearAll,
       clearPath: listPath(new URLSearchParams()),
-      text: copy.emptyFilteredLots,
-      title: copy.lots,
+      text: copy.filter.empty,
+      title: copy.lot.title,
     };
   }
   return {
-    clearLabel: copy.clearSearch,
+    clearLabel: copy.filter.clearSearch,
     clearPath: listPath(listQuery({ ...filter, searchText: '' }, FIRST_PAGE_NUMBER)),
-    text: copy.emptySearchHelp,
+    text: copy.filter.emptySearchHelp,
     title: emptySearchTitle(filter.searchText),
   };
 }

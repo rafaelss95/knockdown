@@ -70,12 +70,12 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
   const notify = useNotify();
   const action = useViewAction<SettingsView>((view) => {
     if (props.view.isAdmin && !view.isAdmin) {
-      notify(copy.roleNowPartner);
+      notify(copy.member.roleNowPartner);
     }
     props.onView(view);
   });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.partners}>
+    <Panel look={PanelStyle.PLAIN} title={copy.member.partners}>
       <ProblemList problems={action.problems()} />
       <DataView
         columns={memberColumns(props.view.isAdmin, {
@@ -90,7 +90,7 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
         rows={props.view.details.members}
       />
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {copy.adminRule}
+        {copy.group.adminRule}
       </Paragraph>
     </Panel>
   );
@@ -103,25 +103,25 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
     action.run(async () => renameGroup(props.groupId, formRequest(form, groupNameForm)));
   return (
     <FormDialog
-      description={copy.editGroupNote}
-      doneText={copy.groupRenamed}
+      description={copy.group.editNote}
+      doneText={copy.group.renamed}
       isOpen={isOpen}
       isSaving={action.isSaving()}
       onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={action.problems()}
       route={AdminAction.EDIT}
-      submitLabel={copy.save}
-      title={copy.editGroup}
+      submitLabel={copy.action.save}
+      title={copy.group.edit}
       triggerIcon={PenIcon}
-      triggerLabel={copy.editGroup}
+      triggerLabel={copy.group.edit}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
       <FormFields
         defaultValues={{ name: props.view.details.group.name }}
         form={groupNameForm}
-        texts={{ name: { hint: copy.groupNameHint, label: copy.groupNameLabel } }}
+        texts={{ name: { hint: copy.group.nameHint, label: copy.group.nameLabel } }}
       />
     </FormDialog>
   );
@@ -135,17 +135,17 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   return (
     <FormDialog
       description={inviteDescription(props.view.details.group.name)}
-      doneText={copy.invitationSent}
+      doneText={copy.invitation.sent}
       isOpen={isOpen}
       isSaving={action.isSaving()}
       onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
       route={AdminAction.INVITE}
-      submitLabel={copy.sendInvitation}
-      title={copy.inviteByEmail}
+      submitLabel={copy.invitation.send}
+      title={copy.invitation.byEmail}
       triggerIcon={MailPlusIcon}
-      triggerLabel={copy.inviteByEmail}
+      triggerLabel={copy.invitation.byEmail}
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.PRIMARY}
     >
@@ -153,9 +153,9 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
         form={memberForm}
         texts={{
           email: {
-            hint: copy.invitationHint,
-            label: copy.email,
-            placeholder: copy.emailPlaceholder,
+            hint: copy.invitation.hint,
+            label: copy.account.email,
+            placeholder: copy.account.emailPlaceholder,
           },
         }}
       />
@@ -188,9 +188,9 @@ function hasBounced(delivery: InvitationDeliveryStatus): boolean {
 function RoleBadge(props: RoleBadgeProps): ReactNode {
   switch (props.role) {
     case GroupRole.ADMIN:
-      return <Badge tone={BadgeTone.ACCENT}>{copy.adminRole}</Badge>;
+      return <Badge tone={BadgeTone.ACCENT}>{copy.member.adminRole}</Badge>;
     case GroupRole.PARTNER:
-      return <Badge tone={BadgeTone.OUTLINE}>{copy.partnerRole}</Badge>;
+      return <Badge tone={BadgeTone.OUTLINE}>{copy.member.partnerRole}</Badge>;
   }
 }
 
@@ -234,7 +234,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                     size={ButtonSize.SMALL}
                     tone={ButtonTone.SECONDARY}
                   >
-                    {copy.resendInvitation}
+                    {copy.invitation.resend}
                   </Button>
                   <AlertDialog
                     isBusy={action.isSaving()}
@@ -242,8 +242,8 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                       action.run(async () => cancelInvitation(props.groupId, invitation.id))
                     }
                     text={cancelInvitationText(invitation.email)}
-                    title={copy.cancelInvitation}
-                    trigger={{ icon: CloseIcon, label: copy.cancelInvitation }}
+                    title={copy.invitation.cancel}
+                    trigger={{ icon: CloseIcon, label: copy.invitation.cancel }}
                   />
                 </RowActions>
               ) : null}
@@ -260,18 +260,18 @@ function memberColumns(
   handlers: MemberHandlers,
 ): readonly DataColumn<GroupMember>[] {
   const columns: DataColumn<GroupMember>[] = [
-    { label: copy.partners, value: (member) => <MemberName name={member.displayName} /> },
-    { label: copy.email, value: (member) => member.email },
+    { label: copy.member.partners, value: (member) => <MemberName name={member.displayName} /> },
+    { label: copy.account.email, value: (member) => member.email },
     {
       isCardBadge: true,
-      label: copy.role,
+      label: copy.member.role,
       value: (member) => <RoleBadge role={member.role} />,
     },
   ];
   if (isAdmin) {
     columns.push({
       isAction: true,
-      label: copy.memberActions,
+      label: copy.member.actions,
       value: (member) => <MemberActions handlers={handlers} member={member} />,
     });
   }
@@ -289,14 +289,14 @@ function MemberActions(props: MemberActionsProps): ReactNode {
         size={ButtonSize.SMALL}
         tone={ButtonTone.SECONDARY}
       >
-        {isAdmin ? copy.makePartner : copy.makeAdmin}
+        {isAdmin ? copy.member.makePartner : copy.member.makeAdmin}
       </Button>
       <AlertDialog
         isBusy={handlers.isBusy}
         onConfirm={async () => handlers.remove(member)}
         text={removeMemberText(member.displayName)}
-        title={copy.removeMember}
-        trigger={{ icon: TrashIcon, label: copy.remove }}
+        title={copy.member.remove}
+        trigger={{ icon: TrashIcon, label: copy.action.remove }}
       />
     </RowActions>
   );

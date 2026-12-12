@@ -31,20 +31,20 @@ export function MovePanel(props: MovePanelProps): ReactNode {
       return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.move}>
+    <Panel look={PanelStyle.PLAIN} title={copy.action.move}>
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
         {pipelineColumnLabel(current)}
       </Paragraph>
       <FormDialog
-        doneText={copy.lotMoved}
+        doneText={copy.pipeline.lotMoved}
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
         route="move"
-        submitLabel={copy.move}
-        title={copy.move}
+        submitLabel={copy.action.move}
+        title={copy.action.move}
         triggerIcon={ArrowRightIcon}
-        triggerLabel={copy.move}
+        triggerLabel={copy.action.move}
         triggerSize={ButtonSize.SMALL}
       >
         <MoveFields current={current} />

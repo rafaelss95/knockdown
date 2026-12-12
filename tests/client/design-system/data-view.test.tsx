@@ -15,8 +15,8 @@ const CARD_COUNT = 2;
 
 test('shows records as a table or as cards and only as cards on a small screen', () => {
   const columns = [
-    { label: copy.city, value: (row: string) => row },
-    { isNumeric: true, label: copy.neighborhood, value: (row: string) => row.length },
+    { label: copy.address.city, value: (row: string) => row },
+    { isNumeric: true, label: copy.address.neighborhood, value: (row: string) => row.length },
   ];
   const view = render(
     <DataView
@@ -28,7 +28,7 @@ test('shows records as a table or as cards and only as cards on a small screen',
     />,
   );
   expect(screen.getAllByRole('row')).toHaveLength(TABLE_ROW_COUNT);
-  fireEvent.click(screen.getByRole('button', { name: copy.viewCards }));
+  fireEvent.click(screen.getByRole('button', { name: copy.view.cards }));
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.getAllByRole('listitem')).toHaveLength(CARD_COUNT);
   view.unmount();
@@ -38,7 +38,7 @@ test('shows records as a table or as cards and only as cards on a small screen',
     <DataView columns={columns} name="small-screen" rowKey={(row) => row} rows={[sampleCity]} />,
   );
   expect(screen.queryByRole('table')).toBeNull();
-  expect(screen.queryByRole('button', { name: copy.viewCards })).toBeNull();
+  expect(screen.queryByRole('button', { name: copy.view.cards })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -46,7 +46,7 @@ function ChoosableTable(props: ChoosableTableProps): ReactNode {
   const [chosenKeys, setChosenKeys] = useState<ReadonlySet<string>>(new Set());
   return (
     <DataView
-      columns={[{ label: copy.city, value: (row: string) => row }]}
+      columns={[{ label: copy.address.city, value: (row: string) => row }]}
       isTableOnly
       name="choosable"
       rowKey={(row) => row}

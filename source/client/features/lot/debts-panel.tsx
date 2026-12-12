@@ -63,9 +63,9 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const [kind, setKind] = useState<string>(DebtKind.MUNICIPAL_PROPERTY_TAX);
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.debtList}>
+    <Panel look={PanelStyle.PLAIN} title={copy.debt.title}>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-        {copy.propertyTaxSteps}
+        {copy.debt.propertyTaxSteps}
       </Paragraph>
       <DebtsSummary
         onRemove={async (debtId) =>
@@ -74,21 +74,21 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         view={props.view}
       />
       <FormDialog
-        doneText={copy.debtAdded}
+        doneText={copy.debt.added}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => recordDebt(props.view.opportunity.id, debtFrom(form)))
         }
         problems={action.problems()}
         route="new-debt"
-        submitLabel={copy.save}
-        title={copy.addDebt}
+        submitLabel={copy.action.save}
+        title={copy.debt.add}
         triggerIcon={PlusIcon}
-        triggerLabel={copy.addDebt}
+        triggerLabel={copy.debt.add}
       >
-        <LinkField hint={copy.debtLinkHint} isRequired label={copy.debtLink} name="source" />
+        <LinkField hint={copy.debt.linkHint} isRequired label={copy.debt.link} name="source" />
         <SelectField
-          label={copy.debtKind}
+          label={copy.debt.kind}
           name="kind"
           onChange={setKind}
           options={debtKindOptions}
@@ -96,35 +96,35 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         />
         <OtherDebtField kind={kind} />
         <FieldRow>
-          <NumberField hint={copy.debtYearHint} label={copy.debtYear} name="year" />
+          <NumberField hint={copy.debt.yearHint} label={copy.debt.year} name="year" />
           <DateField
-            hint={copy.referenceDateHint}
+            hint={copy.common.referenceDateHint}
             isRequired
-            label={copy.referenceDate}
+            label={copy.common.referenceDate}
             name="referenceDate"
           />
         </FieldRow>
         <FieldRow>
           <MoneyField
-            hint={copy.principalHint}
+            hint={copy.debt.principalHint}
             isRequired
-            label={copy.principal}
+            label={copy.debt.principal}
             name="principal"
           />
-          <MoneyField label={copy.fine} name="fine" />
-          <MoneyField label={copy.interest} name="interest" />
+          <MoneyField label={copy.debt.fine} name="fine" />
+          <MoneyField label={copy.debt.interest} name="interest" />
         </FieldRow>
         <FieldRow>
           <SelectField
             defaultValue={DebtPaymentStatus.OPEN}
-            label={copy.debtPaymentStatus}
+            label={copy.debt.paymentStatus}
             name="paymentStatus"
             options={debtPaymentStatusOptions}
           />
           <SelectField
             defaultValue={DebtPayer.BUYER}
-            hint={copy.debtPayerHint}
-            label={copy.debtPayer}
+            hint={copy.debt.payerHint}
+            label={copy.debt.payer}
             name="payer"
             options={debtPayerOptions}
           />
@@ -148,12 +148,12 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
         </Fragment>
       ))}
       <Paragraph size={TextSize.BODY}>
-        {copy.buyerDebts}: {formatMoney(props.view.analysis.debtLine?.amountInCents ?? 0)}
+        {copy.debt.buyerTitle}: {formatMoney(props.view.analysis.debtLine?.amountInCents ?? 0)}
       </Paragraph>
     </>
   ) : (
     <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-      {copy.emptyDebts}
+      {copy.debt.empty}
     </Paragraph>
   );
 }
@@ -172,22 +172,22 @@ function DebtItem(props: DebtItemProps): ReactNode {
         <Text isNumeric>{formatMoney(props.entry.totalInCents)}</Text>
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-        {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{' '}
-        {formatMoney(props.entry.debt.fineInCents)} · {copy.interest}{' '}
+        {copy.debt.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.debt.fine}{' '}
+        {formatMoney(props.entry.debt.fineInCents)} · {copy.debt.interest}{' '}
         {formatMoney(props.entry.debt.interestInCents)} ·{' '}
-        {debtPaymentStatusLabel(props.entry.debt.paymentStatus)} · {copy.debtPayer}:{' '}
-        {debtPayerLabel(props.entry.debt.payer)} · {copy.referenceDate}{' '}
-        {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{' '}
+        {debtPaymentStatusLabel(props.entry.debt.paymentStatus)} · {copy.debt.payer}:{' '}
+        {debtPayerLabel(props.entry.debt.payer)} · {copy.common.referenceDate}{' '}
+        {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.lot.source}:{' '}
         {props.entry.debt.source}
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={likelihoodTone(likelihood.likelihood)}>
-        {copy.debtLikelihood}:{' '}
+        {copy.debt.likelihood}:{' '}
         <Text weight={TextWeight.SEMIBOLD}>{debtLikelihoodLabel(likelihood.likelihood)}</Text>,{' '}
         {likelihoodReasonText(likelihood.reason)}.
       </Paragraph>
       {onRemove ? (
         <Button onClick={() => onRemove(props.entry.id)} tone={ButtonTone.SECONDARY}>
-          {copy.remove}
+          {copy.action.remove}
         </Button>
       ) : null}
     </ListItem>
@@ -243,7 +243,7 @@ function debtFrom(form: FormData): DebtRequest {
 function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
   switch (props.kind) {
     case DebtKind.OTHER:
-      return <TextField isRequired label={copy.otherDebtWhat} name="description" />;
+      return <TextField isRequired label={copy.debt.otherWhat} name="description" />;
   }
   return null;
 }

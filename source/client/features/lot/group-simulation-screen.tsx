@@ -16,7 +16,7 @@ export function GroupSimulationScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params.opportunityId ?? '';
   const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
-  usePageTitle(copy.simulateGroup);
+  usePageTitle(copy.scenario.simulateGroup);
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
     <LoadedScreen loaded={loaded}>
@@ -29,13 +29,13 @@ export function GroupSimulationScreen(): ReactNode {
                 size={ButtonSize.SMALL}
                 tone={ButtonTone.SECONDARY}
               >
-                {copy.lotPage}
+                {copy.lot.name}
               </ButtonLink>
             }
-            subtitle={`${lot.opportunity.lot.address} · ${copy.simulationNote}`}
-            title={copy.simulateGroup}
+            subtitle={`${lot.opportunity.lot.address} · ${copy.scenario.simulationNote}`}
+            title={copy.scenario.simulateGroup}
           />
-          <Panel isTitleHidden look={PanelStyle.PLAIN} title={copy.simulateGroup}>
+          <Panel isTitleHidden look={PanelStyle.PLAIN} title={copy.scenario.simulateGroup}>
             <SimulationTool lot={lot} opportunityId={opportunityId} />
           </Panel>
         </>

@@ -13,7 +13,7 @@ export function StageDeadline(props: StageDeadlineProps): ReactNode {
   }
   return (
     <Paragraph size={TextSize.TINY}>
-      <Text tone={TextTone.SOFT}>{copy.nextAuction}</Text>{' '}
+      <Text tone={TextTone.SOFT}>{copy.auction.next}</Text>{' '}
       <Time dateTime={dateTimeOf(props.stage)}>
         {stageLabel(props.stage.stageNumber)} ·{' '}
         {momentText(formatCalendarDate(props.stage.startsOn), props.stage.startsAt)}

@@ -18,7 +18,7 @@ import { lotPath } from '#source/client/paths';
 export function bidTermsText(bid: GroupBid['bid']): string {
   return [
     bid.stageNumber == null ? '' : stageLabel(bid.stageNumber),
-    bid.depositInCents == null ? '' : `${copy.deposit} ${formatMoney(bid.depositInCents)}`,
+    bid.depositInCents == null ? '' : `${copy.bid.deposit} ${formatMoney(bid.depositInCents)}`,
     bid.paymentMethod == null ? '' : paymentMethodLabel(bid.paymentMethod),
   ]
     .filter((part) => part.length > 0)
@@ -33,7 +33,7 @@ export function BidLot(props: BidRowProps): ReactNode {
       <StretchedLink href={lotPath(opportunity.id)} label={opportunity.lot.address} />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Thumbnail
-          alt={`${copy.lotPhoto} ${lotTitle(opportunity.lot)}`}
+          alt={`${copy.photo.caption} ${lotTitle(opportunity.lot)}`}
           source={opportunity.lot.photoLink}
         />
         <Stack gap={Space.XXSMALL}>
@@ -53,7 +53,7 @@ export function BidLot(props: BidRowProps): ReactNode {
           </Text>
           {bid.isAboveCeiling ? (
             <Text size={TextSize.CAPTION} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
-              {copy.bidAboveCeiling}
+              {copy.bid.aboveCeiling}
             </Text>
           ) : null}
         </Stack>

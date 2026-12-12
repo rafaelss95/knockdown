@@ -40,8 +40,8 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
   };
   return (
     <FormDialog
-      description={copy.addOpportunityHelp}
-      doneText={copy.opportunityAdded}
+      description={copy.lot.addHelp}
+      doneText={copy.lot.added}
       isSaving={isSaving}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
@@ -52,10 +52,10 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       onSubmit={submit}
       problems={problems}
       route="new-lot"
-      submitLabel={copy.save}
-      title={copy.addOpportunity}
+      submitLabel={copy.action.save}
+      title={copy.lot.add}
       triggerIcon={PlusIcon}
-      triggerLabel={copy.addOpportunity}
+      triggerLabel={copy.lot.add}
       triggerSize={props.triggerSize}
       triggerTone={props.triggerTone}
     >

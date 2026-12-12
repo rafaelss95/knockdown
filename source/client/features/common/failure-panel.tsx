@@ -26,8 +26,8 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
       <StatePage isAnnounced>
         <EmptyState
           icon={LogOutIcon}
-          text={copy.signInHelp}
-          title={copy.signInTitle}
+          text={copy.account.signInHelp}
+          title={copy.account.signInTitle}
           tone={EmptyTone.QUIET}
         />
       </StatePage>
@@ -37,16 +37,16 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
     <StatePage isAnnounced>
       <EmptyState
         icon={StopIcon}
-        text={copy.failedHelp}
-        title={copy.failedTitle}
+        text={copy.app.failedHelp}
+        title={copy.app.failedTitle}
         tone={EmptyTone.ERROR}
       >
-        <Button onClick={props.onRetry}>{copy.tryAgain}</Button>
+        <Button onClick={props.onRetry}>{copy.action.tryAgain}</Button>
         <ButtonLink
           href={groupId == null ? groupsPath() : groupLotsPath(groupId)}
           tone={ButtonTone.TEXT}
         >
-          {copy.goToLots}
+          {copy.lot.goTo}
         </ButtonLink>
       </EmptyState>
     </StatePage>
@@ -58,11 +58,11 @@ export function SessionExpiredPage(): ReactNode {
     <StatePage isAnnounced>
       <EmptyState
         icon={LogOutIcon}
-        text={copy.sessionExpiredHelp}
-        title={copy.sessionExpiredTitle}
+        text={copy.account.sessionExpiredHelp}
+        title={copy.account.sessionExpiredTitle}
         tone={EmptyTone.QUIET}
       >
-        <Button onClick={() => window.location.reload()}>{copy.signInWithGoogle}</Button>
+        <Button onClick={() => window.location.reload()}>{copy.account.signInWithGoogle}</Button>
       </EmptyState>
     </StatePage>
   );

@@ -18,7 +18,7 @@ export function MiniRuler(props: MiniRulerProps): ReactNode {
     />
   ) : (
     <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
-      {copy.calculationPending}
+      {copy.verdict.calculationPending}
     </Paragraph>
   );
 }

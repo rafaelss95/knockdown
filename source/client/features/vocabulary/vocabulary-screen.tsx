@@ -11,25 +11,25 @@ import { usePageTitle } from '#source/client/page-title';
 
 export function VocabularyScreen(): ReactNode {
   const [search, setSearch] = useState('');
-  usePageTitle(copy.vocabulary);
+  usePageTitle(copy.vocabulary.title);
   const wanted = comparable(search.trim());
   const shown = vocabularyTerms.filter(
     (entry) => wanted.length === 0 || comparable(entry.term).includes(wanted),
   );
   return (
     <CenteredColumn>
-      <PageHeader subtitle={copy.vocabularySubtitle} title={copy.vocabulary} />
+      <PageHeader subtitle={copy.vocabulary.subtitle} title={copy.vocabulary.title} />
       <LiveSearchField
         isLabelHidden
-        label={copy.searchTerm}
+        label={copy.vocabulary.search}
         onChange={setSearch}
-        placeholder={copy.searchTerm}
+        placeholder={copy.vocabulary.search}
         value={search}
       />
       {shown.length > 0 ? (
         <Glossary entries={shown} />
       ) : (
-        <EmptyState icon={BookIcon} title={copy.emptyTerms} tone={EmptyTone.QUIET} />
+        <EmptyState icon={BookIcon} title={copy.vocabulary.empty} tone={EmptyTone.QUIET} />
       )}
     </CenteredColumn>
   );

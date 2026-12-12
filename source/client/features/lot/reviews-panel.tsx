@@ -48,34 +48,34 @@ const professionOptions = Object.values(Profession).map((profession) => ({
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.professionalReviews}>
+    <Panel look={PanelStyle.PLAIN} title={copy.review.title}>
       <ReviewsSummary view={props.view} />
       <FormDialog
-        doneText={copy.reviewAdded}
+        doneText={copy.review.added}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => recordReview(props.view.opportunity.id, reviewFrom(form)))
         }
         problems={action.problems()}
         route="new-review"
-        submitLabel={copy.save}
-        title={copy.addReview}
-        triggerLabel={copy.addReview}
+        submitLabel={copy.action.save}
+        title={copy.review.add}
+        triggerLabel={copy.review.add}
       >
         <SelectField
           defaultValue={Profession.LAWYER}
-          label={copy.profession}
+          label={copy.review.profession}
           name="profession"
           options={professionOptions}
         />
         <FieldRow>
-          <TextField isRequired label={copy.professionalName} name="professionalName" />
-          <TextField isRequired label={copy.registrationNumber} name="registrationNumber" />
+          <TextField isRequired label={copy.review.professionalName} name="professionalName" />
+          <TextField isRequired label={copy.reading.registrationNumber} name="registrationNumber" />
         </FieldRow>
-        <DateField isRequired label={copy.reviewedOn} name="reviewedOn" />
-        <TextAreaField isRequired label={copy.scope} name="scope" />
+        <DateField isRequired label={copy.review.reviewedOn} name="reviewedOn" />
+        <TextAreaField isRequired label={copy.review.scope} name="scope" />
         <CheckboxGroupField
-          label={copy.coveredAssumptions}
+          label={copy.assumption.covered}
           name="subjects"
           options={reviewSubjects(props.view.opportunity.lot.saleType).map((subject) => ({
             label: subjectText(subject),
@@ -90,7 +90,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
 export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   return (
     <>
-      <Subheading>{copy.neededReviews}</Subheading>
+      <Subheading>{copy.review.needed}</Subheading>
       <DefinitionList look={DefinitionLook.ROWS}>
         {props.view.analysis.neededReviews.map((subject) => (
           <Definition
@@ -105,16 +105,16 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
             }
           >
             {props.view.analysis.uncoveredReviews.includes(subject) ? (
-              <Badge tone={BadgeTone.WARNING}>{copy.waitingForReview}</Badge>
+              <Badge tone={BadgeTone.WARNING}>{copy.review.waiting}</Badge>
             ) : (
-              <Badge tone={BadgeTone.SUCCESS}>{copy.reviewed}</Badge>
+              <Badge tone={BadgeTone.SUCCESS}>{copy.review.reviewed}</Badge>
             )}
           </Definition>
         ))}
       </DefinitionList>
       {props.view.analysis.reviews.length === 0 ? (
         <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-          {copy.emptyReviews}
+          {copy.review.empty}
         </Paragraph>
       ) : null}
       <List gap={Space.SMALL}>
@@ -124,7 +124,7 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
             {professionLabel(entry.review.profession)} · {entry.review.professionalName} (
             {entry.review.registrationNumber}) · {entry.review.scope} ·{' '}
             {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(', ')} ·{' '}
-            {copy.author} {entry.authorName}
+            {copy.common.author} {entry.authorName}
           </ListItem>
         ))}
       </List>

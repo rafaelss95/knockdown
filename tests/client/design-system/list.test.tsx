@@ -19,13 +19,13 @@ test('lists items with bullets, numbers, or nothing, and announces an alert list
   render(
     <>
       <List gap={Space.SMALL} look={ListLook.DIVIDED} marker={ListMarker.BULLET}>
-        <ListItem>{copy.reason}</ListItem>
+        <ListItem>{copy.common.reason}</ListItem>
       </List>
       <List look={ListLook.BOXED} marker={ListMarker.NUMBER}>
-        <ListItem>{copy.move}</ListItem>
+        <ListItem>{copy.action.move}</ListItem>
       </List>
       <List isAnnounced look={ListLook.PLAIN} marker={ListMarker.NONE}>
-        <ListItem>{copy.city}</ListItem>
+        <ListItem>{copy.address.city}</ListItem>
       </List>
     </>,
   );
@@ -35,7 +35,7 @@ test('lists items with bullets, numbers, or nothing, and announces an alert list
   expect(numbers?.tagName).toBe('OL');
   const alert = screen.getByRole('alert');
   expect(alert.tagName).toBe('UL');
-  expect(alert).toHaveTextContent(copy.city);
+  expect(alert).toHaveTextContent(copy.address.city);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -43,25 +43,25 @@ test('pairs terms with their values on a grid or as a divided list', () => {
   const { container } = render(
     <>
       <DefinitionList look={DefinitionLook.GRID}>
-        <Definition term={copy.city}>{copy.reason}</Definition>
+        <Definition term={copy.address.city}>{copy.common.reason}</Definition>
       </DefinitionList>
       <DefinitionList look={DefinitionLook.DIVIDED}>
-        <Definition term={copy.filters}>{copy.move}</Definition>
+        <Definition term={copy.filter.title}>{copy.action.move}</Definition>
       </DefinitionList>
       <DefinitionList look={DefinitionLook.ROWS}>
-        <Definition term={copy.loading}>{copy.triage}</Definition>
+        <Definition term={copy.app.loading}>{copy.pipeline.triage}</Definition>
       </DefinitionList>
       <DefinitionList look={DefinitionLook.STACKED}>
-        <Definition term={copy.remove}>{copy.save}</Definition>
+        <Definition term={copy.action.remove}>{copy.action.save}</Definition>
       </DefinitionList>
     </>,
   );
   const [gridTerm, dividedTerm] = screen.getAllByRole('term');
-  expect(gridTerm).toHaveTextContent(copy.city);
-  expect(dividedTerm).toHaveTextContent(copy.filters);
+  expect(gridTerm).toHaveTextContent(copy.address.city);
+  expect(dividedTerm).toHaveTextContent(copy.filter.title);
   const [gridValue, dividedValue] = screen.getAllByRole('definition');
-  expect(gridValue).toHaveTextContent(copy.reason);
-  expect(dividedValue).toHaveTextContent(copy.move);
+  expect(gridValue).toHaveTextContent(copy.common.reason);
+  expect(dividedValue).toHaveTextContent(copy.action.move);
   expect(container.querySelector('[data-look="grid"]')).not.toBeNull();
   expect(container.querySelector('[data-look="divided"]')).not.toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -70,11 +70,11 @@ test('pairs terms with their values on a grid or as a divided list', () => {
 test('links inline text and separates blocks with a rule', () => {
   render(
     <>
-      <TextLink href="/grupos">{copy.filters}</TextLink>
+      <TextLink href="/grupos">{copy.filter.title}</TextLink>
       <Separator />
     </>,
   );
-  expect(screen.getByRole('link', { name: copy.filters })).toHaveAttribute('href', '/grupos');
+  expect(screen.getByRole('link', { name: copy.filter.title })).toHaveAttribute('href', '/grupos');
   expect(screen.getByRole('separator')).toBeInTheDocument();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

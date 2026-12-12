@@ -33,7 +33,7 @@ export function ImportScreen(): ReactNode {
     `imports-${groupId}`,
   );
   const handleChanged = loaded.reload;
-  usePageTitle(copy.imports);
+  usePageTitle(copy.import.title);
   return (
     <LoadedScreen loaded={loaded}>
       {(view) => <ImportContent groupId={groupId} onChanged={handleChanged} view={view} />}
@@ -59,22 +59,24 @@ function ImportContent(props: ImportContentProps): ReactNode {
             onSend={() => setIsSending(true)}
           />
         }
-        subtitle={copy.importHelp}
-        title={copy.imports}
+        subtitle={copy.import.help}
+        title={copy.import.title}
       />
-      <Panel look={PanelStyle.PLAIN} title={copy.listDownload}>
+      <Panel look={PanelStyle.PLAIN} title={copy.import.listDownload}>
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
           {check == null
             ? listDownloadPendingText(props.view.group.savedSearch.states)
             : `${formatShortMoment(check.activity.createdAt)} · ${textIn(check, 'state')} · ${
-                countIn(check, 'isAvailable') === 1 ? copy.listAvailable : copy.listRefused
+                countIn(check, 'isAvailable') === 1
+                  ? copy.import.listAvailable
+                  : copy.import.listRefused
               }`}
         </Paragraph>
       </Panel>
-      <Panel look={PanelStyle.PLAIN} title={copy.lastRun}>
+      <Panel look={PanelStyle.PLAIN} title={copy.import.lastRun}>
         {latest == null ? (
           <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-            {copy.emptyActivity}
+            {copy.common.emptyActivity}
           </Paragraph>
         ) : (
           <>
@@ -86,9 +88,9 @@ function ImportContent(props: ImportContentProps): ReactNode {
         )}
       </Panel>
       {runs.length > 0 ? (
-        <Panel look={PanelStyle.PLAIN} title={copy.runHistory}>
+        <Panel look={PanelStyle.PLAIN} title={copy.import.runHistory}>
           <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-            {copy.runFileNote}
+            {copy.import.runFileNote}
           </Paragraph>
           <DataView
             columns={runColumns(props.groupId, props.view.importFileIds)}
@@ -103,7 +105,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
         isOpen={isSending}
         onOpenChange={setIsSending}
         route="send-list"
-        title={copy.sendCsv}
+        title={copy.import.sendCsv}
       >
         <UploadForm
           groupId={props.groupId}
@@ -115,10 +117,10 @@ function ImportContent(props: ImportContentProps): ReactNode {
         isOpen={isFormatShown}
         onOpenChange={setIsFormatShown}
         route="list-format"
-        title={copy.expectedFormat}
+        title={copy.import.expectedFormat}
       >
         <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-          {copy.expectedFormatNote}
+          {copy.import.expectedFormatNote}
         </Paragraph>
         <FormatList />
       </Dialog>

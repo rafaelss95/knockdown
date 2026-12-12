@@ -26,14 +26,14 @@ import { PaymentMethod } from '#source/domain/bid';
 
 const STAGE_CHOICE_COUNT = 2;
 const stageOptions = [
-  { label: copy.blankChoice, value: '' },
+  { label: copy.common.blankChoice, value: '' },
   ...Array.from({ length: STAGE_CHOICE_COUNT }, (_, index) => ({
     label: stageLabel(index + 1),
     value: String(index + 1),
   })),
 ];
 const paymentOptions = [
-  { label: copy.blankChoice, value: '' },
+  { label: copy.common.blankChoice, value: '' },
   ...Object.values(PaymentMethod).map((method) => ({
     label: paymentMethodLabel(method),
     value: method,
@@ -66,7 +66,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
   return (
     <RowActions>
       <FormDialog
-        doneText={copy.bidUpdated}
+        doneText={copy.bid.updated}
         isSaving={isSaving}
         isTriggerIconOnly
         note={lastModifiedText(formatShortMoment(bid.updatedAt))}
@@ -75,21 +75,21 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         }
         problems={problems}
         route={dialogRoute('edit-bid', bid.id)}
-        submitLabel={copy.save}
-        title={copy.editBid}
+        submitLabel={copy.action.save}
+        title={copy.bid.edit}
         triggerIcon={PenIcon}
-        triggerLabel={copy.edit}
+        triggerLabel={copy.action.edit}
       >
         <MoneyField
           defaultValue={centsToField(bid.amountInCents)}
           isRequired
-          label={copy.bidAmount}
+          label={copy.bid.amount}
           name="amount"
         />
         <FieldRow>
           <SelectField
             defaultValue={bid.progressStatus}
-            label={copy.bidProgressStatus}
+            label={copy.bid.progressStatus}
             name="progressStatus"
             options={progressStatuses.map((progressStatus) => ({
               label: bidProgressStatusLabel(progressStatus),
@@ -98,7 +98,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
           />
           <SelectField
             defaultValue={bid.stageNumber == null ? '' : String(bid.stageNumber)}
-            label={copy.auctionStage}
+            label={copy.auction.stage}
             name="stage"
             options={stageOptions}
           />
@@ -106,12 +106,12 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         <FieldRow>
           <MoneyField
             defaultValue={bid.depositInCents == null ? '' : centsToField(bid.depositInCents)}
-            label={copy.deposit}
+            label={copy.bid.deposit}
             name="deposit"
           />
           <SelectField
             defaultValue={bid.paymentMethod ?? ''}
-            label={copy.paymentMethod}
+            label={copy.bid.paymentMethod}
             name="paymentMethod"
             options={paymentOptions}
           />
@@ -120,9 +120,9 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
       <AlertDialog
         isBusy={isSaving}
         onConfirm={async () => run(async () => undoBid(opportunity.id, bid.id))}
-        text={copy.removeBidText}
-        title={copy.removeBid}
-        trigger={{ icon: TrashIcon, label: copy.remove }}
+        text={copy.bid.removeText}
+        title={copy.bid.remove}
+        trigger={{ icon: TrashIcon, label: copy.action.remove }}
       />
     </RowActions>
   );

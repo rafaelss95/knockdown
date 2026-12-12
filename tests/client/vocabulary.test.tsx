@@ -7,20 +7,20 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 test('lists the terms in alphabetical order and finds one by its name', async () => {
   serveLocalWorker();
   openApplication('/vocabulary');
-  await screen.findByRole('heading', { level: 1, name: copy.vocabulary });
-  expect(within(appBar()).getByRole('link', { name: copy.vocabulary })).toHaveAttribute(
+  await screen.findByRole('heading', { level: 1, name: copy.vocabulary.title });
+  expect(within(appBar()).getByRole('link', { name: copy.vocabulary.title })).toHaveAttribute(
     'href',
     '/vocabulary',
   );
-  expect(screen.getByText(copy.auctionStage)).toBeVisible();
+  expect(screen.getByText(copy.auction.stage)).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByRole('searchbox', { name: copy.searchTerm }), {
+  fireEvent.input(screen.getByRole('searchbox', { name: copy.vocabulary.search }), {
     target: { value: 'praca' },
   });
-  expect(screen.getByText(copy.auctionStage)).toBeVisible();
+  expect(screen.getByText(copy.auction.stage)).toBeVisible();
   expect(screen.queryByText('Alvo')).toBeNull();
-  fireEvent.input(screen.getByRole('searchbox', { name: copy.searchTerm }), {
+  fireEvent.input(screen.getByRole('searchbox', { name: copy.vocabulary.search }), {
     target: { value: 'xyz' },
   });
-  await expect(screen.findByText(copy.emptyTerms)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.vocabulary.empty)).resolves.toBeVisible();
 });

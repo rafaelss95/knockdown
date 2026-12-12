@@ -60,62 +60,66 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const terms = props.view.saleTerms;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.saleTerms}>
+    <Panel look={PanelStyle.PLAIN} title={copy.saleTerms.title}>
       {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms} /> : null}
       <FormDialog
-        doneText={copy.saleTermsSaved}
+        doneText={copy.saleTerms.saved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
         }
         problems={action.problems()}
         route="sale-terms"
-        submitLabel={copy.save}
-        title={copy.changeSaleTerms}
+        submitLabel={copy.action.save}
+        title={copy.saleTerms.change}
         triggerIcon={PenIcon}
-        triggerLabel={copy.changeSaleTerms}
+        triggerLabel={copy.saleTerms.change}
         triggerSize={ButtonSize.SMALL}
       >
-        <TextField defaultValue={terms.auctioneer} label={copy.auctioneer} name="auctioneer" />
+        <TextField
+          defaultValue={terms.auctioneer}
+          label={copy.auction.auctioneer}
+          name="auctioneer"
+        />
         {stageNames.map((stageName, index) => (
           <StageFields key={stageName} number={index + 1} stage={terms.stages[index] ?? null} />
         ))}
         <TextField
           defaultValue={terms.commissionRule}
-          label={copy.commissionRule}
+          label={copy.deal.commissionRule}
           name="commissionRule"
         />
         <TextAreaField
           defaultValue={terms.paymentRules}
-          label={copy.paymentRules}
+          label={copy.saleTerms.paymentRules}
           name="paymentRules"
         />
         <FieldRow>
           <SelectField
             defaultValue={terms.financingAcceptance}
-            label={copy.financingAcceptance}
+            label={copy.saleTerms.financingAcceptance}
             name="financing"
             options={acceptanceOptions}
           />
           <SelectField
             defaultValue={terms.fgtsAcceptance}
-            label={copy.fgtsAcceptance}
+            label={copy.saleTerms.fgtsAcceptance}
             name="fgts"
             options={acceptanceOptions}
           />
         </FieldRow>
         <SelectField
           defaultValue={terms.occupancy}
-          label={copy.occupancy}
+          label={copy.saleTerms.occupancy}
           name="occupancy"
           options={occupancyOptions}
         />
         <TextAreaField
           defaultValue={terms.declaredDebts}
-          label={copy.declaredDebts}
+          label={copy.debt.declaredTitle}
           name="declaredDebts"
         />
-        <TextField defaultValue={terms.source} label={copy.source} name="source" />
+        <TextField defaultValue={terms.source} label={copy.lot.source} name="source" />
       </FormDialog>
       {props.view.saleTermsHistory.length > 0 ? (
         <SaleTermsHistory history={props.view.saleTermsHistory} />
@@ -129,17 +133,17 @@ function StageFields(props: StageFieldsProps): ReactNode {
     <FieldRow>
       <DateField
         defaultValue={props.stage?.startsOn ?? ''}
-        label={`${copy.stageDate} ${String(props.number)}`}
+        label={`${copy.auction.stageDate} ${String(props.number)}`}
         name="stageDate"
       />
       <TimeField
         defaultValue={props.stage?.startsAt ?? ''}
-        label={copy.stageTime}
+        label={copy.auction.stageTime}
         name="stageTime"
       />
       <MoneyField
         defaultValue={centsToField(props.stage?.minimumPriceInCents ?? null)}
-        label={copy.stagePrice}
+        label={copy.auction.stagePrice}
         name="stagePrice"
       />
     </FieldRow>
@@ -150,21 +154,24 @@ export function SaleTermsFigures(props: SaleTermsFiguresProps): ReactNode {
   return (
     <FigureList
       figures={[
-        { label: copy.auctioneer, value: filledText(props.terms.auctioneer) },
+        { label: copy.auction.auctioneer, value: filledText(props.terms.auctioneer) },
         ...props.terms.stages.map((stage, index) => ({
-          label: `${copy.stageDate} ${String(index + 1)}`,
+          label: `${copy.auction.stageDate} ${String(index + 1)}`,
           value: `${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)} · ${formatMoney(stage.minimumPriceInCents)}`,
         })),
-        { label: copy.commissionRule, value: filledText(props.terms.commissionRule) },
-        { label: copy.paymentRules, value: filledText(props.terms.paymentRules) },
+        { label: copy.deal.commissionRule, value: filledText(props.terms.commissionRule) },
+        { label: copy.saleTerms.paymentRules, value: filledText(props.terms.paymentRules) },
         {
-          label: copy.financingAcceptance,
+          label: copy.saleTerms.financingAcceptance,
           value: acceptanceLabel(props.terms.financingAcceptance),
         },
-        { label: copy.fgtsAcceptance, value: acceptanceLabel(props.terms.fgtsAcceptance) },
-        { label: copy.occupancy, value: occupancyLabel(props.terms.occupancy) },
-        { label: copy.declaredDebts, value: filledText(props.terms.declaredDebts) },
-        { label: copy.source, value: filledText(props.terms.source) },
+        {
+          label: copy.saleTerms.fgtsAcceptance,
+          value: acceptanceLabel(props.terms.fgtsAcceptance),
+        },
+        { label: copy.saleTerms.occupancy, value: occupancyLabel(props.terms.occupancy) },
+        { label: copy.debt.declaredTitle, value: filledText(props.terms.declaredDebts) },
+        { label: copy.lot.source, value: filledText(props.terms.source) },
       ]}
     />
   );
@@ -183,14 +190,14 @@ function historyEntries(history: SaleTermsHistoryProps['history']): readonly His
 function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
   const entries = historyEntries(props.history);
   return (
-    <Collapsible label={copy.saleTermsHistory}>
+    <Collapsible label={copy.saleTerms.history}>
       <List gap={Space.LARGE}>
         {entries.map((entry) => (
           <ListItem key={contentKey(entry)}>
             <Paragraph size={TextSize.BODY}>
               {formatDateTime(entry.version.createdAt)} · {entry.version.authorName} ·{' '}
               {entry.version.terms.source.length === 0
-                ? copy.sourcePending
+                ? copy.lot.sourcePending
                 : entry.version.terms.source}
             </Paragraph>
             <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
@@ -198,8 +205,8 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
             </Paragraph>
             <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
               {entry.parts.length === 0
-                ? copy.checkedAgain
-                : `${copy.changedParts}: ${entry.parts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
+                ? copy.common.checkedAgain
+                : `${copy.common.changedParts}: ${entry.parts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
             </Paragraph>
           </ListItem>
         ))}
@@ -210,13 +217,13 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
 
 function stagesText(terms: SaleTerms): string {
   if (terms.stages.length === 0) {
-    return copy.stagesPending;
+    return copy.auction.stagesPending;
   }
   return terms.stages
     .map((stage, index) => {
       const price =
         stage.minimumPriceInCents == null
-          ? copy.pricePending
+          ? copy.lot.pricePending
           : formatMoney(stage.minimumPriceInCents);
       return `${stageLabel(index + 1)}: ${momentText(formatCalendarDate(stage.startsOn), stage.startsAt)}, ${price}`;
     })
@@ -224,7 +231,7 @@ function stagesText(terms: SaleTerms): string {
 }
 
 function filledText(text: string): string {
-  return text.trim().length === 0 ? copy.blankChoice : text;
+  return text.trim().length === 0 ? copy.common.blankChoice : text;
 }
 
 function saleTermsFrom(form: FormData): SaleTermsRequest {

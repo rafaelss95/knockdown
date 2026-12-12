@@ -10,17 +10,17 @@ import { groupLotsPath, groupsPath } from '#source/client/paths';
 
 export function MissingScreen(): ReactNode {
   const groupId = useCurrentGroupId();
-  usePageTitle(copy.missingPageTitle);
+  usePageTitle(copy.app.missingPageTitle);
   return (
     <StatePage>
       <EmptyState
         icon={DashedIcon}
-        text={copy.missingPageHelp}
-        title={copy.missingPageTitle}
+        text={copy.app.missingPageHelp}
+        title={copy.app.missingPageTitle}
         tone={EmptyTone.QUIET}
       >
         <ButtonLink href={groupId == null ? groupsPath() : groupLotsPath(groupId)}>
-          {copy.goToLots}
+          {copy.lot.goTo}
         </ButtonLink>
       </EmptyState>
     </StatePage>

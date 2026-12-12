@@ -15,11 +15,11 @@ export function MoveFields(props: MoveFieldsProps): ReactNode {
     <>
       <SelectField
         defaultValue={props.current}
-        label={copy.pipeline}
+        label={copy.pipeline.title}
         name="to"
         options={columnOptions}
       />
-      <TextField label={copy.reason} name="reason" />
+      <TextField label={copy.common.reason} name="reason" />
     </>
   );
 }

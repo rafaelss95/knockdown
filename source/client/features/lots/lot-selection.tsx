@@ -98,7 +98,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         isShown={props.isShown}
       >
         {hasArchived ? null : (
-          <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
+          <Menu label={copy.pipeline.classify} look={MenuTriggerLook.PRIMARY}>
             <MenuNote>{applyToSelectedText(opportunityIds.length)}</MenuNote>
             {classifyColumns.map((column) => (
               <MenuAction key={column} onClick={() => choose(column)}>
@@ -120,7 +120,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
-            {copy.archive}
+            {copy.action.archive}
           </Button>
         ) : null}
         {hasArchived ? (
@@ -136,7 +136,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
-            {copy.restore}
+            {copy.action.restore}
           </Button>
         ) : null}
         {opportunityIds.length === 0 ? null : (
@@ -145,7 +145,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >
-            {copy.clearSelection}
+            {copy.action.clearSelection}
           </Button>
         )}
       </SelectionBar>
@@ -159,22 +159,22 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
           }
         }}
         route="classify-reason"
-        title={askedColumn == null ? copy.move : moveReasonQuestion(askedColumn)}
+        title={askedColumn == null ? copy.action.move : moveReasonQuestion(askedColumn)}
       >
         <DialogForm
           actions={
             <>
               <Button onClick={() => setAskedColumn(null)} tone={ButtonTone.SECONDARY}>
-                {copy.cancel}
+                {copy.action.cancel}
               </Button>
               <Button isBusy={busyAction === BatchAction.CLASSIFY} isSubmit>
-                {copy.move}
+                {copy.action.move}
               </Button>
             </>
           }
           onSubmit={submitReason}
         >
-          <TextField label={copy.reason} name="reason" />
+          <TextField label={copy.common.reason} name="reason" />
           <ProblemList problems={problems} />
         </DialogForm>
       </Dialog>

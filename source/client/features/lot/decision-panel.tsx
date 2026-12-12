@@ -70,7 +70,7 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
     }
   };
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.vote}>
+    <Panel look={PanelStyle.PLAIN} title={copy.decision.voting}>
       <List gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.decisions.map((decision) => (
           <DecisionItem
@@ -101,14 +101,14 @@ function VoteButtons(props: VoteButtonsProps): ReactNode {
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
-          {copy.voteAgainst}
+          {copy.decision.voteAgainst}
         </Button>
         <Button
           isDisabled={props.isBusy}
           onClick={() => props.onVote(VoteChoice.FOR)}
           size={ButtonSize.SMALL}
         >
-          {copy.voteFor}
+          {copy.decision.voteFor}
         </Button>
       </ActionGroup>
     </Stack>
@@ -189,11 +189,11 @@ function choiceTone(choice: VoteChoice | null): AvatarChipTone {
 function choiceText(choice: VoteChoice | null): string {
   switch (choice) {
     case VoteChoice.AGAINST:
-      return copy.voteAgainstShort;
+      return copy.decision.voteAgainstShort;
     case VoteChoice.FOR:
-      return copy.voteForShort;
+      return copy.decision.voteForShort;
     case null:
-      return copy.voteWaiting;
+      return copy.decision.voteWaiting;
   }
 }
 

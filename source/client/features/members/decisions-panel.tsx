@@ -19,10 +19,10 @@ import { lotPath } from '#source/client/paths';
 export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   const { decisions } = props.view;
   return (
-    <Panel look={PanelStyle.PLAIN} note={copy.groupDecisionsNote} title={copy.groupDecisions}>
+    <Panel look={PanelStyle.PLAIN} note={copy.decision.note} title={copy.decision.title}>
       {decisions.length === 0 ? (
         <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
-          {copy.emptyGroupDecisions}
+          {copy.decision.empty}
         </Paragraph>
       ) : (
         <List gap={Space.NONE} look={ListLook.DIVIDED}>

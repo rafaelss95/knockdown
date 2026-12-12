@@ -4,15 +4,15 @@ import { TermsDocument } from '#source/client/features/terms/terms-document';
 import { usePageTitle } from '#source/client/page-title';
 
 export function TermsScreen(): ReactNode {
-  usePageTitle(copy.terms);
+  usePageTitle(copy.terms.title);
   return (
     <TermsDocument
       sections={[
         ...termsSections,
-        { isExample: true, text: copy.termsContact, title: copy.termsContactTitle },
+        { isExample: true, text: copy.terms.contact, title: copy.terms.contactTitle },
       ]}
-      title={copy.terms}
-      updated={copy.termsUpdated}
+      title={copy.terms.title}
+      updated={copy.terms.updated}
     />
   );
 }

@@ -25,7 +25,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
     props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
   return props.view.opportunity.lot.saleType ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.checklist}>
+    <Panel look={PanelStyle.PLAIN} title={copy.checklist.title}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {checklist(props.view.opportunity.lot.saleType).map((entry) => (
           <ChecklistItemView
@@ -54,30 +54,34 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
   return (
     <ListItem>
       <FormDialog
-        doneText={copy.checklistAnswerSaved}
+        doneText={copy.checklist.answerSaved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
           action.run(async () => answerChecklist(props.opportunityId, answer(form)))
         }
         problems={action.problems()}
         route={dialogRoute('checklist', props.entry.item)}
-        submitLabel={copy.save}
+        submitLabel={copy.action.save}
         title={checklistLabel(props.entry.item)}
         triggerLabel={checklistLabel(props.entry.item)}
         triggerRow={{
-          badge: props.entry.needsLawyer ? copy.needsLawyer : null,
+          badge: props.entry.needsLawyer ? copy.review.needsLawyer : null,
           note: answerText(props.answer),
           title: checklistLabel(props.entry.item),
         }}
       >
         <SelectField
           defaultValue={props.answer?.answerStatus ?? ChecklistAnswerStatus.OPEN}
-          label={copy.bidProgressStatus}
+          label={copy.bid.progressStatus}
           name="answerStatus"
           options={answerStatusOptions}
         />
-        <TextField defaultValue={props.answer?.note ?? ''} label={copy.note} name="note" />
-        <TextField defaultValue={props.answer?.source ?? ''} label={copy.source} name="source" />
+        <TextField defaultValue={props.answer?.note ?? ''} label={copy.common.note} name="note" />
+        <TextField
+          defaultValue={props.answer?.source ?? ''}
+          label={copy.lot.source}
+          name="source"
+        />
       </FormDialog>
     </ListItem>
   );

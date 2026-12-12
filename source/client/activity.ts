@@ -88,18 +88,18 @@ function detailParts(activity: Activity): string[] {
       ];
     case ActivityKind.DAILY_RUN:
       return [
-        `${copy.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
-        `${copy.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
-        `${copy.criticalTasksOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
-        `${copy.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
-        `${copy.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
+        `${copy.import.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
+        `${copy.pipeline.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
+        `${copy.task.criticalOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
+        `${copy.today.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
+        `${copy.notification.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
       ];
     case ActivityKind.DEAL_CHANGED:
       return [
         labelOf(activity, 'change', Object.values(DealChange), dealChangeLabel),
         textOf(activity, 'person'),
         labelOf(activity, 'role', Object.values(MemberRole), roleLabel),
-        labeledMoney(activity, 'maximumContributionInCents', copy.maximumContribution),
+        labeledMoney(activity, 'maximumContributionInCents', copy.deal.maximumContribution),
         labelOf(activity, 'shareMode', Object.values(ShareMode), shareModeLabel),
         labelOf(
           activity,
@@ -122,17 +122,17 @@ function detailParts(activity: Activity): string[] {
       return [
         textOf(activity, 'state'),
         countOf(activity, 'isAvailable') === 1
-          ? copy.listAvailable
-          : `${copy.listRefused} (${String(countOf(activity, 'httpStatus'))})`,
+          ? copy.import.listAvailable
+          : `${copy.import.listRefused} (${String(countOf(activity, 'httpStatus'))})`,
       ];
     case ActivityKind.LIST_IMPORTED:
       return [
-        `${copy.lotsCreated}: ${String(countOf(activity, 'created'))}`,
-        `${copy.lotsChanged}: ${String(countOf(activity, 'changed'))}`,
-        `${copy.lotsUnchanged}: ${String(countOf(activity, 'unchanged'))}`,
-        `${copy.lotsDelisted}: ${String(countOf(activity, 'delisted'))}`,
-        `${copy.lotsSkipped}: ${String(countOf(activity, 'skipped'))}`,
-        `${copy.rejectedRows}: ${String(countOf(activity, 'rejected'))}`,
+        `${copy.import.lotsCreated}: ${String(countOf(activity, 'created'))}`,
+        `${copy.import.lotsChanged}: ${String(countOf(activity, 'changed'))}`,
+        `${copy.import.lotsUnchanged}: ${String(countOf(activity, 'unchanged'))}`,
+        `${copy.import.lotsDelisted}: ${String(countOf(activity, 'delisted'))}`,
+        `${copy.import.lotsSkipped}: ${String(countOf(activity, 'skipped'))}`,
+        `${copy.import.rejectedRows}: ${String(countOf(activity, 'rejected'))}`,
         textOf(activity, 'states'),
         textOf(activity, 'origin'),
       ];
@@ -144,11 +144,11 @@ function detailParts(activity: Activity): string[] {
       ];
     case ActivityKind.SCENARIO_CHANGED:
       return [
-        labeledMoney(activity, 'salePriceInCents', copy.salePrice),
+        labeledMoney(activity, 'salePriceInCents', copy.lot.salePrice),
         labelOf(activity, 'salePriceEvidence', Object.values(EvidenceClass), evidenceLabel),
         textOf(activity, 'salePriceSource'),
-        labeledCount(activity, 'monthsToSale', copy.monthsToSale),
-        labeledMoney(activity, 'plannedBidInCents', copy.plannedBid),
+        labeledCount(activity, 'monthsToSale', copy.scenario.monthsToSale),
+        labeledMoney(activity, 'plannedBidInCents', copy.bid.planned),
       ];
     case ActivityKind.SETTINGS_CHANGED:
       return [

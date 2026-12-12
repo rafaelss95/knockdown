@@ -34,16 +34,16 @@ export function TargetForm(props: TargetFormProps): ReactNode {
   const suggested = defaultAssumptions().targetReturnInBasisPoints;
   return (
     <FormDialog
-      description={copy.pausedRule}
-      doneText={copy.targetSaved}
+      description={copy.pipeline.pausedRule}
+      doneText={copy.verdict.targetSaved}
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
       route="group-target"
-      submitLabel={copy.save}
-      title={copy.groupTarget}
+      submitLabel={copy.action.save}
+      title={copy.group.target}
       triggerIcon={props.triggerIcon}
-      triggerLabel={props.triggerLabel ?? copy.groupTarget}
+      triggerLabel={props.triggerLabel ?? copy.group.target}
       triggerSize={ButtonSize.SMALL}
       triggerTone={props.triggerTone}
     >

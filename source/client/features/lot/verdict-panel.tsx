@@ -39,7 +39,7 @@ import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/v
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
   return (
-    <Panel isTitleHidden look={PanelStyle.FRAMED} title={copy.verdict}>
+    <Panel isTitleHidden look={PanelStyle.FRAMED} title={copy.verdict.title}>
       <Stack
         align={Alignment.CENTER}
         direction={Direction.ROW}
@@ -47,7 +47,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         justify={Justification.BETWEEN}
       >
         <Text isLabel size={TextSize.TINY} tone={TextTone.SOFT}>
-          {copy.verdictEyebrow}
+          {copy.verdict.eyebrow}
         </Text>
         {props.analysis.upcomingStage ? (
           <Text size={TextSize.TINY} tone={TextTone.SOFT}>
@@ -71,19 +71,19 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
       <FigureList
         figures={[
           {
-            label: copy.figureReturn,
+            label: copy.verdict.figureReturn,
             value: formatPercent(judgment().returnOnTotalCostInBasisPoints) || '-',
           },
           {
-            label: copy.figureTarget,
+            label: copy.verdict.figureTarget,
             value: formatPercent(judgment().targetReturnInBasisPoints) || '-',
           },
           {
-            label: copy.figureMaximumBid,
+            label: copy.verdict.figureMaximumBid,
             value: formatMoney(judgment().maximumBidInCents) || '-',
           },
           {
-            label: copy.figureTotalCost,
+            label: copy.verdict.figureTotalCost,
             value: formatMoney(props.analysis.evaluation.result?.totalCostInCents ?? null) || '-',
           },
         ]}
@@ -92,36 +92,36 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         <Callout tone={Tone.WARNING}>{stageWaitSummary(props.analysis.stageWait)}</Callout>
       ) : null}
       {props.analysis.usesDefaultTarget ? (
-        <Callout tone={Tone.WARNING}>{copy.defaultsNotice}</Callout>
+        <Callout tone={Tone.WARNING}>{copy.assumption.defaultsNotice}</Callout>
       ) : null}
       {((maximumBidInCents) =>
         maximumBidInCents ? (
           <Paragraph size={TextSize.BODY}>
-            {copy.verdictMaximumBid}:{' '}
+            {copy.verdict.maximumBid}:{' '}
             <Text weight={TextWeight.SEMIBOLD}>{formatMoney(maximumBidInCents)}</Text>
           </Paragraph>
         ) : null)(judgment().maximumBidInCents)}
       {props.analysis.neighborhoodComparison ? (
         <>
           <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-            {copy.neighborhoodAppraisal}{' '}
+            {copy.neighborhood.appraisal}{' '}
             {formatMoney(props.analysis.neighborhoodComparison.lotPerSquareMeterInCents)}
-            {copy.perSquareMeter} · {copy.neighborhoodMedian} (
-            {String(props.analysis.neighborhoodComparison.lotCount)} {copy.neighborhoodLots}){' '}
+            {copy.common.perSquareMeter} · {copy.neighborhood.median} (
+            {String(props.analysis.neighborhoodComparison.lotCount)} {copy.neighborhood.lots}){' '}
             {formatMoney(props.analysis.neighborhoodComparison.medianPerSquareMeterInCents)}
-            {copy.perSquareMeter} (
+            {copy.common.perSquareMeter} (
             {signedPercent(props.analysis.neighborhoodComparison.differenceInBasisPoints)})
           </Paragraph>
           {props.analysis.isWellAboveNeighborhood ? (
             <Paragraph size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
-              {copy.neighborhoodAboveWarning}
+              {copy.neighborhood.aboveWarning}
             </Paragraph>
           ) : null}
         </>
       ) : null}
       {props.analysis.stageJudgments.length > 1 ? (
         <>
-          <Subheading>{copy.verdictStages}</Subheading>
+          <Subheading>{copy.verdict.stages}</Subheading>
           <List gap={Space.SMALL}>
             {props.analysis.stageJudgments.map((stage) => (
               <ListItem key={contentKey(stage)}>
@@ -142,7 +142,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         </>
       ) : null}
       <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
-        {copy.verdictNote}
+        {copy.verdict.note}
       </Paragraph>
     </Panel>
   );

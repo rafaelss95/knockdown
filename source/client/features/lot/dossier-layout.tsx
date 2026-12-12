@@ -22,49 +22,50 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
   return (
     <DocumentHeader
       breadcrumb={{
-        current: copy.dossier,
+        current: copy.dossier.title,
         steps: [
-          { href: groupLotsPath(opportunity.groupId), label: copy.lots },
+          { href: groupLotsPath(opportunity.groupId), label: copy.lot.title },
           { href: lotPath(opportunity.id), label: lotNumberText(lot.sourceIdentifier) },
         ],
       }}
       meta={
         <>
           <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-            {copy.generatedBy} {props.view.generatedBy} · {formatDateTime(props.view.generatedAt)}
+            {copy.dossier.generatedBy} {props.view.generatedBy} ·{' '}
+            {formatDateTime(props.view.generatedAt)}
           </Paragraph>
           <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-            {copy.breakEvenNote}
+            {copy.scenario.breakEvenNote}
           </Paragraph>
           <FormDialog
-            description={copy.exportDossierText}
+            description={copy.dossier.exportText}
             doneText={null}
             isSaving={false}
             onSubmit={props.onExport}
             problems={[]}
             route="export-dossier"
-            submitLabel={copy.generatePdf}
-            title={copy.exportDossier}
+            submitLabel={copy.dossier.generatePdf}
+            title={copy.dossier.export}
             triggerIcon={FileIcon}
-            triggerLabel={copy.exportDossier}
+            triggerLabel={copy.dossier.export}
             triggerSize={ButtonSize.SMALL}
             triggerTone={ButtonTone.SECONDARY}
           >
             <CheckboxField
               isDefaultChecked={props.printed.isCostSheetPrinted}
-              label={copy.includeCostSheet}
+              label={copy.dossier.includeCostSheet}
               name={PrintedPart.COST_SHEET}
             />
             <CheckboxField
               isDefaultChecked={props.printed.isHistoryPrinted}
-              label={copy.includeHistory}
+              label={copy.dossier.includeHistory}
               name={PrintedPart.HISTORY}
             />
           </FormDialog>
         </>
       }
-      subtitle={`${lot.neighborhood}, ${lot.city ?? copy.locationPending} - ${lot.state}`}
-      title={`${copy.dossier} · ${lotTitle(lot)}`}
+      subtitle={`${lot.neighborhood}, ${lot.city ?? copy.lot.locationPending} - ${lot.state}`}
+      title={`${copy.dossier.title} · ${lotTitle(lot)}`}
     />
   );
 }

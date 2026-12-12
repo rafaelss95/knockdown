@@ -44,8 +44,8 @@ enum LotTab {
 }
 
 const lotTabs = [
-  { label: copy.tabDecide, value: LotTab.DECIDE },
-  { label: copy.tabCheck, value: LotTab.CHECK },
+  { label: copy.lot.tabDecide, value: LotTab.DECIDE },
+  { label: copy.lot.tabCheck, value: LotTab.CHECK },
 ] as const;
 
 export function LotScreen(): ReactNode {
@@ -106,7 +106,7 @@ function LotContent(props: LotContentProps): ReactNode {
                 <LotActivityPanel view={props.view} />
               </>
             }
-            sideLabel={copy.tabCheck}
+            sideLabel={copy.lot.tabCheck}
           />
         );
       case LotTab.DECIDE:
@@ -146,7 +146,7 @@ function LotContent(props: LotContentProps): ReactNode {
                 <AfterAuctionPanel view={props.view} />
               </>
             }
-            sideLabel={copy.tabDecide}
+            sideLabel={copy.lot.tabDecide}
           />
         );
     }
@@ -154,7 +154,7 @@ function LotContent(props: LotContentProps): ReactNode {
   return (
     <>
       <LotHeader onRegisterBid={registerBid} onView={props.onView} view={props.view} />
-      <Tabs label={copy.lots} onChoose={setTab} tabs={lotTabs} value={tab} />
+      <Tabs label={copy.lot.title} onChoose={setTab} tabs={lotTabs} value={tab} />
       {content()}
     </>
   );

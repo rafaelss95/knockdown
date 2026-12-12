@@ -27,20 +27,20 @@ export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
     <Menu
       align={MenuAlignment.END}
       icon={FileUpIcon}
-      label={copy.manualImport}
+      label={copy.import.manual}
       look={MenuTriggerLook.BUTTON}
     >
-      <MenuAction description={copy.sendCsvNote} icon={UploadIcon} onClick={props.onSend}>
-        {copy.sendCsv}
+      <MenuAction description={copy.import.sendCsvNote} icon={UploadIcon} onClick={props.onSend}>
+        {copy.import.sendCsv}
       </MenuAction>
       <MenuAction
-        description={copy.expectedFormatNote}
+        description={copy.import.expectedFormatNote}
         icon={ListChecksIcon}
         onClick={props.onFormat}
       >
-        {copy.expectedFormat}
+        {copy.import.expectedFormat}
       </MenuAction>
-      <MenuNote>{copy.manualImportNote}</MenuNote>
+      <MenuNote>{copy.import.manualNote}</MenuNote>
     </Menu>
   );
 }
@@ -50,14 +50,22 @@ export function runColumns(
   keptIds: readonly string[],
 ): readonly DataColumn<FeedEntry>[] {
   return [
-    { label: copy.runWhen, value: (entry) => formatShortMoment(entry.activity.createdAt) },
-    { isNumeric: true, label: copy.runNew, value: (entry) => countIn(entry, 'created') },
-    { isNumeric: true, label: copy.runChanged, value: (entry) => countIn(entry, 'changed') },
-    { isNumeric: true, label: copy.runDelisted, value: (entry) => countIn(entry, 'delisted') },
-    { isNumeric: true, label: copy.runRejected, value: (entry) => countIn(entry, 'rejected') },
-    { label: copy.runNotes, value: (entry) => textIn(entry, 'origin') },
+    { label: copy.import.runWhen, value: (entry) => formatShortMoment(entry.activity.createdAt) },
+    { isNumeric: true, label: copy.import.runNew, value: (entry) => countIn(entry, 'created') },
+    { isNumeric: true, label: copy.import.runChanged, value: (entry) => countIn(entry, 'changed') },
     {
-      label: copy.runFile,
+      isNumeric: true,
+      label: copy.import.runDelisted,
+      value: (entry) => countIn(entry, 'delisted'),
+    },
+    {
+      isNumeric: true,
+      label: copy.import.runRejected,
+      value: (entry) => countIn(entry, 'rejected'),
+    },
+    { label: copy.import.runNotes, value: (entry) => textIn(entry, 'origin') },
+    {
+      label: copy.import.runFile,
       value: (entry) => {
         const fileId = textIn(entry, 'fileId');
         return keptIds.includes(fileId) ? (
@@ -67,7 +75,7 @@ export function runColumns(
             size={TextSize.SMALL}
             tone={TextTone.SOFT}
           >
-            {copy.downloadFile}
+            {copy.action.downloadFile}
           </TextLink>
         ) : null;
       },
@@ -78,11 +86,11 @@ export function runColumns(
 export function RunCounters(props: RunCountersProps): ReactNode {
   return (
     <DefinitionList look={DefinitionLook.GRID}>
-      <RunCounter count={countIn(props.entry, 'created')} label={copy.changesNew} />
-      <RunCounter count={countIn(props.entry, 'changed')} label={copy.changesChanged} />
-      <RunCounter count={countIn(props.entry, 'unchanged')} label={copy.lotsUnchanged} />
-      <RunCounter count={countIn(props.entry, 'delisted')} label={copy.changesDelisted} />
-      <RunCounter count={countIn(props.entry, 'rejected')} label={copy.changesRejected} />
+      <RunCounter count={countIn(props.entry, 'created')} label={copy.import.changesNew} />
+      <RunCounter count={countIn(props.entry, 'changed')} label={copy.import.changesChanged} />
+      <RunCounter count={countIn(props.entry, 'unchanged')} label={copy.import.lotsUnchanged} />
+      <RunCounter count={countIn(props.entry, 'delisted')} label={copy.import.changesDelisted} />
+      <RunCounter count={countIn(props.entry, 'rejected')} label={copy.import.changesRejected} />
     </DefinitionList>
   );
 }

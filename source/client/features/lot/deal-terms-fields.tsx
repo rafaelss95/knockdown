@@ -17,11 +17,11 @@ export function DealTermsFields(props: DealTermsFieldsProps): ReactNode {
     <>
       <SelectField
         defaultValue={props.purchaseStructure ?? ''}
-        label={copy.purchaseStructure}
+        label={copy.deal.purchaseStructure}
         name="purchaseStructure"
         options={structureOptions}
       />
-      <TextAreaField defaultValue={props.exitRule} label={copy.exitRule} name="exitRule" />
+      <TextAreaField defaultValue={props.exitRule} label={copy.deal.exitRule} name="exitRule" />
     </>
   );
 }

@@ -64,10 +64,10 @@ test('turns every active filter into a chip that removes only itself', () => {
     'Quartos: 2 ou mais',
     'Banheiros: 2 ou mais',
     'Vagas de garagem: 1 ou mais',
-    copy.groundFloor,
-    copy.elevatorChip,
-    copy.awaitingMyVoteChip,
-    copy.unknownKeptChip,
+    copy.property.groundFloor,
+    copy.filter.elevatorChip,
+    copy.filter.awaitingMyVoteChip,
+    copy.filter.unknownKeptChip,
   ]);
   expect(chips[0]?.remaining.verdicts).toEqual([Verdict.LOSS]);
   expect(chips.at(-1)?.remaining).toEqual({ ...filter, isUnknownKept: false });

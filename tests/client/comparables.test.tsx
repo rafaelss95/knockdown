@@ -31,19 +31,19 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   );
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${opportunity?.id ?? ''}`);
-  fireEvent.click(await screen.findByRole('tab', { name: copy.tabCheck }));
+  fireEvent.click(await screen.findByRole('tab', { name: copy.lot.tabCheck }));
   const heading = await screen.findByRole('heading', {
     level: 2,
-    name: copy.comparables,
+    name: copy.comparable.title,
   });
   const panel = heading.closest('section') ?? document.body;
   expect(panel).toHaveTextContent('Nenhum anúncio registrado');
-  const dialog = await openDialog(panel, copy.comparablesNew);
-  type(within(dialog).getByLabelText(copy.comparableLink), 'https://www.olx.com.br/anuncio/1');
-  type(within(dialog).getByLabelText(copy.comparablePrice), '300.000,00');
-  type(within(dialog).getByLabelText(copy.comparableArea), '60');
-  await chooseOption(within(dialog).getByLabelText(copy.comparableReach), 'Mesma rua');
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.save }));
+  const dialog = await openDialog(panel, copy.comparable.add);
+  type(within(dialog).getByLabelText(copy.comparable.link), 'https://www.olx.com.br/anuncio/1');
+  type(within(dialog).getByLabelText(copy.comparable.price), '300.000,00');
+  type(within(dialog).getByLabelText(copy.comparable.area), '60');
+  await chooseOption(within(dialog).getByLabelText(copy.comparable.reach), 'Mesma rua');
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(panel).toHaveTextContent(/1 anúncio · mediana de R\$\s5\.000,00 por m²/u);
   });
@@ -51,20 +51,20 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   expect(panel).toHaveTextContent('Com menos de 3 anúncios a mediana é fraca.');
   expect(panel).toHaveTextContent(/Venda sugerida: R\$\s225\.000,00/u);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(panel).getByRole('button', { name: copy.adoptComparablePrice }));
+  fireEvent.click(within(panel).getByRole('button', { name: copy.comparable.adoptPrice }));
   await waitFor(() => {
     expect(worker.requests).toContain(
       `POST /api/opportunities/${opportunity?.id ?? ''}/comparables/sale-price`,
     );
   });
-  fireEvent.click(within(panel).getByRole('button', { name: copy.remove }));
+  fireEvent.click(within(panel).getByRole('button', { name: copy.action.remove }));
   await expect(within(panel).findByText(/Nenhum anúncio registrado/u)).resolves.toBeVisible();
-  const again = await openDialog(panel, copy.comparablesNew);
-  expect(within(again).getByLabelText(copy.comparableObservedOn)).not.toHaveValue('');
-  type(within(again).getByLabelText(copy.comparablePrice), '0');
-  type(within(again).getByLabelText(copy.comparableLink), 'https://www.olx.com.br/anuncio/2');
-  type(within(again).getByLabelText(copy.comparableArea), '60');
-  fireEvent.click(within(again).getByRole('button', { name: copy.save }));
+  const again = await openDialog(panel, copy.comparable.add);
+  expect(within(again).getByLabelText(copy.comparable.observedOn)).not.toHaveValue('');
+  type(within(again).getByLabelText(copy.comparable.price), '0');
+  type(within(again).getByLabelText(copy.comparable.link), 'https://www.olx.com.br/anuncio/2');
+  type(within(again).getByLabelText(copy.comparable.area), '60');
+  fireEvent.click(within(again).getByRole('button', { name: copy.action.save }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
     'Digite o preço pedido no anúncio, maior que zero.',
   );

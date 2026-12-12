@@ -14,10 +14,10 @@ export function GroupList(props: GroupListProps): ReactNode {
     <LinkCardList>
       {props.groups.map((group) => (
         <LinkCard
-          actionText={copy.openGroup}
+          actionText={copy.group.open}
           badge={
             group.id === currentId ? (
-              <Badge tone={BadgeTone.SUCCESS}>{copy.currentGroupTag}</Badge>
+              <Badge tone={BadgeTone.SUCCESS}>{copy.group.currentTag}</Badge>
             ) : null
           }
           href={groupLotsPath(group.id)}
@@ -30,7 +30,7 @@ export function GroupList(props: GroupListProps): ReactNode {
     </LinkCardList>
   ) : (
     <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-      {copy.emptyGroups}
+      {copy.group.empty}
     </Paragraph>
   );
 }
