@@ -148,6 +148,11 @@
   box-shadow: 0 0 0 0.0625rem var(--color-tint-danger), 0 0.375rem 1.25rem var(--color-shadow);
 }
 
+.toast[data-tone="neutral"] {
+  background: var(--color-neutral-100);
+  box-shadow: 0 0 0 0.0625rem var(--color-tint-neutral), 0 0.375rem 1.25rem var(--color-shadow);
+}
+
 .toast[data-tone="success"] {
   background: var(--color-success-background);
   box-shadow: 0 0 0 0.0625rem var(--color-tint-success), 0 0.375rem 1.25rem var(--color-shadow);
@@ -159,6 +164,10 @@
 
 .toast[data-tone="danger"] .toast-content > .icon {
   color: var(--color-danger);
+}
+
+.toast[data-tone="neutral"] .toast-content > .icon {
+  color: var(--color-text-soft);
 }
 
 .toast[data-tone="success"] .toast-content > .icon {

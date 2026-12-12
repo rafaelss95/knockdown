@@ -1411,27 +1411,46 @@ export function assumedLotText(count: number): string {
 }
 
 export function archivedDoneText(changedCount: number, keptCount = 0): string {
-  const kept = keptText(keptCount, 'já estava arquivado', 'já estavam arquivados');
-  if (changedCount === 0) {
-    return kept;
-  }
-  const changed =
-    changedCount === 1 ? '1 lote arquivado.' : `${String(changedCount)} lotes arquivados.`;
-  return keptCount === 0 ? changed : `${changed} ${kept}`;
+  return batchResultText(
+    { changedCount, keptCount },
+    {
+      allKept: { many: 'lotes já estavam arquivados.', one: 'O lote já estava arquivado.' },
+      changed: { many: 'arquivados', one: 'arquivado' },
+      kept: { many: 'já estavam', one: 'já estava' },
+    },
+  );
 }
 
 export function restoredDoneText(changedCount: number, keptCount = 0): string {
-  const kept = keptText(keptCount, 'já estava ativo', 'já estavam ativos');
-  if (changedCount === 0) {
-    return kept;
-  }
-  const changed =
-    changedCount === 1 ? '1 lote desarquivado.' : `${String(changedCount)} lotes desarquivados.`;
-  return keptCount === 0 ? changed : `${changed} ${kept}`;
+  return batchResultText(
+    { changedCount, keptCount },
+    {
+      allKept: { many: 'lotes já estavam ativos.', one: 'O lote já estava ativo.' },
+      changed: { many: 'desarquivados', one: 'desarquivado' },
+      kept: { many: 'já estavam ativos', one: 'já estava ativo' },
+    },
+  );
 }
 
-function keptText(count: number, singular: string, plural: string): string {
-  return count === 1 ? `1 lote ${singular}.` : `${String(count)} lotes ${plural}.`;
+function batchResultText(counts: BatchCounts, words: BatchWords): string {
+  const { changedCount, keptCount } = counts;
+  if (changedCount === 0) {
+    return keptCount === 1 ? words.allKept.one : `Os ${String(keptCount)} ${words.allKept.many}`;
+  }
+  if (keptCount === 0) {
+    return changedCount === 1
+      ? `1 lote ${words.changed.one}.`
+      : `${String(changedCount)} lotes ${words.changed.many}.`;
+  }
+  const changed =
+    changedCount === 1
+      ? `1 foi ${words.changed.one}`
+      : `${String(changedCount)} foram ${words.changed.many}`;
+  const kept =
+    keptCount === 1
+      ? `O outro ${words.kept.one}.`
+      : `Os outros ${String(keptCount)} ${words.kept.many}.`;
+  return `Dos ${String(changedCount + keptCount)} lotes, ${changed}. ${kept}`;
 }
 
 export function lotStatusesText(statuses: readonly LotStatus[]): string {
@@ -1476,12 +1495,14 @@ export function groupNamedText(name: string): string {
 
 export function movedLotsText(column: FunnelColumn, changedCount: number, keptCount = 0): string {
   const label = funnelColumnLabel(column);
-  const kept = keptText(keptCount, `já estava em ${label}`, `já estavam em ${label}`);
-  if (changedCount === 0) {
-    return kept;
-  }
-  const moved = changedCount === 1 ? '1 lote movido' : `${String(changedCount)} lotes movidos`;
-  return keptCount === 0 ? `${moved} para ${label}.` : `${moved} para ${label}. ${kept}`;
+  return batchResultText(
+    { changedCount, keptCount },
+    {
+      allKept: { many: `lotes já estavam em ${label}.`, one: `O lote já estava em ${label}.` },
+      changed: { many: `movidos para ${label}`, one: `movido para ${label}` },
+      kept: { many: 'já estavam lá', one: 'já estava lá' },
+    },
+  );
 }
 
 export function archivedLotText(date: string): string {
@@ -2862,6 +2883,12 @@ export function verdictLabel(verdict: Verdict): string {
 }
 
 export type AttachmentPatterns = { canceled: RegExp; mentioned: RegExp };
+
+type BatchCounts = { changedCount: number; keptCount: number };
+
+type BatchWords = { allKept: CountedWords; changed: CountedWords; kept: CountedWords };
+
+type CountedWords = { many: string; one: string };
 
 export type RecordFlagPattern = { flag: RecordFlag; pattern: RegExp };
 

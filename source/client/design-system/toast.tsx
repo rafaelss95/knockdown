@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
 import { designText } from '#source/client/design-system/design-text';
-import { AlertIcon, CheckIcon, CloseIcon } from '#source/client/design-system/icon';
+import {
+  AlertIcon,
+  CheckIcon,
+  CloseIcon,
+  InformationIcon,
+} from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import '#source/client/design-system/toast.css';
 
@@ -10,11 +15,13 @@ const TOAST_LIMIT = 3;
 
 export enum ToastTone {
   DANGER = 'danger',
+  NEUTRAL = 'neutral',
   SUCCESS = 'success',
 }
 
 const toneIcons = new Map<string, ReactNode>([
   [ToastTone.DANGER, <AlertIcon key={ToastTone.DANGER} />],
+  [ToastTone.NEUTRAL, <InformationIcon key={ToastTone.NEUTRAL} />],
   [ToastTone.SUCCESS, <CheckIcon key={ToastTone.SUCCESS} />],
 ]);
 

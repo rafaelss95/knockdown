@@ -160,7 +160,11 @@ test('keeps every text color, the focus ring, the chosen vote, and field borders
     check('--color-warning-text', '--color-warning-background', TEXT_CONTRAST);
     check('--color-danger', '--color-danger-background', TEXT_CONTRAST);
     check('--color-success', '--color-success-background', TEXT_CONTRAST);
-    for (const toastGround of ['--color-danger-background', '--color-success-background']) {
+    for (const toastGround of [
+      '--color-danger-background',
+      '--color-neutral-100',
+      '--color-success-background',
+    ]) {
       check('--color-text', toastGround, TEXT_CONTRAST);
       check('--color-text-soft', toastGround, TEXT_CONTRAST);
     }

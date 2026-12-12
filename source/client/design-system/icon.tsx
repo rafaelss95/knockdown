@@ -175,6 +175,15 @@ export function ImageOffIcon(props: IconProps): ReactNode {
   );
 }
 
+export function InformationIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 16L12 12M12 8L12.01 8"
+      tone={props.tone}
+    />
+  );
+}
+
 export function KanbanIcon(props: IconProps): ReactNode {
   return (
     <IconPath
