@@ -50,6 +50,7 @@ import { nativeControlProblems } from '#source/checks/native-control-rules';
 import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
+import { pressProblems } from '#source/checks/press-rules';
 import { bracketAccessProblems } from '#source/checks/property-access-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
@@ -131,6 +132,7 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...cssProblems(filePath, text));
       problems.push(...cssSpacingProblems(filePath, text));
       problems.push(...breakpointProblems(filePath, text));
+      problems.push(...pressProblems(filePath, text));
       problems.push(...customPropertyOrderProblems(filePath, text));
       problems.push(...propertyOrderProblems(filePath, text));
       problems.push(...typeScaleProblems(filePath, text));

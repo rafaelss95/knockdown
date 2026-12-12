@@ -17,6 +17,7 @@ import { SearchBox } from '#source/client/design-system/search-box';
 import {
   ListSkeleton,
   ScreenSkeleton,
+  SkeletonSection,
   SkeletonVariant,
 } from '#source/client/design-system/skeleton';
 import {
@@ -46,6 +47,7 @@ const LOTS_SCREEN = 'lots';
 const listQueryNames = Object.values(ListQueryName);
 const FIRST_PAGE_NUMBER = 1;
 const SKELETON_ROW_COUNT = 6;
+const lotsSkeletonSections = [SkeletonSection.PANEL, SkeletonSection.TOOLBAR] as const;
 const SKELETON_COLUMN_COUNT = 5;
 
 export function GroupLotsScreen(): ReactNode {
@@ -96,6 +98,7 @@ export function GroupLotsScreen(): ReactNode {
         <ScreenSkeleton
           columnCount={SKELETON_COLUMN_COUNT}
           rowCount={SKELETON_ROW_COUNT}
+          sections={lotsSkeletonSections}
           variant={SkeletonVariant.TABLE}
         />
       }
