@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { memberNamed } from '#source/checks/enum-member';
 import { isTypeScriptSourceFile, scriptKindForPath } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 import { formatList } from '#source/checks/format-list';
@@ -98,7 +99,7 @@ function importProblems(relativePath: string, layer: Layer, text: string): reado
 }
 
 function layerFromName(name: string): Layer | null {
-  return Object.values(Layer).find((layer) => layer === name) ?? null;
+  return memberNamed(Object.values(Layer), name);
 }
 
 function specifierProblem(relativePath: string, layer: Layer, specifier: string): string {

@@ -23,7 +23,7 @@ export function listPartFrom(body: string): ImportPartRequest {
   if (body.length > MAXIMUM_PART_BODY_LENGTH) {
     throw new ValidationError([PART_PROBLEM]);
   }
-  const values = new Map(Object.entries(parsedObject(body)));
+  const values = new Map<string, unknown>(Object.entries(parsedObject(body)));
   const firstLineNumber = values.get('firstLineNumber');
   const head = textLines(values.get('head'), HEAD_LINE_COUNT);
   const lines = textLines(values.get('lines'), MAXIMUM_PART_LINE_COUNT);

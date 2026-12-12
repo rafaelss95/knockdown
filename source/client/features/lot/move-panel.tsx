@@ -20,7 +20,7 @@ const MoveFields = lazy(async () =>
 );
 
 export function MovePanel(props: MovePanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const current = props.view.opportunity.pipelineColumn;
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => {

@@ -57,8 +57,8 @@ function needsConfirmation(progressStatus: BidProgressStatus): boolean {
 }
 
 export function BidsPanel(props: BidsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const listAction = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
+  const listAction = useViewAction<LotPageView>(props.onView);
   const [pending, setPending] = useState<PendingBid | null>(null);
   const opportunityId: string = props.view.opportunity.id;
   const submit = async (form: FormData): Promise<boolean> => {
@@ -94,7 +94,9 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
       action={
         <Dialog
           isOpen={props.isRecording}
-          onClose={() => setPending(null)}
+          onClose={() => {
+            setPending(null);
+          }}
           onOpenChange={props.onRecordingChange}
           route="new-bid"
           title={copy.bid.record}
@@ -127,7 +129,9 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               <BidConfirmation
                 bid={pending}
                 isSaving={action.isSaving()}
-                onCancel={() => setPending(null)}
+                onCancel={() => {
+                  setPending(null);
+                }}
                 onConfirm={async () => {
                   if (await confirm(pending)) {
                     close();
@@ -234,7 +238,12 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
       ) : null}
       <ProblemList problems={props.problems} />
       <DialogActions>
-        <Button onClick={() => props.onCancel()} tone={ButtonTone.SECONDARY}>
+        <Button
+          onClick={() => {
+            props.onCancel();
+          }}
+          tone={ButtonTone.SECONDARY}
+        >
           {copy.bid.cancel}
         </Button>
         <Button

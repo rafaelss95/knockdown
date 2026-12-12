@@ -67,7 +67,7 @@ export function LotFacts(props: LotFactsProps): ReactNode {
 }
 
 function FactItem(props: FactItemProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const evidence: FieldEvidence = props.entry.current?.evidence ?? {
     evidenceClass: EvidenceClass.MISSING,
     source: '',

@@ -16,7 +16,7 @@ import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { apiClient, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { testPorts } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 9_000_000;
@@ -58,7 +58,7 @@ async function newLotPath(client: ApiClient, groupPath: string): Promise<string>
 async function problemsOf(pending: Promise<Response>): Promise<readonly string[]> {
   const response = await pending;
   expect(response.status).toBe(HttpResponseStatus.BAD_REQUEST);
-  const body: ApiError = await response.json();
+  const body = await jsonBody<ApiError>(response);
   return body.problems;
 }
 

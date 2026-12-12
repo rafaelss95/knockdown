@@ -23,7 +23,9 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       isCloseShown={false}
       isOpen={props.isOpen}
       isTriggerIconOnly={props.isTriggerIconOnly}
-      onBlockedClose={() => setIsAsking(true)}
+      onBlockedClose={() => {
+        setIsAsking(true);
+      }}
       onClose={() => {
         setIsEdited(false);
         props.onClose?.();
@@ -43,7 +45,15 @@ export function FormDialog(props: FormDialogProps): ReactNode {
             actions={
               <>
                 {props.secondaryAction}
-                <DialogCancel onClick={() => (isEdited ? setIsAsking(true) : close())} />
+                <DialogCancel
+                  onClick={() => {
+                    if (isEdited) {
+                      setIsAsking(true);
+                    } else {
+                      close();
+                    }
+                  }}
+                />
                 <Button isBusy={props.isSaving} isSubmit>
                   {props.submitLabel ?? designText().save}
                 </Button>
@@ -51,7 +61,9 @@ export function FormDialog(props: FormDialogProps): ReactNode {
             }
             isBusy={props.isSaving}
             note={props.note}
-            onEdit={() => setIsEdited(true)}
+            onEdit={() => {
+              setIsEdited(true);
+            }}
             onSubmit={async (event) => {
               const isDone = await props.onSubmit(submittedForm(event));
               if (isDone) {
@@ -65,7 +77,13 @@ export function FormDialog(props: FormDialogProps): ReactNode {
             <DialogBody>{props.children}</DialogBody>
             <ProblemList problems={props.problems} />
           </DialogForm>
-          <DiscardDialog isOpen={isAsking} onDiscard={close} onHide={() => setIsAsking(false)} />
+          <DiscardDialog
+            isOpen={isAsking}
+            onDiscard={close}
+            onHide={() => {
+              setIsAsking(false);
+            }}
+          />
         </>
       )}
     </Dialog>

@@ -1,5 +1,6 @@
 import type { ListFilter } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
+import { memberNamed } from '#source/domain/enum-member';
 import { LotOrder } from '#source/domain/list-order';
 import { isFloorNumber, PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
@@ -215,10 +216,6 @@ function membersNamed<T extends string>(members: readonly T[], texts: readonly s
     named.push(member);
   }
   return named;
-}
-
-function memberNamed<T extends string>(members: readonly T[], text: string | null): T | null {
-  return members.find((member) => member === text) ?? null;
 }
 
 function statusFrom(query: URLSearchParams): LotStatus {

@@ -1,5 +1,6 @@
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome } from '#source/domain/decision';
+import { memberNamed } from '#source/domain/enum-member';
 import { Verdict } from '#source/domain/verdict';
 
 export enum PipelineColumn {
@@ -84,7 +85,7 @@ export function isActiveColumn(column: PipelineColumn): boolean {
 }
 
 export function pipelineColumnNamed(text: string): PipelineColumn | null {
-  return pipelineColumns.find((column) => column === text) ?? null;
+  return memberNamed(pipelineColumns, text);
 }
 
 function wonBidMove(progressStatus: BidProgressStatus | null): PipelineMove | null {

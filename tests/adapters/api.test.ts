@@ -16,8 +16,9 @@ import { importLots } from '#source/application/list-import';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
-import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { apiClient, joinGroup, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleCity, sampleGroupName, sampleNeighborhood } from '#tests/support/fake';
+import { anyText } from '#tests/support/matchers';
 import { sampleLot, testPorts } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
@@ -44,7 +45,7 @@ test('answers every refused API request with JSON problems', async () => {
   for (const body of ['not json', '[]', JSON.stringify({ name: 1 })]) {
     const broken = await client.post('/api/groups', body);
     expect(broken.status).toBe(HttpResponseStatus.BAD_REQUEST);
-    const error: ApiError = await broken.json();
+    const error = await jsonBody<ApiError>(broken);
     expect(error.problems).toEqual(['request-body']);
   }
   const blank = await client.post('/api/groups', { name: ' ' });
@@ -87,7 +88,7 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   );
   const response = await client.get(`${groupPath}?kind=house&page=9`);
   expect(response.status).toBe(HttpResponseStatus.OK);
-  const view: GroupLotsView = await response.json();
+  const view = await jsonBody<GroupLotsView>(response);
   expect(view.group.id).toBe(groupId);
   expect(view.list.filter).toEqual({ ...emptyListFilter(), kinds: [PropertyKind.HOUSE] });
   expect(view.list.matchCount).toBe(1);
@@ -112,7 +113,7 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   const archived = await jsonOf<GroupLotsView>(client.get(`${groupPath}?status=archived`));
   expect(archived.list.totalCount).toBe(LOT_COUNT - 1);
   expect(archived.list.page.items.map((item) => [item.opportunity.id, item.archive])).toEqual([
-    [houseId, { archivedAt: expect.any(String), archivedByName: 'owner' }],
+    [houseId, { archivedAt: anyText(), archivedByName: 'owner' }],
   ]);
   const pipelineLeft = await jsonOf<PipelineView>(client.get(`${groupPath}/pipeline`));
   expect(pipelineLeft.items).toHaveLength(LOT_COUNT - 1);

@@ -40,7 +40,7 @@ const professionOptions = Object.values(Profession).map((profession) => ({
 }));
 
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.review.title}>
       <ReviewsSummary view={props.view} />
@@ -142,7 +142,10 @@ function reviewFrom(form: FormData, options: readonly ReviewOption[]): ReviewReq
   }
   const subjects: ReviewSubject[] = [];
   for (const text of formTexts(form, 'subjects')) {
-    const subject = options.find((option) => option.subject === text)?.subject ?? null;
+    const subject = enumValue(
+      options.map((option) => option.subject),
+      text,
+    );
     if (subject == null) {
       throw new FormError([ReviewProblem.SUBJECTS]);
     }

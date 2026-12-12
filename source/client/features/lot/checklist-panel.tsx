@@ -24,7 +24,7 @@ const answerStatusOptions = Object.values(ChecklistAnswerStatus).map((answerStat
 export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
     props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
-  return props.view.opportunity.lot.saleType ? (
+  return props.view.opportunity.lot.saleType != null ? (
     <Panel look={PanelStyle.PLAIN} title={copy.checklist.title}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.analysis.checklist.map((entry) => (
@@ -42,7 +42,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
 }
 
 function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const answer = (form: FormData): ChecklistRequest => ({
     answerStatus:
       enumValue(Object.values(ChecklistAnswerStatus), formText(form, 'answerStatus')) ??

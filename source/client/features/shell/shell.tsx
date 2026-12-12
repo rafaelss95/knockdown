@@ -220,7 +220,9 @@ function ThemeToggle(): ReactNode {
     <IconButton
       icon={isDarkShown(theme) ? SunIcon : MoonIcon}
       label={copy.theme.title}
-      onClick={() => chooseTheme(toggledTheme(theme))}
+      onClick={() => {
+        chooseTheme(toggledTheme(theme));
+      }}
       shape={IconButtonShape.SQUARE}
       tooltip={copy.theme.title}
     />

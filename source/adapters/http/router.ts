@@ -6,7 +6,7 @@ export function route<T>(endpoint: Endpoint<unknown, unknown, string>, handler: 
 
 export function matchRoute<T>(
   routes: readonly Route<T>[],
-  method: string,
+  method: HttpMethod | null,
   pathname: string,
 ): RouteMatch<T> | null {
   const parts = segments(pathname);

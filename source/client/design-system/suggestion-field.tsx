@@ -31,7 +31,9 @@ export function SuggestionField(props: SuggestionFieldProps): ReactNode {
         filter={isSuggested}
         items={suggestions}
         limit={MAXIMUM_SHOWN_COUNT}
-        onValueChange={(next) => props.onChange(keptText(next))}
+        onValueChange={(next) => {
+          props.onChange(keptText(next));
+        }}
         openOnInputClick
         required={field.isRequired}
         value={props.value}

@@ -1,5 +1,5 @@
-import type { AtRule, Container } from 'postcss';
-import { styleRule } from '#source/checks/stylelint/style-rule';
+import type { Container } from 'postcss';
+import { isAtRule, styleRule } from '#source/checks/stylelint/style-rule';
 
 const RESET_SELECTOR = '*, *::before, *::after';
 const logicalPseudoNames = new Set(['has', 'is', 'not', 'where']);
@@ -47,10 +47,10 @@ export function selectorIsAnchored(selector: string): boolean {
 }
 
 function isInsideKeyframes(parent: Container | undefined): boolean {
-  if (parent?.type !== 'atrule') {
+  if (!isAtRule(parent)) {
     return false;
   }
-  return (parent as AtRule).name.toLowerCase().endsWith('keyframes');
+  return parent.name.toLowerCase().endsWith('keyframes');
 }
 
 function splitTopLevel(text: string): string[] {

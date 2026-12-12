@@ -95,7 +95,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         <Callout tone={Tone.WARNING}>{copy.assumption.defaultsNotice}</Callout>
       ) : null}
       {((maximumBidInCents) =>
-        maximumBidInCents ? (
+        maximumBidInCents != null && maximumBidInCents !== 0 ? (
           <Paragraph size={TextSize.BODY}>
             {copy.verdict.maximumBid}:{' '}
             <Text weight={TextWeight.SEMIBOLD}>{formatMoney(maximumBidInCents)}</Text>

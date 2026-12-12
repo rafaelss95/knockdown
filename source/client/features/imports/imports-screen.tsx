@@ -55,8 +55,12 @@ function ImportContent(props: ImportContentProps): ReactNode {
       <PageHeader
         actions={
           <ManualImportMenu
-            onFormat={() => setIsFormatShown(true)}
-            onSend={() => setIsSending(true)}
+            onFormat={() => {
+              setIsFormatShown(true);
+            }}
+            onSend={() => {
+              setIsSending(true);
+            }}
           />
         }
         subtitle={copy.import.help}
@@ -109,7 +113,9 @@ function ImportContent(props: ImportContentProps): ReactNode {
       >
         <UploadForm
           groupId={props.groupId}
-          onCancel={() => setIsSending(false)}
+          onCancel={() => {
+            setIsSending(false);
+          }}
           onDone={props.onChanged}
         />
       </Dialog>

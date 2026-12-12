@@ -39,7 +39,7 @@ import { mapLink } from '#source/client/lot-summary';
 import { dossierPath, groupLotsPath, lotPath } from '#source/client/paths';
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const lot = (): LotPageView['opportunity']['lot'] => props.view.opportunity.lot;
   return (
     <PageHeader
@@ -86,9 +86,9 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
               ) : null}
             </Pill>
             {((saleType) =>
-              saleType ? <Pill tone={PillTone.DEFAULT}>{saleTypeLabel(saleType)}</Pill> : null)(
-              lot().saleType,
-            )}
+              saleType == null ? null : (
+                <Pill tone={PillTone.DEFAULT}>{saleTypeLabel(saleType)}</Pill>
+              ))(lot().saleType)}
             <Pill tone={PillTone.DEFAULT}>
               {confirmedFieldsText(
                 confirmedFieldCount(props.view.analysis),

@@ -19,7 +19,7 @@ import { formText, optionalCents, optionalWholeNumber } from '#source/client/for
 import { EvidenceClass } from '#source/domain/evidence';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const { scenario } = props;
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.scenario.title}>

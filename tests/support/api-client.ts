@@ -28,7 +28,10 @@ export function apiClient(ports: Ports, email: string | null = OWNER_EMAIL): Api
 }
 
 export async function jsonOf<T>(pending: Promise<Response>): Promise<T> {
-  const response = await pending;
+  return jsonBody<T>(await pending);
+}
+
+export async function jsonBody<T>(response: Response): Promise<T> {
   const body: T = await response.json();
   return body;
 }

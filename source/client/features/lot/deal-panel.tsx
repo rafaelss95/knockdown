@@ -55,7 +55,7 @@ const roleOptions = Object.values(MemberRole).map((role) => ({
 }));
 
 export function DealPanel(props: DealPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const opportunityId: string = props.view.opportunity.id;
   const dealPersonIds = new Set(props.view.analysis.members.map((member) => member.personId));
   const outsiders = props.view.people.filter((person) => !dealPersonIds.has(person.id));
@@ -134,7 +134,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
 }
 
 function MemberItem(props: MemberItemProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const memberPlan = props.view.analysis.groupPlan?.members[props.index] ?? null;
   const isLimiting =
     props.view.analysis.groupPlan?.limitingMemberIndexes.includes(props.index) === true;

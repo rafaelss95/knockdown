@@ -42,8 +42,8 @@ function timeConstantProblems(filePath: string, node: ts.VariableDeclaration): r
   if (
     ts.isVariableStatement(node.parent) &&
     ts
-      .getModifiers(node.parent as ts.VariableStatement)
-      ?.some((modifier) => modifier.kind === ts.SyntaxKind.ConstKeyword)
+      .getModifiers(node.parent)
+      ?.some((modifier) => modifier.kind === ts.SyntaxKind.ConstKeyword) === true
   ) {
     return [
       `${filePath} must name the time constant ${name} with a ${TIME_CONSTANT_MILLISECONDS_SUFFIX} suffix`,

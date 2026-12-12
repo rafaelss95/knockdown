@@ -2,6 +2,7 @@ import { cleanup } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { provideDesignText } from '#source/client/design-system/design-text';
+import { doNothing } from '#source/client/design-system/do-nothing';
 import { applicationDesignText } from '#source/client/features/common/design-text';
 import { FakeSocket } from '#tests/client/live-socket';
 
@@ -9,7 +10,7 @@ MotionGlobalConfig.skipAnimations = true;
 provideDesignText(applicationDesignText);
 
 beforeEach(() => {
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => null);
+  vi.spyOn(window, 'scrollTo').mockImplementation(doNothing);
   vi.stubGlobal('WebSocket', FakeSocket);
 });
 

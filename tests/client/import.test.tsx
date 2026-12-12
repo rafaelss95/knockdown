@@ -9,7 +9,7 @@ import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 
 const { readFileSync } = process.getBuiltinModule('node:fs');
-const { join } = process.getBuiltinModule('node:path');
+const nodePath = process.getBuiltinModule('node:path');
 const RETRY_WAIT_IN_MILLISECONDS = 5000;
 const LAST_REQUEST_COUNT = 2;
 const FAILURE_COUNT = 4;
@@ -30,7 +30,9 @@ function choose(file: File): void {
 }
 
 function fixture(): File {
-  const bytes = readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv'));
+  const bytes = readFileSync(
+    nodePath.join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv'),
+  );
   return new File([bytes], 'list-to.csv', { type: 'text/csv' });
 }
 
@@ -135,10 +137,10 @@ test('says when the daily check of the CAIXA list runs for the saved states', as
 });
 
 test('runs the daily job at 06:00 in Brasília, the time the imports screen names', () => {
-  const settings: WranglerTriggers = JSON.parse(
-    readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8'),
+  const settings: unknown = JSON.parse(
+    readFileSync(nodePath.join(repositoryRoot(), 'wrangler.json'), 'utf8'),
   );
-  expect(settings.triggers.crons).toEqual(['0 9 * * *']);
+  expect(settings).toMatchObject({ triggers: { crons: ['0 9 * * *'] } });
 });
 
 test('shows the expected format and the last run of the group', async () => {
@@ -158,7 +160,3 @@ test('shows the expected format and the last run of the group', async () => {
   expect(format).toHaveTextContent('N° do imóvel');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
-
-type WranglerCrons = { crons: readonly string[] };
-
-type WranglerTriggers = { triggers: WranglerCrons };

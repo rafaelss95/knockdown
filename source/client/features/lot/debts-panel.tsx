@@ -60,8 +60,8 @@ const debtPayerOptions = Object.values(DebtPayer).map((payer) => ({
 }));
 
 export function DebtsPanel(props: DebtsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const [kind, setKind] = useState<string>(DebtKind.MUNICIPAL_PROPERTY_TAX);
+  const action = useViewAction<LotPageView>(props.onView);
+  const [kind, setKind] = useState<DebtKind | null>(DebtKind.MUNICIPAL_PROPERTY_TAX);
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.debt.title}>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
@@ -89,9 +89,11 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         <SelectField
           label={copy.debt.kind}
           name="kind"
-          onChange={setKind}
+          onChange={(value) => {
+            setKind(enumValue(Object.values(DebtKind), value));
+          }}
           options={debtKindOptions}
-          value={kind}
+          value={kind ?? ''}
         />
         <OtherDebtField kind={kind} />
         <FieldRow>
@@ -138,7 +140,7 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
     <>
       {props.view.debtGroups.map((group) => (
         <Fragment key={contentKey(group)}>
-          {group.period ? <Subheading>{debtPeriodLabel(group.period)}</Subheading> : null}
+          {group.period == null ? null : <Subheading>{debtPeriodLabel(group.period)}</Subheading>}
           <List gap={Space.LARGE}>
             {group.debts.map((entry) => (
               <DebtItem entry={entry} key={contentKey(entry)} onRemove={props.onRemove} />
@@ -241,10 +243,17 @@ function debtFrom(form: FormData): DebtRequest {
 
 function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
   switch (props.kind) {
+    case DebtKind.CONDOMINIUM:
+    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY:
+    case DebtKind.FIRE_SAFETY_FEE:
+    case DebtKind.LAUDEMIUM:
+    case DebtKind.MUNICIPAL_PROPERTY_TAX:
+      return null;
     case DebtKind.OTHER:
       return <TextField isRequired label={copy.debt.otherWhat} name="description" />;
+    case null:
+      return null;
   }
-  return null;
 }
 
 type DebtItemProps = { entry: DebtView; onRemove: ((debtId: string) => Promise<boolean>) | null };
@@ -256,4 +265,4 @@ type DebtsSummaryProps = {
   view: LotPageView;
 };
 
-type OtherDebtFieldProps = { kind: string };
+type OtherDebtFieldProps = { kind: DebtKind | null };

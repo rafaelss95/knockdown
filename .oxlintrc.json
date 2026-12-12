@@ -155,7 +155,13 @@
     // because oxfmt sorts imports
     "sort-imports": "off",
     "sort-keys": "error",
+    // because noImplicitReturns proves every path returns and this rule cannot see an exhaustive switch
+    "typescript/consistent-return": "off",
     "typescript/consistent-type-definitions": ["error", "type"],
+    // because no-param-reassign stops changes to parameters without a readonly on every field
+    "typescript/prefer-readonly-parameter-types": "off",
+    // because the async marker keeps the function in the promise chain the caller awaits
+    "typescript/require-await": "off",
     "typescript/switch-exhaustiveness-check": [
       "error",
       {

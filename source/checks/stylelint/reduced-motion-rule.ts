@@ -1,5 +1,6 @@
-import type { AtRule, Container, Rule } from 'postcss';
-import { styleRule } from '#source/checks/stylelint/style-rule';
+import type { Container, Rule } from 'postcss';
+import { memberNamed } from '#source/checks/enum-member';
+import { isAtRule, styleRule } from '#source/checks/stylelint/style-rule';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const STILL_VALUE = 'none';
@@ -70,24 +71,19 @@ function stilledMotions(rule: Rule): ReadonlySet<Motion> {
     if (node.type !== 'decl' || node.value.trim() !== STILL_VALUE) {
       return;
     }
-    switch (node.prop) {
-      case Motion.ANIMATION:
-        motions.add(Motion.ANIMATION);
-        break;
-      case Motion.TRANSITION:
-        motions.add(Motion.TRANSITION);
-        break;
+    const motion = memberNamed(Object.values(Motion), node.prop);
+    if (motion != null) {
+      motions.add(motion);
     }
   });
   return motions;
 }
 
 function isInsideReducedMotion(parent: Container | undefined): boolean {
-  if (parent?.type !== 'atrule') {
+  if (!isAtRule(parent)) {
     return false;
   }
-  const atRule = parent as AtRule;
-  return atRule.params === REDUCED_MOTION_QUERY || isInsideReducedMotion(atRule.parent);
+  return parent.params === REDUCED_MOTION_QUERY || isInsideReducedMotion(parent.parent);
 }
 
 type Coverage = { key: string; motion: Motion; selector: string };

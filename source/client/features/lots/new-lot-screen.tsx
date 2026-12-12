@@ -34,7 +34,7 @@ export function NewLotScreen(): ReactNode {
     try {
       const created = await createLot(params.groupId ?? '', newLotFrom(form));
       notify(copy.lot.added);
-      navigate(lotPath(created.opportunity.id));
+      void navigate(lotPath(created.opportunity.id));
     } catch (error) {
       setProblems(problemsOf(error));
       setIsSaving(false);

@@ -22,12 +22,12 @@ export function EmptyState(props: EmptyStateProps): ReactNode {
       <Heading level={HeadingLevel.TWO} size={TextSize.TITLE} weight={TextWeight.BOLD}>
         {props.title}
       </Heading>
-      {props.text ? (
+      {props.text != null && props.text.length > 0 ? (
         <Paragraph size={TextSize.MEDIUM} tone={TextTone.SOFT}>
           {props.text}
         </Paragraph>
       ) : null}
-      {props.children ? <div className="empty-actions">{props.children}</div> : null}
+      {props.children == null ? null : <div className="empty-actions">{props.children}</div>}
     </section>
   );
 }

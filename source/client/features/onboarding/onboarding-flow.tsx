@@ -91,7 +91,7 @@ function StepCard(props: StepCardProps): ReactNode {
   const navigate = useNavigate();
   const leave = (path: string): void => {
     finishOnboarding();
-    navigate(path);
+    void navigate(path);
   };
   const advance = (): void => {
     if (props.stepNumber >= STEP_COUNT) {
@@ -106,7 +106,12 @@ function StepCard(props: StepCardProps): ReactNode {
     <WizardCard
       actions={
         <>
-          <Button onClick={() => leave(groupLotsPath(props.group.id))} tone={ButtonTone.TEXT}>
+          <Button
+            onClick={() => {
+              leave(groupLotsPath(props.group.id));
+            }}
+            tone={ButtonTone.TEXT}
+          >
             {copy.onboarding.skip}
           </Button>
           <Button onClick={advance} trailingIcon={ArrowRightIcon}>

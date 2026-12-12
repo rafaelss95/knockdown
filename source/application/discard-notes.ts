@@ -1,6 +1,7 @@
 import type { Person, Ports } from '#source/application/ports';
 import { requireGroup } from '#source/application/access';
 import { ActivityKind } from '#source/domain/activity';
+import { memberNamed } from '#source/domain/enum-member';
 import { MoveReason, PipelineColumn } from '#source/domain/pipeline';
 
 export async function archivedLotCount(
@@ -34,9 +35,7 @@ export async function discardNotes(
     }
     const reason = String(move.detail.reason ?? '');
     notes.push({
-      automaticReason: move.isAutomatic
-        ? (Object.values(MoveReason).find((member) => member === reason) ?? null)
-        : null,
+      automaticReason: move.isAutomatic ? memberNamed(Object.values(MoveReason), reason) : null,
       movedAt: move.createdAt,
       movedByName: move.createdBy == null ? null : (names.get(move.createdBy) ?? null),
       opportunityId: opportunity.id,

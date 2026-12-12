@@ -25,14 +25,18 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
           <TextAreaField
             label={copy.reading.pasteLabel}
             name="listingText"
-            onChange={(text) => reading.setText(text)}
+            onChange={(text) => {
+              reading.setText(text);
+            }}
             rowCount={PASTE_ROW_COUNT}
             value={reading.text()}
           />
           <Stack align={Alignment.END}>
             <Button
               isBusy={isReading(reading.state())}
-              onClick={() => reading.readText()}
+              onClick={() => {
+                reading.readText();
+              }}
               size={ButtonSize.SMALL}
               tone={ButtonTone.SECONDARY}
             >

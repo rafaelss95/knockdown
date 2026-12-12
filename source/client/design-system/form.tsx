@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode, SubmitEvent, SyntheticEvent } from 'react';
 import { FormBusy, FormScope } from '#source/client/design-system/form-scope';
 import '#source/client/design-system/form.css';
 
@@ -49,8 +49,8 @@ type FormProps = {
   children: ReactNode;
   isBusy?: boolean | undefined;
   look: FormLook;
-  onEdit?: ((event: FormEvent<HTMLFormElement>) => void) | undefined;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => unknown;
+  onEdit?: ((event: SyntheticEvent<HTMLFormElement>) => void) | undefined;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => unknown;
 };
 
 type GroupProps = {

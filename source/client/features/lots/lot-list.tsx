@@ -251,8 +251,9 @@ function LotCard(props: LotCardProps): ReactNode {
           : {
               isChecked: selection.chosenIds.has(opportunity.id),
               label: selectLotText(lotTitle(lot)),
-              onChange: (isChecked) =>
-                selection.onChange(toggled(selection.chosenIds, opportunity.id, isChecked)),
+              onChange: (isChecked) => {
+                selection.onChange(toggled(selection.chosenIds, opportunity.id, isChecked));
+              },
             }
       }
     >

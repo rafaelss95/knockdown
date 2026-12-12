@@ -50,7 +50,7 @@ export function Panel(props: PanelProps): ReactNode {
           >
             {props.title}
           </Heading>
-          {props.note ? (
+          {props.note != null ? (
             <Text size={TextSize.TINY} tone={TextTone.SOFT}>
               {props.note}
             </Text>

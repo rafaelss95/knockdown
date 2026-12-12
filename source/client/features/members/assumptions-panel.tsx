@@ -94,7 +94,7 @@ const assumptionFields: readonly AssumptionField[] = [
 
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
     const request: AssumptionsRequest = { ...saved };

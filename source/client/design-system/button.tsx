@@ -79,7 +79,9 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
       aria-expanded={props.isExpanded}
       className="filter-button"
       data-state={props.isActive ? 'active' : undefined}
-      onClick={() => props.onClick()}
+      onClick={() => {
+        props.onClick();
+      }}
       type="button"
     >
       {props.children}
@@ -89,7 +91,13 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
 
 export function RowButton(props: RowButtonProps): ReactNode {
   return (
-    <button className="row-button" onClick={() => props.onClick()} type="button">
+    <button
+      className="row-button"
+      onClick={() => {
+        props.onClick();
+      }}
+      type="button"
+    >
       <RowContent
         icon={props.icon}
         label={props.label}
@@ -114,7 +122,9 @@ function usePendingClick(onClick: (() => unknown) | undefined): PendingClick {
     const result = onClick?.();
     if (result instanceof Promise) {
       setIsPending(true);
-      void result.finally(() => setIsPending(false));
+      void result.finally(() => {
+        setIsPending(false);
+      });
     }
   };
   return { click, isPending };
@@ -147,7 +157,9 @@ export function HandleButton(props: HandleButtonProps): ReactNode {
         aria-expanded={props.isExpanded ? 'true' : 'false'}
         aria-label={props.label}
         className="card-handle"
-        onClick={() => props.onClick()}
+        onClick={() => {
+          props.onClick();
+        }}
         onPointerDown={props.onPointerDown}
         ref={props.ref}
         type="button"
@@ -165,7 +177,9 @@ export function ButtonLink(props: ButtonLinkProps): ReactNode {
       className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
       data-size={sizeOf(props.size)}
       href={props.href}
-      onClick={() => props.onClick?.()}
+      onClick={() => {
+        props.onClick?.();
+      }}
     >
       <ButtonContent icon={props.icon} trailingIcon={props.trailingIcon}>
         {props.children}
@@ -189,7 +203,9 @@ export function IconButton(props: IconButtonProps): ReactNode {
         data-shape={props.shape}
         data-tone={props.isDanger === true ? 'danger' : undefined}
         disabled={isBusy}
-        onClick={() => pending.click()}
+        onClick={() => {
+          pending.click();
+        }}
         type="button"
       >
         {isBusy ? <span aria-hidden="true" className="button-spinner" /> : <props.icon />}
@@ -256,7 +272,9 @@ export function ZoomButton(props: ZoomButtonProps): ReactNode {
     <button
       aria-label={props.label}
       className="zoom-button"
-      onClick={() => props.onClick()}
+      onClick={() => {
+        props.onClick();
+      }}
       type="button"
     >
       {props.children}

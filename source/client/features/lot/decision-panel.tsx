@@ -40,7 +40,7 @@ import { contentKey } from '#source/client/keys';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 
 export function DecisionPanel(props: DecisionPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const vote = async (subject: DecisionSubject, choice: VoteChoice): Promise<boolean> =>
     action.run(async () => castVote(props.view.opportunity.id, { choice, subject }));
   const ceilingInCents = props.view.analysis.ceilingInCents;

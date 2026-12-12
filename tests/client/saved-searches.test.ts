@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { useListSearches } from '#source/client/saved-searches';
 import { serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { anyText } from '#tests/support/matchers';
 
 test('keeps the searches of a person on the server and removes them', async () => {
   const worker = serveLocalWorker();
@@ -17,7 +18,7 @@ test('keeps the searches of a person on the server and removes them', async () =
   ).resolves.toBe(true);
   await waitFor(() => {
     expect(hook.result.current.searches).toEqual([
-      { id: expect.any(String), name: 'Casas', query: 'kind=house' },
+      { id: anyText(), name: 'Casas', query: 'kind=house' },
     ]);
   });
   const again = renderHook(() => useListSearches(groupId));

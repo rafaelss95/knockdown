@@ -62,7 +62,13 @@ export function SessionExpiredPage(): ReactNode {
         title={copy.account.sessionExpiredTitle}
         tone={EmptyTone.QUIET}
       >
-        <Button onClick={() => window.location.reload()}>{copy.account.signInWithGoogle}</Button>
+        <Button
+          onClick={() => {
+            window.location.reload();
+          }}
+        >
+          {copy.account.signInWithGoogle}
+        </Button>
       </EmptyState>
     </StatePage>
   );

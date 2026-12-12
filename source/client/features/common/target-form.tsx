@@ -19,7 +19,7 @@ const TargetFields = lazy(async () =>
 const TARGET_FIELD = 'targetReturnInBasisPoints';
 
 export function TargetForm(props: TargetFormProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const submit = async (form: FormData): Promise<boolean> => {
     const request: AssumptionsRequest = {
       ...props.assumptions,

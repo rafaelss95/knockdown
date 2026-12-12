@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest';
+import { doNothing } from '#source/client/design-system/do-nothing';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job';
+import { jsonBody } from '#tests/support/api-client';
 
 const PART_ANSWER = {
   changed: 0,
@@ -21,9 +23,12 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   let failureCount = 0;
   vi.stubGlobal('fetch', async (path: string, options: RequestInit) => {
     if (path.endsWith('/import/finish')) {
-      return Response.json({ rejectedRows: [], summary: JSON.parse(String(options.body)) });
+      return Response.json({
+        rejectedRows: [],
+        summary: await jsonBody<unknown>(new Response(options.body)),
+      });
     }
-    const body: SentPart = JSON.parse(String(options.body));
+    const body = await jsonBody<SentPart>(new Response(options.body));
     sentLineCounts.push(body.lines.length);
     if (failureCount === 0) {
       failureCount += 1;
@@ -40,7 +45,7 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   const outcome = await importListInParts({
     bytes: latinBytes,
     groupId: 'group',
-    onProgress: () => null,
+    onProgress: doNothing,
     origin: 'list.csv',
     pause: async (milliseconds) => {
       pauses.push(milliseconds);

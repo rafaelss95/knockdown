@@ -19,6 +19,7 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { enumValue } from '#source/client/enums';
 import { ListingReadingPanel } from '#source/client/features/common/listing-reading-panel';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
 import {
@@ -84,11 +85,7 @@ function areFieldsHidden(entry: LotEntry): boolean {
 }
 
 function isApartmentKind(kind: string): boolean {
-  switch (kind) {
-    case PropertyKind.APARTMENT:
-      return true;
-  }
-  return false;
+  return enumValue(Object.values(PropertyKind), kind) === PropertyKind.APARTMENT;
 }
 
 export function NewLotFields(props: NewLotFieldsProps): ReactNode {
@@ -155,9 +152,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const hintOf = (field: ListingField, hint?: string): string | undefined => sources[field] ?? hint;
   const forget = (fields: readonly ListingField[]): void => {
     setSources((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([key]) => !fields.some((field) => field === key)),
-      ),
+      Object.fromEntries(Object.entries(current).filter(([key]) => enumValue(fields, key) == null)),
     );
   };
   const factOf =
@@ -236,7 +231,9 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
             hint={copy.lot.linkHint}
             label={copy.lot.link}
             name="link"
-            onChange={(link) => reading.readLink(link)}
+            onChange={(link) => {
+              reading.readLink(link);
+            }}
           />
           <ListingReadingPanel reading={reading} />
         </>
@@ -244,7 +241,9 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       {areFieldsHidden(entry) ? (
         <Stack align={Alignment.START}>
           <Button
-            onClick={() => chooseEntry(LotEntry.MANUAL)}
+            onClick={() => {
+              chooseEntry(LotEntry.MANUAL);
+            }}
             size={ButtonSize.SMALL}
             tone={ButtonTone.TEXT}
             trailingIcon={ArrowRightIcon}
@@ -280,7 +279,9 @@ function LotDetailFields(props: LotDetailFieldsProps): ReactNode {
           hint={props.isLooking ? copy.address.postalCodeLooking : copy.address.postalCodeHint}
           label={copy.address.postalCode}
           name="postalCode"
-          onChange={(typed) => props.choosePostalCode(typed)}
+          onChange={(typed) => {
+            props.choosePostalCode(typed);
+          }}
         />
         <TextField
           disabledReason={props.disabledReasonOf('address')}

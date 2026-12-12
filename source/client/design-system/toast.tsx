@@ -13,6 +13,11 @@ export enum ToastTone {
   SUCCESS = 'success',
 }
 
+const toneIcons = new Map<string, ReactNode>([
+  [ToastTone.DANGER, <AlertIcon key={ToastTone.DANGER} />],
+  [ToastTone.SUCCESS, <CheckIcon key={ToastTone.SUCCESS} />],
+]);
+
 export function ToastProvider(props: ToastProviderProps): ReactNode {
   return (
     <Toast.Provider limit={TOAST_LIMIT} timeout={TOAST_TIMEOUT_IN_MILLISECONDS}>
@@ -34,13 +39,7 @@ export function useNotify(): (text: string, tone?: ToastTone) => void {
 }
 
 function ToneIcon(props: ToneIconProps): ReactNode {
-  switch (props.type) {
-    case ToastTone.DANGER:
-      return <AlertIcon />;
-    case ToastTone.SUCCESS:
-      return <CheckIcon />;
-  }
-  return null;
+  return toneIcons.get(props.type ?? '') ?? null;
 }
 
 function ToastList(): ReactNode {

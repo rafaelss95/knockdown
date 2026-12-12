@@ -92,7 +92,7 @@ test('lists no bid at first and then the bids of the group with my share', async
       terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
     }),
   );
-  const planned = second.bids.find((bid) => bid.progressStatus === 'planned');
+  const planned = second.bids.find((bid) => bid.progressStatus === BidProgressStatus.PLANNED);
   await apiClient(ports, FIRST_EMAIL).post(
     `/api/opportunities/${opportunity.id}/bids/${planned?.id ?? ''}/progress-status`,
     { progressStatus: 'withdrawn' },

@@ -81,18 +81,29 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
           className="photo-probe"
           hidden
           key={probed.source}
-          onError={() => setIsSearchOver(true)}
-          onLoad={() => setFoundCount((count) => count + 1)}
+          onError={() => {
+            setIsSearchOver(true);
+          }}
+          onLoad={() => {
+            setFoundCount((count) => count + 1);
+          }}
           referrerPolicy="no-referrer"
           src={probed.source}
         />
       )}
-      <ZoomButton label={props.labels.open(photos.length)} onClick={() => setIsOpen(true)}>
+      <ZoomButton
+        label={props.labels.open(photos.length)}
+        onClick={() => {
+          setIsOpen(true);
+        }}
+      >
         <img
           alt={shown.alt}
           className="photo-image"
           data-fit="cover"
-          onError={() => forget(shown.source)}
+          onError={() => {
+            forget(shown.source);
+          }}
           referrerPolicy="no-referrer"
           src={shown.source}
         />
@@ -117,7 +128,9 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
               alt={shown.alt}
               className="photo-image"
               data-fit="contain"
-              onError={() => forget(shown.source)}
+              onError={() => {
+                forget(shown.source);
+              }}
               referrerPolicy="no-referrer"
               src={shown.source}
             />
@@ -126,7 +139,9 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
                 <IconButton
                   icon={ArrowLeftIcon}
                   label={props.labels.previous}
-                  onClick={() => step(-1)}
+                  onClick={() => {
+                    step(-1);
+                  }}
                   shape={IconButtonShape.PILL}
                 />
               </span>
@@ -136,7 +151,9 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
                 <IconButton
                   icon={ArrowRightIcon}
                   label={props.labels.next}
-                  onClick={() => step(1)}
+                  onClick={() => {
+                    step(1);
+                  }}
                   shape={IconButtonShape.PILL}
                 />
               </span>
@@ -174,7 +191,9 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
                   isPressed={photoIndex === index}
                   key={photo.source}
                   label={props.labels.counter(photoIndex + 1, photos.length)}
-                  onClick={() => setShownIndex(photoIndex)}
+                  onClick={() => {
+                    setShownIndex(photoIndex);
+                  }}
                   size={ButtonSize.COMPACT}
                   tone={ButtonTone.SECONDARY}
                 >

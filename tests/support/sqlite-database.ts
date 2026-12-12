@@ -7,7 +7,7 @@ import type {
 import { repositoryRoot } from '#tests/repository-root';
 
 const { readdirSync, readFileSync } = process.getBuiltinModule('node:fs');
-const { join } = process.getBuiltinModule('node:path');
+const nodePath = process.getBuiltinModule('node:path');
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
 const openDatabases = new Set<InstanceType<typeof DatabaseSync>>();
 const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
@@ -108,9 +108,9 @@ function emptyCount(
 function migratedDatabase(): InstanceType<typeof DatabaseSync> {
   const database = new DatabaseSync(':memory:');
   database.exec('PRAGMA foreign_keys = ON');
-  const folder = join(repositoryRoot(), 'migrations');
+  const folder = nodePath.join(repositoryRoot(), 'migrations');
   for (const name of readdirSync(folder).toSorted()) {
-    database.exec(readFileSync(join(folder, name), 'utf8'));
+    database.exec(readFileSync(nodePath.join(folder, name), 'utf8'));
   }
   return database;
 }

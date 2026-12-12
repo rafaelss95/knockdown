@@ -65,6 +65,7 @@ import { GroupRole } from '#source/domain/group';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
 
 const INVITATION_FAILED = 'invitation-failed';
+const invitationProblemTexts = new Map<string, string>([[ApiProblem.FAILED, INVITATION_FAILED]]);
 
 export function MembersPanel(props: SettingsPartProps): ReactNode {
   const notify = useNotify();
@@ -97,7 +98,7 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
 }
 
 export function EditGroupForm(props: SettingsPartProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => renameGroup(props.groupId, formRequest(form, groupNameForm)));
@@ -127,7 +128,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
 }
 
 export function InviteForm(props: SettingsPartProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => inviteMember(props.groupId, formRequest(form, memberForm)));
@@ -167,11 +168,7 @@ function invitationProblems(problems: readonly string[]): string[] {
 }
 
 function invitationProblem(problem: string): string {
-  switch (problem) {
-    case ApiProblem.FAILED:
-      return INVITATION_FAILED;
-  }
-  return problem;
+  return invitationProblemTexts.get(problem) ?? problem;
 }
 
 function hasBounced(delivery: InvitationDeliveryStatus): boolean {
@@ -194,7 +191,7 @@ function RoleBadge(props: RoleBadgeProps): ReactNode {
 }
 
 export function InvitationsPanel(props: SettingsPartProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const { invitations } = props.view;
   if (invitations.length === 0) {
     return null;
@@ -284,7 +281,9 @@ function MemberActions(props: MemberActionsProps): ReactNode {
     <RowActions>
       <Button
         disabledReason={handlers.isBusy ? copy.action.wait : undefined}
-        onClick={() => handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN)}
+        onClick={() => {
+          handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN);
+        }}
         size={ButtonSize.SMALL}
         tone={ButtonTone.SECONDARY}
       >

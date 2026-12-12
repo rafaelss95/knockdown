@@ -103,8 +103,9 @@ function allChoiceFor(
       return {
         isChecked: items.length > 0 && chosenItems.length === items.length,
         label: copy.lot.selectShown,
-        onChange: (isChecked) =>
-          choose(new Set(isChecked ? items.map((item) => item.opportunity.id) : [])),
+        onChange: (isChecked) => {
+          choose(new Set(isChecked ? items.map((item) => item.opportunity.id) : []));
+        },
       };
     case ListView.TABLE:
       return null;
@@ -211,7 +212,9 @@ function LotsContent(props: LotsContentProps): ReactNode {
               <TargetForm
                 assumptions={props.view.group.assumptions}
                 groupId={props.groupId}
-                onView={() => props.onChanged()}
+                onView={() => {
+                  props.onChanged();
+                }}
                 triggerIcon={isPaused ? undefined : PenIcon}
                 triggerLabel={
                   isPaused
@@ -251,7 +254,13 @@ function LotsContent(props: LotsContentProps): ReactNode {
             }
             selectToggle={
               <Button
-                onClick={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
+                onClick={() => {
+                  if (isSelecting) {
+                    stopSelecting();
+                  } else {
+                    setIsSelecting(true);
+                  }
+                }}
                 size={ButtonSize.SMALL}
                 tone={ButtonTone.SECONDARY}
               >
@@ -264,7 +273,9 @@ function LotsContent(props: LotsContentProps): ReactNode {
             chosenItems={chosenItems}
             groupId={props.groupId}
             isShown={isSelecting}
-            onClear={() => setChosenIds(new Set())}
+            onClear={() => {
+              setChosenIds(new Set());
+            }}
             onDone={() => {
               stopSelecting();
               props.onRefresh();

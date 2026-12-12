@@ -61,7 +61,11 @@ test('runs the daily job from the cron trigger', async () => {
   await worker.scheduled(
     { scheduledTime: 0 },
     { DATABASE: sqliteDatabase() },
-    { waitUntil: (promise) => waited.push(promise) },
+    {
+      waitUntil: (promise) => {
+        waited.push(promise);
+      },
+    },
   );
   await expect(Promise.all(waited)).resolves.toEqual([0]);
 });

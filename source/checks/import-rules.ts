@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
+import ts from 'typescript';
 import { isScriptFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
@@ -80,13 +81,13 @@ type ImportAlias = { prefix: string; target: string };
 
 type ImportAliases = readonly ImportAlias[];
 
-type TypeScriptPaths = { compilerOptions?: TypeScriptCompilerOptions };
-
-type TypeScriptCompilerOptions = { paths?: Record<string, readonly string[]> };
-
 function readImportAliases(root: string): ImportAliases {
-  const settings = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8')) as TypeScriptPaths;
-  const paths = settings.compilerOptions?.paths ?? {};
+  const settings = ts.parseJsonConfigFileContent(
+    ts.readConfigFile(join(root, 'tsconfig.json'), (path) => ts.sys.readFile(path)).config,
+    ts.sys,
+    root,
+  );
+  const paths = settings.options.paths ?? {};
   const aliases: ImportAlias[] = [];
   for (const [key, [target = ''] = []] of Object.entries(paths)) {
     aliases.push({ prefix: key.replace(/\*$/u, ''), target });

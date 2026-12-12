@@ -43,12 +43,19 @@ export function useFailureRetry(): FailureRetry {
     if (!hasFailed) {
       return stopNothing;
     }
-    const timer = window.setTimeout(() => setHasFailed(false), RETRY_DELAY_IN_MILLISECONDS);
+    const timer = window.setTimeout(() => {
+      setHasFailed(false);
+    }, RETRY_DELAY_IN_MILLISECONDS);
     return () => {
       window.clearTimeout(timer);
     };
   }, [hasFailed]);
-  return { fail: () => setHasFailed(true), hasFailed };
+  return {
+    fail: () => {
+      setHasFailed(true);
+    },
+    hasFailed,
+  };
 }
 
 export function useSentinel(

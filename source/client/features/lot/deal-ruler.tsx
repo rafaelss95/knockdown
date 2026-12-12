@@ -36,7 +36,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
   );
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestCount = useRef(0);
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const notify = useNotify();
   if (base !== props.analysis) {
     setBase(props.analysis);

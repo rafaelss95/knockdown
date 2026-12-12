@@ -37,7 +37,9 @@ export function AccountMenu(): ReactNode {
   const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(false);
   const isSmallScreen = useSmallScreen();
-  const close = (): void => setIsOpen(false);
+  const close = (): void => {
+    setIsOpen(false);
+  };
   return (
     <AvatarMenu
       avatarText={person == null ? '' : initialsOf(person.displayName)}

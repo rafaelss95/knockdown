@@ -369,13 +369,12 @@ type RequestParser<Body> = (value: unknown) => Body;
 
 export type FileAnswer = Blob;
 
-export type PathParameters<Path extends string> =
-  Path extends `${string}:${infer Name}/${infer Rest}`
-    ? Readonly<Record<Name, string>> & PathParameters<`/${Rest}`>
-    : Path extends `${string}:${infer Name}`
-      ? Readonly<Record<Name, string>>
-      : EmptyParameters;
+export type PathParameters<Path extends string> = Readonly<Record<PathParameterName<Path>, string>>;
 
-type EmptyParameters = Readonly<Record<never, never>>;
+type PathParameterName<Path extends string> = Path extends `${string}:${infer Name}/${infer Rest}`
+  ? Name | PathParameterName<`/${Rest}`>
+  : Path extends `${string}:${infer Name}`
+    ? Name
+    : never;
 
 type Carried<Answer, Body> = { answer: Answer; body: Body };

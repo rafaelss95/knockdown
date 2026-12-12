@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import type { NewGroupRequest } from '#source/contract/api';
 import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport';
 import { FormError } from '#source/client/forms';
 import { endpoints } from '#source/contract/endpoints';
+import { GroupSettingsProblem } from '#source/domain/group';
 import { sampleGroupName } from '#tests/support/fake';
 
 async function loadGroups(): Promise<unknown> {
@@ -41,11 +41,8 @@ test('checks a body with the shared parser before sending it', async () => {
     sent.push(path);
     return Response.json({ isSaved: true });
   });
-  const refused = callApi(endpoints.createGroup, {
-    body: { name: 7 } as unknown as NewGroupRequest,
-    parameters: {},
-  });
-  await expect(refused).rejects.toEqual(new FormError(['request-body']));
+  const refused = callApi(endpoints.createGroup, { body: { name: ' ' }, parameters: {} });
+  await expect(refused).rejects.toEqual(new FormError([GroupSettingsProblem.NAME]));
   expect(sent).toEqual([]);
 });
 

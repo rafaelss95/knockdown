@@ -51,7 +51,7 @@ const occupancyOptions = Object.values(Occupancy).map((occupancy) => ({
 }));
 
 export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const terms = props.view.saleTerms;
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.saleTerms.title}>

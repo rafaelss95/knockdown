@@ -12,7 +12,9 @@ export function SelectCheck(props: SelectCheckProps): ReactNode {
         aria-label={props.label}
         checked={props.isChecked}
         className="check-square checkbox"
-        onCheckedChange={(isChecked) => props.onChange(isChecked)}
+        onCheckedChange={(isChecked) => {
+          props.onChange(isChecked);
+        }}
       >
         <Checkbox.Indicator className="checkbox-mark">
           <CheckIcon />

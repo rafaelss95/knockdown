@@ -195,7 +195,13 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           summary={() => auctionSoonText(SOON_DAY_COUNT)}
           value={props.filter.auctionDayCount == null ? ANY_VALUE : String(SOON_DAY_COUNT)}
         />
-        <ChipButton isActive={filterCount > 0} isExpanded={isOpen} onClick={() => setIsOpen(true)}>
+        <ChipButton
+          isActive={filterCount > 0}
+          isExpanded={isOpen}
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
           {filterCountText(filterCount)}
         </ChipButton>
         <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
@@ -217,7 +223,9 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           filter={props.filter}
           groupId={props.groupId}
           listPath={props.listPath}
-          onDone={() => setIsOpen(false)}
+          onDone={() => {
+            setIsOpen(false);
+          }}
           ranges={props.ranges}
         />
       </Sheet>
@@ -271,7 +279,9 @@ function MySearches(props: MySearchesProps): ReactNode {
               secondaryAction={{
                 icon: TrashIcon,
                 label: copy.action.remove,
-                onClick: () => setRemoving(search),
+                onClick: () => {
+                  setRemoving(search);
+                },
               }}
             >
               {search.name}
@@ -279,7 +289,12 @@ function MySearches(props: MySearchesProps): ReactNode {
           ))
         )}
         <MenuSeparator />
-        <MenuAction icon={PlusIcon} onClick={() => setIsSaving(true)}>
+        <MenuAction
+          icon={PlusIcon}
+          onClick={() => {
+            setIsSaving(true);
+          }}
+        >
           {copy.search.add}
         </MenuAction>
       </Menu>
@@ -293,7 +308,11 @@ function MySearches(props: MySearchesProps): ReactNode {
         <DialogForm
           actions={
             <>
-              <DialogCancel onClick={() => setIsSaving(false)} />
+              <DialogCancel
+                onClick={() => {
+                  setIsSaving(false);
+                }}
+              />
               <Button isBusy={isBusy} isSubmit>
                 {copy.action.save}
               </Button>
@@ -312,7 +331,9 @@ function MySearches(props: MySearchesProps): ReactNode {
       <AlertDialog
         isBusy={isBusy}
         isOpen={removing != null}
-        onCancel={() => setRemoving(null)}
+        onCancel={() => {
+          setRemoving(null);
+        }}
         onConfirm={async () => {
           if (removing != null && (await remove(removing))) {
             setRemoving(null);

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { doNothing } from '#source/client/design-system/do-nothing';
 
-const CurrentGroupContext = createContext<CurrentGroup>({ groupId: null, show: () => null });
+const CurrentGroupContext = createContext<CurrentGroup>({ groupId: null, show: doNothing });
 export const CurrentGroupProvider = CurrentGroupContext.Provider;
 
 export function useCurrentGroupState(): CurrentGroup {

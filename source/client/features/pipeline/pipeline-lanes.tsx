@@ -89,7 +89,9 @@ export function PipelinePause(props: PipelinePauseProps): ReactNode {
           <TargetForm
             assumptions={props.assumptions}
             groupId={props.groupId}
-            onView={() => props.onChanged()}
+            onView={() => {
+              props.onChanged();
+            }}
             triggerTone={ButtonTone.TEXT}
           />
         ) : null
@@ -139,7 +141,9 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       <Button
         icon={StopIcon}
         isExpanded={isOpen}
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setIsOpen(true);
+        }}
         size={ButtonSize.SMALL}
         tone={ButtonTone.SECONDARY}
       >
@@ -206,7 +210,9 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
         isExpanded={props.moves.chooserId() === opportunityId}
         label={moveCardLabel(title)}
         onClick={choose}
-        onPointerDown={(event) => props.moves.drag.press(opportunityId, event)}
+        onPointerDown={(event) => {
+          props.moves.drag.press(opportunityId, event);
+        }}
         ref={handle}
         tooltip={copy.action.move}
       />
@@ -214,12 +220,19 @@ function PipelineCard(props: PipelineCardProps): ReactNode {
         anchor={handle}
         isOpen={props.moves.chooserId() === opportunityId}
         label={copy.action.moveTo}
-        onClose={() => props.moves.closeChooser()}
+        onClose={() => {
+          props.moves.closeChooser();
+        }}
       >
         {pipelineColumns
           .filter((column) => column !== current)
           .map((column) => (
-            <MenuAction key={column} onClick={() => props.moves.request(props.item, column)}>
+            <MenuAction
+              key={column}
+              onClick={() => {
+                props.moves.request(props.item, column);
+              }}
+            >
               {pipelineColumnLabel(column)}
             </MenuAction>
           ))}
@@ -328,7 +341,11 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
       <DialogForm
         actions={
           <>
-            <DialogCancel onClick={() => props.moves.closeReason()} />
+            <DialogCancel
+              onClick={() => {
+                props.moves.closeReason();
+              }}
+            />
             <Button isBusy={props.moves.busyId() != null} isSubmit>
               {copy.action.save}
             </Button>

@@ -142,7 +142,7 @@ function AggregateNote(props: AggregateNoteProps): ReactNode {
 }
 
 function CostLineDialog(props: CostLineDialogProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const { line } = props;
   return (
     <FormDialog

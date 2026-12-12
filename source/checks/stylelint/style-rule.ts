@@ -1,4 +1,4 @@
-import type { Container, Node, Root } from 'postcss';
+import type { AtRule, Container, Node, Root, Rule } from 'postcss';
 import stylelint from 'stylelint';
 
 const RULE_NAMESPACE = 'knockdown';
@@ -32,8 +32,12 @@ export function styleRule(name: string, check: StyleCheck): stylelint.Plugin {
   );
 }
 
-export function styleContainers(root: Root): readonly Container[] {
-  const containers: Container[] = [root];
+export function isAtRule(node: Container | undefined): node is AtRule {
+  return node?.type === 'atrule';
+}
+
+export function styleContainers(root: Root): readonly StyleContainer[] {
+  const containers: StyleContainer[] = [root];
   root.walk((node) => {
     if (node.type === 'atrule' || node.type === 'rule') {
       containers.push(node);
@@ -54,3 +58,5 @@ export type StyleCheck = (root: Root, report: StyleReport) => void;
 type StyleProblem = { fix?: () => void; message: string; node: Node };
 
 export type StyleReport = (problem: StyleProblem) => void;
+
+export type StyleContainer = AtRule | Root | Rule;

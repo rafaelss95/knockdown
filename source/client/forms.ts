@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { FormSchema, FormValues } from '#source/contract/forms';
 import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/format';
 import { formValues } from '#source/contract/forms';
@@ -64,7 +64,7 @@ export function centsOrZero(form: FormData, name: string): number | null {
   return text.length === 0 ? 0 : parseCents(text);
 }
 
-export type FormSubmit = FormEvent<HTMLFormElement>;
+export type FormSubmit = SubmitEvent<HTMLFormElement>;
 
 type SubmitLike = { currentTarget: EventTarget | null; preventDefault: () => void };
 

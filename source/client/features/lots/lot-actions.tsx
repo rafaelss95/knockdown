@@ -115,7 +115,9 @@ export function useLotActions(
       <AlertDialog
         isBusy={busyAction === LotAction.ARCHIVE}
         isOpen={isArchiveAsked}
-        onCancel={() => setIsArchiveAsked(false)}
+        onCancel={() => {
+          setIsArchiveAsked(false);
+        }}
         onConfirm={async () => {
           const isDone = await archive();
           if (isDone) {
@@ -145,7 +147,9 @@ export function useLotActions(
           )}
           isBusy={busyAction === LotAction.CLASSIFY}
           lots={lots}
-          onCancel={() => setIsClassifying(false)}
+          onCancel={() => {
+            setIsClassifying(false);
+          }}
           onSubmit={submitClassification}
           problems={problems}
         />
@@ -155,7 +159,9 @@ export function useLotActions(
   return {
     busyAction,
     feedback,
-    handleArchive: () => setIsArchiveAsked(true),
+    handleArchive: () => {
+      setIsArchiveAsked(true);
+    },
     handleClassify: () => {
       setProblems([]);
       setIsClassifying(true);

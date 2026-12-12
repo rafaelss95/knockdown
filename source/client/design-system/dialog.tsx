@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode, SubmitEvent, SyntheticEvent } from 'react';
 import { Drawer } from '@base-ui/react/drawer';
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { DialogFrameProps } from '#source/client/design-system/dialog-frame';
@@ -30,13 +30,13 @@ export function DialogForm(props: DialogFormProps): ReactNode {
   useEffect(() => {
     lock?.(isBusy);
   }, [isBusy, lock]);
-  const edit = (event: FormEvent<HTMLFormElement>): void => {
+  const edit = (event: SyntheticEvent<HTMLFormElement>): void => {
     const { target } = event;
     if (target instanceof Node && event.currentTarget.contains(target)) {
       props.onEdit?.();
     }
   };
-  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     event.stopPropagation();
     if (submitting.current) {
@@ -161,7 +161,7 @@ type DialogFormProps = {
   isBusy?: boolean | undefined;
   note?: string | undefined;
   onEdit?: (() => void) | undefined;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<unknown> | void;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<unknown> | void;
 };
 
 type DialogActionsProps = { children: ReactNode };
@@ -171,7 +171,7 @@ type RequiredRoute = { route: string };
 type SheetFormProps = {
   actions: ReactNode;
   children: ReactNode;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 };
 
 type SheetProps = {

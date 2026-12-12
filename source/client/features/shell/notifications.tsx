@@ -69,7 +69,9 @@ export function NotificationBell(): ReactNode {
         badge={unreadBadgeText(unreadCount)}
         icon={BellIcon}
         label={notificationsLabel(unreadCount)}
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setIsOpen(true);
+        }}
         shape={IconButtonShape.SQUARE}
         tooltip={copy.notification.title}
       />

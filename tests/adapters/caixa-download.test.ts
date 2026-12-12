@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { caixaListProbe, unreachableListProbe } from '#source/adapters/caixa/caixa-download';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { repositoryRoot } from '#tests/repository-root';
+import { requestAddress } from '#tests/support/request-address';
 
 const REFUSED_STATUS = 403;
 
@@ -14,7 +15,7 @@ function listBytes(): Blob {
 test('finds the list header in the first bytes of the download', async () => {
   const requested: string[] = [];
   const probe = caixaListProbe(async (input) => {
-    requested.push(String(input));
+    requested.push(requestAddress(input));
     return new Response(listBytes());
   });
   await expect(probe.check('TO')).resolves.toEqual({

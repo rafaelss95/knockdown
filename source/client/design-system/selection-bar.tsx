@@ -34,7 +34,9 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
               <CheckboxField
                 isChecked={allChoice.isChecked}
                 label={allChoice.label}
-                onChange={(isChecked) => allChoice.onChange(isChecked)}
+                onChange={(isChecked) => {
+                  allChoice.onChange(isChecked);
+                }}
               />
             )}
             <Text live={LiveMode.POLITE} size={TextSize.MEDIUM} weight={TextWeight.BOLD}>

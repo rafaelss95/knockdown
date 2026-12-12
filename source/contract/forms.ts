@@ -1,5 +1,6 @@
 import type { ErrorMessage, InferOutput, ObjectEntries, ObjectIssue, ObjectSchema } from 'valibot';
 import { email, maxLength, minLength, object, optional, pipe, string, trim } from 'valibot';
+import { memberNamed } from '#source/domain/enum-member';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
 
 const EMAIL_PROBLEM = 'email';
@@ -62,21 +63,22 @@ export function formValues<Form extends FormSchema>(
   for (const field of formFields(form)) {
     values[field.name] = textOf(field.name);
   }
-  return values as FormValues<Form>;
+  return values;
 }
 
 function checksOf(entry: object): readonly Check[] {
   if (!('pipe' in entry) || !Array.isArray(entry.pipe)) {
     return [];
   }
+  const pipeEntries: readonly unknown[] = entry.pipe;
   const checks: Check[] = [];
-  for (const item of entry.pipe) {
+  for (const item of pipeEntries) {
     if (typeof item !== 'object' || item == null || !('type' in item)) {
       continue;
     }
     checks.push({
       requirement: 'requirement' in item ? item.requirement : null,
-      type: String(item.type),
+      type: memberNamed(Object.values(CheckType), String(item.type)),
     });
   }
   return checks;
@@ -102,4 +104,4 @@ export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> |
 
 export type FormValues<Form extends FormSchema> = InferOutput<Form>;
 
-type Check = { requirement: unknown; type: string };
+type Check = { requirement: unknown; type: CheckType | null };

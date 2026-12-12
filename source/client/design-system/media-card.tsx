@@ -28,7 +28,9 @@ export function MediaCard(props: MediaCardProps): ReactNode {
           isChecked={selection.isChecked}
           label={selection.label}
           look={StretchedCheckboxLook.CARD}
-          onChange={(isChecked) => selection.onChange(isChecked)}
+          onChange={(isChecked) => {
+            selection.onChange(isChecked);
+          }}
         />
       )}
       <div className="media-card-photo">
@@ -44,7 +46,9 @@ export function MediaCard(props: MediaCardProps): ReactNode {
             alt={props.photo.alt}
             className="media-card-image"
             loading="lazy"
-            onError={() => setIsBroken(true)}
+            onError={() => {
+              setIsBroken(true);
+            }}
             referrerPolicy="no-referrer"
             src={source}
           />

@@ -18,7 +18,7 @@ const DocumentsFields = lazy(async () =>
   })),
 );
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const [isEditing, setIsEditing] = useState(false);
   const { opportunity } = props.view;
   const documents = [
@@ -42,7 +42,9 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
                 icon={FileIcon}
                 label={document.label}
                 note={copy.lot.linkPending}
-                onClick={() => setIsEditing(true)}
+                onClick={() => {
+                  setIsEditing(true);
+                }}
               />
             )}
           </ListItem>

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { doNothing } from '#source/client/design-system/do-nothing';
 
 const VIEW_STORAGE_PREFIX = 'view:';
 const SMALL_SCREEN_QUERY = '(max-width: 45rem)';
@@ -39,15 +40,11 @@ export function isSmallScreen(): boolean {
 
 function listenToSmallScreen(listener: () => void): () => void {
   if (typeof window.matchMedia !== 'function') {
-    return stopNothing;
+    return doNothing;
   }
   const query = window.matchMedia(SMALL_SCREEN_QUERY);
   query.addEventListener('change', listener);
   return () => {
     query.removeEventListener('change', listener);
   };
-}
-
-function stopNothing(): null {
-  return null;
 }

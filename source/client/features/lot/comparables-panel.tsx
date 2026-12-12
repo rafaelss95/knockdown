@@ -40,8 +40,8 @@ const reachOptions = [
 ].map((reach) => ({ label: comparableReachLabel(reach), value: reach }));
 
 export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
-  const formAction = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
+  const formAction = useViewAction<LotPageView>(props.onView);
   const opportunityId: string = props.view.opportunity.id;
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.comparable.title}>
@@ -60,7 +60,8 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
               {copy.comparable.weak}
             </Paragraph>
           ) : null}
-          {props.view.comparableSummary.suggestedSalePriceInCents ? (
+          {props.view.comparableSummary.suggestedSalePriceInCents != null &&
+          props.view.comparableSummary.suggestedSalePriceInCents !== 0 ? (
             <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
               <Stack gap={Space.XXSMALL}>
                 <Paragraph size={TextSize.BODY}>

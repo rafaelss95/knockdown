@@ -1,5 +1,4 @@
-import type { Container } from 'postcss';
-import type { StyleReport } from '#source/checks/stylelint/style-rule';
+import type { StyleContainer, StyleReport } from '#source/checks/stylelint/style-rule';
 import { styleContainers, styleRule } from '#source/checks/stylelint/style-rule';
 
 const extraBlankLinesPattern = /\n(?:[ \t]*\n){2,}/u;
@@ -11,7 +10,7 @@ export const blankLineRule = styleRule('blank-lines', (root, report) => {
   }
 });
 
-function reportExtraBlankLines(container: Container, report: StyleReport): void {
+function reportExtraBlankLines(container: StyleContainer, report: StyleReport): void {
   const closing = container.raws.after ?? '';
   if (extraBlankLinesPattern.test(closing)) {
     report({
@@ -44,7 +43,7 @@ function reportExtraBlankLines(container: Container, report: StyleReport): void 
   });
 }
 
-function reportCrowdedBlocks(container: Container, report: StyleReport): void {
+function reportCrowdedBlocks(container: StyleContainer, report: StyleReport): void {
   container.each((node) => {
     const isBlock = node.type === 'atrule' || node.type === 'rule';
     const isFirstInSheet = container.type === 'root' && container.first === node;

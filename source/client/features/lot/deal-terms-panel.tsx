@@ -22,7 +22,7 @@ const DealTermsFields = lazy(async () =>
 );
 
 export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   const { opportunity } = props.view;
   const isReviewed: boolean = props.view.analysis.reviews.some((entry) =>
     entry.review.subjects.includes(DealAssumption.PURCHASE_STRUCTURE),

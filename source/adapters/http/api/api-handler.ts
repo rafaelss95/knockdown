@@ -14,6 +14,7 @@ import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ApiProblem } from '#source/contract/api';
 import { HttpMethod } from '#source/contract/endpoints';
+import { memberNamed } from '#source/domain/enum-member';
 
 const routes: readonly Route<ApiHandler>[] = [
   groupRoutes(),
@@ -36,10 +37,11 @@ export async function handleApiRequest(
   if (email == null) {
     return problemResponse(HttpResponseStatus.UNAUTHORIZED, [ApiProblem.SIGNED_OUT]);
   }
-  if (request.method === HttpMethod.POST && request.headers.get('Origin') !== url.origin) {
+  const method = memberNamed(Object.values(HttpMethod), request.method);
+  if (method === HttpMethod.POST && request.headers.get('Origin') !== url.origin) {
     return problemResponse(HttpResponseStatus.FORBIDDEN, [ApiProblem.CROSS_ORIGIN]);
   }
-  const match = matchRoute(routes, request.method, url.pathname);
+  const match = matchRoute(routes, method, url.pathname);
   if (match == null) {
     return problemResponse(HttpResponseStatus.MISSING, [ApiProblem.MISSING]);
   }

@@ -83,7 +83,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
 }
 
 function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
-  return enumValue(Object.values(ListProblem), props.problem) ? (
+  return enumValue(Object.values(ListProblem), props.problem) != null ? (
     <Callout isAnnounced title={copy.import.foreignListTitle} tone={Tone.DANGER}>
       <Paragraph size={TextSize.BODY}>{copy.import.foreignListHelp}</Paragraph>
       <Paragraph size={TextSize.BODY}>{caixaHeadings.join(', ')}</Paragraph>

@@ -29,7 +29,7 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
           <ListItem key={contentKey(entry)}>
             <Paragraph size={TextSize.BODY} weight={TextWeight.SEMIBOLD}>
               {afterAuctionStepLabel(entry.step)}
-              {entry.dueOn ? (
+              {entry.dueOn != null ? (
                 <>
                   {' '}
                   <Badge tone={BadgeTone.NEUTRAL}>

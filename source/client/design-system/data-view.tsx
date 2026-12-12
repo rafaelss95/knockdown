@@ -71,7 +71,9 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                   <SelectCheck
                     isChecked={isEveryRowChosen(selection, rowKeys)}
                     label={selection.allLabel}
-                    onChange={(isChecked) => selection.onChange(new Set(isChecked ? rowKeys : []))}
+                    onChange={(isChecked) => {
+                      selection.onChange(new Set(isChecked ? rowKeys : []));
+                    }}
                   />
                 </th>
               )}
@@ -108,11 +110,11 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                       isChecked={selection.chosenKeys.has(props.rowKey(row))}
                       label={selection.rowLabel(row)}
                       look={StretchedCheckboxLook.ROW}
-                      onChange={(isChecked) =>
+                      onChange={(isChecked) => {
                         selection.onChange(
                           toggled(selection.chosenKeys, props.rowKey(row), isChecked),
-                        )
-                      }
+                        );
+                      }}
                     />
                   </td>
                 )}

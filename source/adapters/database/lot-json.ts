@@ -64,8 +64,9 @@ function cityPricesOf(value: unknown): CityPrice[] {
   if (!Array.isArray(value)) {
     return [];
   }
+  const items: readonly unknown[] = value;
   const prices: CityPrice[] = [];
-  for (const item of value) {
+  for (const item of items) {
     if (typeof item !== 'object' || item == null) {
       continue;
     }

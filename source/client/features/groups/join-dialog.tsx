@@ -145,7 +145,9 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
         <Button
           disabledReason={props.isBusy ? copy.action.wait : undefined}
           icon={CloseIcon}
-          onClick={() => props.onAnswer(false)}
+          onClick={() => {
+            props.onAnswer(false);
+          }}
           size={ButtonSize.SMALL}
           tone={ButtonTone.SECONDARY}
         >
@@ -154,7 +156,9 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
         <Button
           icon={CheckIcon}
           isBusy={props.isBusy}
-          onClick={() => props.onAnswer(true)}
+          onClick={() => {
+            props.onAnswer(true);
+          }}
           size={ButtonSize.SMALL}
         >
           {copy.invitation.accept}

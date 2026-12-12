@@ -42,7 +42,7 @@ function domainValueImports(filePath: string, text: string): readonly DomainImpo
       !ts.isStringLiteral(statement.moduleSpecifier) ||
       !statement.moduleSpecifier.text.startsWith(DOMAIN_PREFIX) ||
       statement.importClause == null ||
-      statement.importClause.isTypeOnly
+      statement.importClause.phaseModifier === ts.SyntaxKind.TypeKeyword
     ) {
       continue;
     }

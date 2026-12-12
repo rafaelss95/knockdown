@@ -13,13 +13,14 @@ import {
   storedListView,
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
+import { enumValue } from '#source/client/enums';
 
 const SHAPE_STORAGE_PREFIX = 'skeleton:';
 const SMALL_SCREEN_KEY = 'small';
 const WIDE_SCREEN_KEY = 'wide';
 const readingShape: SkeletonShape = { columnCount: 1, rowCount: 6, variant: SkeletonVariant.FORM };
-const skeletonSections = new Set<string>(Object.values(SkeletonSection));
-const skeletonVariants = new Set<string>(Object.values(SkeletonVariant));
+const skeletonSections = Object.values(SkeletonSection);
+const skeletonVariants = Object.values(SkeletonVariant);
 export const RouteShapeContext = createContext<RouteShape | null>(null);
 
 export function RouteSkeleton(): ReactNode {
@@ -87,7 +88,7 @@ function shapeFrom(value: unknown): Partial<SkeletonShape> | null {
   if (typeof value !== 'object' || value == null) {
     return null;
   }
-  const record = value as Record<string, unknown>;
+  const record: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(value));
   const shape: Partial<SkeletonShape> = {};
   for (const name of ['columnCount', 'rowCount'] as const) {
     const count = record[name];
@@ -102,14 +103,19 @@ function shapeFrom(value: unknown): Partial<SkeletonShape> | null {
     }
   }
   const { sections, variant } = record;
-  if (typeof variant === 'string' && skeletonVariants.has(variant)) {
-    shape.variant = variant as SkeletonVariant;
+  const knownVariant = typeof variant === 'string' ? enumValue(skeletonVariants, variant) : null;
+  if (knownVariant != null) {
+    shape.variant = knownVariant;
   }
-  if (
-    Array.isArray(sections) &&
-    sections.every((section) => skeletonSections.has(String(section)))
-  ) {
-    shape.sections = sections as SkeletonSection[];
+  if (Array.isArray(sections)) {
+    const items: readonly unknown[] = sections;
+    const knownSections = items.flatMap((section) => {
+      const known = typeof section === 'string' ? enumValue(skeletonSections, section) : null;
+      return known == null ? [] : [known];
+    });
+    if (knownSections.length === items.length) {
+      shape.sections = knownSections;
+    }
   }
   return shape;
 }

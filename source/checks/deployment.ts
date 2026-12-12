@@ -26,7 +26,8 @@ export function databaseIdFrom(listOutput: string): string | null {
   if (!Array.isArray(parsed)) {
     return null;
   }
-  for (const entry of parsed) {
+  const entries: readonly unknown[] = parsed;
+  for (const entry of entries) {
     if (typeof entry !== 'object' || entry == null) {
       continue;
     }

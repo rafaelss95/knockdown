@@ -21,10 +21,7 @@ export class LiveHub {
   }
 
   #accept(): Response {
-    const [client, server] = Object.values(new WebSocketPair());
-    if (client == null || server == null) {
-      return new Response(null, { status: HttpResponseStatus.EMPTY });
-    }
+    const { 0: client, 1: server } = new WebSocketPair();
     this.#state.acceptWebSocket(server);
     const options: SocketResponseOptions = {
       status: HttpResponseStatus.SWITCHING_PROTOCOLS,

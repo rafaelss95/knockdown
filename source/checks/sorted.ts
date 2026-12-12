@@ -221,7 +221,7 @@ function literalCollectionProblems(filePath: string, text: string): string[] {
 const sortableLiteralPattern = /^[a-z0-9._-]+$/u;
 
 function hasConstModifier(node: ts.VariableStatement): boolean {
-  if (node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ConstKeyword)) {
+  if (node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ConstKeyword) === true) {
     return true;
   }
   return (node.declarationList.flags & ts.NodeFlags.Const) !== 0;

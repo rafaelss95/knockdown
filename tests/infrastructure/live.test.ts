@@ -7,6 +7,7 @@ import {
   openLiveSocket,
 } from '#source/adapters/http/live-socket';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
+import { doNothing } from '#source/client/design-system/do-nothing';
 import { dependencies } from '#source/infrastructure/composition';
 import { LiveHub } from '#source/infrastructure/live-hub';
 import worker from '#source/infrastructure/worker';
@@ -59,7 +60,8 @@ test('tells the other members of the groups when someone changes something', asy
   expect(reached).toEqual([partnerId]);
   reached.length = 0;
   await announceToEveryone(hubs, dependencies(environment));
-  expect(reached.toSorted()).toEqual([ownerId, partnerId].toSorted());
+  const byText = (one = '', other = ''): number => one.localeCompare(other);
+  expect(reached.toSorted(byText)).toEqual([ownerId, partnerId].toSorted(byText));
 });
 
 test('opens the live socket of the signed-in person only', async () => {
@@ -107,10 +109,18 @@ test('announces after a change that worked and not after a reading', async () =>
 test('sends a change to every socket of the hub', async () => {
   const sent: string[] = [];
   const sockets: HubSocket[] = [
-    { send: (message) => sent.push(`first ${message}`) },
-    { send: (message) => sent.push(`second ${message}`) },
+    {
+      send: (message) => {
+        sent.push(`first ${message}`);
+      },
+    },
+    {
+      send: (message) => {
+        sent.push(`second ${message}`);
+      },
+    },
   ];
-  const hub = new LiveHub({ acceptWebSocket: () => null, getWebSockets: () => sockets });
+  const hub = new LiveHub({ acceptWebSocket: doNothing, getWebSockets: () => sockets });
   const answer = await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
   expect(answer.status).toBe(HttpResponseStatus.EMPTY);
   expect(sent).toEqual(['first changed', 'second changed']);

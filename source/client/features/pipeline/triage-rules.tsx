@@ -56,8 +56,12 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
     <Dialog
       isCloseBlocked={isEdited}
       isCloseShown={false}
-      onBlockedClose={() => setIsAsking(true)}
-      onClose={() => setIsEdited(false)}
+      onBlockedClose={() => {
+        setIsAsking(true);
+      }}
+      onClose={() => {
+        setIsEdited(false);
+      }}
       route="triage-rules"
       title={copy.pipeline.rulesAndAutomation}
       triggerIcon={ListChecksIcon}
@@ -69,11 +73,25 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
         <>
           <RulesContent
             groupId={props.groupId}
-            onCancel={() => (isEdited ? setIsAsking(true) : close())}
+            onCancel={() => {
+              if (isEdited) {
+                setIsAsking(true);
+              } else {
+                close();
+              }
+            }}
             onClose={close}
-            onEdit={() => setIsEdited(true)}
+            onEdit={() => {
+              setIsEdited(true);
+            }}
           />
-          <DiscardDialog isOpen={isAsking} onDiscard={close} onHide={() => setIsAsking(false)} />
+          <DiscardDialog
+            isOpen={isAsking}
+            onDiscard={close}
+            onHide={() => {
+              setIsAsking(false);
+            }}
+          />
         </>
       )}
     </Dialog>
@@ -103,7 +121,7 @@ function RulesContent(props: RulesContentProps): ReactNode {
 }
 
 function RulesSections(props: RulesSectionsProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const notify = useNotify();
   const submit = async (event: FormSubmit): Promise<void> => {
     event.preventDefault();
@@ -188,7 +206,7 @@ function ColumnRule(props: ColumnRuleProps): ReactNode {
 }
 
 function SearchDialog(props: SearchDialogProps): ReactNode {
-  const action = useViewAction<SettingsView>((view) => props.onView(view));
+  const action = useViewAction<SettingsView>(props.onView);
   const { search } = props;
   const places = [...search.states, ...search.cities];
   const submit = async (form: FormData): Promise<boolean> =>

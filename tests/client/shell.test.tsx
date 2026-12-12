@@ -196,8 +196,8 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
 
 test('repeats the main screens in the tab bar for a small screen', async () => {
   open('/groups/group-one/bids');
-  const tabBar = document.querySelector('.tab-bar') ?? document.body;
-  const tabs = within(tabBar as HTMLElement).getAllByRole('link');
+  const tabBar = document.querySelector<HTMLElement>('.tab-bar') ?? document.body;
+  const tabs = within(tabBar).getAllByRole('link');
   expect(tabs.map((tab) => tab.textContent)).toEqual([
     copy.lot.title,
     copy.pipeline.title,
@@ -206,13 +206,15 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
     copy.import.title,
   ]);
   await waitFor(() => {
-    expect(
-      within(tabBar as HTMLElement).getByRole('link', { name: copy.bid.title }),
-    ).toHaveAttribute('aria-current', 'page');
+    expect(within(tabBar).getByRole('link', { name: copy.bid.title })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
-  expect(
-    within(tabBar as HTMLElement).getByRole('link', { name: copy.group.title }),
-  ).toHaveAttribute('href', '/groups');
+  expect(within(tabBar).getByRole('link', { name: copy.group.title })).toHaveAttribute(
+    'href',
+    '/groups',
+  );
 });
 
 test('switches the group from the selector beside the brand and keeps the screen', async () => {

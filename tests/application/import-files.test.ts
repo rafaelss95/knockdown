@@ -101,5 +101,8 @@ test('names the kept file in the import record and drops an unknown one', async 
   const runs = activities
     .filter((activity) => activity.kind === ActivityKind.LIST_IMPORTED)
     .map((activity) => activity.detail.fileId ?? '');
-  expect(runs.toSorted()).toEqual(['', fileId]);
+  expect(runs.toSorted((one, other) => String(one).localeCompare(String(other)))).toEqual([
+    '',
+    fileId,
+  ]);
 });

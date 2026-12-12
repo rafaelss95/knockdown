@@ -43,8 +43,9 @@ export function bodyIntegers(body: JsonBody, name: string): (number | null)[] {
   if (!Array.isArray(value)) {
     throw new ValidationError([BODY_PROBLEM]);
   }
+  const items: readonly unknown[] = value;
   const numbers: (number | null)[] = [];
-  for (const item of value) {
+  for (const item of items) {
     if (item != null && (typeof item !== 'number' || !Number.isSafeInteger(item))) {
       throw new ValidationError([BODY_PROBLEM]);
     }

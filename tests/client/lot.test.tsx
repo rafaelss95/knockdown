@@ -71,10 +71,12 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
     level: 3,
     name: copy.scenario.cases,
   }).nextElementSibling;
-  expect(cases).not.toBeNull();
-  expect(within(cases as HTMLElement).queryByRole('table')).toBeNull();
+  if (!(cases instanceof HTMLElement)) {
+    throw new TypeError('The cases heading has no section after it');
+  }
+  expect(within(cases).queryByRole('table')).toBeNull();
   for (const name of ['Otimista', 'Provável', 'Pessimista']) {
-    expect(within(cases as HTMLElement).getByText(name)).toBeInTheDocument();
+    expect(within(cases).getByText(name)).toBeInTheDocument();
   }
   expect(screen.getAllByText(copy.verdict.annualizedReturn).length).toBeGreaterThan(0);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

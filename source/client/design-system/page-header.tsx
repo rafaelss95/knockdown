@@ -30,10 +30,16 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
           {props.title}
         </Heading>
       </HeaderSlot>
-      {props.actions ? <HeaderSlot area={HeaderArea.ACTIONS}>{props.actions}</HeaderSlot> : null}
+      {props.actions == null ? null : (
+        <HeaderSlot area={HeaderArea.ACTIONS}>{props.actions}</HeaderSlot>
+      )}
       {accessory}
-      {props.subtitle ? <HeaderSlot area={HeaderArea.SUBTITLE}>{props.subtitle}</HeaderSlot> : null}
-      {props.details ? <HeaderSlot area={HeaderArea.DETAILS}>{props.details}</HeaderSlot> : null}
+      {props.subtitle == null ? null : (
+        <HeaderSlot area={HeaderArea.SUBTITLE}>{props.subtitle}</HeaderSlot>
+      )}
+      {props.details == null ? null : (
+        <HeaderSlot area={HeaderArea.DETAILS}>{props.details}</HeaderSlot>
+      )}
     </HeaderGrid>
   );
 }

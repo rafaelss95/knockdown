@@ -25,7 +25,9 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         <StatusActions actions={actions} emptyReason={emptyReason} status={props.status} />
         {chosenCount === 0 ? null : (
           <Button
-            onClick={() => props.onClear()}
+            onClick={() => {
+              props.onClear();
+            }}
             size={ButtonSize.SMALL}
             tone={ButtonTone.SECONDARY}
           >

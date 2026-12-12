@@ -16,7 +16,7 @@ import { SaleTermsProblem } from '#source/domain/sale-terms';
 import { repositoryRoot } from '#tests/repository-root';
 
 const { readdirSync, readFileSync } = process.getBuiltinModule('node:fs');
-const { join } = process.getBuiltinModule('node:path');
+const nodePath = process.getBuiltinModule('node:path');
 const codePatterns = [
   /new ValidationError\(\[["']([a-z-]+)["']\]\)/gu,
   /problems\.push\(["']([a-z-]+)["']\)/gu,
@@ -24,13 +24,13 @@ const codePatterns = [
 ] as const;
 
 function writtenCodes(): string[] {
-  const folder = join(repositoryRoot(), 'source');
+  const folder = nodePath.join(repositoryRoot(), 'source');
   const codes: string[] = [];
   for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {
     if (!name.endsWith('.ts') && !name.endsWith('.tsx')) {
       continue;
     }
-    const text = readFileSync(join(folder, name), 'utf8');
+    const text = readFileSync(nodePath.join(folder, name), 'utf8');
     for (const pattern of codePatterns) {
       for (const [, code] of text.matchAll(pattern)) {
         codes.push(code ?? '');
@@ -55,7 +55,7 @@ test('explains every problem the domain and the API can report', () => {
     SaleTermsProblem,
     SelectionProblem,
     VoteProblem,
-  ].flatMap((members) => Object.values(members));
+  ].flatMap((members: Readonly<Record<string, string>>) => Object.values(members));
   expect(problems.filter((problem) => problemTexts[problem] == null)).toEqual([]);
 });
 

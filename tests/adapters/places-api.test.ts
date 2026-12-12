@@ -9,12 +9,13 @@ import { ValidationError } from '#source/application/validation-error';
 import { coastCity, otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
+import { requestAddress } from '#tests/support/request-address';
 
 const CITY_PRICE_IN_CENTS = 250_000;
 
 test('looks up a CEP and the cities of a state through the providers', async () => {
   const fetcher = vi.fn<typeof fetch>(async (input) =>
-    String(input).includes('viacep')
+    requestAddress(input).includes('viacep')
       ? Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua A', uf: 'to' })
       : Response.json([{ nome: sampleCity }]),
   );

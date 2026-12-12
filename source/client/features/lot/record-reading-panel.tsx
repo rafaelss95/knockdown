@@ -67,7 +67,7 @@ const answerOptions = [
 ] as const;
 
 export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>((view) => props.onView(view));
+  const action = useViewAction<LotPageView>(props.onView);
   return (
     <Panel look={PanelStyle.PLAIN} title={copy.reading.recordTitle}>
       <RiskSummary level={props.view.analysis.recordRiskLevel} />
@@ -90,7 +90,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
 }
 
 function ReadingFields(props: ReadingFieldsProps): ReactNode {
-  const [flags, setFlags] = useState<readonly string[]>(props.reading.flags);
+  const [flags, setFlags] = useState<readonly RecordFlag[]>(props.reading.flags);
   const [attachmentText, setAttachmentText] = useState(String(props.reading.attachmentCount));
   const [recordText, setRecordText] = useState('');
   const markFromText = (): void => {
