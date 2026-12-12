@@ -34,6 +34,7 @@ import {
 } from '#source/checks/file-kinds';
 import { filenameProblems } from '#source/checks/filename-rules';
 import { listFiles } from '#source/checks/files';
+import { hoverTransformProblems } from '#source/checks/hover-transform-rules';
 import { hrefProblems } from '#source/checks/href-rules';
 import { identifierProblems } from '#source/checks/identifier-rules';
 import {
@@ -137,6 +138,7 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...cssSpacingProblems(filePath, text));
       problems.push(...breakpointProblems(filePath, text));
       problems.push(...pressProblems(filePath, text));
+      problems.push(...hoverTransformProblems(filePath, text));
       problems.push(...customPropertyOrderProblems(filePath, text));
       problems.push(...propertyOrderProblems(filePath, text));
       problems.push(...typeScaleProblems(filePath, text));

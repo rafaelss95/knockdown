@@ -21,6 +21,7 @@
   --color-danger: #a8431a;
   --color-danger-background: #f9e6dc;
   --color-dialog: var(--color-background);
+  --color-divider: #c8cdc4;
   --color-emphasis: #8f600d;
   --color-focus: #a2700f;
   --color-highlight: #8f600d;
@@ -102,6 +103,7 @@
     --color-danger: #e08c7c;
     --color-danger-background: #2a1917;
     --color-dialog: #23292c;
+    --color-divider: #535d61;
     --color-emphasis: #d8a44e;
     --color-focus: #7fb8a0;
     --color-highlight: #d8b87a;
@@ -150,6 +152,7 @@
     --color-danger: #e08c7c;
     --color-danger-background: #2a1917;
     --color-dialog: #23292c;
+    --color-divider: #535d61;
     --color-emphasis: #d8a44e;
     --color-focus: #7fb8a0;
     --color-highlight: #d8b87a;
@@ -2608,6 +2611,7 @@ textarea,
   height: 2rem;
   justify-content: center;
   object-fit: cover;
+  pointer-events: none;
   transition: transform var(--motion-strike) ease-out;
   width: 2.5rem;
 }
@@ -2725,6 +2729,7 @@ textarea,
   height: 100%;
   inset: 0;
   object-fit: cover;
+  pointer-events: none;
   position: absolute;
   transition: transform var(--motion-quick) ease-out;
   width: 100%;
@@ -5083,12 +5088,12 @@ textarea.field-control {
 }
 
 .toggle[data-look="segment"]:not([aria-pressed="true"]) + .toggle[data-look="segment"]:not([aria-pressed="true"])::before {
-  background: var(--color-line);
-  bottom: 25%;
+  background: var(--color-divider);
+  bottom: 0;
   content: "";
   left: -0.15625rem;
   position: absolute;
-  top: 25%;
+  top: 0;
   width: 0.0625rem;
 }
 
