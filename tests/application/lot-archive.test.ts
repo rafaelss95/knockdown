@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { runDailyJob } from '#source/application/funnel-automation';
@@ -16,6 +16,7 @@ import { sampleLot } from '#tests/support/ports';
 
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;
+const CLASSIFY_ATTEMPT_COUNT = 2;
 const TOO_MANY_COUNT = 201;
 const links = { noticeLink: '', propertyRecordLink: '' };
 
@@ -180,3 +181,25 @@ type LotsSetup = {
   partner: Person;
   ports: Ports;
 };
+
+test('moves every chosen lot in one write, so a failure moves none of them', async () => {
+  const { groupId, opportunityIds, owner, ports } = await groupWithLots(LOT_COUNT);
+  const [first = '', second = ''] = opportunityIds;
+  const moveCards = vi
+    .spyOn(ports.opportunities, 'moveCards')
+    .mockRejectedValueOnce(new Error('database unavailable'));
+  const request = { opportunityIds: [first, second], reason: '', to: FunnelColumn.IN_ANALYSIS };
+  await expect(classifyLots(ports, owner, groupId, request)).rejects.toThrow(
+    'database unavailable',
+  );
+  const untouched = await Promise.all(
+    [first, second].map(async (opportunityId) => ports.opportunities.find(opportunityId)),
+  );
+  expect(untouched.map((opportunity) => opportunity?.funnelColumn)).toEqual([
+    FunnelColumn.DISCOVERED,
+    FunnelColumn.DISCOVERED,
+  ]);
+  await classifyLots(ports, owner, groupId, request);
+  expect(moveCards).toHaveBeenCalledTimes(CLASSIFY_ATTEMPT_COUNT);
+  expect(moveCards.mock.calls.at(-1)?.[0]).toHaveLength(request.opportunityIds.length);
+});

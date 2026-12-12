@@ -64,7 +64,8 @@ test('turns refused calls into the problems the Worker named', async () => {
   await expect(loadGroups()).rejects.toEqual(new ApiCallError(['failed']));
 });
 
-test('sends the person through Access again when the session ended', async () => {
+test('says the session ended when Access already had its reload', async () => {
+  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
   answer(Response.json({ problems: ['signed-out'] }, { status: 401 }));
   await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
   const redirected = new Response(null, { status: 200 });
@@ -73,10 +74,12 @@ test('sends the person through Access again when the session ended', async () =>
   await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
 });
 
-test('reloads for Access once and waits before reloading again', async () => {
+test('reloads for Access without showing the end of the session, once in a while', async () => {
+  window.sessionStorage.clear();
   const saved = vi.spyOn(Storage.prototype, 'setItem');
   answer(Response.json({ problems: ['signed-out'] }, { status: 401 }));
-  await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
+  const reloading = loadGroups();
+  await expect(Promise.race([reloading, Promise.resolve('waiting')])).resolves.toBe('waiting');
   await expect(loadGroups()).rejects.toEqual(new ApiCallError(['signed-out']));
   expect(saved.mock.calls.map(([key]) => key)).toEqual(['signInReloadAt']);
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {

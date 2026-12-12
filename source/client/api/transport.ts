@@ -1,4 +1,5 @@
 import type { AnswerPick, Endpoint, PathParameters } from '#source/contract/endpoints';
+import { noop } from '#source/client/design-system/noop';
 import { FormError } from '#source/client/forms';
 import { markSignedIn, markSignedOut } from '#source/client/session';
 import { answerFrom } from '#source/contract/answers';
@@ -96,8 +97,10 @@ async function send(path: string, options: RequestInit): Promise<Response> {
 
 async function readResponse<T>(response: Response, answer: AnswerPick<T>): Promise<T> {
   if (response.type === 'opaqueredirect' || response.status === UNAUTHORIZED_STATUS) {
+    if (reloadForSignIn()) {
+      return new Promise<T>(noop);
+    }
     markSignedOut();
-    reloadForSignIn();
     throw new ApiCallError([ApiProblem.SIGNED_OUT]);
   }
   markSignedIn();
@@ -113,17 +116,18 @@ async function readResponse<T>(response: Response, answer: AnswerPick<T>): Promi
   }
 }
 
-function reloadForSignIn(): void {
+function reloadForSignIn(): boolean {
   try {
     const reloadedAt = Number(window.sessionStorage.getItem(SIGN_IN_RELOAD_KEY) ?? 0);
     if (Date.now() - reloadedAt < SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS) {
-      return;
+      return false;
     }
     window.sessionStorage.setItem(SIGN_IN_RELOAD_KEY, String(Date.now()));
   } catch {
-    return;
+    return false;
   }
   window.location.reload();
+  return true;
 }
 
 async function bodyOf(response: Response): Promise<unknown> {

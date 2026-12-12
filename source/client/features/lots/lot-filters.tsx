@@ -166,18 +166,17 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           summary={(values) => chipChoiceText(copy.funnel.stage, columnOptions, values)}
           values={props.filter.columns}
         />
-        <Select
-          isActive={props.filter.status === LotStatus.ARCHIVED}
+        <MultipleSelect
+          isActive={props.filter.statuses.includes(LotStatus.ARCHIVED)}
           label={copy.common.status}
           look={SelectLook.CHIP}
-          onChange={(value) => {
-            go({ ...props.filter, status: enumValue(lotStatuses, value) ?? LotStatus.ACTIVE });
+          name={ListQueryName.STATUS}
+          onChange={(values) => {
+            go({ ...props.filter, statuses: chosenStatuses(values) });
           }}
           options={standingOptions}
-          summary={(values) =>
-            filterChipText(copy.common.status, firstLabel(standingOptions, values))
-          }
-          value={props.filter.status}
+          summary={(values) => chipChoiceText(copy.common.status, standingOptions, values)}
+          values={props.filter.statuses}
         />
         <Select
           isActive={props.filter.auctionDayCount != null}
@@ -431,11 +430,12 @@ function FilterForm(props: FilterFormProps): ReactNode {
         options={columnOptions}
         summary={(values) => choiceSummary(labelsOf(columnOptions, values))}
       />
-      <SelectField
-        defaultValue={props.filter.status}
+      <MultipleSelectField
+        defaultValues={props.filter.statuses}
         label={copy.common.status}
         name={ListQueryName.STATUS}
         options={standingOptions}
+        summary={(values) => choiceSummary(labelsOf(standingOptions, values))}
       />
       <NumberField
         defaultValue={countText(props.filter.auctionDayCount)}
@@ -580,6 +580,11 @@ function LotSort(props: LotSortProps): ReactNode {
   );
 }
 
+function chosenStatuses(values: readonly string[]): readonly LotStatus[] {
+  const chosen = chosenAll(lotStatuses, values);
+  return chosen.length === 0 ? [LotStatus.ACTIVE] : chosen;
+}
+
 function chosenAll<T extends string>(
   options: readonly T[],
   values: readonly string[],
@@ -596,11 +601,6 @@ function chipChoiceText(
     name,
     values.length === 0 ? null : choiceSummary(labelsOf(options, values)).toLowerCase(),
   );
-}
-
-function firstLabel(options: readonly SelectOption[], values: readonly string[]): string | null {
-  const [label] = labelsOf(options, values);
-  return label == null ? null : label.toLowerCase();
 }
 
 function countText(count: number | null): string {

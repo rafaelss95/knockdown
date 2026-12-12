@@ -4,7 +4,7 @@ import {
   copy,
   countAtLeastText,
   floorText,
-  lotStatusText,
+  lotStatusesText,
   funnelColumnLabel,
   propertyKindLabel,
   rangeText,
@@ -48,17 +48,15 @@ export function filterChips(filter: ListFilter): FilterChip[] {
 }
 
 function statusChips(filter: ListFilter): FilterChip[] {
-  switch (filter.status) {
-    case LotStatus.ACTIVE:
-      return [];
-    case LotStatus.ARCHIVED:
-      return [
-        {
-          label: `${copy.common.status}: ${lotStatusText(filter.status)}`,
-          remaining: { ...filter, status: LotStatus.ACTIVE },
-        },
-      ];
+  if (!filter.statuses.includes(LotStatus.ARCHIVED)) {
+    return [];
   }
+  return [
+    {
+      label: `${copy.common.status}: ${lotStatusesText(filter.statuses)}`,
+      remaining: { ...filter, statuses: [LotStatus.ACTIVE] },
+    },
+  ];
 }
 
 function textChips(filter: ListFilter): FilterChip[] {

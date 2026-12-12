@@ -532,7 +532,7 @@ const listFilterSchema: GenericSchema<unknown, ListFilter> = object({
   saleTypes: array(enum_(SaleType)),
   searchText: string(),
   state: string(),
-  status: enum_(LotStatus),
+  statuses: array(enum_(LotStatus)),
   verdicts: array(enum_(Verdict)),
 });
 const numberRangeSchema: GenericSchema<unknown, NumberRange> = object({

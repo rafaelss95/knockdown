@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import '#source/client/design-system/tooltip.css';
 
-const OPEN_DELAY_IN_MILLISECONDS = 300;
+const OPEN_DELAY_IN_MILLISECONDS = 150;
 const OFFSET_IN_PIXELS = 6;
 
 export function TooltipProvider(props: TooltipProviderProps): ReactNode {

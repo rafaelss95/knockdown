@@ -127,6 +127,23 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .all();
       return new Map(results.map((row) => [textColumn(row, 'opportunity_id'), versionFrom(row)]));
     },
+    moveCards: async (cards, stamp) => {
+      const statements: PreparedStatement[] = [];
+      for (const card of cards) {
+        statements.push(
+          database
+            .prepare(
+              'UPDATE opportunities SET funnel_column = ?, is_held = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+            )
+            .bind(card.funnelColumn, card.isHeld ? 1 : 0, stamp.at, stamp.by, card.id),
+          activityStatement(database, card.activity),
+        );
+      }
+      if (statements.length === 0) {
+        return;
+      }
+      await database.batch(statements);
+    },
     saveRecordReading: async (opportunityId, reading, stamp) => {
       await database
         .prepare(

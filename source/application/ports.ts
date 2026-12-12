@@ -352,6 +352,7 @@ export type OpportunityRepository = {
     sourceIdentifiers: readonly string[],
   ) => Promise<readonly Opportunity[]>;
   latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
+  moveCards: (cards: readonly MovedCard[], stamp: AuditStamp) => Promise<void>;
   saveRecordReading: (
     opportunityId: string,
     reading: RecordReading,
@@ -441,6 +442,13 @@ export type ScenarioRepository = {
   find: (opportunityId: string) => Promise<StoredScenario | null>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, StoredScenario>>;
   save: (opportunityId: string, scenario: StoredScenario, stamp: AuditStamp) => Promise<void>;
+};
+
+export type MovedCard = {
+  activity: Activity;
+  funnelColumn: FunnelColumn;
+  id: string;
+  isHeld: boolean;
 };
 
 export type SettledCard = {

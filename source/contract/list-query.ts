@@ -1,4 +1,5 @@
 import type { ListFilter } from '#source/application/list-filter';
+import { isActiveOnly } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
 import { memberNamed } from '#source/domain/enum-member';
 import { FunnelColumn } from '#source/domain/funnel';
@@ -59,7 +60,9 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
   appendAll(query, ListQueryName.COLUMN, filter.columns);
   appendAll(query, ListQueryName.KIND, filter.kinds);
   appendAll(query, ListQueryName.SALE_TYPE, filter.saleTypes);
-  appendText(query, ListQueryName.STATUS, statusValue(filter.status));
+  if (!isActiveOnly(filter.statuses)) {
+    appendAll(query, ListQueryName.STATUS, filter.statuses);
+  }
   appendText(query, ListQueryName.STATE, filter.state);
   appendText(query, ListQueryName.CITY, filter.city);
   appendText(query, ListQueryName.NEIGHBORHOOD, filter.neighborhood);
@@ -141,7 +144,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
     searchText: (query.get(ListQueryName.SEARCH) ?? '').trim(),
     state: (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase(),
-    status: statusFrom(query),
+    statuses: statusesFrom(query),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
 }
@@ -153,15 +156,6 @@ export function pageNumberFrom(query: URLSearchParams): number {
 function appendAll(query: URLSearchParams, name: ListQueryName, values: readonly string[]): void {
   for (const value of values) {
     query.append(name, value);
-  }
-}
-
-function statusValue(status: LotStatus): string {
-  switch (status) {
-    case LotStatus.ACTIVE:
-      return '';
-    case LotStatus.ARCHIVED:
-      return status;
   }
 }
 
@@ -218,7 +212,10 @@ function membersNamed<T extends string>(members: readonly T[], texts: readonly s
   return named;
 }
 
-function statusFrom(query: URLSearchParams): LotStatus {
-  const text = query.get(ListQueryName.STATUS) ?? query.get(ListQueryName.OLD_STATUS);
-  return memberNamed(lotStatuses, text) ?? LotStatus.ACTIVE;
+function statusesFrom(query: URLSearchParams): readonly LotStatus[] {
+  const texts = [query.getAll(ListQueryName.STATUS), query.getAll(ListQueryName.OLD_STATUS)].flat();
+  const statuses: readonly LotStatus[] = lotStatuses.filter((status: LotStatus) =>
+    texts.includes(status),
+  );
+  return statuses.length === 0 ? [LotStatus.ACTIVE] : statuses;
 }

@@ -1,5 +1,5 @@
 import type { SelectionResult } from '#source/application/lot-archive';
-import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
+import type { Activity, MovedCard, Opportunity, Person, Ports } from '#source/application/ports';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { settleOpportunity } from '#source/application/funnel-automation';
@@ -74,8 +74,11 @@ export async function classifyLots(
         break;
     }
   }
-  for (const opportunity of moving) {
-    await moveOpportunity(ports, actor, opportunity, request);
+  const moved = await recordManualMoves(ports, actor, moving, request.to, request.reason.trim());
+  for (const opportunity of moved) {
+    if (!opportunity.isHeld) {
+      await settleOpportunity(ports, opportunity);
+    }
   }
   return { changedCount: moving.length, keptCount: selected.length - moving.length };
 }
@@ -175,17 +178,56 @@ async function recordManualMove(
 ): Promise<Opportunity> {
   const now = ports.clock();
   const moved = { ...opportunity, funnelColumn: to, isHeld, updatedAt: now };
-  await ports.opportunities.update(moved, { at: now, by: actor.id });
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: { from: opportunity.funnelColumn, reason, to },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.CARD_MOVED,
-    opportunityId: opportunity.id,
+  await ports.opportunities.moveCards([movedCard(actor, opportunity, moved, reason)], {
+    at: now,
+    by: actor.id,
   });
   return moved;
+}
+
+async function recordManualMoves(
+  ports: Ports,
+  actor: Person,
+  opportunities: readonly Opportunity[],
+  to: FunnelColumn,
+  reason: string,
+): Promise<readonly Opportunity[]> {
+  const now = ports.clock();
+  const movedOpportunities = opportunities.map((opportunity) => ({
+    ...opportunity,
+    funnelColumn: to,
+    isHeld: isHoldingMove(opportunity.funnelColumn, to),
+    updatedAt: now,
+  }));
+  await ports.opportunities.moveCards(
+    opportunities.map((opportunity, index) =>
+      movedCard(actor, opportunity, movedOpportunities[index] ?? opportunity, reason),
+    ),
+    { at: now, by: actor.id },
+  );
+  return movedOpportunities;
+}
+
+function movedCard(
+  actor: Person,
+  opportunity: Opportunity,
+  moved: Opportunity,
+  reason: string,
+): MovedCard {
+  return {
+    activity: {
+      createdAt: moved.updatedAt,
+      createdBy: actor.id,
+      detail: { from: opportunity.funnelColumn, reason, to: moved.funnelColumn },
+      groupId: opportunity.groupId,
+      isAutomatic: false,
+      kind: ActivityKind.CARD_MOVED,
+      opportunityId: opportunity.id,
+    },
+    funnelColumn: moved.funnelColumn,
+    id: opportunity.id,
+    isHeld: moved.isHeld,
+  };
 }
 
 type ClassifyRequest = RequestedMove & SelectionRequest;

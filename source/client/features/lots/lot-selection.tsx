@@ -14,7 +14,6 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
     props.chosenItems,
   );
   const chosenCount = props.chosenItems.length;
-  const emptyReason = chosenCount === 0 ? copy.lot.chooseFirst : undefined;
   return (
     <>
       <SelectionBar
@@ -22,7 +21,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         count={selectedLotsText(chosenCount)}
         isShown={props.isShown}
       >
-        <StatusActions actions={actions} emptyReason={emptyReason} status={props.status} />
+        <ChoiceActions actions={actions} choice={choiceOf(props.chosenItems, props.statuses)} />
         {chosenCount === 0 ? null : (
           <Button
             onClick={() => {
@@ -40,42 +39,78 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   );
 }
 
-function StatusActions(props: StatusActionsProps): ReactNode {
-  switch (props.status) {
-    case LotStatus.ACTIVE:
-      return (
-        <>
-          <Button
-            disabledReason={props.emptyReason}
-            icon={KanbanIcon}
-            onClick={props.actions.handleClassify}
-            size={ButtonSize.SMALL}
-          >
-            {copy.funnel.classify}
-          </Button>
-          <Button
-            disabledReason={props.emptyReason}
-            onClick={props.actions.handleArchive}
-            size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
-          >
-            {copy.action.archive}
-          </Button>
-        </>
-      );
-    case LotStatus.ARCHIVED:
-      return (
-        <Button
-          disabledReason={props.emptyReason}
-          isBusy={props.actions.busyAction === LotAction.RESTORE}
-          onClick={props.actions.handleRestore}
-          size={ButtonSize.SMALL}
-          tone={ButtonTone.SECONDARY}
-        >
-          {copy.action.restore}
-        </Button>
-      );
+enum LotChoice {
+  ACTIVE = 'active',
+  ARCHIVED = 'archived',
+  MIXED = 'mixed',
+  NONE = 'none',
+  NONE_ARCHIVED = 'none-archived',
+}
+
+function choiceOf(
+  chosenItems: readonly OpportunityListItem[],
+  statuses: readonly LotStatus[],
+): LotChoice {
+  const archivedCount = chosenItems.filter((item) => item.archive != null).length;
+  if (chosenItems.length === 0) {
+    return statuses.includes(LotStatus.ACTIVE) ? LotChoice.NONE : LotChoice.NONE_ARCHIVED;
   }
+  if (archivedCount === 0) {
+    return LotChoice.ACTIVE;
+  }
+  return archivedCount === chosenItems.length ? LotChoice.ARCHIVED : LotChoice.MIXED;
+}
+
+function ChoiceActions(props: ChoiceActionsProps): ReactNode {
+  switch (props.choice) {
+    case LotChoice.ACTIVE:
+      return <ActiveLotActions actions={props.actions} disabledReason={undefined} />;
+    case LotChoice.ARCHIVED:
+      return <RestoreAction actions={props.actions} disabledReason={undefined} />;
+    case LotChoice.MIXED:
+      return <ActiveLotActions actions={props.actions} disabledReason={copy.lot.mixedChoice} />;
+    case LotChoice.NONE:
+      return <ActiveLotActions actions={props.actions} disabledReason={copy.lot.chooseFirst} />;
+    case LotChoice.NONE_ARCHIVED:
+      return <RestoreAction actions={props.actions} disabledReason={copy.lot.chooseFirst} />;
+  }
+}
+
+function ActiveLotActions(props: LotActionProps): ReactNode {
+  return (
+    <>
+      <Button
+        disabledReason={props.disabledReason}
+        icon={KanbanIcon}
+        onClick={props.actions.handleClassify}
+        size={ButtonSize.SMALL}
+      >
+        {copy.funnel.classify}
+      </Button>
+      <Button
+        disabledReason={props.disabledReason}
+        onClick={props.actions.handleArchive}
+        size={ButtonSize.SMALL}
+        tone={ButtonTone.SECONDARY}
+      >
+        {copy.action.archive}
+      </Button>
+    </>
+  );
+}
+
+function RestoreAction(props: LotActionProps): ReactNode {
+  return (
+    <Button
+      disabledReason={props.disabledReason}
+      isBusy={props.actions.busyAction === LotAction.RESTORE}
+      onClick={props.actions.handleRestore}
+      size={ButtonSize.SMALL}
+      tone={ButtonTone.SECONDARY}
+    >
+      {copy.action.restore}
+    </Button>
+  );
 }
 
 type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
@@ -87,11 +122,9 @@ type SelectionActionsProps = {
   isShown: boolean;
   onClear: () => void;
   onDone: () => void;
-  status: LotStatus;
+  statuses: readonly LotStatus[];
 };
 
-type StatusActionsProps = {
-  actions: LotActions;
-  emptyReason: string | undefined;
-  status: LotStatus;
-};
+type ChoiceActionsProps = { actions: LotActions; choice: LotChoice };
+
+type LotActionProps = { actions: LotActions; disabledReason: string | undefined };

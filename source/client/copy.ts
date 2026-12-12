@@ -561,6 +561,7 @@ export const copy = {
     loadingMore: 'Carregando mais lotes…',
     locationPending: 'Localização pendente',
     lockedByImport: 'Veio da importação da CAIXA e fica bloqueado.',
+    mixedChoice: 'A seleção mistura lotes ativos e arquivados',
     name: 'Lote',
     notes: 'Obs.',
     openOriginal: 'Abrir no site original',
@@ -1417,8 +1418,8 @@ export function restoredDoneText(count: number): string {
   return count === 1 ? '1 lote desarquivado.' : `${String(count)} lotes desarquivados.`;
 }
 
-export function lotStatusText(status: LotStatus): string {
-  return lotStatusLabel(status).toLowerCase();
+export function lotStatusesText(statuses: readonly LotStatus[]): string {
+  return statuses.map((status: LotStatus) => lotStatusLabel(status).toLowerCase()).join(' e ');
 }
 
 export function lotStatusLabel(status: LotStatus): string {
