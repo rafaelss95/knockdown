@@ -13,7 +13,7 @@ import { ActivityKind } from '#source/domain/activity';
 export function activityStatement(database: Database, activity: Activity): PreparedStatement {
   return database
     .prepare(
-      'INSERT INTO activities (group_id, opportunity_id, kind, detail, is_automatic, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO activities (group_id, opportunity_id, kind, detail, is_automatic, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     )
     .bind(
       activity.groupId,
@@ -21,6 +21,8 @@ export function activityStatement(database: Database, activity: Activity): Prepa
       activity.kind,
       JSON.stringify(activity.detail),
       activity.isAutomatic ? 1 : 0,
+      activity.createdAt,
+      activity.createdBy,
       activity.createdAt,
       activity.createdBy,
     );

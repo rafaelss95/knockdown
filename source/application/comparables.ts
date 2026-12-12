@@ -2,7 +2,7 @@ import type { Opportunity, Person, Ports, StoredComparable } from '#source/appli
 import type { Comparable } from '#source/domain/comparable';
 import { requireOpportunity } from '#source/application/access';
 import { storedScenario } from '#source/application/analysis';
-import { memberActivity } from '#source/application/audit';
+import { auditStamp, memberActivity } from '#source/application/audit';
 import { comparablesSource } from '#source/application/cost-template';
 import { saveScenarioInputs } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
@@ -61,7 +61,7 @@ export async function removeComparable(
   if (removed == null) {
     return opportunity;
   }
-  await ports.comparables.remove(opportunity.id, comparableId);
+  await ports.comparables.remove(opportunity.id, comparableId, auditStamp(ports, actor));
   await ports.activities.add(
     memberActivity(
       actor,

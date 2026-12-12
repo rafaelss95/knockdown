@@ -201,7 +201,7 @@ export async function storedScenario(
   }
   const created = defaultScenario(opportunity, ports.identifiers);
   if (actorId != null) {
-    await ports.scenarios.save(opportunity.id, created, actorId, ports.clock());
+    await ports.scenarios.save(opportunity.id, created, { at: ports.clock(), by: actorId });
   }
   return created;
 }

@@ -8,12 +8,12 @@ import { GroupRole } from '#source/domain/group';
 
 export function groupRepository(database: Database): GroupRepository {
   return {
-    addMember: async (groupId, personId, createdAt, role) => {
+    addMember: async (groupId, personId, role, stamp) => {
       await database
         .prepare(
-          'INSERT INTO memberships (group_id, person_id, join_order, created_at, role) SELECT ?, ?, COALESCE(MAX(join_order), 0) + 1, ?, ? FROM memberships WHERE group_id = ?',
+          'INSERT INTO memberships (group_id, person_id, join_order, role, created_at, created_by, updated_at, updated_by) SELECT ?, ?, COALESCE(MAX(join_order), 0) + 1, ?, ?, ?, ?, ? FROM memberships WHERE group_id = ? ON CONFLICT (group_id, person_id) DO UPDATE SET is_deleted = 0, join_order = excluded.join_order, role = excluded.role, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
-        .bind(groupId, personId, createdAt, role, groupId)
+        .bind(groupId, personId, role, stamp.at, stamp.by, stamp.at, stamp.by, groupId)
         .run();
     },
     all: async () => {
@@ -22,18 +22,20 @@ export function groupRepository(database: Database): GroupRepository {
         .all();
       return results.map((row) => groupFrom(row));
     },
-    create: async (group, createdBy, createdAt) => {
+    create: async (group, stamp) => {
       await database
         .prepare(
-          'INSERT INTO purchase_groups (id, name, saved_search, assumptions, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO purchase_groups (id, name, saved_search, assumptions, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           group.id,
           group.name,
           JSON.stringify(group.savedSearch),
           JSON.stringify(group.assumptions),
-          createdAt,
-          createdBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -47,7 +49,7 @@ export function groupRepository(database: Database): GroupRepository {
     forPerson: async (personId) => {
       const { results } = await database
         .prepare(
-          'SELECT purchase_groups.* FROM purchase_groups JOIN memberships ON memberships.group_id = purchase_groups.id WHERE memberships.person_id = ? ORDER BY purchase_groups.created_at',
+          'SELECT purchase_groups.* FROM purchase_groups JOIN memberships ON memberships.group_id = purchase_groups.id WHERE memberships.person_id = ? AND memberships.is_deleted = 0 ORDER BY purchase_groups.created_at',
         )
         .bind(personId)
         .all();
@@ -56,7 +58,7 @@ export function groupRepository(database: Database): GroupRepository {
     members: async (groupId) => {
       const { results } = await database
         .prepare(
-          'SELECT people.*, memberships.role FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? ORDER BY memberships.join_order',
+          'SELECT people.*, memberships.role FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? AND memberships.is_deleted = 0 ORDER BY memberships.join_order',
         )
         .bind(groupId)
         .all();
@@ -70,16 +72,18 @@ export function groupRepository(database: Database): GroupRepository {
         };
       });
     },
-    removeMember: async (groupId, personId) => {
+    removeMember: async (groupId, personId, stamp) => {
       await database
-        .prepare('DELETE FROM memberships WHERE group_id = ? AND person_id = ?')
-        .bind(groupId, personId)
+        .prepare(
+          'UPDATE memberships SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE group_id = ? AND person_id = ?',
+        )
+        .bind(stamp.at, stamp.by, groupId, personId)
         .run();
     },
-    rename: async (groupId, name) => {
+    rename: async (groupId, name, stamp) => {
       await database
-        .prepare('UPDATE purchase_groups SET name = ? WHERE id = ?')
-        .bind(name, groupId)
+        .prepare('UPDATE purchase_groups SET name = ?, updated_at = ?, updated_by = ? WHERE id = ?')
+        .bind(name, stamp.at, stamp.by, groupId)
         .run();
     },
     rules: async (groupId) => {
@@ -92,30 +96,36 @@ export function groupRepository(database: Database): GroupRepository {
         subject: enumMember(Object.values(DecisionSubject), textColumn(row, 'subject')),
       }));
     },
-    saveAssumptions: async (groupId, assumptions) => {
-      await database
-        .prepare('UPDATE purchase_groups SET assumptions = ? WHERE id = ?')
-        .bind(JSON.stringify(assumptions), groupId)
-        .run();
-    },
-    saveRule: async (groupId, rule) => {
+    saveAssumptions: async (groupId, assumptions, stamp) => {
       await database
         .prepare(
-          'INSERT INTO decision_rules (group_id, subject, rule) VALUES (?, ?, ?) ON CONFLICT (group_id, subject) DO UPDATE SET rule = excluded.rule',
+          'UPDATE purchase_groups SET assumptions = ?, updated_at = ?, updated_by = ? WHERE id = ?',
         )
-        .bind(groupId, rule.subject, rule.rule)
+        .bind(JSON.stringify(assumptions), stamp.at, stamp.by, groupId)
         .run();
     },
-    saveSearch: async (groupId, search) => {
+    saveRule: async (groupId, rule, stamp) => {
       await database
-        .prepare('UPDATE purchase_groups SET saved_search = ? WHERE id = ?')
-        .bind(JSON.stringify(search), groupId)
+        .prepare(
+          'INSERT INTO decision_rules (group_id, subject, rule, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (group_id, subject) DO UPDATE SET rule = excluded.rule, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
+        )
+        .bind(groupId, rule.subject, rule.rule, stamp.at, stamp.by, stamp.at, stamp.by)
         .run();
     },
-    setRole: async (groupId, personId, role) => {
+    saveSearch: async (groupId, search, stamp) => {
       await database
-        .prepare('UPDATE memberships SET role = ? WHERE group_id = ? AND person_id = ?')
-        .bind(role, groupId, personId)
+        .prepare(
+          'UPDATE purchase_groups SET saved_search = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+        )
+        .bind(JSON.stringify(search), stamp.at, stamp.by, groupId)
+        .run();
+    },
+    setRole: async (groupId, personId, role, stamp) => {
+      await database
+        .prepare(
+          'UPDATE memberships SET role = ?, updated_at = ?, updated_by = ? WHERE group_id = ? AND person_id = ? AND is_deleted = 0',
+        )
+        .bind(role, stamp.at, stamp.by, groupId, personId)
         .run();
     },
   };

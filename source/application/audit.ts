@@ -1,5 +1,16 @@
-import type { Activity, ActivityDetail, Opportunity, Person } from '#source/application/ports';
+import type {
+  Activity,
+  ActivityDetail,
+  AuditStamp,
+  Opportunity,
+  Person,
+  Ports,
+} from '#source/application/ports';
 import type { ActivityKind } from '#source/domain/activity';
+
+export function auditStamp(ports: Ports, actor: Person): AuditStamp {
+  return { at: ports.clock(), by: actor.id };
+}
 
 export function memberActivity(
   actor: Person,

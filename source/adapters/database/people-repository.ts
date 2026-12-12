@@ -23,19 +23,21 @@ export function peopleRepository(database: Database): PeopleRepository {
         .first();
       return row == null ? null : personFrom(row);
     },
-    markNotification: async (personId, activityNumber, isRead) => {
+    markNotification: async (personId, activityNumber, isRead, stamp) => {
       await database
         .prepare(
-          'INSERT INTO notification_states (person_id, activity_id, is_read) VALUES (?, ?, ?) ON CONFLICT (person_id, activity_id) DO UPDATE SET is_read = excluded.is_read',
+          'INSERT INTO notification_states (person_id, activity_id, is_read, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (person_id, activity_id) DO UPDATE SET is_read = excluded.is_read, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
-        .bind(personId, activityNumber, isRead ? 1 : 0)
+        .bind(personId, activityNumber, isRead ? 1 : 0, stamp.at, stamp.by, stamp.at, stamp.by)
         .run();
     },
-    markNotificationsRead: async (personId, readAt) => {
+    markNotificationsRead: async (personId, stamp) => {
       await database.batch([
         database
-          .prepare('UPDATE people SET notifications_read_at = ? WHERE id = ?')
-          .bind(readAt, personId),
+          .prepare(
+            'UPDATE people SET notifications_read_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+          )
+          .bind(stamp.at, stamp.at, stamp.by, personId),
         database.prepare('DELETE FROM notification_states WHERE person_id = ?').bind(personId),
       ]);
     },
@@ -55,12 +57,12 @@ export function peopleRepository(database: Database): PeopleRepository {
         .first();
       return row == null ? null : nullableTextColumn(row, 'notifications_read_at');
     },
-    save: async (person, createdAt) => {
+    save: async (person, stamp) => {
       await database
         .prepare(
-          'INSERT INTO people (id, email, display_name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET display_name = excluded.display_name ON CONFLICT (email) DO NOTHING',
+          'INSERT INTO people (id, email, display_name, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET display_name = excluded.display_name, updated_at = excluded.updated_at, updated_by = excluded.updated_by ON CONFLICT (email) DO NOTHING',
         )
-        .bind(person.id, person.email, person.displayName, createdAt)
+        .bind(person.id, person.email, person.displayName, stamp.at, stamp.by, stamp.at, stamp.by)
         .run();
     },
   };

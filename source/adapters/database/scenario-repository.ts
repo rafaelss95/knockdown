@@ -23,7 +23,9 @@ export function scenarioRepository(database: Database): ScenarioRepository {
         return null;
       }
       const { results } = await database
-        .prepare('SELECT * FROM cost_lines WHERE opportunity_id = ? ORDER BY position')
+        .prepare(
+          'SELECT * FROM cost_lines WHERE opportunity_id = ? AND is_deleted = 0 ORDER BY position',
+        )
         .bind(opportunityId)
         .all();
       return scenarioFrom(
@@ -38,7 +40,7 @@ export function scenarioRepository(database: Database): ScenarioRepository {
         .all();
       const lines = await database
         .prepare(
-          `SELECT * FROM cost_lines WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY position`,
+          `SELECT * FROM cost_lines WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) AND is_deleted = 0 ORDER BY position`,
         )
         .bind(groupId)
         .all();
@@ -50,11 +52,11 @@ export function scenarioRepository(database: Database): ScenarioRepository {
       }
       return found;
     },
-    save: async (opportunityId, scenario, updatedBy, updatedAt) => {
+    save: async (opportunityId, scenario, stamp) => {
       const statements: PreparedStatement[] = [
         database
           .prepare(
-            'INSERT INTO scenarios (opportunity_id, sale_price_cents, sale_price_evidence_class, sale_price_source, months_to_sale, planned_bid_cents, target_profit_cents, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id) DO UPDATE SET sale_price_cents = excluded.sale_price_cents, sale_price_evidence_class = excluded.sale_price_evidence_class, sale_price_source = excluded.sale_price_source, months_to_sale = excluded.months_to_sale, planned_bid_cents = excluded.planned_bid_cents, target_profit_cents = excluded.target_profit_cents, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
+            'INSERT INTO scenarios (opportunity_id, sale_price_cents, sale_price_evidence_class, sale_price_source, months_to_sale, planned_bid_cents, target_profit_cents, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id) DO UPDATE SET sale_price_cents = excluded.sale_price_cents, sale_price_evidence_class = excluded.sale_price_evidence_class, sale_price_source = excluded.sale_price_source, months_to_sale = excluded.months_to_sale, planned_bid_cents = excluded.planned_bid_cents, target_profit_cents = excluded.target_profit_cents, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
           )
           .bind(
             opportunityId,
@@ -64,16 +66,27 @@ export function scenarioRepository(database: Database): ScenarioRepository {
             scenario.monthsToSale,
             scenario.plannedBidInCents,
             scenario.targetProfitInCents,
-            updatedAt,
-            updatedBy,
+            stamp.at,
+            stamp.by,
+            stamp.at,
+            stamp.by,
           ),
-        database.prepare('DELETE FROM cost_lines WHERE opportunity_id = ?').bind(opportunityId),
+        database
+          .prepare(
+            'UPDATE cost_lines SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE opportunity_id = ? AND is_deleted = 0 AND id NOT IN (SELECT value FROM json_each(?))',
+          )
+          .bind(
+            stamp.at,
+            stamp.by,
+            opportunityId,
+            JSON.stringify(scenario.costLines.map((line) => line.id)),
+          ),
       ];
       for (const [position, line] of scenario.costLines.entries()) {
         statements.push(
           database
             .prepare(
-              'INSERT INTO cost_lines (id, opportunity_id, position, cost_group, kind, label, amount_cents, rate_basis_points, timing, evidence_class, evidence_source, created_at, created_by, is_itemized) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              'INSERT INTO cost_lines (id, opportunity_id, position, cost_group, kind, label, amount_cents, rate_basis_points, timing, evidence_class, evidence_source, is_itemized, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET position = excluded.position, cost_group = excluded.cost_group, kind = excluded.kind, label = excluded.label, amount_cents = excluded.amount_cents, rate_basis_points = excluded.rate_basis_points, timing = excluded.timing, evidence_class = excluded.evidence_class, evidence_source = excluded.evidence_source, is_itemized = excluded.is_itemized, is_deleted = 0, updated_at = excluded.updated_at, updated_by = excluded.updated_by WHERE cost_lines.opportunity_id = excluded.opportunity_id',
             )
             .bind(
               line.id,
@@ -87,9 +100,11 @@ export function scenarioRepository(database: Database): ScenarioRepository {
               line.timing,
               line.evidence.evidenceClass,
               line.evidence.source,
-              updatedAt,
-              updatedBy,
               line.isItemized ? 1 : 0,
+              stamp.at,
+              stamp.by,
+              stamp.at,
+              stamp.by,
             ),
         );
       }

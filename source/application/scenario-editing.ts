@@ -127,8 +127,7 @@ export async function saveScenarioInputs(
   await ports.scenarios.save(
     opportunity.id,
     { ...stored, ...inputs, costLines: stored.costLines },
-    actor.id,
-    now,
+    { at: now, by: actor.id },
   );
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.SCENARIO_CHANGED, now, {
@@ -162,7 +161,7 @@ export async function saveCostLine(
       ? [...stored.costLines, saved]
       : stored.costLines.map((existing) => (existing.id === costLineId ? saved : existing));
   const now = ports.clock();
-  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, now);
+  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, { at: now, by: actor.id });
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.COST_LINE_SAVED, now, costLineEntries(saved)),
   );
@@ -183,7 +182,7 @@ export async function removeCostLine(
   }
   const costLines = stored.costLines.filter((line) => line.id !== costLineId);
   const now = ports.clock();
-  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, actor.id, now);
+  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, { at: now, by: actor.id });
   await ports.activities.add(
     memberActivity(
       actor,

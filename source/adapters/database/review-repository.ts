@@ -15,7 +15,7 @@ export function reviewRepository(database: Database): ReviewRepository {
       const { review } = stored;
       await database
         .prepare(
-          'INSERT INTO professional_reviews (id, opportunity_id, profession, professional_name, registration_number, reviewed_on, scope, subjects, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO professional_reviews (id, opportunity_id, profession, professional_name, registration_number, reviewed_on, scope, subjects, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           stored.id,
@@ -26,6 +26,8 @@ export function reviewRepository(database: Database): ReviewRepository {
           review.reviewedOn,
           review.scope,
           JSON.stringify(review.subjects),
+          stored.createdAt,
+          stored.createdBy,
           stored.createdAt,
           stored.createdBy,
         )

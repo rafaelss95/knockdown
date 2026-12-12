@@ -1,7 +1,7 @@
 import type { DealMember, Opportunity, Person, Ports } from '#source/application/ports';
 import type { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
-import { memberActivity } from '#source/application/audit';
+import { auditStamp, memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, DealChange } from '#source/domain/activity';
@@ -44,9 +44,10 @@ export async function updateDealMember(
   if (share != null && !isShareInBasisPoints(share)) {
     throw new ValidationError(['percentage']);
   }
+  const stamp = auditStamp(ports, actor);
   if (isBidder(update.role)) {
     for (const other of members.filter((item) => isBidder(item.role))) {
-      await ports.deals.save(opportunity.id, { ...other, role: MemberRole.MEMBER });
+      await ports.deals.save(opportunity.id, { ...other, role: MemberRole.MEMBER }, stamp);
     }
   }
   const updated: DealMember = {
@@ -55,9 +56,9 @@ export async function updateDealMember(
     role: update.role,
     typedShareInBasisPoints: update.typedShareInBasisPoints,
   };
-  await ports.deals.save(opportunity.id, updated);
+  await ports.deals.save(opportunity.id, updated, stamp);
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, ports.clock(), {
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, stamp.at, {
       change: DealChange.MEMBER_UPDATED,
       maximumContributionInCents: updated.maximumContributionInCents,
       person: updated.displayName,
@@ -81,9 +82,10 @@ export async function leaveDeal(
   if (leaving == null) {
     return;
   }
-  await ports.deals.remove(opportunity.id, personId);
+  const stamp = auditStamp(ports, actor);
+  await ports.deals.remove(opportunity.id, personId, stamp);
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, ports.clock(), {
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, stamp.at, {
       change: DealChange.LEFT,
       person: leaving.displayName,
     }),
@@ -98,7 +100,7 @@ export async function setShareMode(
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const updated = { ...opportunity, shareMode, updatedAt: ports.clock() };
-  await ports.opportunities.update(updated);
+  await ports.opportunities.update(updated, { at: updated.updatedAt, by: actor.id });
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, updated.updatedAt, {
       change: DealChange.SHARE_MODE,
@@ -121,7 +123,7 @@ export async function setDealTerms(
     purchaseStructure: terms.purchaseStructure,
     updatedAt: ports.clock(),
   };
-  await ports.opportunities.update(updated);
+  await ports.opportunities.update(updated, { at: updated.updatedAt, by: actor.id });
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, updated.updatedAt, {
       change: DealChange.TERMS,
@@ -142,16 +144,18 @@ async function addToDeal(
   if (members.some((member) => member.personId === person.id)) {
     return;
   }
-  await ports.deals.save(opportunity.id, {
+  const stamp = auditStamp(ports, actor);
+  const joining: DealMember = {
     displayName: person.displayName,
     joinOrder: members.length + 1,
     maximumContributionInCents: null,
     personId: person.id,
     role: members.length === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
     typedShareInBasisPoints: null,
-  });
+  };
+  await ports.deals.save(opportunity.id, joining, stamp);
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, ports.clock(), {
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, stamp.at, {
       change: DealChange.JOINED,
       person: person.displayName,
     }),

@@ -16,6 +16,8 @@ const ACTIVITY_COLUMNS = {
   isAutomatic: 'is_automatic',
   kind: 'kind',
   opportunityId: 'opportunity_id',
+  updatedAt: 'updated_at',
+  updatedBy: 'updated_by',
 } as const;
 
 const OPPORTUNITY_COLUMNS = {
@@ -35,6 +37,7 @@ const OPPORTUNITY_COLUMNS = {
   source: 'source',
   sourceIdentifier: 'source_identifier',
   updatedAt: 'updated_at',
+  updatedBy: 'updated_by',
 } as const;
 
 const VERSION_COLUMNS = {
@@ -44,10 +47,12 @@ const VERSION_COLUMNS = {
   lot: 'lot',
   opportunityId: 'opportunity_id',
   origin: 'origin',
+  updatedAt: 'updated_at',
+  updatedBy: 'updated_by',
 } as const;
 
 const UPDATE_LISTINGS =
-  "UPDATE opportunities SET is_in_latest_list = json_extract(changes.value, '$.isInLatestList'), lot = json_extract(changes.value, '$.lot'), updated_at = json_extract(changes.value, '$.updatedAt') FROM json_each(?) AS changes WHERE opportunities.id = json_extract(changes.value, '$.id')";
+  "UPDATE opportunities SET is_in_latest_list = json_extract(changes.value, '$.isInLatestList'), lot = json_extract(changes.value, '$.lot'), updated_at = json_extract(changes.value, '$.updatedAt'), updated_by = json_extract(changes.value, '$.updatedBy') FROM json_each(?) AS changes WHERE opportunities.id = json_extract(changes.value, '$.id')";
 
 export function importRepository(database: Database): ImportRepository {
   return {
@@ -113,6 +118,7 @@ function opportunityRow(opportunity: Opportunity): OpportunityRow {
     source: opportunity.lot.source,
     sourceIdentifier: opportunity.lot.sourceIdentifier,
     updatedAt: opportunity.updatedAt,
+    updatedBy: opportunity.createdBy,
   };
 }
 
@@ -122,6 +128,7 @@ function listingRow(change: ListingChange): JsonRow {
     isInLatestList: change.isInLatestList ? 1 : 0,
     lot: JSON.stringify(change.lot),
     updatedAt: change.updatedAt,
+    updatedBy: change.updatedBy,
   };
 }
 
@@ -133,6 +140,8 @@ function versionRow(record: VersionRecord): VersionRow {
     lot: JSON.stringify(record.version.lot),
     opportunityId: record.opportunityId,
     origin: record.version.origin,
+    updatedAt: record.version.createdAt,
+    updatedBy: record.version.createdBy,
   };
 }
 
@@ -145,6 +154,8 @@ function activityRow(activity: Activity): ActivityRow {
     isAutomatic: activity.isAutomatic ? 1 : 0,
     kind: activity.kind,
     opportunityId: activity.opportunityId,
+    updatedAt: activity.createdAt,
+    updatedBy: activity.createdBy,
   };
 }
 

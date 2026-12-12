@@ -28,7 +28,7 @@ export async function recordLotField(
     lot: withFieldValue(opportunity.lot, field, value),
     updatedAt: now,
   };
-  await ports.opportunities.update(updated);
+  await ports.opportunities.update(updated, { at: now, by: actor.id });
   await ports.lotFields.add(opportunity.id, {
     createdAt: now,
     createdBy: actor.id,

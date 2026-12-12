@@ -76,7 +76,10 @@ export async function groupWithPeople(
   }
   const group = await createGroup(ports, owner, 'Partners');
   for (const person of people.slice(1)) {
-    await ports.groups.addMember(group.id, person.id, ports.clock(), GroupRole.PARTNER);
+    await ports.groups.addMember(group.id, person.id, GroupRole.PARTNER, {
+      at: ports.clock(),
+      by: owner.id,
+    });
   }
   return { group, people };
 }

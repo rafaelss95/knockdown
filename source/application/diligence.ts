@@ -22,7 +22,7 @@ export async function answerChecklistItem(
   }
   const cleaned = { ...answer, note: answer.note.trim(), source: answer.source.trim() };
   const now = ports.clock();
-  await ports.checklists.save(opportunity.id, cleaned, actor.id, now);
+  await ports.checklists.save(opportunity.id, cleaned, { at: now, by: actor.id });
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.CHECKLIST_ANSWERED, now, {
       answerStatus: cleaned.answerStatus,

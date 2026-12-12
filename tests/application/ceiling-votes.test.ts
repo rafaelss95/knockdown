@@ -132,7 +132,7 @@ test('lists the latest decisions of the group across its lots', async () => {
     activities: [],
     archive: { archivedAt: ports.clock(), archivedBy: first.id },
     opportunityIds: [opportunity.id],
-    updatedAt: ports.clock(),
+    stamp: { at: ports.clock(), by: first.id },
   });
   await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
 });

@@ -4,6 +4,7 @@ import type { BidTerms } from '#source/domain/bid';
 import type { ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
+import { auditStamp } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
@@ -84,7 +85,7 @@ export async function changeBidProgressStatus(
   if (bid == null || !canChangeProgressStatus(bid.progressStatus, progressStatus)) {
     throw new ValidationError([BidProblem.PROGRESS_STATUS]);
   }
-  await ports.bids.updateProgressStatus(bid.id, progressStatus, ports.clock());
+  await ports.bids.updateProgressStatus(bid.id, progressStatus, auditStamp(ports, actor));
   await settleOpportunity(ports, opportunity);
 }
 
@@ -128,7 +129,7 @@ export async function editBid(
     stageNumber: change.terms.stageNumber,
     updatedAt: now,
   };
-  await ports.bids.update(edited);
+  await ports.bids.update(edited, { at: now, by: actor.id });
   await ports.activities.add({
     createdAt: now,
     createdBy: actor.id,
@@ -167,9 +168,10 @@ export async function undoBid(
   if (bid == null || bid.createdBy !== actor.id) {
     throw new ValidationError(['bid-owner']);
   }
-  await ports.bids.remove(bid.id);
+  const now = ports.clock();
+  await ports.bids.remove(bid.id, { at: now, by: actor.id });
   await ports.activities.add({
-    createdAt: ports.clock(),
+    createdAt: now,
     createdBy: actor.id,
     detail: { amountInCents: bid.amountInCents },
     groupId: opportunity.groupId,

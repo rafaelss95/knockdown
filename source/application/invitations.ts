@@ -2,7 +2,7 @@ import type { Invitation, Person, Ports } from '#source/application/ports';
 import type { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin } from '#source/application/access';
-import { groupActivity } from '#source/application/audit';
+import { auditStamp, groupActivity } from '#source/application/audit';
 import { checkedEmail } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
@@ -63,7 +63,11 @@ export async function cancelInvitation(
   if (!isPending(invitation.responseStatus)) {
     throw new ValidationError([InvitationProblem.ANSWERED]);
   }
-  await ports.invitations.answer(invitation.id, InvitationResponseStatus.CANCELED, ports.clock());
+  await ports.invitations.answer(
+    invitation.id,
+    InvitationResponseStatus.CANCELED,
+    auditStamp(ports, actor),
+  );
 }
 
 export async function resendInvitation(
@@ -85,7 +89,7 @@ export async function resendInvitation(
     inviterName: actor.displayName,
     recipient: invitation.email,
   });
-  await ports.invitations.markDelivery(invitation.id, delivery);
+  await ports.invitations.markDelivery(invitation.id, delivery, auditStamp(ports, actor));
 }
 
 export async function groupInvitations(
@@ -137,9 +141,12 @@ export async function acceptInvitation(
   const now = ports.clock();
   const members = await ports.groups.members(group.id);
   if (!members.some((member) => member.id === actor.id)) {
-    await ports.groups.addMember(group.id, actor.id, now, GroupRole.PARTNER);
+    await ports.groups.addMember(group.id, actor.id, GroupRole.PARTNER, { at: now, by: actor.id });
   }
-  await ports.invitations.answer(invitation.id, InvitationResponseStatus.ACCEPTED, now);
+  await ports.invitations.answer(invitation.id, InvitationResponseStatus.ACCEPTED, {
+    at: now,
+    by: actor.id,
+  });
   await ports.activities.add(
     groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, now, {
       part: SettingsPart.MEMBER,
@@ -155,7 +162,11 @@ export async function declineInvitation(
   invitationId: string,
 ): Promise<void> {
   const invitation = await ownInvitation(ports, actor, invitationId);
-  await ports.invitations.answer(invitation.id, InvitationResponseStatus.DECLINED, ports.clock());
+  await ports.invitations.answer(
+    invitation.id,
+    InvitationResponseStatus.DECLINED,
+    auditStamp(ports, actor),
+  );
 }
 
 async function ownInvitation(

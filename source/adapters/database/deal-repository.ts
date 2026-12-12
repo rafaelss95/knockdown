@@ -15,7 +15,7 @@ export function dealRepository(database: Database): DealRepository {
     members: async (opportunityId) => {
       const { results } = await database
         .prepare(
-          'SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id = ? ORDER BY deal_members.join_order',
+          'SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id = ? AND deal_members.is_deleted = 0 ORDER BY deal_members.join_order',
         )
         .bind(opportunityId)
         .all();
@@ -24,22 +24,24 @@ export function dealRepository(database: Database): DealRepository {
     membersForGroup: async (groupId) => {
       const { results } = await database
         .prepare(
-          `SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY deal_members.join_order`,
+          `SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id IN (${GROUP_OPPORTUNITIES}) AND deal_members.is_deleted = 0 ORDER BY deal_members.join_order`,
         )
         .bind(groupId)
         .all();
       return groupedByOpportunity(results, (row) => memberFrom(row));
     },
-    remove: async (opportunityId, personId) => {
-      await database
-        .prepare('DELETE FROM deal_members WHERE opportunity_id = ? AND person_id = ?')
-        .bind(opportunityId, personId)
-        .run();
-    },
-    save: async (opportunityId, member) => {
+    remove: async (opportunityId, personId, stamp) => {
       await database
         .prepare(
-          'INSERT INTO deal_members (opportunity_id, person_id, role, maximum_contribution_cents, typed_share_basis_points, join_order) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, person_id) DO UPDATE SET role = excluded.role, maximum_contribution_cents = excluded.maximum_contribution_cents, typed_share_basis_points = excluded.typed_share_basis_points',
+          'UPDATE deal_members SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE opportunity_id = ? AND person_id = ?',
+        )
+        .bind(stamp.at, stamp.by, opportunityId, personId)
+        .run();
+    },
+    save: async (opportunityId, member, stamp) => {
+      await database
+        .prepare(
+          'INSERT INTO deal_members (opportunity_id, person_id, role, maximum_contribution_cents, typed_share_basis_points, join_order, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, person_id) DO UPDATE SET role = excluded.role, maximum_contribution_cents = excluded.maximum_contribution_cents, typed_share_basis_points = excluded.typed_share_basis_points, join_order = CASE WHEN deal_members.is_deleted = 1 THEN excluded.join_order ELSE deal_members.join_order END, is_deleted = 0, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
         .bind(
           opportunityId,
@@ -48,6 +50,10 @@ export function dealRepository(database: Database): DealRepository {
           member.maximumContributionInCents,
           member.typedShareInBasisPoints,
           member.joinOrder,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },

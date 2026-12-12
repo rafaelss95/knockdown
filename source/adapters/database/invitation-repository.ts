@@ -8,23 +8,27 @@ export function invitationRepository(database: Database): InvitationRepository {
     add: async (invitation) => {
       await database
         .prepare(
-          'INSERT INTO invitations (id, group_id, email, invited_by, response_status, created_at, delivery) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO invitations (id, group_id, email, response_status, delivery, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           invitation.id,
           invitation.groupId,
           invitation.email,
-          invitation.invitedBy,
           invitation.responseStatus,
-          invitation.createdAt,
           invitation.delivery,
+          invitation.createdAt,
+          invitation.invitedBy,
+          invitation.createdAt,
+          invitation.invitedBy,
         )
         .run();
     },
-    answer: async (invitationId, responseStatus, answeredAt) => {
+    answer: async (invitationId, responseStatus, stamp) => {
       await database
-        .prepare('UPDATE invitations SET response_status = ?, answered_at = ? WHERE id = ?')
-        .bind(responseStatus, answeredAt, invitationId)
+        .prepare(
+          'UPDATE invitations SET response_status = ?, answered_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+        )
+        .bind(responseStatus, stamp.at, stamp.at, stamp.by, invitationId)
         .run();
     },
     find: async (invitationId) => {
@@ -34,10 +38,10 @@ export function invitationRepository(database: Database): InvitationRepository {
         .first();
       return row == null ? null : invitationFrom(row);
     },
-    markDelivery: async (invitationId, delivery) => {
+    markDelivery: async (invitationId, delivery, stamp) => {
       await database
-        .prepare('UPDATE invitations SET delivery = ? WHERE id = ?')
-        .bind(delivery, invitationId)
+        .prepare('UPDATE invitations SET delivery = ?, updated_at = ?, updated_by = ? WHERE id = ?')
+        .bind(delivery, stamp.at, stamp.by, invitationId)
         .run();
     },
     pendingForEmail: async (email) => {
@@ -68,7 +72,7 @@ function invitationFrom(row: Row): Invitation {
     email: textColumn(row, 'email'),
     groupId: textColumn(row, 'group_id'),
     id: textColumn(row, 'id'),
-    invitedBy: textColumn(row, 'invited_by'),
+    invitedBy: textColumn(row, 'created_by'),
     responseStatus: enumMember(
       Object.values(InvitationResponseStatus),
       textColumn(row, 'response_status'),

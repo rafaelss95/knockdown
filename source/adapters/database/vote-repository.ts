@@ -14,7 +14,7 @@ export function voteRepository(database: Database): VoteRepository {
     add: async (opportunityId, vote) => {
       await database
         .prepare(
-          'INSERT INTO votes (opportunity_id, subject, person_id, choice, rule, created_at, amount_cents) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO votes (opportunity_id, subject, person_id, choice, rule, amount_cents, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunityId,
@@ -22,8 +22,11 @@ export function voteRepository(database: Database): VoteRepository {
           vote.personId,
           vote.choice,
           vote.rule,
-          vote.createdAt,
           vote.amountInCents,
+          vote.createdAt,
+          vote.personId,
+          vote.createdAt,
+          vote.personId,
         )
         .run();
     },

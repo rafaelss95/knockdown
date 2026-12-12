@@ -101,7 +101,7 @@ export async function resumeAutomaticMoves(
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const resumed = { ...opportunity, isHeld: false, updatedAt: ports.clock() };
-  await ports.opportunities.update(resumed);
+  await ports.opportunities.update(resumed, { at: resumed.updatedAt, by: actor.id });
   return settleOpportunity(ports, resumed);
 }
 
@@ -169,7 +169,7 @@ async function recordManualMove(
 ): Promise<Opportunity> {
   const now = ports.clock();
   const moved = { ...opportunity, isHeld, pipelineColumn: to, updatedAt: now };
-  await ports.opportunities.update(moved);
+  await ports.opportunities.update(moved, { at: now, by: actor.id });
   await ports.activities.add({
     createdAt: now,
     createdBy: actor.id,

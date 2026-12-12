@@ -21,13 +21,15 @@ export function opportunityRepository(database: Database): OpportunityRepository
     addVersion: async (opportunityId, version) => {
       await database
         .prepare(
-          'INSERT INTO lot_versions (opportunity_id, lot, changed_fields, origin, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO lot_versions (opportunity_id, lot, changed_fields, origin, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunityId,
           JSON.stringify(version.lot),
           JSON.stringify(version.changedFields),
           version.origin,
+          version.createdAt,
+          version.createdBy,
           version.createdAt,
           version.createdBy,
         )
@@ -39,12 +41,13 @@ export function opportunityRepository(database: Database): OpportunityRepository
         statements.push(
           database
             .prepare(
-              'UPDATE opportunities SET archived_at = ?, archived_by = ?, updated_at = ? WHERE id = ?',
+              'UPDATE opportunities SET archived_at = ?, archived_by = ?, updated_at = ?, updated_by = ? WHERE id = ?',
             )
             .bind(
               change.archive?.archivedAt ?? null,
               change.archive?.archivedBy ?? null,
-              change.updatedAt,
+              change.stamp.at,
+              change.stamp.by,
               opportunityId,
             ),
         );
@@ -60,7 +63,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
     create: async (opportunity, createdBy) => {
       await database
         .prepare(
-          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, pipeline_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO opportunities (id, group_id, source, source_identifier, lot, pipeline_column, share_mode, notice_link, property_record_link, is_in_latest_list, created_at, created_by, updated_at, updated_by, purchase_structure, exit_rule, is_held) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunity.id,
@@ -76,6 +79,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.createdAt,
           createdBy,
           opportunity.updatedAt,
+          createdBy,
           opportunity.purchaseStructure,
           opportunity.exitRule,
           opportunity.isHeld ? 1 : 0,
@@ -123,10 +127,12 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .all();
       return new Map(results.map((row) => [textColumn(row, 'opportunity_id'), versionFrom(row)]));
     },
-    saveRecordReading: async (opportunityId, reading, updatedAt) => {
+    saveRecordReading: async (opportunityId, reading, stamp) => {
       await database
-        .prepare('UPDATE opportunities SET record_reading = ?, updated_at = ? WHERE id = ?')
-        .bind(JSON.stringify(reading), updatedAt, opportunityId)
+        .prepare(
+          'UPDATE opportunities SET record_reading = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+        )
+        .bind(JSON.stringify(reading), stamp.at, stamp.by, opportunityId)
         .run();
     },
     settleCards: async (cards) => {
@@ -134,7 +140,9 @@ export function opportunityRepository(database: Database): OpportunityRepository
       for (const card of cards) {
         statements.push(
           database
-            .prepare('UPDATE opportunities SET pipeline_column = ?, updated_at = ? WHERE id = ?')
+            .prepare(
+              'UPDATE opportunities SET pipeline_column = ?, updated_at = ?, updated_by = NULL WHERE id = ?',
+            )
             .bind(card.pipelineColumn, card.updatedAt, card.id),
         );
         for (const activity of card.activities) {
@@ -146,10 +154,10 @@ export function opportunityRepository(database: Database): OpportunityRepository
       }
       await database.batch(statements);
     },
-    update: async (opportunity) => {
+    update: async (opportunity, stamp) => {
       await database
         .prepare(
-          'UPDATE opportunities SET lot = ?, pipeline_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
+          'UPDATE opportunities SET lot = ?, pipeline_column = ?, share_mode = ?, notice_link = ?, property_record_link = ?, is_in_latest_list = ?, updated_at = ?, updated_by = ?, purchase_structure = ?, exit_rule = ?, is_held = ? WHERE id = ?',
         )
         .bind(
           JSON.stringify(opportunity.lot),
@@ -158,7 +166,8 @@ export function opportunityRepository(database: Database): OpportunityRepository
           opportunity.noticeLink,
           opportunity.propertyRecordLink,
           opportunity.isInLatestList ? 1 : 0,
-          opportunity.updatedAt,
+          stamp.at,
+          stamp.by,
           opportunity.purchaseStructure,
           opportunity.exitRule,
           opportunity.isHeld ? 1 : 0,

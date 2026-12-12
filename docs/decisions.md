@@ -444,7 +444,7 @@ Why: the owner wants the app polished, fluid, and animated in the colors of the 
 
 ### D-78 Sent lists stay 90 days, compressed in D1
 
-The browser compresses each CAIXA list it sends with gzip and uploads it before it closes the import. The Worker keeps it in D1, encoded as text, for 90 days, and the history of imports offers it for download while it lasts. An upload past 1.4 MB compressed is refused, and the import goes on without the file. Each upload deletes the files past 90 days.
+The browser compresses each CAIXA list it sends with gzip and uploads it before it closes the import. The Worker keeps it in D1, encoded as text, for 90 days, and the history of imports offers it for download while it lasts. An upload past 1.4 MB compressed is refused, and the import goes on without the file. Each upload marks the files past 90 days as deleted and clears their content, so the row keeps who sent the list and when (D-99).
 
 Why: the CAIXA site keeps no old lists, so the file lets the group check a rejected line against the original or read an old list again after a fix in the importer. A state list compressed is a few hundred kilobytes, below the 2 MB limit of a D1 row, so it needs no R2 bucket, which would have to be turned on in the account.
 
@@ -585,6 +585,12 @@ Why: the owner wants to know what the others did without reloading a page. One h
 A form whose fields map one to one to a request is a Valibot schema in `source/contract/forms.ts`. Each check of a field carries the problem the API answers when it fails, and the type of the request comes from the schema. The API reads the body through the schema with `bodyFields`, and any other failure answers `request-body`. The app reads the fields with `formFields` (kind, required, maximum length), draws them with `FormFields`, and builds the request with `formRequest`. Only the contract layer may import Valibot, so the rest of the code never depends on it. The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
 
 Why: the API knows the fields and their rules, so the form and the validation cannot drift apart. Valibot was chosen over Zod because it is modular, so only the checks in use reach the bundle of the app. The Worker serves the app, so both ship in the same release, and the definition travels in the bundle instead of in one more request before each dialog opens. It keeps the request types checked by the compiler, and an open tab never receives a kind of field it cannot draw.
+
+### D-99 Every row records its author, and people's deletions only mark rows
+
+Every table has `created_at`, `created_by`, `updated_at`, and `updated_by`. A repository writes them on every insert and update from an `AuditStamp` that the use case builds with `auditStamp(ports, actor)` or with the time it already took. A row written by the system, an automatic activity or a card the daily job moves, keeps `NULL` as its author. The tables people delete from, `bids`, `comparables`, `cost_lines`, `deal_members`, `debts`, `import_files`, `list_searches`, and `memberships`, have `is_deleted`: removing a row sets it to 1 and stamps the update, every read skips it, and adding the same key again brings the row back. Only `notification_states` still deletes, because reading every notification clears the states and they hold no work of anyone. The check in `source/checks/sql-audit-rules.ts` refuses a statement that inserts without the four columns, updates without the stamp, deletes elsewhere, or reads a marked table without skipping deleted rows. After every test, a hook fails the test when any row lacks a time or, outside the system rows, an author.
+
+Why: the group needs to know who changed what and when, and a deletion by mistake must stay recoverable. Neither shows in the interface.
 
 ## Inputs needed from the owner
 

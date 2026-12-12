@@ -31,7 +31,7 @@ export async function saveSaleTerms(
     return cleaned;
   }
   const now = ports.clock();
-  await ports.saleTerms.save(opportunity.id, cleaned, actor.id, now);
+  await ports.saleTerms.save(opportunity.id, cleaned, { at: now, by: actor.id });
   await ports.activities.add(
     changes.length === 0
       ? memberActivity(actor, opportunity, ActivityKind.SALE_TERMS_CHECKED, now, {})

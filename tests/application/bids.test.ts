@@ -25,7 +25,10 @@ test('shows each member the bidder and their own share of a group bid', async ()
     return;
   }
   const outsider = await signIn(ports, 'outsider@example.test');
-  await ports.groups.addMember(opportunity.groupId, outsider.id, ports.clock(), GroupRole.PARTNER);
+  await ports.groups.addMember(opportunity.groupId, outsider.id, GroupRole.PARTNER, {
+    at: ports.clock(),
+    by: first.id,
+  });
   await recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidProgressStatus.PLANNED);
   const [seenByFirst] = await groupBids(ports, first, opportunity.groupId);
   const [seenBySecond] = await groupBids(ports, second, opportunity.groupId);

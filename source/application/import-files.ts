@@ -29,7 +29,7 @@ export async function keepImportFile(
     throw new ValidationError([FILE_PROBLEM]);
   }
   const now = ports.clock();
-  await ports.importFiles.removeBefore(retentionStart(now));
+  await ports.importFiles.removeBefore(retentionStart(now), { at: now, by: actor.id });
   const id = ports.identifiers();
   await ports.importFiles.save({
     content: upload.content,

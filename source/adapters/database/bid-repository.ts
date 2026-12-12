@@ -16,7 +16,7 @@ export function bidRepository(database: Database): BidRepository {
     add: async (bid) => {
       await database
         .prepare(
-          'INSERT INTO bids (id, opportunity_id, amount_cents, progress_status, ceiling_cents, profit_cents, created_at, created_by, updated_at, stage_number, deposit_cents, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO bids (id, opportunity_id, amount_cents, progress_status, ceiling_cents, profit_cents, created_at, created_by, updated_at, updated_by, stage_number, deposit_cents, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           bid.id,
@@ -28,6 +28,7 @@ export function bidRepository(database: Database): BidRepository {
           bid.createdAt,
           bid.createdBy,
           bid.updatedAt,
+          bid.createdBy,
           bid.stageNumber,
           bid.depositInCents,
           bid.paymentMethod,
@@ -37,7 +38,7 @@ export function bidRepository(database: Database): BidRepository {
     forGroup: async (groupId) => {
       const { results } = await database
         .prepare(
-          `SELECT * FROM bids WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY created_at, id`,
+          `SELECT * FROM bids WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) AND is_deleted = 0 ORDER BY created_at, id`,
         )
         .bind(groupId)
         .all();
@@ -45,25 +46,31 @@ export function bidRepository(database: Database): BidRepository {
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
-        .prepare('SELECT * FROM bids WHERE opportunity_id = ? ORDER BY created_at, id')
+        .prepare(
+          'SELECT * FROM bids WHERE opportunity_id = ? AND is_deleted = 0 ORDER BY created_at, id',
+        )
         .bind(opportunityId)
         .all();
       return results.map((row) => bidFrom(row));
     },
-    remove: async (bidId) => {
-      await database.prepare('DELETE FROM bids WHERE id = ?').bind(bidId).run();
+    remove: async (bidId, stamp) => {
+      await database
+        .prepare('UPDATE bids SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE id = ?')
+        .bind(stamp.at, stamp.by, bidId)
+        .run();
     },
-    update: async (bid) => {
+    update: async (bid, stamp) => {
       await database
         .prepare(
-          'UPDATE bids SET amount_cents = ?, progress_status = ?, ceiling_cents = ?, profit_cents = ?, updated_at = ?, stage_number = ?, deposit_cents = ?, payment_method = ? WHERE id = ?',
+          'UPDATE bids SET amount_cents = ?, progress_status = ?, ceiling_cents = ?, profit_cents = ?, updated_at = ?, updated_by = ?, stage_number = ?, deposit_cents = ?, payment_method = ? WHERE id = ?',
         )
         .bind(
           bid.amountInCents,
           bid.progressStatus,
           bid.ceilingInCents,
           bid.profitInCents,
-          bid.updatedAt,
+          stamp.at,
+          stamp.by,
           bid.stageNumber,
           bid.depositInCents,
           bid.paymentMethod,
@@ -71,10 +78,10 @@ export function bidRepository(database: Database): BidRepository {
         )
         .run();
     },
-    updateProgressStatus: async (bidId, progressStatus, updatedAt) => {
+    updateProgressStatus: async (bidId, progressStatus, stamp) => {
       await database
-        .prepare('UPDATE bids SET progress_status = ?, updated_at = ? WHERE id = ?')
-        .bind(progressStatus, updatedAt, bidId)
+        .prepare('UPDATE bids SET progress_status = ?, updated_at = ?, updated_by = ? WHERE id = ?')
+        .bind(progressStatus, stamp.at, stamp.by, bidId)
         .run();
     },
   };

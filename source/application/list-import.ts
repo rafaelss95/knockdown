@@ -194,6 +194,7 @@ function relist(
     isInLatestList: true,
     lot,
     updatedAt,
+    updatedBy: work.actor.id,
   });
   work.known.set(sourceKey(opportunity.lot), {
     confirmed: known.confirmed,
@@ -219,6 +220,7 @@ function delistLots(
       isInLatestList: false,
       lot: opportunity.lot,
       updatedAt: work.ports.clock(),
+      updatedBy: work.actor.id,
     });
     work.summary.delisted += 1;
   }

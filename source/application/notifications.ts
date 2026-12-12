@@ -1,5 +1,6 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { auditStamp } from '#source/application/audit';
 import { automaticMoveOrigin } from '#source/application/pipeline-moves';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
@@ -69,7 +70,7 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
 }
 
 export async function readNotifications(ports: Ports, actor: Person): Promise<NotificationList> {
-  await ports.people.markNotificationsRead(actor.id, ports.clock());
+  await ports.people.markNotificationsRead(actor.id, auditStamp(ports, actor));
   return notifications(ports, actor);
 }
 
@@ -83,7 +84,7 @@ export async function markNotification(
   if (!list.entries.some((entry) => entry.activityNumber === activityNumber)) {
     throw new AbsentResourceError();
   }
-  await ports.people.markNotification(actor.id, activityNumber, isRead);
+  await ports.people.markNotification(actor.id, activityNumber, isRead, auditStamp(ports, actor));
   return notifications(ports, actor);
 }
 

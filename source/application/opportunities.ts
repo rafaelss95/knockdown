@@ -85,7 +85,7 @@ export async function editLot(
   }
   const now = ports.clock();
   const updated = { ...opportunity, lot: edited, updatedAt: now };
-  await ports.opportunities.update(updated);
+  await ports.opportunities.update(updated, { at: now, by: actor.id });
   await ports.opportunities.addVersion(opportunity.id, {
     authorName: actor.displayName,
     changedFields: recordedFieldsOf(changed),
@@ -118,7 +118,7 @@ export async function updateDocuments(
     propertyRecordLink: links.propertyRecordLink.trim(),
     updatedAt: now,
   };
-  await ports.opportunities.update(updated);
+  await ports.opportunities.update(updated, { at: now, by: actor.id });
   const changed = changedLinks(opportunity, updated);
   if (changed.length > 0) {
     await ports.activities.add({

@@ -44,7 +44,7 @@ export async function archiveLots(
     ),
     archive: { archivedAt: now, archivedBy: actor.id },
     opportunityIds: archiving.map((opportunity) => opportunity.id),
-    updatedAt: now,
+    stamp: { at: now, by: actor.id },
   });
   return { changedCount: archiving.length, keptCount: selected.length - archiving.length };
 }
@@ -64,7 +64,7 @@ export async function restoreLots(
     ),
     archive: null,
     opportunityIds: restoring.map((opportunity) => opportunity.id),
-    updatedAt: now,
+    stamp: { at: now, by: actor.id },
   });
   return { changedCount: restoring.length, keptCount: selected.length - restoring.length };
 }

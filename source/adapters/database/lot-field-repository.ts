@@ -17,7 +17,7 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
     add: async (opportunityId, record) => {
       await database
         .prepare(
-          'INSERT INTO lot_field_records (opportunity_id, field, value, evidence_class, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO lot_field_records (opportunity_id, field, value, evidence_class, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunityId,
@@ -25,6 +25,8 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
           JSON.stringify(record.value),
           record.evidence.evidenceClass,
           record.evidence.source,
+          record.createdAt,
+          record.createdBy,
           record.createdAt,
           record.createdBy,
         )

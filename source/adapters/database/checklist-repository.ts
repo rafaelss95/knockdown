@@ -27,10 +27,10 @@ export function checklistRepository(database: Database): ChecklistRepository {
         .all();
       return groupedByOpportunity(results, (row) => answerFrom(row));
     },
-    save: async (opportunityId, answer, updatedBy, updatedAt) => {
+    save: async (opportunityId, answer, stamp) => {
       await database
         .prepare(
-          'INSERT INTO checklist_answers (opportunity_id, item, answer_status, note, source, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, item) DO UPDATE SET answer_status = excluded.answer_status, note = excluded.note, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
+          'INSERT INTO checklist_answers (opportunity_id, item, answer_status, note, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, item) DO UPDATE SET answer_status = excluded.answer_status, note = excluded.note, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
         .bind(
           opportunityId,
@@ -38,8 +38,10 @@ export function checklistRepository(database: Database): ChecklistRepository {
           answer.answerStatus,
           answer.note,
           answer.source,
-          updatedAt,
-          updatedBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },

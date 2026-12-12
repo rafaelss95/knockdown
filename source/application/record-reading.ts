@@ -24,7 +24,7 @@ export async function saveRecordReading(
     throw new ValidationError(problems);
   }
   const now = ports.clock();
-  await ports.opportunities.saveRecordReading(opportunity.id, cleaned, now);
+  await ports.opportunities.saveRecordReading(opportunity.id, cleaned, { at: now, by: actor.id });
   await ports.activities.add(memberActivity(actor, opportunity, ActivityKind.RECORD_READ, now, {}));
   return settleOpportunity(ports, { ...opportunity, recordReading: cleaned, updatedAt: now });
 }

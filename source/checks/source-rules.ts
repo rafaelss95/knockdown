@@ -58,6 +58,7 @@ import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
 } from '#source/checks/script-conventions-pass';
+import { sqlAuditProblems } from '#source/checks/sql-audit-rules';
 import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
 import { typeScaleProblems } from '#source/checks/type-scale-rules';
@@ -113,6 +114,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...submitButtonProblems(filePath, text));
     problems.push(...quoteProblems(filePath, text));
     problems.push(...endpointProblems(filePath, text));
+    problems.push(...sqlAuditProblems(filePath, text));
     problems.push(...markupProblems(filePath, text));
     problems.push(...designSystemProblems(filePath, text));
     problems.push(...valueProblems(filePath, text));

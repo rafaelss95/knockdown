@@ -32,11 +32,14 @@ test('says why each lot in the discarded column is there and leaves the others o
   }
   await moveCard(ports, owner, byMember.id, PipelineColumn.DISCARDED, 'Too far from the beach');
   const now = ports.clock();
-  await ports.opportunities.update({
-    ...byVerdict,
-    pipelineColumn: PipelineColumn.DISCARDED,
-    updatedAt: now,
-  });
+  await ports.opportunities.update(
+    {
+      ...byVerdict,
+      pipelineColumn: PipelineColumn.DISCARDED,
+      updatedAt: now,
+    },
+    { at: now, by: null },
+  );
   await ports.activities.add(
     automaticActivity(byVerdict, ActivityKind.CARD_MOVED, now, {
       from: byVerdict.pipelineColumn,

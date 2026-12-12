@@ -16,7 +16,7 @@ export function debtRepository(database: Database): DebtRepository {
       const { debt } = stored;
       await database
         .prepare(
-          'INSERT INTO debts (id, opportunity_id, kind, description, debt_year, principal_cents, fine_cents, interest_cents, reference_date, payment_status, payer, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO debts (id, opportunity_id, kind, description, debt_year, principal_cents, fine_cents, interest_cents, reference_date, payment_status, payer, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           stored.id,
@@ -33,13 +33,15 @@ export function debtRepository(database: Database): DebtRepository {
           debt.source,
           stored.createdAt,
           stored.createdBy,
+          stored.createdAt,
+          stored.createdBy,
         )
         .run();
     },
     forGroup: async (groupId) => {
       const { results } = await database
         .prepare(
-          `SELECT * FROM debts WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY created_at, id`,
+          `SELECT * FROM debts WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) AND is_deleted = 0 ORDER BY created_at, id`,
         )
         .bind(groupId)
         .all();
@@ -47,15 +49,19 @@ export function debtRepository(database: Database): DebtRepository {
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
-        .prepare('SELECT * FROM debts WHERE opportunity_id = ? ORDER BY created_at, id')
+        .prepare(
+          'SELECT * FROM debts WHERE opportunity_id = ? AND is_deleted = 0 ORDER BY created_at, id',
+        )
         .bind(opportunityId)
         .all();
       return results.map((row) => debtFrom(row));
     },
-    remove: async (opportunityId, debtId) => {
+    remove: async (opportunityId, debtId, stamp) => {
       await database
-        .prepare('DELETE FROM debts WHERE opportunity_id = ? AND id = ?')
-        .bind(opportunityId, debtId)
+        .prepare(
+          'UPDATE debts SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE opportunity_id = ? AND id = ?',
+        )
+        .bind(stamp.at, stamp.by, opportunityId, debtId)
         .run();
     },
   };

@@ -242,7 +242,7 @@ test('shows the problem when the lots cannot be archived', async () => {
     activities: [],
     archive: { archivedAt: '2026-12-11T07:00:00.000Z', archivedBy: lot?.createdBy ?? '' },
     opportunityIds: [lot?.id ?? ''],
-    updatedAt: '2026-12-11T07:00:00.000Z',
+    stamp: { at: '2026-12-11T07:00:00.000Z', by: lot?.createdBy ?? '' },
   });
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.classify }));
   fireEvent.click(
@@ -300,7 +300,7 @@ test('marks an archived lot on its page and restores it from there', async () =>
     activities: [],
     archive: { archivedAt: '2026-12-10T15:00:00.000Z', archivedBy: lot?.createdBy ?? '' },
     opportunityIds: [lot?.id ?? ''],
-    updatedAt: '2026-12-10T15:00:00.000Z',
+    stamp: { at: '2026-12-10T15:00:00.000Z', by: lot?.createdBy ?? '' },
   });
   openApplication(`/opportunities/${lot?.id ?? ''}`);
   await expect(

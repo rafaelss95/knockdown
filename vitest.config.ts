@@ -31,6 +31,7 @@ export default defineConfig({
           exclude: ['**/dist/**', '**/node_modules/**', 'tests/client/**'],
           include: ['tests/**/*.test.ts'],
           name: 'worker',
+          setupFiles: ['tests/support/audit-setup.ts'],
         },
       },
       {
@@ -40,7 +41,11 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['tests/client/**/*.test.{ts,tsx}'],
           name: 'client',
-          setupFiles: ['@testing-library/jest-dom/vitest', 'tests/client/setup.ts'],
+          setupFiles: [
+            '@testing-library/jest-dom/vitest',
+            'tests/client/setup.ts',
+            'tests/support/audit-setup.ts',
+          ],
         },
       },
     ],

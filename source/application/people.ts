@@ -11,7 +11,7 @@ import type { SavedSearch } from '#source/domain/lot';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin, requireGroup } from '#source/application/access';
 import { checkedAssumptions, emptyAssumptions } from '#source/application/assumptions';
-import { groupActivity } from '#source/application/audit';
+import { auditStamp, groupActivity } from '#source/application/audit';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
@@ -41,7 +41,7 @@ export async function signIn(ports: Ports, email: string): Promise<Person> {
     email: normalized,
     id: ports.identifiers(),
   };
-  await ports.people.save(person, ports.clock());
+  await ports.people.save(person, { at: ports.clock(), by: person.id });
   return (await ports.people.findByEmail(normalized)) ?? person;
 }
 
@@ -51,7 +51,7 @@ export async function renamePerson(ports: Ports, actor: Person, name: string): P
     throw new ValidationError(['display-name']);
   }
   const renamed = { ...actor, displayName };
-  await ports.people.save(renamed, ports.clock());
+  await ports.people.save(renamed, auditStamp(ports, actor));
   return renamed;
 }
 
@@ -81,9 +81,9 @@ export async function createGroup(
     name: trimmed,
     savedSearch: openSearch(),
   };
-  const now = ports.clock();
-  await ports.groups.create(group, actor.id, now);
-  await ports.groups.addMember(group.id, actor.id, now, GroupRole.ADMIN);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.create(group, stamp);
+  await ports.groups.addMember(group.id, actor.id, GroupRole.ADMIN, stamp);
   return group;
 }
 
@@ -101,9 +101,10 @@ export async function renameGroup(
   if (trimmed === group.name) {
     return;
   }
-  await ports.groups.rename(group.id, trimmed);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.rename(group.id, trimmed, stamp);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.NAME,
     }),
   );
@@ -121,10 +122,10 @@ export async function addGroupMember(
   if (members.some((member) => member.id === person.id)) {
     return person;
   }
-  const now = ports.clock();
-  await ports.groups.addMember(groupId, person.id, now, GroupRole.PARTNER);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.addMember(groupId, person.id, GroupRole.PARTNER, stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, now, {
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.MEMBER,
       person: person.displayName,
     }),
@@ -150,9 +151,10 @@ export async function changeMemberRole(
   if (isLastAdmin(members, member)) {
     throw new ValidationError([GroupSettingsProblem.LAST_ADMIN]);
   }
-  await ports.groups.setRole(group.id, member.id, change.role);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.setRole(group.id, member.id, change.role, stamp);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.ROLE,
       person: member.displayName,
       role: change.role,
@@ -175,9 +177,10 @@ export async function removeMember(
   if (isLastAdmin(members, member)) {
     throw new ValidationError([GroupSettingsProblem.LAST_ADMIN]);
   }
-  await ports.groups.removeMember(group.id, member.id);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.removeMember(group.id, member.id, stamp);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.REMOVAL,
       person: member.displayName,
     }),
@@ -222,9 +225,10 @@ export async function saveAssumptions(
   assumptions: GroupAssumptions,
 ): Promise<void> {
   await requireAdmin(ports, actor.id, groupId);
-  await ports.groups.saveAssumptions(groupId, checkedAssumptions(assumptions));
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.saveAssumptions(groupId, checkedAssumptions(assumptions), stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.ASSUMPTIONS,
     }),
   );
@@ -237,9 +241,10 @@ export async function saveDecisionRule(
   rule: GroupRule,
 ): Promise<void> {
   await requireGroup(ports, actor.id, groupId);
-  await ports.groups.saveRule(groupId, rule);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.saveRule(groupId, rule, stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.RULE,
       rule: rule.rule,
       subject: rule.subject,
@@ -262,9 +267,10 @@ export async function saveSearch(
   if (price != null && !(Number.isSafeInteger(price) && price >= 0)) {
     throw new ValidationError(['amount']);
   }
-  await ports.groups.saveSearch(groupId, search);
+  const stamp = auditStamp(ports, actor);
+  await ports.groups.saveSearch(groupId, search, stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, ports.clock(), {
+    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
       part: SettingsPart.SEARCH,
     }),
   );

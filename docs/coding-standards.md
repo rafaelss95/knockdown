@@ -78,6 +78,8 @@ Space siblings with `gap` on their flex or grid parent. Reach for a margin only 
 
 Every route is declared once in `source/contract/endpoints.ts`, with its method, path, body, and answer. The Worker builds its route tables from that file with `route(endpoints.name, handler)`, and the client calls `callApi(endpoints.name, { body, parameters })`. A test checks that the Worker serves exactly the endpoints of the table. Rules that both sides check, such as the floor range or the length of a name, live in the contract or the domain and are imported by both.
 
+Every write to D1 passes an `AuditStamp`, so each row records who created it, who changed it last, and when (D-99). A person's deletion sets `is_deleted` instead of removing the row, and every read of those tables skips deleted rows.
+
 ## Interface
 
 The owner set these rules for the screens. They hold on every screen, along with the canvas.
@@ -189,6 +191,7 @@ These checks complement the prose rules above. They run in `npm run check:source
 | The client takes enums, types, and literal constants from the domain, never its functions, and its migration list only shrinks (D-95) | `source/checks/client-domain-rules.ts`                                             |
 | A property with a literal name is read with a dot, never with brackets                                                                | `source/checks/property-access-rules.ts`                                           |
 | A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect                    | `source/checks/status-naming-rules.ts`                                             |
+| SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                                      | `source/checks/sql-audit-rules.ts`                                                 |
 
 ## Guardrails
 

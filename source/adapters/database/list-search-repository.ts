@@ -7,22 +7,24 @@ export function listSearchRepository(database: Database): ListSearchRepository {
     forPerson: async (groupId, personId) => {
       const { results } = await database
         .prepare(
-          'SELECT * FROM list_searches WHERE group_id = ? AND person_id = ? ORDER BY created_at, id',
+          'SELECT * FROM list_searches WHERE group_id = ? AND person_id = ? AND is_deleted = 0 ORDER BY updated_at, id',
         )
         .bind(groupId, personId)
         .all();
       return results.map((row) => listSearchFrom(row)).toReversed();
     },
-    remove: async (groupId, personId, searchId) => {
+    remove: async (groupId, personId, searchId, stamp) => {
       await database
-        .prepare('DELETE FROM list_searches WHERE group_id = ? AND person_id = ? AND id = ?')
-        .bind(groupId, personId, searchId)
+        .prepare(
+          'UPDATE list_searches SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE group_id = ? AND person_id = ? AND id = ?',
+        )
+        .bind(stamp.at, stamp.by, groupId, personId, searchId)
         .run();
     },
     save: async (stored) => {
       await database
         .prepare(
-          'INSERT INTO list_searches (id, group_id, person_id, name, query, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (group_id, person_id, name) DO UPDATE SET query = excluded.query, created_at = excluded.created_at',
+          'INSERT INTO list_searches (id, group_id, person_id, name, query, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (group_id, person_id, name) DO UPDATE SET query = excluded.query, is_deleted = 0, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
         .bind(
           stored.id,
@@ -31,6 +33,9 @@ export function listSearchRepository(database: Database): ListSearchRepository {
           stored.search.name,
           stored.search.query,
           stored.createdAt,
+          stored.personId,
+          stored.createdAt,
+          stored.personId,
         )
         .run();
     },

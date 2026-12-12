@@ -52,10 +52,10 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
         terms: termsFrom(row),
       }));
     },
-    save: async (opportunityId, terms, updatedBy, updatedAt) => {
+    save: async (opportunityId, terms, stamp) => {
       const current = database
         .prepare(
-          'INSERT INTO sale_terms (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id) DO UPDATE SET auctioneer = excluded.auctioneer, stages = excluded.stages, commission_rule = excluded.commission_rule, payment_rules = excluded.payment_rules, financing_acceptance = excluded.financing_acceptance, fgts_acceptance = excluded.fgts_acceptance, occupancy = excluded.occupancy, declared_debts = excluded.declared_debts, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
+          'INSERT INTO sale_terms (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id) DO UPDATE SET auctioneer = excluded.auctioneer, stages = excluded.stages, commission_rule = excluded.commission_rule, payment_rules = excluded.payment_rules, financing_acceptance = excluded.financing_acceptance, fgts_acceptance = excluded.fgts_acceptance, occupancy = excluded.occupancy, declared_debts = excluded.declared_debts, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
         .bind(
           opportunityId,
@@ -68,12 +68,14 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
           terms.occupancy,
           terms.declaredDebts,
           terms.source,
-          updatedAt,
-          updatedBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         );
       const version = database
         .prepare(
-          'INSERT INTO sale_terms_versions (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO sale_terms_versions (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           opportunityId,
@@ -86,8 +88,10 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
           terms.occupancy,
           terms.declaredDebts,
           terms.source,
-          updatedAt,
-          updatedBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         );
       await database.batch([current, version]);
     },

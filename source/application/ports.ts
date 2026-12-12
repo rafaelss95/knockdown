@@ -30,6 +30,11 @@ export type Activity = {
 
 export type ActivityDetail = Readonly<Record<string, number | string>>;
 
+export type AuditStamp = {
+  at: string;
+  by: string | null;
+};
+
 type LoggedActivity = Activity & ActivityNumber;
 
 type ActivityNumber = {
@@ -59,7 +64,7 @@ type ArchiveChange = {
   activities: readonly Activity[];
   archive: LotArchive | null;
   opportunityIds: readonly string[];
-  updatedAt: string;
+  stamp: AuditStamp;
 };
 
 export type Bid = {
@@ -81,12 +86,12 @@ export type BidRepository = {
   add: (bid: Bid) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly Bid[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
-  remove: (bidId: string) => Promise<void>;
-  update: (bid: Bid) => Promise<void>;
+  remove: (bidId: string, stamp: AuditStamp) => Promise<void>;
+  update: (bid: Bid, stamp: AuditStamp) => Promise<void>;
   updateProgressStatus: (
     bidId: string,
     progressStatus: BidProgressStatus,
-    updatedAt: string,
+    stamp: AuditStamp,
   ) => Promise<void>;
 };
 
@@ -98,12 +103,7 @@ export type CheckedSaleTerms = {
 export type ChecklistRepository = {
   answers: (opportunityId: string) => Promise<readonly ChecklistAnswer[]>;
   answersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly ChecklistAnswer[]>>;
-  save: (
-    opportunityId: string,
-    answer: ChecklistAnswer,
-    updatedBy: string,
-    updatedAt: string,
-  ) => Promise<void>;
+  save: (opportunityId: string, answer: ChecklistAnswer, stamp: AuditStamp) => Promise<void>;
 };
 
 export type CityPrice = {
@@ -127,21 +127,21 @@ export type DealMember = {
 export type DealRepository = {
   members: (opportunityId: string) => Promise<readonly DealMember[]>;
   membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly DealMember[]>>;
-  remove: (opportunityId: string, personId: string) => Promise<void>;
-  save: (opportunityId: string, member: DealMember) => Promise<void>;
+  remove: (opportunityId: string, personId: string, stamp: AuditStamp) => Promise<void>;
+  save: (opportunityId: string, member: DealMember, stamp: AuditStamp) => Promise<void>;
 };
 
 export type ComparableRepository = {
   add: (opportunityId: string, comparable: StoredComparable) => Promise<void>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredComparable[]>;
-  remove: (opportunityId: string, comparableId: string) => Promise<void>;
+  remove: (opportunityId: string, comparableId: string, stamp: AuditStamp) => Promise<void>;
 };
 
 export type DebtRepository = {
   add: (opportunityId: string, debt: StoredDebt) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredDebt[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredDebt[]>;
-  remove: (opportunityId: string, debtId: string) => Promise<void>;
+  remove: (opportunityId: string, debtId: string, stamp: AuditStamp) => Promise<void>;
 };
 
 export type Digest = {
@@ -201,21 +201,25 @@ export type GroupRepository = {
   addMember: (
     groupId: string,
     personId: string,
-    createdAt: string,
     role: GroupRole,
+    stamp: AuditStamp,
   ) => Promise<void>;
   all: () => Promise<readonly PurchaseGroup[]>;
-  create: (group: PurchaseGroup, createdBy: string, createdAt: string) => Promise<void>;
+  create: (group: PurchaseGroup, stamp: AuditStamp) => Promise<void>;
   find: (groupId: string) => Promise<PurchaseGroup | null>;
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
   members: (groupId: string) => Promise<readonly GroupMember[]>;
-  removeMember: (groupId: string, personId: string) => Promise<void>;
-  rename: (groupId: string, name: string) => Promise<void>;
+  removeMember: (groupId: string, personId: string, stamp: AuditStamp) => Promise<void>;
+  rename: (groupId: string, name: string, stamp: AuditStamp) => Promise<void>;
   rules: (groupId: string) => Promise<readonly GroupRule[]>;
-  saveAssumptions: (groupId: string, assumptions: GroupAssumptions) => Promise<void>;
-  saveRule: (groupId: string, rule: GroupRule) => Promise<void>;
-  saveSearch: (groupId: string, search: SavedSearch) => Promise<void>;
-  setRole: (groupId: string, personId: string, role: GroupRole) => Promise<void>;
+  saveAssumptions: (
+    groupId: string,
+    assumptions: GroupAssumptions,
+    stamp: AuditStamp,
+  ) => Promise<void>;
+  saveRule: (groupId: string, rule: GroupRule, stamp: AuditStamp) => Promise<void>;
+  saveSearch: (groupId: string, search: SavedSearch, stamp: AuditStamp) => Promise<void>;
+  setRole: (groupId: string, personId: string, role: GroupRole, stamp: AuditStamp) => Promise<void>;
 };
 
 export type GroupRule = {
@@ -248,7 +252,7 @@ export type ImportFile = {
 export type ImportFileRepository = {
   find: (groupId: string, fileId: string, since: string) => Promise<ImportFile | null>;
   idsFor: (groupId: string, since: string) => Promise<readonly string[]>;
-  removeBefore: (cutoff: string) => Promise<void>;
+  removeBefore: (cutoff: string, stamp: AuditStamp) => Promise<void>;
   save: (file: ImportFile) => Promise<void>;
 };
 
@@ -277,10 +281,14 @@ export type InvitationRepository = {
   answer: (
     invitationId: string,
     responseStatus: InvitationResponseStatus,
-    answeredAt: string,
+    stamp: AuditStamp,
   ) => Promise<void>;
   find: (invitationId: string) => Promise<Invitation | null>;
-  markDelivery: (invitationId: string, delivery: InvitationDeliveryStatus) => Promise<void>;
+  markDelivery: (
+    invitationId: string,
+    delivery: InvitationDeliveryStatus,
+    stamp: AuditStamp,
+  ) => Promise<void>;
   pendingForEmail: (email: string) => Promise<readonly Invitation[]>;
   pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
 };
@@ -295,6 +303,7 @@ export type ListingChange = {
   isInLatestList: boolean;
   lot: Lot;
   updatedAt: string;
+  updatedBy: string | null;
 };
 
 export type ListProbe = {
@@ -307,7 +316,7 @@ export type ListingPages = {
 
 export type ListSearchRepository = {
   forPerson: (groupId: string, personId: string) => Promise<readonly StoredListSearch[]>;
-  remove: (groupId: string, personId: string, searchId: string) => Promise<void>;
+  remove: (groupId: string, personId: string, searchId: string, stamp: AuditStamp) => Promise<void>;
   save: (search: StoredListSearch) => Promise<void>;
 };
 
@@ -377,10 +386,10 @@ export type OpportunityRepository = {
   saveRecordReading: (
     opportunityId: string,
     reading: RecordReading,
-    updatedAt: string,
+    stamp: AuditStamp,
   ) => Promise<void>;
   settleCards: (cards: readonly SettledCard[]) => Promise<void>;
-  update: (opportunity: Opportunity) => Promise<void>;
+  update: (opportunity: Opportunity, stamp: AuditStamp) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
   versionsForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
 };
@@ -388,11 +397,16 @@ export type OpportunityRepository = {
 export type PeopleRepository = {
   find: (personId: string) => Promise<Person | null>;
   findByEmail: (email: string) => Promise<Person | null>;
-  markNotification: (personId: string, activityNumber: number, isRead: boolean) => Promise<void>;
-  markNotificationsRead: (personId: string, readAt: string) => Promise<void>;
+  markNotification: (
+    personId: string,
+    activityNumber: number,
+    isRead: boolean,
+    stamp: AuditStamp,
+  ) => Promise<void>;
+  markNotificationsRead: (personId: string, stamp: AuditStamp) => Promise<void>;
   notificationStates: (personId: string) => Promise<ReadonlyMap<number, boolean>>;
   notificationsReadAt: (personId: string) => Promise<string | null>;
-  save: (person: Person, createdAt: string) => Promise<void>;
+  save: (person: Person, stamp: AuditStamp) => Promise<void>;
 };
 
 export type Person = {
@@ -455,12 +469,7 @@ export type SaleTermsRepository = {
   checkedForGroup: (groupId: string) => Promise<ReadonlyMap<string, CheckedSaleTerms>>;
   find: (opportunityId: string) => Promise<SaleTerms | null>;
   history: (opportunityId: string) => Promise<readonly SaleTermsVersion[]>;
-  save: (
-    opportunityId: string,
-    terms: SaleTerms,
-    updatedBy: string,
-    updatedAt: string,
-  ) => Promise<void>;
+  save: (opportunityId: string, terms: SaleTerms, stamp: AuditStamp) => Promise<void>;
 };
 
 export type SaleTermsVersion = {
@@ -472,12 +481,7 @@ export type SaleTermsVersion = {
 export type ScenarioRepository = {
   find: (opportunityId: string) => Promise<StoredScenario | null>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, StoredScenario>>;
-  save: (
-    opportunityId: string,
-    scenario: StoredScenario,
-    updatedBy: string,
-    updatedAt: string,
-  ) => Promise<void>;
+  save: (opportunityId: string, scenario: StoredScenario, stamp: AuditStamp) => Promise<void>;
 };
 
 export type SettledCard = {

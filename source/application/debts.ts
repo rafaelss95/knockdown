@@ -2,7 +2,7 @@ import type { Opportunity, Person, Ports, StoredDebt } from '#source/application
 import type { Debt, LikelihoodEntry } from '#source/domain/debt';
 import type { SaleType } from '#source/domain/diligence';
 import { requireOpportunity } from '#source/application/access';
-import { memberActivity } from '#source/application/audit';
+import { auditStamp, memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/pipeline-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
@@ -93,7 +93,7 @@ export async function removeDebt(
   if (removed == null) {
     return opportunity;
   }
-  await ports.debts.remove(opportunity.id, debtId);
+  await ports.debts.remove(opportunity.id, debtId, auditStamp(ports, actor));
   await ports.activities.add(
     memberActivity(
       actor,
