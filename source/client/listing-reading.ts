@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ListingSuggestion } from '#source/domain/listing-reading';
 import { readListing } from '#source/client/api/groups';
-import { ListingReadingStatus } from '#source/domain/listing-reading';
+import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 
 const READ_DELAY_IN_MILLISECONDS = 700;
 const webLink = /^https?:\/\/\S+\.\S+/u;
@@ -16,7 +16,7 @@ export function useListingReading(
   onRead: (suggestions: readonly ListingSuggestion[], isFromText: boolean) => void,
 ): ListingReading {
   const [state, setState] = useState(ReadingState.IDLE);
-  const [status, setStatus] = useState<ListingReadingStatus | null>(null);
+  const [resultStatus, setResultStatus] = useState<ListingReadingResultStatus | null>(null);
   const [suggestions, setSuggestions] = useState<readonly ListingSuggestion[]>([]);
   const [isFromText, setIsFromText] = useState(false);
   const [text, setText] = useState('');
@@ -29,14 +29,14 @@ export function useListingReading(
     try {
       const reading = await readListing(groupId, { link, text: pasted });
       if (turn === asked.current) {
-        setStatus(reading.status);
+        setResultStatus(reading.resultStatus);
         setSuggestions(reading.suggestions);
         setIsFromText(pasted.length > 0);
         onRead(reading.suggestions, pasted.length > 0);
       }
     } catch {
       if (turn === asked.current) {
-        setStatus(ListingReadingStatus.FAILED);
+        setResultStatus(ListingReadingResultStatus.FAILED);
         setSuggestions([]);
         onRead([], pasted.length > 0);
       }
@@ -65,9 +65,9 @@ export function useListingReading(
         void read('', text.trim());
       }
     },
+    resultStatus: () => resultStatus,
     setText,
     state: () => state,
-    status: () => status,
     suggestions: () => suggestions,
     text: () => text,
   };
@@ -77,9 +77,9 @@ export type ListingReading = {
   isFromText: () => boolean;
   readLink: (link: string) => void;
   readText: () => void;
+  resultStatus: () => ListingReadingResultStatus | null;
   setText: (text: string) => void;
   state: () => ReadingState;
-  status: () => ListingReadingStatus | null;
   suggestions: () => readonly ListingSuggestion[];
   text: () => string;
 };

@@ -533,15 +533,15 @@ test('the daily job checks the CAIXA list of every state in the saved search', a
   const listProbe: ListProbe = {
     check: async (state) => {
       checked.push(state);
-      return { isAvailable: state === 'TO', status: OK_STATUS };
+      return { httpStatus: OK_STATUS, isAvailable: state === 'TO' };
     },
   };
   await runDailyJob({ ...ports, listProbe });
   expect(checked).toEqual(['TO', 'PI']);
   const feed = await ports.activities.feed(groupId, [ActivityKind.LIST_CHECKED], LIST_CHECK_COUNT);
   expect(feed.map((activity) => activity.detail)).toEqual([
-    { isAvailable: 0, state: 'PI', status: OK_STATUS },
-    { isAvailable: 1, state: 'TO', status: OK_STATUS },
+    { httpStatus: OK_STATUS, isAvailable: 0, state: 'PI' },
+    { httpStatus: OK_STATUS, isAvailable: 1, state: 'TO' },
   ]);
 });
 

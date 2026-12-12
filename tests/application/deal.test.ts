@@ -13,7 +13,7 @@ import { recordLotField } from '#source/application/lot-fields';
 import { signIn } from '#source/application/people';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import { LotField } from '#source/domain/lot';
@@ -129,10 +129,10 @@ test('turns a checklist concern into a critical task until it is cleared', async
     return;
   }
   await answerChecklistItem(ports, first, opportunity.id, {
+    answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.LIENS,
     note: ' A lien from the bank ',
     source: 'Property record',
-    status: ChecklistStatus.CONCERN,
   });
   const concerned = await showLot(ports, first, opportunity.id, null);
   expect(concerned.analysis.tasks).toContainEqual({
@@ -143,26 +143,26 @@ test('turns a checklist concern into a critical task until it is cleared', async
   });
   expect(concerned.analysis.checklistAnswers).toEqual([
     {
+      answerStatus: ChecklistAnswerStatus.CONCERN,
       item: ChecklistItem.LIENS,
       note: 'A lien from the bank',
       source: 'Property record',
-      status: ChecklistStatus.CONCERN,
     },
   ]);
   await answerChecklistItem(ports, first, opportunity.id, {
+    answerStatus: ChecklistAnswerStatus.CLEAR,
     item: ChecklistItem.LIENS,
     note: 'Cleared by the lawyer',
     source: 'Lawyer review',
-    status: ChecklistStatus.CLEAR,
   });
   const cleared = await showLot(ports, first, opportunity.id, null);
   expect(cleared.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.RESOLVE_CONCERN);
   await expect(
     answerChecklistItem(ports, first, opportunity.id, {
+      answerStatus: ChecklistAnswerStatus.CLEAR,
       item: ChecklistItem.COURT_CASE,
       note: '',
       source: '',
-      status: ChecklistStatus.CLEAR,
     }),
   ).rejects.toThrow(ValidationError);
 });
@@ -175,10 +175,10 @@ test('keeps the shared checklist answers and drops the others when the sale type
   }
   for (const item of [ChecklistItem.EVICTION_STEPS, ChecklistItem.LIENS]) {
     await answerChecklistItem(ports, first, opportunity.id, {
+      answerStatus: ChecklistAnswerStatus.CONCERN,
       item,
       note: '',
       source: 'Property record',
-      status: ChecklistStatus.CONCERN,
     });
   }
   await recordLotField(ports, first, opportunity.id, LotField.SALE_TYPE, SaleType.JUDICIAL, {

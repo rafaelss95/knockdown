@@ -204,7 +204,7 @@ test('saves the links of the documents and answers the checklist', async () => {
   const trigger = within(first ?? checklist).getByRole('button');
   fireEvent.click(trigger);
   const item = await shownDialog();
-  await chooseOption(within(item).getByLabelText(copy.bidStatus), 'Com problema');
+  await chooseOption(within(item).getByLabelText(copy.bidProgressStatus), 'Com problema');
   type(within(item).getByLabelText(copy.note), 'Ver com o advogado');
   fireEvent.click(within(item).getByRole('button', { name: copy.save }));
   await waitFor(() => {

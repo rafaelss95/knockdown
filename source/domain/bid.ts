@@ -1,4 +1,4 @@
-export enum BidStatus {
+export enum BidProgressStatus {
   LOST = 'lost',
   OUTBID = 'outbid',
   PLACED = 'placed',
@@ -9,6 +9,7 @@ export enum BidStatus {
 
 export enum BidProblem {
   DEPOSIT = 'bid-deposit',
+  PROGRESS_STATUS = 'bid-progress-status',
   STAGE = 'bid-stage',
 }
 
@@ -35,23 +36,30 @@ export function bidTermsProblems(terms: BidTerms): BidProblem[] {
   return problems;
 }
 
-export function nextStatuses(status: BidStatus): readonly BidStatus[] {
-  switch (status) {
-    case BidStatus.LOST:
-    case BidStatus.WITHDRAWN:
-    case BidStatus.WON:
+export function nextProgressStatuses(
+  progressStatus: BidProgressStatus,
+): readonly BidProgressStatus[] {
+  switch (progressStatus) {
+    case BidProgressStatus.LOST:
+    case BidProgressStatus.WITHDRAWN:
+    case BidProgressStatus.WON:
       return [];
-    case BidStatus.OUTBID:
-      return [BidStatus.LOST, BidStatus.PLACED];
-    case BidStatus.PLACED:
-      return [BidStatus.LOST, BidStatus.OUTBID, BidStatus.WITHDRAWN, BidStatus.WON];
-    case BidStatus.PLANNED:
-      return [BidStatus.PLACED, BidStatus.WITHDRAWN];
+    case BidProgressStatus.OUTBID:
+      return [BidProgressStatus.LOST, BidProgressStatus.PLACED];
+    case BidProgressStatus.PLACED:
+      return [
+        BidProgressStatus.LOST,
+        BidProgressStatus.OUTBID,
+        BidProgressStatus.WITHDRAWN,
+        BidProgressStatus.WON,
+      ];
+    case BidProgressStatus.PLANNED:
+      return [BidProgressStatus.PLACED, BidProgressStatus.WITHDRAWN];
   }
 }
 
-export function canChangeStatus(from: BidStatus, to: BidStatus): boolean {
-  return nextStatuses(from).includes(to);
+export function canChangeProgressStatus(from: BidProgressStatus, to: BidProgressStatus): boolean {
+  return nextProgressStatuses(from).includes(to);
 }
 
 export function isAboveCeiling(amountInCents: number, ceilingInCents: number | null): boolean {

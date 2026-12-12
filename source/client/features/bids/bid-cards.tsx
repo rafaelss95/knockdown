@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { GroupBid } from '#source/contract/shared';
-import { bidStatusLabel, copy, lotNumberText, registeredText } from '#source/client/copy';
+import { bidProgressStatusLabel, copy, lotNumberText, registeredText } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { FigureList } from '#source/client/design-system/figure-list';
 import {
@@ -57,7 +57,9 @@ function BidCard(props: BidCardProps): ReactNode {
         <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
           {lotNumberText(opportunity.lot.sourceIdentifier)}
         </Text>
-        <Badge tone={bidTone(bid.status)}>{bidStatusLabel(bid.status)}</Badge>
+        <Badge tone={bidTone(bid.progressStatus)}>
+          {bidProgressStatusLabel(bid.progressStatus)}
+        </Badge>
       </Stack>
       <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
         {opportunity.lot.address}

@@ -9,20 +9,20 @@ import {
   nullableIntegerColumn,
   textColumn,
 } from '#source/adapters/database/rows';
-import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 
 export function bidRepository(database: Database): BidRepository {
   return {
     add: async (bid) => {
       await database
         .prepare(
-          'INSERT INTO bids (id, opportunity_id, amount_cents, status, ceiling_cents, profit_cents, created_at, created_by, updated_at, stage_number, deposit_cents, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO bids (id, opportunity_id, amount_cents, progress_status, ceiling_cents, profit_cents, created_at, created_by, updated_at, stage_number, deposit_cents, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           bid.id,
           bid.opportunityId,
           bid.amountInCents,
-          bid.status,
+          bid.progressStatus,
           bid.ceilingInCents,
           bid.profitInCents,
           bid.createdAt,
@@ -56,11 +56,11 @@ export function bidRepository(database: Database): BidRepository {
     update: async (bid) => {
       await database
         .prepare(
-          'UPDATE bids SET amount_cents = ?, status = ?, ceiling_cents = ?, profit_cents = ?, updated_at = ?, stage_number = ?, deposit_cents = ?, payment_method = ? WHERE id = ?',
+          'UPDATE bids SET amount_cents = ?, progress_status = ?, ceiling_cents = ?, profit_cents = ?, updated_at = ?, stage_number = ?, deposit_cents = ?, payment_method = ? WHERE id = ?',
         )
         .bind(
           bid.amountInCents,
-          bid.status,
+          bid.progressStatus,
           bid.ceilingInCents,
           bid.profitInCents,
           bid.updatedAt,
@@ -71,10 +71,10 @@ export function bidRepository(database: Database): BidRepository {
         )
         .run();
     },
-    updateStatus: async (bidId, status, updatedAt) => {
+    updateProgressStatus: async (bidId, progressStatus, updatedAt) => {
       await database
-        .prepare('UPDATE bids SET status = ?, updated_at = ? WHERE id = ?')
-        .bind(status, updatedAt, bidId)
+        .prepare('UPDATE bids SET progress_status = ?, updated_at = ? WHERE id = ?')
+        .bind(progressStatus, updatedAt, bidId)
         .run();
     },
   };
@@ -91,8 +91,11 @@ function bidFrom(row: Row): Bid {
     opportunityId: textColumn(row, 'opportunity_id'),
     paymentMethod: nullableEnumColumn(Object.values(PaymentMethod), row, 'payment_method'),
     profitInCents: nullableIntegerColumn(row, 'profit_cents'),
+    progressStatus: enumMember(
+      Object.values(BidProgressStatus),
+      textColumn(row, 'progress_status'),
+    ),
     stageNumber: nullableIntegerColumn(row, 'stage_number'),
-    status: enumMember(Object.values(BidStatus), textColumn(row, 'status')),
     updatedAt: textColumn(row, 'updated_at'),
   };
 }

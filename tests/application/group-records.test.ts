@@ -15,10 +15,10 @@ import { listOpportunities } from '#source/application/opportunities';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { showLot } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
-import { BidStatus } from '#source/domain/bid';
-import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt';
+import { BidProgressStatus } from '#source/domain/bid';
+import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
 import { Profession } from '#source/domain/review';
@@ -36,10 +36,10 @@ const MANY_LOT_COUNT = 7;
 
 async function addRecords(ports: Ports, actor: Person, opportunity: Opportunity): Promise<void> {
   await answerChecklistItem(ports, actor, opportunity.id, {
+    answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.MUNICIPAL_PROPERTY_TAX,
     note: 'Debt found on the portal',
     source: 'City hall portal',
-    status: ChecklistStatus.CONCERN,
   });
   await recordDebt(ports, actor, opportunity.id, {
     description: 'Unpaid tax',
@@ -47,10 +47,10 @@ async function addRecords(ports: Ports, actor: Person, opportunity: Opportunity)
     interestInCents: 0,
     kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
     payer: DebtPayer.BUYER,
+    paymentStatus: DebtPaymentStatus.ACTIVE_DEBT,
     principalInCents: DEBT_IN_CENTS,
     referenceDate: '2026-12-08',
     source: 'City hall portal',
-    status: DebtStatus.ACTIVE_DEBT,
     year: DEBT_YEAR,
   });
   await recordReview(ports, actor, opportunity.id, {
@@ -86,7 +86,7 @@ async function groupQueryCounts(lotCount: number): Promise<GroupQueryCounts> {
   for (const opportunity of await ports.opportunities.forGroup(group.id)) {
     await addRecords(ports, owner, opportunity);
     await castVote(ports, owner, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
-    await recordBid(ports, owner, opportunity.id, PLANNED_BID_IN_CENTS, BidStatus.PLANNED);
+    await recordBid(ports, owner, opportunity.id, PLANNED_BID_IN_CENTS, BidProgressStatus.PLANNED);
   }
   await runDailyJob(ports);
   return {
@@ -144,8 +144,8 @@ test('reads the latest vote of each person and every bid of each lot in a group'
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   await castVote(ports, second, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.AGAINST);
-  await recordBid(ports, first, opportunity.id, PLANNED_BID_IN_CENTS, BidStatus.PLANNED);
-  await recordBid(ports, first, opportunity.id, PLANNED_BID_IN_CENTS, BidStatus.PLACED);
+  await recordBid(ports, first, opportunity.id, PLANNED_BID_IN_CENTS, BidProgressStatus.PLANNED);
+  await recordBid(ports, first, opportunity.id, PLANNED_BID_IN_CENTS, BidProgressStatus.PLACED);
   const votes = await ports.votes.latestForGroup(opportunity.groupId, DecisionSubject.TRIAGE);
   expect(votes.get(opportunity.id)).toEqual(
     await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE),
@@ -156,9 +156,9 @@ test('reads the latest vote of each person and every bid of each lot in a group'
   ]);
   const bids = await ports.bids.forGroup(opportunity.groupId);
   expect(bids.get(opportunity.id)).toEqual(await ports.bids.forOpportunity(opportunity.id));
-  expect(bids.get(opportunity.id)?.map((bid) => bid.status)).toEqual([
-    BidStatus.PLANNED,
-    BidStatus.PLACED,
+  expect(bids.get(opportunity.id)?.map((bid) => bid.progressStatus)).toEqual([
+    BidProgressStatus.PLANNED,
+    BidProgressStatus.PLACED,
   ]);
 });
 

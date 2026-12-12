@@ -2,12 +2,15 @@ import type { BidTerms } from '#source/domain/bid';
 import { enumValue } from '#source/client/enums';
 import { parseCents, parseWholeNumber } from '#source/client/format';
 import { FormError, formText } from '#source/client/forms';
-import { BidProblem, BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProblem, BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 
 export function bidFrom(form: FormData): RequestedBid {
   const amountInCents = parseCents(formText(form, 'amount'));
-  const status = enumValue(Object.values(BidStatus), formText(form, 'status'));
-  if (amountInCents == null || status == null) {
+  const progressStatus = enumValue(
+    Object.values(BidProgressStatus),
+    formText(form, 'progressStatus'),
+  );
+  if (amountInCents == null || progressStatus == null) {
     throw new FormError(['bid']);
   }
   const depositText = formText(form, 'deposit');
@@ -22,7 +25,7 @@ export function bidFrom(form: FormData): RequestedBid {
   }
   return {
     amountInCents,
-    status,
+    progressStatus,
     terms: {
       depositInCents,
       paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, 'paymentMethod')),
@@ -33,6 +36,6 @@ export function bidFrom(form: FormData): RequestedBid {
 
 export type RequestedBid = {
   amountInCents: number;
-  status: BidStatus;
+  progressStatus: BidProgressStatus;
   terms: BidTerms;
 };

@@ -9,11 +9,12 @@ import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
 import {
-  BidStatus,
+  BidProblem,
+  BidProgressStatus,
   bidTermsProblems,
-  canChangeStatus,
+  canChangeProgressStatus,
   isAboveCeiling,
-  nextStatuses,
+  nextProgressStatuses,
   openBidTerms,
 } from '#source/domain/bid';
 import { calendarDateOf } from '#source/domain/calendar';
@@ -25,15 +26,15 @@ export async function recordBid(
   actor: Person,
   opportunityId: string,
   amountInCents: number,
-  status: BidStatus,
+  progressStatus: BidProgressStatus,
   terms: BidTerms = openBidTerms(),
 ): Promise<BidRecord> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
     throw new ValidationError(['amount']);
   }
-  if (status !== BidStatus.PLANNED && status !== BidStatus.PLACED) {
-    throw new ValidationError(['status']);
+  if (progressStatus !== BidProgressStatus.PLANNED && progressStatus !== BidProgressStatus.PLACED) {
+    throw new ValidationError([BidProblem.PROGRESS_STATUS]);
   }
   const problems = bidTermsProblems(terms);
   if (problems.length > 0) {
@@ -52,15 +53,15 @@ export async function recordBid(
     opportunityId: opportunity.id,
     paymentMethod: terms.paymentMethod,
     profitInCents: analysis.evaluation.result?.profitInCents ?? null,
+    progressStatus,
     stageNumber: terms.stageNumber,
-    status,
     updatedAt: now,
   };
   await ports.bids.add(bid);
   await ports.activities.add({
     createdAt: now,
     createdBy: actor.id,
-    detail: { amountInCents, status },
+    detail: { amountInCents, progressStatus },
     groupId: opportunity.groupId,
     isAutomatic: false,
     kind: ActivityKind.BID_RECORDED,
@@ -70,20 +71,20 @@ export async function recordBid(
   return { bid, isAboveCeiling: isAboveCeiling(amountInCents, ceilingInCents) };
 }
 
-export async function changeBidStatus(
+export async function changeBidProgressStatus(
   ports: Ports,
   actor: Person,
   opportunityId: string,
   bidId: string,
-  status: BidStatus,
+  progressStatus: BidProgressStatus,
 ): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const bids = await ports.bids.forOpportunity(opportunity.id);
   const bid = bids.find((item) => item.id === bidId) ?? null;
-  if (bid == null || !canChangeStatus(bid.status, status)) {
-    throw new ValidationError(['status']);
+  if (bid == null || !canChangeProgressStatus(bid.progressStatus, progressStatus)) {
+    throw new ValidationError([BidProblem.PROGRESS_STATUS]);
   }
-  await ports.bids.updateStatus(bid.id, status, ports.clock());
+  await ports.bids.updateProgressStatus(bid.id, progressStatus, ports.clock());
   await settleOpportunity(ports, opportunity);
 }
 
@@ -103,8 +104,11 @@ export async function editBid(
   if (!Number.isSafeInteger(change.amountInCents) || change.amountInCents <= 0) {
     throw new ValidationError(['amount']);
   }
-  if (change.status !== bid.status && !canChangeStatus(bid.status, change.status)) {
-    throw new ValidationError(['status']);
+  if (
+    change.progressStatus !== bid.progressStatus &&
+    !canChangeProgressStatus(bid.progressStatus, change.progressStatus)
+  ) {
+    throw new ValidationError([BidProblem.PROGRESS_STATUS]);
   }
   const problems = bidTermsProblems(change.terms);
   if (problems.length > 0) {
@@ -120,15 +124,15 @@ export async function editBid(
     depositInCents: change.terms.depositInCents,
     paymentMethod: change.terms.paymentMethod,
     profitInCents: analysis.evaluation.result?.profitInCents ?? null,
+    progressStatus: change.progressStatus,
     stageNumber: change.terms.stageNumber,
-    status: change.status,
     updatedAt: now,
   };
   await ports.bids.update(edited);
   await ports.activities.add({
     createdAt: now,
     createdBy: actor.id,
-    detail: { amountInCents: change.amountInCents, status: change.status },
+    detail: { amountInCents: change.amountInCents, progressStatus: change.progressStatus },
     groupId: opportunity.groupId,
     isAutomatic: false,
     kind: ActivityKind.BID_EDITED,
@@ -215,7 +219,7 @@ export function bidView(bid: Bid): BidView {
   return {
     ...bid,
     isAboveCeiling: isAboveCeiling(bid.amountInCents, bid.ceilingInCents),
-    nextStatuses: nextStatuses(bid.status),
+    nextProgressStatuses: nextProgressStatuses(bid.progressStatus),
     registeredOn: calendarDateOf(bid.createdAt),
   };
 }
@@ -227,7 +231,7 @@ export type BidRecord = {
 
 export type BidChange = {
   amountInCents: number;
-  status: BidStatus;
+  progressStatus: BidProgressStatus;
   terms: BidTerms;
 };
 
@@ -235,7 +239,7 @@ export type BidView = Bid & BidVerdict;
 
 type BidVerdict = {
   isAboveCeiling: boolean;
-  nextStatuses: readonly BidStatus[];
+  nextProgressStatuses: readonly BidProgressStatus[];
   registeredOn: string;
 };
 

@@ -10,7 +10,7 @@ import type {
   SettingsView,
   SettleView,
 } from '#source/contract/api';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { emptyListFilter } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
@@ -32,17 +32,17 @@ test('answers every refused API request with JSON problems', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const signedOut = await apiClient(ports, null).get('/api/groups');
-  expect(signedOut.status).toBe(HttpStatus.UNAUTHORIZED);
+  expect(signedOut.status).toBe(HttpResponseStatus.UNAUTHORIZED);
   await expect(signedOut.json()).resolves.toEqual({ problems: ['signed-out'] });
   const foreign = await client.post('/api/groups', { name: 'x' }, 'https://evil.example.test');
-  expect(foreign.status).toBe(HttpStatus.FORBIDDEN);
+  expect(foreign.status).toBe(HttpResponseStatus.FORBIDDEN);
   await expect(foreign.json()).resolves.toEqual({ problems: ['cross-origin'] });
   const unknown = await client.get('/api/nowhere');
-  expect(unknown.status).toBe(HttpStatus.MISSING);
+  expect(unknown.status).toBe(HttpResponseStatus.MISSING);
   await expect(unknown.json()).resolves.toEqual({ problems: ['missing'] });
   for (const body of ['not json', '[]', JSON.stringify({ name: 1 })]) {
     const broken = await client.post('/api/groups', body);
-    expect(broken.status).toBe(HttpStatus.BAD_REQUEST);
+    expect(broken.status).toBe(HttpResponseStatus.BAD_REQUEST);
     const error: ApiError = await broken.json();
     expect(error.problems).toEqual(['request-body']);
   }
@@ -50,13 +50,13 @@ test('answers every refused API request with JSON problems', async () => {
   await expect(blank.json()).resolves.toEqual({ problems: ['group-name'] });
   const groupPath = await newGroupPath(client);
   const stranger = await apiClient(ports, 'stranger@example.test').get(groupPath);
-  expect(stranger.status).toBe(HttpStatus.MISSING);
+  expect(stranger.status).toBe(HttpResponseStatus.MISSING);
 });
 
 test('creates a group and lists it with the person who asked', async () => {
   const client = apiClient(testPorts());
   const created = await client.post('/api/groups', { name: ' Partners ' });
-  expect(created.status).toBe(HttpStatus.CREATED);
+  expect(created.status).toBe(HttpResponseStatus.CREATED);
   const { group } = await jsonOf<CreatedGroup>(Promise.resolve(created));
   expect(group.name).toBe('Partners');
   const listed = await jsonOf<GroupsView>(client.get('/api/groups'));
@@ -85,7 +85,7 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     'list.csv',
   );
   const response = await client.get(`${groupPath}?kind=house&page=9`);
-  expect(response.status).toBe(HttpStatus.OK);
+  expect(response.status).toBe(HttpResponseStatus.OK);
   const view: GroupLotsView = await response.json();
   expect(view.group.id).toBe(groupId);
   expect(view.list.filter).toEqual({ ...emptyListFilter(), kinds: [PropertyKind.HOUSE] });

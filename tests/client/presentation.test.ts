@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   activityLabel,
-  bidStatusLabel,
+  bidProgressStatusLabel,
   bindingLabel,
   pipelineColumnLabel,
   pipelineRuleLabel,
@@ -37,7 +37,7 @@ import {
 } from '#source/client/format';
 import { RowProblem } from '#source/contract/list-import';
 import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared';
-import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 import { DecisionOutcome, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, SaleType } from '#source/domain/diligence';
@@ -59,7 +59,7 @@ function labelsOf<T extends string>(members: readonly T[], label: (member: T) =>
 test('names every member of every enum shown in the interface', () => {
   const labels = [
     ...labelsOf(Object.values(ActivityKind), activityLabel),
-    ...labelsOf(Object.values(BidStatus), bidStatusLabel),
+    ...labelsOf(Object.values(BidProgressStatus), bidProgressStatusLabel),
     ...labelsOf(Object.values(BindingLimit), bindingLabel),
     ...labelsOf(Object.values(PipelineColumn), pipelineColumnLabel),
     ...labelsOf(Object.values(PipelineColumn), pipelineRuleLabel),

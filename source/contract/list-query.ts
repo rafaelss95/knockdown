@@ -216,7 +216,7 @@ function memberNamed<T extends string>(members: readonly T[], text: string | nul
 }
 
 function statusesFrom(query: URLSearchParams): readonly LotStatus[] {
-  const statuses = lotStatuses.filter((status) =>
+  const statuses: readonly LotStatus[] = lotStatuses.filter((status: LotStatus) =>
     [query.getAll(ListQueryName.STATUS), query.getAll(ListQueryName.OLD_STATUS)]
       .flat()
       .includes(status),

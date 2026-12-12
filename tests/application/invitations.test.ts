@@ -12,7 +12,7 @@ import {
 import { groupsOf, signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
-import { DeliveryStatus, InvitationProblem } from '#source/domain/invitation';
+import { InvitationDeliveryStatus, InvitationProblem } from '#source/domain/invitation';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const MEMBER_COUNT = 2;
@@ -34,7 +34,7 @@ test('invites by e-mail, lists the invitation for the person, and lets the perso
   await expect(groupInvitations(ports, group.id)).resolves.toEqual([
     {
       createdAt: invitation.createdAt,
-      delivery: DeliveryStatus.UNSENT,
+      delivery: InvitationDeliveryStatus.UNSENT,
       email: 'claudio@example.test',
       id: invitation.id,
     },
@@ -113,12 +113,12 @@ test('lets the person decline and the admin cancel, and hides invitations of oth
   );
 });
 
-async function bounce(): Promise<DeliveryStatus> {
-  return DeliveryStatus.FAILED;
+async function bounce(): Promise<InvitationDeliveryStatus> {
+  return InvitationDeliveryStatus.FAILED;
 }
 
-async function deliver(): Promise<DeliveryStatus> {
-  return DeliveryStatus.DELIVERED;
+async function deliver(): Promise<InvitationDeliveryStatus> {
+  return InvitationDeliveryStatus.DELIVERED;
 }
 
 type Ported = {
@@ -133,9 +133,9 @@ test('keeps whether the invitation e-mail went out and lets an admin send it aga
   }
   const refused = { ...ports, notifier: { ...ports.notifier, sendInvitation: bounce } };
   const invitation = await inviteMember(refused, owner, group.id, 'ana@example.test');
-  expect(invitation.delivery).toBe(DeliveryStatus.FAILED);
+  expect(invitation.delivery).toBe(InvitationDeliveryStatus.FAILED);
   await expect(groupInvitations(ports, group.id)).resolves.toMatchObject([
-    { delivery: DeliveryStatus.FAILED, email: 'ana@example.test' },
+    { delivery: InvitationDeliveryStatus.FAILED, email: 'ana@example.test' },
   ]);
   const delivered = { ...ports, notifier: { ...ports.notifier, sendInvitation: deliver } };
   await expect(resendInvitation(delivered, partner, group.id, invitation.id)).rejects.toEqual(
@@ -143,7 +143,7 @@ test('keeps whether the invitation e-mail went out and lets an admin send it aga
   );
   await resendInvitation(delivered, owner, group.id, invitation.id);
   await expect(groupInvitations(ports, group.id)).resolves.toMatchObject([
-    { delivery: DeliveryStatus.DELIVERED },
+    { delivery: InvitationDeliveryStatus.DELIVERED },
   ]);
   await cancelInvitation(ports, owner, group.id, invitation.id);
   await expect(resendInvitation(delivered, owner, group.id, invitation.id)).rejects.toEqual(
@@ -153,5 +153,5 @@ test('keeps whether the invitation e-mail went out and lets an admin send it aga
     AbsentResourceError,
   );
   const silent = await inviteMember(ports, owner, group.id, 'bia@example.test');
-  expect(silent.delivery).toBe(DeliveryStatus.UNSENT);
+  expect(silent.delivery).toBe(InvitationDeliveryStatus.UNSENT);
 });

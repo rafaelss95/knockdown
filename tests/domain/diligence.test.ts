@@ -4,7 +4,7 @@ import {
   applicableAnswers,
   checklist,
   ChecklistItem,
-  ChecklistStatus,
+  ChecklistAnswerStatus,
   SaleType,
   specificItems,
 } from '#source/domain/diligence';
@@ -56,10 +56,10 @@ test('adds the items of each sale type', () => {
 
 test('keeps the answers to shared items and drops the items of another sale type', () => {
   const answer = (item: ChecklistItem): ChecklistAnswer => ({
+    answerStatus: ChecklistAnswerStatus.CONCERN,
     item,
     note: '',
     source: 'Property record',
-    status: ChecklistStatus.CONCERN,
   });
   const answers = [
     answer(ChecklistItem.COURT_CASE),

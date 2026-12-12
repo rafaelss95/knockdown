@@ -2,19 +2,19 @@ import { expect, test } from 'vitest';
 import {
   acceptanceLabel,
   activityLabel,
-  bidStatusLabel,
+  bidProgressStatusLabel,
   bindingLabel,
   pipelineColumnLabel,
   pipelineRuleLabel,
   checklistLabel,
-  checklistStatusLabel,
+  checklistAnswerStatusLabel,
   costGroupLabel,
   costKindLabel,
   dealChangeLabel,
   debtKindLabel,
   debtPayerLabel,
   debtPeriodLabel,
-  debtStatusLabel,
+  debtPaymentStatusLabel,
   decisionRuleLabel,
   decisionSubjectLabel,
   evidenceLabel,
@@ -40,11 +40,11 @@ import {
 } from '#source/client/copy';
 import { RowProblem } from '#source/contract/list-import';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
-import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
-import { DebtKind, DebtPayer, DebtPeriod, DebtStatus } from '#source/domain/debt';
+import { DebtKind, DebtPayer, DebtPeriod, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import {
   BindingLimit,
@@ -86,19 +86,19 @@ test('names every value of every list with its own label in words', () => {
   const problems = [
     labelProblems('acceptance', Acceptance, acceptanceLabel),
     labelProblems('activity', ActivityKind, activityLabel),
-    labelProblems('bid status', BidStatus, bidStatusLabel),
+    labelProblems('bid status', BidProgressStatus, bidProgressStatusLabel),
     labelProblems('binding limit', BindingLimit, bindingLabel),
     labelProblems('pipeline column', PipelineColumn, pipelineColumnLabel),
     labelProblems('pipeline rule', PipelineColumn, pipelineRuleLabel),
     labelProblems('checklist item', ChecklistItem, checklistLabel),
-    labelProblems('checklist status', ChecklistStatus, checklistStatusLabel),
+    labelProblems('checklist status', ChecklistAnswerStatus, checklistAnswerStatusLabel),
     labelProblems('cost group', CostGroup, costGroupLabel),
     labelProblems('cost kind', CostLineKind, costKindLabel),
     labelProblems('deal change', DealChange, dealChangeLabel),
     labelProblems('debt kind', DebtKind, debtKindLabel),
     labelProblems('debt payer', DebtPayer, debtPayerLabel),
     labelProblems('debt period', DebtPeriod, debtPeriodLabel),
-    labelProblems('debt status', DebtStatus, debtStatusLabel),
+    labelProblems('debt status', DebtPaymentStatus, debtPaymentStatusLabel),
     labelProblems('decision rule', DecisionRule, decisionRuleLabel),
     labelProblems('decision subject', DecisionSubject, decisionSubjectLabel),
     labelProblems('evidence', EvidenceClass, evidenceLabel),

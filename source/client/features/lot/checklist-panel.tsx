@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChecklistRequest, LotPageView } from '#source/contract/api';
 import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
 import { answerChecklist } from '#source/client/api/lots';
-import { checklistLabel, checklistStatusLabel, copy } from '#source/client/copy';
+import { checklistLabel, checklistAnswerStatusLabel, copy } from '#source/client/copy';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space } from '#source/client/design-system/layout';
@@ -14,11 +14,11 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import { checklist, ChecklistStatus } from '#source/domain/diligence';
+import { checklist, ChecklistAnswerStatus } from '#source/domain/diligence';
 
-const statusOptions = Object.values(ChecklistStatus).map((status) => ({
-  label: checklistStatusLabel(status),
-  value: status,
+const answerStatusOptions = Object.values(ChecklistAnswerStatus).map((answerStatus) => ({
+  label: checklistAnswerStatusLabel(answerStatus),
+  value: answerStatus,
 }));
 
 export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
@@ -44,11 +44,12 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
 function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
   const action = useViewAction<LotPageView>((view) => props.onView(view));
   const answer = (form: FormData): ChecklistRequest => ({
+    answerStatus:
+      enumValue(Object.values(ChecklistAnswerStatus), formText(form, 'answerStatus')) ??
+      ChecklistAnswerStatus.OPEN,
     item: props.entry.item,
     note: formText(form, 'note'),
     source: formText(form, 'source'),
-    status:
-      enumValue(Object.values(ChecklistStatus), formText(form, 'status')) ?? ChecklistStatus.OPEN,
   });
   return (
     <ListItem>
@@ -70,10 +71,10 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         }}
       >
         <SelectField
-          defaultValue={props.answer?.status ?? ChecklistStatus.OPEN}
-          label={copy.bidStatus}
-          name="status"
-          options={statusOptions}
+          defaultValue={props.answer?.answerStatus ?? ChecklistAnswerStatus.OPEN}
+          label={copy.bidProgressStatus}
+          name="answerStatus"
+          options={answerStatusOptions}
         />
         <TextField defaultValue={props.answer?.note ?? ''} label={copy.note} name="note" />
         <TextField defaultValue={props.answer?.source ?? ''} label={copy.source} name="source" />
@@ -84,7 +85,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
 
 function answerText(answer: ChecklistAnswer | null): string {
   const parts = [
-    checklistStatusLabel(answer?.status ?? ChecklistStatus.OPEN),
+    checklistAnswerStatusLabel(answer?.answerStatus ?? ChecklistAnswerStatus.OPEN),
     answer?.note ?? '',
     answer?.source ?? '',
   ];

@@ -5,7 +5,7 @@ import type { GroupBid } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
 import { editBid, undoBid } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import { bidProgressStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
@@ -56,7 +56,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
       setIsSaving(false);
     }
   };
-  const statuses = [bid.status, ...bid.nextStatuses];
+  const progressStatuses = [bid.progressStatus, ...bid.nextProgressStatuses];
   return (
     <RowActions>
       <FormDialog
@@ -81,10 +81,13 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         />
         <FieldRow>
           <SelectField
-            defaultValue={bid.status}
-            label={copy.bidStatus}
-            name="status"
-            options={statuses.map((status) => ({ label: bidStatusLabel(status), value: status }))}
+            defaultValue={bid.progressStatus}
+            label={copy.bidProgressStatus}
+            name="progressStatus"
+            options={progressStatuses.map((progressStatus) => ({
+              label: bidProgressStatusLabel(progressStatus),
+              value: progressStatus,
+            }))}
           />
           <SelectField
             defaultValue={bid.stageNumber == null ? '' : String(bid.stageNumber)}

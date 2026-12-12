@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { dependencies, keyFetcher } from '#source/infrastructure/composition';
 import worker from '#source/infrastructure/worker';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
@@ -20,8 +20,8 @@ test('signs the development person in only on localhost', async () => {
     context,
   );
   expect({ local: local.status, remote: remote.status }).toEqual({
-    local: HttpStatus.OK,
-    remote: HttpStatus.UNAUTHORIZED,
+    local: HttpResponseStatus.OK,
+    remote: HttpResponseStatus.UNAUTHORIZED,
   });
 });
 

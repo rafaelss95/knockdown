@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { LotPageView } from '#source/contract/api';
-import { bidStatusLabel, copy, lotNumberText } from '#source/client/copy';
-import { BidStatus } from '#source/domain/bid';
+import { bidProgressStatusLabel, copy, lotNumberText } from '#source/client/copy';
+import { BidProgressStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -48,7 +48,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
     amountInCents: HIGH_BID_IN_CENTS,
     isConfirmed: true,
-    status: 'placed',
+    progressStatus: 'placed',
     terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
   });
   cleanup();
@@ -56,7 +56,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });
   const row = link.closest('tr');
   expect(row).toHaveTextContent('R$ 120.000,00');
-  expect(row).toHaveTextContent(bidStatusLabel(BidStatus.PLACED));
+  expect(row).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.PLACED));
   expect(row).toHaveTextContent(copy.bidAboveCeiling);
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -64,7 +64,10 @@ test('lists no bid at first and then the bids of the group with my share', async
   fireEvent.input(within(edit).getByLabelText('Lance (R$)'), {
     target: { value: '110.000,00' },
   });
-  await chooseOption(within(edit).getByLabelText(copy.bidStatus), bidStatusLabel(BidStatus.WON));
+  await chooseOption(
+    within(edit).getByLabelText(copy.bidProgressStatus),
+    bidProgressStatusLabel(BidProgressStatus.WON),
+  );
   fireEvent.click(within(edit).getByRole('button', { name: copy.save }));
   await waitFor(() => {
     expect(
@@ -74,27 +77,30 @@ test('lists no bid at first and then the bids of the group with my share', async
   await waitFor(() => {
     expect(
       screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr'),
-    ).toHaveTextContent(bidStatusLabel(BidStatus.WON));
+    ).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.WON));
   });
   const second = await jsonOf<LotPageView>(
     apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
       amountInCents: HIGH_BID_IN_CENTS,
       isConfirmed: true,
-      status: 'planned',
+      progressStatus: 'planned',
       terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
     }),
   );
-  const planned = second.bids.find((bid) => bid.status === 'planned');
+  const planned = second.bids.find((bid) => bid.progressStatus === 'planned');
   await apiClient(ports, FIRST_EMAIL).post(
-    `/api/opportunities/${opportunity.id}/bids/${planned?.id ?? ''}/status`,
-    { status: 'withdrawn' },
+    `/api/opportunities/${opportunity.id}/bids/${planned?.id ?? ''}/progress-status`,
+    { progressStatus: 'withdrawn' },
   );
   cleanup();
   openApplication(`/groups/${opportunity.groupId}/bids`);
-  await expect(screen.findByText(bidStatusLabel(BidStatus.WITHDRAWN))).resolves.toBeVisible();
+  await expect(
+    screen.findByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN)),
+  ).resolves.toBeVisible();
   fireEvent.click(
     within(
-      screen.getByText(bidStatusLabel(BidStatus.WITHDRAWN)).closest('tr') ?? document.body,
+      screen.getByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN)).closest('tr') ??
+        document.body,
     ).getByRole('button', {
       name: copy.remove,
     }),
@@ -105,7 +111,7 @@ test('lists no bid at first and then the bids of the group with my share', async
     }),
   );
   await waitFor(() => {
-    expect(screen.queryByText(bidStatusLabel(BidStatus.WITHDRAWN))).toBeNull();
+    expect(screen.queryByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN))).toBeNull();
   });
   const current = screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr');
   fireEvent.click(within(current ?? document.body).getByRole('button', { name: copy.remove }));
@@ -120,7 +126,7 @@ test('shows each bid as a lot card with its status beside the lot number', async
   await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
     amountInCents: HIGH_BID_IN_CENTS,
     isConfirmed: true,
-    status: 'placed',
+    progressStatus: 'placed',
     terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
   });
   openApplication(`/groups/${opportunity.groupId}/bids`);
@@ -128,9 +134,9 @@ test('shows each bid as a lot card with its status beside the lot number', async
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });
   const card = link.closest('li') ?? document.body;
   expect(within(card).getByText(copy.photoMissing)).toBeVisible();
-  const status = within(card).getByText(bidStatusLabel(BidStatus.PLACED));
+  const progressStatus = within(card).getByText(bidProgressStatusLabel(BidProgressStatus.PLACED));
   const number = within(card).getByText(lotNumberText(opportunity.lot.sourceIdentifier));
-  expect(status.closest('.stack')).toBe(number.closest('.stack'));
+  expect(progressStatus.closest('.stack')).toBe(number.closest('.stack'));
   expect(card).toHaveTextContent(copy.bidAboveCeiling);
   expect(within(card).getByRole('button', { name: copy.remove })).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

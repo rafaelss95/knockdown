@@ -7,7 +7,7 @@ import { Alignment, Stack } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { ReadingState } from '#source/client/listing-reading';
-import { ListingReadingStatus } from '#source/domain/listing-reading';
+import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 
 const PASTE_ROW_COUNT = 3;
 
@@ -20,7 +20,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
   return (
     <FormSection isTitleHidden title={copy.readingTitle}>
       <LiveRegion isVisible>{note}</LiveRegion>
-      {isPasteShown(reading.status()) ? (
+      {isPasteShown(reading.resultStatus()) ? (
         <>
           <TextAreaField
             label={copy.readingPasteLabel}
@@ -45,13 +45,13 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
   );
 }
 
-function isPasteShown(status: ListingReadingStatus | null): boolean {
-  switch (status) {
-    case ListingReadingStatus.EMPTY:
-    case ListingReadingStatus.FAILED:
+function isPasteShown(resultStatus: ListingReadingResultStatus | null): boolean {
+  switch (resultStatus) {
+    case ListingReadingResultStatus.EMPTY:
+    case ListingReadingResultStatus.FAILED:
     case null:
       return true;
-    case ListingReadingStatus.READ:
+    case ListingReadingResultStatus.READ:
       return false;
   }
 }
@@ -69,12 +69,12 @@ function readingText(reading: ListingReading): string | null {
   if (isReading(reading.state())) {
     return copy.readingNow;
   }
-  switch (reading.status()) {
-    case ListingReadingStatus.EMPTY:
+  switch (reading.resultStatus()) {
+    case ListingReadingResultStatus.EMPTY:
       return copy.readingEmpty;
-    case ListingReadingStatus.FAILED:
+    case ListingReadingResultStatus.FAILED:
       return copy.readingFailed;
-    case ListingReadingStatus.READ:
+    case ListingReadingResultStatus.READ:
       return filledFromReadingText(
         reading.suggestions().length,
         reading.isFromText() ? copy.textSourceName : copy.linkSourceName,

@@ -7,7 +7,7 @@ import { importFileRoutes } from '#source/adapters/http/api/import-file-routes';
 import { lotRoutes } from '#source/adapters/http/api/lot-routes';
 import { personRoutes } from '#source/adapters/http/api/person-routes';
 import { placeRoutes } from '#source/adapters/http/api/place-routes';
-import { HttpStatus, jsonResponse } from '#source/adapters/http/responses';
+import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/responses';
 import { matchRoute } from '#source/adapters/http/router';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { signIn } from '#source/application/people';
@@ -34,31 +34,34 @@ export async function handleApiRequest(
   ports: Ports,
 ): Promise<Response> {
   if (email == null) {
-    return problemResponse(HttpStatus.UNAUTHORIZED, [ApiProblem.SIGNED_OUT]);
+    return problemResponse(HttpResponseStatus.UNAUTHORIZED, [ApiProblem.SIGNED_OUT]);
   }
   if (request.method === HttpMethod.POST && request.headers.get('Origin') !== url.origin) {
-    return problemResponse(HttpStatus.FORBIDDEN, [ApiProblem.CROSS_ORIGIN]);
+    return problemResponse(HttpResponseStatus.FORBIDDEN, [ApiProblem.CROSS_ORIGIN]);
   }
   const match = matchRoute(routes, request.method, url.pathname);
   if (match == null) {
-    return problemResponse(HttpStatus.MISSING, [ApiProblem.MISSING]);
+    return problemResponse(HttpResponseStatus.MISSING, [ApiProblem.MISSING]);
   }
   try {
     const actor = await signIn(ports, email);
     return await match.handler({ actor, parameters: match.parameters, ports, request, url });
   } catch (error) {
     if (error instanceof AbsentResourceError) {
-      return problemResponse(HttpStatus.MISSING, [ApiProblem.MISSING]);
+      return problemResponse(HttpResponseStatus.MISSING, [ApiProblem.MISSING]);
     }
     if (error instanceof ValidationError) {
-      return problemResponse(HttpStatus.BAD_REQUEST, error.problems);
+      return problemResponse(HttpResponseStatus.BAD_REQUEST, error.problems);
     }
     console.error(error);
-    return problemResponse(HttpStatus.SERVER_ERROR, [ApiProblem.FAILED]);
+    return problemResponse(HttpResponseStatus.SERVER_ERROR, [ApiProblem.FAILED]);
   }
 }
 
-function problemResponse(status: HttpStatus, problems: readonly string[]): Response {
+function problemResponse(
+  responseStatus: HttpResponseStatus,
+  problems: readonly string[],
+): Response {
   const body: ApiError = { problems };
-  return jsonResponse(body, status);
+  return jsonResponse(body, responseStatus);
 }

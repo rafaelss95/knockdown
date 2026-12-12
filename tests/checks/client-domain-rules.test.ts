@@ -11,13 +11,13 @@ test('lets the client take enums, types, and constants from the domain but not i
   const root = writeTree({
     'source/client/features/bids/new-bid.tsx': [
       "import type { Bid } from '#source/domain/bid';",
-      "import { BidStatus, bidLimit, isAboveCeiling, type BidTerms } from '#source/domain/bid';",
-      'export const view = [BidStatus.PLACED, bidLimit, isAboveCeiling];',
+      "import { BidProgressStatus, bidLimit, isAboveCeiling, type BidTerms } from '#source/domain/bid';",
+      'export const view = [BidProgressStatus.PLACED, bidLimit, isAboveCeiling];',
     ].join('\n'),
     'source/domain/bid.ts': [
-      "export enum BidStatus { PLACED = 'placed' }",
+      "export enum BidProgressStatus { PLACED = 'placed' }",
       'export const bidLimit = 3;',
-      'export type Bid = { status: BidStatus };',
+      'export type Bid = { progressStatus: BidProgressStatus };',
       'export type BidTerms = { limit: number };',
       'export function isAboveCeiling(): boolean { return true; }',
     ].join('\n'),
@@ -27,11 +27,11 @@ test('lets the client take enums, types, and constants from the domain but not i
   ]);
   expect(
     clientDomainProblems(root, {
-      'source/client/features/bids/new-bid.tsx': ['isAboveCeiling', 'nextStatuses'],
+      'source/client/features/bids/new-bid.tsx': ['isAboveCeiling', 'nextProgressStatuses'],
       'source/client/gone.ts': ['bidLimit'],
     }),
   ).toEqual([
-    'source/client/features/bids/new-bid.tsx no longer calls nextStatuses; take it off the client domain migration list',
+    'source/client/features/bids/new-bid.tsx no longer calls nextProgressStatuses; take it off the client domain migration list',
   ]);
   expect(missingMigrationFiles(root, { 'source/client/gone.ts': ['bidLimit'] })).toEqual([
     'source/client/gone.ts does not exist; take it off the client domain migration list',

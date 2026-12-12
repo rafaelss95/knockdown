@@ -2,7 +2,7 @@ import type { Person, Ports } from '#source/application/ports';
 import type { ListingSuggestion } from '#source/domain/listing-reading';
 import { requireGroup } from '#source/application/access';
 import { ValidationError } from '#source/application/validation-error';
-import { ListingReadingStatus, listingSuggestions } from '#source/domain/listing-reading';
+import { ListingReadingResultStatus, listingSuggestions } from '#source/domain/listing-reading';
 
 const privateHost =
   /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|\[?::1\]?$|0\.)/u;
@@ -22,13 +22,14 @@ export async function readListing(
     }
     const page = await ports.listingPages.text(link);
     if (page == null) {
-      return { status: ListingReadingStatus.FAILED, suggestions: [] };
+      return { resultStatus: ListingReadingResultStatus.FAILED, suggestions: [] };
     }
     text = page;
   }
   const suggestions = listingSuggestions(text);
   return {
-    status: suggestions.length === 0 ? ListingReadingStatus.EMPTY : ListingReadingStatus.READ,
+    resultStatus:
+      suggestions.length === 0 ? ListingReadingResultStatus.EMPTY : ListingReadingResultStatus.READ,
     suggestions,
   };
 }
@@ -44,7 +45,7 @@ function publicLink(text: string): string | null {
 }
 
 export type ListingReading = {
-  status: ListingReadingStatus;
+  resultStatus: ListingReadingResultStatus;
   suggestions: readonly ListingSuggestion[];
 };
 

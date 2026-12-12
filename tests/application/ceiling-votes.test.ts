@@ -5,7 +5,7 @@ import { createOpportunity } from '#source/application/opportunities';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling, castVote, groupDecisions } from '#source/application/votes';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice, VoteProblem } from '#source/domain/decision';
 import { MemberRole } from '#source/domain/group';
 import { LotSource } from '#source/domain/lot';
@@ -70,7 +70,7 @@ test('freezes the group ceiling the members approved and judges bids against it'
     first,
     opportunity.id,
     ABOVE_CEILING_IN_CENTS,
-    BidStatus.PLANNED,
+    BidProgressStatus.PLANNED,
   );
   expect(bid).toMatchObject({
     bid: { ceilingInCents: GROUP_CEILING_IN_CENTS },

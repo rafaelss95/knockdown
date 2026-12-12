@@ -471,7 +471,7 @@ test('shows on the imports page whether the CAIXA list could be downloaded', asy
   await runDailyJob({
     ...worker.ports,
     listProbe: {
-      check: async (state) => ({ isAvailable: state === 'TO', status: REFUSED_STATUS }),
+      check: async (state) => ({ httpStatus: REFUSED_STATUS, isAvailable: state === 'TO' }),
     },
   });
   openApplication(importPath(groupId));

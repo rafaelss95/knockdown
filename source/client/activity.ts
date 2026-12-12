@@ -3,7 +3,7 @@ import {
   pipelineColumnLabel,
   comparableReachLabel,
   checklistLabel,
-  checklistStatusLabel,
+  checklistAnswerStatusLabel,
   copy,
   dealChangeLabel,
   debtKindLabel,
@@ -28,7 +28,7 @@ import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contra
 import { ComparableReach } from '#source/domain/comparable';
 import { DebtKind, DebtPayer } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import { ListingField } from '#source/domain/listing-reading';
@@ -62,7 +62,12 @@ function detailParts(activity: Activity): string[] {
     case ActivityKind.CHECKLIST_ANSWERED:
       return [
         labelOf(activity, 'item', Object.values(ChecklistItem), checklistLabel),
-        labelOf(activity, 'status', Object.values(ChecklistStatus), checklistStatusLabel),
+        labelOf(
+          activity,
+          'answerStatus',
+          Object.values(ChecklistAnswerStatus),
+          checklistAnswerStatusLabel,
+        ),
         textOf(activity, 'source'),
       ];
     case ActivityKind.COMPARABLE_ADDED:
@@ -118,7 +123,7 @@ function detailParts(activity: Activity): string[] {
         textOf(activity, 'state'),
         countOf(activity, 'isAvailable') === 1
           ? copy.listAvailable
-          : `${copy.listRefused} (${String(countOf(activity, 'status'))})`,
+          : `${copy.listRefused} (${String(countOf(activity, 'httpStatus'))})`,
       ];
     case ActivityKind.LIST_IMPORTED:
       return [

@@ -14,7 +14,7 @@ import {
   parseNewGroupRequest,
   parseVoteRequest,
 } from '#source/contract/requests';
-import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import { DebtKind, DebtPayer, DebtProblem, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { SelectionProblem } from '#source/domain/lot-selection';
 import { PipelineColumn } from '#source/domain/pipeline';
@@ -71,7 +71,11 @@ test('refuses bodies of the wrong shape with the problems the API answers', () =
   expect(problemsOf(() => parseFileRequest({}))).toEqual([FILE_PROBLEM]);
   expect(problemsOf(() => parseMoveRequest({ to: 'nowhere' }))).toEqual(['column']);
   expect(problemsOf(() => parseVoteRequest({ choice: VoteChoice.FOR }))).toEqual(['vote']);
-  const debt = { kind: DebtKind.CONDOMINIUM, payer: DebtPayer.BUYER, status: DebtStatus.OPEN };
+  const debt = {
+    kind: DebtKind.CONDOMINIUM,
+    payer: DebtPayer.BUYER,
+    paymentStatus: DebtPaymentStatus.OPEN,
+  };
   expect(problemsOf(() => parseDebtRequest({ ...debt, kind: 'unknown-kind' }))).toEqual(['debt']);
   expect(problemsOf(() => parseDebtRequest(debt))).toEqual([DebtProblem.AMOUNTS]);
   expect(carriedProblems(new Error('x'))).toBeNull();

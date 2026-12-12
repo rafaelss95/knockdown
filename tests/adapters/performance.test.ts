@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { developmentAuthentication } from '#source/adapters/access/authentication';
 import { handleRequest } from '#source/adapters/http/application-handler';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { importLots } from '#source/application/list-import';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
@@ -18,7 +18,7 @@ async function fastestRender(ports: Ports, path: string): Promise<number> {
     const started = performance.now();
     const response = await handleRequest(new Request(`http://localhost${path}`), dependencies);
     await response.text();
-    expect(response.status).toBe(HttpStatus.OK);
+    expect(response.status).toBe(HttpResponseStatus.OK);
     durations.push(performance.now() - started);
   }
   return Math.min(...durations);

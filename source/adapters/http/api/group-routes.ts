@@ -20,7 +20,7 @@ import { readCaixaRows } from '#source/adapters/caixa/caixa-list';
 import { parameter } from '#source/adapters/http/api/api-context';
 import { jsonValue } from '#source/adapters/http/api/json-body';
 import { finishedListFromJson, listPartFrom, partResult } from '#source/adapters/http/list-parts';
-import { HttpStatus, jsonResponse } from '#source/adapters/http/responses';
+import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/responses';
 import { route } from '#source/adapters/http/router';
 import { isGroupAdmin } from '#source/application/access';
 import { assumedLotCount } from '#source/application/analysis';
@@ -136,7 +136,7 @@ async function newGroup(context: ApiContext): Promise<Response> {
   const view: CreatedGroup = {
     group: await createGroup(context.ports, context.actor, request.name),
   };
-  return jsonResponse(view, HttpStatus.CREATED);
+  return jsonResponse(view, HttpResponseStatus.CREATED);
 }
 
 async function groupLots(context: ApiContext): Promise<Response> {
@@ -147,7 +147,9 @@ async function groupLots(context: ApiContext): Promise<Response> {
     context.ports,
     context.actor,
     groupId,
-    lotStatuses.filter((status) => status === LotStatus.ACTIVE || filter.statuses.includes(status)),
+    lotStatuses.filter(
+      (status: LotStatus) => status === LotStatus.ACTIVE || filter.statuses.includes(status),
+    ),
   );
   const activeItems = items.filter((item) => item.archive == null);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);
@@ -302,7 +304,7 @@ async function newLot(context: ApiContext): Promise<Response> {
       { noticeLink: '', propertyRecordLink: '' },
     ),
   };
-  return jsonResponse(view, HttpStatus.CREATED);
+  return jsonResponse(view, HttpResponseStatus.CREATED);
 }
 
 async function importPart(context: ApiContext): Promise<Response> {

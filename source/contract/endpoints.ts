@@ -1,7 +1,7 @@
 import type {
   AssumptionsRequest,
   BidRequest,
-  BidStatusRequest,
+  BidProgressStatusRequest,
   BidsView,
   ChecklistRequest,
   CitiesView,
@@ -61,7 +61,7 @@ import type { EmptyRequest, FileRequest } from '#source/contract/requests';
 import {
   parseAssumptionsRequest,
   parseBidRequest,
-  parseBidStatusRequest,
+  parseBidProgressStatusRequest,
   parseChecklistRequest,
   parseClassifyRequest,
   parseComparableRequest,
@@ -129,9 +129,9 @@ export const endpoints = {
     '/api/opportunities/:opportunityId/votes',
     parseVoteRequest,
   ),
-  changeBidStatus: post<BidStatusRequest, LotPageView>()(
-    '/api/opportunities/:opportunityId/bids/:bidId/status',
-    parseBidStatusRequest,
+  changeBidProgressStatus: post<BidProgressStatusRequest, LotPageView>()(
+    '/api/opportunities/:opportunityId/bids/:bidId/progress-status',
+    parseBidProgressStatusRequest,
   ),
   changeRole: post<RoleRequest, SettingsView>()(
     '/api/groups/:groupId/members/:personId/role',

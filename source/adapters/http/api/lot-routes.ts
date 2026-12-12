@@ -11,7 +11,7 @@ import { jsonValue } from '#source/adapters/http/api/json-body';
 import { costsCsvResponse } from '#source/adapters/http/costs-csv';
 import { jsonResponse } from '#source/adapters/http/responses';
 import { route } from '#source/adapters/http/router';
-import { changeBidStatus, editBid, recordBid, undoBid } from '#source/application/bids';
+import { changeBidProgressStatus, editBid, recordBid, undoBid } from '#source/application/bids';
 import {
   addComparable,
   removeComparable,
@@ -41,7 +41,7 @@ import { castVote } from '#source/application/votes';
 import { endpoints } from '#source/contract/endpoints';
 import {
   parseBidRequest,
-  parseBidStatusRequest,
+  parseBidProgressStatusRequest,
   parseChecklistRequest,
   parseComparableRequest,
   parseCostLineRequest,
@@ -92,7 +92,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.chooseShareMode, shareMode),
   route(endpoints.saveDealTerms, dealTerms),
   route(endpoints.placeBid, bid),
-  route(endpoints.changeBidStatus, bidStatus),
+  route(endpoints.changeBidProgressStatus, bidProgressStatus),
   route(endpoints.undoBid, bidUndo),
   route(endpoints.editBid, bidEdit),
 ];
@@ -318,20 +318,20 @@ async function bid(context: ApiContext): Promise<Response> {
     context.actor,
     opportunityIdOf(context),
     request.amountInCents,
-    request.status,
+    request.progressStatus,
     request.terms,
   );
   return jsonResponse(await lotView(context, null));
 }
 
-async function bidStatus(context: ApiContext): Promise<Response> {
-  const request = parseBidStatusRequest(await jsonValue(context.request));
-  await changeBidStatus(
+async function bidProgressStatus(context: ApiContext): Promise<Response> {
+  const request = parseBidProgressStatusRequest(await jsonValue(context.request));
+  await changeBidProgressStatus(
     context.ports,
     context.actor,
     opportunityIdOf(context),
     parameter(context, 'bidId'),
-    request.status,
+    request.progressStatus,
   );
   return jsonResponse(await lotView(context, null));
 }
@@ -345,7 +345,7 @@ async function bidEdit(context: ApiContext): Promise<Response> {
     parameter(context, 'bidId'),
     {
       amountInCents: request.amountInCents,
-      status: request.status,
+      progressStatus: request.progressStatus,
       terms: request.terms,
     },
   );

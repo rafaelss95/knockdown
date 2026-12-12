@@ -1,6 +1,6 @@
 import type {
   BidRequest,
-  BidStatusRequest,
+  BidProgressStatusRequest,
   ChecklistRequest,
   ComparableRequest,
   CostLineRequest,
@@ -200,12 +200,12 @@ export async function placeBid(opportunityId: string, request: BidRequest): Prom
   return callApi(endpoints.placeBid, { body: request, parameters: { opportunityId } });
 }
 
-export async function changeBidStatus(
+export async function changeBidProgressStatus(
   opportunityId: string,
   bidId: string,
-  request: BidStatusRequest,
+  request: BidProgressStatusRequest,
 ): Promise<LotPageView> {
-  return callApi(endpoints.changeBidStatus, {
+  return callApi(endpoints.changeBidProgressStatus, {
     body: request,
     parameters: { bidId, opportunityId },
   });

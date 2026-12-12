@@ -5,7 +5,7 @@ import { copy } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
-import { DeliveryStatus } from '#source/domain/invitation';
+import { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, openAlertDialog, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -193,7 +193,7 @@ test('opens the invitation form for an admin who follows an invite link', async 
 
 test('warns when the invitation e-mail came back and sends it again', async () => {
   const ports = testPorts();
-  let delivery = DeliveryStatus.FAILED;
+  let delivery = InvitationDeliveryStatus.FAILED;
   const worker = serveLocalWorker({
     ...ports,
     notifier: { ...ports.notifier, sendInvitation: async () => delivery },
@@ -207,7 +207,7 @@ test('warns when the invitation e-mail came back and sends it again', async () =
       'O e-mail para claudio@example.test voltou. Confira o endereço ou convide de novo.',
     ),
   ).resolves.toBeVisible();
-  delivery = DeliveryStatus.DELIVERED;
+  delivery = InvitationDeliveryStatus.DELIVERED;
   fireEvent.click(screen.getByRole('button', { name: copy.resendInvitation }));
   await waitFor(() => {
     expect(screen.queryByText(/voltou\. Confira o endereço/u)).toBeNull();

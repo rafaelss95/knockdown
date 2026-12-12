@@ -6,9 +6,9 @@ import { answerChecklistItem, recordReview } from '#source/application/diligence
 import { addGroupMember, saveDecisionRule } from '#source/application/people';
 import { activityFeed } from '#source/application/pipeline-moves';
 import { ActivityKind } from '#source/domain/activity';
-import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt';
+import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { Profession } from '#source/domain/review';
 import { referenceDeal } from '#tests/support/deal-setup';
@@ -24,10 +24,10 @@ test('records who changed each part of a lot and keeps what a member removed', a
     return;
   }
   await answerChecklistItem(ports, first, opportunity.id, {
+    answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.OCCUPANCY,
     note: 'Occupied by the former owner',
     source: 'Auction notice',
-    status: ChecklistStatus.CONCERN,
   });
   await recordReview(ports, first, opportunity.id, {
     profession: Profession.LAWYER,
@@ -43,10 +43,10 @@ test('records who changed each part of a lot and keeps what a member removed', a
     interestInCents: 0,
     kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
     payer: DebtPayer.BUYER,
+    paymentStatus: DebtPaymentStatus.OPEN,
     principalInCents: DEBT_IN_CENTS,
     referenceDate: '2026-12-08',
     source: 'City hall portal',
-    status: DebtStatus.OPEN,
     year: DEBT_YEAR,
   });
   await removeDebt(ports, first, opportunity.id, debt.id);

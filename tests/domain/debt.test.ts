@@ -9,7 +9,7 @@ import {
   debtPeriod,
   DebtProblem,
   debtProblems,
-  DebtStatus,
+  DebtPaymentStatus,
   debtTotalInCents,
   hasPropertyTaxDebt,
 } from '#source/domain/debt';
@@ -31,10 +31,10 @@ function propertyTax(overrides: Partial<Debt> = {}): Debt {
     interestInCents: INTEREST_IN_CENTS,
     kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
     payer: DebtPayer.BUYER,
+    paymentStatus: DebtPaymentStatus.ACTIVE_DEBT,
     principalInCents: PRINCIPAL_IN_CENTS,
     referenceDate: '2026-12-08',
     source: 'City hall portal',
-    status: DebtStatus.ACTIVE_DEBT,
     year: TAX_YEAR,
     ...overrides,
   };

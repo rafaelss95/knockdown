@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Digest, DigestAuction } from '#source/application/ports';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
-import { DeliveryStatus } from '#source/domain/invitation';
+import { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { Verdict } from '#source/domain/verdict';
 
 const BID_IN_CENTS = 7_855_678;
@@ -122,11 +122,13 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
     { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
   );
   const mail = { groupName: 'Exemplo', inviterName: 'Teresa', recipient: 'ana@example.test' };
-  await expect(notifier.sendInvitation(mail)).resolves.toBe(DeliveryStatus.DELIVERED);
+  await expect(notifier.sendInvitation(mail)).resolves.toBe(InvitationDeliveryStatus.DELIVERED);
   await expect(
     notifier.sendInvitation({ ...mail, recipient: 'refused@example.test' }),
-  ).resolves.toBe(DeliveryStatus.FAILED);
-  await expect(silentNotifier().sendInvitation(mail)).resolves.toBe(DeliveryStatus.UNSENT);
+  ).resolves.toBe(InvitationDeliveryStatus.FAILED);
+  await expect(silentNotifier().sendInvitation(mail)).resolves.toBe(
+    InvitationDeliveryStatus.UNSENT,
+  );
   expect(sent).toEqual([
     {
       subject: 'Knockdown · Convite para o grupo Exemplo',

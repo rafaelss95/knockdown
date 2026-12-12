@@ -4,8 +4,8 @@ import type { RequestedBid } from '#source/client/features/common/bid-form';
 import type { LotPageView } from '#source/contract/api';
 import type { BidView, LotAnalysis } from '#source/contract/shared';
 import type { BidTerms } from '#source/domain/bid';
-import { changeBidStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
-import { bidStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
+import { changeBidProgressStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
+import { bidProgressStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
@@ -30,13 +30,15 @@ import { bidFrom } from '#source/client/features/common/bid-form';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField, formatMoney } from '#source/client/format';
 import { submittedForm } from '#source/client/forms';
-import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;
-const statusOptions = [BidStatus.PLANNED, BidStatus.PLACED].map((status) => ({
-  label: bidStatusLabel(status),
-  value: status,
-}));
+const progressStatusOptions = [BidProgressStatus.PLANNED, BidProgressStatus.PLACED].map(
+  (progressStatus) => ({
+    label: bidProgressStatusLabel(progressStatus),
+    value: progressStatus,
+  }),
+);
 const paymentOptions = [
   { label: copy.blankChoice, value: '' },
   ...Object.values(PaymentMethod).map((method) => ({
@@ -45,15 +47,15 @@ const paymentOptions = [
   })),
 ];
 
-function needsConfirmation(status: BidStatus): boolean {
-  switch (status) {
-    case BidStatus.LOST:
-    case BidStatus.OUTBID:
-    case BidStatus.PLANNED:
-    case BidStatus.WITHDRAWN:
-    case BidStatus.WON:
+function needsConfirmation(progressStatus: BidProgressStatus): boolean {
+  switch (progressStatus) {
+    case BidProgressStatus.LOST:
+    case BidProgressStatus.OUTBID:
+    case BidProgressStatus.PLANNED:
+    case BidProgressStatus.WITHDRAWN:
+    case BidProgressStatus.WON:
       return false;
-    case BidStatus.PLACED:
+    case BidProgressStatus.PLACED:
       return true;
   }
 }
@@ -67,7 +69,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
     let isPlaced = false;
     const isDone = await action.attempt(async () => {
       const bid = bidFrom(form);
-      if (needsConfirmation(bid.status)) {
+      if (needsConfirmation(bid.progressStatus)) {
         const view = await loadLotAtBid(opportunityId, bid.amountInCents);
         setPending({ ...bid, analysis: view.analysis });
         return;
@@ -82,7 +84,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
       placeBid(opportunityId, {
         amountInCents: bid.amountInCents,
         isConfirmed: true,
-        status: BidStatus.PLACED,
+        progressStatus: BidProgressStatus.PLACED,
         terms: bid.terms,
       }),
     );
@@ -156,8 +158,12 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               bid={bid}
               isBusy={listAction.isSaving()}
               key={bid.id}
-              onStatus={(status) =>
-                listAction.run(async () => changeBidStatus(opportunityId, bid.id, { status }))
+              onProgressStatusChange={(progressStatus) =>
+                listAction.run(async () =>
+                  changeBidProgressStatus(opportunityId, bid.id, {
+                    progressStatus,
+                  }),
+                )
               }
               onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
             />
@@ -188,10 +194,10 @@ function BidFields(props: BidFieldsProps): ReactNode {
       />
       <FieldRow>
         <SelectField
-          defaultValue={BidStatus.PLANNED}
-          label={copy.bidStatus}
-          name="status"
-          options={statusOptions}
+          defaultValue={BidProgressStatus.PLANNED}
+          label={copy.bidProgressStatus}
+          name="progressStatus"
+          options={progressStatusOptions}
         />
         <SelectField
           defaultValue={upcomingStageNumber == null ? '' : String(upcomingStageNumber)}
@@ -261,7 +267,8 @@ function BidItem(props: BidItemProps): ReactNode {
         <Stack gap={Space.XXSMALL} isGrowing>
           <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
             <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
-              {formatMoney(props.bid.amountInCents)} · {bidStatusLabel(props.bid.status)}
+              {formatMoney(props.bid.amountInCents)} ·{' '}
+              {bidProgressStatusLabel(props.bid.progressStatus)}
             </Text>
             {props.bid.isAboveCeiling ? (
               <Badge tone={BadgeTone.WARNING}>{copy.bidAboveCeiling}</Badge>
@@ -273,14 +280,14 @@ function BidItem(props: BidItemProps): ReactNode {
           </Paragraph>
         </Stack>
         <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
-          {props.bid.nextStatuses.map((status) => (
+          {props.bid.nextProgressStatuses.map((progressStatus) => (
             <Button
-              key={status}
-              onClick={() => props.onStatus(status)}
+              key={progressStatus}
+              onClick={() => props.onProgressStatusChange(progressStatus)}
               size={ButtonSize.SMALL}
               tone={ButtonTone.SECONDARY}
             >
-              {bidStatusLabel(status)}
+              {bidProgressStatusLabel(progressStatus)}
             </Button>
           ))}
           <AlertDialog
@@ -321,7 +328,7 @@ type BidFieldsProps = {
 type BidItemProps = {
   bid: BidView;
   isBusy: boolean;
-  onStatus: (status: BidStatus) => Promise<boolean>;
+  onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
   onUndo: () => Promise<boolean>;
 };
 

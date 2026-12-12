@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { changeBidStatus, recordBid, undoBid } from '#source/application/bids';
+import { changeBidProgressStatus, recordBid, undoBid } from '#source/application/bids';
 import { listOpportunities, updateDocuments } from '#source/application/opportunities';
 import { ruleFor, saveDecisionRule } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
@@ -9,7 +9,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { castVote } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
 import { AfterAuctionStep } from '#source/domain/after-auction';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import {
   DecisionOutcome,
   DecisionRule,
@@ -68,7 +68,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
     first,
     opportunity.id,
     POCKET_LIMIT_IN_CENTS + 1,
-    BidStatus.PLACED,
+    BidProgressStatus.PLACED,
   );
   expect(recorded.isAboveCeiling).toBe(true);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
@@ -77,7 +77,13 @@ test('walks a lot from triage to won with automatic moves', async () => {
   await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
     afterAuction: null,
   });
-  await changeBidStatus(ports, first, opportunity.id, recorded.bid.id, BidStatus.WON);
+  await changeBidProgressStatus(
+    ports,
+    first,
+    opportunity.id,
+    recorded.bid.id,
+    BidProgressStatus.WON,
+  );
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     pipelineColumn: PipelineColumn.WON,
   });
@@ -117,20 +123,20 @@ test('records, refuses, and undoes bids', async () => {
     first,
     opportunity.id,
     POCKET_LIMIT_IN_CENTS,
-    BidStatus.PLANNED,
+    BidProgressStatus.PLANNED,
   );
   expect(planned).toMatchObject({
     bid: { ceilingInCents: POCKET_LIMIT_IN_CENTS },
     isAboveCeiling: false,
   });
-  await expect(recordBid(ports, first, opportunity.id, 0, BidStatus.PLANNED)).rejects.toThrow(
-    ValidationError,
-  );
-  await expect(recordBid(ports, first, opportunity.id, 1, BidStatus.WON)).rejects.toThrow(
+  await expect(
+    recordBid(ports, first, opportunity.id, 0, BidProgressStatus.PLANNED),
+  ).rejects.toThrow(ValidationError);
+  await expect(recordBid(ports, first, opportunity.id, 1, BidProgressStatus.WON)).rejects.toThrow(
     ValidationError,
   );
   await expect(
-    changeBidStatus(ports, first, opportunity.id, planned.bid.id, BidStatus.WON),
+    changeBidProgressStatus(ports, first, opportunity.id, planned.bid.id, BidProgressStatus.WON),
   ).rejects.toThrow(ValidationError);
   await expect(undoBid(ports, second, opportunity.id, planned.bid.id)).rejects.toThrow(
     ValidationError,

@@ -1,4 +1,4 @@
-export enum DeliveryStatus {
+export enum InvitationDeliveryStatus {
   DELIVERED = 'delivered',
   FAILED = 'failed',
   UNSENT = 'unsent',
@@ -10,20 +10,20 @@ export enum InvitationProblem {
   ANSWERED = 'answered',
 }
 
-export enum InvitationStatus {
+export enum InvitationResponseStatus {
   ACCEPTED = 'accepted',
   CANCELED = 'canceled',
   DECLINED = 'declined',
   PENDING = 'pending',
 }
 
-export function isPending(status: InvitationStatus): boolean {
-  switch (status) {
-    case InvitationStatus.ACCEPTED:
-    case InvitationStatus.CANCELED:
-    case InvitationStatus.DECLINED:
+export function isPending(responseStatus: InvitationResponseStatus): boolean {
+  switch (responseStatus) {
+    case InvitationResponseStatus.ACCEPTED:
+    case InvitationResponseStatus.CANCELED:
+    case InvitationResponseStatus.DECLINED:
       return false;
-    case InvitationStatus.PENDING:
+    case InvitationResponseStatus.PENDING:
       return true;
   }
 }

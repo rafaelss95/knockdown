@@ -45,7 +45,7 @@ export enum DebtProblem {
   YEAR = 'debt-year',
 }
 
-export enum DebtStatus {
+export enum DebtPaymentStatus {
   ACTIVE_DEBT = 'active-debt',
   INSTALLMENTS = 'installments',
   OPEN = 'open',
@@ -149,10 +149,10 @@ export type Debt = {
   interestInCents: number;
   kind: DebtKind;
   payer: DebtPayer;
+  paymentStatus: DebtPaymentStatus;
   principalInCents: number;
   referenceDate: string;
   source: string;
-  status: DebtStatus;
   year: number | null;
 };
 

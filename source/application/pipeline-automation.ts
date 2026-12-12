@@ -108,7 +108,7 @@ async function checkLists(ports: Ports, group: PurchaseGroup): Promise<void> {
     await ports.activities.add({
       createdAt: ports.clock(),
       createdBy: null,
-      detail: { isAvailable: check.isAvailable ? 1 : 0, state, status: check.status },
+      detail: { httpStatus: check.httpStatus, isAvailable: check.isAvailable ? 1 : 0, state },
       groupId: group.id,
       isAutomatic: true,
       kind: ActivityKind.LIST_CHECKED,
@@ -224,7 +224,7 @@ function factsFrom(
 ): CardFacts {
   const auction = tallyVotes(context.auctionRule, context.voters, card.auctionVotes);
   return {
-    bidStatus: card.bids.at(-1)?.status ?? null,
+    bidProgressStatus: card.bids.at(-1)?.progressStatus ?? null,
     criticalTaskCount: criticalTaskCount(analysis.tasks),
     discardReason: card.discardReason,
     hasBidDecision: auction.outcome === DecisionOutcome.APPROVED,

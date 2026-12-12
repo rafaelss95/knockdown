@@ -6,7 +6,7 @@ import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/pip
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { saveScenarioInputs } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { EvidenceClass } from '#source/domain/evidence';
 import { emptySaleTerms } from '#source/domain/sale-terms';
@@ -36,7 +36,13 @@ test('measures the pilot from the triage moves, the scenarios, and the bids', as
   if (first == null) {
     return;
   }
-  await recordBid(ports, first, opportunity.id, POCKET_LIMIT_IN_CENTS * DOUBLE, BidStatus.PLANNED);
+  await recordBid(
+    ports,
+    first,
+    opportunity.id,
+    POCKET_LIMIT_IN_CENTS * DOUBLE,
+    BidProgressStatus.PLANNED,
+  );
   const metrics = await groupPilotMetrics(ports, first, opportunity.groupId);
   expect(metrics).toMatchObject({
     bidsAboveCeilingCount: 1,

@@ -1,5 +1,5 @@
 import type { Dependencies } from '#source/adapters/http/application-handler';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { everyMember, groupMatesOf, personIdOf } from '#source/application/live';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 
@@ -15,12 +15,12 @@ export async function openLiveSocket(
   dependencies: Dependencies,
 ): Promise<Response> {
   if (hubs == null || request.headers.get('Upgrade') !== 'websocket') {
-    return new Response(null, { status: HttpStatus.MISSING });
+    return new Response(null, { status: HttpResponseStatus.MISSING });
   }
   const email = await dependencies.authenticate(request);
   const personId = email == null ? null : await personIdOf(dependencies.ports, email);
   if (personId == null) {
-    return new Response(null, { status: HttpStatus.UNAUTHORIZED });
+    return new Response(null, { status: HttpResponseStatus.UNAUTHORIZED });
   }
   return hubs.get(hubs.idFromName(personId)).fetch(request);
 }

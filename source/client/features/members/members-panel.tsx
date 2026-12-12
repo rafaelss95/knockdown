@@ -62,7 +62,7 @@ import { formRequest } from '#source/client/forms';
 import { ApiProblem } from '#source/contract/api';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';
-import { DeliveryStatus } from '#source/domain/invitation';
+import { InvitationDeliveryStatus } from '#source/domain/invitation';
 
 const INVITATION_FAILED = 'invitation-failed';
 
@@ -175,12 +175,12 @@ function invitationProblem(problem: string): string {
   return problem;
 }
 
-function hasBounced(delivery: DeliveryStatus): boolean {
+function hasBounced(delivery: InvitationDeliveryStatus): boolean {
   switch (delivery) {
-    case DeliveryStatus.DELIVERED:
-    case DeliveryStatus.UNSENT:
+    case InvitationDeliveryStatus.DELIVERED:
+    case InvitationDeliveryStatus.UNSENT:
       return false;
-    case DeliveryStatus.FAILED:
+    case InvitationDeliveryStatus.FAILED:
       return true;
   }
 }

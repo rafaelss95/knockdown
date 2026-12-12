@@ -1,4 +1,4 @@
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome } from '#source/domain/decision';
 import { Verdict } from '#source/domain/verdict';
 
@@ -87,30 +87,30 @@ export function pipelineColumnNamed(text: string): PipelineColumn | null {
   return pipelineColumns.find((column) => column === text) ?? null;
 }
 
-function wonBidMove(status: BidStatus | null): PipelineMove | null {
-  switch (status) {
-    case BidStatus.LOST:
-    case BidStatus.OUTBID:
-    case BidStatus.PLACED:
-    case BidStatus.PLANNED:
-    case BidStatus.WITHDRAWN:
+function wonBidMove(progressStatus: BidProgressStatus | null): PipelineMove | null {
+  switch (progressStatus) {
+    case BidProgressStatus.LOST:
+    case BidProgressStatus.OUTBID:
+    case BidProgressStatus.PLACED:
+    case BidProgressStatus.PLANNED:
+    case BidProgressStatus.WITHDRAWN:
     case null:
       return null;
-    case BidStatus.WON:
+    case BidProgressStatus.WON:
       return { reason: MoveReason.BID_WON, to: PipelineColumn.WON };
   }
 }
 
-function placedBidMove(status: BidStatus | null): PipelineMove | null {
-  switch (status) {
-    case BidStatus.LOST:
-    case BidStatus.OUTBID:
-    case BidStatus.PLANNED:
-    case BidStatus.WITHDRAWN:
-    case BidStatus.WON:
+function placedBidMove(progressStatus: BidProgressStatus | null): PipelineMove | null {
+  switch (progressStatus) {
+    case BidProgressStatus.LOST:
+    case BidProgressStatus.OUTBID:
+    case BidProgressStatus.PLANNED:
+    case BidProgressStatus.WITHDRAWN:
+    case BidProgressStatus.WON:
     case null:
       return null;
-    case BidStatus.PLACED:
+    case BidProgressStatus.PLACED:
       return { reason: MoveReason.BID_PLACED, to: PipelineColumn.BID_PLACED };
   }
 }
@@ -118,7 +118,7 @@ function placedBidMove(status: BidStatus | null): PipelineMove | null {
 export function automaticMove(column: PipelineColumn, facts: CardFacts): PipelineMove | null {
   switch (column) {
     case PipelineColumn.BID_PLACED:
-      return wonBidMove(facts.bidStatus);
+      return wonBidMove(facts.bidProgressStatus);
     case PipelineColumn.DILIGENCE:
       return isReadyForBid(facts)
         ? { reason: MoveReason.READY_FOR_BID, to: PipelineColumn.READY_TO_BID }
@@ -134,7 +134,7 @@ export function automaticMove(column: PipelineColumn, facts: CardFacts): Pipelin
         ? { reason: MoveReason.DOCUMENTS_RECORDED, to: PipelineColumn.DILIGENCE }
         : null;
     case PipelineColumn.READY_TO_BID:
-      return placedBidMove(facts.bidStatus);
+      return placedBidMove(facts.bidProgressStatus);
     case PipelineColumn.WON:
       return null;
   }
@@ -221,7 +221,7 @@ export type PipelineMove = {
 };
 
 export type CardFacts = {
-  bidStatus: BidStatus | null;
+  bidProgressStatus: BidProgressStatus | null;
   criticalTaskCount: number;
   discardReason: MoveReason | null;
   hasBidDecision: boolean;

@@ -6,7 +6,7 @@ import {
   announceToEveryone,
   openLiveSocket,
 } from '#source/adapters/http/live-socket';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { dependencies } from '#source/infrastructure/composition';
 import { LiveHub } from '#source/infrastructure/live-hub';
 import worker from '#source/infrastructure/worker';
@@ -66,16 +66,16 @@ test('opens the live socket of the signed-in person only', async () => {
   const { environment, personIds } = await seededEnvironment(hubs);
   const built = dependencies(environment);
   const plain = await openLiveSocket(new Request(LIVE_URL), hubs, built);
-  expect(plain.status).toBe(HttpStatus.MISSING);
+  expect(plain.status).toBe(HttpResponseStatus.MISSING);
   const upgrade = { headers: { Upgrade: 'websocket' } };
   const stranger = dependencies({ ...environment, DEVELOPMENT_EMAIL: 'stranger@example.test' });
   const refused = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, stranger);
-  expect(refused.status).toBe(HttpStatus.UNAUTHORIZED);
+  expect(refused.status).toBe(HttpResponseStatus.UNAUTHORIZED);
   const opened = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, built);
   expect(opened.status).toBe(SWITCHING_STATUS);
   expect(reached).toEqual([personIds[0]]);
   const unbound = await openLiveSocket(new Request(LIVE_URL, upgrade), undefined, built);
-  expect(unbound.status).toBe(HttpStatus.MISSING);
+  expect(unbound.status).toBe(HttpResponseStatus.MISSING);
 });
 
 test('announces after a change that worked and not after a reading', async () => {
@@ -111,7 +111,7 @@ test('sends a change to every socket of the hub', async () => {
   ];
   const hub = new LiveHub({ acceptWebSocket: () => null, getWebSockets: () => sockets });
   const answer = await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
-  expect(answer.status).toBe(HttpStatus.EMPTY);
+  expect(answer.status).toBe(HttpResponseStatus.EMPTY);
   expect(sent).toEqual(['first changed', 'second changed']);
 });
 

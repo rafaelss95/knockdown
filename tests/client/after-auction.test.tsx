@@ -1,11 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { changeBidStatus, recordBid } from '#source/application/bids';
+import { changeBidProgressStatus, recordBid } from '#source/application/bids';
 import { importLots } from '#source/application/list-import';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { afterAuctionStepLabel, copy, resaleDocumentLabel } from '#source/client/copy';
 import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
@@ -23,8 +23,20 @@ test('lists the steps after winning and the documents for the resale', async () 
   if (first == null) {
     return;
   }
-  const recorded = await recordBid(ports, first, opportunity.id, BID_IN_CENTS, BidStatus.PLACED);
-  await changeBidStatus(ports, first, opportunity.id, recorded.bid.id, BidStatus.WON);
+  const recorded = await recordBid(
+    ports,
+    first,
+    opportunity.id,
+    BID_IN_CENTS,
+    BidProgressStatus.PLACED,
+  );
+  await changeBidProgressStatus(
+    ports,
+    first,
+    opportunity.id,
+    recorded.bid.id,
+    BidProgressStatus.WON,
+  );
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
   const panel = await screen.findByRole('region', { name: copy.afterAuction });

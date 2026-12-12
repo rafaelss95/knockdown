@@ -2,18 +2,18 @@ import type { GroupBid } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { BadgeTone } from '#source/client/design-system/badge';
 import { formatMoney } from '#source/client/format';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 
-export function bidTone(status: BidStatus): BadgeTone {
-  switch (status) {
-    case BidStatus.LOST:
-    case BidStatus.OUTBID:
-    case BidStatus.WITHDRAWN:
+export function bidTone(progressStatus: BidProgressStatus): BadgeTone {
+  switch (progressStatus) {
+    case BidProgressStatus.LOST:
+    case BidProgressStatus.OUTBID:
+    case BidProgressStatus.WITHDRAWN:
       return BadgeTone.DANGER;
-    case BidStatus.PLANNED:
+    case BidProgressStatus.PLANNED:
       return BadgeTone.WARNING;
-    case BidStatus.PLACED:
-    case BidStatus.WON:
+    case BidProgressStatus.PLACED:
+    case BidProgressStatus.WON:
       return BadgeTone.SUCCESS;
   }
 }

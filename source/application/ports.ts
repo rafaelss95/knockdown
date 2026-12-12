@@ -1,5 +1,5 @@
 import type { ActivityKind } from '#source/domain/activity';
-import type { BidStatus, PaymentMethod } from '#source/domain/bid';
+import type { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
 import type { Debt } from '#source/domain/debt';
@@ -7,7 +7,7 @@ import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/d
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
 import type { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
-import type { DeliveryStatus, InvitationStatus } from '#source/domain/invitation';
+import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/domain/invitation';
 import type { ListSearch } from '#source/domain/list-search';
 import type { Lot, LotField, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
@@ -72,8 +72,8 @@ export type Bid = {
   opportunityId: string;
   paymentMethod: PaymentMethod | null;
   profitInCents: number | null;
+  progressStatus: BidProgressStatus;
   stageNumber: number | null;
-  status: BidStatus;
   updatedAt: string;
 };
 
@@ -83,7 +83,11 @@ export type BidRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
   remove: (bidId: string) => Promise<void>;
   update: (bid: Bid) => Promise<void>;
-  updateStatus: (bidId: string, status: BidStatus, updatedAt: string) => Promise<void>;
+  updateProgressStatus: (
+    bidId: string,
+    progressStatus: BidProgressStatus,
+    updatedAt: string,
+  ) => Promise<void>;
 };
 
 export type CheckedSaleTerms = {
@@ -254,12 +258,12 @@ export type ImportRepository = {
 
 export type Invitation = {
   createdAt: string;
-  delivery: DeliveryStatus;
+  delivery: InvitationDeliveryStatus;
   email: string;
   groupId: string;
   id: string;
   invitedBy: string;
-  status: InvitationStatus;
+  responseStatus: InvitationResponseStatus;
 };
 
 export type InvitationMail = {
@@ -270,16 +274,20 @@ export type InvitationMail = {
 
 export type InvitationRepository = {
   add: (invitation: Invitation) => Promise<void>;
-  answer: (invitationId: string, status: InvitationStatus, answeredAt: string) => Promise<void>;
+  answer: (
+    invitationId: string,
+    responseStatus: InvitationResponseStatus,
+    answeredAt: string,
+  ) => Promise<void>;
   find: (invitationId: string) => Promise<Invitation | null>;
-  markDelivery: (invitationId: string, delivery: DeliveryStatus) => Promise<void>;
+  markDelivery: (invitationId: string, delivery: InvitationDeliveryStatus) => Promise<void>;
   pendingForEmail: (email: string) => Promise<readonly Invitation[]>;
   pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
 };
 
 export type ListCheck = {
+  httpStatus: number;
   isAvailable: boolean;
-  status: number;
 };
 
 export type ListingChange = {
@@ -328,7 +336,7 @@ export type LotVersion = {
 
 export type Notifier = {
   sendDigest: (mail: DigestMail) => Promise<number>;
-  sendInvitation: (mail: InvitationMail) => Promise<DeliveryStatus>;
+  sendInvitation: (mail: InvitationMail) => Promise<InvitationDeliveryStatus>;
 };
 
 export type Opportunity = {

@@ -38,7 +38,7 @@ import { buyerDebtInCents, hasPropertyTaxDebt } from '#source/domain/debt';
 import {
   applicableAnswers,
   ChecklistItem,
-  ChecklistStatus,
+  ChecklistAnswerStatus,
   concernsOf,
 } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
@@ -151,7 +151,7 @@ function isPropertyTaxChecked(
     answers.some(
       (answer) =>
         answer.item === ChecklistItem.MUNICIPAL_PROPERTY_TAX &&
-        answer.status !== ChecklistStatus.OPEN,
+        answer.answerStatus !== ChecklistAnswerStatus.OPEN,
     )
   );
 }

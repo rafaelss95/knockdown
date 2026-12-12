@@ -3,14 +3,14 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { castVote } from '#source/application/votes';
 import {
-  bidStatusLabel,
+  bidProgressStatusLabel,
   copy,
   decisionSubjectLabel,
   outcomeLabel,
   purchaseStructureLabel,
   shareModeLabel,
 } from '#source/client/copy';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -187,7 +187,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
     'A caução precisa ser um valor de zero ou mais.',
   );
   type(within(bids).getByLabelText('Caução (R$)'), '5.000,00');
-  await chooseOption(within(bids).getByLabelText(copy.bidStatus), 'Feito');
+  await chooseOption(within(bids).getByLabelText(copy.bidProgressStatus), 'Feito');
   fireEvent.click(within(bids).getByRole('button', { name: copy.save }));
   const confirmation = await within(bids).findByRole('group');
   expect(confirmation).toHaveTextContent('R$ 78.556,78');
@@ -195,7 +195,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(confirmation).getByRole('button', { name: copy.cancelBid }));
   await within(bids).findByLabelText('Caução (R$)');
-  await chooseOption(within(bids).getByLabelText(copy.bidStatus), 'Feito');
+  await chooseOption(within(bids).getByLabelText(copy.bidProgressStatus), 'Feito');
   fireEvent.click(within(bids).getByRole('button', { name: copy.save }));
   fireEvent.click(
     within(await within(bids).findByRole('group')).getByRole('button', {
@@ -205,15 +205,17 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   await dialogClosed();
   await waitFor(() => {
     expect(within(section(copy.lotBids)).getByRole('listitem')).toHaveTextContent(
-      bidStatusLabel(BidStatus.PLACED),
+      bidProgressStatusLabel(BidProgressStatus.PLACED),
     );
   });
   fireEvent.click(
-    within(section(copy.lotBids)).getByRole('button', { name: bidStatusLabel(BidStatus.OUTBID) }),
+    within(section(copy.lotBids)).getByRole('button', {
+      name: bidProgressStatusLabel(BidProgressStatus.OUTBID),
+    }),
   );
   await waitFor(() => {
     expect(within(section(copy.lotBids)).getByRole('listitem')).toHaveTextContent(
-      bidStatusLabel(BidStatus.OUTBID),
+      bidProgressStatusLabel(BidProgressStatus.OUTBID),
     );
   });
   fireEvent.click(within(section(copy.lotBids)).getByRole('button', { name: copy.remove }));

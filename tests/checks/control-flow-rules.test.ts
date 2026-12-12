@@ -16,13 +16,13 @@ test('accepts explicit negation of every required condition', () => {
 test('asks for a switch when a ternary or an if compares with an enum member', () => {
   const text = [
     'const tone = look === CardLook.SHEET ? 1 : 2;',
-    'if (status !== BidStatus.PLACED) { report(); }',
-    'const isPlaced = status === BidStatus.PLACED;',
+    'if (progressStatus !== BidProgressStatus.PLACED) { report(); }',
+    'const isPlaced = progressStatus === BidProgressStatus.PLACED;',
     'const big = size === Number.MAX_VALUE ? 1 : 2;',
     'if (kind === SyntaxKind.Block) { report(); }',
   ].join('\n');
   expect(controlFlowProblems('sample.ts', text)).toEqual([
     'sample.ts chooses by look === CardLook.SHEET with a ternary instead of switch',
-    'sample.ts branches on status !== BidStatus.PLACED with if instead of switch',
+    'sample.ts branches on progressStatus !== BidProgressStatus.PLACED with if instead of switch',
   ]);
 });

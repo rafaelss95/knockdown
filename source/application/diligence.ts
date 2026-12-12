@@ -25,10 +25,10 @@ export async function answerChecklistItem(
   await ports.checklists.save(opportunity.id, cleaned, actor.id, now);
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.CHECKLIST_ANSWERED, now, {
+      answerStatus: cleaned.answerStatus,
       item: cleaned.item,
       note: cleaned.note,
       source: cleaned.source,
-      status: cleaned.status,
     }),
   );
   return settleOpportunity(ports, opportunity);

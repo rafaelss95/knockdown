@@ -5,7 +5,7 @@ import {
   DebtLikelihood,
   debtLikelihood,
   DebtPayer,
-  DebtStatus,
+  DebtPaymentStatus,
   LikelihoodReason,
 } from '#source/domain/debt';
 import { SaleType } from '#source/domain/diligence';
@@ -19,10 +19,10 @@ function debt(kind: DebtKind, payer: DebtPayer): Debt {
     interestInCents: 0,
     kind,
     payer,
+    paymentStatus: DebtPaymentStatus.OPEN,
     principalInCents: PRINCIPAL_IN_CENTS,
     referenceDate: '2026-12-01',
     source: 'Edital',
-    status: DebtStatus.OPEN,
     year: null,
   };
 }

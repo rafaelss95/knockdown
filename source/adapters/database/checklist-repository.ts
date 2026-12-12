@@ -7,7 +7,7 @@ import {
   groupedByOpportunity,
   textColumn,
 } from '#source/adapters/database/rows';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 
 export function checklistRepository(database: Database): ChecklistRepository {
   return {
@@ -30,12 +30,12 @@ export function checklistRepository(database: Database): ChecklistRepository {
     save: async (opportunityId, answer, updatedBy, updatedAt) => {
       await database
         .prepare(
-          'INSERT INTO checklist_answers (opportunity_id, item, status, note, source, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, item) DO UPDATE SET status = excluded.status, note = excluded.note, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
+          'INSERT INTO checklist_answers (opportunity_id, item, answer_status, note, source, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, item) DO UPDATE SET answer_status = excluded.answer_status, note = excluded.note, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
         .bind(
           opportunityId,
           answer.item,
-          answer.status,
+          answer.answerStatus,
           answer.note,
           answer.source,
           updatedAt,
@@ -48,9 +48,12 @@ export function checklistRepository(database: Database): ChecklistRepository {
 
 function answerFrom(row: Row): ChecklistAnswer {
   return {
+    answerStatus: enumMember(
+      Object.values(ChecklistAnswerStatus),
+      textColumn(row, 'answer_status'),
+    ),
     item: enumMember(Object.values(ChecklistItem), textColumn(row, 'item')),
     note: textColumn(row, 'note'),
     source: textColumn(row, 'source'),
-    status: enumMember(Object.values(ChecklistStatus), textColumn(row, 'status')),
   };
 }

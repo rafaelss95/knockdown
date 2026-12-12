@@ -2,7 +2,12 @@ import { expect, test } from 'vitest';
 import { editBid, groupBids, recordBid } from '#source/application/bids';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
-import { BidProblem, BidStatus, nextStatuses, PaymentMethod } from '#source/domain/bid';
+import {
+  BidProblem,
+  BidProgressStatus,
+  nextProgressStatuses,
+  PaymentMethod,
+} from '#source/domain/bid';
 import { calendarDateOf } from '#source/domain/calendar';
 import { GroupRole } from '#source/domain/group';
 import { referenceDeal } from '#tests/support/deal-setup';
@@ -21,7 +26,7 @@ test('shows each member the bidder and their own share of a group bid', async ()
   }
   const outsider = await signIn(ports, 'outsider@example.test');
   await ports.groups.addMember(opportunity.groupId, outsider.id, ports.clock(), GroupRole.PARTNER);
-  await recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidStatus.PLANNED);
+  await recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidProgressStatus.PLANNED);
   const [seenByFirst] = await groupBids(ports, first, opportunity.groupId);
   const [seenBySecond] = await groupBids(ports, second, opportunity.groupId);
   const [seenByOutsider] = await groupBids(ports, outsider, opportunity.groupId);
@@ -37,7 +42,7 @@ test('shows each member the bidder and their own share of a group bid', async ()
   expect(seenByOutsider).toMatchObject({ isInDeal: false, myShareInCents: null });
   expect(seenByFirst?.bid).toMatchObject({
     isAboveCeiling: true,
-    nextStatuses: nextStatuses(BidStatus.PLANNED),
+    nextProgressStatuses: nextProgressStatuses(BidProgressStatus.PLANNED),
     registeredOn: calendarDateOf(seenByFirst?.bid.createdAt ?? ''),
   });
 });
@@ -58,13 +63,13 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
     first,
     opportunity.id,
     REFERENCE_BID_IN_CENTS,
-    BidStatus.PLANNED,
+    BidProgressStatus.PLANNED,
     terms,
   );
   expect(recorded.bid).toMatchObject(terms);
   await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toMatchObject([terms]);
   await expect(
-    recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidStatus.PLANNED, {
+    recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidProgressStatus.PLANNED, {
       depositInCents: -1,
       paymentMethod: null,
       stageNumber: null,
@@ -72,7 +77,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
   ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
 });
 
-test('lets the author edit the amount, the status, and the terms of a bid', async () => {
+test('lets the author edit the amount, the progress status, and the terms of a bid', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   const [first, second] = people;
   if (first == null || second == null) {
@@ -83,23 +88,30 @@ test('lets the author edit the amount, the status, and the terms of a bid', asyn
     first,
     opportunity.id,
     REFERENCE_BID_IN_CENTS,
-    BidStatus.PLANNED,
+    BidProgressStatus.PLANNED,
   );
   const terms = { depositInCents: DEPOSIT_IN_CENTS, paymentMethod: null, stageNumber: 1 };
   const edited = await editBid(ports, first, opportunity.id, bid.id, {
     amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS,
-    status: BidStatus.PLACED,
+    progressStatus: BidProgressStatus.PLACED,
     terms,
   });
   expect(edited.bid).toMatchObject({
     ...terms,
     amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS,
-    status: BidStatus.PLACED,
+    progressStatus: BidProgressStatus.PLACED,
   });
   await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toMatchObject([
-    { amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS, status: BidStatus.PLACED },
+    {
+      amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS,
+      progressStatus: BidProgressStatus.PLACED,
+    },
   ]);
-  const change = { amountInCents: REFERENCE_BID_IN_CENTS, status: BidStatus.PLACED, terms };
+  const change = {
+    amountInCents: REFERENCE_BID_IN_CENTS,
+    progressStatus: BidProgressStatus.PLACED,
+    terms,
+  };
   await expect(editBid(ports, second, opportunity.id, bid.id, change)).rejects.toThrow(
     new ValidationError(['bid-owner']),
   );
@@ -107,8 +119,11 @@ test('lets the author edit the amount, the status, and the terms of a bid', asyn
     editBid(ports, first, opportunity.id, bid.id, { ...change, amountInCents: 0 }),
   ).rejects.toThrow(new ValidationError(['amount']));
   await expect(
-    editBid(ports, first, opportunity.id, bid.id, { ...change, status: BidStatus.PLANNED }),
-  ).rejects.toThrow(new ValidationError(['status']));
+    editBid(ports, first, opportunity.id, bid.id, {
+      ...change,
+      progressStatus: BidProgressStatus.PLANNED,
+    }),
+  ).rejects.toThrow(new ValidationError([BidProblem.PROGRESS_STATUS]));
   await expect(
     editBid(ports, first, opportunity.id, bid.id, {
       ...change,

@@ -8,7 +8,7 @@ import {
   nullableIntegerColumn,
   textColumn,
 } from '#source/adapters/database/rows';
-import { DebtKind, DebtPayer, DebtStatus } from '#source/domain/debt';
+import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 
 export function debtRepository(database: Database): DebtRepository {
   return {
@@ -16,7 +16,7 @@ export function debtRepository(database: Database): DebtRepository {
       const { debt } = stored;
       await database
         .prepare(
-          'INSERT INTO debts (id, opportunity_id, kind, description, debt_year, principal_cents, fine_cents, interest_cents, reference_date, status, payer, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO debts (id, opportunity_id, kind, description, debt_year, principal_cents, fine_cents, interest_cents, reference_date, payment_status, payer, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           stored.id,
@@ -28,7 +28,7 @@ export function debtRepository(database: Database): DebtRepository {
           debt.fineInCents,
           debt.interestInCents,
           debt.referenceDate,
-          debt.status,
+          debt.paymentStatus,
           debt.payer,
           debt.source,
           stored.createdAt,
@@ -71,10 +71,13 @@ function debtFrom(row: Row): StoredDebt {
       interestInCents: integerColumn(row, 'interest_cents'),
       kind: enumMember(Object.values(DebtKind), textColumn(row, 'kind')),
       payer: enumMember(Object.values(DebtPayer), textColumn(row, 'payer')),
+      paymentStatus: enumMember(
+        Object.values(DebtPaymentStatus),
+        textColumn(row, 'payment_status'),
+      ),
       principalInCents: integerColumn(row, 'principal_cents'),
       referenceDate: textColumn(row, 'reference_date'),
       source: textColumn(row, 'source'),
-      status: enumMember(Object.values(DebtStatus), textColumn(row, 'status')),
       year: nullableIntegerColumn(row, 'debt_year'),
     },
     id: textColumn(row, 'id'),

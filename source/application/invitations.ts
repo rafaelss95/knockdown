@@ -1,5 +1,5 @@
 import type { Invitation, Person, Ports } from '#source/application/ports';
-import type { DeliveryStatus } from '#source/domain/invitation';
+import type { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin } from '#source/application/access';
 import { groupActivity } from '#source/application/audit';
@@ -7,7 +7,7 @@ import { checkedEmail } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
-import { InvitationProblem, InvitationStatus, isPending } from '#source/domain/invitation';
+import { InvitationProblem, InvitationResponseStatus, isPending } from '#source/domain/invitation';
 
 export async function inviteMember(
   ports: Ports,
@@ -37,7 +37,7 @@ export async function inviteMember(
     groupId: group.id,
     id: ports.identifiers(),
     invitedBy: actor.id,
-    status: InvitationStatus.PENDING,
+    responseStatus: InvitationResponseStatus.PENDING,
   };
   await ports.invitations.add(invitation);
   await ports.activities.add(
@@ -60,10 +60,10 @@ export async function cancelInvitation(
   if (invitation?.groupId !== group.id) {
     throw new AbsentResourceError(`invitation ${invitationId}`);
   }
-  if (!isPending(invitation.status)) {
+  if (!isPending(invitation.responseStatus)) {
     throw new ValidationError([InvitationProblem.ANSWERED]);
   }
-  await ports.invitations.answer(invitation.id, InvitationStatus.CANCELED, ports.clock());
+  await ports.invitations.answer(invitation.id, InvitationResponseStatus.CANCELED, ports.clock());
 }
 
 export async function resendInvitation(
@@ -77,7 +77,7 @@ export async function resendInvitation(
   if (invitation?.groupId !== group.id) {
     throw new AbsentResourceError(`invitation ${invitationId}`);
   }
-  if (!isPending(invitation.status)) {
+  if (!isPending(invitation.responseStatus)) {
     throw new ValidationError([InvitationProblem.ANSWERED]);
   }
   const delivery = await ports.notifier.sendInvitation({
@@ -139,7 +139,7 @@ export async function acceptInvitation(
   if (!members.some((member) => member.id === actor.id)) {
     await ports.groups.addMember(group.id, actor.id, now, GroupRole.PARTNER);
   }
-  await ports.invitations.answer(invitation.id, InvitationStatus.ACCEPTED, now);
+  await ports.invitations.answer(invitation.id, InvitationResponseStatus.ACCEPTED, now);
   await ports.activities.add(
     groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, now, {
       part: SettingsPart.MEMBER,
@@ -155,7 +155,7 @@ export async function declineInvitation(
   invitationId: string,
 ): Promise<void> {
   const invitation = await ownInvitation(ports, actor, invitationId);
-  await ports.invitations.answer(invitation.id, InvitationStatus.DECLINED, ports.clock());
+  await ports.invitations.answer(invitation.id, InvitationResponseStatus.DECLINED, ports.clock());
 }
 
 async function ownInvitation(
@@ -167,7 +167,7 @@ async function ownInvitation(
   if (invitation?.email !== actor.email) {
     throw new AbsentResourceError(`invitation ${invitationId}`);
   }
-  if (!isPending(invitation.status)) {
+  if (!isPending(invitation.responseStatus)) {
     throw new ValidationError([InvitationProblem.ANSWERED]);
   }
   return invitation;
@@ -180,7 +180,7 @@ export type AcceptedInvitation = {
 
 export type PendingInvitation = {
   createdAt: string;
-  delivery: DeliveryStatus;
+  delivery: InvitationDeliveryStatus;
   email: string;
   id: string;
 };

@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import {
   BidProblem,
-  BidStatus,
+  BidProgressStatus,
   bidTermsProblems,
-  canChangeStatus,
+  canChangeProgressStatus,
   isAboveCeiling,
-  nextStatuses,
+  nextProgressStatuses,
   openBidTerms,
   PaymentMethod,
 } from '#source/domain/bid';
@@ -13,16 +13,29 @@ import {
 const CEILING_IN_CENTS = 5_642_589;
 
 test('allows only the status changes of a real auction', () => {
-  expect(Object.values(BidStatus).map((status) => [status, nextStatuses(status)])).toEqual([
-    [BidStatus.LOST, []],
-    [BidStatus.OUTBID, [BidStatus.LOST, BidStatus.PLACED]],
-    [BidStatus.PLACED, [BidStatus.LOST, BidStatus.OUTBID, BidStatus.WITHDRAWN, BidStatus.WON]],
-    [BidStatus.PLANNED, [BidStatus.PLACED, BidStatus.WITHDRAWN]],
-    [BidStatus.WITHDRAWN, []],
-    [BidStatus.WON, []],
+  expect(
+    Object.values(BidProgressStatus).map((progressStatus) => [
+      progressStatus,
+      nextProgressStatuses(progressStatus),
+    ]),
+  ).toEqual([
+    [BidProgressStatus.LOST, []],
+    [BidProgressStatus.OUTBID, [BidProgressStatus.LOST, BidProgressStatus.PLACED]],
+    [
+      BidProgressStatus.PLACED,
+      [
+        BidProgressStatus.LOST,
+        BidProgressStatus.OUTBID,
+        BidProgressStatus.WITHDRAWN,
+        BidProgressStatus.WON,
+      ],
+    ],
+    [BidProgressStatus.PLANNED, [BidProgressStatus.PLACED, BidProgressStatus.WITHDRAWN]],
+    [BidProgressStatus.WITHDRAWN, []],
+    [BidProgressStatus.WON, []],
   ]);
-  expect(canChangeStatus(BidStatus.PLANNED, BidStatus.PLACED)).toBe(true);
-  expect(canChangeStatus(BidStatus.PLANNED, BidStatus.WON)).toBe(false);
+  expect(canChangeProgressStatus(BidProgressStatus.PLANNED, BidProgressStatus.PLACED)).toBe(true);
+  expect(canChangeProgressStatus(BidProgressStatus.PLANNED, BidProgressStatus.WON)).toBe(false);
 });
 
 test('alerts a bid above the group ceiling', () => {

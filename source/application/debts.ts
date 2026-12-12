@@ -111,8 +111,8 @@ function debtEntries(debt: Debt): DebtEntries {
     description: debt.description,
     kind: debt.kind,
     payer: debt.payer,
+    paymentStatus: debt.paymentStatus,
     source: debt.source,
-    status: debt.status,
     totalInCents: debtTotalInCents(debt),
     year: debt.year,
   };

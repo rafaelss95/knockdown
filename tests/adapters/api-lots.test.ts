@@ -13,7 +13,7 @@ import type {
 } from '#source/contract/api';
 import type { ApiClient } from '#tests/support/api-client';
 import { decodeListFile } from '#source/adapters/caixa/caixa-list';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
@@ -58,7 +58,7 @@ async function newLotPath(client: ApiClient, groupPath: string): Promise<string>
 
 async function problemsOf(pending: Promise<Response>): Promise<readonly string[]> {
   const response = await pending;
-  expect(response.status).toBe(HttpStatus.BAD_REQUEST);
+  expect(response.status).toBe(HttpResponseStatus.BAD_REQUEST);
   const body: ApiError = await response.json();
   return body.problems;
 }
@@ -99,7 +99,7 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
     ),
   ).resolves.toEqual(['floor']);
   const stranger = await apiClient(ports, 'stranger@example.test').get(lotPath);
-  expect(stranger.status).toBe(HttpStatus.MISSING);
+  expect(stranger.status).toBe(HttpResponseStatus.MISSING);
 });
 
 test('edits the scenario and the cost sheet', async () => {
@@ -174,27 +174,27 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
   expect(linked.opportunity.noticeLink).toBe('https://example.test/notice.pdf');
   const answered = await jsonOf<LotPageView>(
     client.post(`${lotPath}/checklist`, {
+      answerStatus: 'clear',
       item: 'liens',
       note: 'None found',
       source: 'Record',
-      status: 'clear',
     }),
   );
   expect(answered.analysis.checklistAnswers).toContainEqual(
-    expect.objectContaining({ item: 'liens', status: 'clear' }),
+    expect.objectContaining({ answerStatus: 'clear', item: 'liens' }),
   );
   await expect(
-    problemsOf(client.post(`${lotPath}/checklist`, { item: 'x', status: 'clear' })),
+    problemsOf(client.post(`${lotPath}/checklist`, { answerStatus: 'clear', item: 'x' })),
   ).resolves.toEqual(['checklist']);
   const debtFields = {
     description: 'Unpaid tax',
     interestInCents: INTEREST_IN_CENTS,
     kind: 'municipal-property-tax',
     payer: 'buyer',
+    paymentStatus: 'open',
     principalInCents: PRINCIPAL_IN_CENTS,
     referenceDate: '2026-12-08',
     source: 'City hall portal',
-    status: 'open',
     year: DEBT_YEAR,
   };
   const indebted = await jsonOf<LotPageView>(client.post(`${lotPath}/debts`, debtFields));
@@ -314,7 +314,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const undone = await jsonOf<LotPageView>(client.post(`${lotPath}/move/undo`, {}));
   expect(undone.opportunity.isHeld).toBe(true);
   const repeated = await client.post(`${lotPath}/move/undo`, {});
-  expect(repeated.status).toBe(HttpStatus.BAD_REQUEST);
+  expect(repeated.status).toBe(HttpResponseStatus.BAD_REQUEST);
   const resumed = await jsonOf<LotPageView>(client.post(`${lotPath}/move/resume`, {}));
   expect(resumed.opportunity.pipelineColumn).toBe('diligence');
   const joined = await jsonOf<LotPageView>(client.post(`${lotPath}/deal/join`, {}));
@@ -385,29 +385,37 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const terms = { depositInCents: DEPOSIT_IN_CENTS, paymentMethod: 'cash', stageNumber: 1 };
   await expect(
     problemsOf(
-      client.post(`${lotPath}/bids`, { amountInCents: BID_IN_CENTS, status: 'placed', terms }),
+      client.post(`${lotPath}/bids`, {
+        amountInCents: BID_IN_CENTS,
+        progressStatus: 'placed',
+        terms,
+      }),
     ),
   ).resolves.toEqual(['bid-confirmation']);
   await expect(
-    problemsOf(client.post(`${lotPath}/bids`, { amountInCents: null, status: 'planned' })),
+    problemsOf(client.post(`${lotPath}/bids`, { amountInCents: null, progressStatus: 'planned' })),
   ).resolves.toEqual(['bid']);
   const placed = await jsonOf<LotPageView>(
     client.post(`${lotPath}/bids`, {
       amountInCents: BID_IN_CENTS,
       isConfirmed: true,
-      status: 'placed',
+      progressStatus: 'placed',
       terms,
     }),
   );
   const [bid] = placed.bids;
-  expect(bid).toMatchObject({ amountInCents: BID_IN_CENTS, status: 'placed' });
+  expect(bid).toMatchObject({ amountInCents: BID_IN_CENTS, progressStatus: 'placed' });
   const outbid = await jsonOf<LotPageView>(
-    client.post(`${lotPath}/bids/${bid?.id ?? ''}/status`, { status: 'outbid' }),
+    client.post(`${lotPath}/bids/${bid?.id ?? ''}/progress-status`, { progressStatus: 'outbid' }),
   );
-  expect(outbid.bids[0]?.status).toBe('outbid');
+  expect(outbid.bids[0]?.progressStatus).toBe('outbid');
   await expect(
-    problemsOf(client.post(`${lotPath}/bids/${bid?.id ?? ''}/status`, { status: 'sideways' })),
-  ).resolves.toEqual(['status']);
+    problemsOf(
+      client.post(`${lotPath}/bids/${bid?.id ?? ''}/progress-status`, {
+        progressStatus: 'sideways',
+      }),
+    ),
+  ).resolves.toEqual(['bid-progress-status']);
   const withdrawn = await jsonOf<LotPageView>(
     client.post(`${lotPath}/bids/${bid?.id ?? ''}/undo`, {}),
   );

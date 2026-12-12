@@ -13,12 +13,12 @@ export function caixaListProbe(fetcher: typeof fetch): ListProbe {
           headers: { 'User-Agent': 'Knockdown' },
         });
         if (!response.ok || response.body == null) {
-          return { isAvailable: false, status: response.status };
+          return { httpStatus: response.status, isAvailable: false };
         }
         const head = decodeListFile(await headOf(response.body));
-        return { isAvailable: hasCaixaHeader(head), status: response.status };
+        return { httpStatus: response.status, isAvailable: hasCaixaHeader(head) };
       } catch {
-        return { isAvailable: false, status: UNANSWERED_STATUS };
+        return { httpStatus: UNANSWERED_STATUS, isAvailable: false };
       }
     },
   };
@@ -26,7 +26,7 @@ export function caixaListProbe(fetcher: typeof fetch): ListProbe {
 
 export function unreachableListProbe(): ListProbe {
   return {
-    check: async (): Promise<ListCheck> => ({ isAvailable: false, status: UNANSWERED_STATUS }),
+    check: async (): Promise<ListCheck> => ({ httpStatus: UNANSWERED_STATUS, isAvailable: false }),
   };
 }
 

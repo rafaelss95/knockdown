@@ -28,7 +28,7 @@ import type {
 import type { LotView, ScenarioInputs } from '#source/application/scenario-editing';
 import type { GroupDecision } from '#source/application/votes';
 import type { groupNameForm, memberForm } from '#source/contract/forms';
-import type { BidStatus, BidTerms } from '#source/domain/bid';
+import type { BidProgressStatus, BidTerms } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
 import type { Debt } from '#source/domain/debt';
@@ -61,12 +61,12 @@ export type AssumptionsRequest = GroupAssumptions;
 export type BidRequest = {
   amountInCents: number;
   isConfirmed: boolean;
-  status: BidStatus;
+  progressStatus: BidProgressStatus;
   terms: BidTerms;
 };
 
-export type BidStatusRequest = {
-  status: BidStatus;
+export type BidProgressStatusRequest = {
+  progressStatus: BidProgressStatus;
 };
 
 export type BidsView = {

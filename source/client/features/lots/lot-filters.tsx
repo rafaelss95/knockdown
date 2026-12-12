@@ -106,7 +106,7 @@ const kindOptions = Object.values(PropertyKind).map((kind) => ({
   label: propertyKindLabel(kind),
   value: kind,
 }));
-const standingOptions = lotStatuses.map((status) => ({
+const standingOptions = lotStatuses.map((status: LotStatus) => ({
   label: lotStatusLabel(status),
   value: status,
 }));
@@ -575,7 +575,7 @@ function withAny(options: readonly SelectOption[]): readonly SelectOption[] {
 }
 
 function chosenStandings(values: readonly string[]): readonly LotStatus[] {
-  const chosen = lotStatuses.filter((status) => values.includes(status));
+  const chosen = lotStatuses.filter((status: LotStatus) => values.includes(status));
   return chosen.length === 0 ? [LotStatus.ACTIVE] : chosen;
 }
 

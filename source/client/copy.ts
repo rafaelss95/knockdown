@@ -7,7 +7,7 @@ import { RowProblem } from '#source/contract/list-import';
 import { LotOrder } from '#source/contract/list-query';
 import { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/contract/shared';
 import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
-import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { ComparableReach } from '#source/domain/comparable';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 import {
@@ -15,11 +15,11 @@ import {
   DebtLikelihood,
   DebtPayer,
   DebtPeriod,
-  DebtStatus,
+  DebtPaymentStatus,
   LikelihoodReason,
 } from '#source/domain/debt';
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import {
   BindingLimit,
@@ -146,7 +146,7 @@ export const copy = {
   bidActions: 'Ações',
   bidAmount: 'Lance',
   bidLimit: 'Lance limite',
-  bidStatus: 'Situação',
+  bidProgressStatus: 'Situação',
   bidUpdated: 'Lance atualizado.',
   bidUsedInScenario: 'Lance planejado do cenário atualizado.',
   bidder: 'Titular do lance',
@@ -248,7 +248,7 @@ export const copy = {
   debtList: 'Dívidas',
   debtPayer: 'Quem paga',
   debtPayerHint: 'Uma hipótese até um advogado revisar.',
-  debtStatus: 'Situação',
+  debtPaymentStatus: 'Situação',
   debtYear: 'Ano do exercício',
   debtYearHint: 'O exercício da dívida, como o ano do IPTU.',
   debtorNotified: 'Extrajudicial: o devedor foi intimado para purgar a mora?',
@@ -789,6 +789,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
     'Confirme o lance feito antes de registrá-lo. Confira o teto e o lucro com esse valor.',
   'bid-deposit': 'A caução precisa ser um valor de zero ou mais.',
   'bid-owner': 'Só quem registrou este lance pode desfazê-lo.',
+  'bid-progress-status': 'Escolha uma situação que combine com este lance.',
   'bid-stage': 'Escolha uma praça válida.',
   'ceiling-missing': 'Ainda não há teto para votar. Complete o cenário e as premissas do lote.',
   checklist: 'Escolha um item do checklist e a situação dele.',
@@ -868,7 +869,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'stage-price': 'O lance mínimo de uma praça não pode ser negativo.',
   'stage-time': 'Digite um horário válido para cada praça.',
   state: 'Digite o estado com duas letras, como SE.',
-  status: 'Escolha uma situação que combine com este lance.',
   subjects: 'Escolha só assuntos que esta profissão cobre neste lote.',
   'target-profit': 'Digite o lucro desejado como um valor.',
   undo: 'Este card não tem movimento automático para desfazer.',
@@ -948,19 +948,19 @@ export function activityLabel(kind: ActivityKind): string {
   }
 }
 
-export function bidStatusLabel(status: BidStatus): string {
-  switch (status) {
-    case BidStatus.LOST:
+export function bidProgressStatusLabel(progressStatus: BidProgressStatus): string {
+  switch (progressStatus) {
+    case BidProgressStatus.LOST:
       return 'Perdido';
-    case BidStatus.OUTBID:
+    case BidProgressStatus.OUTBID:
       return 'Superado';
-    case BidStatus.PLACED:
+    case BidProgressStatus.PLACED:
       return 'Feito';
-    case BidStatus.PLANNED:
+    case BidProgressStatus.PLANNED:
       return 'Planejado';
-    case BidStatus.WITHDRAWN:
+    case BidProgressStatus.WITHDRAWN:
       return 'Retirado';
-    case BidStatus.WON:
+    case BidProgressStatus.WON:
       return 'Arrematado';
   }
 }
@@ -1065,13 +1065,13 @@ export function checklistLabel(item: ChecklistItem): string {
   }
 }
 
-export function checklistStatusLabel(status: ChecklistStatus): string {
-  switch (status) {
-    case ChecklistStatus.CLEAR:
+export function checklistAnswerStatusLabel(answerStatus: ChecklistAnswerStatus): string {
+  switch (answerStatus) {
+    case ChecklistAnswerStatus.CLEAR:
       return 'Sem problema';
-    case ChecklistStatus.CONCERN:
+    case ChecklistAnswerStatus.CONCERN:
       return 'Com problema';
-    case ChecklistStatus.OPEN:
+    case ChecklistAnswerStatus.OPEN:
       return 'Em aberto';
   }
 }
@@ -1166,13 +1166,13 @@ export function debtPeriodLabel(period: DebtPeriod): string {
   }
 }
 
-export function debtStatusLabel(status: DebtStatus): string {
-  switch (status) {
-    case DebtStatus.ACTIVE_DEBT:
+export function debtPaymentStatusLabel(paymentStatus: DebtPaymentStatus): string {
+  switch (paymentStatus) {
+    case DebtPaymentStatus.ACTIVE_DEBT:
       return 'Em dívida ativa';
-    case DebtStatus.INSTALLMENTS:
+    case DebtPaymentStatus.INSTALLMENTS:
       return 'Parcelada';
-    case DebtStatus.OPEN:
+    case DebtPaymentStatus.OPEN:
       return 'Em aberto';
   }
 }
@@ -1359,7 +1359,7 @@ export function restoredDoneText(count: number): string {
 }
 
 export function lotStatusesText(statuses: readonly LotStatus[]): string {
-  return statuses.map((status) => lotStatusLabel(status).toLowerCase()).join(' e ');
+  return statuses.map((status: LotStatus) => lotStatusLabel(status).toLowerCase()).join(' e ');
 }
 
 export function lotStatusLabel(status: LotStatus): string {

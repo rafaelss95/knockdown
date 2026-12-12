@@ -20,7 +20,7 @@ export enum ListingField {
   TOTAL_AREA = 'total-area',
 }
 
-export enum ListingReadingStatus {
+export enum ListingReadingResultStatus {
   EMPTY = 'empty',
   FAILED = 'failed',
   READ = 'read',

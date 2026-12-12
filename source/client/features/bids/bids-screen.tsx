@@ -5,7 +5,7 @@ import type { DataColumn } from '#source/client/design-system/data-view';
 import type { BidsView } from '#source/contract/api';
 import type { GroupBid } from '#source/contract/shared';
 import { loadBids } from '#source/client/api/groups';
-import { bidStatusLabel, bidsSummaryText, copy } from '#source/client/copy';
+import { bidProgressStatusLabel, bidsSummaryText, copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { DataView, DataViewLook } from '#source/client/design-system/data-view';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
@@ -45,9 +45,11 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
     { isNumeric: true, label: copy.ceiling, value: (item) => moneyOrDash(item.bid.ceilingInCents) },
     { isNumeric: true, label: copy.profit, value: (item) => moneyOrDash(item.bid.profitInCents) },
     {
-      label: copy.bidStatus,
+      label: copy.bidProgressStatus,
       value: (item) => (
-        <Badge tone={bidTone(item.bid.status)}>{bidStatusLabel(item.bid.status)}</Badge>
+        <Badge tone={bidTone(item.bid.progressStatus)}>
+          {bidProgressStatusLabel(item.bid.progressStatus)}
+        </Badge>
       ),
     },
     {

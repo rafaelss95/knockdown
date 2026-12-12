@@ -1,7 +1,7 @@
 import type {
   AssumptionsRequest,
   BidRequest,
-  BidStatusRequest,
+  BidProgressStatusRequest,
   ChecklistRequest,
   ClassifyRequest,
   ComparableRequest,
@@ -50,12 +50,12 @@ import {
   bodyText,
   bodyTexts,
 } from '#source/contract/request-body';
-import { BidStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProblem, BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { ComparableReach } from '#source/domain/comparable';
 import { CostGroup, CostLineKind, CostTiming, isRateKind } from '#source/domain/cost-line';
-import { DebtKind, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import { DebtKind, DebtPayer, DebtProblem, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
-import { ChecklistItem, ChecklistStatus, SaleType } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import {
   GroupRole,
@@ -140,11 +140,11 @@ export function parseDocumentsRequest(value: unknown): DocumentsRequest {
 export function parseChecklistRequest(value: unknown): ChecklistRequest {
   const body = bodyOf(value);
   const item = bodyEnum(body, 'item', Object.values(ChecklistItem));
-  const status = bodyEnum(body, 'status', Object.values(ChecklistStatus));
-  if (item == null || status == null) {
+  const answerStatus = bodyEnum(body, 'answerStatus', Object.values(ChecklistAnswerStatus));
+  if (item == null || answerStatus == null) {
     throw new ValidationError(['checklist']);
   }
-  return { item, note: bodyText(body, 'note'), source: bodyText(body, 'source'), status };
+  return { answerStatus, item, note: bodyText(body, 'note'), source: bodyText(body, 'source') };
 }
 
 export function parseComparableRequest(value: unknown): ComparableRequest {
@@ -165,9 +165,9 @@ export function parseComparableRequest(value: unknown): ComparableRequest {
 export function parseDebtRequest(value: unknown): DebtRequest {
   const body = bodyOf(value);
   const kind = bodyEnum(body, 'kind', Object.values(DebtKind));
-  const status = bodyEnum(body, 'status', Object.values(DebtStatus));
+  const paymentStatus = bodyEnum(body, 'paymentStatus', Object.values(DebtPaymentStatus));
   const payer = bodyEnum(body, 'payer', Object.values(DebtPayer));
-  if (kind == null || status == null || payer == null) {
+  if (kind == null || paymentStatus == null || payer == null) {
     throw new ValidationError(['debt']);
   }
   const principalInCents = bodyInteger(body, 'principalInCents');
@@ -180,10 +180,10 @@ export function parseDebtRequest(value: unknown): DebtRequest {
     interestInCents: bodyInteger(body, 'interestInCents') ?? 0,
     kind,
     payer,
+    paymentStatus,
     principalInCents,
     referenceDate: bodyText(body, 'referenceDate'),
     source: bodyText(body, 'source'),
-    status,
     year: bodyInteger(body, 'year'),
   };
 }
@@ -382,19 +382,19 @@ export function parseDealTermsRequest(value: unknown): DealTermsRequest {
 export function parseBidRequest(value: unknown): BidRequest {
   const body = bodyOf(value);
   const amountInCents = bodyInteger(body, 'amountInCents');
-  const status = bodyEnum(body, 'status', Object.values(BidStatus));
-  if (amountInCents == null || status == null) {
+  const progressStatus = bodyEnum(body, 'progressStatus', Object.values(BidProgressStatus));
+  if (amountInCents == null || progressStatus == null) {
     throw new ValidationError(['bid']);
   }
   const isConfirmed = bodyBoolean(body, 'isConfirmed');
-  if (status === BidStatus.PLACED && !isConfirmed) {
+  if (progressStatus === BidProgressStatus.PLACED && !isConfirmed) {
     throw new ValidationError(['bid-confirmation']);
   }
   const terms = bodyObject(body, 'terms');
   return {
     amountInCents,
     isConfirmed,
-    status,
+    progressStatus,
     terms: {
       depositInCents: bodyInteger(terms, 'depositInCents'),
       paymentMethod: bodyEnum(terms, 'paymentMethod', Object.values(PaymentMethod)),
@@ -403,13 +403,13 @@ export function parseBidRequest(value: unknown): BidRequest {
   };
 }
 
-export function parseBidStatusRequest(value: unknown): BidStatusRequest {
+export function parseBidProgressStatusRequest(value: unknown): BidProgressStatusRequest {
   const body = bodyOf(value);
-  const status = bodyEnum(body, 'status', Object.values(BidStatus));
-  if (status == null) {
-    throw new ValidationError(['status']);
+  const progressStatus = bodyEnum(body, 'progressStatus', Object.values(BidProgressStatus));
+  if (progressStatus == null) {
+    throw new ValidationError([BidProblem.PROGRESS_STATUS]);
   }
-  return { status };
+  return { progressStatus };
 }
 
 export function parseGroupSimulationRequest(value: unknown): GroupSimulationRequest {

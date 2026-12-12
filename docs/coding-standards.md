@@ -10,6 +10,8 @@ Use `color`, not `colour`. Use `center`, not `centre`. Use `gray`, not `grey`. U
 
 Do not abbreviate names. Write `configuration`, not `config`. The allowed abbreviations are `alt`, `css`, `faq`, `href`, `html`, `id`, `json`, `og`, `src`, and `url`.
 
+A plain `status` means only whether a record is active or archived, as in `LotStatus`. Every other state takes the name of its entity and aspect, as in `BidProgressStatus`, `DebtPaymentStatus`, and `InvitationResponseStatus`. Its fields, parameters, and columns follow the aspect too, as in `progressStatus` and `progress_status`.
+
 Do not use an em dash in prose. Do not use a semicolon in prose. Use a period or a comma and start a new sentence when you need a break.
 
 Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`. Interface text lives in `source/client/copy.ts`, and the text of the daily e-mail lives in `source/adapters/email/digest-email.ts`. The default names of a new cost sheet live in `source/application/cost-template.ts`. The tests in `tests/client` check rendered screens, so they may quote that text. The language check allows Portuguese only in these places.
@@ -186,6 +188,7 @@ These checks complement the prose rules above. They run in `npm run check:source
 | Each layer imports only the layers it may depend on                                                                                   | `source/checks/architecture-rules.ts`                                              |
 | The client takes enums, types, and literal constants from the domain, never its functions, and its migration list only shrinks (D-95) | `source/checks/client-domain-rules.ts`                                             |
 | A property with a literal name is read with a dot, never with brackets                                                                | `source/checks/property-access-rules.ts`                                           |
+| A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect                    | `source/checks/status-naming-rules.ts`                                             |
 
 ## Guardrails
 

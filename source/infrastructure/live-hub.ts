@@ -1,5 +1,5 @@
 import type { HubState } from '#source/infrastructure/cloudflare';
-import { HttpStatus } from '#source/adapters/http/responses';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 
 const CHANGED_MESSAGE = 'changed';
 
@@ -17,17 +17,17 @@ export class LiveHub {
     for (const socket of this.#state.getWebSockets()) {
       socket.send(CHANGED_MESSAGE);
     }
-    return new Response(null, { status: HttpStatus.EMPTY });
+    return new Response(null, { status: HttpResponseStatus.EMPTY });
   }
 
   #accept(): Response {
     const [client, server] = Object.values(new WebSocketPair());
     if (client == null || server == null) {
-      return new Response(null, { status: HttpStatus.EMPTY });
+      return new Response(null, { status: HttpResponseStatus.EMPTY });
     }
     this.#state.acceptWebSocket(server);
     const options: SocketResponseOptions = {
-      status: HttpStatus.SWITCHING_PROTOCOLS,
+      status: HttpResponseStatus.SWITCHING_PROTOCOLS,
       webSocket: client,
     };
     return new Response(null, options);

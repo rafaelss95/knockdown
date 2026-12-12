@@ -9,7 +9,7 @@ import {
   debtLikelihoodLabel,
   debtPayerLabel,
   debtPeriodLabel,
-  debtStatusLabel,
+  debtPaymentStatusLabel,
   likelihoodReasonText,
 } from '#source/client/copy';
 import { Button, ButtonTone } from '#source/client/design-system/button';
@@ -38,15 +38,21 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format';
 import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import { DebtKind, DebtLikelihood, DebtPayer, DebtProblem, DebtStatus } from '#source/domain/debt';
+import {
+  DebtKind,
+  DebtLikelihood,
+  DebtPayer,
+  DebtProblem,
+  DebtPaymentStatus,
+} from '#source/domain/debt';
 
 const debtKindOptions = Object.values(DebtKind).map((kind) => ({
   label: debtKindLabel(kind),
   value: kind,
 }));
-const debtStatusOptions = Object.values(DebtStatus).map((status) => ({
-  label: debtStatusLabel(status),
-  value: status,
+const debtPaymentStatusOptions = Object.values(DebtPaymentStatus).map((paymentStatus) => ({
+  label: debtPaymentStatusLabel(paymentStatus),
+  value: paymentStatus,
 }));
 const debtPayerOptions = Object.values(DebtPayer).map((payer) => ({
   label: debtPayerLabel(payer),
@@ -110,10 +116,10 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         </FieldRow>
         <FieldRow>
           <SelectField
-            defaultValue={DebtStatus.OPEN}
-            label={copy.debtStatus}
-            name="status"
-            options={debtStatusOptions}
+            defaultValue={DebtPaymentStatus.OPEN}
+            label={copy.debtPaymentStatus}
+            name="paymentStatus"
+            options={debtPaymentStatusOptions}
           />
           <SelectField
             defaultValue={DebtPayer.BUYER}
@@ -168,8 +174,9 @@ function DebtItem(props: DebtItemProps): ReactNode {
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
         {copy.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.fine}{' '}
         {formatMoney(props.entry.debt.fineInCents)} · {copy.interest}{' '}
-        {formatMoney(props.entry.debt.interestInCents)} · {debtStatusLabel(props.entry.debt.status)}{' '}
-        · {copy.debtPayer}: {debtPayerLabel(props.entry.debt.payer)} · {copy.referenceDate}{' '}
+        {formatMoney(props.entry.debt.interestInCents)} ·{' '}
+        {debtPaymentStatusLabel(props.entry.debt.paymentStatus)} · {copy.debtPayer}:{' '}
+        {debtPayerLabel(props.entry.debt.payer)} · {copy.referenceDate}{' '}
         {formatCalendarDate(props.entry.debt.referenceDate)} · {copy.source}:{' '}
         {props.entry.debt.source}
       </Paragraph>
@@ -200,9 +207,12 @@ function likelihoodTone(likelihood: DebtLikelihood): TextTone {
 
 function debtFrom(form: FormData): DebtRequest {
   const kind = enumValue(Object.values(DebtKind), formText(form, 'kind'));
-  const status = enumValue(Object.values(DebtStatus), formText(form, 'status'));
+  const paymentStatus = enumValue(
+    Object.values(DebtPaymentStatus),
+    formText(form, 'paymentStatus'),
+  );
   const payer = enumValue(Object.values(DebtPayer), formText(form, 'payer'));
-  if (kind == null || status == null || payer == null) {
+  if (kind == null || paymentStatus == null || payer == null) {
     throw new FormError(['debt']);
   }
   const principalInCents = optionalCents(form, 'principal');
@@ -222,10 +232,10 @@ function debtFrom(form: FormData): DebtRequest {
     interestInCents,
     kind,
     payer,
+    paymentStatus,
     principalInCents,
     referenceDate: formText(form, 'referenceDate'),
     source: formText(form, 'source'),
-    status,
     year,
   };
 }

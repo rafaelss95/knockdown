@@ -24,7 +24,7 @@ export enum ChecklistItem {
   SUCCESSION_RISK = 'succession-risk',
 }
 
-export enum ChecklistStatus {
+export enum ChecklistAnswerStatus {
   CLEAR = 'clear',
   CONCERN = 'concern',
   OPEN = 'open',
@@ -133,11 +133,11 @@ export function applicableAnswers(
 export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[] {
   const concerns: ChecklistItem[] = [];
   for (const answer of answers) {
-    switch (answer.status) {
-      case ChecklistStatus.CLEAR:
-      case ChecklistStatus.OPEN:
+    switch (answer.answerStatus) {
+      case ChecklistAnswerStatus.CLEAR:
+      case ChecklistAnswerStatus.OPEN:
         break;
-      case ChecklistStatus.CONCERN:
+      case ChecklistAnswerStatus.CONCERN:
         concerns.push(answer.item);
         break;
     }
@@ -146,10 +146,10 @@ export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[]
 }
 
 export type ChecklistAnswer = {
+  answerStatus: ChecklistAnswerStatus;
   item: ChecklistItem;
   note: string;
   source: string;
-  status: ChecklistStatus;
 };
 
 export type ChecklistEntry = {

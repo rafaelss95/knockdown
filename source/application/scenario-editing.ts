@@ -30,7 +30,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling, decisionViews } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
 import { afterAuctionSteps } from '#source/domain/after-auction';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { comparableSummary } from '#source/domain/comparable';
 import { canItemize } from '#source/domain/cost-line';
 import { evidenceProblem } from '#source/domain/evidence';
@@ -49,7 +49,7 @@ export async function showLot(
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const saleTerms = (await ports.saleTerms.find(opportunity.id)) ?? emptySaleTerms();
   const bids = await ports.bids.forOpportunity(opportunity.id);
-  const won = bids.findLast((bid) => bid.status === BidStatus.WON) ?? null;
+  const won = bids.findLast((bid) => bid.progressStatus === BidProgressStatus.WON) ?? null;
   const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
   const people = await ports.groups.members(opportunity.groupId);
   const comparables = await ports.comparables.forOpportunity(opportunity.id);

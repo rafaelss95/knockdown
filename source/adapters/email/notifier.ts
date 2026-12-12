@@ -1,12 +1,12 @@
 import type { Notifier } from '#source/application/ports';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email';
 import { invitationSubject, invitationText } from '#source/adapters/email/invitation-email';
-import { DeliveryStatus } from '#source/domain/invitation';
+import { InvitationDeliveryStatus } from '#source/domain/invitation';
 
 export function silentNotifier(): Notifier {
   return {
     sendDigest: async () => 0,
-    sendInvitation: async () => DeliveryStatus.UNSENT,
+    sendInvitation: async () => InvitationDeliveryStatus.UNSENT,
   };
 }
 
@@ -34,9 +34,9 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
           text: invitationText(mail, settings.applicationUrl),
           to: mail.recipient,
         });
-        return DeliveryStatus.DELIVERED;
+        return InvitationDeliveryStatus.DELIVERED;
       } catch {
-        return DeliveryStatus.FAILED;
+        return InvitationDeliveryStatus.FAILED;
       }
     },
   };

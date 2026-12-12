@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { CardFacts } from '#source/domain/pipeline';
-import { BidStatus } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome } from '#source/domain/decision';
 import {
   automaticMove,
@@ -17,7 +17,7 @@ import {
 import { Verdict } from '#source/domain/verdict';
 
 const quiet: CardFacts = {
-  bidStatus: null,
+  bidProgressStatus: null,
   criticalTaskCount: 0,
   discardReason: null,
   hasBidDecision: false,
@@ -116,9 +116,12 @@ test('moves a card forward when the entry rule of the next column passes', () =>
     approved: automaticMove(PipelineColumn.DISCOVERED, ready),
     bidPlaced: automaticMove(PipelineColumn.READY_TO_BID, {
       ...ready,
-      bidStatus: BidStatus.PLACED,
+      bidProgressStatus: BidProgressStatus.PLACED,
     }),
-    bidWon: automaticMove(PipelineColumn.BID_PLACED, { ...ready, bidStatus: BidStatus.WON }),
+    bidWon: automaticMove(PipelineColumn.BID_PLACED, {
+      ...ready,
+      bidProgressStatus: BidProgressStatus.WON,
+    }),
     documents: automaticMove(PipelineColumn.IN_ANALYSIS, ready),
     readyForBid: automaticMove(PipelineColumn.DILIGENCE, ready),
     rejected: automaticMove(PipelineColumn.DISCOVERED, {
@@ -142,7 +145,10 @@ test('keeps a card in place while its next rule fails', () => {
       automaticMove(PipelineColumn.IN_ANALYSIS, { ...ready, hasPropertyRecordLink: false }),
       automaticMove(PipelineColumn.DILIGENCE, { ...ready, criticalTaskCount: 1 }),
       automaticMove(PipelineColumn.READY_TO_BID, ready),
-      automaticMove(PipelineColumn.BID_PLACED, { ...ready, bidStatus: BidStatus.PLACED }),
+      automaticMove(PipelineColumn.BID_PLACED, {
+        ...ready,
+        bidProgressStatus: BidProgressStatus.PLACED,
+      }),
       automaticMove(PipelineColumn.WON, ready),
       automaticMove(PipelineColumn.DISCARDED, ready),
     ].every((move) => move == null),
@@ -151,7 +157,10 @@ test('keeps a card in place while its next rule fails', () => {
 
 test('settles a card through every rule that passes', () => {
   expect(
-    settleColumn(PipelineColumn.DISCOVERED, { ...ready, bidStatus: BidStatus.PLACED }),
+    settleColumn(PipelineColumn.DISCOVERED, {
+      ...ready,
+      bidProgressStatus: BidProgressStatus.PLACED,
+    }),
   ).toEqual({
     column: PipelineColumn.BID_PLACED,
     moves: [

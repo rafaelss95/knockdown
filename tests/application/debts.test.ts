@@ -10,9 +10,9 @@ import {
   DebtPayer,
   DebtPeriod,
   DebtProblem,
-  DebtStatus,
+  DebtPaymentStatus,
 } from '#source/domain/debt';
-import { ChecklistItem, ChecklistStatus } from '#source/domain/diligence';
+import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 import { DealAssumption } from '#source/domain/review';
 import { TaskKind } from '#source/domain/tasks';
 import { referenceDeal } from '#tests/support/deal-setup';
@@ -36,10 +36,10 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
     interestInCents: INTEREST_IN_CENTS,
     kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
     payer: DebtPayer.BUYER,
+    paymentStatus: DebtPaymentStatus.ACTIVE_DEBT,
     principalInCents: PRINCIPAL_IN_CENTS,
     referenceDate: '2026-12-08',
     source: 'City hall portal',
-    status: DebtStatus.ACTIVE_DEBT,
     year: TAX_YEAR,
   });
   expect(stored.debt.description).toBe('Unpaid tax');
@@ -76,10 +76,10 @@ test('closes the property tax task when the checklist says the tax was checked',
     return;
   }
   await answerChecklistItem(ports, first, opportunity.id, {
+    answerStatus: ChecklistAnswerStatus.CLEAR,
     item: ChecklistItem.MUNICIPAL_PROPERTY_TAX,
     note: 'No debt on the portal',
     source: 'City hall portal',
-    status: ChecklistStatus.CLEAR,
   });
   const view = await showLot(ports, first, opportunity.id, null);
   expect(view.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.CHECK_PROPERTY_TAX);
@@ -92,10 +92,10 @@ test('groups the debts by the year the group bought the lot', () => {
     interestInCents: 0,
     kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
     payer: DebtPayer.BUYER,
+    paymentStatus: DebtPaymentStatus.ACTIVE_DEBT,
     principalInCents: PRINCIPAL_IN_CENTS,
     referenceDate: '2026-12-08',
     source: 'City hall portal',
-    status: DebtStatus.ACTIVE_DEBT,
     year: TAX_YEAR,
   };
   const stored = (identifier: string, year: number | null): StoredDebt => ({

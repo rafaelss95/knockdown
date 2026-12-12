@@ -1,4 +1,4 @@
-export enum HttpStatus {
+export enum HttpResponseStatus {
   BAD_REQUEST = 400,
   CREATED = 201,
   EMPTY = 204,
@@ -18,8 +18,11 @@ const securityHeaders: Readonly<Record<string, string>> = {
   'X-Frame-Options': 'DENY',
 };
 
-export function jsonResponse(value: unknown, status: HttpStatus = HttpStatus.OK): Response {
-  return Response.json(value, { headers: securityHeaders, status });
+export function jsonResponse(
+  value: unknown,
+  responseStatus: HttpResponseStatus = HttpResponseStatus.OK,
+): Response {
+  return Response.json(value, { headers: securityHeaders, status: responseStatus });
 }
 
 export function fileResponse(body: ReadableStream, fileName: string): Response {
@@ -29,7 +32,7 @@ export function fileResponse(body: ReadableStream, fileName: string): Response {
       'Content-Disposition': `attachment; filename="${asciiFileName(fileName)}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
       'Content-Type': 'text/csv',
     },
-    status: HttpStatus.OK,
+    status: HttpResponseStatus.OK,
   });
 }
 
@@ -44,6 +47,6 @@ export function csvResponse(text: string, fileName: string): Response {
       'Content-Disposition': `attachment; filename="${fileName}"`,
       'Content-Type': 'text/csv; charset=utf-8',
     },
-    status: HttpStatus.OK,
+    status: HttpResponseStatus.OK,
   });
 }

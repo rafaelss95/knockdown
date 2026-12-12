@@ -58,6 +58,7 @@ import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
 } from '#source/checks/script-conventions-pass';
+import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
 import { typeScaleProblems } from '#source/checks/type-scale-rules';
 import { typescriptProblems } from '#source/checks/typescript-rules';
@@ -80,6 +81,7 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...cssVariableProblems(root));
   problems.push(...siteStylesheetConventionProblems(root));
   problems.push(...identifierProblems(root));
+  problems.push(...statusNamingProblems(root));
   problems.push(...folderDepthProblems(root));
   for (const filePath of listFiles(root)) {
     const text = readFileSync(filePath, 'utf8');
