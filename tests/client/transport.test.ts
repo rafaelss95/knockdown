@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport';
 import { FormError } from '#source/client/forms';
-import { ApiProblem } from '#source/contract/api';
+import { ApiProblem } from '#source/contract/api-problem';
 import { endpoints } from '#source/contract/endpoints';
 import { GroupSettingsProblem } from '#source/domain/group';
 

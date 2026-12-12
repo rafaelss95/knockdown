@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { problemText, problemTexts } from '#source/client/copy';
-import { ApiProblem } from '#source/contract/api';
+import { ApiProblem } from '#source/contract/api-problem';
 import { answeredCodes } from '#source/contract/request-limits';
 import { requestParsers } from '#source/contract/request-parsers';
 import { BidProblem } from '#source/domain/bid';

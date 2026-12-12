@@ -56,14 +56,6 @@ import { knownPlaceSchema } from '#source/domain/neighborhood';
 import { pilotMetricsSchema } from '#source/domain/pilot-metrics';
 import { postalAddressSchema } from '#source/domain/place';
 
-export enum ApiProblem {
-  CROSS_ORIGIN = 'cross-origin',
-  FAILED = 'failed',
-  MISSING = 'missing',
-  OUTDATED_PAGE = 'outdated-page',
-  SIGNED_OUT = 'signed-out',
-}
-
 export const apiErrorSchema = object({ problems: pipe(array(string()), readonly()) });
 export const bidsViewSchema = object({ bids: pipe(array(groupBidSchema), readonly()) });
 export const settingsViewSchema = object({

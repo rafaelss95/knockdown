@@ -53,7 +53,7 @@ import {
   pendingInvitationsTitle,
   removeMemberText,
 } from '#source/client/texts/sentences';
-import { ApiProblem } from '#source/contract/api';
+import { ApiProblem } from '#source/contract/api-problem';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';

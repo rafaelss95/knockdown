@@ -12,7 +12,7 @@ import { matchRoute } from '#source/adapters/http/router';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
-import { ApiProblem } from '#source/contract/api';
+import { ApiProblem } from '#source/contract/api-problem';
 import { HttpMethod } from '#source/contract/endpoints';
 import { memberNamed } from '#source/domain/enum-member';
 

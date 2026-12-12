@@ -3,7 +3,7 @@ import { noop } from '#source/client/design-system/noop';
 import { FormError } from '#source/client/forms';
 import { markSignedIn, markSignedOut } from '#source/client/session';
 import { answerFrom } from '#source/contract/answers';
-import { ApiProblem } from '#source/contract/api';
+import { ApiProblem } from '#source/contract/api-problem';
 import { carriedProblems } from '#source/contract/carried-problems';
 import { HttpMethod, pathOf } from '#source/contract/endpoints';
 
