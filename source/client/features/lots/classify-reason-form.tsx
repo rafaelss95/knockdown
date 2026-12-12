@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { NamedLot } from '#source/client/features/common/classified-lots';
 import type { FormSubmit } from '#source/client/forms';
 import type { PipelineColumn } from '#source/domain/pipeline';
 import { copy } from '#source/client/copy';
@@ -28,12 +29,10 @@ export function ClassifyReasonForm(props: ClassifyReasonFormProps): ReactNode {
   );
 }
 
-type ClassifiedLot = { id: string; title: string };
-
 type ClassifyReasonFormProps = {
   column: PipelineColumn | null;
   isBusy: boolean;
-  lots: readonly ClassifiedLot[];
+  lots: readonly NamedLot[];
   onCancel: () => void;
   onSubmit: (event: FormSubmit) => Promise<void>;
   problems: readonly string[];

@@ -247,7 +247,7 @@ function actionColumns<T>(columns: readonly DataColumn<T>[]): readonly DataColum
 }
 
 function alignmentOf<T>(column: DataColumn<T>): string | undefined {
-  return column.isNumeric === true ? 'end' : undefined;
+  return column.isNumeric === true || column.isAction === true ? 'end' : undefined;
 }
 
 function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {

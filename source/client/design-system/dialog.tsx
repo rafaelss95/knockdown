@@ -144,7 +144,7 @@ export function Sheet(props: SheetProps): ReactNode {
             className="side-sheet"
             data-layout={props.hasFooter === true ? 'footer' : undefined}
             data-side={side}
-            initialFocus={() => firstField(sheetReference.current) ?? true}
+            initialFocus={() => firstField(sheetReference.current) ?? sheetReference.current}
             ref={sheetReference}
           >
             <header className="dialog-head">

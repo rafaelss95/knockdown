@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+const RETRY_DELAY_IN_MILLISECONDS = 2000;
+
 export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
   const [base, setBase] = useState(source.firstItems);
   const [items, setItems] = useState<readonly T[]>(source.firstItems);
   const [pageNumber, setPageNumber] = useState(source.firstPageNumber);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const failure = useFailureRetry();
   const latest = useRef(source);
   useEffect(() => {
     latest.current = source;
@@ -24,15 +26,29 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
       setItems((shown) => [...shown, ...next]);
       setPageNumber(pageNumber + 1);
     } catch {
-      setHasFailed(true);
+      failure.fail();
     } finally {
       setIsLoading(false);
     }
-  }, [pageNumber]);
-  const sentinel = useSentinel(hasMore && !hasFailed && !isLoading, () => {
+  }, [failure, pageNumber]);
+  const sentinel = useSentinel(hasMore && !failure.hasFailed && !isLoading, () => {
     void loadMore();
   });
-  return { hasFailed, hasMore, isLoading, items, retry: () => setHasFailed(false), sentinel };
+  return { hasMore, isLoading, items, sentinel };
+}
+
+export function useFailureRetry(): FailureRetry {
+  const [hasFailed, setHasFailed] = useState(false);
+  useEffect(() => {
+    if (!hasFailed) {
+      return stopNothing;
+    }
+    const timer = window.setTimeout(() => setHasFailed(false), RETRY_DELAY_IN_MILLISECONDS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [hasFailed]);
+  return { fail: () => setHasFailed(true), hasFailed };
 }
 
 export function useSentinel(
@@ -66,12 +82,12 @@ function stopNothing(): null {
   return null;
 }
 
+type FailureRetry = { fail: () => void; hasFailed: boolean };
+
 export type InfiniteList<T> = {
-  hasFailed: boolean;
   hasMore: boolean;
   isLoading: boolean;
   items: readonly T[];
-  retry: () => void;
   sentinel: (element: HTMLElement | null) => void;
 };
 

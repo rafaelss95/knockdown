@@ -8,23 +8,31 @@ import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typo
 const SHOWN_LOT_COUNT = 3;
 
 export function ClassifiedLots(props: ClassifiedLotsProps): ReactNode {
-  const shown = props.lots.slice(0, SHOWN_LOT_COUNT);
-  const hiddenCount = props.lots.length - shown.length;
   return (
     <Stack gap={Space.SMALL}>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
         {destinationText(props.column, props.lots.length)}
       </Paragraph>
-      <List gap={Space.XSMALL} marker={ListMarker.BULLET}>
-        {shown.map((lot) => (
-          <ListItem key={lot.id}>{lot.title}</ListItem>
-        ))}
-        {hiddenCount > 0 ? <ListItem>{moreLotsText(hiddenCount)}</ListItem> : null}
-      </List>
+      <LotNames lots={props.lots} />
     </Stack>
   );
 }
 
-type ClassifiedLot = { id: string; title: string };
+export function LotNames(props: LotNamesProps): ReactNode {
+  const shown = props.lots.slice(0, SHOWN_LOT_COUNT);
+  const hiddenCount = props.lots.length - shown.length;
+  return (
+    <List gap={Space.XSMALL} marker={ListMarker.BULLET}>
+      {shown.map((lot) => (
+        <ListItem key={lot.id}>{lot.title}</ListItem>
+      ))}
+      {hiddenCount > 0 ? <ListItem>{moreLotsText(hiddenCount)}</ListItem> : null}
+    </List>
+  );
+}
 
-type ClassifiedLotsProps = { column: PipelineColumn; lots: readonly ClassifiedLot[] };
+type ClassifiedLotsProps = { column: PipelineColumn; lots: readonly NamedLot[] };
+
+type LotNamesProps = { lots: readonly NamedLot[] };
+
+export type NamedLot = { id: string; title: string };

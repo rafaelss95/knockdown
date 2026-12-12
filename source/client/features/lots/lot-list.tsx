@@ -134,7 +134,12 @@ function lotColumns(
     isAction: true,
     label: copy.lot.actions,
     value: (item) => (
-      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.SMALL}
+        justify={Justification.END}
+      >
         {item.archive == null ? null : <ArchivedLine archive={item.archive} />}
         <LotMenu item={item} target={target} />
       </Stack>

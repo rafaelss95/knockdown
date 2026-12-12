@@ -11,6 +11,12 @@
   padding: var(--space-panel);
 }
 
+.surface-media {
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  margin: calc(-1 * var(--space-panel)) calc(-1 * var(--space-panel)) 0.25rem;
+  overflow: hidden;
+}
+
 .surface[hidden] {
   display: none;
 }

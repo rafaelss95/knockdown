@@ -26,6 +26,10 @@ export enum SurfaceLook {
   TILE = 'tile',
 }
 
+export function SurfaceMedia(props: SurfaceMediaProps): ReactNode {
+  return <div className="surface-media">{props.children}</div>;
+}
+
 export function Surface(props: SurfaceProps): ReactNode {
   return createElement(
     props.element ?? SurfaceElement.SECTION,
@@ -39,6 +43,8 @@ export function Surface(props: SurfaceProps): ReactNode {
     props.children,
   );
 }
+
+type SurfaceMediaProps = { children: ReactNode };
 
 type SurfaceProps = {
   children: ReactNode;

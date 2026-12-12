@@ -14,7 +14,6 @@ export const applicationDesignText: DesignText = {
   problemText,
   rangeText,
   save: copy.action.save,
-  tryAgain: copy.action.tryAgain,
   viewCards: copy.view.cards,
   viewLabel: copy.view.label,
   viewTable: copy.view.table,

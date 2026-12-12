@@ -7,7 +7,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { Surface, SurfaceLook } from '#source/client/design-system/surface';
+import { Surface, SurfaceLook, SurfaceMedia } from '#source/client/design-system/surface';
 import {
   Heading,
   HeadingLevel,
@@ -28,6 +28,7 @@ export function Panel(props: PanelProps): ReactNode {
   const isFramed = props.look === PanelStyle.FRAMED;
   return (
     <Surface labelledBy={titleId} look={isFramed ? SurfaceLook.FRAMED : SurfaceLook.PANEL}>
+      {props.media == null ? null : <SurfaceMedia>{props.media}</SurfaceMedia>}
       {props.isTitleHidden === true ? (
         <Heading id={titleId} isReaderOnly level={HeadingLevel.TWO}>
           {props.title}
@@ -68,6 +69,7 @@ type PanelProps = {
   children: ReactNode;
   isTitleHidden?: boolean | undefined;
   look: PanelStyle;
+  media?: ReactNode;
   note?: ReactNode;
   title: string;
 };

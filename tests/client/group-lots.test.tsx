@@ -159,6 +159,7 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.archive }));
   const confirm = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
   expect(within(confirm).getByText(archiveText(1))).toBeVisible();
+  expect(within(confirm).getByRole('listitem')).toHaveTextContent(`Casa · ${sampleStreetAddress}`);
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText(archivedDoneText(1))).resolves.toBeVisible();
   expect(worker.requests.filter((request) => request.startsWith('POST'))).toEqual([
@@ -187,7 +188,7 @@ test('pages through a long list as it scrolls', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('offers to try again when the next page of lots fails', async () => {
+test('keeps loading and tries the next page of lots again by itself after it fails', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -197,21 +198,25 @@ test('offers to try again when the next page of lots fails', async () => {
   await importLots(worker.ports, owner, groupId, lots, 'long.csv');
   const workerFetch = globalThis.fetch;
   let isFailing = true;
+  let failedCount = 0;
   vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
     if (isFailing && input.includes('page=2')) {
+      failedCount += 1;
       throw new TypeError('offline');
     }
     return workerFetch(input, options);
   });
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${groupId}`);
-  await expect(
-    screen.findByText(copy.lot.loadingMoreFailed, undefined, {
-      timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS,
-    }),
-  ).resolves.toBeVisible();
+  await waitFor(
+    () => {
+      expect(failedCount).toBeGreaterThan(0);
+    },
+    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
+  );
+  expect(screen.getByText(copy.lot.loadingMore)).toBeVisible();
+  expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
   isFailing = false;
-  fireEvent.click(screen.getByRole('button', { name: copy.action.tryAgain }));
   await waitFor(
     () => {
       expect(lotRows()).toHaveLength(LONG_LIST_COUNT);

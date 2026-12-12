@@ -27,6 +27,7 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
+import { LotPhotos } from '#source/client/features/lot/lot-photos';
 import { formatArea, formatPercent, moneyOrDash } from '#source/client/format';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
@@ -56,7 +57,11 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
     },
   ];
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.lot.summary}>
+    <Panel
+      look={PanelStyle.PLAIN}
+      media={props.view.photos.length === 0 ? null : <LotPhotos view={props.view} />}
+      title={copy.lot.summary}
+    >
       <DefinitionList look={DefinitionLook.GRID}>
         {facts.map((fact) => (
           <Definition

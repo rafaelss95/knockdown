@@ -145,11 +145,8 @@ function LotResults(props: LotResultsProps): ReactNode {
       />
       {list.hasMore ? (
         <ListSentinel
-          failedText={copy.lot.loadingMoreFailed}
-          hasFailed={list.hasFailed}
           isLoading={list.isLoading}
           loadingText={copy.lot.loadingMore}
-          onRetry={() => list.retry()}
           sentinel={list.sentinel}
         />
       ) : null}

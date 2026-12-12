@@ -148,7 +148,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
         <Drawer.Viewport className="dialog-viewport">
           <Drawer.Popup
             className="dialog"
-            initialFocus={() => firstField(popupReference.current) ?? true}
+            initialFocus={() => firstField(popupReference.current) ?? popupReference.current}
             ref={popupReference}
           >
             <header className="dialog-head">
@@ -174,7 +174,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
       <BaseDialog.Viewport className="dialog-viewport">
         <BaseDialog.Popup
           className="dialog"
-          initialFocus={() => firstField(popupReference.current) ?? true}
+          initialFocus={() => firstField(popupReference.current) ?? popupReference.current}
           ref={popupReference}
         >
           <header className="dialog-head">

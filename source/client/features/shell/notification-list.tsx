@@ -15,7 +15,7 @@ import {
   IconButtonShape,
 } from '#source/client/design-system/button';
 import { CheckIcon, CircleDotIcon } from '#source/client/design-system/icon';
-import { useSentinel } from '#source/client/design-system/infinite-list';
+import { useFailureRetry, useSentinel } from '#source/client/design-system/infinite-list';
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
@@ -32,7 +32,7 @@ export function NotificationList(props: NotificationListProps): ReactNode {
   const [older, setOlder] = useState<readonly NotificationEntry[]>([]);
   const [hasMoreOlder, setHasMoreOlder] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const failure = useFailureRetry();
   const entries = shownEntries(props.entries, older);
   const hasMore = hasMoreOlder ?? props.hasMore;
   const loadOlder = async (): Promise<void> => {
@@ -46,12 +46,12 @@ export function NotificationList(props: NotificationListProps): ReactNode {
       setOlder((shown) => [shown, entries, page.entries].flat());
       setHasMoreOlder(page.hasMore);
     } catch {
-      setHasFailed(true);
+      failure.fail();
     } finally {
       setIsLoading(false);
     }
   };
-  const sentinel = useSentinel(hasMore && !hasFailed && !isLoading, () => {
+  const sentinel = useSentinel(hasMore && !failure.hasFailed && !isLoading, () => {
     void loadOlder();
   });
   const mark = async (activityNumber: number, isRead: boolean): Promise<void> => {
@@ -91,11 +91,8 @@ export function NotificationList(props: NotificationListProps): ReactNode {
       </Timeline>
       {hasMore ? (
         <ListSentinel
-          failedText={copy.notification.loadingMoreFailed}
-          hasFailed={hasFailed}
           isLoading={isLoading}
           loadingText={copy.notification.loadingMore}
-          onRetry={() => setHasFailed(false)}
           sentinel={sentinel}
         />
       ) : null}

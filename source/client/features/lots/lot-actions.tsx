@@ -28,6 +28,7 @@ import {
 } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
+import { LotNames } from '#source/client/features/common/classified-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
@@ -62,6 +63,10 @@ export function useLotActions(
   const [askedColumn, setAskedColumn] = useState<PipelineColumn | null>(null);
   const [isArchiveAsked, setIsArchiveAsked] = useState(false);
   const opportunityIds = items.map((item) => item.opportunity.id);
+  const lots = items.map((item) => ({
+    id: item.opportunity.id,
+    title: lotTitle(item.opportunity.lot),
+  }));
   const run = async (
     action: LotAction,
     send: () => Promise<SelectionResultView>,
@@ -118,7 +123,9 @@ export function useLotActions(
         }}
         text={archiveText(opportunityIds.length)}
         title={archiveTitle(opportunityIds.length)}
-      />
+      >
+        <LotNames lots={lots} />
+      </AlertDialog>
       <Dialog
         isOpen={askedColumn != null}
         onOpenChange={(isOpen) => {
@@ -133,10 +140,7 @@ export function useLotActions(
         <ClassifyReasonForm
           column={askedColumn}
           isBusy={busyAction === LotAction.CLASSIFY}
-          lots={items.map((item) => ({
-            id: item.opportunity.id,
-            title: lotTitle(item.opportunity.lot),
-          }))}
+          lots={lots}
           onCancel={() => setAskedColumn(null)}
           onSubmit={submitReason}
           problems={problems}

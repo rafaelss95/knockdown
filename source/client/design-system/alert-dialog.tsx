@@ -43,6 +43,7 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
               <BaseAlertDialog.Description className="dialog-description">
                 {props.text}
               </BaseAlertDialog.Description>
+              {props.children}
               <div className="dialog-actions">
                 <BaseAlertDialog.Close className={cancelLook.className} data-size={cancelLook.size}>
                   {designText().cancel}
@@ -78,6 +79,7 @@ function AlertTrigger(props: AlertTriggerProps): ReactNode {
 }
 
 type AlertDialogProps = {
+  children?: ReactNode;
   isBusy: boolean;
   isOpen?: boolean | undefined;
   onCancel?: (() => void) | undefined;

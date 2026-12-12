@@ -55,7 +55,9 @@ export function Menu(props: MenuProps): ReactNode {
           className="menu-positioner"
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
-          <BaseMenu.Popup className="menu-panel menu-list">{props.children}</BaseMenu.Popup>
+          <BaseMenu.Popup className="menu-panel menu-list" data-size={menuSize(props.look)}>
+            {props.children}
+          </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
     </BaseMenu.Root>
@@ -158,7 +160,9 @@ export function MenuSubmenu(props: MenuSubmenuProps): ReactNode {
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>
         <BaseMenu.Positioner className="menu-positioner" sideOffset={MENU_OFFSET_IN_PIXELS}>
-          <BaseMenu.Popup className="menu-panel menu-list">{props.children}</BaseMenu.Popup>
+          <BaseMenu.Popup className="menu-panel menu-list" data-size="compact">
+            {props.children}
+          </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
     </BaseMenu.SubmenuRoot>
@@ -222,6 +226,18 @@ function ButtonTrigger(props: ButtonTriggerProps): ReactNode {
       </ButtonContent>
     </BaseMenu.Trigger>
   );
+}
+
+function menuSize(look: MenuTriggerLook): string | null {
+  switch (look) {
+    case MenuTriggerLook.BUTTON:
+    case MenuTriggerLook.CHIP:
+    case MenuTriggerLook.PRIMARY:
+    case MenuTriggerLook.SELECTOR:
+      return null;
+    case MenuTriggerLook.ICON:
+      return 'compact';
+  }
 }
 
 function IconTrigger(props: IconTriggerProps): ReactNode {
