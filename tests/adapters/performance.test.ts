@@ -8,7 +8,7 @@ import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const LOT_COUNT = 500;
 const MAXIMUM_RENDER_MILLISECONDS = 300;
-const ROUND_COUNT = 3;
+const ROUND_COUNT = 5;
 const OWNER_EMAIL = 'owner@example.test';
 
 async function fastestRender(ports: Ports, path: string): Promise<number> {

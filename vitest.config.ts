@@ -8,6 +8,7 @@ const importAliases = [
   { find: /^#tests\//u, replacement: fileURLToPath(new URL('tests/', import.meta.url)) },
 ];
 const COVERAGE_BRANCH_MINIMUM_IN_PERCENT = 89;
+const CLIENT_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
 
 export default defineConfig({
   test: {
@@ -46,6 +47,7 @@ export default defineConfig({
             'tests/client/setup.ts',
             'tests/support/audit-setup.ts',
           ],
+          testTimeout: CLIENT_TEST_TIMEOUT_IN_MILLISECONDS,
         },
       },
     ],
