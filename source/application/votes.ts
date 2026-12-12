@@ -181,7 +181,11 @@ function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
 
 export type GroupDecision = DecisionView & GroupDecisionPlace;
 
-type GroupDecisionPlace = { decidedAt: string; lotIdentifier: string; opportunityId: string };
+export type GroupDecisionPlace = {
+  decidedAt: string;
+  lotIdentifier: string;
+  opportunityId: string;
+};
 
 export type DecisionView = {
   againstNames: readonly string[];

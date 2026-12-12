@@ -94,4 +94,4 @@ type PilotBid = { amountInCents: number; ceilingInCents: number | null };
 
 type TimedEvent = { at: string; opportunityId: string };
 
-type WeekCount = { count: number; weekStart: string };
+export type WeekCount = { count: number; weekStart: string };

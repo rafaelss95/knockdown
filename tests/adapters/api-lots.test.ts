@@ -1,19 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import type {
-  ApiError,
-  CreatedLot,
-  DossierView,
-  GroupSimulationView,
-  ImportPartView,
-  ImportResultView,
-  LotPageView,
-  SimulationView,
-} from '#source/contract/api';
+import type { ImportPartView } from '#source/contract/api';
 import type { ApiClient } from '#tests/support/api-client';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { runDailyJob } from '#source/application/funnel-automation';
+import {
+  apiErrorSchema,
+  createdLotSchema,
+  dossierViewSchema,
+  importPartViewSchema,
+  importResultViewSchema,
+  lotViewSchema,
+  simulatedGroupSchema,
+  simulationViewSchema,
+} from '#source/contract/answer-schemas';
 import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -42,7 +43,8 @@ const REJECTED_LINE_NUMBER = 8;
 const FRACTION_OF_A_CENT = 1.5;
 
 async function newLotPath(client: ApiClient, groupPath: string): Promise<string> {
-  const created = await jsonOf<CreatedLot>(
+  const created = await jsonOf(
+    createdLotSchema,
     client.post(`${groupPath}/opportunities`, {
       address: 'Rua A, 1',
       city: 'Cidade Exemplo',
@@ -58,7 +60,7 @@ async function newLotPath(client: ApiClient, groupPath: string): Promise<string>
 async function problemsOf(pending: Promise<Response>): Promise<readonly string[]> {
   const response = await pending;
   expect(response.status).toBe(HttpResponseStatus.BAD_REQUEST);
-  const body = await jsonBody<ApiError>(response);
+  const body = await jsonBody(apiErrorSchema, response);
   return body.problems;
 }
 
@@ -67,19 +69,20 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   const client = apiClient(ports);
   const groupPath = await newGroupPath(client);
   const lotPath = await newLotPath(client, groupPath);
-  const view = await jsonOf<LotPageView>(client.get(lotPath));
+  const view = await jsonOf(lotViewSchema, client.get(lotPath));
   expect(view.opportunity.lot).toMatchObject({
     city: 'Cidade Exemplo',
     priceInCents: PRICE_IN_CENTS,
     state: 'TO',
   });
-  const simulated = await jsonOf<SimulationView>(
+  const simulated = await jsonOf(
+    simulationViewSchema,
     client.get(`${lotPath}/simulation?bid=${String(SIMULATED_BID_IN_CENTS)}`),
   );
   expect(simulated.analysis.bidInCents).toBe(SIMULATED_BID_IN_CENTS);
   await expect(problemsOf(client.get(`${lotPath}/simulation?bid=lots`))).resolves.toEqual(['bid']);
   await expect(problemsOf(client.get(`${lotPath}?bid=-1`))).resolves.toEqual(['bid']);
-  const dossier = await jsonOf<DossierView>(client.get(`${lotPath}/dossier`));
+  const dossier = await jsonOf(dossierViewSchema, client.get(`${lotPath}/dossier`));
   expect(dossier.generatedBy).toBe('owner');
   expect(dossier.lot.opportunity.id).toBe(view.opportunity.id);
   const csv = await client.get(`${lotPath}/costs.csv`);
@@ -104,7 +107,8 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
 test('edits the scenario and the cost sheet', async () => {
   const client = apiClient(testPorts());
   const lotPath = await newLotPath(client, await newGroupPath(client));
-  const planned = await jsonOf<LotPageView>(
+  const planned = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/scenario`, {
       monthsToSale: MONTHS_TO_SALE,
       plannedBidInCents: PLANNED_BID_IN_CENTS,
@@ -119,7 +123,8 @@ test('edits the scenario and the cost sheet', async () => {
     salePriceEvidence: { evidenceClass: 'hypothesis', source: 'Group estimate' },
     targetProfitInCents: 0,
   });
-  const fixed = await jsonOf<LotPageView>(
+  const fixed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/cost-lines`, {
       amountInCents: RENOVATION_IN_CENTS,
       evidence: { evidenceClass: 'hypothesis', source: 'Builder' },
@@ -133,7 +138,8 @@ test('edits the scenario and the cost sheet', async () => {
   );
   const paint = fixed.analysis.scenario.costLines.find((line) => line.label === 'Paint');
   expect(paint).toMatchObject({ amountInCents: RENOVATION_IN_CENTS, rateInBasisPoints: null });
-  const rated = await jsonOf<LotPageView>(
+  const rated = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/cost-lines/${paint?.id ?? ''}`, {
       amountInCents: RENOVATION_IN_CENTS,
       kind: 'percentage-of-bid',
@@ -149,7 +155,8 @@ test('edits the scenario and the cost sheet', async () => {
     rateInBasisPoints: COMMISSION_IN_BASIS_POINTS,
     timing: 'before-sale',
   });
-  const removed = await jsonOf<LotPageView>(
+  const removed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/cost-lines/${paint?.id ?? ''}/remove`, {}),
   );
   expect(removed.analysis.scenario.costLines.some((line) => line.id === paint?.id)).toBe(false);
@@ -164,14 +171,16 @@ test('edits the scenario and the cost sheet', async () => {
 test('records documents, the checklist, debts, values, sale terms, and reviews', async () => {
   const client = apiClient(testPorts());
   const lotPath = await newLotPath(client, await newGroupPath(client));
-  const linked = await jsonOf<LotPageView>(
+  const linked = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/documents`, {
       noticeLink: 'https://example.test/notice.pdf',
       propertyRecordLink: 'https://example.test/record.pdf',
     }),
   );
   expect(linked.opportunity.noticeLink).toBe('https://example.test/notice.pdf');
-  const answered = await jsonOf<LotPageView>(
+  const answered = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/checklist`, {
       answerStatus: 'clear',
       item: 'liens',
@@ -196,7 +205,7 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
     source: 'City hall portal',
     year: DEBT_YEAR,
   };
-  const indebted = await jsonOf<LotPageView>(client.post(`${lotPath}/debts`, debtFields));
+  const indebted = await jsonOf(lotViewSchema, client.post(`${lotPath}/debts`, debtFields));
   const [stored] = indebted.analysis.debts;
   expect(stored?.debt).toMatchObject({ fineInCents: 0, principalInCents: PRINCIPAL_IN_CENTS });
   await expect(
@@ -205,11 +214,13 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
   await expect(
     problemsOf(client.post(`${lotPath}/debts`, { ...debtFields, principalInCents: null })),
   ).resolves.toEqual(['debt-amounts']);
-  const cleared = await jsonOf<LotPageView>(
+  const cleared = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/debts/${stored?.id ?? ''}/remove`, {}),
   );
   expect(cleared.analysis.debts).toEqual([]);
-  const confirmed = await jsonOf<LotPageView>(
+  const confirmed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/fields`, {
       evidence: { evidenceClass: 'confirmed', source: 'Auction notice' },
       field: 'price',
@@ -217,7 +228,8 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
     }),
   );
   expect(confirmed.opportunity.lot.priceInCents).toBe(CONFIRMED_PRICE_IN_CENTS);
-  const retyped = await jsonOf<LotPageView>(
+  const retyped = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/fields`, {
       evidence: { evidenceClass: 'reported', source: '' },
       field: 'sale-type',
@@ -248,7 +260,8 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
     ),
   ]);
   expect(fieldProblems).toEqual([['field'], ['value-kind'], ['value-kind']]);
-  const terms = await jsonOf<LotPageView>(
+  const terms = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/sale-terms`, {
       auctioneer: 'Licensed auctioneer',
       commissionRule: '5% of the bid',
@@ -270,7 +283,8 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
   await expect(
     problemsOf(client.post(`${lotPath}/sale-terms`, { fgtsAcceptance: 'maybe' })),
   ).resolves.toEqual(['sale-terms']);
-  const reviewed = await jsonOf<LotPageView>(
+  const reviewed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/reviews`, {
       profession: 'lawyer',
       professionalName: 'Ana Souza',
@@ -293,7 +307,8 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const lotPath = await newLotPath(client, await newGroupPath(client));
-  const voted = await jsonOf<LotPageView>(
+  const voted = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/votes`, { choice: 'for', subject: 'triage' }),
   );
   expect(voted.opportunity.funnelColumn).toBe('in-analysis');
@@ -310,15 +325,16 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
     propertyRecordLink: 'https://example.test/record.pdf',
   });
   await runDailyJob(ports);
-  const undone = await jsonOf<LotPageView>(client.post(`${lotPath}/move/undo`, {}));
+  const undone = await jsonOf(lotViewSchema, client.post(`${lotPath}/move/undo`, {}));
   expect(undone.opportunity.isHeld).toBe(true);
   const repeated = await client.post(`${lotPath}/move/undo`, {});
   expect(repeated.status).toBe(HttpResponseStatus.BAD_REQUEST);
-  const resumed = await jsonOf<LotPageView>(client.post(`${lotPath}/move/resume`, {}));
+  const resumed = await jsonOf(lotViewSchema, client.post(`${lotPath}/move/resume`, {}));
   expect(resumed.opportunity.funnelColumn).toBe('diligence');
-  const joined = await jsonOf<LotPageView>(client.post(`${lotPath}/deal/join`, {}));
+  const joined = await jsonOf(lotViewSchema, client.post(`${lotPath}/deal/join`, {}));
   const [member] = joined.analysis.members;
-  const updated = await jsonOf<LotPageView>(
+  const updated = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/deal/members/${member?.personId ?? ''}`, {
       maximumContributionInCents: MAXIMUM_CONTRIBUTION_IN_CENTS,
       role: 'bidder',
@@ -329,14 +345,16 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
     maximumContributionInCents: MAXIMUM_CONTRIBUTION_IN_CENTS,
     role: 'bidder',
   });
-  const typed = await jsonOf<LotPageView>(
+  const typed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/deal/share-mode`, { shareMode: 'typed' }),
   );
   expect(typed.opportunity.shareMode).toBe('typed');
   await expect(
     problemsOf(client.post(`${lotPath}/deal/share-mode`, { shareMode: 'random' })),
   ).resolves.toEqual(['share-mode']);
-  const termed = await jsonOf<LotPageView>(
+  const termed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/deal/terms`, {
       exitRule: 'Agreed with the lawyer',
       purchaseStructure: 'company',
@@ -346,7 +364,8 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
     exitRule: 'Agreed with the lawyer',
     purchaseStructure: 'company',
   });
-  const simulated = await jsonOf<GroupSimulationView>(
+  const simulated = await jsonOf(
+    simulatedGroupSchema,
     client.post(`${lotPath}/group-simulation`, {
       contributionsInCents: [FIRST_CONTRIBUTION_IN_CENTS, SECOND_CONTRIBUTION_IN_CENTS],
       shareMode: 'equal',
@@ -394,7 +413,8 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   await expect(
     problemsOf(client.post(`${lotPath}/bids`, { amountInCents: null, progressStatus: 'planned' })),
   ).resolves.toEqual(['bid']);
-  const placed = await jsonOf<LotPageView>(
+  const placed = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/bids`, {
       amountInCents: BID_IN_CENTS,
       isConfirmed: true,
@@ -404,7 +424,8 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   );
   const [bid] = placed.bids;
   expect(bid).toMatchObject({ amountInCents: BID_IN_CENTS, progressStatus: 'placed' });
-  const outbid = await jsonOf<LotPageView>(
+  const outbid = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/bids/${bid?.id ?? ''}/progress-status`, { progressStatus: 'outbid' }),
   );
   expect(outbid.bids[0]?.progressStatus).toBe('outbid');
@@ -415,11 +436,13 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
       }),
     ),
   ).resolves.toEqual(['bid-progress-status']);
-  const withdrawn = await jsonOf<LotPageView>(
+  const withdrawn = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/bids/${bid?.id ?? ''}/undo`, {}),
   );
   expect(withdrawn.bids).toEqual([]);
-  const discarded = await jsonOf<LotPageView>(
+  const discarded = await jsonOf(
+    lotViewSchema,
     client.post(`${lotPath}/move`, { reason: 'Too expensive', to: 'discarded' }),
   );
   expect(discarded.opportunity.funnelColumn).toBe('discarded');
@@ -434,7 +457,8 @@ test('imports a list through the API and ends it with the result', async () => {
   const parts: ImportPartView[] = [];
   for (let start = 0; start < lines.length; start += PART_LINE_COUNT) {
     parts.push(
-      await jsonOf<ImportPartView>(
+      await jsonOf(
+        importPartViewSchema,
         client.post(`${groupPath}/import/parts`, {
           firstLineNumber: start + 1,
           head,
@@ -445,7 +469,8 @@ test('imports a list through the API and ends it with the result', async () => {
     );
   }
   const created = parts.reduce((accumulator, part) => accumulator + part.created, 0);
-  const finished = await jsonOf<ImportResultView>(
+  const finished = await jsonOf(
+    importResultViewSchema,
     client.post(`${groupPath}/import/finish`, {
       changed: 0,
       created,

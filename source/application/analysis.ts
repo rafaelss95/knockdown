@@ -604,14 +604,14 @@ type OpportunityRecords = {
   versions: readonly LotVersion[];
 };
 
-type StageJudgment = {
+export type StageJudgment = {
   judgment: Judgment;
   stageNumber: number;
   startsAt: string | null;
   startsOn: string;
 };
 
-type StageWait = {
+export type StageWait = {
   gapInCents: number | null;
   nextStageNumber: number;
   worthwhileStageNumber: number;

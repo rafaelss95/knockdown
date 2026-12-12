@@ -335,4 +335,4 @@ export type ListRanges = {
 
 export type ListPage<T> = { items: readonly T[]; pageCount: number; pageNumber: number };
 
-type NumberRange = { maximum: number; minimum: number };
+export type NumberRange = { maximum: number; minimum: number };

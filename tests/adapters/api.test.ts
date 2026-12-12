@@ -1,18 +1,18 @@
 import { expect, test } from 'vitest';
-import type {
-  ApiError,
-  BidsView,
-  FunnelView,
-  CreatedGroup,
-  GroupLotsView,
-  SelectionResultView,
-  GroupsView,
-  SettingsView,
-  SettleView,
-} from '#source/contract/api';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { emptyListFilter } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
+import {
+  apiErrorSchema,
+  bidsViewSchema,
+  createdGroupSchema,
+  funnelViewSchema,
+  groupLotsViewSchema,
+  groupsViewSchema,
+  selectionResultSchema,
+  settingsViewSchema,
+  settleViewSchema,
+} from '#source/contract/answer-schemas';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
@@ -45,7 +45,7 @@ test('answers every refused API request with JSON problems', async () => {
   for (const body of ['not json', '[]', JSON.stringify({ name: 1 })]) {
     const broken = await client.post('/api/groups', body);
     expect(broken.status).toBe(HttpResponseStatus.BAD_REQUEST);
-    const error = await jsonBody<ApiError>(broken);
+    const error = await jsonBody(apiErrorSchema, broken);
     expect(error.problems).toEqual(['request-body']);
   }
   const blank = await client.post('/api/groups', { name: ' ' });
@@ -59,9 +59,9 @@ test('creates a group and lists it with the person who asked', async () => {
   const client = apiClient(testPorts());
   const created = await client.post('/api/groups', { name: ` ${sampleGroupName} ` });
   expect(created.status).toBe(HttpResponseStatus.CREATED);
-  const { group } = await jsonOf<CreatedGroup>(Promise.resolve(created));
+  const { group } = await jsonOf(createdGroupSchema, Promise.resolve(created));
   expect(group.name).toBe(sampleGroupName);
-  const listed = await jsonOf<GroupsView>(client.get('/api/groups'));
+  const listed = await jsonOf(groupsViewSchema, client.get('/api/groups'));
   expect(listed.groups.map((item) => item.id)).toEqual([group.id]);
   expect(listed.person.email).toBe(OWNER_EMAIL);
 });
@@ -88,7 +88,7 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   );
   const response = await client.get(`${groupPath}?kind=house&page=9`);
   expect(response.status).toBe(HttpResponseStatus.OK);
-  const view = await jsonBody<GroupLotsView>(response);
+  const view = await jsonBody(groupLotsViewSchema, response);
   expect(view.group.id).toBe(groupId);
   expect(view.list.filter).toEqual({ ...emptyListFilter(), kinds: [PropertyKind.HOUSE] });
   expect(view.list.matchCount).toBe(1);
@@ -98,29 +98,35 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     PropertyKind.HOUSE,
   ]);
   expect(view.feed).toHaveLength(FEED_ENTRY_COUNT);
-  const funnel = await jsonOf<FunnelView>(client.get(`${groupPath}/funnel`));
+  const funnel = await jsonOf(funnelViewSchema, client.get(`${groupPath}/funnel`));
   expect(funnel.items).toHaveLength(LOT_COUNT);
-  const bids = await jsonOf<BidsView>(client.get(`${groupPath}/bids`));
+  const bids = await jsonOf(bidsViewSchema, client.get(`${groupPath}/bids`));
   expect(bids.bids).toEqual([]);
   const [house] = view.list.page.items;
   const houseId = house?.opportunity.id ?? '';
   await expect(
-    jsonOf<SelectionResultView>(client.post(`${groupPath}/archive`, { opportunityIds: [houseId] })),
+    jsonOf(
+      selectionResultSchema,
+      client.post(`${groupPath}/archive`, { opportunityIds: [houseId] }),
+    ),
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
-  const active = await jsonOf<GroupLotsView>(client.get(groupPath));
+  const active = await jsonOf(groupLotsViewSchema, client.get(groupPath));
   expect(active.list.matchCount).toBe(LOT_COUNT - 1);
   expect(active.archivedCount).toBe(1);
-  const archived = await jsonOf<GroupLotsView>(client.get(`${groupPath}?status=archived`));
+  const archived = await jsonOf(groupLotsViewSchema, client.get(`${groupPath}?status=archived`));
   expect(archived.list.totalCount).toBe(LOT_COUNT - 1);
   expect(archived.list.page.items.map((item) => [item.opportunity.id, item.archive])).toEqual([
     [houseId, { archivedAt: anyText(), archivedByName: 'owner' }],
   ]);
-  const funnelLeft = await jsonOf<FunnelView>(client.get(`${groupPath}/funnel`));
+  const funnelLeft = await jsonOf(funnelViewSchema, client.get(`${groupPath}/funnel`));
   expect(funnelLeft.items).toHaveLength(LOT_COUNT - 1);
   await expect(
-    jsonOf<SelectionResultView>(client.post(`${groupPath}/restore`, { opportunityIds: [houseId] })),
+    jsonOf(
+      selectionResultSchema,
+      client.post(`${groupPath}/restore`, { opportunityIds: [houseId] }),
+    ),
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
-  const restored = await jsonOf<GroupLotsView>(client.get(groupPath));
+  const restored = await jsonOf(groupLotsViewSchema, client.get(groupPath));
   expect(restored.list.matchCount).toBe(LOT_COUNT);
 });
 
@@ -128,7 +134,8 @@ test('saves the group assumptions and refuses a negative one', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const groupPath = await newGroupPath(client);
-  const saved = await jsonOf<SettingsView>(
+  const saved = await jsonOf(
+    settingsViewSchema,
     client.post(`${groupPath}/assumptions`, {
       appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
       cityPrices: [
@@ -156,7 +163,7 @@ test('saves the group assumptions and refuses a negative one', async () => {
   });
   const negative = await client.post(`${groupPath}/assumptions`, { monthsToSale: -1 });
   await expect(negative.json()).resolves.toEqual({ problems: ['amount'] });
-  await expect(jsonOf<SettleView>(client.post(`${groupPath}/settle`, {}))).resolves.toEqual({
+  await expect(jsonOf(settleViewSchema, client.post(`${groupPath}/settle`, {}))).resolves.toEqual({
     moved: 0,
   });
 });
@@ -165,20 +172,22 @@ test('changes the members, the saved search, and a decision rule', async () => {
   const ports = testPorts();
   const client = apiClient(ports);
   const groupPath = await newGroupPath(client);
-  const before = await jsonOf<SettingsView>(client.get(`${groupPath}/settings`));
+  const before = await jsonOf(settingsViewSchema, client.get(`${groupPath}/settings`));
   expect(before.details.members.map((person) => person.email)).toEqual([OWNER_EMAIL]);
   expect(before.metrics).toBeDefined();
-  const invited = await jsonOf<SettingsView>(
+  const invited = await jsonOf(
+    settingsViewSchema,
     client.post(`${groupPath}/invitations`, { email: 'second@example.test' }),
   );
   expect(invited.invitations.map((invitation) => invitation.email)).toEqual([
     'second@example.test',
   ]);
   await joinGroup(ports, groupPath, 'second@example.test');
-  const joined = await jsonOf<SettingsView>(client.get(`${groupPath}/settings`));
+  const joined = await jsonOf(settingsViewSchema, client.get(`${groupPath}/settings`));
   expect(joined.details.members.map((person) => person.email)).toContain('second@example.test');
   expect(joined.invitations).toEqual([]);
-  const searched = await jsonOf<SettingsView>(
+  const searched = await jsonOf(
+    settingsViewSchema,
     client.post(`${groupPath}/search`, {
       cities: [sampleCity, ' '],
       kinds: [PropertyKind.APARTMENT],
@@ -196,7 +205,8 @@ test('changes the members, the saved search, and a decision rule', async () => {
     saleTypes: [SaleType.DIRECT_SALE],
     states: ['TO'],
   });
-  const ruled = await jsonOf<SettingsView>(
+  const ruled = await jsonOf(
+    settingsViewSchema,
     client.post(`${groupPath}/rules`, {
       rule: DecisionRule.EVERYONE,
       subject: DecisionSubject.TRIAGE,

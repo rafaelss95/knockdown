@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
-import type { LotPageView } from '#source/contract/api';
 import { bidProgressStatusLabel, copy, lotNumberText } from '#source/client/copy';
+import { lotViewSchema } from '#source/contract/answer-schemas';
 import { BidProgressStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, openDialog } from '#tests/client/controls';
@@ -76,7 +76,8 @@ test('lists no bid at first and then the bids of the group with my share', async
       screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr'),
     ).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.WON));
   });
-  const second = await jsonOf<LotPageView>(
+  const second = await jsonOf(
+    lotViewSchema,
     apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
       amountInCents: HIGH_BID_IN_CENTS,
       isConfirmed: true,

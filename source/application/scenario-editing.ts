@@ -272,7 +272,7 @@ function isWholeOrNull(amount: number | null): boolean {
   return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
-type ClashingLot = { address: string; opportunityId: string };
+export type ClashingLot = { address: string; opportunityId: string };
 
 export type LotView = {
   acquisitionYear: number | null;
@@ -298,7 +298,7 @@ export type LotView = {
   versions: readonly LotVersion[];
 };
 
-type PricedComparable = {
+export type PricedComparable = {
   comparable: Comparable;
   createdAt: string;
   createdBy: string;

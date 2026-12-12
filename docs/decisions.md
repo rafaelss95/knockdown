@@ -592,6 +592,12 @@ Every table has `created_at`, `created_by`, `updated_at`, and `updated_by`. A re
 
 Why: the group needs to know who changed what and when, and a deletion by mistake must stay recoverable. Neither shows in the interface.
 
+### D-100 The app checks every answer of the API against a schema
+
+Every JSON endpoint in `contract/endpoints.ts` picks the Valibot schema of its answer. The schemas live in `contract/domain-schemas.ts` for the domain types and `contract/answer-schemas.ts` for the views, and each one is declared as `GenericSchema<unknown, T>` of the type it reads, so the compiler fails when a schema and its type drift apart. The client loads the schemas in a chunk of their own on the first call and reads each answer with `answerFrom`. An answer that does not fit fails with `outdated-page`, which asks the reader to reload. The test client reads answers through the same schemas.
+
+Why: the app and the Worker share the contract, but during a release an open tab can still run the previous version against the new Worker. Reading an answer as a type without checking it would let a changed shape reach a screen. With the schemas, linting with type information also finds no unchecked `any` left in the code.
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).

@@ -52,7 +52,7 @@
     "dev": "wrangler dev",
     "format": "oxfmt && tsx scripts/strip-function-blank-lines.ts && tsx scripts/check-styles.ts --fix",
     "format:check": "oxfmt --check && tsx scripts/strip-function-blank-lines.ts --check",
-    "lint": "oxlint",
+    "lint": "oxlint --type-aware",
     "test": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
   },

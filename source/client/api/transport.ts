@@ -1,6 +1,7 @@
-import type { Endpoint, PathParameters } from '#source/contract/endpoints';
+import type { AnswerPick, Endpoint, PathParameters } from '#source/contract/endpoints';
 import { FormError } from '#source/client/forms';
 import { markSignedIn, markSignedOut } from '#source/client/session';
+import { answerFrom } from '#source/contract/answers';
 import { ApiProblem } from '#source/contract/api';
 import { HttpMethod, pathOf } from '#source/contract/endpoints';
 import { carriedProblems } from '#source/contract/request-body';
@@ -26,11 +27,15 @@ export async function callApi<Body, Answer, Path extends string>(
   const path = pathOf(endpoint, call.parameters);
   const search = call.query?.toString() ?? '';
   const target = search.length === 0 ? path : `${path}?${search}`;
+  const { answer } = endpoint;
+  if (answer == null) {
+    throw new ApiCallError([ApiProblem.FAILED]);
+  }
   switch (endpoint.method) {
     case HttpMethod.GET:
-      return getJson<Answer>(target);
+      return readResponse(await send(target, { method: 'GET' }), answer);
     case HttpMethod.POST:
-      return postCall(endpoint, target, call.body);
+      return readResponse(await postCall(endpoint, target, call.body), answer);
   }
 }
 
@@ -38,14 +43,22 @@ async function postCall<Body, Answer, Path extends string>(
   endpoint: Endpoint<Body, Answer, Path>,
   target: string,
   body: Body,
-): Promise<Answer> {
+): Promise<Response> {
   if (body instanceof Uint8Array) {
     checkBody(endpoint, body);
-    return postBytes<Answer>(target, new Uint8Array(body));
+    return send(target, {
+      body: new Uint8Array(body),
+      headers: { 'Content-Type': 'application/gzip' },
+      method: 'POST',
+    });
   }
   const text = JSON.stringify(body ?? {});
   checkBody(endpoint, JSON.parse(text));
-  return postJson<Answer>(target, text);
+  return send(target, {
+    body: text,
+    headers: { 'Content-Type': 'application/json' },
+    method: 'POST',
+  });
 }
 
 function checkBody<Body, Answer, Path extends string>(
@@ -66,26 +79,6 @@ export function linkOf<Path extends string>(
   return pathOf(endpoint, parameters);
 }
 
-async function getJson<T>(path: string): Promise<T> {
-  return readResponse<T>(await send(path, { method: 'GET' }));
-}
-
-async function postJson<T>(path: string, text: string): Promise<T> {
-  return readResponse<T>(
-    await send(path, {
-      body: text,
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST',
-    }),
-  );
-}
-
-async function postBytes<T>(path: string, body: Uint8Array<ArrayBuffer>): Promise<T> {
-  return readResponse<T>(
-    await send(path, { body, headers: { 'Content-Type': 'application/gzip' }, method: 'POST' }),
-  );
-}
-
 export function problemsOf(error: unknown): readonly string[] {
   if (error instanceof ApiCallError || error instanceof FormError) {
     return error.problems;
@@ -101,7 +94,7 @@ async function send(path: string, options: RequestInit): Promise<Response> {
   }
 }
 
-async function readResponse<T>(response: Response): Promise<T> {
+async function readResponse<T>(response: Response, answer: AnswerPick<T>): Promise<T> {
   if (response.type === 'opaqueredirect' || response.status === UNAUTHORIZED_STATUS) {
     markSignedOut();
     reloadForSignIn();
@@ -111,8 +104,13 @@ async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     throw new ApiCallError(problemsFrom(await bodyOf(response)));
   }
-  const body: T = await response.json();
-  return body;
+  const body: unknown = await response.json();
+  const { answerSchemas } = await import('#source/contract/answer-schemas');
+  try {
+    return answerFrom(answer(answerSchemas), body);
+  } catch (error) {
+    throw new ApiCallError(carriedProblems(error) ?? [ApiProblem.FAILED]);
+  }
 }
 
 function reloadForSignIn(): void {

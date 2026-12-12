@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport';
 import { FormError } from '#source/client/forms';
+import { ApiProblem } from '#source/contract/api';
 import { endpoints } from '#source/contract/endpoints';
 import { GroupSettingsProblem } from '#source/domain/group';
-import { sampleGroupName } from '#tests/support/fake';
 
 async function loadGroups(): Promise<unknown> {
   return callApi(endpoints.groups, { body: null, parameters: {} });
@@ -19,14 +19,17 @@ test('reads the JSON of a successful call and sends a JSON body', async () => {
   const sent: RequestInit[] = [];
   vi.stubGlobal('fetch', async (_path: string, options: RequestInit) => {
     sent.push(options);
-    return Response.json({ isSaved: true });
+    return Response.json({ changedCount: 1, keptCount: 0 });
   });
   await expect(
-    callApi(endpoints.createGroup, { body: { name: sampleGroupName }, parameters: {} }),
-  ).resolves.toEqual({ isSaved: true });
+    callApi(endpoints.archiveLots, {
+      body: { opportunityIds: ['lot-1'] },
+      parameters: { groupId: 'group-1' },
+    }),
+  ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
   expect(sent).toEqual([
     {
-      body: `{"name":"${sampleGroupName}"}`,
+      body: '{"opportunityIds":["lot-1"]}',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
@@ -92,7 +95,9 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
   const sent: SentCall[] = [];
   vi.stubGlobal('fetch', async (path: string, options: RequestInit) => {
     sent.push({ options, path });
-    return Response.json({ fileId: 'id-1' });
+    return path.includes('postal-codes')
+      ? Response.json({ address: null })
+      : Response.json({ fileId: 'id-1' });
   });
   const bytes = Uint8Array.from([GZIP_FIRST_BYTE]);
   await callApi(endpoints.keepImportFile, {
@@ -100,14 +105,14 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
     parameters: { groupId: 'a b' },
     query: new URLSearchParams({ name: 'lista.csv' }),
   });
-  await callApi(endpoints.lot, {
+  await callApi(endpoints.postalCode, {
     body: null,
-    parameters: { opportunityId: 'o-1' },
+    parameters: { postalCode: '77000-000' },
     query: new URLSearchParams(),
   });
   expect(sent.map((entry) => entry.path)).toEqual([
     '/api/groups/a%20b/import-files?name=lista.csv',
-    '/api/opportunities/o-1',
+    '/api/postal-codes/77000-000',
   ]);
   expect(sent[0]?.options.headers).toEqual({ 'Content-Type': 'application/gzip' });
   expect(linkOf(endpoints.importFile, { fileId: 'f/1', groupId: 'g' })).toBe(
@@ -116,3 +121,12 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
 });
 
 type SentCall = { options: RequestInit; path: string };
+
+test('refuses an answer whose shape the contract does not know', async () => {
+  answer(Response.json({ changedCount: 'one' }));
+  const refused = callApi(endpoints.archiveLots, {
+    body: { opportunityIds: ['lot-1'] },
+    parameters: { groupId: 'group-1' },
+  });
+  await expect(refused).rejects.toEqual(new ApiCallError([ApiProblem.OUTDATED_PAGE]));
+});

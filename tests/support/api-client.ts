@@ -1,7 +1,13 @@
 import type { Ports } from '#source/application/ports';
-import type { CreatedGroup, CreatedLot, InvitationsView } from '#source/contract/api';
+import type { AnswerSchema } from '#source/contract/endpoints';
 import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
 import { handleRequest } from '#source/adapters/http/application-handler';
+import {
+  createdGroupSchema,
+  createdLotSchema,
+  invitationsViewSchema,
+} from '#source/contract/answer-schemas';
+import { answerFrom } from '#source/contract/answers';
 import { sampleCity, sampleGroupName, sampleStreetAddress } from '#tests/support/fake';
 
 const ORIGIN = 'http://localhost';
@@ -27,22 +33,26 @@ export function apiClient(ports: Ports, email: string | null = OWNER_EMAIL): Api
   };
 }
 
-export async function jsonOf<T>(pending: Promise<Response>): Promise<T> {
-  return jsonBody<T>(await pending);
+export async function jsonOf<T>(answer: AnswerSchema<T>, pending: Promise<Response>): Promise<T> {
+  return jsonBody(answer, await pending);
 }
 
-export async function jsonBody<T>(response: Response): Promise<T> {
-  const body: T = await response.json();
-  return body;
+export async function jsonBody<T>(answer: AnswerSchema<T>, response: Response): Promise<T> {
+  const body: unknown = await response.json();
+  return answerFrom(answer, body);
 }
 
 export async function newGroupPath(client: ApiClient): Promise<string> {
-  const created = await jsonOf<CreatedGroup>(client.post('/api/groups', { name: sampleGroupName }));
+  const created = await jsonOf(
+    createdGroupSchema,
+    client.post('/api/groups', { name: sampleGroupName }),
+  );
   return `/api/groups/${created.group.id}`;
 }
 
 export async function newHouse(client: ApiClient, groupPath: string): Promise<string> {
-  const created = await jsonOf<CreatedLot>(
+  const created = await jsonOf(
+    createdLotSchema,
     client.post(`${groupPath}/opportunities`, {
       address: sampleStreetAddress,
       city: sampleCity,
@@ -68,7 +78,7 @@ export async function joinGroup(ports: Ports, groupPath: string, email: string):
   const owner = apiClient(ports);
   await owner.post(`${groupPath}/invitations`, { email });
   const invitee = apiClient(ports, email);
-  const received = await jsonOf<InvitationsView>(invitee.get('/api/invitations'));
+  const received = await jsonOf(invitationsViewSchema, invitee.get('/api/invitations'));
   for (const invitation of received.invitations) {
     await invitee.post(`/api/invitations/${invitation.id}/accept`, {});
   }

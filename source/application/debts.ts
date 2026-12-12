@@ -124,4 +124,4 @@ export type DebtGroupView = { debts: readonly DebtView[]; period: DebtPeriod | n
 
 export type DebtView = StoredDebt & DebtVerdict;
 
-type DebtVerdict = { likelihood: LikelihoodEntry; totalInCents: number };
+export type DebtVerdict = { likelihood: LikelihoodEntry; totalInCents: number };

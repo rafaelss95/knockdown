@@ -50,6 +50,7 @@ export enum ApiProblem {
   CROSS_ORIGIN = 'cross-origin',
   FAILED = 'failed',
   MISSING = 'missing',
+  OUTDATED_PAGE = 'outdated-page',
   SIGNED_OUT = 'signed-out',
 }
 
@@ -157,7 +158,7 @@ export type ImportPartView = {
 
 export type ImportResultView = { rejectedRows: readonly RejectedLine[]; summary: ImportSummary };
 
-type LotListView = {
+export type LotListView = {
   filter: ListFilter;
   matchCount: number;
   page: ListPage<OpportunityListItem>;
@@ -199,7 +200,7 @@ export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
 export type NewLotRequest = LotEdit;
 
-type RejectedLine = { lineNumber: number; problem: string };
+export type RejectedLine = { lineNumber: number; problem: string };
 
 export type ReviewRequest = ProfessionalReview;
 

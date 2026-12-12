@@ -214,7 +214,7 @@ export type GroupRepository = {
 
 export type GroupRule = { rule: DecisionRule; subject: DecisionSubject };
 
-type Identified = { id: string };
+export type Identified = { id: string };
 
 export type IdentifierSource = () => string;
 
@@ -292,7 +292,7 @@ export type ListSearchRepository = {
   save: (search: StoredListSearch) => Promise<void>;
 };
 
-type LotArchive = { archivedAt: string; archivedBy: string };
+export type LotArchive = { archivedAt: string; archivedBy: string };
 
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
@@ -425,7 +425,7 @@ export type ReviewRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
 };
 
-type RoleHolder = { role: GroupRole };
+export type RoleHolder = { role: GroupRole };
 
 export type SaleTermsRepository = {
   checked: (opportunityId: string) => Promise<CheckedSaleTerms | null>;

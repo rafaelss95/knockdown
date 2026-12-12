@@ -1,3 +1,4 @@
+import { array, object, string } from 'valibot';
 import { expect, test, vi } from 'vitest';
 import { noop } from '#source/client/design-system/noop';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job';
@@ -13,6 +14,8 @@ const PART_ANSWER = {
   states: ['TO'],
   unchanged: 0,
 };
+const FINISHED_SUMMARY = { changed: 0, created: 4, delisted: 0, skipped: 0, unchanged: 0 };
+const sentPartSchema = object({ lines: array(string()) });
 const LONG_LIST_LINE_COUNT = 150;
 const FIRST_PART_LINE_COUNT = 100;
 const SMALLER_PART_LINE_COUNT = 50;
@@ -23,12 +26,9 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   let failureCount = 0;
   vi.stubGlobal('fetch', async (path: string, options: RequestInit) => {
     if (path.endsWith('/import/finish')) {
-      return Response.json({
-        rejectedRows: [],
-        summary: await jsonBody<unknown>(new Response(options.body)),
-      });
+      return Response.json({ rejectedRows: [], summary: FINISHED_SUMMARY });
     }
-    const body = await jsonBody<SentPart>(new Response(options.body));
+    const body = await jsonBody(sentPartSchema, new Response(options.body));
     sentLineCounts.push(body.lines.length);
     if (failureCount === 0) {
       failureCount += 1;
@@ -60,5 +60,3 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   ]);
   expect(pauses).toEqual([FIRST_RETRY_DELAY_IN_MILLISECONDS]);
 });
-
-type SentPart = { lines: readonly string[] };

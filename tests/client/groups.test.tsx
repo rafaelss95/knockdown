@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { CreatedGroup } from '#source/contract/api';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
 import { copy } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
+import { createdGroupSchema } from '#source/contract/answer-schemas';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, keepEditing, openDialog } from '#tests/client/controls';
@@ -166,7 +166,7 @@ test('joins a group with an invitation and declines another', async () => {
   const owner = apiClient(worker.ports);
   const firstGroupPath = await newGroupPath(owner);
   await owner.post(`${firstGroupPath}/invitations`, { email: INVITEE_EMAIL });
-  const created = await jsonOf<CreatedGroup>(owner.post('/api/groups', { name: coastCity }));
+  const created = await jsonOf(createdGroupSchema, owner.post('/api/groups', { name: coastCity }));
   await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
   openApplication('/groups');
   const join = await openDialog(document.body, copy.invitation.join);

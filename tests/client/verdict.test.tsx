@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { AssumptionsRequest, CreatedLot } from '#source/contract/api';
+import type { AssumptionsRequest } from '#source/contract/api';
 import { copy, propertyKindLabel, verdictLabel } from '#source/client/copy';
+import { createdLotSchema } from '#source/contract/answer-schemas';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -70,7 +71,8 @@ async function judgedLotFor(
   const client = apiClient(worker.ports);
   const groupPath = await newGroupPath(client);
   await client.post(`${groupPath}/assumptions`, assumptions(appraisalShareInBasisPoints));
-  const created = await jsonOf<CreatedLot>(
+  const created = await jsonOf(
+    createdLotSchema,
     client.post(`${groupPath}/opportunities`, {
       address: sampleStreetAddress,
       appraisalValueInCents: APPRAISAL_IN_CENTS,
@@ -133,7 +135,8 @@ test('lists the verdict of each upcoming auction stage', async () => {
 test('sums up the lots worth buying at the top of the list', async () => {
   const worker = serveLocalWorker();
   const { groupId } = await judgedLotFor(worker, WHOLE_APPRAISAL_IN_BASIS_POINTS);
-  const created = await jsonOf<CreatedLot>(
+  const created = await jsonOf(
+    createdLotSchema,
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
       address: otherStreetAddress,
       appraisalValueInCents: APPRAISAL_IN_CENTS,

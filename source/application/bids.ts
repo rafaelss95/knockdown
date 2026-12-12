@@ -245,7 +245,7 @@ export type BidChange = {
 
 export type BidView = Bid & BidVerdict;
 
-type BidVerdict = {
+export type BidVerdict = {
   isAboveCeiling: boolean;
   nextProgressStatuses: readonly BidProgressStatus[];
   registeredOn: string;

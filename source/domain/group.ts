@@ -290,7 +290,7 @@ export type Member = {
   typedShareInBasisPoints: number | null;
 };
 
-type MemberPlan = {
+export type MemberPlan = {
   bidShareInCents: number;
   cashBeforeSaleInCents: number;
   profitShareInCents: number;

@@ -902,6 +902,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   missing: 'Esta página não existe ou é de outro grupo.',
   'months-to-sale': 'Digite os meses até a venda como um número inteiro de zero ou mais.',
   name: 'Digite um nome.',
+  'outdated-page': 'Esta página está desatualizada em relação ao servidor. Recarregue a página.',
   percentage: 'Digite um percentual de 0% a 100%.',
   person: 'Essa pessoa não é membro deste grupo.',
   'postal-code': 'Digite um CEP com 8 números.',
@@ -932,6 +933,8 @@ export const problemTexts: Readonly<Record<string, string>> = {
   subjects: 'Escolha só assuntos que esta profissão cobre neste lote.',
   'target-profit': 'Digite o lucro desejado como um valor.',
   undo: 'Este card não tem movimento automático para desfazer.',
+  'unexpected-answer':
+    'O servidor respondeu num formato que esta página não conhece. Recarregue a página.',
   'value-kind': 'Esse tipo de valor não serve para este dado.',
   'value-out-of-range': 'Esse valor está fora do intervalo que este dado aceita.',
   'value-without-class': 'Escolha como o valor é conhecido.',
