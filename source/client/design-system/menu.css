@@ -114,12 +114,12 @@
   color: var(--color-button);
 }
 
-.menu-choice[data-tone="detailed"] {
+.menu-choice[data-look="detailed"] {
   align-items: flex-start;
   justify-content: flex-start;
 }
 
-.menu-choice[data-tone="detailed"] > .icon {
+.menu-choice[data-look="detailed"] > .icon {
   color: var(--color-text-soft);
   flex: none;
   height: 1rem;
@@ -132,13 +132,13 @@
   gap: 0.125rem;
 }
 
-.menu-choice[data-tone="action"] {
+.menu-choice[data-look="action"] {
   color: var(--color-text-soft);
   font-size: var(--font-size-medium);
   justify-content: flex-start;
 }
 
-.menu-choice[data-tone="quiet"] {
+.menu-choice[data-look="quiet"] {
   color: var(--color-text-soft);
   font-size: var(--font-size-medium);
   justify-content: space-between;

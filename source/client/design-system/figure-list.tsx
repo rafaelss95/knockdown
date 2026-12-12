@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
+import type { Tone } from '#source/client/design-system/tone';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
-
-export enum FigureTone {
-  DANGER = 'danger',
-  SUCCESS = 'success',
-}
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function FigureList(props: FigureListProps): ReactNode {
   return (
@@ -16,7 +13,7 @@ export function FigureList(props: FigureListProps): ReactNode {
         <Definition
           key={figure.label}
           term={
-            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
               {figure.label}
             </Text>
           }
@@ -24,7 +21,7 @@ export function FigureList(props: FigureListProps): ReactNode {
           <Text
             isNumeric
             size={TextSize.LARGE}
-            tone={figureTextTone(figure.tone)}
+            tone={figure.tone ?? Emphasis.DEFAULT}
             weight={TextWeight.SEMIBOLD}
           >
             {figure.value}
@@ -35,17 +32,6 @@ export function FigureList(props: FigureListProps): ReactNode {
   );
 }
 
-function figureTextTone(tone: FigureTone | undefined): TextTone {
-  switch (tone) {
-    case FigureTone.DANGER:
-      return TextTone.DANGER;
-    case FigureTone.SUCCESS:
-      return TextTone.SUCCESS;
-    case undefined:
-      return TextTone.DEFAULT;
-  }
-}
-
-type Figure = { label: string; tone?: FigureTone | undefined; value: string };
+type Figure = { label: string; tone?: Tone | undefined; value: string };
 
 type FigureListProps = { figures: readonly Figure[]; isAlignedWithCards?: boolean | undefined };

@@ -11,7 +11,7 @@ import {
   evidenceLabel,
   timingLabel,
 } from '#source/client/copy';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
@@ -20,16 +20,11 @@ import { FieldRow } from '#source/client/design-system/form-section';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -57,7 +52,7 @@ export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>
     props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.cost.sheet}>
+    <Panel look={PanelLook.PLAIN} title={copy.cost.sheet}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
@@ -113,7 +108,7 @@ function DebtCostLine(props: DebtCostLineProps): ReactNode {
     <ListItem>
       <Paragraph size={TextSize.SMALL}>
         <Text weight={TextWeight.SEMIBOLD}>{copy.debt.buyerTitle}</Text>{' '}
-        <Text tone={TextTone.SOFT}>
+        <Text tone={Emphasis.SOFT}>
           {costGroupLabel(props.line.group)} · {evidenceLabel(props.line.evidence.evidenceClass)}
         </Text>{' '}
         <Text isNumeric>{formatMoney(props.line.amountInCents)}</Text>
@@ -126,7 +121,7 @@ function AggregateNote(props: AggregateNoteProps): ReactNode {
   switch (props.line.kind) {
     case CostLineKind.AGGREGATE:
       return (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {copy.cost.aggregateTotal} {formatMoney(props.line.amountInCents)} ·{' '}
           {copy.cost.aggregateItemized} {formatMoney(props.itemizedInCents)} ·{' '}
           {copy.cost.aggregateLeft} {formatMoney(props.amountInCents)}
@@ -159,8 +154,8 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         line == null ? null : (
           <Button
             disabledReason={action.isSaving() ? copy.action.wait : undefined}
+            look={ButtonLook.SECONDARY}
             onClick={() => action.run(async () => removeCostLine(props.opportunityId, line.id))}
-            tone={ButtonTone.SECONDARY}
           >
             {copy.action.remove}
           </Button>

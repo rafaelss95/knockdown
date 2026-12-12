@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { LiveMode, Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { LiveMode, Paragraph, TextSize } from '#source/client/design-system/typography';
 
 export function LiveRegion(props: LiveRegionProps): ReactNode {
   return (
@@ -7,7 +8,7 @@ export function LiveRegion(props: LiveRegionProps): ReactNode {
       isReaderOnly={props.isVisible !== true}
       live={LiveMode.POLITE}
       size={TextSize.TINY}
-      tone={TextTone.SOFT}
+      tone={Emphasis.SOFT}
     >
       {props.children}
     </Paragraph>

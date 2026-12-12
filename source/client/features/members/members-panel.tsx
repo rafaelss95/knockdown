@@ -23,8 +23,8 @@ import {
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Badge, BadgeLook } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { DataView } from '#source/client/design-system/data-view';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -43,17 +43,11 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
-import { Tone } from '#source/client/design-system/tone';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { FormFields } from '#source/client/features/common/form-fields';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
@@ -76,7 +70,7 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
     props.onView(view);
   });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.member.partners}>
+    <Panel look={PanelLook.PLAIN} title={copy.member.partners}>
       <ProblemList problems={action.problems()} />
       <DataView
         columns={memberColumns(props.view.isAdmin, {
@@ -90,7 +84,7 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
         rowKey={(member) => member.email}
         rows={props.view.details.members}
       />
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {copy.group.adminRule}
       </Paragraph>
     </Panel>
@@ -115,8 +109,8 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       title={copy.group.edit}
       triggerIcon={PenIcon}
       triggerLabel={copy.group.edit}
+      triggerLook={ButtonLook.SECONDARY}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={ButtonTone.SECONDARY}
     >
       <FormFields
         defaultValues={{ name: props.view.details.group.name }}
@@ -146,8 +140,8 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       title={copy.invitation.byEmail}
       triggerIcon={MailPlusIcon}
       triggerLabel={copy.invitation.byEmail}
+      triggerLook={ButtonLook.PRIMARY}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={ButtonTone.PRIMARY}
     >
       <FormFields
         form={memberForm}
@@ -184,9 +178,9 @@ function hasBounced(delivery: InvitationDeliveryStatus): boolean {
 function RoleBadge(props: RoleBadgeProps): ReactNode {
   switch (props.role) {
     case GroupRole.ADMIN:
-      return <Badge tone={BadgeTone.ACCENT}>{copy.member.adminRole}</Badge>;
+      return <Badge tone={Tone.ACCENT}>{copy.member.adminRole}</Badge>;
     case GroupRole.PARTNER:
-      return <Badge tone={BadgeTone.OUTLINE}>{copy.member.partnerRole}</Badge>;
+      return <Badge look={BadgeLook.OUTLINE}>{copy.member.partnerRole}</Badge>;
   }
 }
 
@@ -197,7 +191,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
     return null;
   }
   return (
-    <Panel look={PanelStyle.PLAIN} title={pendingInvitationsTitle(invitations.length)}>
+    <Panel look={PanelLook.PLAIN} title={pendingInvitationsTitle(invitations.length)}>
       <ProblemList problems={action.problems()} />
       <List look={ListLook.DIVIDED}>
         {invitations.map((invitation) => (
@@ -215,7 +209,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
             >
               <Stack gap={Space.XXSMALL}>
                 <Text weight={TextWeight.SEMIBOLD}>{invitation.email}</Text>
-                <Text size={TextSize.SMALL} tone={TextTone.FAINT}>
+                <Text size={TextSize.SMALL} tone={Emphasis.FAINT}>
                   {invitationSentText(formatLocalDay(invitation.createdAt))}
                 </Text>
               </Stack>
@@ -224,11 +218,11 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                   <Button
                     disabledReason={action.isSaving() ? copy.action.wait : undefined}
                     icon={MailPlusIcon}
+                    look={ButtonLook.SECONDARY}
                     onClick={async () =>
                       action.run(async () => resendInvitation(props.groupId, invitation.id))
                     }
                     size={ButtonSize.SMALL}
-                    tone={ButtonTone.SECONDARY}
                   >
                     {copy.invitation.resend}
                   </Button>
@@ -281,11 +275,11 @@ function MemberActions(props: MemberActionsProps): ReactNode {
     <RowActions>
       <Button
         disabledReason={handlers.isBusy ? copy.action.wait : undefined}
+        look={ButtonLook.SECONDARY}
         onClick={() => {
           handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN);
         }}
         size={ButtonSize.SMALL}
-        tone={ButtonTone.SECONDARY}
       >
         {isAdmin ? copy.member.makePartner : copy.member.makeAdmin}
       </Button>

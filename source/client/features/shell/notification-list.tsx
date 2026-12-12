@@ -10,7 +10,7 @@ import { activityLabel, copy, groupNamedText, notificationTitle } from '#source/
 import {
   Button,
   ButtonSize,
-  ButtonTone,
+  ButtonLook,
   IconButton,
   IconButtonShape,
 } from '#source/client/design-system/button';
@@ -20,7 +20,8 @@ import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Timeline, TimelineItem } from '#source/client/design-system/timeline';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { activityIcon } from '#source/client/features/common/activity-icon';
 import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
@@ -76,7 +77,7 @@ export function NotificationList(props: NotificationListProps): ReactNode {
   };
   if (entries.length === 0) {
     return (
-      <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
         {copy.notification.empty}
       </Paragraph>
     );
@@ -138,9 +139,9 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
         <>
           {undoneId == null ? null : (
             <Button
+              look={ButtonLook.SECONDARY}
               onClick={async () => props.onUndo(undoneId)}
               size={ButtonSize.SMALL}
-              tone={ButtonTone.SECONDARY}
             >
               {copy.action.undo}
             </Button>

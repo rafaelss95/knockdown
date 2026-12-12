@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
 import '#source/client/design-system/cell-meter.css';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize } from '#source/client/design-system/typography';
 
 export function CellMeter(props: CellMeterProps): ReactNode {
   return (
@@ -14,7 +15,7 @@ export function CellMeter(props: CellMeterProps): ReactNode {
           />
         ))}
       </span>
-      <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
         {props.label}
       </Text>
     </span>

@@ -19,11 +19,12 @@ import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { PageForm } from '#source/client/design-system/page-form';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { PercentField } from '#source/client/design-system/percent-field';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import {
   basisPointsToField,
@@ -104,12 +105,12 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
 function SimulationResult(props: SimulationResultProps): ReactNode {
   const { plan } = props.simulated;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario.simulationResult}>
+    <Panel look={PanelLook.PLAIN} title={copy.scenario.simulationResult}>
       {props.simulated.problems.length > 0 ? (
         <List gap={Space.LARGE}>
           {props.simulated.problems.map((problem) => (
             <ListItem key={problem}>
-              <Text size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+              <Text size={TextSize.BODY} tone={Tone.WARNING}>
                 {groupProblemLabel(problem)}
               </Text>
             </ListItem>
@@ -129,7 +130,7 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
               { label: copy.verdict.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
             ]}
           />
-          <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
             {bindingLabel(plan.bindingLimit)}
           </Paragraph>
           <DataView
@@ -140,7 +141,7 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
           />
         </>
       ) : (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {copy.verdict.calculationPending}
         </Paragraph>
       )}

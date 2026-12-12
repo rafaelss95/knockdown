@@ -10,18 +10,19 @@ import {
 } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { TextLink } from '#source/client/design-system/text-link';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { lotPath } from '#source/client/paths';
 
 export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   const { decisions } = props.view;
   return (
-    <Panel look={PanelStyle.PLAIN} note={copy.decision.note} title={copy.decision.title}>
+    <Panel look={PanelLook.PLAIN} note={copy.decision.note} title={copy.decision.title}>
       {decisions.length === 0 ? (
-        <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {copy.decision.empty}
         </Paragraph>
       ) : (
@@ -36,13 +37,13 @@ export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
                     decision.amountInCents == null ? '' : formatMoney(decision.amountInCents),
                   )}
                 </TextLink>
-                <Text size={TextSize.SMALL} tone={TextTone.FAINT}>
+                <Text size={TextSize.SMALL} tone={Emphasis.FAINT}>
                   {decisionRuleText(decisionRuleLabel(decision.rule))}
                 </Text>
                 <Text size={TextSize.SMALL}>
                   {voteNamesText(decision.forNames, decision.againstNames, decision.waitingNames)}
                 </Text>
-                <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+                <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
                   {decisionOutcomeText(
                     decision.outcome,
                     decision.subject,

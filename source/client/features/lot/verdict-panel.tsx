@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { LotAnalysis } from '#source/contract/shared';
 import { calculatedAtText, copy, stageLabel, verdictLabel } from '#source/client/copy';
 import { Callout } from '#source/client/design-system/callout';
+import { Divider } from '#source/client/design-system/divider';
 import { FigureList } from '#source/client/design-system/figure-list';
 import {
   Alignment,
@@ -11,15 +12,13 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Separator } from '#source/client/design-system/separator';
-import { Tone } from '#source/client/design-system/tone';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Subheading,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 import {
@@ -39,18 +38,18 @@ import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/v
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
   return (
-    <Panel isTitleHidden look={PanelStyle.FRAMED} title={copy.verdict.title}>
+    <Panel isTitleHidden look={PanelLook.FRAMED} title={copy.verdict.title}>
       <Stack
         align={Alignment.CENTER}
         direction={Direction.ROW}
         gap={Space.XLARGE}
         justify={Justification.BETWEEN}
       >
-        <Text isLabel size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Text isLabel size={TextSize.TINY} tone={Emphasis.SOFT}>
           {copy.verdict.eyebrow}
         </Text>
         {props.analysis.upcomingStage ? (
-          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
             {calculatedAtText(
               `${stageLabel(props.analysis.upcomingStage.stageNumber)}, ${formatShortDate(props.analysis.upcomingStage.startsOn)}`,
               formatMoney(judgment().bidInCents),
@@ -67,7 +66,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         {verdictLabel(judgment().verdict).toLocaleLowerCase('pt-BR')}
       </Paragraph>
       <Paragraph size={TextSize.MEDIUM}>{verdictReason(judgment())}</Paragraph>
-      <Separator />
+      <Divider />
       <FigureList
         figures={[
           {
@@ -103,7 +102,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
         ) : null)(judgment().maximumBidInCents)}
       {props.analysis.neighborhoodComparison ? (
         <>
-          <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
             {copy.neighborhood.appraisal}{' '}
             {formatMoney(props.analysis.neighborhoodComparison.lotPerSquareMeterInCents)}
             {copy.common.perSquareMeter} · {copy.neighborhood.median} (
@@ -113,7 +112,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
             {signedPercent(props.analysis.neighborhoodComparison.differenceInBasisPoints)})
           </Paragraph>
           {props.analysis.isWellAboveNeighborhood ? (
-            <Paragraph size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+            <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
               {copy.neighborhood.aboveWarning}
             </Paragraph>
           ) : null}
@@ -141,7 +140,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
           </List>
         </>
       ) : null}
-      <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
+      <Paragraph size={TextSize.CAPTION} tone={Emphasis.FAINT}>
         {copy.verdict.note}
       </Paragraph>
     </Panel>

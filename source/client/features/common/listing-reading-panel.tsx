@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ListingReading } from '#source/client/listing-reading';
 import { copy, filledFromReadingText } from '#source/client/copy';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { FormSection } from '#source/client/design-system/form-section';
 import { Alignment, Stack } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
@@ -34,11 +34,11 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
           <Stack align={Alignment.END}>
             <Button
               isBusy={isReading(reading.state())}
+              look={ButtonLook.SECONDARY}
               onClick={() => {
                 reading.readText();
               }}
               size={ButtonSize.SMALL}
-              tone={ButtonTone.SECONDARY}
             >
               {copy.reading.readText}
             </Button>

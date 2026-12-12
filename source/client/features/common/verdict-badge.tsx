@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import type { TextColor } from '#source/client/design-system/tone';
 import { verdictLabel } from '#source/client/copy';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Badge } from '#source/client/design-system/badge';
 import {
   DashedIcon,
   HammerIcon,
@@ -9,7 +10,7 @@ import {
   TrendingDownIcon,
   TriangleIcon,
 } from '#source/client/design-system/icon';
-import { TextTone } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Verdict } from '#source/domain/verdict';
 
 export function VerdictBadge(props: VerdictBadgeProps): ReactNode {
@@ -35,31 +36,31 @@ export function verdictIcon(verdict: Verdict): IconComponent {
   }
 }
 
-export function verdictTextTone(verdict: Verdict): TextTone {
+export function verdictTextTone(verdict: Verdict): TextColor {
   switch (verdict) {
     case Verdict.AT_RISK:
     case Verdict.BELOW_TARGET:
-      return TextTone.HIGHLIGHT;
+      return Tone.WARNING;
     case Verdict.INCOMPLETE:
-      return TextTone.SOFT;
+      return Emphasis.SOFT;
     case Verdict.LOSS:
-      return TextTone.DANGER;
+      return Tone.DANGER;
     case Verdict.WORTHWHILE:
-      return TextTone.SUCCESS;
+      return Tone.SUCCESS;
   }
 }
 
-function badgeTone(verdict: Verdict): BadgeTone {
+function badgeTone(verdict: Verdict): Tone {
   switch (verdict) {
     case Verdict.AT_RISK:
     case Verdict.BELOW_TARGET:
-      return BadgeTone.WARNING;
+      return Tone.WARNING;
     case Verdict.INCOMPLETE:
-      return BadgeTone.NEUTRAL;
+      return Tone.NEUTRAL;
     case Verdict.LOSS:
-      return BadgeTone.DANGER;
+      return Tone.DANGER;
     case Verdict.WORTHWHILE:
-      return BadgeTone.SUCCESS;
+      return Tone.SUCCESS;
   }
 }
 

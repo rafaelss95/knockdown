@@ -29,17 +29,13 @@
   color: var(--color-warning-text);
 }
 
-.pill[data-tone="quiet"] {
+.pill[data-look="quiet"] {
   color: var(--color-text-soft);
 }
 
 .pill .inline-link {
   color: var(--color-emphasis);
   font-weight: 600;
-}
-
-.pill[data-tone="brand"] {
-  color: var(--color-emphasis);
 }
 
 .pill[data-look="avatar"][data-tone="danger"] {

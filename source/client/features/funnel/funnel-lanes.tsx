@@ -15,11 +15,11 @@ import {
   funnelColumnLabel,
   verdictLabel,
 } from '#source/client/copy';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/design-system/button';
+import { Badge } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonLook, HandleButton } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { Dialog, DialogCancel, DialogForm, Sheet } from '#source/client/design-system/dialog';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { EmptyState } from '#source/client/design-system/empty-state';
 import { PauseIcon, StopIcon } from '#source/client/design-system/icon';
 import {
   Kanban,
@@ -41,14 +41,8 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { TextField } from '#source/client/design-system/text-field';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
-import { Tone } from '#source/client/design-system/tone';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { MovedLots } from '#source/client/features/common/moved-lots';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
@@ -92,7 +86,7 @@ export function FunnelPause(props: FunnelPauseProps): ReactNode {
             onView={() => {
               props.onChanged();
             }}
-            triggerTone={ButtonTone.TEXT}
+            triggerLook={ButtonLook.TEXT}
           />
         ) : null
       }
@@ -141,11 +135,11 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       <Button
         icon={StopIcon}
         isExpanded={isOpen}
+        look={ButtonLook.SECONDARY}
         onClick={() => {
           setIsOpen(true);
         }}
         size={ButtonSize.SMALL}
-        tone={ButtonTone.SECONDARY}
       >
         {discardedCountText(items.length)}
       </Button>
@@ -160,7 +154,6 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
             icon={StopIcon}
             text={copy.funnel.discardedEmptyText}
             title={copy.funnel.discardedEmpty}
-            tone={EmptyTone.QUIET}
           />
         ) : (
           <KanbanCards>
@@ -260,7 +253,7 @@ function CardBody(props: CardBodyProps): ReactNode {
       return (
         <>
           <CardSummary item={props.item} />
-          <Badge tone={BadgeTone.NEUTRAL}>{funnelColumnLabel(props.column)}</Badge>
+          <Badge tone={Tone.NEUTRAL}>{funnelColumnLabel(props.column)}</Badge>
         </>
       );
     case CardLook.SHEET:
@@ -273,7 +266,7 @@ function CardBody(props: CardBodyProps): ReactNode {
           <Stack gap={Space.XXSMALL} isGrowing>
             <CardSummary item={props.item} />
             {props.note == null ? null : (
-              <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+              <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
                 {props.note}
               </Paragraph>
             )}
@@ -294,7 +287,7 @@ function CardSummary(props: CardSummaryProps): ReactNode {
         gap={Space.SMALL}
         justify={Justification.BETWEEN}
       >
-        <Text isSingleLine size={TextSize.TINY} tone={TextTone.FAINT}>
+        <Text isSingleLine size={TextSize.TINY} tone={Emphasis.FAINT}>
           {lotNumberText(lot.sourceIdentifier)}
         </Text>
         <Text

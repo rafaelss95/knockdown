@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { lazy, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import type { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { createLot } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
@@ -55,8 +55,8 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       title={copy.lot.add}
       triggerIcon={PlusIcon}
       triggerLabel={copy.lot.add}
+      triggerLook={props.triggerLook}
       triggerSize={props.triggerSize}
-      triggerTone={props.triggerTone}
     >
       <NewLotFields groupId={props.groupId} onLinkEntryChange={setIsLinkEntry} />
     </FormDialog>
@@ -65,6 +65,6 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
 
 type NewLotFormProps = {
   groupId: string;
+  triggerLook?: ButtonLook | undefined;
   triggerSize?: ButtonSize | undefined;
-  triggerTone?: ButtonTone | undefined;
 };

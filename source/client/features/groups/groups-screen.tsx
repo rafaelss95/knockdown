@@ -5,7 +5,7 @@ import { useAccount } from '#source/client/account';
 import { createGroup } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
 import { copy, groupsSubtitleText } from '#source/client/copy';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
@@ -68,8 +68,8 @@ function NewGroupDialog(): ReactNode {
       title={copy.group.create}
       triggerIcon={PlusIcon}
       triggerLabel={copy.group.create}
+      triggerLook={ButtonLook.PRIMARY}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={ButtonTone.PRIMARY}
     >
       <FormFields
         form={groupNameForm}

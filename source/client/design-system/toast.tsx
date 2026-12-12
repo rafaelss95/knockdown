@@ -7,22 +7,16 @@ import {
   CloseIcon,
   InformationIcon,
 } from '#source/client/design-system/icon';
-import { Tooltip } from '#source/client/design-system/tooltip';
 import '#source/client/design-system/toast.css';
+import { Tone } from '#source/client/design-system/tone';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export const TOAST_TIMEOUT_IN_MILLISECONDS = 5000;
 const TOAST_LIMIT = 3;
-
-export enum ToastTone {
-  DANGER = 'danger',
-  NEUTRAL = 'neutral',
-  SUCCESS = 'success',
-}
-
 const toneIcons = new Map<string, ReactNode>([
-  [ToastTone.DANGER, <AlertIcon key={ToastTone.DANGER} />],
-  [ToastTone.NEUTRAL, <InformationIcon key={ToastTone.NEUTRAL} />],
-  [ToastTone.SUCCESS, <CheckIcon key={ToastTone.SUCCESS} />],
+  [Tone.DANGER, <AlertIcon key={Tone.DANGER} />],
+  [Tone.NEUTRAL, <InformationIcon key={Tone.NEUTRAL} />],
+  [Tone.SUCCESS, <CheckIcon key={Tone.SUCCESS} />],
 ]);
 
 export function ToastProvider(props: ToastProviderProps): ReactNode {
@@ -38,9 +32,9 @@ export function ToastProvider(props: ToastProviderProps): ReactNode {
   );
 }
 
-export function useNotify(): (text: string, tone?: ToastTone) => void {
+export function useNotify(): (text: string, tone?: Tone) => void {
   const manager = Toast.useToastManager();
-  return (text, tone = ToastTone.SUCCESS) => {
+  return (text, tone = Tone.SUCCESS) => {
     manager.add({ description: text, type: tone });
   };
 }

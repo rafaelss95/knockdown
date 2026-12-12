@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import type { TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
-import { Text } from '#source/client/design-system/typography';
 import '#source/client/design-system/menu.css';
 import '#source/client/design-system/text-link.css';
+import type { TextColor } from '#source/client/design-system/tone';
+import type { TextSize, TextWeight } from '#source/client/design-system/typography';
+import { Text } from '#source/client/design-system/typography';
 
 export function TextLink(props: TextLinkProps): ReactNode {
   return (
@@ -54,6 +55,6 @@ type TextLinkProps = {
   isExternal?: boolean | undefined;
   onFollow?: (() => void) | undefined;
   size?: TextSize | undefined;
-  tone?: TextTone | undefined;
+  tone?: TextColor | undefined;
   weight?: TextWeight | undefined;
 };

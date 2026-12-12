@@ -7,8 +7,8 @@ import type { BidTerms } from '#source/domain/bid';
 import { changeBidProgressStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
 import { bidProgressStatusLabel, copy, paymentMethodLabel, stageLabel } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Badge } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import {
   Dialog,
   DialogActions,
@@ -21,16 +21,11 @@ import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { bidFrom } from '#source/client/features/common/bid-form';
 import { paymentOptions } from '#source/client/features/common/payment-options';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -102,8 +97,8 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
           title={copy.bid.record}
           triggerIcon={PlusIcon}
           triggerLabel={copy.bid.record}
+          triggerLook={ButtonLook.PRIMARY}
           triggerSize={ButtonSize.SMALL}
-          triggerTone={ButtonTone.PRIMARY}
         >
           {(close) =>
             pending == null ? (
@@ -143,7 +138,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
           }
         </Dialog>
       }
-      look={PanelStyle.PLAIN}
+      look={PanelLook.PLAIN}
       title={copy.bid.lotTitle}
     >
       <ProblemList problems={listAction.problems()} />
@@ -232,17 +227,17 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
         ]}
       />
       {terms.length > 0 ? (
-        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {terms}
         </Paragraph>
       ) : null}
       <ProblemList problems={props.problems} />
       <DialogActions>
         <Button
+          look={ButtonLook.SECONDARY}
           onClick={() => {
             props.onCancel();
           }}
-          tone={ButtonTone.SECONDARY}
         >
           {copy.bid.cancel}
         </Button>
@@ -270,10 +265,10 @@ function BidItem(props: BidItemProps): ReactNode {
               {bidProgressStatusLabel(props.bid.progressStatus)}
             </Text>
             {props.bid.isAboveCeiling ? (
-              <Badge tone={BadgeTone.WARNING}>{copy.bid.aboveCeiling}</Badge>
+              <Badge tone={Tone.WARNING}>{copy.bid.aboveCeiling}</Badge>
             ) : null}
           </Stack>
-          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {copy.verdict.ceiling} {formatMoney(props.bid.ceilingInCents)}
             {terms.length === 0 ? '' : ` · ${terms}`}
           </Paragraph>
@@ -282,9 +277,9 @@ function BidItem(props: BidItemProps): ReactNode {
           {props.bid.nextProgressStatuses.map((progressStatus) => (
             <Button
               key={progressStatus}
+              look={ButtonLook.SECONDARY}
               onClick={() => props.onProgressStatusChange(progressStatus)}
               size={ButtonSize.SMALL}
-              tone={ButtonTone.SECONDARY}
             >
               {bidProgressStatusLabel(progressStatus)}
             </Button>

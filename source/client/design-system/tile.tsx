@@ -10,4 +10,4 @@ export function Tile(props: TileProps): ReactNode {
   );
 }
 
-type TileProps = { children: ReactNode; tone?: Tone.ACTION | undefined };
+type TileProps = { children: ReactNode; tone?: Tone.ACCENT | undefined };

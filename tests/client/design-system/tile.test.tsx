@@ -7,11 +7,11 @@ import { Paragraph } from '#source/client/design-system/typography';
 
 test('marks a tile with its tone inside a span', () => {
   render(
-    <Tile tone={Tone.ACTION}>
+    <Tile tone={Tone.ACCENT}>
       <Paragraph>{copy.action.move}</Paragraph>
     </Tile>,
   );
   const tile = screen.getByText(copy.action.move).parentElement;
-  expect(tile).toHaveAttribute('data-tone', Tone.ACTION);
+  expect(tile).toHaveAttribute('data-tone', Tone.ACCENT);
   expect(tile?.tagName).toBe('SPAN');
 });

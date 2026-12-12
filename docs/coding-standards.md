@@ -153,7 +153,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A dialog that edits a saved record shows when that record last changed, through the `note` of FormDialog, in the left corner of the footer beside the buttons. The same words serve a record that was only created and one that was edited since.
 - Each kind of value has its own field component, one per file at the root of `source/client/design-system`, such as `MoneyField`, `NumberField`, or `PostalCodeField`. A field does not take a kind prop.
 - A form error shows in the danger color with an alert icon. A warning about the analysis keeps the highlight color.
-- A problem the API answers shows next to what the person pressed only inside a form, where it explains a field or the whole form. Outside a form, such as a button of the selection bar, a vote, or a card moved on the board, the problem is a danger toast. `ProblemList` decides this by itself: inside a `Form` it lists the problems, and anywhere else it raises one toast per answer. Each action clears its problems before it tries again, so the same problem shows again on the next failure. Each toast tone has its own background and icon, success green and danger red, and no toast is white.
+- A problem the API answers shows next to what the person pressed only inside a form, where it explains a field or the whole form. Outside a form, such as a button of the selection bar, a vote, or a card moved on the board, the problem is a danger toast. `ProblemList` decides this by itself: inside a `Form` it lists the problems, and anywhere else it raises one toast per answer. Each action clears its problems before it tries again, so the same problem shows again on the next failure. Each toast tone has its own background and icon, success green, neutral gray, and danger red, and no toast is white. A toast is success when something changed, neutral when the action changed nothing, and danger when it failed.
 - A batch action that cannot run yet is blocked, not hidden: it keeps its place, does nothing when pressed, and its tooltip says why, such as choosing a lot first.
 - An amount typed from the comma starts at zero.
 - A lot card or row is one link that covers it. The title is plain text.
@@ -200,6 +200,16 @@ A function returns `null` for an absent value. It does not return or assign `und
 An internal `href` starts with `/`. External links stay absolute.
 
 An element has an `id` only when a `for`, `aria-controls`, `aria-labelledby`, `aria-describedby`, or `aria-errormessage` attribute points at it, or when it is the skip link target `content`. Every other hook is `data-part`. Scripts find it with `querySelector`.
+
+`Tone`, in `design-system/tone.ts`, is the meaning of a color, and every component that takes a color takes this one enum:
+
+- `Tone.ACCENT` draws the eye to the next step or to the brand, with no judgment.
+- `Tone.DANGER` marks a failure, a loss, or an action that destroys, such as a delete button.
+- `Tone.NEUTRAL` gives information with no judgment, such as a count or an action that changed nothing.
+- `Tone.SUCCESS` says an action finished or a result is good, such as a saved change or a worthwhile verdict.
+- `Tone.WARNING` asks for attention when nothing failed, such as a lot below the target or missing data.
+
+`Emphasis` sets how strong a text or an icon without a meaning is: `DEFAULT` for the main text, `SOFT` for secondary text, and `FAINT` for metadata. Text and icons take either one, typed as `TextColor`. A `*Look` enum names a visual variant of one component that carries no meaning, such as `ButtonLook.SECONDARY`, `PillLook.QUIET`, or `DividerLook.MENU`, and its values are names, never class names.
 
 Represent interactive state with data attributes, such as `data-open` or `data-tone`, not an `is-` or `has-` class. Base and variant classes may be combined when that improves component styling.
 

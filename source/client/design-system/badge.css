@@ -16,7 +16,7 @@
 }
 
 .badge[data-tone="accent"],
-.badge[data-tone="outline"] {
+.badge[data-look="outline"] {
   background: transparent;
   border: 0.0625rem solid var(--color-line);
 }

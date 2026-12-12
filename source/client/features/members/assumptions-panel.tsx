@@ -11,10 +11,11 @@ import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { PercentField } from '#source/client/design-system/percent-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { basisPointsToField, centsToField, parseCents } from '#source/client/format';
@@ -166,11 +167,11 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
           </FormDialog>
         ) : null
       }
-      look={PanelStyle.PLAIN}
+      look={PanelLook.PLAIN}
       title={copy.assumption.title}
     >
       <Paragraph size={TextSize.SMALL}>{assumedLotText(props.view.assumedLotCount)}</Paragraph>
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {copy.assumption.help}
       </Paragraph>
       <FigureList

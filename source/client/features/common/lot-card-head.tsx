@@ -7,7 +7,8 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize } from '#source/client/design-system/typography';
 
 export function LotCardHead(props: LotCardHeadProps): ReactNode {
   return (
@@ -17,7 +18,7 @@ export function LotCardHead(props: LotCardHeadProps): ReactNode {
       gap={Space.MEDIUM}
       justify={Justification.BETWEEN}
     >
-      <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
+      <Text isSingleLine size={TextSize.BODY} tone={Emphasis.SOFT}>
         {lotNumberText(props.sourceIdentifier)}
       </Text>
       {props.badge}

@@ -3,7 +3,7 @@ import type { LotPageView, ReviewRequest } from '#source/contract/api';
 import type { ReviewOption, ReviewSubject } from '#source/domain/review';
 import { recordReview } from '#source/client/api/lots';
 import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Badge } from '#source/client/design-system/badge';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
 import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -16,17 +16,12 @@ import {
   List,
   ListItem,
 } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
-import {
-  Paragraph,
-  Subheading,
-  Text,
-  TextSize,
-  TextTone,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Subheading, Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate } from '#source/client/format';
@@ -42,7 +37,7 @@ const professionOptions = Object.values(Profession).map((profession) => ({
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.review.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.review.title}>
       <ReviewsSummary view={props.view} />
       <FormDialog
         doneText={copy.review.added}
@@ -96,22 +91,22 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
             term={
               <Stack gap={Space.XXSMALL}>
                 <Text size={TextSize.SMALL}>{reviewSubjectLabel(subject)}</Text>
-                <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+                <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
                   {professionText(subject, props.view.analysis.reviewOptions)}
                 </Text>
               </Stack>
             }
           >
             {props.view.analysis.uncoveredReviews.includes(subject) ? (
-              <Badge tone={BadgeTone.WARNING}>{copy.review.waiting}</Badge>
+              <Badge tone={Tone.WARNING}>{copy.review.waiting}</Badge>
             ) : (
-              <Badge tone={BadgeTone.SUCCESS}>{copy.review.reviewed}</Badge>
+              <Badge tone={Tone.SUCCESS}>{copy.review.reviewed}</Badge>
             )}
           </Definition>
         ))}
       </DefinitionList>
       {props.view.analysis.reviews.length === 0 ? (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {copy.review.empty}
         </Paragraph>
       ) : null}

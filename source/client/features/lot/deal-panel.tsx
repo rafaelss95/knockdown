@@ -12,8 +12,8 @@ import {
   shareModeLabel,
 } from '#source/client/copy';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Badge } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -22,17 +22,12 @@ import { PenIcon, UsersIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { PercentField } from '#source/client/design-system/percent-field';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { SimulationTool } from '#source/client/features/lot/simulation-tool';
@@ -67,14 +62,14 @@ export function DealPanel(props: DealPanelProps): ReactNode {
     <Panel
       action={
         <Button
+          look={ButtonLook.SECONDARY}
           onClick={async () => action.run(async () => joinDeal(opportunityId))}
           size={ButtonSize.SMALL}
-          tone={ButtonTone.SECONDARY}
         >
           {copy.deal.join}
         </Button>
       }
-      look={PanelStyle.PLAIN}
+      look={PanelLook.PLAIN}
       title={copy.deal.title}
     >
       <SelectField
@@ -100,10 +95,10 @@ export function DealPanel(props: DealPanelProps): ReactNode {
             <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
               <Avatar size={AvatarSize.SMALL} text={initialsOf(person.displayName)} />
               <Stack gap={Space.XXSMALL} isGrowing>
-                <Text size={TextSize.SMALL} tone={TextTone.SOFT} weight={TextWeight.SEMIBOLD}>
+                <Text size={TextSize.SMALL} tone={Emphasis.SOFT} weight={TextWeight.SEMIBOLD}>
                   {person.displayName} · {copy.deal.outsideDeal}
                 </Text>
-                <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+                <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
                   {copy.deal.outsideDealNote}
                 </Paragraph>
               </Stack>
@@ -111,11 +106,11 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           </ListItem>
         ))}
       </List>
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {copy.deal.note}
       </Paragraph>
       {props.view.analysis.groupProblems.map((problem) => (
-        <Paragraph key={problem} size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+        <Paragraph key={problem} size={TextSize.BODY} tone={Tone.WARNING}>
           {groupProblemText(problem, props.view.analysis.typedShareGapInBasisPoints)}
         </Paragraph>
       ))}
@@ -124,8 +119,8 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         title={copy.scenario.simulateGroup}
         triggerIcon={UsersIcon}
         triggerLabel={copy.scenario.simulateGroup}
+        triggerLook={ButtonLook.SECONDARY}
         triggerSize={ButtonSize.SMALL}
-        triggerTone={ButtonTone.SECONDARY}
       >
         {() => <SimulationTool lot={props.view} opportunityId={opportunityId} />}
       </Dialog>
@@ -155,9 +150,9 @@ function MemberItem(props: MemberItemProps): ReactNode {
             <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
               {props.member.displayName} · {roleLabel(props.member.role)}
             </Text>
-            {isLimiting ? <Badge tone={BadgeTone.WARNING}>{copy.deal.limitingMember}</Badge> : null}
+            {isLimiting ? <Badge tone={Tone.WARNING}>{copy.deal.limitingMember}</Badge> : null}
           </Stack>
-          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {memberTermsText(
               formatMoney(props.member.maximumContributionInCents),
               formatPercent(
@@ -166,7 +161,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
             )}
           </Paragraph>
           {memberPlan == null ? null : (
-            <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
               {copy.bid.amount} {formatMoney(memberPlan.bidShareInCents)} ·{' '}
               {copy.scenario.cashBeforeSale} {formatMoney(memberPlan.cashBeforeSaleInCents)} ·{' '}
               {copy.deal.profitShare} {formatMoney(memberPlan.profitShareInCents)} ·{' '}

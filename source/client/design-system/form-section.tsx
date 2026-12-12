@@ -3,12 +3,12 @@ import { useId } from 'react';
 import { Group, GroupLook } from '#source/client/design-system/form';
 import { ColumnSize, Grid, Space, Stack } from '#source/client/design-system/layout';
 import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
+import { Emphasis } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 
@@ -23,7 +23,7 @@ export function FormSection(props: FormSectionProps): ReactNode {
           isReaderOnly={props.isTitleHidden === true}
           level={HeadingLevel.THREE}
           size={TextSize.TINY}
-          tone={TextTone.SOFT}
+          tone={Emphasis.SOFT}
           weight={TextWeight.SEMIBOLD}
         >
           {props.title}
@@ -38,7 +38,7 @@ export function Fieldset(props: FieldsetProps): ReactNode {
   return (
     <Group
       legend={
-        <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+        <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {props.legend}
         </Text>
       }

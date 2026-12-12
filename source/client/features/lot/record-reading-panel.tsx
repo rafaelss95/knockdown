@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { NoteTone } from '#source/client/design-system/note';
+import type { TextColor } from '#source/client/design-system/tone';
 import type { LotPageView, RecordReadingRequest } from '#source/contract/api';
 import type { AlertEntry } from '#source/domain/record-reading';
 import { saveRecordReading } from '#source/client/api/lots';
@@ -13,7 +14,7 @@ import {
   riskLevelReason,
   saleObjectLabel,
 } from '#source/client/copy';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -23,18 +24,12 @@ import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Note } from '#source/client/design-system/note';
 import { NumberField } from '#source/client/design-system/number-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { Tone } from '#source/client/design-system/tone';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField } from '#source/client/format';
@@ -69,7 +64,7 @@ const answerOptions = [
 export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.reading.recordTitle}>
+    <Panel look={PanelLook.PLAIN} title={copy.reading.recordTitle}>
       <RiskSummary level={props.view.analysis.recordRiskLevel} />
       <AlertList alerts={props.view.analysis.recordAlerts} />
       <FormDialog
@@ -108,7 +103,7 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         value={recordText}
       />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
-        <Button onClick={markFromText} tone={ButtonTone.SECONDARY}>
+        <Button look={ButtonLook.SECONDARY} onClick={markFromText}>
           {copy.reading.markFromText}
         </Button>
       </Stack>
@@ -237,19 +232,19 @@ function AlertList(props: AlertListProps): ReactNode {
       ))}
     </List>
   ) : (
-    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+    <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
       {copy.reading.recordClear}
     </Paragraph>
   );
 }
 
-function alertTextTone(weight: AlertWeight): TextTone {
+function alertTextTone(weight: AlertWeight): TextColor {
   switch (weight) {
     case AlertWeight.BLOCKING:
     case AlertWeight.WARNING:
-      return TextTone.DEFAULT;
+      return Emphasis.DEFAULT;
     case AlertWeight.NOTE:
-      return TextTone.SOFT;
+      return Emphasis.SOFT;
   }
 }
 

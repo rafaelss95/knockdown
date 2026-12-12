@@ -7,7 +7,7 @@ import { ButtonSize, RowButton, RowLink } from '#source/client/design-system/but
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FileIcon, PenIcon } from '#source/client/design-system/icon';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { formText } from '#source/client/forms';
@@ -31,7 +31,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
     },
   ] as const;
   return (
-    <Panel anchorId={LotAnchor.DOCUMENTS} look={PanelStyle.PLAIN} title={copy.common.documents}>
+    <Panel anchorId={LotAnchor.DOCUMENTS} look={PanelLook.PLAIN} title={copy.common.documents}>
       <List look={ListLook.DIVIDED}>
         {documents.map((document) => (
           <ListItem key={document.name}>

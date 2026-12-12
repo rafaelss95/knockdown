@@ -7,7 +7,7 @@ import {
   copy,
   suggestedSaleNote,
 } from '#source/client/copy';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLook } from '#source/client/design-system/button';
 import { DateField } from '#source/client/design-system/date-field';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
@@ -16,17 +16,12 @@ import { Alignment, Direction, Space, Stack } from '#source/client/design-system
 import { LinkField } from '#source/client/design-system/link-field';
 import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextLink } from '#source/client/design-system/text-link';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
@@ -44,7 +39,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
   const formAction = useViewAction<LotPageView>(props.onView);
   const opportunityId: string = props.view.opportunity.id;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.comparable.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.comparable.title}>
       {props.view.comparableSummary ? (
         <>
           <Paragraph size={TextSize.BODY}>
@@ -56,7 +51,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
             )}
           </Paragraph>
           {!props.view.comparableSummary.isStrong ? (
-            <Paragraph size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
+            <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
               {copy.comparable.weak}
             </Paragraph>
           ) : null}
@@ -70,26 +65,26 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                     {formatMoney(props.view.comparableSummary.suggestedSalePriceInCents)}
                   </Text>
                 </Paragraph>
-                <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+                <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
                   {suggestedSaleNote(props.view.comparableSummary.negotiationDiscountInBasisPoints)}
                 </Paragraph>
               </Stack>
               <Button
                 disabledReason={action.isSaving() ? copy.action.wait : undefined}
+                look={ButtonLook.SECONDARY}
                 onClick={() => action.run(async () => adoptComparablePrice(opportunityId))}
-                tone={ButtonTone.SECONDARY}
               >
                 {copy.comparable.adoptPrice}
               </Button>
             </Stack>
           ) : (
-            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+            <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
               {copy.comparable.needArea}
             </Paragraph>
           )}
         </>
       ) : (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {copy.comparable.empty}
         </Paragraph>
       )}
@@ -106,15 +101,15 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                 {formatMoney(entry.pricePerSquareMeterInCents)}
                 {copy.common.perSquareMeter}
               </Paragraph>
-              <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+              <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
                 {formatCalendarDate(entry.comparable.observedOn)} ·{' '}
                 <TextLink href={entry.comparable.link} isExternal>
                   {copy.comparable.open}
                 </TextLink>
               </Paragraph>
               <Button
+                look={ButtonLook.SECONDARY}
                 onClick={() => action.run(async () => removeComparable(opportunityId, entry.id))}
-                tone={ButtonTone.SECONDARY}
               >
                 {copy.action.remove}
               </Button>

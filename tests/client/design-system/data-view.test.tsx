@@ -5,6 +5,7 @@ import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { noop } from '#source/client/design-system/noop';
+import { Tone } from '#source/client/design-system/tone';
 import { markupProblems } from '#tests/client/clean-markup';
 import { smallScreen } from '#tests/client/small-screen';
 import { coastCity, fakeLabel, sampleCity } from '#tests/support/fake';
@@ -24,7 +25,7 @@ test('shows records as a table or as cards and only as cards on a small screen',
       columns={columns}
       name="parts"
       rowKey={(row) => row}
-      rowTone={(row) => (row.length > SHORT_NAME_LENGTH ? 'loss' : null)}
+      rowTone={(row) => (row.length > SHORT_NAME_LENGTH ? Tone.DANGER : null)}
       rows={[sampleCity, 'Bom']}
     />,
   );

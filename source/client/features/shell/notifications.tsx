@@ -6,7 +6,7 @@ import { copy, notificationsLabel, unreadBadgeText } from '#source/client/copy';
 import {
   Button,
   ButtonSize,
-  ButtonTone,
+  ButtonLook,
   IconButton,
   IconButtonShape,
 } from '#source/client/design-system/button';
@@ -79,12 +79,12 @@ export function NotificationBell(): ReactNode {
         headAction={
           unreadCount === 0 ? null : (
             <Button
+              look={ButtonLook.TEXT}
               onClick={async () => {
                 setView(await readNotifications());
                 setReadRound((round) => round + 1);
               }}
               size={ButtonSize.SMALL}
-              tone={ButtonTone.TEXT}
             >
               {copy.notification.markAllRead}
             </Button>

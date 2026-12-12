@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
   Paragraph,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -15,7 +15,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 test('writes paragraphs and inline text on the type scale', () => {
   render(
     <>
-      <Paragraph size={TextSize.LARGE} tone={TextTone.SOFT} weight={TextWeight.MEDIUM}>
+      <Paragraph size={TextSize.LARGE} tone={Emphasis.SOFT} weight={TextWeight.MEDIUM}>
         {copy.common.reason}
       </Paragraph>
       <Text
@@ -25,7 +25,7 @@ test('writes paragraphs and inline text on the type scale', () => {
         isReaderOnly
         isSingleLine
         size={TextSize.TINY}
-        tone={TextTone.DEFAULT}
+        tone={Emphasis.DEFAULT}
       >
         {copy.action.move}
       </Text>
@@ -34,11 +34,11 @@ test('writes paragraphs and inline text on the type scale', () => {
   const paragraph = screen.getByText(copy.common.reason);
   expect(paragraph.tagName).toBe('P');
   expect(paragraph).toHaveAttribute('data-size', TextSize.LARGE);
-  expect(paragraph).toHaveAttribute('data-tone', TextTone.SOFT);
+  expect(paragraph).toHaveAttribute('data-tone', Emphasis.SOFT);
   expect(paragraph).toHaveAttribute('data-weight', TextWeight.MEDIUM);
   const text = screen.getByText(copy.action.move);
   expect(text.tagName).toBe('SPAN');
-  expect(text).toHaveAttribute('data-tone', TextTone.DEFAULT);
+  expect(text).toHaveAttribute('data-tone', Emphasis.DEFAULT);
   expect(text).toHaveAttribute('data-example', 'true');
   expect(text).toHaveAttribute('data-label', 'true');
   expect(text).toHaveAttribute('data-numeric', 'true');
@@ -49,12 +49,12 @@ test('writes paragraphs and inline text on the type scale', () => {
 
 test('paints text in every tone of the palette', () => {
   const tones = [
-    TextTone.DANGER,
-    TextTone.EMPHASIS,
-    TextTone.FAINT,
-    TextTone.HIGHLIGHT,
-    TextTone.SOFT,
-    TextTone.SUCCESS,
+    Tone.DANGER,
+    Tone.ACCENT,
+    Emphasis.FAINT,
+    Tone.WARNING,
+    Emphasis.SOFT,
+    Tone.SUCCESS,
   ] as const;
   render(
     <>

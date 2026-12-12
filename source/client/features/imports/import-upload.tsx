@@ -4,17 +4,17 @@ import type { FormSubmit } from '#source/client/forms';
 import type { ImportOutcome } from '#source/client/list-import-job';
 import type { ImportResultView } from '#source/contract/api';
 import { caixaHeadings, copy, rowProblemLabel } from '#source/client/copy';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FileField } from '#source/client/design-system/file-field';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProgressBar } from '#source/client/design-system/progress-bar';
-import { Tone } from '#source/client/design-system/tone';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { contentKey } from '#source/client/keys';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job';
@@ -59,7 +59,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
       <DialogForm
         actions={
           <>
-            <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
+            <Button look={ButtonLook.SECONDARY} onClick={props.onCancel}>
               {outcome?.result == null ? copy.action.cancel : copy.action.close}
             </Button>
             <Button isBusy={isRunning} isSubmit>
@@ -102,7 +102,7 @@ function ImportResult(props: ImportResultProps): ReactNode {
   ];
   return (
     <>
-      <Panel look={PanelStyle.PLAIN} title={copy.import.result}>
+      <Panel look={PanelLook.PLAIN} title={copy.import.result}>
         <FigureList
           figures={figures().map((figure) => ({
             label: figure.label,
@@ -111,8 +111,8 @@ function ImportResult(props: ImportResultProps): ReactNode {
         />
       </Panel>
       {props.result.rejectedRows.length > 0 ? (
-        <Panel look={PanelStyle.PLAIN} title={copy.import.rejectedRows}>
-          <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Panel look={PanelLook.PLAIN} title={copy.import.rejectedRows}>
+          <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
             {copy.import.rejectedRowsHelp}
           </Paragraph>
           <List gap={Space.LARGE}>

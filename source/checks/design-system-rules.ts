@@ -43,6 +43,7 @@ const textTags = [
 const fieldPrimitiveFiles = [
   'checkbox-field.tsx',
   'checkbox-group-field.tsx',
+  'divider.tsx',
   'file-field.tsx',
   'multiple-select-field.tsx',
   'range-slider-field.tsx',
@@ -85,7 +86,6 @@ const primitiveFiles = [
   'segmented-control.tsx',
   'select-check.tsx',
   'select.tsx',
-  'separator.tsx',
   'skeleton.tsx',
   'spinner.tsx',
   'state-page.tsx',

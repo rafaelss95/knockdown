@@ -7,7 +7,7 @@ import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { enumValue } from '#source/client/enums';
@@ -25,7 +25,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
     props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
   return props.view.opportunity.lot.saleType != null ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.checklist.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.checklist.title}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.analysis.checklist.map((entry) => (
           <ChecklistItemView

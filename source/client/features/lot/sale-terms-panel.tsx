@@ -21,12 +21,13 @@ import { PenIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { TimeField } from '#source/client/design-system/time-field';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import {
@@ -54,7 +55,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const terms = props.view.saleTerms;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.saleTerms.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.saleTerms.title}>
       {props.view.saleTermsHistory.length > 0 ? <SaleTermsFigures terms={terms} /> : null}
       <FormDialog
         doneText={copy.saleTerms.saved}
@@ -181,10 +182,10 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
               {formatDateTime(entry.createdAt)} · {entry.authorName} ·{' '}
               {entry.terms.source.length === 0 ? copy.lot.sourcePending : entry.terms.source}
             </Paragraph>
-            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+            <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
               {stagesText(entry.terms)}
             </Paragraph>
-            <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+            <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
               {entry.changedParts.length === 0
                 ? copy.common.checkedAgain
                 : `${copy.common.changedParts}: ${entry.changedParts.map((part) => saleTermsPartLabel(part)).join(', ')}`}

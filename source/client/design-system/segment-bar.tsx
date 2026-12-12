@@ -1,16 +1,10 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/segment-bar.css';
+import type { Tone } from '#source/client/design-system/tone';
 
 export enum SegmentBarSize {
   LARGE = 'large',
   SMALL = 'small',
-}
-
-export enum SegmentTone {
-  ACCENT = 'accent',
-  DANGER = 'danger',
-  NEUTRAL = 'neutral',
-  SUCCESS = 'success',
 }
 
 export function SegmentBar(props: SegmentBarProps): ReactNode {
@@ -48,7 +42,7 @@ export function SegmentBar(props: SegmentBarProps): ReactNode {
   );
 }
 
-export type BarSegment = { name: string; start: number; tone: SegmentTone; width: number };
+export type BarSegment = { name: string; start: number; tone: Tone; width: number };
 
 export type BarMark = { isStrong: boolean; position: number; width: number };
 

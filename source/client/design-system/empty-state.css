@@ -29,7 +29,7 @@
   width: 1.75rem;
 }
 
-.empty-state[data-tone="error"] > .icon {
+.empty-state[data-tone="danger"] > .icon {
   color: var(--color-danger);
 }
 
@@ -41,7 +41,7 @@
   justify-content: center;
 }
 
-.empty-state[data-tone="error"] .empty-actions {
+.empty-state[data-tone="danger"] .empty-actions {
   gap: 1rem;
   padding: 0.5rem 0;
 }

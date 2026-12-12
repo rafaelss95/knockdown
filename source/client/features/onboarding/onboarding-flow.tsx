@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { GroupsView } from '#source/contract/api';
 import { copy, joinedGroupText, numberedText, onboardingStepLabel } from '#source/client/copy';
-import { Button, ButtonLink, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLink, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { EmptyState } from '#source/client/design-system/empty-state';
 import { FillLevel } from '#source/client/design-system/fill-mark';
 import { ArrowRightIcon, UsersIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
@@ -60,7 +60,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
   return current ? (
     <Wizard>
       <WizardBar
-        brandMark={<BrandMark tone={Tone.ACTION} />}
+        brandMark={<BrandMark tone={Tone.ACCENT} />}
         brandName={copy.app.productName}
         end={
           <>
@@ -107,10 +107,10 @@ function StepCard(props: StepCardProps): ReactNode {
       actions={
         <>
           <Button
+            look={ButtonLook.TEXT}
             onClick={() => {
               leave(groupLotsPath(props.group.id));
             }}
-            tone={ButtonTone.TEXT}
           >
             {copy.onboarding.skip}
           </Button>
@@ -178,10 +178,9 @@ function FirstGroup(): ReactNode {
         icon={UsersIcon}
         text={copy.group.firstGroupText}
         title={copy.group.firstGroupTitle}
-        tone={EmptyTone.QUIET}
       >
         <ButtonLink href={groupsPath()}>{copy.group.createShort}</ButtonLink>
-        <Button isExample tone={ButtonTone.SECONDARY}>
+        <Button isExample look={ButtonLook.SECONDARY}>
           {copy.invitation.joinShort}
         </Button>
       </EmptyState>

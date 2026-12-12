@@ -8,8 +8,8 @@ import type { GroupLotsView } from '#source/contract/api';
 import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
 import { loadGroupLots } from '#source/client/api/groups';
 import { copy, emptySearchTitle, groupTargetChipText, lotsSummaryText } from '#source/client/copy';
-import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { Button, ButtonLink, ButtonSize, ButtonLook } from '#source/client/design-system/button';
+import { EmptyState } from '#source/client/design-system/empty-state';
 import { FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
@@ -129,8 +129,8 @@ function LotResults(props: LotResultsProps): ReactNode {
   if (!props.hasItems) {
     const empty = emptyResults(props.filter, props.listPath);
     return (
-      <EmptyState icon={SearchIcon} text={empty.text} title={empty.title} tone={EmptyTone.QUIET}>
-        <ButtonLink href={empty.clearPath} tone={ButtonTone.SECONDARY}>
+      <EmptyState icon={SearchIcon} text={empty.text} title={empty.title}>
+        <ButtonLink href={empty.clearPath} look={ButtonLook.SECONDARY}>
           {empty.clearLabel}
         </ButtonLink>
       </EmptyState>
@@ -204,8 +204,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
             {props.view.list.totalCount === 0 ? null : (
               <NewLotForm
                 groupId={props.groupId}
+                triggerLook={ButtonLook.SECONDARY}
                 triggerSize={ButtonSize.SMALL}
-                triggerTone={ButtonTone.SECONDARY}
               />
             )}
             {props.view.isAdmin ? (
@@ -223,7 +223,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
                         formatPercent(props.view.group.assumptions.targetReturnInBasisPoints),
                       )
                 }
-                triggerTone={isPaused ? undefined : ButtonTone.SECONDARY}
+                triggerLook={isPaused ? undefined : ButtonLook.SECONDARY}
               />
             ) : null}
           </>
@@ -254,6 +254,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             }
             selectToggle={
               <Button
+                look={ButtonLook.SECONDARY}
                 onClick={() => {
                   if (isSelecting) {
                     stopSelecting();
@@ -262,7 +263,6 @@ function LotsContent(props: LotsContentProps): ReactNode {
                   }
                 }}
                 size={ButtonSize.SMALL}
-                tone={ButtonTone.SECONDARY}
               >
                 {isSelecting ? copy.action.cancel : copy.action.select}
               </Button>
@@ -294,14 +294,9 @@ function LotsContent(props: LotsContentProps): ReactNode {
           />
         </>
       ) : (
-        <EmptyState
-          icon={FileUpIcon}
-          text={copy.lot.empty}
-          title={props.view.group.name}
-          tone={EmptyTone.QUIET}
-        >
+        <EmptyState icon={FileUpIcon} text={copy.lot.empty} title={props.view.group.name}>
           <ButtonLink href={importPath(props.groupId)}>{copy.import.title}</ButtonLink>
-          <NewLotForm groupId={props.groupId} triggerTone={ButtonTone.SECONDARY} />
+          <NewLotForm groupId={props.groupId} triggerLook={ButtonLook.SECONDARY} />
         </EmptyState>
       )}
     </>

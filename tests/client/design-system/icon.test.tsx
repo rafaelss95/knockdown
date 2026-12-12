@@ -2,7 +2,8 @@ import { render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { ArrowLeftIcon, CloseIcon, IconTone } from '#source/client/design-system/icon';
+import { ArrowLeftIcon, CloseIcon } from '#source/client/design-system/icon';
+import { Emphasis } from '#source/client/design-system/tone';
 
 const ICON_MODULE = join(process.cwd(), 'source', 'client', 'design-system', 'icon.tsx');
 
@@ -23,7 +24,7 @@ test('draws an icon hidden from screen readers with its tone', () => {
   const { container } = render(
     <>
       <ArrowLeftIcon />
-      <CloseIcon tone={IconTone.SOFT} />
+      <CloseIcon tone={Emphasis.SOFT} />
     </>,
   );
   const [arrow, close] = container.querySelectorAll('svg');
@@ -31,5 +32,5 @@ test('draws an icon hidden from screen readers with its tone', () => {
   expect(arrow?.querySelector('path')?.getAttribute('d')).not.toBe(
     close?.querySelector('path')?.getAttribute('d'),
   );
-  expect(close).toHaveAttribute('data-tone', IconTone.SOFT);
+  expect(close).toHaveAttribute('data-tone', Emphasis.SOFT);
 });

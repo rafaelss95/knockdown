@@ -8,7 +8,7 @@ import { loadBids } from '#source/client/api/groups';
 import { bidProgressStatusLabel, bidsSummaryText, copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { DataView, DataViewLook } from '#source/client/design-system/data-view';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { EmptyState } from '#source/client/design-system/empty-state';
 import { HowPanel } from '#source/client/design-system/how-panel';
 import { HammerIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
@@ -86,7 +86,7 @@ export function BidsScreen(): ReactNode {
 
 function BidList(props: BidListProps): ReactNode {
   if (props.bids.length === 0) {
-    return <EmptyState icon={HammerIcon} title={copy.bid.empty} tone={EmptyTone.QUIET} />;
+    return <EmptyState icon={HammerIcon} title={copy.bid.empty} />;
   }
   switch (props.view) {
     case ListView.CARDS:

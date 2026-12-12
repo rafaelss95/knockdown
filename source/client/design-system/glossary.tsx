@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function Glossary(props: GlossaryProps): ReactNode {
   return (
@@ -14,7 +15,7 @@ export function Glossary(props: GlossaryProps): ReactNode {
             </Text>
           }
         >
-          <Text size={TextSize.MEDIUM} tone={TextTone.SOFT}>
+          <Text size={TextSize.MEDIUM} tone={Emphasis.SOFT}>
             {entry.definition}
           </Text>
         </Definition>

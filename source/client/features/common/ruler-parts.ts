@@ -1,21 +1,16 @@
 import type { BarMark, BarSegment } from '#source/client/design-system/segment-bar';
 import type { RulerGeometry } from '#source/client/ruler-geometry';
-import { SegmentTone } from '#source/client/design-system/segment-bar';
+import { Tone } from '#source/client/design-system/tone';
 import { hammerPosition, hammerWidth } from '#source/client/ruler-geometry';
 
 export function rulerSegments(geometry: RulerGeometry): readonly BarSegment[] {
   return [
-    { name: 'bid', start: geometry.bid.start, tone: SegmentTone.ACCENT, width: geometry.bid.width },
-    {
-      name: 'costs',
-      start: geometry.costs.start,
-      tone: SegmentTone.NEUTRAL,
-      width: geometry.costs.width,
-    },
+    { name: 'bid', start: geometry.bid.start, tone: Tone.ACCENT, width: geometry.bid.width },
+    { name: 'costs', start: geometry.costs.start, tone: Tone.NEUTRAL, width: geometry.costs.width },
     {
       name: 'profit',
       start: geometry.profit.start,
-      tone: geometry.isLoss ? SegmentTone.DANGER : SegmentTone.SUCCESS,
+      tone: geometry.isLoss ? Tone.DANGER : Tone.SUCCESS,
       width: geometry.profit.width,
     },
   ];

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import type { TextColor } from '#source/client/design-system/tone';
 
 export enum TextSize {
   BODY = 'body',
@@ -11,16 +12,6 @@ export enum TextSize {
   SMALL = 'small',
   TINY = 'tiny',
   TITLE = 'title',
-}
-
-export enum TextTone {
-  DANGER = 'danger',
-  DEFAULT = 'default',
-  EMPHASIS = 'emphasis',
-  FAINT = 'faint',
-  HIGHLIGHT = 'highlight',
-  SOFT = 'soft',
-  SUCCESS = 'success',
 }
 
 export enum TextWeight {
@@ -131,7 +122,7 @@ type TextProps = {
   isSingleLine?: boolean | undefined;
   live?: LiveMode | undefined;
   size?: TextSize | undefined;
-  tone?: TextTone | undefined;
+  tone?: TextColor | undefined;
   weight?: TextWeight | undefined;
 };
 

@@ -1,20 +1,20 @@
 import type { GroupBid } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
-import { BadgeTone } from '#source/client/design-system/badge';
+import { Tone } from '#source/client/design-system/tone';
 import { formatMoney } from '#source/client/format';
 import { BidProgressStatus } from '#source/domain/bid';
 
-export function bidTone(progressStatus: BidProgressStatus): BadgeTone {
+export function bidTone(progressStatus: BidProgressStatus): Tone {
   switch (progressStatus) {
     case BidProgressStatus.LOST:
     case BidProgressStatus.OUTBID:
     case BidProgressStatus.WITHDRAWN:
-      return BadgeTone.DANGER;
+      return Tone.DANGER;
     case BidProgressStatus.PLANNED:
-      return BadgeTone.WARNING;
+      return Tone.WARNING;
     case BidProgressStatus.PLACED:
     case BidProgressStatus.WON:
-      return BadgeTone.SUCCESS;
+      return Tone.SUCCESS;
   }
 }
 

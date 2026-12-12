@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Fragment, useState } from 'react';
+import type { TextColor } from '#source/client/design-system/tone';
 import type { DebtRequest, LotPageView } from '#source/contract/api';
 import type { DebtView } from '#source/contract/shared';
 import { recordDebt, removeDebt } from '#source/client/api/lots';
@@ -12,7 +13,7 @@ import {
   debtPaymentStatusLabel,
   likelihoodReasonText,
 } from '#source/client/copy';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLook } from '#source/client/design-system/button';
 import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
@@ -22,15 +23,15 @@ import { LinkField } from '#source/client/design-system/link-field';
 import { List, ListItem } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Subheading,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
@@ -63,8 +64,8 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const [kind, setKind] = useState<DebtKind | null>(DebtKind.MUNICIPAL_PROPERTY_TAX);
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.debt.title}>
-      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+    <Panel look={PanelLook.PLAIN} title={copy.debt.title}>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {copy.debt.propertyTaxSteps}
       </Paragraph>
       <DebtsSummary
@@ -153,7 +154,7 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
       </Paragraph>
     </>
   ) : (
-    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+    <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
       {copy.debt.empty}
     </Paragraph>
   );
@@ -172,7 +173,7 @@ function DebtItem(props: DebtItemProps): ReactNode {
         {props.entry.debt.description}{' '}
         <Text isNumeric>{formatMoney(props.entry.totalInCents)}</Text>
       </Paragraph>
-      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {copy.debt.principal} {formatMoney(props.entry.debt.principalInCents)} · {copy.debt.fine}{' '}
         {formatMoney(props.entry.debt.fineInCents)} · {copy.debt.interest}{' '}
         {formatMoney(props.entry.debt.interestInCents)} ·{' '}
@@ -187,7 +188,7 @@ function DebtItem(props: DebtItemProps): ReactNode {
         {likelihoodReasonText(likelihood.reason)}.
       </Paragraph>
       {onRemove ? (
-        <Button onClick={() => onRemove(props.entry.id)} tone={ButtonTone.SECONDARY}>
+        <Button look={ButtonLook.SECONDARY} onClick={() => onRemove(props.entry.id)}>
           {copy.action.remove}
         </Button>
       ) : null}
@@ -195,14 +196,14 @@ function DebtItem(props: DebtItemProps): ReactNode {
   );
 }
 
-function likelihoodTone(likelihood: DebtLikelihood): TextTone {
+function likelihoodTone(likelihood: DebtLikelihood): TextColor {
   switch (likelihood) {
     case DebtLikelihood.HIGH:
-      return TextTone.DANGER;
+      return Tone.DANGER;
     case DebtLikelihood.LOW:
-      return TextTone.SOFT;
+      return Emphasis.SOFT;
     case DebtLikelihood.MEDIUM:
-      return TextTone.EMPHASIS;
+      return Tone.ACCENT;
   }
 }
 

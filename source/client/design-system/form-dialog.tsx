@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import type { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
@@ -35,9 +35,9 @@ export function FormDialog(props: FormDialogProps): ReactNode {
       title={props.title}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel}
+      triggerLook={props.triggerLook}
       triggerRow={props.triggerRow}
       triggerSize={props.triggerSize}
-      triggerTone={props.triggerTone}
     >
       {(close) => (
         <>
@@ -127,7 +127,7 @@ type FormDialogProps = {
   title: string;
   triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
+  triggerLook?: ButtonLook | undefined;
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
-  triggerTone?: ButtonTone | undefined;
 };

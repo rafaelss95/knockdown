@@ -17,7 +17,7 @@ import {
 } from '#source/client/design-system/app-shell';
 import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button';
 import { ArrowRightIcon, BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
-import { Menu, MenuLink, MenuSeparator, MenuTriggerLook } from '#source/client/design-system/menu';
+import { Menu, MenuLink, MenuDivider, MenuTriggerLook } from '#source/client/design-system/menu';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { useCloseEveryDialog } from '#source/client/dialog-routing';
@@ -197,7 +197,7 @@ function GroupSelector(): ReactNode {
           {group.name}
         </MenuLink>
       ))}
-      <MenuSeparator />
+      <MenuDivider />
       <MenuLink href={groupsPath()} isQuiet trailingIcon={ArrowRightIcon}>
         {copy.group.seeAll}
       </MenuLink>

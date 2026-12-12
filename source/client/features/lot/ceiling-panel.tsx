@@ -3,8 +3,9 @@ import type { LotPageView } from '#source/contract/api';
 import { bindingLabel, copy, pocketBindingText } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { formatMoney } from '#source/client/format';
 
 export function CeilingPanel(props: CeilingPanelProps): ReactNode {
@@ -15,7 +16,7 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
     return member == null ? [] : [member];
   });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.verdict.ceiling}>
+    <Panel look={PanelLook.PLAIN} title={copy.verdict.ceiling}>
       <DefinitionList look={DefinitionLook.ROWS}>
         <CeilingRow
           label={copy.verdict.ceilingToday}
@@ -64,7 +65,7 @@ function CeilingRow(props: CeilingRowProps): ReactNode {
             {props.label}
           </Text>
           {props.note == null ? null : (
-            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
               {props.note}
             </Text>
           )}

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import type { UpcomingStage } from '#source/domain/sale-terms';
 import { copy, dayCountText, momentText, stageLabel } from '#source/client/copy';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { Paragraph, Text, TextSize, TextTone, Time } from '#source/client/design-system/typography';
+import { Badge } from '#source/client/design-system/badge';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, Time } from '#source/client/design-system/typography';
 import { formatCalendarDate } from '#source/client/format';
 
 const SOON_DAY_COUNT = 2;
@@ -13,12 +14,12 @@ export function StageDeadline(props: StageDeadlineProps): ReactNode {
   }
   return (
     <Paragraph size={TextSize.TINY}>
-      <Text tone={TextTone.SOFT}>{copy.auction.next}</Text>{' '}
+      <Text tone={Emphasis.SOFT}>{copy.auction.next}</Text>{' '}
       <Time dateTime={dateTimeOf(props.stage)}>
         {stageLabel(props.stage.stageNumber)} ·{' '}
         {momentText(formatCalendarDate(props.stage.startsOn), props.stage.startsAt)}
       </Time>{' '}
-      <Badge tone={props.stage.dayCount <= SOON_DAY_COUNT ? BadgeTone.WARNING : BadgeTone.NEUTRAL}>
+      <Badge tone={props.stage.dayCount <= SOON_DAY_COUNT ? Tone.WARNING : Tone.NEUTRAL}>
         {dayCountText(props.stage.dayCount)}
       </Badge>
     </Paragraph>

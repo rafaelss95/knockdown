@@ -19,7 +19,8 @@ import {
 } from '#source/client/design-system/menu';
 import { TagList } from '#source/client/design-system/tag-list';
 import { TextLink } from '#source/client/design-system/text-link';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { formatShortMoment } from '#source/client/format';
 
 export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
@@ -73,7 +74,7 @@ export function runColumns(
             href={importFilePath(groupId, fileId)}
             icon={DownloadIcon}
             size={TextSize.SMALL}
-            tone={TextTone.SOFT}
+            tone={Emphasis.SOFT}
           >
             {copy.action.downloadFile}
           </TextLink>
@@ -103,7 +104,7 @@ function RunCounter(props: RunCounterProps): ReactNode {
   return (
     <Definition
       term={
-        <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+        <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {props.label}
         </Text>
       }

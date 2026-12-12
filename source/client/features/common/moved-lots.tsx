@@ -3,14 +3,15 @@ import type { FunnelColumn } from '#source/domain/funnel';
 import { destinationText, moreLotsText } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListMarker } from '#source/client/design-system/list';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 
 const SHOWN_LOT_COUNT = 3;
 
 export function MovedLots(props: MovedLotsProps): ReactNode {
   return (
     <Stack gap={Space.SMALL}>
-      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {destinationText(props.column, props.lots.length)}
       </Paragraph>
       <LotNames lots={props.lots} />

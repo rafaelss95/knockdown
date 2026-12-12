@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { ReadingSheet } from '#source/client/design-system/document-sheet';
 import { Space, Stack, StackElement } from '#source/client/design-system/layout';
+import { Emphasis } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
   Paragraph,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 
@@ -17,7 +17,7 @@ export function TermsDocument(props: TermsDocumentProps): ReactNode {
         <Heading level={HeadingLevel.ONE} size={TextSize.DISPLAY} weight={TextWeight.BOLD}>
           {props.title}
         </Heading>
-        <Paragraph isExample size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Paragraph isExample size={TextSize.TINY} tone={Emphasis.SOFT}>
           {props.updated}
         </Paragraph>
       </Stack>
@@ -29,7 +29,7 @@ export function TermsDocument(props: TermsDocumentProps): ReactNode {
           <Paragraph
             isExample={section.isExample === true}
             size={TextSize.MEDIUM}
-            tone={TextTone.SOFT}
+            tone={Emphasis.SOFT}
           >
             {section.text}
           </Paragraph>

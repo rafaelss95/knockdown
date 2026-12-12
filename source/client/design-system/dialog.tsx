@@ -2,7 +2,7 @@ import type { ReactNode, SubmitEvent, SyntheticEvent } from 'react';
 import { Drawer } from '@base-ui/react/drawer';
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { DialogFrameProps } from '#source/client/design-system/dialog-frame';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { DialogFrame } from '#source/client/design-system/dialog-frame';
 import {
@@ -15,10 +15,11 @@ import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
 import { DialogLock, useIsFormBusy } from '#source/client/design-system/form-scope';
 import { CloseIcon } from '#source/client/design-system/icon';
-import { Tooltip } from '#source/client/design-system/tooltip';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
-import { useSmallScreen } from '#source/client/design-system/view-preference';
 import '#source/client/design-system/dialog.css';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Tooltip } from '#source/client/design-system/tooltip';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
+import { useSmallScreen } from '#source/client/design-system/view-preference';
 
 export const Dialog: (props: DialogProps) => ReactNode = DialogFrame;
 
@@ -61,7 +62,7 @@ export function DialogForm(props: DialogFormProps): ReactNode {
       <div className="dialog-footer">
         {props.note == null ? null : (
           <div className="dialog-note">
-            <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+            <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
               {props.note}
             </Paragraph>
           </div>
@@ -77,8 +78,8 @@ export function DialogCancel(props: DialogCancelProps): ReactNode {
   return (
     <Button
       disabledReason={isBusy ? designText().wait : undefined}
+      look={ButtonLook.SECONDARY}
       onClick={props.onClick}
-      tone={ButtonTone.SECONDARY}
     >
       {designText().cancel}
     </Button>

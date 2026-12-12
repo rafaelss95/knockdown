@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy';
 import { useCurrentGroupId } from '#source/client/current-group';
 import { ButtonLink } from '#source/client/design-system/button';
-import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
+import { EmptyState } from '#source/client/design-system/empty-state';
 import { DashedIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
 import { usePageTitle } from '#source/client/page-title';
@@ -17,7 +17,6 @@ export function MissingScreen(): ReactNode {
         icon={DashedIcon}
         text={copy.app.missingPageHelp}
         title={copy.app.missingPageTitle}
-        tone={EmptyTone.QUIET}
       >
         <ButtonLink href={groupId == null ? groupsPath() : groupLotsPath(groupId)}>
           {copy.lot.goTo}

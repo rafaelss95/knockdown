@@ -5,14 +5,15 @@ import { activityDetail } from '#source/client/activity';
 import { activityLabel, copy, entryCountText, lotFieldLabel } from '#source/client/copy';
 import { Collapsible } from '#source/client/design-system/collapsible';
 import { List, ListItem } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { formatDateTime, formatMoney } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 
 export function HistoryPanel(props: LotRecordsProps): ReactNode {
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.common.history}>
+    <Panel look={PanelLook.PLAIN} title={copy.common.history}>
       <List>
         {props.view.versions.map((version) => (
           <ListItem key={contentKey(version)}>
@@ -38,13 +39,13 @@ export function LotActivityPanel(props: LotRecordsProps): ReactNode {
     return props.view.people.find((person) => person.id === activity.createdBy)?.displayName ?? '';
   };
   return props.view.activities.length > 0 ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.lot.activity}>
+    <Panel look={PanelLook.PLAIN} title={copy.lot.activity}>
       <Collapsible label={entryCountText(props.view.activities.length)}>
         <List>
           {props.view.activities.map((activity) => (
             <ListItem key={contentKey(activity)}>
               <Paragraph size={TextSize.SMALL}>{activityText(activity)}</Paragraph>
-              <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+              <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
                 {authorOf(activity)} · {formatDateTime(activity.createdAt)}
               </Paragraph>
             </ListItem>

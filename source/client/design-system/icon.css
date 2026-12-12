@@ -9,7 +9,7 @@
   width: 0.875rem;
 }
 
-.icon[data-tone="highlight"] {
+.icon[data-tone="warning"] {
   color: var(--color-amber);
 }
 

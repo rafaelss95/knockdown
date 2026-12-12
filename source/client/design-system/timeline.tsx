@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import { Avatar, AvatarSize, AvatarTone } from '#source/client/design-system/avatar';
+import { Avatar, AvatarLook, AvatarSize } from '#source/client/design-system/avatar';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Emphasis } from '#source/client/design-system/tone';
 import {
   Paragraph,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
   Time,
 } from '#source/client/design-system/typography';
@@ -26,8 +26,8 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
       <Avatar
         icon={props.icon}
         isDecorative
+        look={props.isHighlighted === true ? AvatarLook.HIGHLIGHTED : AvatarLook.MUTED}
         size={AvatarSize.MEDIUM}
-        tone={props.isHighlighted === true ? AvatarTone.HIGHLIGHTED : AvatarTone.MUTED}
       />
       <Stack gap={Space.XXSMALL} isGrowing>
         <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XSMALL} isWrapped>
@@ -37,7 +37,7 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
           {props.titleLink == null ? null : <Text size={TextSize.BODY}>{props.titleLink}</Text>}
         </Stack>
         {props.detail == null ? null : (
-          <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
             {props.detail}
           </Paragraph>
         )}
@@ -48,7 +48,7 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
           isNumeric
           isSingleLine
           size={TextSize.CAPTION}
-          tone={TextTone.SOFT}
+          tone={Emphasis.SOFT}
         >
           {props.momentText}
         </Time>

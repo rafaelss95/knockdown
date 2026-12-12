@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import type { SettingsView } from '#source/contract/api';
 import { copy, hoursText } from '#source/client/copy';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { formatCalendarDate, formatPercent } from '#source/client/format';
 
 export function PilotPanel(props: PilotPanelProps): ReactNode {
@@ -23,14 +24,14 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
     ];
   };
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.funnel.pilotMetrics}>
+    <Panel look={PanelLook.PLAIN} title={copy.funnel.pilotMetrics}>
       <FigureList
         figures={figures().map((figure) => ({
           label: figure.label,
           value: figure.value.length === 0 ? copy.verdict.calculationPending : figure.value,
         }))}
       />
-      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {copy.funnel.weeklyTriage}:{' '}
         {props.view.metrics.weeklyTriageCounts
           .map((week) => `${formatCalendarDate(week.weekStart)}: ${String(week.count)}`)

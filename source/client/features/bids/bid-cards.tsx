@@ -4,7 +4,8 @@ import { bidProgressStatusLabel, copy, registeredText } from '#source/client/cop
 import { Badge } from '#source/client/design-system/badge';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
-import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { bidTermsText } from '#source/client/features/bids/bid-lot';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
 import { bidTone, myShareText } from '#source/client/features/bids/bid-text';
@@ -48,7 +49,7 @@ function BidCard(props: BidCardProps): ReactNode {
         {opportunity.lot.address}
       </Paragraph>
       {terms.length === 0 ? null : (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {terms}
         </Paragraph>
       )}
@@ -62,12 +63,12 @@ function BidCard(props: BidCardProps): ReactNode {
         ]}
       />
       {bid.isAboveCeiling ? (
-        <Paragraph size={TextSize.SMALL} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
+        <Paragraph size={TextSize.SMALL} tone={Tone.DANGER} weight={TextWeight.SEMIBOLD}>
           {copy.bid.aboveCeiling}
         </Paragraph>
       ) : null}
       <MediaCardFooter>
-        <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+        <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
           {registeredText(formatCalendarDate(bid.registeredOn))}
         </Paragraph>
         <BidRowActions item={props.item} onChanged={props.onChanged} />

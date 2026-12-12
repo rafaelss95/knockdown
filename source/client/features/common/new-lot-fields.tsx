@@ -6,7 +6,7 @@ import type { Lot } from '#source/domain/lot';
 import type { LotLock } from '#source/domain/lot-edit';
 import { lookUpPostalCode } from '#source/client/api/places';
 import { copy, stateNameOf, suggestionSourceText } from '#source/client/copy';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { ArrowRightIcon } from '#source/client/design-system/icon';
@@ -241,11 +241,11 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
       {areFieldsHidden(entry) ? (
         <Stack align={Alignment.START}>
           <Button
+            look={ButtonLook.TEXT}
             onClick={() => {
               chooseEntry(LotEntry.MANUAL);
             }}
             size={ButtonSize.SMALL}
-            tone={ButtonTone.TEXT}
             trailingIcon={ArrowRightIcon}
           >
             {copy.import.manualEntry}

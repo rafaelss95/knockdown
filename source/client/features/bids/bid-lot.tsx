@@ -10,7 +10,8 @@ import {
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { formatCalendarDate, formatMoney } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
@@ -37,22 +38,22 @@ export function BidLot(props: BidRowProps): ReactNode {
           source={opportunity.lot.photoLink}
         />
         <Stack gap={Space.XXSMALL}>
-          <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Text isSingleLine size={TextSize.TINY} tone={Emphasis.SOFT}>
             {lotNumberText(opportunity.lot.sourceIdentifier)}
           </Text>
-          <Text size={TextSize.BODY} tone={TextTone.DEFAULT} weight={TextWeight.SEMIBOLD}>
+          <Text size={TextSize.BODY} tone={Emphasis.DEFAULT} weight={TextWeight.SEMIBOLD}>
             {opportunity.lot.address}
           </Text>
           {terms.length === 0 ? null : (
-            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
               {terms}
             </Text>
           )}
-          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
             {registeredText(formatCalendarDate(bid.registeredOn))}
           </Text>
           {bid.isAboveCeiling ? (
-            <Text size={TextSize.CAPTION} tone={TextTone.DANGER} weight={TextWeight.SEMIBOLD}>
+            <Text size={TextSize.CAPTION} tone={Tone.DANGER} weight={TextWeight.SEMIBOLD}>
               {copy.bid.aboveCeiling}
             </Text>
           ) : null}

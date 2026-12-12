@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import type { FunnelView } from '#source/contract/api';
 import { loadFunnel } from '#source/client/api/groups';
 import { funnelSummaryText, copy } from '#source/client/copy';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
@@ -42,8 +42,8 @@ function FunnelContent(props: FunnelContentProps): ReactNode {
             <DiscardedLots moves={moves} notes={view.discards} />
             <NewLotForm
               groupId={props.groupId}
+              triggerLook={ButtonLook.SECONDARY}
               triggerSize={ButtonSize.SMALL}
-              triggerTone={ButtonTone.SECONDARY}
             />
             <TriageRules groupId={props.groupId} />
           </>

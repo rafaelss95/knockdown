@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { LotActions } from '#source/client/features/lots/lot-actions';
 import type { OpportunityListItem } from '#source/contract/shared';
 import { copy, selectedLotsText } from '#source/client/copy';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { KanbanIcon } from '#source/client/design-system/icon';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { LotAction, useLotActions } from '#source/client/features/lots/lot-actions';
@@ -24,11 +24,11 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         <ChoiceActions actions={actions} choice={choiceOf(props.chosenItems, props.statuses)} />
         {chosenCount === 0 ? null : (
           <Button
+            look={ButtonLook.SECONDARY}
             onClick={() => {
               props.onClear();
             }}
             size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
           >
             {copy.action.clearSelection}
           </Button>
@@ -89,9 +89,9 @@ function ActiveLotActions(props: LotActionProps): ReactNode {
       </Button>
       <Button
         disabledReason={props.disabledReason}
+        look={ButtonLook.SECONDARY}
         onClick={props.actions.handleArchive}
         size={ButtonSize.SMALL}
-        tone={ButtonTone.SECONDARY}
       >
         {copy.action.archive}
       </Button>
@@ -104,9 +104,9 @@ function RestoreAction(props: LotActionProps): ReactNode {
     <Button
       disabledReason={props.disabledReason}
       isBusy={props.actions.busyAction === LotAction.RESTORE}
+      look={ButtonLook.SECONDARY}
       onClick={props.actions.handleRestore}
       size={ButtonSize.SMALL}
-      tone={ButtonTone.SECONDARY}
     >
       {copy.action.restore}
     </Button>

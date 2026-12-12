@@ -6,8 +6,9 @@ import { moveLotsTitle, copy, funnelColumnLabel } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { ArrowRightIcon } from '#source/client/design-system/icon';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
@@ -31,8 +32,8 @@ export function MovePanel(props: MovePanelProps): ReactNode {
       return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.funnel.stage}>
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+    <Panel look={PanelLook.PLAIN} title={copy.funnel.stage}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {funnelColumnLabel(current)}
       </Paragraph>
       <FormDialog

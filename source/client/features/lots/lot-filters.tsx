@@ -21,7 +21,7 @@ import {
   verdictLabel,
 } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
-import { Button, ButtonTone, ChipButton } from '#source/client/design-system/button';
+import { Button, ButtonLook, ChipButton } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import {
   Dialog,
@@ -45,7 +45,7 @@ import {
   MenuAction,
   MenuLink,
   MenuNote,
-  MenuSeparator,
+  MenuDivider,
   MenuTriggerLook,
 } from '#source/client/design-system/menu';
 import { MultipleSelectField } from '#source/client/design-system/multiple-select-field';
@@ -56,8 +56,9 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { SliderField } from '#source/client/design-system/slider-field';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { ToastTone, useNotify } from '#source/client/design-system/toast';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { useNotify } from '#source/client/design-system/toast';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
 import {
@@ -250,7 +251,7 @@ function MySearches(props: MySearchesProps): ReactNode {
       notify(copy.search.saved);
       return;
     }
-    notify(copy.search.saveFailed, ToastTone.DANGER);
+    notify(copy.search.saveFailed, Tone.DANGER);
   };
   const remove = async (search: ListSearchView): Promise<boolean> => {
     setIsBusy(true);
@@ -260,7 +261,7 @@ function MySearches(props: MySearchesProps): ReactNode {
       notify(copy.search.removed);
       return true;
     }
-    notify(copy.search.removeFailed, ToastTone.DANGER);
+    notify(copy.search.removeFailed, Tone.DANGER);
     return false;
   };
   return (
@@ -285,7 +286,7 @@ function MySearches(props: MySearchesProps): ReactNode {
             </MenuLink>
           ))
         )}
-        <MenuSeparator />
+        <MenuDivider />
         <MenuAction
           icon={PlusIcon}
           onClick={() => {
@@ -413,7 +414,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
     <SheetForm
       actions={
         <>
-          <Button onClick={props.onDone} tone={ButtonTone.SECONDARY}>
+          <Button look={ButtonLook.SECONDARY} onClick={props.onDone}>
             {copy.action.cancel}
           </Button>
           <Button isSubmit>{copy.filter.apply}</Button>
@@ -560,7 +561,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
         name={ListQueryName.UNKNOWN_KEPT}
         value={CHECKED_VALUE}
       />
-      <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
+      <Paragraph size={TextSize.CAPTION} tone={Emphasis.FAINT}>
         {copy.filter.keepUnknownHelp}
       </Paragraph>
     </SheetForm>

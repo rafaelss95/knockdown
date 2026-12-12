@@ -4,14 +4,15 @@ import type { LotPageView } from '#source/contract/api';
 import type { LotAnalysis } from '#source/contract/shared';
 import { saveScenario, simulateBid } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { FigureList, FigureTone } from '#source/client/design-system/figure-list';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
+import { FigureList } from '#source/client/design-system/figure-list';
 import { InlineForm, ValueBox } from '#source/client/design-system/inline-form';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ScrubSlider } from '#source/client/design-system/scrub-slider';
 import { SegmentBar, SegmentBarSize } from '#source/client/design-system/segment-bar';
 import { useNotify } from '#source/client/design-system/toast';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { hammerMark, rulerSegments } from '#source/client/features/common/ruler-parts';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatMoney, formatPercent } from '#source/client/format';
@@ -89,9 +90,9 @@ export function DealRuler(props: DealRulerProps): ReactNode {
     [],
   );
   return props.analysis.evaluation.result ? (
-    <Panel look={PanelStyle.PLAIN} note={copy.verdict.rulerHelp} title={copy.verdict.ruler}>
+    <Panel look={PanelLook.PLAIN} note={copy.verdict.rulerHelp} title={copy.verdict.ruler}>
       <RulerDrawing analysis={shown} />
-      <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
         {copy.verdict.pocketBidLimit}{' '}
         {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
         {formatMoney(props.analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
@@ -118,15 +119,15 @@ export function DealRuler(props: DealRulerProps): ReactNode {
         <Button
           isBusy={action.isSaving()}
           isSubmit
+          look={ButtonLook.SECONDARY}
           size={ButtonSize.SMALL}
-          tone={ButtonTone.SECONDARY}
         >
           {copy.bid.applyToScenario}
         </Button>
       </InlineForm>
     </Panel>
   ) : (
-    <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+    <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
       {copy.verdict.calculationPending}
     </Paragraph>
   );
@@ -160,7 +161,7 @@ function RulerFigures(props: RulerPartProps): ReactNode {
         { label: copy.bid.amount, value: formatMoney(result.bidInCents) },
         {
           label: copy.verdict.profit,
-          tone: result.profitInCents < 0 ? FigureTone.DANGER : FigureTone.SUCCESS,
+          tone: result.profitInCents < 0 ? Tone.DANGER : Tone.SUCCESS,
           value: formatMoney(result.profitInCents),
         },
         {

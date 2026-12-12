@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazy } from 'react';
-import type { ButtonTone } from '#source/client/design-system/button';
+import type { ButtonLook } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import { saveAssumptions, settleFunnel } from '#source/client/api/groups';
@@ -43,8 +43,8 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       title={copy.group.target}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel ?? copy.group.target}
+      triggerLook={props.triggerLook}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={props.triggerTone}
     >
       <TargetFields
         suggested={suggested}
@@ -60,5 +60,5 @@ type TargetFormProps = {
   onView: (view: SettingsView) => void;
   triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
-  triggerTone?: ButtonTone | undefined;
+  triggerLook?: ButtonLook | undefined;
 };

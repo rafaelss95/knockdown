@@ -2,18 +2,14 @@ import type { PointerEvent, ReactNode, RefObject } from 'react';
 import { useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { useIsFormBusy } from '#source/client/design-system/form-scope';
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  GripIcon,
-  IconTone,
-} from '#source/client/design-system/icon';
-import { Tooltip } from '#source/client/design-system/tooltip';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { ArrowRightIcon, ArrowUpRightIcon, GripIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/icon.css';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Tooltip } from '#source/client/design-system/tooltip';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
-export enum ButtonTone {
+export enum ButtonLook {
   DANGER = 'danger',
   PRIMARY = 'primary',
   SECONDARY = 'secondary',
@@ -48,7 +44,7 @@ export function Button(props: ButtonProps): ReactNode {
       aria-expanded={props.isExpanded}
       aria-label={props.label}
       aria-pressed={props.isPressed}
-      className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
+      className={buttonClass(props.look ?? ButtonLook.PRIMARY)}
       data-disabled={isDisabled ? 'true' : undefined}
       data-example={props.isExample === true ? 'true' : undefined}
       data-size={sizeOf(props.size)}
@@ -140,9 +136,9 @@ function RowContent(props: RowContentProps): ReactNode {
         </Text>
       </span>
       {props.note == null ? (
-        <props.trailingIcon tone={IconTone.SOFT} />
+        <props.trailingIcon tone={Emphasis.SOFT} />
       ) : (
-        <Text size={TextSize.TINY} tone={TextTone.HIGHLIGHT}>
+        <Text size={TextSize.TINY} tone={Tone.WARNING}>
           {props.note}
         </Text>
       )}
@@ -174,7 +170,7 @@ export function ButtonLink(props: ButtonLinkProps): ReactNode {
   return (
     <a
       aria-label={props.label}
-      className={buttonClass(props.tone ?? ButtonTone.PRIMARY)}
+      className={buttonClass(props.look ?? ButtonLook.PRIMARY)}
       data-size={sizeOf(props.size)}
       href={props.href}
       onClick={() => {
@@ -282,19 +278,22 @@ export function ZoomButton(props: ZoomButtonProps): ReactNode {
   );
 }
 
-export function buttonLook(tone: ButtonTone | undefined, size: ButtonSize | undefined): ButtonLook {
-  return { className: buttonClass(tone ?? ButtonTone.SECONDARY), size: sizeOf(size) };
+export function buttonClasses(
+  look: ButtonLook | undefined,
+  size: ButtonSize | undefined,
+): ButtonClasses {
+  return { className: buttonClass(look ?? ButtonLook.SECONDARY), size: sizeOf(size) };
 }
 
-function buttonClass(tone: ButtonTone): string {
-  switch (tone) {
-    case ButtonTone.DANGER:
+function buttonClass(look: ButtonLook): string {
+  switch (look) {
+    case ButtonLook.DANGER:
       return 'button button-danger';
-    case ButtonTone.PRIMARY:
+    case ButtonLook.PRIMARY:
       return 'button';
-    case ButtonTone.SECONDARY:
+    case ButtonLook.SECONDARY:
       return 'button button-quiet';
-    case ButtonTone.TEXT:
+    case ButtonLook.TEXT:
       return 'text-link';
   }
 }
@@ -303,7 +302,7 @@ function sizeOf(size: ButtonSize | undefined): string | null {
   return size == null || size === ButtonSize.COMPACT ? null : size;
 }
 
-type ButtonLook = { className: string; size: string | null };
+type ButtonClasses = { className: string; size: string | null };
 
 type ChipButtonProps = {
   children: ReactNode;
@@ -355,9 +354,9 @@ type ButtonProps = {
   isPressed?: boolean | undefined;
   isSubmit?: boolean | undefined;
   label?: string | undefined;
+  look?: ButtonLook | undefined;
   onClick?: (() => unknown) | undefined;
   size?: ButtonSize | undefined;
-  tone?: ButtonTone | undefined;
   trailingIcon?: IconComponent | undefined;
 };
 
@@ -381,9 +380,9 @@ type ButtonLinkProps = {
   href: string;
   icon?: IconComponent | undefined;
   label?: string | undefined;
+  look?: ButtonLook | undefined;
   onClick?: (() => unknown) | undefined;
   size?: ButtonSize | undefined;
-  tone?: ButtonTone | undefined;
   trailingIcon?: IconComponent | undefined;
 };
 

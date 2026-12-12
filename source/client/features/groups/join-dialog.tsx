@@ -12,7 +12,7 @@ import {
   pendingInvitationsText,
   receivedInvitationText,
 } from '#source/client/copy';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
 import { CheckIcon, CloseIcon, MailPlusIcon } from '#source/client/design-system/icon';
 import {
@@ -26,13 +26,8 @@ import {
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { Loaded } from '#source/client/features/common/loaded';
 import { formatLocalDay } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
@@ -49,8 +44,8 @@ export function JoinDialog(): ReactNode {
       title={copy.invitation.join}
       triggerIcon={MailPlusIcon}
       triggerLabel={copy.invitation.join}
+      triggerLook={ButtonLook.SECONDARY}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={ButtonTone.SECONDARY}
     >
       {(close) => <ReceivedInvitations onJoined={close} />}
     </Dialog>
@@ -98,13 +93,13 @@ function InvitationList(props: InvitationListProps): ReactNode {
     return (
       <>
         <ProblemList problems={problems} />
-        <Paragraph tone={TextTone.SOFT}>{copy.invitation.empty}</Paragraph>
+        <Paragraph tone={Emphasis.SOFT}>{copy.invitation.empty}</Paragraph>
       </>
     );
   }
   return (
     <Stack gap={Space.MEDIUM}>
-      <Paragraph tone={TextTone.SOFT}>{pendingInvitationsText(invitations.length)}</Paragraph>
+      <Paragraph tone={Emphasis.SOFT}>{pendingInvitationsText(invitations.length)}</Paragraph>
       <ProblemList problems={problems} />
       <List look={ListLook.BOXED}>
         {invitations.map((invitation) => (
@@ -133,7 +128,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
     >
       <Stack gap={Space.XXSMALL}>
         <Text weight={TextWeight.SEMIBOLD}>{invitation.groupName}</Text>
-        <Text size={TextSize.SMALL} tone={TextTone.FAINT}>
+        <Text size={TextSize.SMALL} tone={Emphasis.FAINT}>
           {receivedInvitationText(
             invitation.inviterName,
             invitation.memberCount,
@@ -145,11 +140,11 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
         <Button
           disabledReason={props.isBusy ? copy.action.wait : undefined}
           icon={CloseIcon}
+          look={ButtonLook.SECONDARY}
           onClick={() => {
             props.onAnswer(false);
           }}
           size={ButtonSize.SMALL}
-          tone={ButtonTone.SECONDARY}
         >
           {copy.invitation.decline}
         </Button>

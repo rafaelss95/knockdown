@@ -177,7 +177,7 @@
   justify-content: space-between;
 }
 
-.data-card[data-tone="loss"] .data-card-title {
+.data-card[data-tone="danger"] .data-card-title {
   color: var(--color-emphasis);
 }
 
@@ -192,7 +192,7 @@
   z-index: 1;
 }
 
-.sheet-row[data-tone="loss"] .sheet-row-head {
+.sheet-row[data-tone="danger"] .sheet-row-head {
   color: var(--color-emphasis);
 }
 

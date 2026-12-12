@@ -3,12 +3,12 @@ import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb';
 import { Breadcrumb } from '#source/client/design-system/breadcrumb';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-system/surface';
+import { Emphasis } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
   Paragraph,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 
@@ -36,7 +36,7 @@ export function DocumentHeader(props: DocumentHeaderProps): ReactNode {
         <Heading level={HeadingLevel.ONE} size={TextSize.TITLE} weight={TextWeight.BOLD}>
           {props.title}
         </Heading>
-        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {props.subtitle}
         </Paragraph>
       </Stack>

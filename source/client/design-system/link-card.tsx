@@ -4,7 +4,8 @@ import { ChevronRightIcon } from '#source/client/design-system/icon';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { CardLink } from '#source/client/design-system/text-link';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function LinkCardList(props: LinkCardListProps): ReactNode {
   return (
@@ -25,7 +26,7 @@ export function LinkCard(props: LinkCardProps): ReactNode {
           </Text>
         </Stack>
         {props.badge}
-        <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT} weight={TextWeight.SEMIBOLD}>
+        <Text isSingleLine size={TextSize.BODY} tone={Emphasis.SOFT} weight={TextWeight.SEMIBOLD}>
           {props.actionText}
         </Text>
         <ChevronRightIcon />

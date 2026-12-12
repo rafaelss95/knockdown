@@ -3,7 +3,7 @@ import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { editLot } from '#source/client/api/lots';
 import { copy, editLotTitle, lastModifiedText } from '#source/client/copy';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon } from '#source/client/design-system/icon';
 import { newLotFrom } from '#source/client/features/common/new-lot-request';
@@ -32,8 +32,8 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       title={editLotTitle(opportunity.lot.sourceIdentifier)}
       triggerIcon={PenIcon}
       triggerLabel={copy.lot.edit}
+      triggerLook={ButtonLook.SECONDARY}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={ButtonTone.SECONDARY}
     >
       <EditLotBody view={props.view} />
     </FormDialog>

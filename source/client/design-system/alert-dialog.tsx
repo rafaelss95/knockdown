@@ -5,9 +5,9 @@ import type { IconComponent } from '#source/client/design-system/icon';
 import {
   Button,
   ButtonContent,
-  buttonLook,
+  buttonClasses,
   ButtonSize,
-  ButtonTone,
+  ButtonLook,
 } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { Tooltip } from '#source/client/design-system/tooltip';
@@ -28,7 +28,7 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
       setIsOwnOpen(false);
     }
   };
-  const cancelLook = buttonLook(ButtonTone.SECONDARY, ButtonSize.COMPACT);
+  const cancelLook = buttonClasses(ButtonLook.SECONDARY, ButtonSize.COMPACT);
   return (
     <BaseAlertDialog.Root onOpenChange={changeOpen} open={isOpen}>
       {props.trigger == null ? null : <AlertTrigger trigger={props.trigger} />}
@@ -48,7 +48,7 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
                 <BaseAlertDialog.Close className={cancelLook.className} data-size={cancelLook.size}>
                   {designText().cancel}
                 </BaseAlertDialog.Close>
-                <Button isBusy={props.isBusy} onClick={confirm} tone={ButtonTone.DANGER}>
+                <Button isBusy={props.isBusy} look={ButtonLook.DANGER} onClick={confirm}>
                   {designText().confirm}
                 </Button>
               </div>
@@ -62,7 +62,7 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
 
 function AlertTrigger(props: AlertTriggerProps): ReactNode {
   if (props.trigger.icon == null) {
-    const look = buttonLook(ButtonTone.TEXT, ButtonSize.SMALL);
+    const look = buttonClasses(ButtonLook.TEXT, ButtonSize.SMALL);
     return (
       <BaseAlertDialog.Trigger className={look.className} data-size={look.size}>
         <ButtonContent>{props.trigger.label}</ButtonContent>

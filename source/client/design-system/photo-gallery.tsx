@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   ButtonSize,
-  ButtonTone,
+  ButtonLook,
   IconButton,
   IconButtonShape,
   ZoomButton,
@@ -18,14 +18,9 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { TextLink } from '#source/client/design-system/text-link';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
 import '#source/client/design-system/photo-gallery.css';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 const FIRST_INDEX = 0;
 const BROWSABLE_COUNT = 2;
@@ -169,7 +164,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
             isWrapped
             justify={Justification.BETWEEN}
           >
-            <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+            <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
               {shown.caption}
             </Paragraph>
             {props.originalHref.length === 0 ? null : (
@@ -177,7 +172,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
                 href={props.originalHref}
                 isExternal
                 size={TextSize.SMALL}
-                tone={TextTone.EMPHASIS}
+                tone={Tone.ACCENT}
                 weight={TextWeight.SEMIBOLD}
               >
                 {props.labels.original} →
@@ -191,11 +186,11 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
                   isPressed={photoIndex === index}
                   key={photo.source}
                   label={props.labels.counter(photoIndex + 1, photos.length)}
+                  look={ButtonLook.SECONDARY}
                   onClick={() => {
                     setShownIndex(photoIndex);
                   }}
                   size={ButtonSize.COMPACT}
-                  tone={ButtonTone.SECONDARY}
                 >
                   {String(photoIndex + 1)}
                 </Button>

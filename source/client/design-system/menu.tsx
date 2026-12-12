@@ -4,21 +4,16 @@ import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import {
   ButtonContent,
-  buttonLook,
+  buttonClasses,
   ButtonSize,
-  ButtonTone,
+  ButtonLook,
 } from '#source/client/design-system/button';
 import { CheckIcon, ChevronDownIcon, MoreIcon } from '#source/client/design-system/icon';
-import { Tooltip } from '#source/client/design-system/tooltip';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/menu.css';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Tooltip } from '#source/client/design-system/tooltip';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 const MENU_OFFSET_IN_PIXELS = 8;
 
@@ -80,7 +75,7 @@ export function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
         >
           <BaseMenu.Popup aria-label={props.label} className="menu-list menu-panel">
             <div className="menu-label">
-              <Text isLabel size={TextSize.CAPTION} tone={TextTone.SOFT}>
+              <Text isLabel size={TextSize.CAPTION} tone={Emphasis.SOFT}>
                 {props.label}
               </Text>
             </div>
@@ -98,7 +93,7 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
       aria-current={props.isCurrent === true ? 'true' : undefined}
       className="menu-choice"
       closeOnClick
-      data-tone={props.isQuiet === true ? 'quiet' : undefined}
+      data-look={props.isQuiet === true ? 'quiet' : undefined}
       href={props.href}
     >
       {props.children}
@@ -129,7 +124,7 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
 
 export function MenuAction(props: MenuActionProps): ReactNode {
   return (
-    <BaseMenu.Item className="menu-choice" data-tone={actionTone(props)} onClick={props.onClick}>
+    <BaseMenu.Item className="menu-choice" data-look={actionLook(props)} onClick={props.onClick}>
       {props.icon == null ? null : <props.icon />}
       {props.description == null ? (
         props.children
@@ -138,7 +133,7 @@ export function MenuAction(props: MenuActionProps): ReactNode {
           <Text size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
             {props.children}
           </Text>
-          <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+          <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
             {props.description}
           </Text>
         </span>
@@ -147,7 +142,7 @@ export function MenuAction(props: MenuActionProps): ReactNode {
   );
 }
 
-export function MenuSeparator(): ReactNode {
+export function MenuDivider(): ReactNode {
   return <BaseMenu.Separator className="menu-divider" />;
 }
 
@@ -162,10 +157,10 @@ export function IdentityCard(props: IdentityCardProps): ReactNode {
           </Paragraph>
           {props.action}
         </div>
-        <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {props.detail}
         </Paragraph>
-        <Paragraph size={TextSize.CAPTION} tone={TextTone.FAINT}>
+        <Paragraph size={TextSize.CAPTION} tone={Emphasis.FAINT}>
           {props.note}
         </Paragraph>
       </div>
@@ -176,14 +171,14 @@ export function IdentityCard(props: IdentityCardProps): ReactNode {
 export function MenuNote(props: MenuNoteProps): ReactNode {
   return (
     <div className="menu-note">
-      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {props.children}
       </Paragraph>
     </div>
   );
 }
 
-function actionTone(props: MenuActionProps): string | undefined {
+function actionLook(props: MenuActionProps): string | undefined {
   if (props.description != null) {
     return 'detailed';
   }
@@ -196,9 +191,9 @@ function eventTarget(event: Event | undefined): Node | null {
 }
 
 function ButtonTrigger(props: ButtonTriggerProps): ReactNode {
-  const look = buttonLook(props.tone, ButtonSize.SMALL);
+  const classes = buttonClasses(props.look, ButtonSize.SMALL);
   return (
-    <BaseMenu.Trigger className={look.className} data-size={look.size}>
+    <BaseMenu.Trigger className={classes.className} data-size={classes.size}>
       <ButtonContent icon={props.icon} trailingIcon={ChevronDownIcon}>
         {props.label}
       </ButtonContent>
@@ -232,9 +227,9 @@ function IconTrigger(props: IconTriggerProps): ReactNode {
 function MenuTrigger(props: MenuTriggerProps): ReactNode {
   switch (props.look) {
     case MenuTriggerLook.BUTTON:
-      return <ButtonTrigger icon={props.icon} label={props.label} tone={undefined} />;
+      return <ButtonTrigger icon={props.icon} label={props.label} look={undefined} />;
     case MenuTriggerLook.PRIMARY:
-      return <ButtonTrigger icon={props.icon} label={props.label} tone={ButtonTone.PRIMARY} />;
+      return <ButtonTrigger icon={props.icon} label={props.label} look={ButtonLook.PRIMARY} />;
     case MenuTriggerLook.ICON:
       return <IconTrigger icon={props.icon} label={props.label} tooltip={props.tooltip} />;
     case MenuTriggerLook.CHIP:
@@ -252,7 +247,7 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
 type ButtonTriggerProps = {
   icon: IconComponent | undefined;
   label: string;
-  tone: ButtonTone | undefined;
+  look: ButtonLook | undefined;
 };
 
 type IdentityCardProps = {

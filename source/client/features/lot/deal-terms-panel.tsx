@@ -7,8 +7,9 @@ import { ButtonSize } from '#source/client/design-system/button';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon } from '#source/client/design-system/icon';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
@@ -38,7 +39,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
       }),
     );
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.deal.terms}>
+    <Panel look={PanelLook.PLAIN} title={copy.deal.terms}>
       <FigureList
         figures={[
           {
@@ -54,7 +55,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
           },
         ]}
       />
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {isReviewed ? copy.review.reviewedByLawyer : copy.deal.purchaseStructurePending}
       </Paragraph>
       <FormDialog

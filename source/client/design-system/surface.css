@@ -93,12 +93,12 @@
   width: 1.625rem;
 }
 
-.surface[data-look="tile"][data-tone="action"] {
+.surface[data-look="tile"][data-tone="accent"] {
   background: var(--color-button);
   color: var(--color-on-button);
 }
 
-.surface[data-look="tile"][data-tone="action"] .vector {
+.surface[data-look="tile"][data-tone="accent"] .vector {
   fill: var(--color-on-button);
 }
 

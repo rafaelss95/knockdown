@@ -5,8 +5,9 @@ import { useIsInsideForm } from '#source/client/design-system/form-scope';
 import { AlertIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem } from '#source/client/design-system/list';
-import { ToastTone, useNotify } from '#source/client/design-system/toast';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { useNotify } from '#source/client/design-system/toast';
+import { Tone } from '#source/client/design-system/tone';
+import { Text, TextSize } from '#source/client/design-system/typography';
 
 export function ProblemList(props: ProblemListProps): ReactNode {
   const isInsideForm = useIsInsideForm();
@@ -18,7 +19,7 @@ export function ProblemList(props: ProblemListProps): ReactNode {
       return;
     }
     if (text.length > 0 && text !== shownText.current) {
-      notify(text, ToastTone.DANGER);
+      notify(text, Tone.DANGER);
     }
     shownText.current = text;
   }, [isInsideForm, notify, text]);
@@ -30,10 +31,10 @@ export function ProblemList(props: ProblemListProps): ReactNode {
       {props.problems.map((problem) => (
         <ListItem key={problem}>
           <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.SMALL}>
-            <Text tone={TextTone.DANGER}>
+            <Text tone={Tone.DANGER}>
               <AlertIcon />
             </Text>
-            <Text size={TextSize.BODY} tone={TextTone.DANGER}>
+            <Text size={TextSize.BODY} tone={Tone.DANGER}>
               {designText().problemText(problem)}
             </Text>
           </Stack>

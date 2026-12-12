@@ -25,7 +25,8 @@ import {
   MenuTriggerLook,
 } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
-import { ToastTone, useNotify } from '#source/client/design-system/toast';
+import { useNotify } from '#source/client/design-system/toast';
+import { Tone } from '#source/client/design-system/tone';
 import { enumValue } from '#source/client/enums';
 import { LotNames } from '#source/client/features/common/moved-lots';
 import { formText, submittedForm } from '#source/client/forms';
@@ -77,7 +78,7 @@ export function useLotActions(
       setIsMoving(false);
       notify(
         doneText(result.changedCount, result.keptCount),
-        result.changedCount === 0 ? ToastTone.NEUTRAL : ToastTone.SUCCESS,
+        result.changedCount === 0 ? Tone.NEUTRAL : Tone.SUCCESS,
       );
       target.onDone();
       return true;

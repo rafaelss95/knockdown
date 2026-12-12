@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { useRef, useState } from 'react';
-import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import type { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
-import { ButtonContent, buttonLook } from '#source/client/design-system/button';
+import { ButtonContent, buttonClasses } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import {
   DialogBody,
@@ -199,7 +199,7 @@ function triggerLook(props: DialogFrameProps): TriggerLook {
   if (props.triggerRow != null) {
     return { className: 'row-trigger', size: null };
   }
-  return buttonLook(props.triggerTone, props.triggerSize);
+  return buttonClasses(props.triggerLook, props.triggerSize);
 }
 
 export type DialogFrameProps = {
@@ -217,9 +217,9 @@ export type DialogFrameProps = {
   title: string;
   triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
+  triggerLook?: ButtonLook | undefined;
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
-  triggerTone?: ButtonTone | undefined;
 };
 
 type DialogPopupProps = {

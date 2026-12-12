@@ -10,8 +10,9 @@ import {
 } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, Subheading, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Subheading, TextSize } from '#source/client/design-system/typography';
 import { formatMoney, formatPercent } from '#source/client/format';
 import { caseSettings } from '#source/domain/scenario-cases';
 
@@ -96,7 +97,7 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
     },
   ];
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.scenario.title}>
       <DataView
         columns={resultColumns}
         name="results"
@@ -104,7 +105,7 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
         rows={lines}
       />
       {result.incomeTaxInCents > 0 ? (
-        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {copy.assumption.incomeTaxNote}
         </Paragraph>
       ) : null}
@@ -120,7 +121,7 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
     return <MissingResults analysis={props.analysis} />;
   }
   return props.analysis.scenarioCases.length > 0 ? (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario.cases}>
+    <Panel look={PanelLook.PLAIN} title={copy.scenario.cases}>
       <CasesTable analysis={props.analysis} columns={shortCaseColumns} />
     </Panel>
   ) : null;
@@ -137,7 +138,7 @@ function CasesTable(props: CasesTableProps): ReactNode {
         rowTone={caseTone}
         rows={props.analysis.scenarioCases}
       />
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {scenarioCasesNote(caseSettings)}
       </Paragraph>
     </>
@@ -167,7 +168,7 @@ function caseFigureColumns(labels: CaseFigureLabels): readonly DataColumn<CaseLi
 
 function MissingResults(props: ResultsPanelProps): ReactNode {
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.scenario.title}>
       <Paragraph size={TextSize.BODY}>
         {copy.scenario.missingInput}:{' '}
         {props.analysis.evaluation.missingInputs
@@ -211,7 +212,7 @@ function BreakEven(props: ResultsPanelProps): ReactNode {
           },
         ]}
       />
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {copy.scenario.breakEvenNote}
       </Paragraph>
     </>
@@ -247,8 +248,8 @@ function Sensitivity(props: ResultsPanelProps): ReactNode {
   );
 }
 
-function caseTone(line: CaseLine): string | null {
-  return (line.profitInCents ?? 0) < 0 ? 'loss' : null;
+function caseTone(line: CaseLine): Tone | null {
+  return (line.profitInCents ?? 0) < 0 ? Tone.DANGER : null;
 }
 
 function annualizedFormula(

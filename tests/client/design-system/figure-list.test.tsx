@@ -1,12 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { FigureList, FigureTone } from '#source/client/design-system/figure-list';
+import { FigureList } from '#source/client/design-system/figure-list';
+import { Tone } from '#source/client/design-system/tone';
 import { fakeLabel } from '#tests/support/fake';
 
 const NOW_LABEL = fakeLabel();
 const BELOW_TARGET_LABEL = fakeLabel();
 const figures = [
-  { label: NOW_LABEL, tone: FigureTone.SUCCESS, value: '3' },
+  { label: NOW_LABEL, tone: Tone.SUCCESS, value: '3' },
   { label: BELOW_TARGET_LABEL, value: '7' },
 ];
 

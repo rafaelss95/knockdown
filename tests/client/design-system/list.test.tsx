@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
+import { Divider } from '#source/client/design-system/divider';
 import { Space } from '#source/client/design-system/layout';
 import {
   Definition,
@@ -11,7 +12,6 @@ import {
   ListItem,
   ListMarker,
 } from '#source/client/design-system/list';
-import { Separator } from '#source/client/design-system/separator';
 import { TextLink } from '#source/client/design-system/text-link';
 import { markupProblems } from '#tests/client/clean-markup';
 
@@ -71,7 +71,7 @@ test('links inline text and separates blocks with a rule', () => {
   render(
     <>
       <TextLink href="/grupos">{copy.filter.title}</TextLink>
-      <Separator />
+      <Divider />
     </>,
   );
   expect(screen.getByRole('link', { name: copy.filter.title })).toHaveAttribute('href', '/grupos');

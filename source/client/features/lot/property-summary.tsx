@@ -18,14 +18,9 @@ import {
   ListItem,
   ListLook,
 } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { LotPhotos } from '#source/client/features/lot/lot-photos';
 import { formatArea, formatPercent, moneyOrDash } from '#source/client/format';
@@ -58,7 +53,7 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
   ];
   return (
     <Panel
-      look={PanelStyle.PLAIN}
+      look={PanelLook.PLAIN}
       media={props.view.photos.length === 0 ? null : <LotPhotos view={props.view} />}
       title={copy.lot.summary}
     >
@@ -67,7 +62,7 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
           <Definition
             key={fact.label}
             term={
-              <Text size={TextSize.CAPTION} tone={TextTone.SOFT}>
+              <Text size={TextSize.CAPTION} tone={Emphasis.SOFT}>
                 {fact.label}
               </Text>
             }
@@ -79,7 +74,7 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
         ))}
       </DefinitionList>
       {lot.description.trim().length === 0 ? null : (
-        <Paragraph hasLineBreaks size={TextSize.MEDIUM} tone={TextTone.SOFT}>
+        <Paragraph hasLineBreaks size={TextSize.MEDIUM} tone={Emphasis.SOFT}>
           {lot.description}
         </Paragraph>
       )}
@@ -99,9 +94,9 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
     opportunity.propertyRecordLink,
   ].filter((link) => link.trim().length === 0).length;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.task.pendingTitle}>
+    <Panel look={PanelLook.PLAIN} title={copy.task.pendingTitle}>
       {missingDataCount === 0 && missingLinkCount === 0 ? (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {copy.task.nothingPending}
         </Paragraph>
       ) : (

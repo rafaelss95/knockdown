@@ -7,9 +7,10 @@ import {
   StretchedCheckboxLook,
 } from '#source/client/design-system/stretched-checkbox';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 import '#source/client/design-system/media-card.css';
 import '#source/client/design-system/stretched-link.css';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function CardGrid(props: CardGridProps): ReactNode {
   return <ul className="card-grid">{props.children}</ul>;
@@ -37,7 +38,7 @@ export function MediaCard(props: MediaCardProps): ReactNode {
         {source == null || source.length === 0 ? (
           <span className="media-card-missing">
             <ImageOffIcon />
-            <Text size={TextSize.SMALL} tone={TextTone.SOFT} weight={TextWeight.MEDIUM}>
+            <Text size={TextSize.SMALL} tone={Emphasis.SOFT} weight={TextWeight.MEDIUM}>
               {props.photo.missingText}
             </Text>
           </span>

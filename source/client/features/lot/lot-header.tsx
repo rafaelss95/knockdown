@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import type { LotPageView } from '#source/contract/api';
+import type { SaleType } from '#source/domain/diligence';
 import { restoreLots } from '#source/client/api/groups';
 import { costsCsvPath, loadLot, resumeMoves } from '#source/client/api/lots';
 import {
@@ -15,16 +16,16 @@ import {
   saleTypeLabel,
   sourceText,
 } from '#source/client/copy';
-import { Button, ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonLink, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
 import { AlertIcon, FileIcon, MapIcon, PenIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { PageHeader } from '#source/client/design-system/page-header';
-import { Pill, PillTone } from '#source/client/design-system/pill';
+import { Pill, PillLook } from '#source/client/design-system/pill';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
-import { Tone } from '#source/client/design-system/tone';
-import { TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { TextSize } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { EditLotDialog } from '#source/client/features/lot/edit-lot-dialog';
 import { formatLocalDay } from '#source/client/format';
@@ -49,8 +50,8 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
           <ButtonLink
             href={dossierPath(props.view.opportunity.id)}
             icon={FileIcon}
+            look={ButtonLook.SECONDARY}
             size={ButtonSize.SMALL}
-            tone={ButtonTone.SECONDARY}
           >
             {copy.dossier.title}
           </ButtonLink>
@@ -67,14 +68,12 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
         <Stack gap={Space.SMALL}>
           <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
             {props.view.analysis.upcomingStage ? (
-              <Pill tone={PillTone.WARNING}>{stageLine(props.view.analysis.upcomingStage)}</Pill>
+              <Pill tone={Tone.WARNING}>{stageLine(props.view.analysis.upcomingStage)}</Pill>
             ) : (
-              <Pill tone={PillTone.DEFAULT}>{copy.auction.datesPending}</Pill>
+              <Pill>{copy.auction.datesPending}</Pill>
             )}
-            <Pill tone={PillTone.DEFAULT}>
-              {funnelColumnLabel(props.view.opportunity.funnelColumn)}
-            </Pill>
-            <Pill tone={PillTone.QUIET}>
+            <Pill>{funnelColumnLabel(props.view.opportunity.funnelColumn)}</Pill>
+            <Pill look={PillLook.QUIET}>
               {sourceText(lotSourceLabel(lot().source))}
               {lot().link.length > 0 ? (
                 <>
@@ -85,11 +84,8 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                 </>
               ) : null}
             </Pill>
-            {((saleType) =>
-              saleType == null ? null : (
-                <Pill tone={PillTone.DEFAULT}>{saleTypeLabel(saleType)}</Pill>
-              ))(lot().saleType)}
-            <Pill tone={PillTone.DEFAULT}>
+            <SaleTypePill saleType={lot().saleType} />
+            <Pill>
               {confirmedFieldsText(
                 confirmedFieldCount(props.view.analysis),
                 props.view.analysis.fields.length,
@@ -103,7 +99,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             <TextLink
               href={costsCsvPath(props.view.opportunity.id)}
               size={TextSize.SMALL}
-              tone={TextTone.FAINT}
+              tone={Emphasis.FAINT}
             >
               {copy.cost.download}
             </TextLink>
@@ -114,9 +110,9 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                 action={
                   <Button
                     disabledReason={action.isSaving() ? copy.action.wait : undefined}
+                    look={ButtonLook.SECONDARY}
                     onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
                     size={ButtonSize.SMALL}
-                    tone={ButtonTone.SECONDARY}
                   >
                     {copy.funnel.resumeMoves}
                   </Button>
@@ -134,6 +130,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                 action={
                   <Button
                     disabledReason={action.isSaving() ? copy.action.wait : undefined}
+                    look={ButtonLook.SECONDARY}
                     onClick={() =>
                       action.run(async () => {
                         await restoreLots(props.view.opportunity.groupId, [
@@ -143,7 +140,6 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
                       })
                     }
                     size={ButtonSize.SMALL}
-                    tone={ButtonTone.SECONDARY}
                   >
                     {copy.action.restore}
                   </Button>
@@ -178,8 +174,14 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
   );
 }
 
+function SaleTypePill(props: SaleTypePillProps): ReactNode {
+  return props.saleType == null ? null : <Pill>{saleTypeLabel(props.saleType)}</Pill>;
+}
+
 type LotHeaderProps = {
   onRegisterBid: () => void;
   onView: (view: LotPageView) => void;
   view: LotPageView;
 };
+
+type SaleTypePillProps = { saleType: SaleType | null };

@@ -1,21 +1,17 @@
 import type { ReactNode } from 'react';
-import { Tooltip } from '#source/client/design-system/tooltip';
 import '#source/client/design-system/pill.css';
+import type { Tone } from '#source/client/design-system/tone';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
-export enum PillTone {
-  DANGER = 'danger',
-  DEFAULT = 'default',
-  NEUTRAL = 'neutral',
+export enum PillLook {
   QUIET = 'quiet',
-  SUCCESS = 'success',
-  WARNING = 'warning',
 }
 
 export function Pill(props: PillProps): ReactNode {
   const pill = (
     <span
       className="pill"
-      data-look={props.avatar == null ? undefined : 'avatar'}
+      data-look={props.avatar == null ? props.look : 'avatar'}
       data-tone={props.tone}
     >
       {props.avatar}
@@ -28,6 +24,7 @@ export function Pill(props: PillProps): ReactNode {
 type PillProps = {
   avatar?: ReactNode;
   children: ReactNode;
-  tone: PillTone;
+  look?: PillLook | undefined;
+  tone?: Tone | undefined;
   tooltip?: string | undefined;
 };

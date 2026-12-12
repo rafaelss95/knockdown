@@ -13,7 +13,7 @@ import {
   stageLabel,
   verdictLabel,
 } from '#source/client/copy';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Badge } from '#source/client/design-system/badge';
 import { CellMeter } from '#source/client/design-system/cell-meter';
 import {
   ColumnEmphasis,
@@ -33,13 +33,8 @@ import {
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { LotCardHead } from '#source/client/features/common/lot-card-head';
 import { MiniRuler } from '#source/client/features/common/mini-ruler';
 import {
@@ -161,17 +156,17 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
         <Thumbnail alt={`${copy.photo.caption} ${lotTitle(lot)}`} source={lot.photoLink} />
         <Stack gap={Space.XXSMALL}>
           <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL}>
-            <Text isSingleLine size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Text isSingleLine size={TextSize.TINY} tone={Emphasis.SOFT}>
               {lotNumberText(lot.sourceIdentifier)}
             </Text>
-            <Text size={TextSize.SMALL} tone={TextTone.DEFAULT} weight={TextWeight.SEMIBOLD}>
+            <Text size={TextSize.SMALL} tone={Emphasis.DEFAULT} weight={TextWeight.SEMIBOLD}>
               {lotHeadline(lot)}
             </Text>
             {props.item.archive == null ? null : (
-              <Badge tone={BadgeTone.NEUTRAL}>{copy.lot.archivedBadge}</Badge>
+              <Badge tone={Tone.NEUTRAL}>{copy.lot.archivedBadge}</Badge>
             )}
           </Stack>
-          <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+          <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
             {lotPlace(lot)}
           </Text>
           <Confidence item={props.item} />
@@ -193,11 +188,11 @@ function LotVerdict(props: LotItemViewProps): ReactNode {
       >
         {verdictWord(props.item)}
       </Text>
-      <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
         {verdictReason(analysis.judgment, false)}
       </Paragraph>
       {analysis.stageWait == null ? null : (
-        <Badge isStrong tone={BadgeTone.WARNING}>
+        <Badge isStrong tone={Tone.WARNING}>
           {stageWaitSummary(analysis.stageWait)}
         </Badge>
       )}
@@ -208,7 +203,7 @@ function LotVerdict(props: LotItemViewProps): ReactNode {
 function StageCell(props: LotItemViewProps): ReactNode {
   const stage = props.item.analysis.upcomingStage;
   return stage == null ? (
-    <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+    <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
       {copy.auction.datesPending}
     </Text>
   ) : (
@@ -264,7 +259,7 @@ function LotCard(props: LotCardProps): ReactNode {
       <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
         {lotHeadline(lot)}
       </Paragraph>
-      <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {lotPlace(lot)} ·{' '}
         {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
       </Paragraph>
@@ -275,20 +270,20 @@ function LotCard(props: LotCardProps): ReactNode {
         ]}
       />
       {analysis.upcomingStage == null ? null : (
-        <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {stageLine(analysis.upcomingStage)}
         </Paragraph>
       )}
-      <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+      <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
         {verdictReason(analysis.judgment, false)}
       </Paragraph>
       {analysis.stageWait == null ? null : (
-        <Paragraph size={TextSize.SMALL} tone={TextTone.HIGHLIGHT} weight={TextWeight.SEMIBOLD}>
+        <Paragraph size={TextSize.SMALL} tone={Tone.WARNING} weight={TextWeight.SEMIBOLD}>
           {stageWaitSummary(analysis.stageWait)}
         </Paragraph>
       )}
       <MediaCardFooter>
-        <Paragraph size={TextSize.SMALL} tone={TextTone.FAINT}>
+        <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
           {copy.common.notesPrefix} {notesText(props.item)}
         </Paragraph>
         <CardAction item={props.item} selection={selection} target={props.target} />
@@ -312,7 +307,7 @@ function CardAction(props: LotCardProps): ReactNode {
 function ArchivedMark(props: ArchivedMarkProps): ReactNode {
   return (
     <Stack align={Alignment.END} gap={Space.XXSMALL}>
-      <Badge tone={BadgeTone.NEUTRAL}>{copy.lot.archivedBadge}</Badge>
+      <Badge tone={Tone.NEUTRAL}>{copy.lot.archivedBadge}</Badge>
       <ArchivedLine archive={props.archive} />
     </Stack>
   );
@@ -320,7 +315,7 @@ function ArchivedMark(props: ArchivedMarkProps): ReactNode {
 
 function ArchivedLine(props: ArchivedMarkProps): ReactNode {
   return (
-    <Text size={TextSize.TINY} tone={TextTone.FAINT}>
+    <Text size={TextSize.TINY} tone={Emphasis.FAINT}>
       {archivedLineText(formatLocalDay(props.archive.archivedAt), props.archive.archivedByName)}
     </Text>
   );

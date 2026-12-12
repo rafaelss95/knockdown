@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { FillLevel } from '#source/client/design-system/fill-mark';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
+import { Badge } from '#source/client/design-system/badge';
 import { FillMark } from '#source/client/design-system/fill-mark';
-import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 import '#source/client/design-system/trigger-row.css';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
   const { row } = props;
@@ -12,9 +13,9 @@ export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
       {row.fill == null ? null : <FillMark level={row.fill} />}
       <span className="row-trigger-title">
         <Text size={TextSize.SMALL}>{row.title}</Text>
-        {row.badge == null ? null : <Badge tone={BadgeTone.NEUTRAL}>{row.badge}</Badge>}
+        {row.badge == null ? null : <Badge tone={Tone.NEUTRAL}>{row.badge}</Badge>}
         {row.note == null ? null : (
-          <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
             {row.note}
           </Text>
         )}

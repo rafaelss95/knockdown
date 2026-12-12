@@ -7,8 +7,9 @@ import { copy, listDownloadPendingText } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { Dialog } from '#source/client/design-system/dialog';
 import { PageHeader } from '#source/client/design-system/page-header';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import {
   countIn,
@@ -66,8 +67,8 @@ function ImportContent(props: ImportContentProps): ReactNode {
         subtitle={copy.import.help}
         title={copy.import.title}
       />
-      <Panel look={PanelStyle.PLAIN} title={copy.import.listDownload}>
-        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Panel look={PanelLook.PLAIN} title={copy.import.listDownload}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {check == null
             ? listDownloadPendingText(props.view.group.savedSearch.states)
             : `${formatShortMoment(check.activity.createdAt)} · ${textIn(check, 'state')} · ${
@@ -77,14 +78,14 @@ function ImportContent(props: ImportContentProps): ReactNode {
               }`}
         </Paragraph>
       </Panel>
-      <Panel look={PanelStyle.PLAIN} title={copy.import.lastRun}>
+      <Panel look={PanelLook.PLAIN} title={copy.import.lastRun}>
         {latest == null ? (
-          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {copy.common.emptyActivity}
           </Paragraph>
         ) : (
           <>
-            <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
               {formatShortMoment(latest.activity.createdAt)} · {textIn(latest, 'origin')}
             </Paragraph>
             <RunCounters entry={latest} />
@@ -92,8 +93,8 @@ function ImportContent(props: ImportContentProps): ReactNode {
         )}
       </Panel>
       {runs.length > 0 ? (
-        <Panel look={PanelStyle.PLAIN} title={copy.import.runHistory}>
-          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Panel look={PanelLook.PLAIN} title={copy.import.runHistory}>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {copy.import.runFileNote}
           </Paragraph>
           <DataView
@@ -125,7 +126,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
         route="list-format"
         title={copy.import.expectedFormat}
       >
-        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {copy.import.expectedFormatNote}
         </Paragraph>
         <FormatList />

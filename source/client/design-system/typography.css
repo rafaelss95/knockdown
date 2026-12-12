@@ -74,11 +74,11 @@
   color: var(--color-success);
 }
 
-.text[data-tone="highlight"] {
+.text[data-tone="warning"] {
   color: var(--color-highlight);
 }
 
-.text[data-tone="emphasis"] {
+.text[data-tone="accent"] {
   color: var(--color-emphasis);
 }
 

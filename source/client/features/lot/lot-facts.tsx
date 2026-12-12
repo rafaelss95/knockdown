@@ -11,9 +11,10 @@ import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -51,7 +52,7 @@ const saleTypeOptions = [
 
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
-    <Panel anchorId={LotAnchor.FACTS} look={PanelStyle.PLAIN} title={copy.lot.facts}>
+    <Panel anchorId={LotAnchor.FACTS} look={PanelLook.PLAIN} title={copy.lot.facts}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.fields.map((entry) => (
           <FactItem
@@ -99,7 +100,7 @@ function FactItem(props: FactItemProps): ReactNode {
         <EvidenceFields evidenceClass={evidence.evidenceClass} source="" />
         {props.entry.history.length > 0 ? (
           <Stack gap={Space.SMALL}>
-            <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+            <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
               {copy.common.fieldHistory}
             </Text>
             <List>

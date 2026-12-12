@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/icon.css';
-
-export enum IconTone {
-  HIGHLIGHT = 'highlight',
-  SOFT = 'soft',
-}
+import type { TextColor } from '#source/client/design-system/tone';
 
 export function AlertIcon(props: IconProps): ReactNode {
   return (
@@ -374,6 +370,6 @@ function IconPath(props: IconPathProps): ReactNode {
 
 export type IconComponent = (props: IconProps) => ReactNode;
 
-type IconPathProps = { path: string; tone: IconTone | undefined };
+type IconPathProps = { path: string; tone: TextColor | undefined };
 
-type IconProps = { tone?: IconTone | undefined };
+type IconProps = { tone?: TextColor | undefined };

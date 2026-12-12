@@ -10,7 +10,7 @@ import { FieldRow } from '#source/client/design-system/form-section';
 import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
@@ -22,7 +22,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const { scenario } = props;
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.scenario.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.scenario.title}>
       <FigureList
         figures={[
           { label: copy.lot.salePrice, value: moneyOrDash(scenario.salePriceInCents) },

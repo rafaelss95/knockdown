@@ -7,16 +7,16 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
+import '#source/client/design-system/kanban.css';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
   Paragraph,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
-import '#source/client/design-system/kanban.css';
 
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
 const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;
@@ -51,16 +51,16 @@ export function KanbanColumn(props: KanbanColumnProps): ReactNode {
             isLabel
             level={HeadingLevel.TWO}
             size={TextSize.TINY}
-            tone={props.isHighlighted === true ? TextTone.SUCCESS : TextTone.SOFT}
+            tone={props.isHighlighted === true ? Tone.SUCCESS : Emphasis.SOFT}
             weight={TextWeight.SEMIBOLD}
           >
             {props.label}
           </Heading>
-          <Text isNumeric size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Text isNumeric size={TextSize.TINY} tone={Emphasis.SOFT}>
             {String(props.count)}
           </Text>
         </Stack>
-        <Paragraph size={TextSize.TINY} tone={TextTone.FAINT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.FAINT}>
           {props.note}
         </Paragraph>
       </Stack>
@@ -87,7 +87,7 @@ export function KanbanSlot(props: KanbanSlotProps): ReactNode {
       initial={{ opacity: 0 }}
       transition={cardTransition}
     >
-      <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+      <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
         {props.label}
       </Text>
     </motion.li>

@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import '#source/client/design-system/badge.css';
+import type { Tone } from '#source/client/design-system/tone';
 
-export enum BadgeTone {
-  ACCENT = 'accent',
-  DANGER = 'danger',
-  NEUTRAL = 'neutral',
+export enum BadgeLook {
   OUTLINE = 'outline',
-  SUCCESS = 'success',
-  WARNING = 'warning',
 }
 
 export function Badge(props: BadgeProps): ReactNode {
@@ -16,6 +12,7 @@ export function Badge(props: BadgeProps): ReactNode {
     <span
       className="badge"
       data-example={props.isExample === true ? 'true' : undefined}
+      data-look={props.look}
       data-tone={props.tone}
       data-weight={props.isStrong === true ? 'strong' : undefined}
     >
@@ -30,5 +27,6 @@ type BadgeProps = {
   icon?: IconComponent;
   isExample?: boolean;
   isStrong?: boolean;
-  tone: BadgeTone;
+  look?: BadgeLook;
+  tone?: Tone;
 };

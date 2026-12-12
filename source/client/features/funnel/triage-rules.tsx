@@ -12,7 +12,7 @@ import {
   decisionSubjectLabel,
 } from '#source/client/copy';
 import { Accordion } from '#source/client/design-system/accordion';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
 import { Dialog, DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
@@ -25,7 +25,8 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { TextField } from '#source/client/design-system/text-field';
 import { useNotify } from '#source/client/design-system/toast';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { Loaded } from '#source/client/features/common/loaded';
 import { kindOptions, saleTypeOptions } from '#source/client/features/common/select-options';
@@ -66,8 +67,8 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
       title={copy.funnel.rulesAndAutomation}
       triggerIcon={ListChecksIcon}
       triggerLabel={copy.funnel.rulesAndAutomation}
+      triggerLook={ButtonLook.SECONDARY}
       triggerSize={ButtonSize.SMALL}
-      triggerTone={ButtonTone.SECONDARY}
     >
       {(close) => (
         <>
@@ -196,7 +197,7 @@ function ColumnRule(props: ColumnRuleProps): ReactNode {
     case FunnelColumn.READY_TO_BID:
     case FunnelColumn.WON:
       return (
-        <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
           {funnelRuleLabel(props.column)}
         </Paragraph>
       );

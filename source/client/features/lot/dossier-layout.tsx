@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import type { DossierView } from '#source/contract/api';
 import { copy, lotNumberText } from '#source/client/copy';
-import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DocumentHeader } from '#source/client/design-system/document-sheet';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FileIcon } from '#source/client/design-system/icon';
-import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { formatDateTime } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { groupLotsPath, lotPath } from '#source/client/paths';
@@ -30,11 +31,11 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
       }}
       meta={
         <>
-          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {copy.dossier.generatedBy} {props.view.generatedBy} ·{' '}
             {formatDateTime(props.view.generatedAt)}
           </Paragraph>
-          <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
             {copy.scenario.breakEvenNote}
           </Paragraph>
           <FormDialog
@@ -48,8 +49,8 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
             title={copy.dossier.export}
             triggerIcon={FileIcon}
             triggerLabel={copy.dossier.export}
+            triggerLook={ButtonLook.SECONDARY}
             triggerSize={ButtonSize.SMALL}
-            triggerTone={ButtonTone.SECONDARY}
           >
             <CheckboxField
               isDefaultChecked={props.printed.isCostSheetPrinted}

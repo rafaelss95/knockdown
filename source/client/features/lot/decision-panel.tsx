@@ -14,9 +14,9 @@ import {
   outcomeLabel,
 } from '#source/client/copy';
 import { ActionGroup } from '#source/client/design-system/action-group';
-import { AvatarChip, AvatarChipTone, ChipList } from '#source/client/design-system/avatar-chip';
-import { Badge, BadgeTone } from '#source/client/design-system/badge';
-import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
+import { AvatarChip, ChipList } from '#source/client/design-system/avatar-chip';
+import { Badge } from '#source/client/design-system/badge';
+import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import {
   Alignment,
   Direction,
@@ -25,15 +25,10 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
@@ -70,7 +65,7 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
     }
   };
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.decision.voting}>
+    <Panel look={PanelLook.PLAIN} title={copy.decision.voting}>
       <List gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.decisions.map((decision) => (
           <DecisionItem
@@ -90,16 +85,16 @@ function VoteButtons(props: VoteButtonsProps): ReactNode {
   return (
     <Stack gap={Space.XSMALL}>
       {props.caption == null ? null : (
-        <Text size={TextSize.SMALL} tone={TextTone.SOFT}>
+        <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {props.caption}
         </Text>
       )}
       <ActionGroup label={props.label}>
         <Button
           disabledReason={props.isBusy ? copy.action.wait : undefined}
+          look={ButtonLook.SECONDARY}
           onClick={() => props.onVote(VoteChoice.AGAINST)}
           size={ButtonSize.SMALL}
-          tone={ButtonTone.SECONDARY}
         >
           {copy.decision.voteAgainst}
         </Button>
@@ -131,7 +126,7 @@ function DecisionItem(props: DecisionItemProps): ReactNode {
           </Text>
           <Badge tone={outcomeTone(decision.outcome)}>{outcomeLabel(decision.outcome)}</Badge>
         </Stack>
-        <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {decisionRuleText(decisionRuleLabel(decision.rule))}
         </Paragraph>
         {decision.amountInCents == null ? null : (
@@ -140,7 +135,7 @@ function DecisionItem(props: DecisionItemProps): ReactNode {
           </Paragraph>
         )}
         {decision.subject === DecisionSubject.SET_CEILING && props.approved != null ? (
-          <Paragraph size={TextSize.SMALL} tone={TextTone.SUCCESS}>
+          <Paragraph size={TextSize.SMALL} tone={Tone.SUCCESS}>
             {approvedCeilingText(
               formatMoney(props.approved.amountInCents),
               formatLocalDay(props.approved.approvedAt),
@@ -175,14 +170,14 @@ function VoteChip(props: VoteChipProps): ReactNode {
   );
 }
 
-function choiceTone(choice: VoteChoice | null): AvatarChipTone {
+function choiceTone(choice: VoteChoice | null): Tone {
   switch (choice) {
     case VoteChoice.AGAINST:
-      return AvatarChipTone.DANGER;
+      return Tone.DANGER;
     case VoteChoice.FOR:
-      return AvatarChipTone.SUCCESS;
+      return Tone.SUCCESS;
     case null:
-      return AvatarChipTone.NEUTRAL;
+      return Tone.NEUTRAL;
   }
 }
 
@@ -197,14 +192,14 @@ function choiceText(choice: VoteChoice | null): string {
   }
 }
 
-function outcomeTone(outcome: DecisionOutcome): BadgeTone {
+function outcomeTone(outcome: DecisionOutcome): Tone {
   switch (outcome) {
     case DecisionOutcome.APPROVED:
-      return BadgeTone.SUCCESS;
+      return Tone.SUCCESS;
     case DecisionOutcome.OPEN:
-      return BadgeTone.NEUTRAL;
+      return Tone.NEUTRAL;
     case DecisionOutcome.REJECTED:
-      return BadgeTone.DANGER;
+      return Tone.DANGER;
   }
 }
 

@@ -8,28 +8,29 @@ import {
   taskReasonText,
   taskText,
 } from '#source/client/copy';
-import { AlertIcon, IconTone } from '#source/client/design-system/icon';
+import { AlertIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListItem, ListLook } from '#source/client/design-system/list';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
+import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { contentKey } from '#source/client/keys';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>
     props.view.people.find((person) => person.id === personId)?.displayName ?? '';
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.task.title}>
+    <Panel look={PanelLook.PLAIN} title={copy.task.title}>
       <List gap={Space.MEDIUM} look={ListLook.BOXED}>
         {props.view.analysis.tasks.map((task) => (
           <ListItem key={contentKey(task)}>
             <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.MEDIUM}>
-              <AlertIcon tone={task.isCritical ? IconTone.HIGHLIGHT : IconTone.SOFT} />
+              <AlertIcon tone={task.isCritical ? Tone.WARNING : Emphasis.SOFT} />
               <Stack gap={Space.XXSMALL}>
                 <Paragraph size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
                   {taskText(task)}
                 </Paragraph>
-                <Paragraph size={TextSize.CAPTION} tone={TextTone.SOFT}>
+                <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
                   {copy.task.reason}: {taskReasonText(task.kind)} {copy.task.needs}:{' '}
                   {taskEvidenceText(task.kind)} {copy.review.suggestedPerson}:{' '}
                   {nameOf(task.suggestedPersonId)}. {taskEffectsText(task)}

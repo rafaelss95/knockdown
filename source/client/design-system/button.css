@@ -158,7 +158,7 @@
   width: 0.75rem;
 }
 
-.text-link[data-tone="emphasis"] {
+.text-link[data-tone="accent"] {
   color: var(--color-emphasis);
   font-weight: 600;
 }

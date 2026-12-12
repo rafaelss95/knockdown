@@ -8,9 +8,9 @@ import { designText } from '#source/client/design-system/design-text';
 import {
   TOAST_TIMEOUT_IN_MILLISECONDS,
   ToastProvider,
-  ToastTone,
   useNotify,
 } from '#source/client/design-system/toast';
+import { Tone } from '#source/client/design-system/tone';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -23,7 +23,7 @@ test('shows a done notice with the success tone and closes it from the named cor
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   const notice = await screen.findByText(copy.funnel.rulesSaved);
   const toast = notice.closest('.toast');
-  expect(toast).toHaveAttribute('data-tone', ToastTone.SUCCESS);
+  expect(toast).toHaveAttribute('data-tone', Tone.SUCCESS);
   expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
   const close = toast?.querySelector('.toast-close') ?? notice;
   expect(close).toHaveAttribute('aria-label', designText().close);
@@ -40,13 +40,13 @@ test('shows a done notice with the success tone and closes it from the named cor
 test('marks a failure with the danger tone and a warning icon', async () => {
   render(
     <ToastProvider>
-      <Notifier text={copy.search.saveFailed} tone={ToastTone.DANGER} />
+      <Notifier text={copy.search.saveFailed} tone={Tone.DANGER} />
     </ToastProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   const notice = await screen.findByText(copy.search.saveFailed);
   const toast = notice.closest('.toast');
-  expect(toast).toHaveAttribute('data-type', ToastTone.DANGER);
+  expect(toast).toHaveAttribute('data-type', Tone.DANGER);
   expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
 });
 
@@ -69,4 +69,4 @@ function Notifier(props: NotifierProps): ReactNode {
   );
 }
 
-type NotifierProps = { text: string; tone?: ToastTone | undefined };
+type NotifierProps = { text: string; tone?: Tone | undefined };

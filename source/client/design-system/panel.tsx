@@ -8,16 +8,16 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { Surface, SurfaceLook, SurfaceMedia } from '#source/client/design-system/surface';
+import { Emphasis } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
   Text,
   TextSize,
-  TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
 
-export enum PanelStyle {
+export enum PanelLook {
   FRAMED = 'framed',
   PLAIN = 'plain',
 }
@@ -25,7 +25,7 @@ export enum PanelStyle {
 export function Panel(props: PanelProps): ReactNode {
   const generatedId = useId();
   const titleId = props.anchorId ?? generatedId;
-  const isFramed = props.look === PanelStyle.FRAMED;
+  const isFramed = props.look === PanelLook.FRAMED;
   return (
     <Surface labelledBy={titleId} look={isFramed ? SurfaceLook.FRAMED : SurfaceLook.PANEL}>
       {props.media == null ? null : <SurfaceMedia>{props.media}</SurfaceMedia>}
@@ -45,13 +45,13 @@ export function Panel(props: PanelProps): ReactNode {
             isLabel={!isFramed}
             level={HeadingLevel.TWO}
             size={isFramed ? TextSize.MEDIUM : TextSize.CAPTION}
-            tone={isFramed ? TextTone.DEFAULT : TextTone.FAINT}
+            tone={isFramed ? Emphasis.DEFAULT : Emphasis.FAINT}
             weight={isFramed ? TextWeight.SEMIBOLD : TextWeight.REGULAR}
           >
             {props.title}
           </Heading>
           {props.note != null ? (
-            <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+            <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
               {props.note}
             </Text>
           ) : null}
@@ -68,7 +68,7 @@ type PanelProps = {
   anchorId?: string | undefined;
   children: ReactNode;
   isTitleHidden?: boolean | undefined;
-  look: PanelStyle;
+  look: PanelLook;
   media?: ReactNode;
   note?: ReactNode;
   title: string;

@@ -11,7 +11,7 @@ import { copy, costKindLabel, evidenceLabel, lotFieldLabel } from '#source/clien
 import { useCurrentGroup } from '#source/client/current-group';
 import { DataView } from '#source/client/design-system/data-view';
 import { DocumentSheet, PrintSection } from '#source/client/design-system/document-sheet';
-import { Panel, PanelStyle } from '#source/client/design-system/panel';
+import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { ChecklistPanel } from '#source/client/features/lot/checklist-panel';
 import { DebtsSummary } from '#source/client/features/lot/debts-panel';
@@ -89,16 +89,16 @@ function DossierContent(props: DossierContentProps): ReactNode {
       <PrintSection isHidden={!printed.isCostSheetPrinted}>
         <CostTable view={view.lot} />
       </PrintSection>
-      <Panel look={PanelStyle.PLAIN} title={copy.saleTerms.title}>
+      <Panel look={PanelLook.PLAIN} title={copy.saleTerms.title}>
         <SaleTermsFigures terms={view.lot.saleTerms} />
       </Panel>
       <FactsTable view={view.lot} />
       <TasksPanel view={view.lot} />
       <ChecklistPanel onView={props.onLot} view={view.lot} />
-      <Panel look={PanelStyle.PLAIN} title={copy.debt.title}>
+      <Panel look={PanelLook.PLAIN} title={copy.debt.title}>
         <DebtsSummary onRemove={null} view={view.lot} />
       </Panel>
-      <Panel look={PanelStyle.PLAIN} title={copy.review.title}>
+      <Panel look={PanelLook.PLAIN} title={copy.review.title}>
         <ReviewsSummary view={view.lot} />
       </Panel>
       <PrintSection isHidden={!printed.isHistoryPrinted}>
@@ -125,7 +125,7 @@ function CostTable(props: DossierPartProps): ReactNode {
     });
   }
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.cost.sheet}>
+    <Panel look={PanelLook.PLAIN} title={copy.cost.sheet}>
       <DataView
         columns={costColumns}
         name="dossier-costs"
@@ -138,7 +138,7 @@ function CostTable(props: DossierPartProps): ReactNode {
 
 function FactsTable(props: DossierPartProps): ReactNode {
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.lot.facts}>
+    <Panel look={PanelLook.PLAIN} title={copy.lot.facts}>
       <DataView
         columns={factColumns}
         name="dossier-facts"

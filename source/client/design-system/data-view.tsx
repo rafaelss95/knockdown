@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { Tone } from '#source/client/design-system/tone';
 import { designText } from '#source/client/design-system/design-text';
 import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { SelectCheck } from '#source/client/design-system/select-check';
+import '#source/client/design-system/data-view.css';
+import '#source/client/design-system/stretched-link.css';
+import '#source/client/design-system/typography.css';
 import {
   StretchedCheckbox,
   StretchedCheckboxLook,
 } from '#source/client/design-system/stretched-checkbox';
-import { Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize } from '#source/client/design-system/typography';
 import {
   ListView,
   saveListView,
@@ -15,9 +20,6 @@ import {
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
-import '#source/client/design-system/data-view.css';
-import '#source/client/design-system/stretched-link.css';
-import '#source/client/design-system/typography.css';
 
 export enum ColumnEmphasis {
   SOFT = 'soft',
@@ -163,7 +165,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                   <Definition
                     key={column.label}
                     term={
-                      <Text size={TextSize.TINY} tone={TextTone.SOFT}>
+                      <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
                         {column.label}
                       </Text>
                     }
@@ -274,7 +276,7 @@ type DataViewProps<T> = {
   look?: DataViewLook | undefined;
   name: string;
   rowKey: (row: T) => string;
-  rowTone?: ((row: T) => string | null) | undefined;
+  rowTone?: ((row: T) => Tone | null) | undefined;
   rows: readonly T[];
   selection?: RowSelection<T> | undefined;
 };
