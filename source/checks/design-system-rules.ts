@@ -96,7 +96,7 @@ const primitiveFiles = [
   'tabs.tsx',
   'text-link.tsx',
   'thumbnail.tsx',
-  'toast.tsx',
+  'toast-viewport.tsx',
   'trigger-row.tsx',
   'typography.tsx',
   'vector.tsx',
