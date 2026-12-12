@@ -8,18 +8,18 @@ import type {
   Person,
   Ports,
   SaleTermsVersion,
-  StoredComparable,
   StoredCostLine,
 } from '#source/application/ports';
 import type { DecisionView } from '#source/application/votes';
 import type { AfterAuctionEntry } from '#source/domain/after-auction';
-import type { ComparableSummary } from '#source/domain/comparable';
+import type { Comparable, ComparableSummary } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
 import type { ApprovedAmount } from '#source/domain/decision';
 import type { Evidence } from '#source/domain/evidence';
+import type { LotLock } from '#source/domain/lot-edit';
 import type { FieldView } from '#source/domain/lot-evidence';
 import type { LotPhoto } from '#source/domain/lot-photo';
-import type { SaleTerms, UpcomingStage } from '#source/domain/sale-terms';
+import type { SaleTerms, SaleTermsPart, UpcomingStage } from '#source/domain/sale-terms';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity, storedScenario } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
@@ -31,14 +31,16 @@ import { approvedCeiling, decisionViews } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
 import { afterAuctionSteps } from '#source/domain/after-auction';
 import { BidProgressStatus } from '#source/domain/bid';
-import { comparableSummary } from '#source/domain/comparable';
+import { auctionDateOf } from '#source/domain/calendar';
+import { comparableSummary, pricePerSquareMeter } from '#source/domain/comparable';
 import { canItemize } from '#source/domain/cost-line';
 import { evidenceProblem } from '#source/domain/evidence';
+import { lotLock } from '#source/domain/lot-edit';
 import { lotPhotos } from '#source/domain/lot-photo';
 import { isShareInBasisPoints } from '#source/domain/money';
 import { isActiveColumn } from '#source/domain/pipeline';
 import { RecordFlag } from '#source/domain/record-reading';
-import { emptySaleTerms } from '#source/domain/sale-terms';
+import { emptySaleTerms, saleTermsChanges } from '#source/domain/sale-terms';
 
 export async function showLot(
   ports: Ports,
@@ -74,17 +76,40 @@ export async function showLot(
       comparables.map((entry) => entry.comparable),
       opportunity.lot.privateAreaInSquareDecimeters ?? opportunity.lot.totalAreaInSquareDecimeters,
     ),
-    comparables,
+    comparables: comparables.map((entry) => ({
+      comparable: entry.comparable,
+      createdAt: entry.createdAt,
+      createdBy: entry.createdBy,
+      id: entry.id,
+      pricePerSquareMeterInCents: pricePerSquareMeter(entry.comparable),
+    })),
     debtGroups: debtGroups(analysis.debts, acquisitionYear, opportunity.lot.saleType),
     decisions: await decisionViews(ports, opportunity, people),
     fields: analysis.fields,
+    lock: lotLock(opportunity.lot),
     opportunity,
     people,
     photos: lotPhotos(opportunity.lot, opportunity.createdAt),
     saleTerms,
-    saleTermsHistory: await ports.saleTerms.history(opportunity.id),
+    saleTermsHistory: changedVersions(await ports.saleTerms.history(opportunity.id)),
+    today: auctionDateOf(ports.clock()),
     versions: await ports.opportunities.versions(opportunity.id),
   };
+}
+
+function changedVersions(history: readonly SaleTermsVersion[]): readonly SaleTermsChange[] {
+  const changes: SaleTermsChange[] = [];
+  let previous = emptySaleTerms();
+  for (const version of history) {
+    changes.push({
+      authorName: version.authorName,
+      changedParts: saleTermsChanges(previous, version.terms),
+      createdAt: version.createdAt,
+      terms: version.terms,
+    });
+    previous = version.terms;
+  }
+  return changes;
 }
 
 async function clashingLots(
@@ -260,16 +285,33 @@ export type LotView = {
   bids: readonly BidView[];
   clashingLots: readonly ClashingLot[];
   comparableSummary: ComparableSummary | null;
-  comparables: readonly StoredComparable[];
+  comparables: readonly PricedComparable[];
   debtGroups: readonly DebtGroupView[];
   decisions: readonly DecisionView[];
   fields: readonly FieldView[];
+  lock: LotLock;
   opportunity: Opportunity;
   people: readonly Person[];
   photos: readonly LotPhoto[];
   saleTerms: SaleTerms;
-  saleTermsHistory: readonly SaleTermsVersion[];
+  saleTermsHistory: readonly SaleTermsChange[];
+  today: string;
   versions: readonly LotVersion[];
+};
+
+type PricedComparable = {
+  comparable: Comparable;
+  createdAt: string;
+  createdBy: string;
+  id: string;
+  pricePerSquareMeterInCents: number;
+};
+
+export type SaleTermsChange = {
+  authorName: string;
+  changedParts: readonly SaleTermsPart[];
+  createdAt: string;
+  terms: SaleTerms;
 };
 
 export type ScenarioInputs = {

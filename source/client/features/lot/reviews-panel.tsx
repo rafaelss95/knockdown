@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotPageView, ReviewRequest } from '#source/contract/api';
-import type { ReviewSubject } from '#source/domain/review';
+import type { ReviewOption, ReviewSubject } from '#source/domain/review';
 import { recordReview } from '#source/client/api/lots';
 import { copy, professionLabel, reviewSubjectLabel } from '#source/client/copy';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
@@ -32,13 +32,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import {
-  allReviewSubjects,
-  Profession,
-  professionFor,
-  ReviewProblem,
-  reviewSubjects,
-} from '#source/domain/review';
+import { Profession, ReviewProblem } from '#source/domain/review';
 
 const professionOptions = Object.values(Profession).map((profession) => ({
   label: professionLabel(profession),
@@ -54,7 +48,12 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
         doneText={copy.review.added}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
-          action.run(async () => recordReview(props.view.opportunity.id, reviewFrom(form)))
+          action.run(async () =>
+            recordReview(
+              props.view.opportunity.id,
+              reviewFrom(form, props.view.analysis.reviewOptions),
+            ),
+          )
         }
         problems={action.problems()}
         route="new-review"
@@ -77,9 +76,9 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
         <CheckboxGroupField
           label={copy.assumption.covered}
           name="subjects"
-          options={reviewSubjects(props.view.opportunity.lot.saleType).map((subject) => ({
-            label: subjectText(subject),
-            value: subject,
+          options={props.view.analysis.reviewOptions.map((option) => ({
+            label: `${reviewSubjectLabel(option.subject)} (${professionLabel(option.profession)})`,
+            value: option.subject,
           }))}
         />
       </FormDialog>
@@ -99,7 +98,7 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
               <Stack gap={Space.XXSMALL}>
                 <Text size={TextSize.SMALL}>{reviewSubjectLabel(subject)}</Text>
                 <Text size={TextSize.TINY} tone={TextTone.SOFT}>
-                  {professionLabel(professionFor(subject))}
+                  {professionText(subject, props.view.analysis.reviewOptions)}
                 </Text>
               </Stack>
             }
@@ -132,18 +131,19 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   );
 }
 
-function subjectText(subject: ReviewSubject): string {
-  return `${reviewSubjectLabel(subject)} (${professionLabel(professionFor(subject))})`;
+function professionText(subject: ReviewSubject, options: readonly ReviewOption[]): string {
+  const option = options.find((entry) => entry.subject === subject);
+  return option == null ? '' : professionLabel(option.profession);
 }
 
-function reviewFrom(form: FormData): ReviewRequest {
+function reviewFrom(form: FormData, options: readonly ReviewOption[]): ReviewRequest {
   const profession = enumValue(Object.values(Profession), formText(form, 'profession'));
   if (profession == null) {
     throw new FormError(['profession']);
   }
   const subjects: ReviewSubject[] = [];
   for (const text of formTexts(form, 'subjects')) {
-    const subject = enumValue(allReviewSubjects(), text);
+    const subject = options.find((option) => option.subject === text)?.subject ?? null;
     if (subject == null) {
       throw new FormError([ReviewProblem.SUBJECTS]);
     }

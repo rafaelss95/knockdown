@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
-import type { Task } from '#source/domain/tasks';
+import type { AnalyzedTask } from '#source/domain/tasks';
 import {
   copy,
   taskEffectLabel,
@@ -14,7 +14,6 @@ import { List, ListItem, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 import { contentKey } from '#source/client/keys';
-import { taskEffects } from '#source/domain/tasks';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>
@@ -44,12 +43,11 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
   );
 }
 
-function taskEffectsText(task: Task): string {
-  const effects = taskEffects(task);
-  if (effects.length === 0) {
+function taskEffectsText(task: AnalyzedTask): string {
+  if (task.effects.length === 0) {
     return '';
   }
-  return `${copy.task.affects}: ${effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
+  return `${copy.task.affects}: ${task.effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
 }
 
 type TasksPanelProps = {

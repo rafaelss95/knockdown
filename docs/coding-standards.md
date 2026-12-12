@@ -205,21 +205,21 @@ Represent interactive state with data attributes, such as `data-open` or `data-t
 
 These checks complement the prose rules above. They run in `npm run check:source`, `npm run check:styles`, `npm run lint`, or more than one of them.
 
-| Convention                                                                                                                            | Tool                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Allowed abbreviations in identifiers and markup                                                                                       | `source/checks/abbreviation-rules.ts` and oxlint `id-denylist` in `.oxlintrc.json`    |
-| Boolean names start with `is`, `has`, `can`, or `should`                                                                              | `source/checks/boolean-prefix-rules.ts`                                               |
-| Time constants use an `_IN_MILLISECONDS` suffix                                                                                       | `source/checks/timing-naming-rules.ts`                                                |
-| Semantic `--color-*` tokens and control borders through `var(--color-control-border)`                                                 | `source/checks/color-token-rules.ts`                                                  |
-| Breakpoints use `--small-screen`, `--medium-screen`, and `--large-screen`                                                             | Stylelint `knockdown/breakpoint-definitions` and `media-feature-name-disallowed-list` |
-| Each layer imports only the layers it may depend on                                                                                   | `source/checks/architecture-rules.ts`                                                 |
-| The client takes enums, types, and literal constants from the domain, never its functions, and its migration list only shrinks (D-95) | `source/checks/client-domain-rules.ts`                                                |
-| A property with a literal name is read with a dot, never with brackets                                                                | `source/checks/property-access-rules.ts`                                              |
-| A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect                    | `source/checks/status-naming-rules.ts`                                                |
-| SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                                      | `source/checks/sql-audit-rules.ts`                                                    |
-| `main.css` imports only the global sheets, each component imports its own, and breakpoints live in `styles/breakpoints.css`           | `source/checks/client-styles.ts` and Stylelint `at-rule-disallowed-list`              |
-| No file passes 1000 lines, except the copy and the lock file                                                                          | `source/checks/file-size-rules.ts`                                                    |
-| Element selectors only in `styles/base.css`, and no colon inside a declaration value                                                  | Stylelint `selector-max-type` and its CSS parser                                      |
+| Convention                                                                                                                  | Tool                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Allowed abbreviations in identifiers and markup                                                                             | `source/checks/abbreviation-rules.ts` and oxlint `id-denylist` in `.oxlintrc.json`    |
+| Boolean names start with `is`, `has`, `can`, or `should`                                                                    | `source/checks/boolean-prefix-rules.ts`                                               |
+| Time constants use an `_IN_MILLISECONDS` suffix                                                                             | `source/checks/timing-naming-rules.ts`                                                |
+| Semantic `--color-*` tokens and control borders through `var(--color-control-border)`                                       | `source/checks/color-token-rules.ts`                                                  |
+| Breakpoints use `--small-screen`, `--medium-screen`, and `--large-screen`                                                   | Stylelint `knockdown/breakpoint-definitions` and `media-feature-name-disallowed-list` |
+| Each layer imports only the layers it may depend on                                                                         | `source/checks/architecture-rules.ts`                                                 |
+| The client takes enums, types, and literal constants from the domain, never its functions (D-95)                            | `source/checks/client-domain-rules.ts`                                                |
+| A property with a literal name is read with a dot, never with brackets                                                      | `source/checks/property-access-rules.ts`                                              |
+| A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect          | `source/checks/status-naming-rules.ts`                                                |
+| SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                            | `source/checks/sql-audit-rules.ts`                                                    |
+| `main.css` imports only the global sheets, each component imports its own, and breakpoints live in `styles/breakpoints.css` | `source/checks/client-styles.ts` and Stylelint `at-rule-disallowed-list`              |
+| No file passes 1000 lines, except the copy and the lock file                                                                | `source/checks/file-size-rules.ts`                                                    |
+| Element selectors only in `styles/base.css`, and no colon inside a declaration value                                        | Stylelint `selector-max-type` and its CSS parser                                      |
 
 ## Guardrails
 

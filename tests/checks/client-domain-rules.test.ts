@@ -1,10 +1,5 @@
 import { expect, test } from 'vitest';
-import {
-  clientDomainProblems,
-  ExportKind,
-  exportKinds,
-  missingMigrationFiles,
-} from '#source/checks/client-domain-rules';
+import { clientDomainProblems, ExportKind, exportKinds } from '#source/checks/client-domain-rules';
 import { writeTree } from '#tests/temporary-files';
 
 test('lets the client take enums, types, and constants from the domain but not its rules', () => {
@@ -22,19 +17,8 @@ test('lets the client take enums, types, and constants from the domain but not i
       'export function isAboveCeiling(): boolean { return true; }',
     ].join('\n'),
   });
-  expect(clientDomainProblems(root, {})).toEqual([
+  expect(clientDomainProblems(root)).toEqual([
     'source/client/features/bids/new-bid.tsx calls the domain rule isAboveCeiling; have the API send its result (D-95)',
-  ]);
-  expect(
-    clientDomainProblems(root, {
-      'source/client/features/bids/new-bid.tsx': ['isAboveCeiling', 'nextProgressStatuses'],
-      'source/client/gone.ts': ['bidLimit'],
-    }),
-  ).toEqual([
-    'source/client/features/bids/new-bid.tsx no longer calls nextProgressStatuses; take it off the client domain migration list',
-  ]);
-  expect(missingMigrationFiles(root, { 'source/client/gone.ts': ['bidLimit'] })).toEqual([
-    'source/client/gone.ts does not exist; take it off the client domain migration list',
   ]);
 });
 
@@ -56,7 +40,6 @@ test('tells the kind of each export of a domain module', () => {
   ]);
 });
 
-test('accepts this repository and keeps its migration list current', () => {
+test('accepts this repository', () => {
   expect(clientDomainProblems(process.cwd())).toEqual([]);
-  expect(missingMigrationFiles(process.cwd())).toEqual([]);
 });

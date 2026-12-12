@@ -43,7 +43,7 @@ import {
   formatPercent,
 } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
-import { GroupProblem, MemberRole, ShareMode, typedShareGap } from '#source/domain/group';
+import { GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 
 const shareModeOptions = Object.values(ShareMode).map((mode) => ({
   label: shareModeLabel(mode),
@@ -116,7 +116,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
       </Paragraph>
       {props.view.analysis.groupProblems.map((problem) => (
         <Paragraph key={problem} size={TextSize.BODY} tone={TextTone.HIGHLIGHT}>
-          {groupProblemText(problem, props.view.analysis.members)}
+          {groupProblemText(problem, props.view.analysis.typedShareGapInBasisPoints)}
         </Paragraph>
       ))}
       <Dialog
@@ -210,7 +210,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
   );
 }
 
-function groupProblemText(problem: GroupProblem, members: readonly DealMember[]): string {
+function groupProblemText(problem: GroupProblem, gapInBasisPoints: number): string {
   const label = groupProblemLabel(problem);
   switch (problem) {
     case GroupProblem.BIDDER_COUNT:
@@ -218,7 +218,6 @@ function groupProblemText(problem: GroupProblem, members: readonly DealMember[])
     case GroupProblem.MISSING_CONTRIBUTION:
       return label;
     case GroupProblem.TYPED_SHARES_TOTAL: {
-      const gapInBasisPoints = typedShareGap(members);
       const gapLabel = gapInBasisPoints > 0 ? copy.deal.sharesMissing : copy.deal.sharesOver;
       return `${label}. ${gapLabel} ${formatPercent(Math.abs(gapInBasisPoints))}`;
     }

@@ -14,7 +14,7 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import { checklist, ChecklistAnswerStatus } from '#source/domain/diligence';
+import { ChecklistAnswerStatus } from '#source/domain/diligence';
 
 const answerStatusOptions = Object.values(ChecklistAnswerStatus).map((answerStatus) => ({
   label: checklistAnswerStatusLabel(answerStatus),
@@ -27,7 +27,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   return props.view.opportunity.lot.saleType ? (
     <Panel look={PanelStyle.PLAIN} title={copy.checklist.title}>
       <List gap={Space.NONE} look={ListLook.FLUSH}>
-        {checklist(props.view.opportunity.lot.saleType).map((entry) => (
+        {props.view.analysis.checklist.map((entry) => (
           <ChecklistItemView
             answer={answerOf(entry)}
             entry={entry}

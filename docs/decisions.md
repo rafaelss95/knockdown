@@ -564,7 +564,7 @@ Why: one intermediary keeps the keys, the retries, the caching, and the access r
 
 ### D-95 Business rules run on the server
 
-The Worker decides every business rule: what a lot is worth, which moves, votes, and status changes are allowed, which fields are locked, which tasks and checklists apply, and every derived number. The API answers each view with those results already worked out, and the app only shows them and sends what the person asked for. The client may import enums and types from the domain, never its functions. Files that still call a domain function are listed in `source/checks/client-domain-rules.ts`, and the list may only shrink.
+The Worker decides every business rule: what a lot is worth, which moves, votes, and status changes are allowed, which fields are locked, which tasks and checklists apply, and every derived number. The API answers each view with those results already worked out, and the app only shows them and sends what the person asked for. The client may import enums, types, and literal constants from the domain, never its functions, and `source/checks/client-domain-rules.ts` fails on any call.
 
 Why: one place decides, so the phone, the laptop, and the daily job always agree, a rule changes without a new release of the app, and nothing in the browser can be bypassed.
 

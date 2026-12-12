@@ -31,8 +31,7 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
 import { formText, optionalCents } from '#source/client/forms';
-import { auctionDateOf } from '#source/domain/calendar';
-import { ComparableReach, pricePerSquareMeter } from '#source/domain/comparable';
+import { ComparableReach } from '#source/domain/comparable';
 
 const reachOptions = [
   ComparableReach.BUILDING,
@@ -103,7 +102,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
                 </Text>{' '}
                 · {formatMoney(entry.comparable.priceInCents)} ·{' '}
                 {formatArea(entry.comparable.areaInSquareDecimeters)} ·{' '}
-                {formatMoney(pricePerSquareMeter(entry.comparable))}
+                {formatMoney(entry.pricePerSquareMeterInCents)}
                 {copy.common.perSquareMeter}
               </Paragraph>
               <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
@@ -153,7 +152,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
             options={reachOptions}
           />
           <DateField
-            defaultValue={todayDate()}
+            defaultValue={props.view.today}
             isRequired
             label={copy.comparable.observedOn}
             name="observedOn"
@@ -180,7 +179,3 @@ type ComparablesPanelProps = {
   onView: (view: LotPageView) => void;
   view: LotPageView;
 };
-
-function todayDate(): string {
-  return auctionDateOf(new Date().toISOString());
-}

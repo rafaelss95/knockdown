@@ -6,7 +6,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
 import { FieldProblem } from '#source/domain/lot-evidence';
-import { TaskKind } from '#source/domain/tasks';
+import { TaskEffect, TaskKind } from '#source/domain/tasks';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
@@ -91,6 +91,7 @@ test('never lets a later list overwrite a confirmed value and asks the group to 
   const contradicted = await showLot(ports, owner, id, null);
   expect(contradicted.opportunity.lot.priceInCents).toBe(confirmedPrice);
   expect(contradicted.analysis.tasks).toContainEqual({
+    effects: [TaskEffect.READY_TO_BID, TaskEffect.EVIDENCE],
     isCritical: true,
     kind: TaskKind.RESOLVE_SOURCE_CONFLICT,
     subject: LotField.PRICE,

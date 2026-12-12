@@ -49,6 +49,10 @@ export function isLinkLocked(lot: Lot): boolean {
   return lot.source !== LotSource.MANUAL;
 }
 
+export function lotLock(lot: Lot): LotLock {
+  return { fields: lockedLotFields(lot), isLinkLocked: isLinkLocked(lot) };
+}
+
 export function recordedFieldsOf(fields: readonly ListingField[]): readonly LotField[] {
   const recorded: LotField[] = [];
   for (const field of fields) {
@@ -148,4 +152,9 @@ export type LotEdit = {
   saleType: SaleType | null;
   state: string;
   totalAreaInSquareDecimeters: number | null;
+};
+
+export type LotLock = {
+  fields: readonly ListingField[];
+  isLinkLocked: boolean;
 };

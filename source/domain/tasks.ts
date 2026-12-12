@@ -114,6 +114,14 @@ function taskKindFor(input: ScenarioInput): TaskKind {
   }
 }
 
+export type AnalyzedTask = {
+  effects: readonly TaskEffect[];
+  isCritical: boolean;
+  kind: TaskKind;
+  subject: string;
+  suggestedPersonId: string;
+};
+
 export type Task = {
   isCritical: boolean;
   kind: TaskKind;

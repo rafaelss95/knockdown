@@ -10,24 +10,7 @@ export enum ExportKind {
 
 const CLIENT_FOLDER = 'source/client/';
 const DOMAIN_PREFIX = '#source/domain/';
-const domainFunctionMigration: Readonly<Record<string, readonly string[]>> = {
-  'source/client/features/common/new-lot-fields.tsx': ['isLinkLocked', 'lockedLotFields'],
-  'source/client/features/lot/checklist-panel.tsx': ['checklist'],
-  'source/client/features/lot/comparables-panel.tsx': ['auctionDateOf', 'pricePerSquareMeter'],
-  'source/client/features/lot/deal-panel.tsx': ['typedShareGap'],
-  'source/client/features/lot/reviews-panel.tsx': [
-    'allReviewSubjects',
-    'professionFor',
-    'reviewSubjects',
-  ],
-  'source/client/features/lot/sale-terms-panel.tsx': ['emptySaleTerms', 'saleTermsChanges'],
-  'source/client/features/lot/tasks-panel.tsx': ['taskEffects'],
-};
-
-export function clientDomainProblems(
-  root: string,
-  migration: Readonly<Record<string, readonly string[]>> = domainFunctionMigration,
-): readonly string[] {
+export function clientDomainProblems(root: string): readonly string[] {
   const problems: string[] = [];
   const exportedKinds = new Map<string, ReadonlyMap<string, ExportKind>>();
   for (const filePath of listFiles(root)) {
@@ -35,8 +18,6 @@ export function clientDomainProblems(
     if (!relativePath.startsWith(CLIENT_FOLDER) || !/\.tsx?$/u.test(relativePath)) {
       continue;
     }
-    const allowed = new Set(migration[relativePath]);
-    const used = new Set<string>();
     for (const { moduleName, name } of domainValueImports(
       relativePath,
       readFileSync(filePath, 'utf8'),
@@ -46,31 +27,12 @@ export function clientDomainProblems(
       if (!isLogic(kinds.get(name))) {
         continue;
       }
-      used.add(name);
-      if (!allowed.has(name)) {
-        problems.push(
-          `${relativePath} calls the domain rule ${name}; have the API send its result (D-95)`,
-        );
-      }
-    }
-    for (const name of allowed) {
-      if (!used.has(name)) {
-        problems.push(
-          `${relativePath} no longer calls ${name}; take it off the client domain migration list`,
-        );
-      }
+      problems.push(
+        `${relativePath} calls the domain rule ${name}; have the API send its result (D-95)`,
+      );
     }
   }
   return problems;
-}
-
-export function missingMigrationFiles(
-  root: string,
-  migration: Readonly<Record<string, readonly string[]>> = domainFunctionMigration,
-): readonly string[] {
-  return Object.keys(migration)
-    .filter((listed) => !existsSync(join(root, listed)))
-    .map((listed) => `${listed} does not exist; take it off the client domain migration list`);
 }
 
 function domainValueImports(filePath: string, text: string): readonly DomainImport[] {

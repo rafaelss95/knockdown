@@ -36,7 +36,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       triggerSize={ButtonSize.SMALL}
       triggerTone={ButtonTone.SECONDARY}
     >
-      <EditLotBody opportunity={opportunity} />
+      <EditLotBody view={props.view} />
     </FormDialog>
   );
 }

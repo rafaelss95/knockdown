@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LotPageView, SaleTermsRequest } from '#source/contract/api';
-import type { SaleTermsVersion } from '#source/contract/shared';
-import type { AuctionStage, SaleTerms, SaleTermsPart } from '#source/domain/sale-terms';
+import type { SaleTermsChange } from '#source/contract/shared';
+import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms';
 import { saveSaleTerms } from '#source/client/api/lots';
 import {
   acceptanceLabel,
@@ -38,13 +38,7 @@ import {
 } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
-import {
-  Acceptance,
-  emptySaleTerms,
-  Occupancy,
-  SaleTermsProblem,
-  saleTermsChanges,
-} from '#source/domain/sale-terms';
+import { Acceptance, Occupancy, SaleTermsProblem } from '#source/domain/sale-terms';
 
 const stageNames = ['first', 'second', 'third'] as const;
 const acceptanceOptions = Object.values(Acceptance).map((acceptance) => ({
@@ -177,36 +171,24 @@ export function SaleTermsFigures(props: SaleTermsFiguresProps): ReactNode {
   );
 }
 
-function historyEntries(history: SaleTermsHistoryProps['history']): readonly HistoryEntry[] {
-  const found: HistoryEntry[] = [];
-  let previous = emptySaleTerms();
-  for (const version of history) {
-    found.push({ parts: saleTermsChanges(previous, version.terms), version });
-    previous = version.terms;
-  }
-  return found.toReversed();
-}
-
 function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
-  const entries = historyEntries(props.history);
+  const entries = props.history.toReversed();
   return (
     <Collapsible label={copy.saleTerms.history}>
       <List gap={Space.LARGE}>
         {entries.map((entry) => (
           <ListItem key={contentKey(entry)}>
             <Paragraph size={TextSize.BODY}>
-              {formatDateTime(entry.version.createdAt)} · {entry.version.authorName} ·{' '}
-              {entry.version.terms.source.length === 0
-                ? copy.lot.sourcePending
-                : entry.version.terms.source}
+              {formatDateTime(entry.createdAt)} · {entry.authorName} ·{' '}
+              {entry.terms.source.length === 0 ? copy.lot.sourcePending : entry.terms.source}
             </Paragraph>
             <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-              {stagesText(entry.version.terms)}
+              {stagesText(entry.terms)}
             </Paragraph>
             <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
-              {entry.parts.length === 0
+              {entry.changedParts.length === 0
                 ? copy.common.checkedAgain
-                : `${copy.common.changedParts}: ${entry.parts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
+                : `${copy.common.changedParts}: ${entry.changedParts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
             </Paragraph>
           </ListItem>
         ))}
@@ -277,17 +259,12 @@ function stagesFrom(form: FormData): AuctionStage[] {
   return stages;
 }
 
-type HistoryEntry = {
-  parts: readonly SaleTermsPart[];
-  version: SaleTermsVersion;
-};
-
 type SaleTermsFiguresProps = {
   terms: SaleTerms;
 };
 
 type SaleTermsHistoryProps = {
-  history: readonly SaleTermsVersion[];
+  history: readonly SaleTermsChange[];
 };
 
 type StageFieldsProps = {

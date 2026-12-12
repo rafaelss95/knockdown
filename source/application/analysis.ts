@@ -11,17 +11,17 @@ import type {
 } from '#source/application/ports';
 import type { BreakEvenPoints } from '#source/domain/ceiling';
 import type { CostLine } from '#source/domain/cost-line';
-import type { ChecklistAnswer } from '#source/domain/diligence';
+import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
 import type { GroupPlan, GroupProblem, Member } from '#source/domain/group';
 import type { FieldVersion, FieldView } from '#source/domain/lot-evidence';
 import type { NeighborhoodBenchmarks, NeighborhoodComparison } from '#source/domain/neighborhood';
 import type { AlertEntry, RecordReading, RiskLevel } from '#source/domain/record-reading';
-import type { ReviewSubject } from '#source/domain/review';
+import type { ReviewOption, ReviewSubject } from '#source/domain/review';
 import type { UpcomingStage } from '#source/domain/sale-terms';
 import type { Scenario, ScenarioEvaluation } from '#source/domain/scenario';
 import type { CaseRow } from '#source/domain/scenario-cases';
 import type { SensitivityRow } from '#source/domain/sensitivity';
-import type { Task } from '#source/domain/tasks';
+import type { AnalyzedTask } from '#source/domain/tasks';
 import type { Judgment } from '#source/domain/verdict';
 import {
   assumedScenario,
@@ -37,12 +37,13 @@ import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 import { buyerDebtInCents, hasPropertyTaxDebt } from '#source/domain/debt';
 import {
   applicableAnswers,
+  checklist,
   ChecklistItem,
   ChecklistAnswerStatus,
   concernsOf,
 } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
-import { groupPlan, groupProblems, MemberRole } from '#source/domain/group';
+import { groupPlan, groupProblems, MemberRole, typedShareGap } from '#source/domain/group';
 import { conflictingFields, fieldViews } from '#source/domain/lot-evidence';
 import {
   compareWithNeighborhood,
@@ -55,12 +56,18 @@ import {
   recordRiskLevel,
   SaleObject,
 } from '#source/domain/record-reading';
-import { neededReviews, professionsToAsk, uncoveredSubjects } from '#source/domain/review';
+import {
+  neededReviews,
+  professionFor,
+  professionsToAsk,
+  reviewSubjects,
+  uncoveredSubjects,
+} from '#source/domain/review';
 import { needsFreshCheck, Occupancy, upcomingStages } from '#source/domain/sale-terms';
 import { evaluateScenario, missingInputs } from '#source/domain/scenario';
 import { annualizedReturn, scenarioCases } from '#source/domain/scenario-cases';
 import { monthsSensitivity, salePriceSensitivity } from '#source/domain/sensitivity';
-import { derivedTasks } from '#source/domain/tasks';
+import { derivedTasks, taskEffects } from '#source/domain/tasks';
 import { judgeLot, quickJudgment, Verdict, withRisk } from '#source/domain/verdict';
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: '' };
@@ -382,6 +389,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       ? breakEvenPoints(scenario, bidInCents)
       : bidLimitOnly(scenario, bidInCents, returnLimit),
     ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
+    checklist: opportunity.lot.saleType == null ? [] : checklist(opportunity.lot.saleType),
     checklistAnswers: answers,
     debtLine,
     debts,
@@ -400,6 +408,10 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     recordAlerts: alerts,
     recordRiskLevel: recordRiskLevel(alerts),
     returnCeilingInCents: returnLimit,
+    reviewOptions: reviewSubjects(opportunity.lot.saleType).map((subject) => ({
+      profession: professionFor(subject),
+      subject,
+    })),
     reviews,
     salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
     scenario: stored,
@@ -421,7 +433,14 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
       needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
       needsSaleTermsCheck: inputs.needsSaleTermsCheck,
       professionsToAsk: professionsToAsk(uncovered),
-    }),
+    }).map((task) => ({
+      effects: taskEffects(task),
+      isCritical: task.isCritical,
+      kind: task.kind,
+      subject: task.subject,
+      suggestedPersonId: task.suggestedPersonId,
+    })),
+    typedShareGapInBasisPoints: typedShareGap(domainMembers),
     uncoveredReviews: uncovered,
     upcomingStage: inputs.stages[0] ?? null,
     usesDefaultTarget: inputs.usesDefaultTarget,
@@ -542,6 +561,7 @@ export type LotAnalysis = {
   bidInCents: number;
   breakEven: BreakEvenPoints | null;
   ceilingInCents: number | null;
+  checklist: readonly ChecklistEntry[];
   checklistAnswers: readonly ChecklistAnswer[];
   debtLine: CostLine | null;
   debts: readonly StoredDebt[];
@@ -558,13 +578,15 @@ export type LotAnalysis = {
   recordAlerts: readonly AlertEntry[];
   recordRiskLevel: RiskLevel;
   returnCeilingInCents: number | null;
+  reviewOptions: readonly ReviewOption[];
   reviews: readonly StoredReview[];
   salePriceRows: readonly SensitivityRow[];
   scenario: StoredScenario;
   scenarioCases: readonly CaseRow[];
   stageJudgments: readonly StageJudgment[];
   stageWait: StageWait | null;
-  tasks: readonly Task[];
+  tasks: readonly AnalyzedTask[];
+  typedShareGapInBasisPoints: number;
   uncoveredReviews: readonly ReviewSubject[];
   upcomingStage: UpcomingStage | null;
   usesDefaultTarget: boolean;

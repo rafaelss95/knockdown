@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { SelectOption } from '#source/client/design-system/select';
 import type { ListingSuggestion } from '#source/domain/listing-reading';
 import type { Lot } from '#source/domain/lot';
+import type { LotLock } from '#source/domain/lot-edit';
 import { lookUpPostalCode } from '#source/client/api/places';
 import {
   copy,
@@ -31,7 +32,6 @@ import { useListingReading } from '#source/client/listing-reading';
 import { SaleType } from '#source/domain/diligence';
 import { ListingField } from '#source/domain/listing-reading';
 import { PropertyKind } from '#source/domain/lot';
-import { isLinkLocked, lockedLotFields } from '#source/domain/lot-edit';
 import { stateCodes } from '#source/domain/place';
 
 const POSTAL_CODE_LENGTH = 8;
@@ -106,7 +106,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
   const [facts, setFacts] = useState<LotFacts>(saved == null ? emptyFacts : factsOf(saved));
   const [sources, setSources] = useState<ReadingSources>(emptySources);
   const [entry, setEntry] = useState(saved == null ? LotEntry.LINK : LotEntry.READ);
-  const lockedFields = saved == null ? [] : lockedLotFields(saved);
+  const lockedFields = props.lock?.fields ?? [];
   const lockOf = (field: ListingField): string | null =>
     lockedFields.includes(field) ? copy.lot.lockedByImport : null;
   const chooseEntry = (next: LotEntry): void => {
@@ -241,7 +241,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         <>
           <LinkField
             defaultValue={saved?.link}
-            disabledReason={saved != null && isLinkLocked(saved) ? copy.lot.lockedByImport : null}
+            disabledReason={props.lock?.isLinkLocked === true ? copy.lot.lockedByImport : null}
             hint={copy.lot.linkHint}
             label={copy.lot.link}
             name="link"
@@ -553,6 +553,7 @@ type ReadingSources = Partial<Record<ListingField, string>>;
 
 type NewLotFieldsProps = {
   groupId: string;
+  lock?: LotLock | undefined;
   onLinkEntryChange?: ((isLinkEntry: boolean) => void) | undefined;
   saved?: Lot | null | undefined;
 };
