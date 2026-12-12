@@ -82,10 +82,10 @@ function ActiveLotActions(props: LotActionProps): ReactNode {
       <Button
         disabledReason={props.disabledReason}
         icon={KanbanIcon}
-        onClick={props.actions.handleClassify}
+        onClick={props.actions.handleMove}
         size={ButtonSize.SMALL}
       >
-        {copy.funnel.classify}
+        {copy.funnel.move}
       </Button>
       <Button
         disabledReason={props.disabledReason}

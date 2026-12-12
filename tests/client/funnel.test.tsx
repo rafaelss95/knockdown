@@ -5,7 +5,7 @@ import {
   copy,
   decisionRuleLabel,
   discardedByText,
-  classificationTitle,
+  moveLotsTitle,
   funnelColumnLabel,
   funnelRuleLabel,
   propertyKindLabel,
@@ -325,7 +325,7 @@ async function discardDialog(handle: HTMLElement): Promise<HTMLElement> {
   fireEvent.click(
     await screen.findByRole('menuitem', { name: funnelColumnLabel(FunnelColumn.DISCARDED) }),
   );
-  return loadedDialog(await screen.findByRole('dialog', { name: classificationTitle(1) }));
+  return loadedDialog(await screen.findByRole('dialog', { name: moveLotsTitle(1) }));
 }
 
 async function openedFunnel(): Promise<OpenedFunnel> {

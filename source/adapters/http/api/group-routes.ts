@@ -28,7 +28,7 @@ import { groupBids } from '#source/application/bids';
 import { buildDigest } from '#source/application/digest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
 import { settleTriage } from '#source/application/funnel-automation';
-import { activityFeed, classifyLots } from '#source/application/funnel-moves';
+import { activityFeed, moveLots } from '#source/application/funnel-moves';
 import { keptImportFileIds } from '#source/application/import-files';
 import {
   cancelInvitation,
@@ -71,7 +71,7 @@ import { listFilterFrom, pageNumberFrom } from '#source/contract/list-query';
 import { bodyOf } from '#source/contract/request-body';
 import {
   parseAssumptionsRequest,
-  parseClassifyRequest,
+  parseLotMoveRequest,
   parseListingReadingRequest,
   parseListSearchRequest,
   parseLotSelectionRequest,
@@ -100,7 +100,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.saveSearch, search),
   route(endpoints.archiveLots, archive),
   route(endpoints.restoreLots, restore),
-  route(endpoints.classifyLots, classify),
+  route(endpoints.moveLots, move),
   route(endpoints.listSearches, listSearches),
   route(endpoints.neighborhoods, neighborhoods),
   route(endpoints.readListing, listingReading),
@@ -379,9 +379,9 @@ async function restore(context: ApiContext): Promise<Response> {
   return jsonResponse(view);
 }
 
-async function classify(context: ApiContext): Promise<Response> {
-  const request = parseClassifyRequest(await jsonValue(context.request));
-  const view: SelectionResultView = await classifyLots(
+async function move(context: ApiContext): Promise<Response> {
+  const request = parseLotMoveRequest(await jsonValue(context.request));
+  const view: SelectionResultView = await moveLots(
     context.ports,
     context.actor,
     parameter(context, 'groupId'),

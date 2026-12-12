@@ -7,7 +7,7 @@ import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typo
 
 const SHOWN_LOT_COUNT = 3;
 
-export function ClassifiedLots(props: ClassifiedLotsProps): ReactNode {
+export function MovedLots(props: MovedLotsProps): ReactNode {
   return (
     <Stack gap={Space.SMALL}>
       <Paragraph size={TextSize.BODY} tone={TextTone.SOFT}>
@@ -31,7 +31,7 @@ export function LotNames(props: LotNamesProps): ReactNode {
   );
 }
 
-type ClassifiedLotsProps = { column: FunnelColumn; lots: readonly NamedLot[] };
+type MovedLotsProps = { column: FunnelColumn; lots: readonly NamedLot[] };
 
 type LotNamesProps = { lots: readonly NamedLot[] };
 

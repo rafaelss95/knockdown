@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { activityFeed, classifyLots, moveCard } from '#source/application/funnel-moves';
+import { activityFeed, moveLots, moveCard } from '#source/application/funnel-moves';
 import { archiveLots, restoreLots } from '#source/application/lot-archive';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
@@ -16,7 +16,7 @@ import { sampleLot } from '#tests/support/ports';
 
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;
-const CLASSIFY_ATTEMPT_COUNT = 2;
+const MOVE_ATTEMPT_COUNT = 2;
 const TOO_MANY_COUNT = 201;
 const links = { noticeLink: '', propertyRecordLink: '' };
 
@@ -99,7 +99,7 @@ test('keeps an archived lot still and out of moves until it is restored', async 
     new ValidationError([SelectionProblem.ARCHIVED]),
   );
   await expect(
-    classifyLots(ports, owner, groupId, {
+    moveLots(ports, owner, groupId, {
       opportunityIds: [lotId],
       reason: '',
       to: FunnelColumn.DILIGENCE,
@@ -117,7 +117,7 @@ test('moves the chosen lots to one column and keeps those already there', async 
   const [first = '', second = '', third = ''] = opportunityIds;
   await moveCard(ports, owner, third, FunnelColumn.IN_ANALYSIS, '');
   await expect(
-    classifyLots(ports, owner, groupId, {
+    moveLots(ports, owner, groupId, {
       opportunityIds: [first, second, third],
       reason: '',
       to: FunnelColumn.IN_ANALYSIS,
@@ -139,14 +139,14 @@ test('moves the chosen lots to one column and keeps those already there', async 
     isAutomatic: false,
   });
   const backward = { opportunityIds: [first, second], reason: ' ', to: FunnelColumn.DISCOVERED };
-  await expect(classifyLots(ports, owner, groupId, backward)).rejects.toEqual(
+  await expect(moveLots(ports, owner, groupId, backward)).rejects.toEqual(
     new ValidationError([ManualMoveProblem.REASON_REQUIRED]),
   );
   await expect(ports.opportunities.find(first)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
   await expect(
-    classifyLots(ports, owner, groupId, { ...backward, reason: 'Edital novo' }),
+    moveLots(ports, owner, groupId, { ...backward, reason: 'Edital novo' }),
   ).resolves.toEqual({ changedCount: 2, keptCount: 0 });
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.DISCOVERED,
@@ -189,9 +189,7 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
     .spyOn(ports.opportunities, 'moveCards')
     .mockRejectedValueOnce(new Error('database unavailable'));
   const request = { opportunityIds: [first, second], reason: '', to: FunnelColumn.IN_ANALYSIS };
-  await expect(classifyLots(ports, owner, groupId, request)).rejects.toThrow(
-    'database unavailable',
-  );
+  await expect(moveLots(ports, owner, groupId, request)).rejects.toThrow('database unavailable');
   const untouched = await Promise.all(
     [first, second].map(async (opportunityId) => ports.opportunities.find(opportunityId)),
   );
@@ -199,7 +197,7 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
     FunnelColumn.DISCOVERED,
     FunnelColumn.DISCOVERED,
   ]);
-  await classifyLots(ports, owner, groupId, request);
-  expect(moveCards).toHaveBeenCalledTimes(CLASSIFY_ATTEMPT_COUNT);
+  await moveLots(ports, owner, groupId, request);
+  expect(moveCards).toHaveBeenCalledTimes(MOVE_ATTEMPT_COUNT);
   expect(moveCards.mock.calls.at(-1)?.[0]).toHaveLength(request.opportunityIds.length);
 });

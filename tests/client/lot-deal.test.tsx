@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { castVote } from '#source/application/votes';
 import {
   bidProgressStatusLabel,
-  classificationTitle,
+  moveLotsTitle,
   copy,
   decisionSubjectLabel,
   outcomeLabel,
@@ -227,8 +227,8 @@ test('records a planned bid and moves the card by hand', async () => {
   });
   const move = await openDialog(
     panelSection(copy.funnel.stage),
-    copy.funnel.classify,
-    classificationTitle(1),
+    copy.funnel.move,
+    moveLotsTitle(1),
   );
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(

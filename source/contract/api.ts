@@ -156,7 +156,7 @@ export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
 
 export type ChecklistRequest = ChecklistAnswer;
 
-export type ClassifyRequest = LotSelectionRequest & MoveRequest;
+export type LotMoveRequest = LotSelectionRequest & MoveRequest;
 
 export type CostLineRequest = CostLine;
 

@@ -21,7 +21,7 @@ import type {
   RuleRequest,
   SearchRequest,
   SettingsView,
-  ClassifyRequest,
+  LotMoveRequest,
   SelectionResultView,
   InvitationsView,
   JoinedGroupView,
@@ -196,11 +196,11 @@ export async function archiveLots(
   return callApi(endpoints.archiveLots, { body: { opportunityIds }, parameters: { groupId } });
 }
 
-export async function classifyLots(
+export async function moveLots(
   groupId: string,
-  request: ClassifyRequest,
+  request: LotMoveRequest,
 ): Promise<SelectionResultView> {
-  return callApi(endpoints.classifyLots, { body: request, parameters: { groupId } });
+  return callApi(endpoints.moveLots, { body: request, parameters: { groupId } });
 }
 
 export async function restoreLots(

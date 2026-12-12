@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { lazy } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { moveCard } from '#source/client/api/lots';
-import { classificationTitle, copy, funnelColumnLabel } from '#source/client/copy';
+import { moveLotsTitle, copy, funnelColumnLabel } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { ArrowRightIcon } from '#source/client/design-system/icon';
@@ -41,9 +41,9 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         onSubmit={submit}
         problems={action.problems()}
         route="move"
-        title={classificationTitle(1)}
+        title={moveLotsTitle(1)}
         triggerIcon={ArrowRightIcon}
-        triggerLabel={copy.funnel.classify}
+        triggerLabel={copy.funnel.move}
         triggerSize={ButtonSize.SMALL}
       >
         <MoveFields current={current} />

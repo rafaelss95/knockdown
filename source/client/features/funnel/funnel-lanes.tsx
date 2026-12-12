@@ -11,7 +11,7 @@ import {
   lotNumberText,
   moveCardLabel,
   moveReasonLabel,
-  classificationTitle,
+  moveLotsTitle,
   funnelColumnLabel,
   verdictLabel,
 } from '#source/client/copy';
@@ -49,7 +49,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
-import { ClassifiedLots } from '#source/client/features/common/classified-lots';
+import { MovedLots } from '#source/client/features/common/moved-lots';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
 import { funnelLanes } from '#source/client/features/funnel/funnel-moves';
@@ -336,7 +336,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
         }
       }}
       route="move-reason"
-      title={classificationTitle(1)}
+      title={moveLotsTitle(1)}
     >
       <DialogForm
         actions={
@@ -354,7 +354,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
         onSubmit={submit}
       >
         {pending == null || item == null ? null : (
-          <ClassifiedLots
+          <MovedLots
             column={pending.to}
             lots={[{ id: item.opportunity.id, title: lotTitle(item.opportunity.lot) }]}
           />

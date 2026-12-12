@@ -7,7 +7,7 @@ import type {
   BidsView,
   ChecklistRequest,
   CitiesView,
-  ClassifyRequest,
+  LotMoveRequest,
   ComparableRequest,
   CostLineRequest,
   CreatedGroup,
@@ -65,7 +65,7 @@ import {
   parseBidRequest,
   parseBidProgressStatusRequest,
   parseChecklistRequest,
-  parseClassifyRequest,
+  parseLotMoveRequest,
   parseComparableRequest,
   parseCostLineRequest,
   parseDealMemberRequest,
@@ -141,9 +141,6 @@ export const endpoints = {
     parseShareModeRequest,
   ),
   cities: get<CitiesView>((schemas) => schemas.citiesViewSchema)('/api/states/:state/cities'),
-  classifyLots: post<ClassifyRequest, SelectionResultView>(
-    (schemas) => schemas.selectionResultSchema,
-  )('/api/groups/:groupId/classify', parseClassifyRequest),
   costsCsv: get<FileAnswer>(null)('/api/opportunities/:opportunityId/costs.csv'),
   createGroup: post<NewGroupRequest, CreatedGroup>((schemas) => schemas.createdGroupSchema)(
     '/api/groups',
@@ -196,6 +193,10 @@ export const endpoints = {
   moveCard: post<MoveRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/move',
     parseMoveRequest,
+  ),
+  moveLots: post<LotMoveRequest, SelectionResultView>((schemas) => schemas.selectionResultSchema)(
+    '/api/groups/:groupId/move',
+    parseLotMoveRequest,
   ),
   myInvitations: get<InvitationsView>((schemas) => schemas.invitationsViewSchema)(
     '/api/invitations',

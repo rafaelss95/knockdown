@@ -409,7 +409,6 @@ export const copy = {
   },
   funnel: {
     cardsMoved: 'Cards movidos',
-    classify: 'Classificar',
     columnRules: 'Regras por coluna',
     discardedAutomatically: 'Automático',
     discardedEmpty: 'Nenhum lote descartado',
@@ -426,6 +425,7 @@ export const copy = {
     laneTriage: 'A triar',
     lotMoved: 'Lote movido.',
     medianDecision: 'Tempo mediano da importação à decisão da triagem',
+    move: 'Mover',
     paused:
       'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
     pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
@@ -1458,7 +1458,7 @@ export function groupNamedText(name: string): string {
   return `Grupo ${name}`;
 }
 
-export function classifiedText(column: FunnelColumn, changedCount: number): string {
+export function movedLotsText(column: FunnelColumn, changedCount: number): string {
   const moved = changedCount === 1 ? '1 lote movido' : `${String(changedCount)} lotes movidos`;
   return `${moved} para ${funnelColumnLabel(column)}.`;
 }
@@ -1612,8 +1612,8 @@ export function archiveText(count: number): string {
   return `${question} Os lotes arquivados saem da lista e voltam quando alguém os desarquiva.`;
 }
 
-export function classificationTitle(count: number): string {
-  return count === 1 ? 'Classificar lote' : 'Classificar lotes';
+export function moveLotsTitle(count: number): string {
+  return count === 1 ? 'Mover lote' : 'Mover lotes';
 }
 
 export function destinationText(column: FunnelColumn, count: number): string {

@@ -3,7 +3,7 @@ import type {
   BidRequest,
   BidProgressStatusRequest,
   ChecklistRequest,
-  ClassifyRequest,
+  LotMoveRequest,
   ComparableRequest,
   CostLineRequest,
   DealMemberRequest,
@@ -338,7 +338,7 @@ export function parseLotSelectionRequest(value: unknown): LotSelectionRequest {
   return { opportunityIds };
 }
 
-export function parseClassifyRequest(value: unknown): ClassifyRequest {
+export function parseLotMoveRequest(value: unknown): LotMoveRequest {
   const { opportunityIds } = parseLotSelectionRequest(value);
   const { reason, to } = parseMoveRequest(value);
   return { opportunityIds, reason, to };

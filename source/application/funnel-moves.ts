@@ -54,11 +54,11 @@ export async function moveCard(
   return moveOpportunity(ports, actor, opportunity, { reason, to });
 }
 
-export async function classifyLots(
+export async function moveLots(
   ports: Ports,
   actor: Person,
   groupId: string,
-  request: ClassifyRequest,
+  request: LotMoveRequest,
 ): Promise<SelectionResult> {
   const selected = await selectedOpportunities(ports, actor, groupId, request.opportunityIds);
   const moving: Opportunity[] = [];
@@ -239,7 +239,7 @@ export const feedEntrySchema = object({
   opportunity: nullable(opportunitySchema),
 });
 
-type ClassifyRequest = RequestedMove & SelectionRequest;
+type LotMoveRequest = RequestedMove & SelectionRequest;
 
 type RequestedMove = { reason: string; to: FunnelColumn };
 

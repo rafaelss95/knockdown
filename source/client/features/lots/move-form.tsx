@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { NamedLot } from '#source/client/features/common/classified-lots';
+import type { NamedLot } from '#source/client/features/common/moved-lots';
 import type { FormSubmit } from '#source/client/forms';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { copy, funnelColumnLabel } from '#source/client/copy';
@@ -8,9 +8,9 @@ import { DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
-import { LotNames } from '#source/client/features/common/classified-lots';
+import { LotNames } from '#source/client/features/common/moved-lots';
 
-export function ClassifyForm(props: ClassifyFormProps): ReactNode {
+export function MoveForm(props: MoveFormProps): ReactNode {
   return (
     <DialogForm
       actions={
@@ -38,7 +38,7 @@ export function ClassifyForm(props: ClassifyFormProps): ReactNode {
   );
 }
 
-type ClassifyFormProps = {
+type MoveFormProps = {
   columns: readonly FunnelColumn[];
   isBusy: boolean;
   lots: readonly NamedLot[];

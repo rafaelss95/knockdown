@@ -3,14 +3,14 @@ import { lazy, useState } from 'react';
 import type { FormSubmit } from '#source/client/forms';
 import type { SelectionResultView } from '#source/contract/api';
 import type { OpportunityListItem } from '#source/contract/shared';
-import { archiveLots, classifyLots, restoreLots } from '#source/client/api/groups';
+import { archiveLots, moveLots, restoreLots } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
 import {
   archivedDoneText,
   archiveText,
   archiveTitle,
-  classificationTitle,
-  classifiedText,
+  moveLotsTitle,
+  movedLotsText,
   copy,
   lotActionsLabel,
   restoredDoneText,
@@ -27,24 +27,22 @@ import {
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { enumValue } from '#source/client/enums';
-import { LotNames } from '#source/client/features/common/classified-lots';
+import { LotNames } from '#source/client/features/common/moved-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { FunnelColumn } from '#source/domain/funnel';
 
-const ClassifyForm = lazy(async () =>
-  import('#source/client/features/lots/classify-form').then((module) => ({
-    default: module.ClassifyForm,
-  })),
+const MoveForm = lazy(async () =>
+  import('#source/client/features/lots/move-form').then((module) => ({ default: module.MoveForm })),
 );
 
 export enum LotAction {
   ARCHIVE = 'archive',
-  CLASSIFY = 'classify',
+  MOVE = 'move',
   RESTORE = 'restore',
 }
 
-const classifyColumns = [
+const moveColumns = [
   FunnelColumn.DISCOVERED,
   FunnelColumn.IN_ANALYSIS,
   FunnelColumn.DILIGENCE,
@@ -59,7 +57,7 @@ export function useLotActions(
   const notify = useNotify();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [busyAction, setBusyAction] = useState<LotAction | null>(null);
-  const [isClassifying, setIsClassifying] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
   const [isArchiveAsked, setIsArchiveAsked] = useState(false);
   const opportunityIds = items.map((item) => item.opportunity.id);
   const lots = items.map((item) => ({
@@ -76,7 +74,7 @@ export function useLotActions(
     try {
       const result = await send();
       setProblems([]);
-      setIsClassifying(false);
+      setIsMoving(false);
       notify(doneText(result.changedCount));
       target.onDone();
       return true;
@@ -87,11 +85,11 @@ export function useLotActions(
       setBusyAction(null);
     }
   };
-  const classify = async (to: FunnelColumn, reason: string): Promise<void> => {
+  const move = async (to: FunnelColumn, reason: string): Promise<void> => {
     await run(
-      LotAction.CLASSIFY,
-      async () => classifyLots(target.groupId, { opportunityIds, reason, to }),
-      (count) => classifiedText(to, count),
+      LotAction.MOVE,
+      async () => moveLots(target.groupId, { opportunityIds, reason, to }),
+      (count) => movedLotsText(to, count),
     );
   };
   const archive = async (): Promise<boolean> =>
@@ -100,18 +98,18 @@ export function useLotActions(
       async () => archiveLots(target.groupId, opportunityIds),
       archivedDoneText,
     );
-  const submitClassification = async (event: FormSubmit): Promise<void> => {
+  const submitMove = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    const to = enumValue(classifyColumns, formText(form, 'to'));
+    const to = enumValue(moveColumns, formText(form, 'to'));
     if (to == null) {
       setProblems(['column']);
       return;
     }
-    await classify(to, formText(form, 'reason'));
+    await move(to, formText(form, 'reason'));
   };
   const feedback = (
     <>
-      {isClassifying ? null : <ProblemList problems={problems} />}
+      {isMoving ? null : <ProblemList problems={problems} />}
       <AlertDialog
         isBusy={busyAction === LotAction.ARCHIVE}
         isOpen={isArchiveAsked}
@@ -131,26 +129,26 @@ export function useLotActions(
         <LotNames lots={lots} />
       </AlertDialog>
       <Dialog
-        isOpen={isClassifying}
+        isOpen={isMoving}
         onOpenChange={(isOpen) => {
           if (!isOpen) {
-            setIsClassifying(false);
+            setIsMoving(false);
             setProblems([]);
           }
         }}
-        route="classify"
-        title={classificationTitle(items.length)}
+        route="move"
+        title={moveLotsTitle(items.length)}
       >
-        <ClassifyForm
-          columns={classifyColumns.filter(
+        <MoveForm
+          columns={moveColumns.filter(
             (column) => items.length > 1 || column !== items[0]?.opportunity.funnelColumn,
           )}
-          isBusy={busyAction === LotAction.CLASSIFY}
+          isBusy={busyAction === LotAction.MOVE}
           lots={lots}
           onCancel={() => {
-            setIsClassifying(false);
+            setIsMoving(false);
           }}
-          onSubmit={submitClassification}
+          onSubmit={submitMove}
           problems={problems}
         />
       </Dialog>
@@ -162,9 +160,9 @@ export function useLotActions(
     handleArchive: () => {
       setIsArchiveAsked(true);
     },
-    handleClassify: () => {
+    handleMove: () => {
       setProblems([]);
-      setIsClassifying(true);
+      setIsMoving(true);
     },
     handleRestore: () => {
       void run(
@@ -188,8 +186,8 @@ export function LotMenu(props: LotMenuProps): ReactNode {
         tooltip={copy.lot.actions}
       >
         {item.archive == null ? (
-          <MenuAction icon={KanbanIcon} onClick={actions.handleClassify}>
-            {copy.funnel.classify}
+          <MenuAction icon={KanbanIcon} onClick={actions.handleMove}>
+            {copy.funnel.move}
           </MenuAction>
         ) : null}
         {item.archive == null ? (
@@ -211,7 +209,7 @@ export type LotActions = {
   busyAction: LotAction | null;
   feedback: ReactNode;
   handleArchive: () => void;
-  handleClassify: () => void;
+  handleMove: () => void;
   handleRestore: () => void;
 };
 

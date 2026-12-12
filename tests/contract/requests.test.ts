@@ -3,7 +3,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { allEndpoints, endpoints, HttpMethod } from '#source/contract/endpoints';
 import { carriedProblems } from '#source/contract/request-body';
 import {
-  parseClassifyRequest,
+  parseLotMoveRequest,
   parseDebtRequest,
   parseDisplayNameRequest,
   parseEmptyRequest,
@@ -92,7 +92,7 @@ test('reads a selection of lots and a column for them before anything is sent', 
     opportunityIds: ['lot-1', 'lot-2'],
   });
   expect(
-    parseClassifyRequest({ opportunityIds: ['lot-1'], reason: ' Edital novo ', to: 'diligence' }),
+    parseLotMoveRequest({ opportunityIds: ['lot-1'], reason: ' Edital novo ', to: 'diligence' }),
   ).toEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: FunnelColumn.DILIGENCE });
   expect(() => parseLotSelectionRequest({ opportunityIds: [] })).toThrow(
     new ValidationError([SelectionProblem.SELECTION]),
@@ -100,7 +100,7 @@ test('reads a selection of lots and a column for them before anything is sent', 
   expect(() => parseLotSelectionRequest({ opportunityIds: ['lot-1', ' lot-1'] })).toThrow(
     new ValidationError([SelectionProblem.SELECTION]),
   );
-  expect(() => parseClassifyRequest({ opportunityIds: ['lot-1'], to: 'nowhere' })).toThrow(
+  expect(() => parseLotMoveRequest({ opportunityIds: ['lot-1'], to: 'nowhere' })).toThrow(
     new ValidationError(['column']),
   );
 });

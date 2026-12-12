@@ -8,8 +8,8 @@ import {
   archivedDoneText,
   archiveText,
   archiveTitle,
-  classificationTitle,
-  classifiedText,
+  moveLotsTitle,
+  movedLotsText,
   copy,
   lotActionsLabel,
   lotOrderLabel,
@@ -128,7 +128,7 @@ test('asks for the link when Salvar of the lot dialog is pressed early', async (
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('lists each lot with its facts, its ruler, and a menu that classifies and archives it', async () => {
+test('lists each lot with its facts, its ruler, and a menu that moves and archives it', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const opportunityId = await newLot(worker, groupId);
@@ -143,14 +143,14 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const menuName = lotActionsLabel(`Casa · ${sampleStreetAddress}`);
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.classify }));
-  const classification = await loadedDialog(
-    await screen.findByRole('dialog', { name: classificationTitle(1) }),
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.move }));
+  const moveDialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: moveLotsTitle(1) }),
   );
-  expect(within(classification).getByRole('listitem')).toHaveTextContent(
+  expect(within(moveDialog).getByRole('listitem')).toHaveTextContent(
     `Casa · ${sampleStreetAddress}`,
   );
-  const stage = within(classification).getByLabelText(copy.funnel.stage);
+  const stage = within(moveDialog).getByLabelText(copy.funnel.stage);
   fireEvent.click(stage);
   await expect(
     screen.findByRole('option', { name: funnelColumnLabel(FunnelColumn.IN_ANALYSIS) }),
@@ -160,9 +160,9 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
   ).toBeNull();
   fireEvent.keyDown(stage, { key: 'Escape' });
   await chooseOption(stage, funnelColumnLabel(FunnelColumn.IN_ANALYSIS));
-  fireEvent.click(within(classification).getByRole('button', { name: copy.action.save }));
+  fireEvent.click(within(moveDialog).getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByText(classifiedText(FunnelColumn.IN_ANALYSIS, 1)),
+    screen.findByText(movedLotsText(FunnelColumn.IN_ANALYSIS, 1)),
   ).resolves.toBeVisible();
   const refreshed = await screen.findByRole('button', { name: menuName });
   fireEvent.click(refreshed);
@@ -173,7 +173,7 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText(archivedDoneText(1))).resolves.toBeVisible();
   expect(worker.requests.filter((request) => request.startsWith('POST'))).toEqual([
-    `POST /api/groups/${groupId}/classify`,
+    `POST /api/groups/${groupId}/move`,
     `POST /api/groups/${groupId}/archive`,
   ]);
 });

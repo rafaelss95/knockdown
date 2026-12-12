@@ -6,8 +6,8 @@ import { signIn } from '#source/application/people';
 import {
   archiveTitle,
   lotActionsLabel,
-  classificationTitle,
-  classifiedText,
+  moveLotsTitle,
+  movedLotsText,
   copy,
   lotStatusLabel,
   funnelColumnLabel,
@@ -59,10 +59,10 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
   return screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
 }
 
-async function classifyChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.funnel.classify }));
+async function moveChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.funnel.move }));
   const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: classificationTitle(chosenCount) }),
+    await screen.findByRole('dialog', { name: moveLotsTitle(chosenCount) }),
   );
   await chooseOption(within(dialog).getByLabelText(copy.funnel.stage), funnelColumnLabel(column));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
@@ -108,7 +108,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  await classifyChosen(CHOSEN_PAIR_COUNT, FunnelColumn.DILIGENCE);
+  await moveChosen(CHOSEN_PAIR_COUNT, FunnelColumn.DILIGENCE);
   await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryByText(/selecionados?$/u)).toBeNull();
@@ -117,12 +117,12 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(FunnelColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(lotCheck(third));
-  await classifyChosen(1, FunnelColumn.DILIGENCE);
-  await expect(screen.findByText(classifiedText(FunnelColumn.DILIGENCE, 1))).resolves.toBeVisible();
+  await moveChosen(1, FunnelColumn.DILIGENCE);
+  await expect(screen.findByText(movedLotsText(FunnelColumn.DILIGENCE, 1))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, third)).resolves.toBe(FunnelColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(await shownLotCheck(first));
-  const dialog = await classifyChosen(1, FunnelColumn.DISCOVERED);
+  const dialog = await moveChosen(1, FunnelColumn.DISCOVERED);
   await expect(within(dialog).findByText(problemText('reason-required'))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DILIGENCE);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
@@ -165,9 +165,9 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(lotCheck(first));
   expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
-  expect(within(selectionBar()).queryByRole('button', { name: copy.funnel.classify })).toBeNull();
+  expect(within(selectionBar()).queryByRole('button', { name: copy.funnel.move })).toBeNull();
   fireEvent.click(lotCheck(third));
-  for (const name of [copy.action.archive, copy.funnel.classify]) {
+  for (const name of [copy.action.archive, copy.funnel.move]) {
     expect(within(selectionBar()).getByRole('button', { name })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -193,7 +193,7 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     'true',
   );
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  for (const name of [copy.action.archive, copy.funnel.classify]) {
+  for (const name of [copy.action.archive, copy.funnel.move]) {
     expect(within(selectionBar()).queryByRole('button', { name })).toBeNull();
   }
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
@@ -213,7 +213,7 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
   ).toBeNull();
-  for (const name of [copy.action.archive, copy.funnel.classify]) {
+  for (const name of [copy.action.archive, copy.funnel.move]) {
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
@@ -265,7 +265,7 @@ test('shows the problem when the lots cannot be archived', async () => {
   const [first = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
   await archivedDirectly({ archivedAt: '2026-12-11T07:00:00.000Z', groupId, ports, street: first });
-  await classifyChosen(1, FunnelColumn.DILIGENCE);
+  await moveChosen(1, FunnelColumn.DILIGENCE);
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
 
