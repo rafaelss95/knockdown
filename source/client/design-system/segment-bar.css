@@ -1,0 +1,35 @@
+.segment-bar[data-size="small"] {
+  display: block;
+  height: 0.375rem;
+  width: 100%;
+}
+
+.segment-bar-part[data-tone="accent"] {
+  fill: var(--color-amber);
+}
+
+.segment-bar-part[data-tone="neutral"] {
+  fill: var(--color-control);
+}
+
+.segment-bar-part[data-tone="success"] {
+  fill: var(--color-success-background);
+}
+
+.segment-bar-part[data-tone="danger"] {
+  fill: var(--color-danger-background);
+}
+
+.segment-bar-mark {
+  fill: var(--color-text);
+}
+
+.segment-bar {
+  border-radius: var(--radius-control);
+  display: block;
+  width: 100%;
+}
+
+.segment-bar[data-size="large"] {
+  height: 2.5rem;
+}

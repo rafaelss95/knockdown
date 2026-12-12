@@ -1,0 +1,18 @@
+.icon {
+  fill: none;
+  flex: none;
+  height: 0.875rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 0.875rem;
+}
+
+.icon[data-tone="highlight"] {
+  color: var(--color-amber);
+}
+
+.icon[data-tone="soft"] {
+  color: var(--color-text-soft);
+}

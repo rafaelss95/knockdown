@@ -1,0 +1,25 @@
+.tooltip-positioner {
+  z-index: 60;
+}
+
+.tooltip {
+  background: var(--color-tooltip);
+  border-radius: 0.375rem;
+  box-shadow: 0 0.25rem 0.75rem var(--color-shadow);
+  color: var(--color-on-tooltip);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--motion-quick) ease-out, transform var(--motion-quick) ease-out;
+}
+
+.tooltip[data-starting-style],
+.tooltip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.tooltip[data-instant] {
+  transition: none;
+}

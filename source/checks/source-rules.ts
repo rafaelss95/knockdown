@@ -9,6 +9,11 @@ import {
 import { breakpointProblems, deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
+import {
+  clientStyleEntryPath,
+  clientStyleText,
+  styleEntryProblems,
+} from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
 import { customPropertyOrderProblems, propertyOrderProblems } from '#source/checks/css-order-rules';
@@ -32,6 +37,7 @@ import {
   isPackageJsonFile,
   isTypeScriptSourceFile,
 } from '#source/checks/file-kinds';
+import { fileSizeProblems } from '#source/checks/file-size-rules';
 import { filenameProblems } from '#source/checks/filename-rules';
 import { listFiles } from '#source/checks/files';
 import { hoverTransformProblems } from '#source/checks/hover-transform-rules';
@@ -84,6 +90,13 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...siteStylesheetConventionProblems(root));
   problems.push(...identifierProblems(root));
   problems.push(...statusNamingProblems(root));
+  problems.push(...hoverTransformProblems(clientStyleEntryPath(), clientStyleText(root)));
+  problems.push(
+    ...styleEntryProblems(
+      root,
+      listFiles(root).filter((filePath) => isClientStylesheet(filePath)),
+    ),
+  );
   problems.push(...folderDepthProblems(root));
   for (const filePath of listFiles(root)) {
     const text = readFileSync(filePath, 'utf8');
@@ -98,6 +111,7 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...importExtensionProblems(filePath, text));
     }
     problems.push(...abbreviationProblems(filePath, text));
+    problems.push(...fileSizeProblems(filePath, text));
     problems.push(...deviceWordProblems(filePath, text));
     problems.push(...lazyRouteProblems(filePath, text));
     problems.push(...blankLineAfterImportProblems(filePath, text));
@@ -138,7 +152,6 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...cssSpacingProblems(filePath, text));
       problems.push(...breakpointProblems(filePath, text));
       problems.push(...pressProblems(filePath, text));
-      problems.push(...hoverTransformProblems(filePath, text));
       problems.push(...customPropertyOrderProblems(filePath, text));
       problems.push(...propertyOrderProblems(filePath, text));
       problems.push(...typeScaleProblems(filePath, text));

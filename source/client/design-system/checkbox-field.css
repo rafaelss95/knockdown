@@ -1,0 +1,71 @@
+.checkbox:focus-visible {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+.check-field {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.check-label {
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: var(--font-size-body);
+  transition: transform: var(--motion-press) var(--ease-press);
+}
+
+.check-label:active {
+  transform: scale(0.98);
+}
+
+.checkbox {
+  align-items: center;
+  background: transparent;
+  border: 0.0625rem solid var(--color-control);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  height: 0.875rem;
+  justify-content: center;
+  padding: 0;
+  transition:
+    background var(--motion-quick) ease-out,
+    border-color var(--motion-quick) ease-out;
+  width: 0.875rem;
+  transition: transform: var(--motion-press) var(--ease-press);
+}
+
+.checkbox:active {
+  transform: scale(0.9);
+}
+
+.checkbox {
+  border-radius: 0.1875rem;
+}
+
+.checkbox[data-checked] {
+  background: var(--color-button);
+  border-color: var(--color-button);
+}
+
+.checkbox-mark {
+  color: var(--color-on-button);
+  display: inline-flex;
+  transition:
+    opacity var(--motion-quick) ease-out,
+    transform var(--motion-quick) ease-out;
+}
+
+.checkbox-mark .icon {
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.checkbox-mark[data-starting-style],
+.checkbox-mark[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.5);
+}

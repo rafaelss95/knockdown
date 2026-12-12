@@ -1,0 +1,105 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field label {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-small);
+}
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  max-width: 100%;
+  min-height: 2.25rem;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+}
+
+.field textarea {
+  min-height: 4rem;
+  resize: vertical;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.field-label {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.field-control {
+  background: transparent;
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  box-sizing: border-box;
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--font-size-medium);
+  min-height: 2.25rem;
+  min-width: 0;
+  padding: 0 0.75rem;
+  transition: border-color var(--motion-quick) ease-out;
+  width: 100%;
+}
+
+.field-control[type="date"],
+.field-control[type="time"] {
+  appearance: none;
+  display: flex;
+  height: 2.25rem;
+  line-height: normal;
+}
+
+textarea.field-control {
+  min-height: 4.5rem;
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+}
+
+.field-control::placeholder {
+  color: var(--color-text-faint);
+}
+
+.field-control:hover {
+  border-color: var(--color-text-soft);
+}
+
+.field-control:focus-visible {
+  border-color: var(--color-focus);
+  outline: 0.0625rem solid var(--color-focus);
+  outline-offset: -0.125rem;
+}
+
+.field-hint {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-small);
+}
+
+.field-value {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+}
+
+.disabled-control {
+  cursor: not-allowed;
+  display: flex;
+  flex-direction: column;
+}
+
+.disabled-control .field-control,
+.disabled-control .select-trigger {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+  pointer-events: none;
+}

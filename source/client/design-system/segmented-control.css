@@ -1,0 +1,7 @@
+.segmented {
+  border: 0.0625rem solid var(--color-line);
+  border-radius: var(--radius-chip);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+}

@@ -1,0 +1,106 @@
+.page-header {
+  box-sizing: border-box;
+}
+
+.page-header {
+  align-items: end;
+  column-gap: 1rem;
+  display: grid;
+  grid-template-areas:
+    "breadcrumb breadcrumb"
+    "title actions"
+    "subtitle actions"
+    "details details";
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.25rem;
+}
+
+.page-title {
+  grid-area: title;
+}
+
+.page-subtitle {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-medium);
+  grid-area: subtitle;
+}
+
+.page-details {
+  grid-area: details;
+}
+
+.page-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  grid-area: actions;
+  justify-content: flex-end;
+}
+
+.page-header > .account-button {
+  display: none;
+}
+
+.page-header[data-size="compact"] .page-title {
+  font-size: var(--font-size-display);
+  letter-spacing: -0.04375rem;
+}
+
+.page-header[data-size="compact"] {
+  align-items: start;
+}
+
+@media (--small-screen) {
+  .page-header {
+    align-items: center;
+    background: var(--color-background);
+    border-bottom: 0.0625rem solid var(--color-line);
+    column-gap: 0.5rem;
+    grid-template-areas:
+      "breadcrumb breadcrumb"
+      "title account"
+      "subtitle subtitle"
+      "actions actions"
+      "details details";
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin: 0 calc(-1 * var(--space-gutter));
+    padding: 0.5rem var(--space-gutter) 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .page-title {
+    font-size: var(--font-size-display);
+    letter-spacing: 0;
+  }
+
+  .page-subtitle {
+    font-size: var(--font-size-medium);
+  }
+
+  .page-header > .account-button {
+    display: none;
+  }
+
+  .page-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .page-actions:empty {
+    display: none;
+  }
+
+  .page-header .avatar {
+    background: transparent;
+    border: 0.0625rem solid var(--color-control);
+  }
+
+  .page-header .account-panel {
+    position: fixed;
+    right: var(--space-gutter);
+    top: 3.5rem;
+    width: calc(100vw - 2 * var(--space-gutter));
+  }
+}

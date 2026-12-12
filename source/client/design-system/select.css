@@ -1,0 +1,194 @@
+.select-trigger[data-look="chip"][data-active] {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.select-trigger:hover {
+  border-color: var(--color-text-soft);
+}
+
+.select-trigger:focus-visible {
+  border-color: var(--color-focus);
+  outline: 0.0625rem solid var(--color-focus);
+  outline-offset: -0.125rem;
+}
+
+.select-trigger {
+  align-items: center;
+  background: transparent;
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  box-sizing: border-box;
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--font-text);
+  font-size: var(--font-size-medium);
+  gap: 0.5rem;
+  height: 2.25rem;
+  justify-content: space-between;
+  padding: 0 0.75rem;
+  text-align: left;
+  transition:
+    border-color var(--motion-quick) ease-out,
+    background var(--motion-quick) ease-out,
+    transform var(--motion-press) var(--ease-press);
+  width: 100%;
+}
+
+.select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-value[data-placeholder] {
+  color: var(--color-text-faint);
+}
+
+.select-icon {
+  color: var(--color-muted);
+  display: inline-flex;
+  flex: none;
+  transition: transform var(--motion-quick) ease-out;
+}
+
+.select-icon .icon {
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.select-trigger[data-popup-open] .select-icon {
+  transform: rotate(180deg);
+}
+
+.select-trigger[data-look="inline"] {
+  border: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  gap: 0.375rem;
+  height: auto;
+  padding: 0.25rem 0;
+  width: auto;
+}
+
+.select-trigger[data-look="chip"] {
+  border-color: transparent;
+  border-radius: var(--radius-chip);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  gap: 0.375rem;
+  height: auto;
+  padding: 0.375rem 0.5625rem;
+  width: auto;
+}
+
+.select-trigger[data-look="chip"]:hover,
+.select-trigger[data-look="chip"][data-popup-open] {
+  background: var(--color-neutral-100);
+}
+
+.select-trigger[data-look="inline"] .select-icon,
+.select-trigger[data-look="chip"] .select-icon {
+  color: var(--color-control);
+}
+
+.select-trigger[data-look="inline"] .icon,
+.select-trigger[data-look="chip"] .icon {
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.select-positioner {
+  outline: 0;
+  z-index: 60;
+}
+
+.select-list {
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0.5rem 1.25rem var(--color-shadow);
+  box-sizing: border-box;
+  max-height: min(20rem, var(--available-height));
+  min-width: var(--anchor-width);
+  outline: 0;
+  overflow-y: auto;
+  padding: 0.25rem;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--motion-quick) ease-out,
+    transform var(--motion-quick) ease-out;
+}
+
+.select-list[data-starting-style],
+.select-list[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-0.25rem) scale(0.97);
+}
+
+.select-option {
+  align-items: center;
+  border-radius: var(--radius-chip);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--font-size-medium);
+  gap: 0.75rem;
+  justify-content: space-between;
+  outline: 0;
+  padding: 0.5rem 0.625rem;
+  transition: background var(--motion-press) ease-out, transform: var(--motion-press) var(--ease-press);
+}
+
+.select-option:active {
+  transform: scale(0.98);
+}
+
+.select-option[data-highlighted] {
+  background: var(--color-neutral-100);
+}
+
+.select-option[data-selected] {
+  font-weight: 600;
+}
+
+.select-option[data-kind="multiple"] {
+  justify-content: flex-start;
+}
+
+.select-box {
+  align-items: center;
+  border: 0.0625rem solid var(--color-control);
+  border-radius: 0.1875rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  height: 0.875rem;
+  justify-content: center;
+  transition: background var(--motion-quick) ease-out, border-color var(--motion-quick) ease-out;
+  width: 0.875rem;
+}
+
+.select-option[data-selected] .select-box {
+  background: var(--color-button);
+  border-color: var(--color-button);
+}
+
+.select-box-mark {
+  color: var(--color-on-button);
+  display: inline-flex;
+}
+
+.select-box-mark .icon {
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.select-trigger:active {
+  transform: scale(0.98);
+}

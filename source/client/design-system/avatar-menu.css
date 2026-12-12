@@ -1,0 +1,42 @@
+.account-button {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-avatar);
+  cursor: pointer;
+  display: block;
+  padding: 0;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
+}
+
+.account-panel {
+  border-radius: var(--radius-control);
+  gap: 0.625rem;
+  padding: 0.75rem;
+  width: 17.5rem;
+}
+
+.account-identity {
+  align-items: center;
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.account-name {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.account-names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.0625rem;
+  min-width: 0;
+}
+
+.account-button:active {
+  transform: scale(0.95);
+}

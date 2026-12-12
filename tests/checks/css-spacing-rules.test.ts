@@ -27,4 +27,12 @@ describe('cSS spacing rules', () => {
     ].join('\n');
     expect(cssSpacingProblems('Header.astro', source)).toEqual([]);
   });
+  test('lists statements line by line and keeps a blank line before the next rule', () => {
+    const listed = ['@import "#source/a.css";', '@import "#source/b.css";', ''].join('\n');
+    expect(cssSpacingProblems('main.css', listed)).toEqual([]);
+    const spread = ['@import "#source/a.css";', '', '@import "#source/b.css";', ''].join('\n');
+    expect(cssSpacingProblems('main.css', spread)).toHaveLength(1);
+    const glued = ['@custom-media --small (max-width: 1rem);', '.a {', '  color: red;', '}', ''];
+    expect(cssSpacingProblems('main.css', glued.join('\n'))).toHaveLength(1);
+  });
 });

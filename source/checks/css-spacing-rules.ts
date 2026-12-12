@@ -6,6 +6,7 @@ enum Kind {
   COMMENT = 'comment',
   DECLARATION = 'declaration',
   RULE = 'rule',
+  STATEMENT = 'statement',
 }
 
 enum GapMode {
@@ -96,6 +97,25 @@ function gapMode(
     case Kind.COMMENT:
     case Kind.DECLARATION:
       return GapMode.KEEP;
+    case Kind.STATEMENT:
+      return statementGapMode(isNested, hasSeenChild, previousKind);
+  }
+}
+
+function statementGapMode(
+  isNested: boolean,
+  hasSeenChild: boolean,
+  previousKind: Kind | null,
+): GapMode {
+  switch (previousKind) {
+    case Kind.STATEMENT:
+      return GapMode.NONE;
+    case Kind.AT_RULE:
+    case Kind.COMMENT:
+    case Kind.DECLARATION:
+    case Kind.RULE:
+    case null:
+      return blockGapMode(isNested, hasSeenChild, previousKind);
   }
 }
 
@@ -111,6 +131,7 @@ function blockGapMode(
     case Kind.AT_RULE:
     case Kind.DECLARATION:
     case Kind.RULE:
+    case Kind.STATEMENT:
     case null:
       return isNested && !hasSeenChild ? GapMode.NONE : GapMode.ONE;
     case Kind.COMMENT:
@@ -179,7 +200,7 @@ function readNode(text: string, index: number): Parsed {
   return {
     end,
     hasBlock: false,
-    kind: text.charAt(index) === '@' ? Kind.AT_RULE : Kind.DECLARATION,
+    kind: text.charAt(index) === '@' ? Kind.STATEMENT : Kind.DECLARATION,
     start: index,
   };
 }

@@ -1,0 +1,15 @@
+.fill-mark {
+  border: 0.075rem solid var(--color-control);
+  flex: none;
+  height: 0.5625rem;
+  width: 0.5625rem;
+}
+
+.fill-mark[data-level="full"] {
+  background: var(--color-text-soft);
+  border-color: var(--color-text-soft);
+}
+
+.fill-mark[data-level="half"] {
+  background: linear-gradient(90deg, var(--color-text-soft) 50%, transparent 50%);
+}

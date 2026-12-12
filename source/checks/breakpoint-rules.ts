@@ -6,6 +6,7 @@ const customMediaDefinitions = [
   '@custom-media --medium-screen (max-width: 79.9375rem);',
   '@custom-media --large-screen (min-width: 80rem);',
 ] as const;
+const BREAKPOINTS_PATH = join('source', 'client', 'styles', 'breakpoints.css');
 const devicePattern = /celular|desktop|laptop|mobile|phone|tablet/giu;
 const codeFolders = [`${sep}source${sep}`, `${sep}tests${sep}`] as const;
 const ruleFolders = [`${sep}source${sep}checks${sep}`, `${sep}tests${sep}checks${sep}`] as const;
@@ -30,14 +31,18 @@ export function deviceWordProblems(filePath: string, text: string): readonly str
 }
 
 export function breakpointProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.endsWith(join('source', 'client', 'main.css'))) {
+  if (!isCssFile(filePath)) {
     return [];
   }
   const problems: string[] = [];
-  for (const definition of customMediaDefinitions) {
-    if (!text.includes(definition)) {
-      problems.push(`${filePath} must define ${definition}`);
+  if (filePath.endsWith(BREAKPOINTS_PATH)) {
+    for (const definition of customMediaDefinitions) {
+      if (!text.includes(definition)) {
+        problems.push(`${filePath} must define ${definition}`);
+      }
     }
+  } else if (text.includes('@custom-media')) {
+    problems.push(`${filePath} defines a breakpoint; keep them all in ${BREAKPOINTS_PATH}`);
   }
   for (const [raw, name] of forbiddenRawMedia) {
     if (text.includes(raw)) {

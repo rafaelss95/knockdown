@@ -1,0 +1,355 @@
+.dialog-backdrop,
+.sheet-backdrop {
+  background: var(--color-overlay);
+  inset: 0;
+  position: fixed;
+  transition: opacity 200ms ease-out;
+  z-index: 50;
+}
+
+.dialog-backdrop[data-starting-style],
+.dialog-backdrop[data-ending-style],
+.sheet-backdrop[data-starting-style],
+.sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.dialog-viewport,
+.sheet-viewport {
+  display: flex;
+  inset: 0;
+  position: fixed;
+  z-index: 51;
+}
+
+.dialog-viewport {
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  padding: 5rem 1.25rem 2rem;
+}
+
+.sheet-viewport {
+  justify-content: flex-end;
+}
+
+.dialog,
+.side-sheet {
+  background: var(--color-dialog);
+  box-shadow: 0 1rem 2.5rem var(--color-shadow);
+  box-sizing: border-box;
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  outline: 0;
+}
+
+.dialog {
+  border-radius: 1rem;
+  max-height: calc(100vh - 7rem);
+  max-width: 100%;
+  padding: 1.5rem 0 1rem;
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+  width: 42.5rem;
+}
+
+.dialog[data-look="alert"] {
+  border-radius: 1rem;
+  max-height: 100%;
+  padding: 1.5rem 0 1.25rem;
+  transform: none;
+  width: 26rem;
+}
+
+.dialog[data-look="alert"]::before {
+  content: none;
+}
+
+.dialog[data-look="alert"][data-starting-style],
+.dialog[data-look="alert"][data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.dialog-backdrop[data-look="alert"] {
+  z-index: 51;
+}
+
+.dialog-viewport[data-look="alert"] {
+  align-items: center;
+  padding: 1.25rem;
+}
+
+.dialog[data-starting-style],
+.dialog[data-ending-style] {
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.98);
+}
+
+.side-sheet {
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+  transform: translateX(var(--drawer-swipe-movement-x));
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  width: 23.75rem;
+}
+
+.side-sheet[data-starting-style],
+.side-sheet[data-ending-style] {
+  transform: translateX(100%);
+}
+
+.sheet-viewport[data-side="left"] {
+  justify-content: flex-start;
+}
+
+.side-sheet[data-side="left"][data-starting-style],
+.side-sheet[data-side="left"][data-ending-style] {
+  transform: translateX(-100%);
+}
+
+.side-sheet > .dialog-head {
+  flex: none;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.sheet-content > .form[data-look="sheet"] {
+  height: 100%;
+}
+
+.side-sheet[data-layout="footer"] .sheet-content {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  padding: 0;
+}
+
+.sheet-form-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 1rem;
+  position: relative;
+}
+
+.sheet-form-actions {
+  align-self: stretch;
+  background: var(--color-background);
+  border-top: 0.0625rem solid var(--color-line);
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0.75rem 1.5rem 1.25rem;
+}
+
+.side-sheet[data-swiping] {
+  transition: none;
+}
+
+.sheet-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-bottom: 1.5rem;
+}
+
+.dialog-head {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.dialog-title {
+  flex: 1;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  margin: 0;
+}
+
+.dialog-description {
+  color: var(--color-muted);
+  font-size: var(--font-size-body);
+}
+
+.dialog-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-chip);
+  color: var(--color-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.75rem;
+  justify-content: center;
+  margin-right: -0.4375rem;
+  padding: 0;
+  transition:
+    color var(--motion-quick) ease-out,
+    transform var(--motion-press) var(--ease-press);
+  width: 1.75rem;
+}
+
+.dialog-close .icon {
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.dialog-close:hover {
+  color: var(--color-text);
+}
+
+.dialog-close:active {
+  transform: scale(0.92);
+}
+
+.dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog-actions {
+  align-self: flex-end;
+  display: grid;
+  gap: 0.5rem;
+  grid-auto-columns: minmax(6.5rem, 1fr);
+  grid-auto-flow: column;
+}
+
+.dialog-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+}
+
+.dialog-body:has(> .form[data-look="dialog"]) {
+  overflow: clip;
+}
+
+.dialog-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.125rem;
+  position: relative;
+}
+
+.dialog > .dialog-head,
+.dialog-content > .dialog-description,
+.dialog > .dialog-description,
+.dialog-body {
+  padding-inline: 1.5rem;
+}
+
+.dialog-body:has(> .form[data-look="dialog"]) {
+  padding-inline: 0;
+}
+
+.dialog-scroll {
+  padding-inline: 1.5rem;
+}
+
+@media (--small-screen) {
+  .dialog-actions {
+    align-self: stretch;
+    grid-auto-flow: row;
+  }
+
+  .sheet-form-actions {
+    grid-auto-flow: column;
+  }
+
+  .dialog-viewport {
+    align-items: flex-end;
+    padding: 2.75rem 0 0;
+  }
+
+  .dialog {
+    border-radius: 1.25rem 1.25rem 0 0;
+    max-height: 100%;
+    overflow: hidden;
+    padding: 0.625rem 0 1.25rem;
+    transform: translateY(var(--drawer-swipe-movement-y));
+    width: 100%;
+  }
+
+  .dialog::before {
+    align-self: center;
+    background: var(--color-line);
+    border-radius: 0.125rem;
+    content: "";
+    flex: none;
+    height: 0.25rem;
+    width: 2.5rem;
+  }
+
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  .sheet-viewport {
+    align-items: flex-end;
+    padding: 2.75rem 0 0;
+  }
+
+  .side-sheet {
+    border-radius: 1.25rem 1.25rem 0 0;
+    width: 100%;
+  }
+
+  .side-sheet > .dialog-head {
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .sheet-content {
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  .sheet-form-fields {
+    padding: 0 1.25rem 1rem;
+  }
+
+  .sheet-form-actions {
+    padding: 0.75rem 1.25rem 1.25rem;
+  }
+
+  .dialog > .dialog-head,
+  .dialog-content > .dialog-description,
+  .dialog > .dialog-description,
+  .dialog-body,
+  .dialog-scroll {
+    padding-inline: 1.25rem;
+  }
+
+  .dialog-body:has(> .form[data-look="dialog"]) {
+    padding-inline: 0;
+  }
+}

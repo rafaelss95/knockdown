@@ -1,0 +1,73 @@
+.stretched-checkbox {
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.stretched-checkbox::after {
+  content: "";
+  cursor: pointer;
+  inset: 0;
+  position: absolute;
+  z-index: 2;
+}
+
+.stretched-checkbox:focus-visible {
+  outline: 0;
+}
+
+.stretched-checkbox:focus-visible::after {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: -0.125rem;
+}
+
+.stretched-checkbox[data-look="card"]::after {
+  border-radius: var(--radius-panel);
+}
+
+.stretched-checkbox-box {
+  align-items: center;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-control);
+  border-radius: 0.1875rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  height: 0.875rem;
+  justify-content: center;
+  transition:
+    background var(--motion-quick) ease-out,
+    border-color var(--motion-quick) ease-out;
+  width: 0.875rem;
+  transition: transform var(--motion-press) var(--ease-press);
+}
+
+.stretched-checkbox:active > .stretched-checkbox-box {
+  transform: scale(0.9);
+}
+
+.stretched-checkbox[data-checked] > .stretched-checkbox-box {
+  background: var(--color-selected);
+  border-color: var(--color-selected);
+}
+
+.stretched-checkbox[data-look="card"] > .stretched-checkbox-box {
+  background: var(--color-overlay);
+  border: 0.125rem solid var(--color-surface);
+  border-radius: 0.375rem;
+  box-shadow: 0 0.0625rem 0.25rem var(--color-shadow);
+  height: 1.5rem;
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  width: 1.5rem;
+  z-index: 3;
+}
+
+.stretched-checkbox[data-look="card"][data-checked] > .stretched-checkbox-box {
+  background: var(--color-selected);
+}
+
+.stretched-checkbox[data-look="card"] .checkbox-mark .icon {
+  height: 0.875rem;
+  width: 0.875rem;
+}

@@ -1,0 +1,44 @@
+.row-trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 0.0625rem solid var(--color-line);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.25rem;
+  text-align: left;
+  transition: background var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
+  width: 100%;
+}
+
+.row-trigger:hover {
+  background: var(--color-neutral-100);
+}
+
+.row-trigger:active {
+  transform: scale(0.995);
+}
+
+.row-trigger-title > .badge {
+  align-self: flex-start;
+}
+
+.row-trigger-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: var(--font-size-small);
+  gap: 0.0625rem;
+  min-width: 0;
+}
+
+.row-trigger-value {
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 6.875rem;
+  text-align: right;
+}

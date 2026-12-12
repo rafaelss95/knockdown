@@ -60,6 +60,10 @@ The TypeScript package is 5.9. The checks walk `createSourceFile` from that comp
 
 ## Style sheets
 
+Each style sheet holds one responsibility. `source/client/main.css` only imports the others, in cascade order: `styles/breakpoints.css` (the only place that defines `@custom-media`), `styles/tokens.css` (custom properties and themes), `styles/base.css` (element defaults), one sheet per design-system component beside its `.tsx`, such as `design-system/button.css`, then `styles/motion.css` (keyframes and reduced motion) and `styles/print.css`. A component's rules, its responsive `@media` blocks included, live in its own sheet. The sheets are bundled into one, so the breakpoints reach every sheet and the cascade order stays the order of the index. A check fails when the index holds anything but imports, imports a sheet twice or one that does not exist, or leaves a sheet out.
+
+No file passes 1000 lines. The copy (`source/client/copy.ts`) and the generated `package-lock.json` are the only exceptions.
+
 Style elements with classes or element selectors. Do not style an id selector or an inline style.
 
 Use CSS variables for colors and the font.
@@ -121,7 +125,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - The design system builds on its own primitives. Text goes through Paragraph, Text, Heading, Subheading, Status, and Time, links through TextLink and the button components, and layout through Stack, Grid, List, and DefinitionList. Only the primitive files may render text tags such as p, h1 to h6, strong, a, or label. Every other part of the design system is a composite: it renders no native element at all and composes the primitives, which take their look from props. The primitives are listed in `source/checks/design-system-rules.ts`. The composites that still render native elements are on the migration list in the same file. `npm run check:source` reports a native element in any other composite, and a file on the migration list that no longer renders one, so the list only shrinks.
 - The design system knows nothing of the app. Its files import only React, Base UI, Motion, other design-system files, and the copy, forms, and keys modules.
 - A feature imports only its own folder and `features/common`.
-- Every class in `source/client/main.css` belongs to design-system markup or to `index.html`. A class nothing uses is removed.
+- Every class in the client style sheets belongs to design-system markup or to `index.html`. A class nothing uses is removed.
 - A table is a DataView. A column describes itself with width, isNumeric, and emphasis, never with a class.
 - Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in the field primitives listed in `source/checks/native-control-rules.ts`, the select, button, tabs, view toggle, and segmented control components, and `npm run check:source` reports any other use.
 - A save button is never disabled to wait for a valid form. People press it, and the form shows the problems next to the fields or in its problem list. While a save runs, the button takes `isBusy`, which shows the spinner and blocks a second press. `npm run check:source` reports a submit button with `isDisabled` and any `isSubmitDisabled` prop.
@@ -192,6 +196,8 @@ These checks complement the prose rules above. They run in `npm run check:source
 | A property with a literal name is read with a dot, never with brackets                                                                | `source/checks/property-access-rules.ts`                                           |
 | A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect                    | `source/checks/status-naming-rules.ts`                                             |
 | SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                                      | `source/checks/sql-audit-rules.ts`                                                 |
+| `main.css` only imports the style sheets, each once, and loads every sheet, and breakpoints live in `styles/breakpoints.css`          | `source/checks/client-styles.ts` and `source/checks/breakpoint-rules.ts`           |
+| No file passes 1000 lines, except the copy and the lock file                                                                          | `source/checks/file-size-rules.ts`                                                 |
 
 ## Guardrails
 

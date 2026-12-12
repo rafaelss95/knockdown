@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { clientStyleText } from '#source/checks/client-styles';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
@@ -52,7 +51,7 @@ test('marks a failure with the danger tone and a warning icon', async () => {
 });
 
 test('runs the close button timer for as long as the notice stays up', () => {
-  const stylesheet = readFileSync(join(process.cwd(), 'source', 'client', 'main.css'), 'utf8');
+  const stylesheet = clientStyleText(process.cwd());
   const [, seconds = ''] = /--toast-timeout: (?<seconds>[\d.]+)s;/u.exec(stylesheet) ?? [];
   expect(Number(seconds) * MILLISECONDS_PER_SECOND).toBe(TOAST_TIMEOUT_IN_MILLISECONDS);
 });

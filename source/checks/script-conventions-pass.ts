@@ -1,29 +1,23 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import ts from 'typescript';
 import { blankLineBetweenMemberProblemsFromSource } from '#source/checks/blank-line-rules';
 import { booleanPrefixProblemsFromSource } from '#source/checks/boolean-prefix-rules';
+import { clientStyleText } from '#source/checks/client-styles';
 import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 import { polarityScriptProblemsFromSource } from '#source/checks/polarity-rules';
 import { timingNamingProblemsFromSource } from '#source/checks/timing-naming-rules';
 
 const BORDER_RADIUS_CUSTOM_PROPERTY_PREFIX = '--radius-';
-const siteStylePath = join('source', 'client', 'main.css');
 const customPropertyNameWithTokenPattern = /--[a-z0-9-]*token[a-z0-9-]*\s*:/giu;
 const customPropertyRadiusNamePattern = /--(?!radius-)[a-z0-9-]*radius[a-z0-9-]*\s*:/giu;
 
 function borderRadiusPrefixMessage(): string {
-  return `main.css must prefix border-radius custom properties with ${BORDER_RADIUS_CUSTOM_PROPERTY_PREFIX}`;
+  return `The style sheets must prefix border-radius custom properties with ${BORDER_RADIUS_CUSTOM_PROPERTY_PREFIX}`;
 }
 
 export function siteStylesheetConventionProblems(root: string): readonly string[] {
-  const filePath = join(root, siteStylePath);
-  if (!existsSync(filePath)) {
-    return [];
-  }
-  const style = readFileSync(filePath, 'utf8');
+  const style = clientStyleText(root);
   if (customPropertyNameWithTokenPattern.test(style)) {
-    return ["main.css must not declare custom properties whose names contain 'token'"];
+    return ["The style sheets must not declare custom properties whose names contain 'token'"];
   }
   if (customPropertyRadiusNamePattern.test(style)) {
     return [borderRadiusPrefixMessage()];

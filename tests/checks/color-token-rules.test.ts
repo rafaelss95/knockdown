@@ -34,11 +34,14 @@ test('checks source hex colors outside stylesheets and the color check itself', 
 });
 
 test('reports missing palette contract and missing main stylesheet', () => {
-  const root = writeTree({ 'source/client/main.css': '.sample { color: red; }\n' });
+  const root = writeTree({
+    'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
+    'source/client/styles/tokens.css': '.sample { color: red; }\n',
+  });
   expect(colorTokenProblems(root)).toEqual([
-    'main.css must expose the semantic --color-* palette and role tokens',
-    'main.css must define --color-control-border with a semantic --color-* token',
-    'main.css must style controls with var(--color-control-border)',
+    'The style sheets must expose the semantic --color-* palette and role tokens',
+    'The style sheets must define --color-control-border with a semantic --color-* token',
+    'The style sheets must style controls with var(--color-control-border)',
   ]);
   expect(colorTokenProblems(writeTree({}))).toEqual([]);
 });
@@ -54,8 +57,8 @@ test('keeps the tooltip color off actions and paints the current tab with the ac
       '.button[data-tone="primary"], .tooltip { background: var(--color-tooltip); }\n@media (width < 40rem) { .tab[aria-current="page"] { background: var(--color-tooltip); } }',
     ),
   ).toEqual([
-    'main.css gives .button[data-tone="primary"], .tooltip the tooltip color: actions and the current tab use --color-button',
-    'main.css gives .tab[aria-current="page"] the tooltip color: actions and the current tab use --color-button',
-    'main.css must paint .tab[aria-current="page"] with var(--color-button)',
+    'The style sheets give .button[data-tone="primary"], .tooltip the tooltip color: actions and the current tab use --color-button',
+    'The style sheets give .tab[aria-current="page"] the tooltip color: actions and the current tab use --color-button',
+    'The style sheets must paint .tab[aria-current="page"] with var(--color-button)',
   ]);
 });

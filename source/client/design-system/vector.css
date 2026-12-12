@@ -1,0 +1,16 @@
+.vector {
+  fill: var(--color-on-brand);
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.vector [data-motion="strike"] {
+  animation: vector-strike var(--motion-quick) ease-out var(--motion-strike-delay) 1 backwards;
+  transform-box: view-box;
+  transform-origin: 90% 88%;
+}
+
+.vector [data-motion="swing"] {
+  transform-box: view-box;
+  transform-origin: 90% 88%;
+}

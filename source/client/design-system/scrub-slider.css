@@ -1,0 +1,8 @@
+.scrub-slider {
+  width: 100%;
+}
+
+.scrub-slider-thumb {
+  background: var(--color-brand);
+  border-color: var(--color-on-brand);
+}

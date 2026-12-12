@@ -109,7 +109,8 @@ function styleIdentifierProblems(
   allowed: ReadonlySet<string>,
 ): readonly string[] {
   const problems: string[] = [];
-  for (const match of file.text.matchAll(/(^|[^-\w#])#([A-Za-z_][\w-]*)/gu)) {
+  const rules = file.text.replaceAll(/^@import [^;]+;$/gmu, '');
+  for (const match of rules.matchAll(/(^|[^-\w#])#([A-Za-z_][\w-]*)/gu)) {
     const name = match[2] ?? '';
     if (allowed.has(name) || isHexColor(name)) {
       continue;

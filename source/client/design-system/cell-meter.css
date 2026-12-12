@@ -1,0 +1,22 @@
+.cell-meter {
+  align-items: center;
+  color: var(--color-text-soft);
+  display: flex;
+  font-size: var(--font-size-tiny);
+  gap: 0.1875rem;
+}
+
+.cell-meter-cells {
+  display: inline-flex;
+  gap: 0.0625rem;
+}
+
+.cell-meter-cell {
+  background: var(--color-control);
+  height: 0.5rem;
+  width: 0.1875rem;
+}
+
+.cell-meter-cell[data-filled="true"] {
+  background: var(--color-text);
+}

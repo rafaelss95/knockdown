@@ -1,0 +1,166 @@
+@keyframes empty-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes empty-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vector-strike {
+  0% {
+    transform: rotate(34deg);
+  }
+
+  33% {
+    transform: rotate(18deg);
+  }
+
+  67% {
+    transform: rotate(2deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes vector-swing {
+  0% {
+    animation-timing-function: ease-out;
+    transform: rotate(0deg);
+  }
+
+  40% {
+    animation-timing-function: ease-in;
+    transform: rotate(24deg);
+  }
+
+  80% {
+    animation-timing-function: ease-out;
+    transform: rotate(-3deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes menu-open {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-timer {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel,
+  .reveal-panel {
+    transition: none;
+  }
+
+  .vector [data-motion="strike"],
+  .brand:hover .vector [data-motion="swing"],
+  .empty-state,
+  .empty-state > .icon,
+  .button-spinner,
+  .spinner,
+  .skeleton-bar {
+    animation: none;
+  }
+
+  .checkbox,
+.checkbox-mark,
+.dialog,
+.dialog-backdrop,
+.board-column,
+.card,
+.card-handle,
+.media-card,
+.media-card-image,
+.thumbnail,
+.sheet[data-look="framed"] tbody tr,
+.menu-row-action,
+.account-button,
+.menu-choice,
+.menu-selector,
+.menu-item,
+.navigation-link::after,
+.toggle[data-look="segment"],
+.toggle[data-look="view"],
+.group-link,
+.tooltip,
+.accordion-panel,
+.accordion-trigger .icon,
+.collapsible-panel,
+.collapsible-trigger .icon,
+.row-trigger,
+.select-icon,
+.select-list,
+.select-option,
+.select-trigger,
+.sheet-backdrop,
+.side-sheet,
+.slider-thumb,
+.toast,
+.toast-content {
+    transition: none;
+  }
+
+  .button,
+  .icon-action,
+  .navigation-link,
+  .tab {
+    transition: none;
+  }
+}

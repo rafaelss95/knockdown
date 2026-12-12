@@ -1,0 +1,18 @@
+@media print {
+  .app-bar,
+  .tab-bar,
+  .offline-strip,
+  .skip-link,
+  .document-meta .button,
+  [data-print="hidden"] {
+    display: none;
+  }
+
+  .shell {
+    height: auto;
+  }
+
+  .shell-scroll {
+    overflow: visible;
+  }
+}

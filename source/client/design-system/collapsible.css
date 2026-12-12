@@ -1,0 +1,54 @@
+.collapsible {
+  display: flex;
+  flex-direction: column;
+}
+
+.collapsible-trigger {
+  align-items: center;
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  color: var(--color-text-soft);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  gap: 0.25rem;
+  padding: 0.25rem 0;
+  transition: color var(--motion-quick) ease-out, transform: var(--motion-press) var(--ease-press);
+}
+
+.collapsible-trigger:active {
+  transform: scale(0.99);
+}
+
+.collapsible-trigger:hover {
+  color: var(--color-text);
+}
+
+.collapsible-trigger .icon {
+  transition: transform var(--motion-quick) ease-out;
+}
+
+.collapsible-trigger[data-panel-open] .icon {
+  transform: rotate(90deg);
+}
+
+.collapsible-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height var(--motion-quick) ease-out;
+}
+
+.collapsible-panel[data-starting-style],
+.collapsible-panel[data-ending-style] {
+  height: 0;
+}
+
+.collapsible-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}

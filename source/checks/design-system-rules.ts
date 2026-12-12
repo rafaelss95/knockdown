@@ -233,7 +233,10 @@ export function strayClassProblems(css: string, markup: string): readonly string
     }
   }
   const defined = new Set<string>();
-  const selectors = css.replaceAll(commentPattern, '').replaceAll(declarationPattern, '{}');
+  const selectors = css
+    .replaceAll(commentPattern, '')
+    .replaceAll(/^@import [^;]+;$/gmu, '')
+    .replaceAll(declarationPattern, '{}');
   for (const match of selectors.matchAll(classSelectorPattern)) {
     const [, name = ''] = match;
     defined.add(name);

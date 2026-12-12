@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { clientStyleText } from '#source/checks/client-styles';
 import { repositoryRoot } from '#tests/repository-root';
 
 const TEXT_CONTRAST = 4.5;
@@ -34,7 +33,7 @@ const textTokens = [
 const grounds = ['--color-background', '--color-surface'] as const;
 
 function themeBlocks(): Map<string, Map<string, string>> {
-  const style = readFileSync(join(repositoryRoot(), 'source', 'client', 'main.css'), 'utf8');
+  const style = clientStyleText(repositoryRoot());
   const blocks = new Map<string, Map<string, string>>();
   const references = new Map<string, string>();
   for (const [name, selector] of [

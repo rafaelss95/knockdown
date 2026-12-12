@@ -1,0 +1,27 @@
+.tabs {
+  border-bottom: 0.0625rem solid var(--color-line);
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tab-button {
+  background: transparent;
+  border: 0;
+  border-bottom: 0.125rem solid transparent;
+  color: var(--color-text-soft);
+  cursor: pointer;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  padding: 0.4375rem 0.625rem;
+  transition: transform: var(--motion-press) var(--ease-press);
+}
+
+.tab-button:active {
+  transform: scale(0.96);
+}
+
+.tab-button[aria-selected="true"] {
+  border-bottom-color: var(--color-button);
+  color: var(--color-text);
+  font-weight: 600;
+}

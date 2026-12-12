@@ -1,0 +1,10 @@
+.stretched-link {
+  border-radius: inherit;
+  inset: 0;
+  position: absolute;
+}
+
+.stretched-link:focus-visible {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: -0.125rem;
+}

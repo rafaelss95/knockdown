@@ -1,0 +1,60 @@
+.empty-state {
+  box-sizing: border-box;
+}
+
+.empty-state {
+  align-items: center;
+  align-self: center;
+  animation: empty-rise var(--motion-quick) ease-out both;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  justify-content: center;
+  max-width: 30rem;
+  min-height: 60vh;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.empty-state > .icon {
+  animation: empty-pop var(--motion-quick) ease-out 80ms both;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-line);
+  border-radius: var(--radius-avatar);
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+  box-sizing: content-box;
+  color: var(--color-amber);
+  height: 1.75rem;
+  padding: 1.125rem;
+  width: 1.75rem;
+}
+
+.empty-state[data-tone="error"] > .icon {
+  color: var(--color-danger);
+}
+
+.empty-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.empty-state[data-tone="error"] .empty-actions {
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+@media (--small-screen) {
+  .empty-state {
+    padding: 2.5rem 0;
+  }
+
+  .empty-actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+}
