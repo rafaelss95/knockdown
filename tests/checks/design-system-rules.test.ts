@@ -9,7 +9,7 @@ import {
 
 const client = join('/repo', 'source', 'client');
 const feature = join(client, 'features', 'lots', 'lot-list.tsx');
-const part = join(client, 'design-system', 'panel.tsx');
+const part = join(client, 'design-system', 'figure-list.tsx');
 
 test('lets features compose only design-system components', () => {
   expect(
@@ -69,7 +69,10 @@ test('keeps the design system free of the app and its text in the typography pri
   expect(
     designSystemProblems(part, 'export const v = <section><h2>x</h2><p>y</p></section>;'),
   ).toEqual([
+    `${part} renders a native <section>; compose it from the design-system primitives`,
+    `${part} renders a native <h2>; compose it from the design-system primitives`,
     `${part} renders a native <h2>; use the typography primitives`,
+    `${part} renders a native <p>; compose it from the design-system primitives`,
     `${part} renders a native <p>; use the typography primitives`,
   ]);
   const primitive = join(client, 'design-system', 'typography.tsx');

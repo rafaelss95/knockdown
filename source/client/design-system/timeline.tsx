@@ -1,30 +1,48 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import { Paragraph, TextSize, TextTone, Time } from '#source/client/design-system/typography';
-import '#source/client/design-system/timeline.css';
+import { Avatar, AvatarSize, AvatarTone } from '#source/client/design-system/avatar';
+import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import {
+  Paragraph,
+  Text,
+  TextSize,
+  TextTone,
+  TextWeight,
+  Time,
+} from '#source/client/design-system/typography';
 
 export function Timeline(props: TimelineProps): ReactNode {
-  return <ol className="timeline">{props.children}</ol>;
+  return (
+    <List gap={Space.NONE} look={ListLook.TIMELINE}>
+      {props.children}
+    </List>
+  );
 }
 
 export function TimelineItem(props: TimelineItemProps): ReactNode {
   return (
-    <li className="timeline-item">
-      <span
-        className="timeline-icon"
-        data-highlighted={props.isHighlighted === true ? 'true' : undefined}
-      >
-        <props.icon />
-      </span>
-      <div className="timeline-text">
-        <div className="timeline-title">{props.title}</div>
+    <ListItem>
+      <Avatar
+        icon={props.icon}
+        isDecorative
+        size={AvatarSize.MEDIUM}
+        tone={props.isHighlighted === true ? AvatarTone.HIGHLIGHTED : AvatarTone.MUTED}
+      />
+      <Stack gap={Space.XXSMALL} isGrowing>
+        <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XSMALL} isWrapped>
+          <Text size={TextSize.BODY} weight={TextWeight.SEMIBOLD}>
+            {props.title}
+          </Text>
+          {props.titleLink == null ? null : <Text size={TextSize.BODY}>{props.titleLink}</Text>}
+        </Stack>
         {props.detail == null ? null : (
           <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
             {props.detail}
           </Paragraph>
         )}
-      </div>
-      <div className="timeline-side">
+      </Stack>
+      <Stack align={Alignment.END} gap={Space.SMALL}>
         <Time
           dateTime={props.dateTime}
           isNumeric
@@ -35,8 +53,8 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
           {props.momentText}
         </Time>
         {props.actions}
-      </div>
-    </li>
+      </Stack>
+    </ListItem>
   );
 }
 
@@ -51,5 +69,6 @@ type TimelineItemProps = {
   icon: IconComponent;
   isHighlighted?: boolean | undefined;
   momentText: string;
-  title: ReactNode;
+  title: string;
+  titleLink?: ReactNode;
 };

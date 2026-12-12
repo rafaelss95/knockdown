@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { Tooltip } from '#source/client/design-system/tooltip';
-import '#source/client/design-system/avatar-chip.css';
-import '#source/client/design-system/typography.css';
+import { Avatar, AvatarSize, AvatarTone } from '#source/client/design-system/avatar';
+import { Space } from '#source/client/design-system/layout';
+import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { Pill, PillTone } from '#source/client/design-system/pill';
+import { Text } from '#source/client/design-system/typography';
 
 export enum AvatarChipTone {
   DANGER = 'danger',
@@ -10,21 +12,55 @@ export enum AvatarChipTone {
 }
 
 export function ChipList(props: ChipListProps): ReactNode {
-  return <ul className="chip-list">{props.children}</ul>;
+  return (
+    <List gap={Space.SMALL} look={ListLook.CHIPS}>
+      {props.children}
+    </List>
+  );
 }
 
 export function AvatarChip(props: AvatarChipProps): ReactNode {
   return (
-    <Tooltip label={props.name}>
-      <li className="avatar-chip" data-tone={props.tone}>
-        <span aria-hidden="true" className="avatar-chip-initials">
-          {props.initials}
-        </span>
-        <span className="visually-hidden">{props.name}</span>
+    <ListItem>
+      <Pill
+        avatar={
+          <Avatar
+            isDecorative
+            size={AvatarSize.TINY}
+            text={props.initials}
+            tone={avatarTone(props.tone)}
+          />
+        }
+        tone={pillTone(props.tone)}
+        tooltip={props.name}
+      >
+        <Text isReaderOnly>{props.name}</Text>
         {props.label}
-      </li>
-    </Tooltip>
+      </Pill>
+    </ListItem>
   );
+}
+
+function avatarTone(tone: AvatarChipTone): AvatarTone {
+  switch (tone) {
+    case AvatarChipTone.DANGER:
+      return AvatarTone.DANGER;
+    case AvatarChipTone.NEUTRAL:
+      return AvatarTone.NEUTRAL;
+    case AvatarChipTone.SUCCESS:
+      return AvatarTone.SUCCESS;
+  }
+}
+
+function pillTone(tone: AvatarChipTone): PillTone {
+  switch (tone) {
+    case AvatarChipTone.DANGER:
+      return PillTone.DANGER;
+    case AvatarChipTone.NEUTRAL:
+      return PillTone.NEUTRAL;
+    case AvatarChipTone.SUCCESS:
+      return PillTone.SUCCESS;
+  }
 }
 
 type ChipListProps = {

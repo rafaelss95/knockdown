@@ -197,20 +197,18 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
       icon={activityIcon(activity.kind)}
       isHighlighted={props.entry.isUnread}
       momentText={formatShortMoment(activity.createdAt)}
-      title={
-        <>
-          {title}
-          {lotAddress == null || activity.opportunityId == null ? null : (
-            <TextLink
-              href={lotPath(activity.opportunityId)}
-              onFollow={() => {
-                void markRead();
-              }}
-            >
-              {lotAddress}
-            </TextLink>
-          )}
-        </>
+      title={title}
+      titleLink={
+        lotAddress == null || activity.opportunityId == null ? null : (
+          <TextLink
+            href={lotPath(activity.opportunityId)}
+            onFollow={() => {
+              void markRead();
+            }}
+          >
+            {lotAddress}
+          </TextLink>
+        )
       }
     />
   );

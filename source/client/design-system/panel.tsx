@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
+import {
+  Alignment,
+  Direction,
+  Justification,
+  Space,
+  Stack,
+} from '#source/client/design-system/layout';
 import { Surface, SurfaceLook } from '#source/client/design-system/surface';
 import {
   Heading,
@@ -9,7 +16,6 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
-import '#source/client/design-system/panel.css';
 
 export enum PanelStyle {
   FRAMED = 'framed',
@@ -27,7 +33,12 @@ export function Panel(props: PanelProps): ReactNode {
           {props.title}
         </Heading>
       ) : (
-        <div className="panel-head">
+        <Stack
+          align={Alignment.CENTER}
+          direction={Direction.ROW}
+          gap={Space.LARGE}
+          justify={Justification.BETWEEN}
+        >
           <Heading
             id={titleId}
             isLabel={!isFramed}
@@ -44,7 +55,7 @@ export function Panel(props: PanelProps): ReactNode {
             </Text>
           ) : null}
           {props.action}
-        </div>
+        </Stack>
       )}
       {props.children}
     </Surface>

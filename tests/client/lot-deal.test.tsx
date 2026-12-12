@@ -152,7 +152,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
     expect(
       within(auction ?? document.body)
         .getByText('owner')
-        .closest('li'),
+        .closest('.pill'),
     ).toHaveAttribute('data-tone', 'success');
   });
   fireEvent.click(
@@ -169,7 +169,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
     expect(
       within(auction ?? document.body)
         .getByText('owner')
-        .closest('li'),
+        .closest('.pill'),
     ).toHaveAttribute('data-tone', 'danger');
   });
   expect(section(copy.decision.voting)).toHaveTextContent(outcomeLabel(DecisionOutcome.REJECTED));

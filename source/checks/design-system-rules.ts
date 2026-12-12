@@ -100,13 +100,10 @@ const primitiveFiles = [
   'vector.tsx',
 ] as const;
 const compositeMigrationFiles = [
-  'avatar-chip.tsx',
   'avatar-menu.tsx',
   'document-sheet.tsx',
   'link-card.tsx',
   'page-header.tsx',
-  'panel.tsx',
-  'timeline.tsx',
   'wizard.tsx',
 ] as const;
 const textPrimitiveFiles = [

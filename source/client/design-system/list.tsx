@@ -12,10 +12,12 @@ export enum DefinitionLook {
 
 export enum ListLook {
   BOXED = 'boxed',
+  CHIPS = 'chips',
   DIVIDED = 'divided',
   FLUSH = 'flush',
   PLAIN = 'plain',
   TAGS = 'tags',
+  TIMELINE = 'timeline',
 }
 
 export enum ListMarker {

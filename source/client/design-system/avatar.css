@@ -1,15 +1,27 @@
 .avatar {
   align-items: center;
-  background: var(--color-line);
   border-radius: var(--radius-avatar);
   box-sizing: border-box;
-  color: var(--color-text);
   display: inline-flex;
+  flex: none;
   font-size: var(--font-size-caption);
   font-weight: 600;
   height: 1.75rem;
   justify-content: center;
   width: 1.75rem;
+}
+
+.avatar:not([data-tone], [data-size="small"]) {
+  background: var(--color-line);
+}
+
+.avatar:not([data-tone]) {
+  color: var(--color-text);
+}
+
+.avatar .icon {
+  height: 0.875rem;
+  width: 0.875rem;
 }
 
 .avatar[data-size="medium"] {
@@ -18,14 +30,48 @@
 }
 
 .avatar[data-size="small"] {
-  background: var(--color-neutral-100);
   font-size: var(--font-size-caption);
   height: 1.5rem;
   width: 1.5rem;
+}
+
+.avatar[data-size="small"]:not([data-tone]) {
+  background: var(--color-neutral-100);
 }
 
 .avatar[data-size="large"] {
   font-size: var(--font-size-caption);
   height: 2.125rem;
   width: 2.125rem;
+}
+
+.avatar[data-size="tiny"] {
+  font-size: var(--font-size-tiny);
+  height: 1.125rem;
+  width: 1.125rem;
+}
+
+.avatar[data-tone="danger"] {
+  background: var(--color-danger);
+  color: var(--color-surface);
+}
+
+.avatar[data-tone="highlighted"] {
+  background: var(--color-tint-amber);
+  color: var(--color-emphasis);
+}
+
+.avatar[data-tone="muted"] {
+  background: var(--color-neutral-100);
+  color: var(--color-text-soft);
+}
+
+.avatar[data-tone="neutral"] {
+  background: var(--color-text-soft);
+  color: var(--color-surface);
+}
+
+.avatar[data-tone="success"] {
+  background: var(--color-success);
+  color: var(--color-surface);
 }
